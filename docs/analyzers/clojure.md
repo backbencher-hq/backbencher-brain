@@ -328,6 +328,39 @@ over 646 files before and after. The three historical regexes (`/\.$/`, the ctor
 arguments, and the two string-surgery helpers (`carriesPrivateToken`, `splitOnNamespaceSeparators`) are character scans whose
 equivalence proofs live beside them.
 
+## `uses` has zero resolved rows, and that is the correct answer (CLJ-EX6)
+
+`uses` on this lane is the **interop/member channel**: 2,466 of its 2,702 corpus rows carry `isFieldAccess`,
+`isStaticInterop`, `isStaticInteropClass` or `isDotForm`, because a member read is the only thing this lane
+emits a `uses` edge for. A member read names a member of a **type**, and a per-file analyzer does not know the
+receiver's type for `(.method obj)`, so there is nothing for the name model to bind. **Zero resolved is the true
+state**, not a resolver defect, and no name-strategy change can move it.
+
+What was wrong is narrower: 50 rows carried **no decision at all** (no `bindingPolicy`, no `isExternalTarget`,
+no `externalReason`), so they counted as GAP — an undone job — when the analyzer either knew the answer or
+honestly could not reach it. The split, measured over the whole store:
+
+| class | rows | decision |
+|---|---:|---|
+| dotted class half, from this file's own `:import` | 42 | `declared-external` · `externalReason: clojure-imported-class` |
+| bare class half, no import (`Promise/resolve`) | 8 | **stays GAP** — nothing in the file proves it external |
+
+The 42 are decidable **from the AST**: the source writes `SourceFile/fromCode` bare, the dotted identity arrives
+from the file's own `(:import [com.google.javascript.jscomp … SourceFile])`, and a class a file imports comes from
+the JVM classpath — no project declaration can be its target. The `languageNamespace` claim cannot express this
+and is **not** widened: its root list is closed and `com` is deliberately outside it, because whether a project
+vendors `com.google.*` is a project fact a single-file analyzer may not assert. The narrower claim is emitted
+instead and the arbiter still verifies it against the key space — the owners (`com.google.javascript.jscomp`,
+`com.cognitect.transit`) are absent from it, so the claim verifies rather than refutes.
+
+The written head is **published** as `metadata.importedClassHead`, so a claim can be audited from the row alone
+(`importedClassHead: SourceFile` + target `com.google.javascript.jscomp.SourceFile/builder`). A claim whose written
+head was already package-qualified is refused by construction — there the source stated its own identity and the
+import table proved nothing.
+
+Falsifier: `validation/second-lanes/clojure/verify-uses-fix.ts` — 3 checks, all denominators asserted non-zero.
+Run against the fixed analyzer it exits **0** (42 claimed); with the fix reverted it exits **1** (0 claimed).
+
 ## Evidence map
 
 | what | where |

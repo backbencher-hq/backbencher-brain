@@ -664,6 +664,31 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // The table is cleared at each `ns` form, exactly like the alias table: an import is namespace
     // state, and a file with two namespaces has two import lists.
     let classAliases: Record<string, string> = Object.create(null)
+    // -- CLJ-EX6 (2026-12-13): THE CLASSES THIS FILE IMPORTED, AND THE WRITTEN HEAD THEY CAME FROM. --
+    //
+    // `uses` on this lane has ZERO resolved rows and never has. 2,466 of its 2,702 rows are
+    // INTEROP/MEMBER shaped (`isFieldAccess` / `isStaticInterop` / `isStaticInteropClass` /
+    // `isDotForm`), because a member read is the only thing this lane emits a `uses` edge for.
+    // 2,340 of those already carry a named decision and 205 carry the language-namespace claim;
+    // exactly 50 sat in the GAP with NO decision at all. Measured over the whole store, their split:
+    // 42 DOTTED (`com.google.javascript.jscomp.SourceFile/fromCode`, `com.cognitect.transit.TransitFactory/reader`)
+    // and 8 bare (`Promise/resolve`).
+    //
+    // WHY THE 42 ARE DECIDABLE FROM THE AST. The target is `SourceFile/fromCode` at the source, yet its
+    // CLASS half arrives DOTTED - and the package is nowhere in the source text. It came from THIS FILE'S
+    // OWN `:import` clause through `classIdentityOf`. A class a file imports comes from the JVM
+    // classpath; it is not a var this project declares, so no project declaration can be its target.
+    // That is a PER-FILE fact read from the same AST, and it is what the external column exists for.
+    //
+    // WHY THE EXISTING CLAIM CANNOT DO IT. `languageNamespace` (CLJ-EX2) is a CLOSED root list
+    // (`clojure`/`cljs`/`js`/`goog`/`java`/`javax`) and `com` is deliberately outside it,
+    // because whether a project VENDORS `com.google.*` is a project fact no single-file analyzer may
+    // assert. So the list is NOT widened here: this records the narrower, checkable statement - the
+    // class identity was produced by the import table - and the arbiter still verifies it against the
+    // project key space (where 0 of these 50 targets answer to any project symbol, all spellings).
+    //
+    // Keyed by the DOTTED identity, so the emit sites ask by identity and never re-parse a name.
+    const importedClassIdentities = new Set<string>()
     /** THE CLASS A WRITTEN NAME DENOTES: the file's own import, else `java.lang`, else the name as
      *  written. A name that already carries a package (`java.util.Date`, `clj.kondo.X`) is kept: the
      *  source stated its package and no table can improve on that. */
@@ -709,6 +734,40 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (dflt) return dflt
       if (CLOJURE_JAVA_LANG.has(written)) return `java.lang.${written}`
       return written
+    }
+    /**
+     * CLJ-EX6: THE IMPORT-TABLE PROOF, AS A METADATA PATCH FOR AN INTEROP `uses` ROW.
+     *
+     * Returns the external keys to merge when the class half of an interop target came from a
+     * DOTTED identity this file imported, and an empty object otherwise. Two guards, both
+     * load-bearing and both measured:
+     *
+     *   · the WRITTEN head must be BARE — a source that spells its own package (`java.util.Date`,
+     *     `clj.fixture.Box`) stated its own identity, and the import table did not produce it;
+     *   · the identity must be DOTTED and must be IN the import table — a bare name keeps its
+     *     written spelling (`Promise`, `Object`), and minting a package for it is the wrong-package
+     *     fabrication the CLJ-D90 header warns about. Those rows are LEFT WHERE THEY ARE.
+     *
+     * A class this file declares is never claimed: `(deftype Box ...)` + `Box/make` is a project
+     * declaration and the name model must keep it.
+     */
+    /** Does this site hold import-table evidence at all? The DECISION is made post-walk. */
+    const importedClassEvidence = (writtenHead: string, identity: string): boolean => {
+      if (writtenHead.length === 0 || identity.length === 0) return false
+      if (writtenHead.includes(".") || writtenHead.includes("/")) return false
+      if (!identity.includes(".")) return false
+      return importedClassIdentities.has(identity)
+    }
+
+    const importedClassExternalMeta = (identity: string, declaredHere: Set<string>): Record<string, any> => {
+      const leaf = lastSegmentOf(identity)
+      if (declaredHere.has(identity) || (leaf.length > 0 && declaredHere.has(leaf))) return {}
+      return {
+        isExternalTarget: true,
+        externalReason: "clojure-imported-class",
+        externalSpecifier: identity,
+        externalProof: `import-clause:${identity}`,
+      }
     }
     // W24-mr2: `:refer`-ed names (ns `:refer [a b]` / `:only` / `:rename` /
     // top-level require) — a CONFIRMED call target, resolved to its source lib
@@ -1383,7 +1442,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             subNames.push(cls)
             // CLJ-D70: the import IS the package evidence. `[java.util Date UUID]` makes `Date` mean
             // `java.util.Date` for the rest of the namespace.
-            if (cls) classAliases[lastSegmentOf(cls)] = `${libName}.${lastSegmentOf(cls)}`
+            if (cls) { classAliases[lastSegmentOf(cls)] = `${libName}.${lastSegmentOf(cls)}`; importedClassIdentities.add(classAliases[lastSegmentOf(cls)]!) }
           } else if (part.type === "vec_lit") {
             // PREFIX-LIST spec: `[prefix [sub :as a] [sub2 :as b]]` — each
             // nested vector requires prefix.sub with its own alias (F5-cert:
@@ -1490,7 +1549,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             const clsName = symName(cls)
             imports.push({ module: pkg, items: [clsName], type: "named", isExternal: true, line: cls.startPosition.row + 1 })
             // CLJ-D70: `(:import (java.util Date))` makes `Date` mean `java.util.Date`.
-            if (clsName) classAliases[lastSegmentOf(clsName)] = `${pkg}.${lastSegmentOf(clsName)}`
+            if (clsName) { classAliases[lastSegmentOf(clsName)] = `${pkg}.${lastSegmentOf(clsName)}`; importedClassIdentities.add(classAliases[lastSegmentOf(clsName)]!) }
             patterns["Java Interoperability"] = true
           }
         }
@@ -1505,7 +1564,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           // whole name (the old test took the character after the last dot, which for a name ending
           // in a dot was the empty string and for `a.B.c` was `c`).
           if (libName.includes(".") && startsUppercase(lastSegmentOf(libName))) {
-            classAliases[libName.slice(libName.lastIndexOf(".") + 1)] = libName
+            classAliases[libName.slice(libName.lastIndexOf(".") + 1)] = libName; importedClassIdentities.add(libName)
           }
           if (libName !== currentNamespace) pushRel(currentNamespace, libName, ASTEngine.RelationshipType.References, 0.9, { clojureSpecific: true, isLibraryDep: true }, spec.startPosition.row + 1)
           pushImport(currentNamespace, libName, spec.startPosition.row + 1)
@@ -2334,6 +2393,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             // in the namespace that wrote it (`(ns a (:import [java.util Date]))` then `(in-ns 'b)`
             // does not carry the import), so a new `ns` starts with the reader's own defaults only.
             classAliases = Object.create(null)
+            importedClassIdentities.clear()
             // CLJ-D24: the refer table is namespace state for the same reason the
             // alias table is. The previous segment CLOSES at this form — a
             // `(comment …)` or a docstring before it still resolves against the
@@ -3336,9 +3396,9 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             // class's own member identity (`java.lang.String/toUpperCase`, `clj.fixture.x.Box/close`),
             // which the language root claim verifies for a platform class and the qualified-name
             // channel resolves for a project type — and it can no longer collide with a var.
-            pushRel(src, `${classIdentityOf(clsWritten)}/${member}`, ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsWritten), ...topMeta }, line, callArityOf(node))
+            pushRel(src, `${classIdentityOf(clsWritten)}/${member}`, ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsWritten), ...(importedClassEvidence(clsWritten, classIdentityOf(clsWritten)) ? { importedClassHead: clsWritten } : {}), ...topMeta }, line, callArityOf(node))
           }
-          pushRel(src, classIdentityOf(clsWritten), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...topMeta }, line, 0)
+          pushRel(src, classIdentityOf(clsWritten), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...(importedClassEvidence(clsWritten, classIdentityOf(clsWritten)) ? { importedClassHead: clsWritten } : {}), ...topMeta }, line, 0)
           patterns["Java Interoperability"] = true
         }
         else if (staticInteropMember(formName) !== null) {
@@ -3350,11 +3410,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const topMeta = activeFunction ? {} : { isTopLevel: true }
           if (member) {
             // CLJ-D86: same rule at the second static spelling (`Class/member` without the dot).
-            pushRel(src, `${classIdentityOf(clsName ?? "")}/${member}`, ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsName ?? ""), ...topMeta }, line, callArityOf(node))
+            pushRel(src, `${classIdentityOf(clsName ?? "")}/${member}`, ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsName ?? ""), ...(importedClassEvidence(clsName ?? "", classIdentityOf(clsName ?? "")) ? { importedClassHead: clsName ?? "" } : {}), ...topMeta }, line, callArityOf(node))
           }
           if (clsName) {
             const clsNode = headNode
-            pushRel(src, classIdentityOf(clsName), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...topMeta }, clsNode ? clsNode.startPosition.row + 1 : undefined, 0)
+            pushRel(src, classIdentityOf(clsName), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...(importedClassEvidence(clsName, classIdentityOf(clsName)) ? { importedClassHead: clsName } : {}), ...topMeta }, clsNode ? clsNode.startPosition.row + 1 : undefined, 0)
           }
           patterns["Java Interoperability"] = true
         }
@@ -4643,6 +4703,70 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
 
+    // ── CLJ-EX6 (2026-12-13): AN IMPORTED CLASS IS NOT A PROJECT DECLARATION. ──────────────────────
+    //
+    // THE BASELINE THIS CLOSES, AND WHY IT NEVER MOVED. `uses` on this lane has 2,724 edges and ZERO
+    // resolved rows, and that number has never moved. It cannot move by RESOLVING: `uses` is what a
+    // MEMBER READ emits, and a member read names a member of a TYPE, so a name model has nothing to
+    // bind it to. Almost every row was already decided — 1,742 `withdrawn-owner-without-provable-member`,
+    // 619 `refused-field-access`, 205 declared external — and exactly **50 carried NO decision at all**.
+    //
+    // THE SPLIT OF THOSE 50, MEASURED over the whole store (not sampled):
+    //   42  DOTTED class half  `com.google.javascript.jscomp.SourceFile/fromCode`,
+    //                          `com.cognitect.transit.TransitFactory/reader` …
+    //    8  bare  class half  `Promise/resolve` (a JS global, imported nowhere, no package)
+    // and 0 of the 50 answer to a project symbol under ANY spelling (name, qualified name, leaf) —
+    // so not one of them is a missed resolution.
+    //
+    // THE 42 ARE DECIDABLE FROM THIS FILE. The source writes `SourceFile/fromCode` BARE; the dotted
+    // identity arrives from this file's own `:import` clause through `classIdentityOf`. A class a file
+    // imports comes from the JVM classpath: it is not a var this project declares, so no project
+    // declaration can be its target. That is a per-file fact read from the same AST, which is what the
+    // taxonomy's external column is FOR — the same disposition php/lua/scala/solidity just took for
+    // their own proof-carrying markers.
+    //
+    // THE CLAIM IS NOT WIDENED TO FIT. `languageNamespace` (CLJ-EX2) holds a CLOSED root list with
+    // `com` deliberately outside it, because whether a project VENDORS `com.google.*` is a project fact
+    // a single-file analyzer may not assert. So this block does NOT extend that list: it records the
+    // narrower, checkable statement (the identity came from the import table), and the arbiter still
+    // verifies it against the key space, where a project that ships such a class REFUTES the claim.
+    //
+    // THE 8 BARE ROWS STAY IN THE GAP ON PURPOSE. `Promise` is imported nowhere and carries no package,
+    // so nothing in this file proves it external. Claiming it would be a guess.
+    //
+    // THE TWO PHASES AND WHY. The emit sites record `importedClassHead` — the corpus-independent half,
+    // because only they hold the WRITTEN spelling (after the walk `memberClass` holds the RESOLVED
+    // identity and the written one is gone; a pass that tried to re-derive it measured 0 claims). The
+    // DECISION is made here, because the declared-here guard needs the COMPLETE symbol list.
+    //
+    // THE WRITTEN HEAD IS PUBLISHED, NOT CONSUMED. `importedClassHead` stays on a claimed row because it
+    // IS the proof: the source wrote `SourceFile` and this file's `:import` table supplied
+    // `com.google.javascript.jscomp.SourceFile`. An auditor can check the claim from the row alone, and
+    // the falsifier below does exactly that — it re-derives the written/resolved pair and refuses a
+    // claim whose written head was already package-qualified (the case where the import table proved
+    // nothing, because the source had stated its own identity).
+    {
+      const declaredNames = new Set<string>()
+      for (const s2 of symbols) if (typeof s2.name === "string" && s2.name.length > 0) declaredNames.add(s2.name)
+      for (const r of relationships) {
+        if (r.type !== "uses") continue
+        const md = r.metadata as Record<string, any> | undefined
+        if (!md) continue
+        if (typeof md.importedClassHead !== "string") continue
+        // Never over a decision another arm already made, and never on a row already claimed external.
+        if (md.bindingPolicy !== undefined || md.isExternalTarget !== undefined || md.externalReason != null) continue
+        const tgt = typeof r.target === "string" ? r.target : ""
+        if (tgt.length === 0) continue
+        // A member row is `Class/member`; a class row is the whole target. Either way the CLASS half
+        // is the identity the import table is asked about.
+        const slash = tgt.lastIndexOf("/")
+        const clsIdentity = slash > 0 ? tgt.slice(0, slash) : tgt
+        if (!importedClassIdentities.has(clsIdentity)) continue
+        const patch = importedClassExternalMeta(clsIdentity, declaredNames)
+        if (Object.keys(patch).length === 0) continue
+        Object.assign(md, patch)
+      }
+    }
     // ── CLJ-D87 (2026-11-29): A MEMBER READ ON AN UNWRITTEN RECEIVER IS NOT A VAR READ. ──────────
     //
     // `(.toUpperCase s)` names a member of a type the source never writes. The row's target is the

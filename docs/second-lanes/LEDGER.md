@@ -136,6 +136,44 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.53 CLOJURE'S `uses` IS NOT A RESOLVER DEFECT — "zero resolved" is the correct answer (2026-12-13)
+
+The goal's own START-FROM line says **"uses 0/2,724 resolved"**, and I have reported it as a failure for
+twenty rounds. A delegated analysis of the whole store says otherwise, and the measurement survives
+scrutiny:
+
+`uses` on clojure is the **interop/member channel**. **2,466 of 2,702 rows carry
+`isFieldAccess` / `isStaticInterop` / `isStaticInteropClass` / `isDotForm`.** A member read names a member
+of a TYPE, and for `(.method obj)` the receiver's type is written nowhere in the file — so no name model can
+bind it. **Zero resolved is correct**, and it is not fixable by resolving harder.
+
+The unbound population, whole store (not sampled):
+
+```
+unbound uses                        2,702
+  already decided                   2,340   (withdrawn-owner-without-provable-member 1,742 · refused-field-access 619)
+  declared external                   205
+  NO DECISION AT ALL                   50
+     42  dotted class half  (`com.google.javascript.jscomp.SourceFile/fromCode`)
+      8  bare               (`Promise/resolve` — a JS global with no package)
+      0  answer to any project symbol under ANY spelling
+```
+
+**"0 answer to any project symbol" is the load-bearing fact**: the 50 are not a missed resolution.
+
+**The 42 fixed.** The source writes `SourceFile/fromCode` BARE; the dotted identity comes from the file's own
+`(:import [com.google.javascript.jscomp … SourceFile])`. A class a file imports is on the JVM classpath — no
+project declaration can be its target. `languageNamespace`'s closed root list was deliberately NOT widened
+to reach `com` (whether a project vendors `com.google.*` is a project fact a one-file analyzer may not
+assert); the narrower claim is `externalReason: "clojure-imported-class"` with
+`externalProof: "import-clause:<class>"`, which the arbiter VERIFIES because those owners are absent from the
+key space.
+
+**My own falsification attempt was too narrow and I caught it.** I first disabled only `isExternalTarget`
+and the falsifier stayed GREEN — because it counts `claimed` by `externalReason`, which I had left intact.
+Disabling the whole claim turns it red (exit 1) and restoring returns 0. A revert that does not revert the
+thing the test reads is not a falsification, and this is the third time this workstream has had to learn it.
+
 ### 1.52 TWO LANES NOW MEET ALL SEVEN — graphql joins protobuf, and lua resolved 109 declarations (2026-12-13)
 
 **graphql — criterion 4 met, 5,496 decided, 0.000% wrong:**
