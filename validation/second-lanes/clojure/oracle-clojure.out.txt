@@ -1,0 +1,99 @@
+clojure source oracle over .corpus3/clojure-clojurescript
+  corpus  : 296 clj/cljc/cljs files · 264 namespaces · 19 declared in >1 file
+  identity: 299/299 of the store's clojure files resolve under this corpus root
+  rows    : 32039 read (imports/calls/references/uses) · clojure-lane 31980
+
+  ARM 1 plant-target : 504 decided · 26 NOT bound / bound to the wrong file   (5.159% wrong)
+  ARM 2 plant-plant  : 2872 decided · 2771 required+declared var not bound        (96.483% wrong)
+  ARM 3 control-open : 467 decided · 0 WRONGLY bound to a project symbol   (0.000% wrong)
+
+  DECIDED 3843 · WRONG 2797 · wrong-rate 72.782%
+
+  ── undecidable (counted and EXCLUDED — R2: UNKNOWN is not 0) ──
+    `uses` interop rows — zero-resolved is CORRECT (LEDGER 1.53): 2702
+    file-level rows with no source symbol : 0 · non-clojure lanes: 59
+    18547  ARM2 bare name — a lexical/local reference, no namespace to attribute
+     2692  ARM2 ns absent from corpus — ARM 3's question, not ARM 2's
+     2268  ARM2 ns declared in >1 file — undecidable
+      203  ARM2 host-surface ns
+      192  ARM2 cross-platform reference
+      154  ARM2 var not declared in that ns by the reader (macro/reader-conditional generated)
+      136  ARM1 ns declared in >1 file — which module symbol should it bind to? (LEDGER 1.52 #6)
+       44  ARM1 cross-platform require (JVM .clj -> .cljs impl of the same ns name)
+       12  ARM1 no module symbol published for the ns — nothing to bind to
+       12  ARM3 host-surface require (js/goog/react) — not a project ns
+        8  ARM2 source file does not :require that ns — reference is not a cross-ns binding
+        3  ARM2 var symbol absent from the store entirely — nothing to bind to
+
+  ── OFFENDING ROWS (2797) ──
+  [ARM 1 plant-target]
+    src/test/cljs/lite_test_runner.cljs -> static.core-test  ·  module symbol exists in src/test/cljs/static/core_test.cljs but the row is UNBOUND
+    src/test/cljs/test_runner.cljs -> static.core-test  ·  module symbol exists in src/test/cljs/static/core_test.cljs but the row is UNBOUND
+    src/test/cljs_build/circular_deps/a.cljs -> circular-deps.b  ·  module symbol exists in src/test/cljs_build/circular_deps/b.cljs but the row is UNBOUND
+    src/test/cljs_build/circular_deps/b.cljs -> circular-deps.a  ·  module symbol exists in src/test/cljs_build/circular_deps/a.cljs but the row is UNBOUND
+    src/test/cljs_build/cljs_3284/core.cljs -> cljs-3284.bean  ·  module symbol exists in src/test/cljs_build/cljs_3284/bean.cljs but the row is UNBOUND
+    src/test/cljs_build/cljs_3311_regress/core.cljs -> cljs-3311-regress.tests  ·  module symbol exists in src/test/cljs_build/cljs_3311_regress/tests.cljs but the row is UNBOUND
+    src/test/cljs_cli/cljs_cli/test.clj -> cljs-cli.util  ·  module symbol exists in src/test/cljs_cli/cljs_cli/util.clj but the row is UNBOUND
+    src/test/cljs_cli/cljs_cli/test_runner.clj -> cljs-cli.test  ·  module symbol exists in src/test/cljs_cli/cljs_cli/test.clj but the row is UNBOUND
+    src/test/cljs_cli/cljs_cli/test_runner.clj -> cljs-cli.util  ·  module symbol exists in src/test/cljs_cli/cljs_cli/util.clj but the row is UNBOUND
+    src/test/cljs_build/npm_deps_test/string_requires.cljs -> npm-deps-test.string-requires-in-classpath  ·  module symbol exists in src/test/cljs_cp/npm_deps_test/string_requires_in_classpath.cljs but the row is UNBOUND
+    src/test/self/self_parity/test.cljs -> self-parity.auxiliary  ·  module symbol exists in src/test/self/self_parity/auxiliary.cljs but the row is UNBOUND
+    src/test/self/bootstrap_test/macros.clj -> bootstrap-test.helper  ·  module symbol exists in src/test/self/bootstrap_test/helper.clj but the row is UNBOUND
+    samples/hello/src/hello/core.cljs -> hello.foo.bar  ·  module symbol exists in samples/hello/src/hello/foo/bar.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/core.cljs -> twitterbuzz.dom-helpers  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/dom-helpers.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/layout.cljs -> twitterbuzz.anneal  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/anneal.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/layout.cljs -> twitterbuzz.radial  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/radial.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/leaderboard.cljs -> twitterbuzz.core  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/core.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/leaderboard.cljs -> twitterbuzz.dom-helpers  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/dom-helpers.cljs but the row is UNBOUND
+    src/test/cljs_build/code-split/src/code/split/b.cljs -> code.split.d  ·  module symbol exists in src/test/cljs_build/code-split/src/code/split/d.cljs but the row is UNBOUND
+    src/test/cljs_build/code-split/src/code/split/c.cljs -> code.split.d  ·  module symbol exists in src/test/cljs_build/code-split/src/code/split/d.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/showgraph.cljs -> twitterbuzz.core  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/core.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/showgraph.cljs -> twitterbuzz.layout  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/layout.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/showgraph.cljs -> twitterbuzz.dom-helpers  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/dom-helpers.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/showgraph.cljs -> twitterbuzz.timeline  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/timeline.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/timeline.cljs -> twitterbuzz.core  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/core.cljs but the row is UNBOUND
+    samples/twitterbuzz/src/twitterbuzz/timeline.cljs -> twitterbuzz.dom-helpers  ·  module symbol exists in samples/twitterbuzz/src/twitterbuzz/dom-helpers.cljs but the row is UNBOUND
+  [ARM 2 plant-plant]
+    72x src/test/clojure/cljs/type_inference_tests.clj -> cljs.env/with-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    67x src/test/clojure/cljs/analyzer/spec_tests.clj -> cljs.analyzer-tests/analyze  ·  required by the file and declared once in src/test/clojure/cljs/analyzer_tests.clj, but UNBOUND
+    51x src/test/clojure/cljs/type_inference_tests.clj -> cljs.analyzer-tests/analyze  ·  required by the file and declared once in src/test/clojure/cljs/analyzer_tests.clj, but UNBOUND
+    47x src/test/clojure/cljs/build_api_tests.clj -> cljs.test-util/delete-out-files  ·  required by the file and declared once in src/test/clojure/cljs/test_util.clj, but UNBOUND
+    41x src/test/clojure/cljs/build_api_tests.clj -> cljs.build.api/build  ·  required by the file and declared once in src/main/clojure/cljs/build/api.clj, but UNBOUND
+    39x src/test/clojure/cljs/build_api_tests.clj -> cljs.build.api/inputs  ·  required by the file and declared once in src/main/clojure/cljs/build/api.clj, but UNBOUND
+    37x src/test/clojure/cljs/build_api_tests.clj -> cljs.test-util/tmp-dir  ·  required by the file and declared once in src/test/clojure/cljs/test_util.clj, but UNBOUND
+    31x src/test/clojure/cljs/closure_tests.clj -> cljs.test-util/delete-node-modules  ·  required by the file and declared once in src/test/clojure/cljs/test_util.clj, but UNBOUND
+    27x src/test/cljs/clojure/math_test.cljs -> cljs.math/pow  ·  required by the file and declared once in src/main/cljs/cljs/math.cljs, but UNBOUND
+    27x src/main/clojure/cljs/closure.clj -> cljs.util/output-directory  ·  required by the file and declared once in src/main/clojure/cljs/util.cljc, but UNBOUND
+    27x src/test/clojure/cljs/build_api_tests.clj -> cljs.env/default-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    25x src/test/cljs/clojure/set_test.cljs -> clojure.set/union  ·  required by the file and declared once in src/main/cljs/clojure/set.cljs, but UNBOUND
+    24x src/test/cljs/clojure/set_test.cljs -> clojure.set/intersection  ·  required by the file and declared once in src/main/cljs/clojure/set.cljs, but UNBOUND
+    24x src/test/clojure/cljs/build_api_tests.clj -> cljs.test-util/delete-node-modules  ·  required by the file and declared once in src/test/clojure/cljs/test_util.clj, but UNBOUND
+    23x src/test/clojure/cljs/type_inference_tests.clj -> cljs.analyzer/no-warn  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    23x src/test/clojure/cljs/closure_tests.clj -> cljs.test-util/delete-out-files  ·  required by the file and declared once in src/test/clojure/cljs/test_util.clj, but UNBOUND
+    22x src/main/cljs/cljs/js.cljs -> cljs.analyzer/error  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    21x src/test/clojure/cljs/closure_tests.clj -> cljs.closure/maybe-install-node-deps!  ·  required by the file and declared once in src/main/clojure/cljs/closure.clj, but UNBOUND
+    20x src/main/cljs/cljs/stacktrace.cljc -> clojure.string/replace  ·  required by the file and declared once in src/main/cljs/clojure/string.cljs, but UNBOUND
+    20x src/test/clojure/cljs/analyzer_tests.clj -> cljs.analyzer/empty-env  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    19x src/test/clojure/cljs/analyzer/spec_tests.clj -> cljs.analyzer.api/no-warn  ·  required by the file and declared once in src/main/clojure/cljs/analyzer/api.cljc, but UNBOUND
+    17x src/test/clojure/cljs/compiler_tests.clj -> cljs.env/with-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    17x src/test/clojure/cljs/externs_infer_tests.clj -> cljs.env/with-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    17x src/test/clojure/cljs/externs_infer_tests.clj -> cljs.analyzer/empty-env  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    16x src/test/cljs/clojure/data_test.cljs -> clojure.data/diff  ·  required by the file and declared once in src/main/cljs/clojure/data.cljs, but UNBOUND
+    16x src/main/clojure/cljs/core.cljc -> cljs.analyzer/warning  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    15x src/main/clojure/cljs/closure.clj -> cljs.util/debug-prn  ·  required by the file and declared once in src/main/clojure/cljs/util.cljc, but UNBOUND
+    15x src/test/clojure/cljs/externs_infer_tests.clj -> cljs.analyzer-tests/analyze  ·  required by the file and declared once in src/test/clojure/cljs/analyzer_tests.clj, but UNBOUND
+    14x src/test/clojure/cljs/analyzer_tests.clj -> cljs.env/with-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    14x src/test/clojure/cljs/closure_tests.clj -> cljs.closure/index-node-modules  ·  required by the file and declared once in src/main/clojure/cljs/closure.clj, but UNBOUND
+    14x src/test/clojure/cljs/compiler_tests.clj -> cljs.env/default-compiler-env  ·  required by the file and declared once in src/main/clojure/cljs/env.cljc, but UNBOUND
+    13x src/main/clojure/cljs/core.cljc -> cljs.analyzer/resolve-var  ·  required by the file and declared once in src/main/clojure/cljs/analyzer.cljc, but UNBOUND
+    12x src/test/cljs/clojure/math_test.cljs -> cljs.math/atan2  ·  required by the file and declared once in src/main/cljs/cljs/math.cljs, but UNBOUND
+    12x src/test/cljs/clojure/string_test.cljs -> clojure.string/split  ·  required by the file and declared once in src/main/cljs/clojure/string.cljs, but UNBOUND
+    12x src/test/cljs/clojure/string_test.cljs -> clojure.string/index-of  ·  required by the file and declared once in src/main/cljs/clojure/string.cljs, but UNBOUND
+    12x src/test/cljs/clojure/string_test.cljs -> clojure.string/last-index-of  ·  required by the file and declared once in src/main/cljs/clojure/string.cljs, but UNBOUND
+    12x src/main/clojure/cljs/analyzer.cljc -> clojure.string/split  ·  required by the file and declared once in src/main/cljs/clojure/string.cljs, but UNBOUND
+    12x src/main/clojure/cljs/closure.clj -> cljs.util/mkdirs  ·  required by the file and declared once in src/main/clojure/cljs/util.cljc, but UNBOUND
+    12x src/main/clojure/cljs/vendor/clojure/tools/reader.clj -> cljs.vendor.clojure.tools.reader.impl.errors/reader-error  ·  required by the file and declared once in src/main/clojure/cljs/vendor/clojure/tools/reader/impl/errors.clj, but UNBOUND
+    11x src/test/cljs/clojure/set_test.cljs -> clojure.set/difference  ·  required by the file and declared once in src/main/cljs/clojure/set.cljs, but UNBOUND
+    … 801 more distinct rows
+
+  VERDICT: quotable — 3843 decided rows meets the >=500 floor

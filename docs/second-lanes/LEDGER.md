@@ -136,6 +136,47 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.58 CLOJURE'S CROSS-NAMESPACE CALLS ARE NOT BINDING — 72.782%, and it is the analyzer (2026-12-14)
+
+clojure's criterion-4 oracle returns the worst number in the workstream, and I reproduced it and
+spot-checked it end to end before accepting it:
+
+```
+ARM 1 plant-target :  504 decided ·   26 wrong  (5.159%)
+ARM 2 plant-plant  : 2,872 decided · 2,771 wrong (96.483%)
+ARM 3 control-open :  467 decided ·    0 wrong  (0.000%)
+DECIDED 3,843 · WRONG 2,797 · 72.782%      quotable (>=500 floor met)
+```
+
+**The 96.483% ARM 2 is a real flat spot, not an instrument artifact.** My independent check, run against the
+store alone:
+
+```
+calls to "cljs.env/with-compiler-env"   bound 0 · unbound 170
+  declaration: src/main/clojure/cljs/env.cljc:with-compiler-env:65  (qualified_name cljs.env/with-compiler-env)
+CONTROL: all qualified `calls`  bound 108 of 8,396
+```
+
+**170 calls to a symbol the store itself publishes, and not one binds.** The control proves the machinery
+works and this channel does not: imports bind **521 of 1,175 (44.34%)** while cross-namespace vars bind
+**104 of 8,392 (1.24%)**.
+
+**Three of the oracle's own errors were caught and fixed before this number was published**, all three the
+instrument: (1) the brief's corpus root was the WRONG CHECKOUT — `bb_tests/repositories/clojure` shares 5 of
+382 filenames with `corpus3/clojure-clojurescript`, and the oracle now **refuses to run (exit 2)** unless the
+corpus resolves the store's files; (2) its `ns` regex allowed only `^{...}` while the corpus writes
+`(ns ^:skip-wiki foo.bar)` — 5 phantom wrong bindings; (3) ARM 2 omitted the "namespace that required it"
+gate, inflating it. It also caught itself reading ARM 3's verdict off the store's own `externalReason`, which
+would have made the oracle a mirror of the thing it tests.
+
+**`LEDGER §1.53` was honoured**: no `uses` arm exists, and all 2,702 `uses` rows are excluded as
+undecidable-by-design. The oracle did not re-report a known non-defect, which is the specific trap that
+section exists to prevent.
+
+**This changes clojure's status honestly.** Its GAP of 502 was never the whole story — the lane resolves
+imports and fails on cross-namespace var/call references, which the GAP metric never showed because those
+rows were bound to *nothing* and counted as `by_design` or external.
+
 ### 1.57 SOLIDITY MEETS ALL SEVEN — the remappings fix moved 1,033 rows (2026-12-14)
 
 The remapping fix was committed as code; this is the store proof, and it is the largest single move in the
