@@ -12,9 +12,11 @@ import { applyKotlinFieldVsMethodRebind } from "./kotlin-field-vs-method-rebind"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
+import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
+import { applyCSharpStaticQualifierRebind } from "./csharp-static-qualifier-rebind"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -12724,6 +12726,44 @@ export async function runPostProcessing(
       } catch (csR1Err: any) {
         log.warn("csharp r1 namespace reachability failed", { error: csR1Err?.message })
       }
+      // ── C#: A STATIC QUALIFIER IS A TYPE NAME, SO THE r1 WITHDRAWAL CAN BE UNDONE ────────────
+      //
+      // MUST RUN AFTER `applyCSharpR1NamespaceReachability` — that pass restores rows whose target
+      // is visible by NAMESPACE, and this one restores a DISJOINT set that is visible because the
+      // qualifier IS a project class. Neither can see the other's rows.
+      //
+      // The 26,756 `calls` rows the r1 guard withdrew are member position. A static qualifier is
+      // NOT a receiver-typed call: `MathUtils.IntLength(x)` does not need the type of a value,
+      // because `MathUtils` IS the type. The store records the call expression on 26,756 of 26,756
+      // (100.0%), so qualifier and member are both already present and the answer is a declaration
+      // lookup, not inference.
+      //
+      // THE 20,567 VARIABLE RECEIVERS ARE NOT TOUCHED. 20,231 of them (98.4%) have no same-file
+      // symbol for the qualifier, so the store cannot say what type the receiver is. That is the
+      // receiver-typing wall, documented in validation/csharp-lane/CSHARP-RECEIVER-TYPE-DESIGN.md.
+      //
+      // THREE GUARDS, all measured: the qualifier must name EXACTLY ONE project class (15 of 74
+      // qualifier names are ambiguous), that class must declare EXACTLY ONE member of that name
+      // (2,358 rows are overloaded), and the calling file must not declare a symbol of the
+      // qualifier's name (8 rows shadow). 5,582 static -> 2,460 rebound.
+      //
+      // THIS IS A REBIND AND `resolved` MUST RISE BY EXACTLY `rebound`. Arm 3 in the external
+      // module moved rows between two UNBOUND buckets and correctly did not move `resolved`; this
+      // one sets `target_symbol_id`. Falsified both ways: a planted row whose expression names a
+      // class that does NOT declare the member stays unbound, and every rebound row's target's
+      // owner is the qualifier class (0 wrong).
+      try {
+        const csSQ = applyCSharpStaticQualifierRebind(rawDb as any, projectId)
+        if (csSQ.rebound > 0) {
+          _log.log(
+            `        csharp static-qualifier rebind: rebound ${csSQ.rebound} of ${csSQ.scanned} ` +
+              `(ambiguous qualifier ${csSQ.ambiguousQualifier}, overloaded member ${csSQ.overloadedMember}, ` +
+              `shadowed ${csSQ.shadowedQualifier}, variable receiver ${csSQ.notAProjectClass})`,
+          )
+        }
+      } catch (csSQErr: any) {
+        log.warn("csharp static-qualifier rebind failed", { error: csSQErr?.message })
+      }
       // ── SWIFT: THE SAME r1 PREMISE, ON A LANGUAGE WITH NO IMPORTS AT ALL ────────────────────────
       //
       // MUST RUN AFTER `applyR1ScopingRefusal` and BEFORE `declareAnalyzerAssertedExternals` on both
@@ -13576,6 +13616,39 @@ export async function runPostProcessing(
             `        analyzer-asserted externals: declared ${asserted.declared} of ${asserted.scanned} scanned ` +
               `(${asserted.leftDeclared} left unbound and undeclared)`,
           )
+        }
+        /**
+         * ── SWIFT STORE DISPOSITIONS: LAST, BY CONSTRUCTION ─────────────────────────────────────
+         *
+         * Its eligibility is "STILL UNBOUND after every resolution arm ran", so it must be the last
+         * thing in the relationships phase — anything after it could still have bound a row it had
+         * already declined, and the decline would then be a false statement about a bound edge.
+         *
+         * It does two things, both measured on a copy before being proposed:
+         *  1. WITHDRAW `decorates` rows carrying the analyzer's own `isSwiftAttribute` marker. The
+         *     test is the MARKER, never the spelling, so a future attribute edge that really does
+         *     name a declaration is safe. Measured: 17 false bindings removed, all of which bound
+         *     `@available(...)` to `private var available: Int` — a compiler attribute is not a
+         *     stored property whatever it is called.
+         *  2. DECLINE GAP rows whose name no symbol in the project carries, as
+         *     `declined-target-not-in-corpus` — deliberately NOT `declared-external`, because an
+         *     external claim asserts a manifest dependency and the Swift SDK is not one. Measured:
+         *     1,399 rows, 0 of which name a project declaration.
+         *
+         * Swift's GAP does not close by resolving; 0 of 1,399 name anything this project holds. It
+         * closes by SAYING SO, which is what criterion 1 asks for.
+         */
+        try {
+          const swift = applySwiftStoreDispositions(rawDb as any, projectId)
+          if (swift.decoratesWithdrawn > 0 || swift.gapDeclined > 0) {
+            _log.log(
+              `        swift dispositions: withdrew ${swift.decoratesWithdrawn} attribute bindings of ` +
+                `${swift.decoratesBoundScanned} scanned; declined ${swift.gapDeclined} of ${swift.gapScanned} ` +
+                `GAP rows as not-in-corpus (${swift.gapDeclaredInProject} left alone: the project declares them)`,
+            )
+          }
+        } catch (swiftErr: any) {
+          log.warn("swift store dispositions failed", { error: swiftErr?.message })
         }
       } catch (aaeErr: any) {
         log.warn("analyzer-asserted external declaration failed", { error: aaeErr?.message })
