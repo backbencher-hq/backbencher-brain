@@ -4522,7 +4522,9 @@ export function applyR1ScopingRefusal(
     return i < 0 ? "" : p.slice(0, i)
   }
   // normalized module identity of a relative path, for comparing against an import specifier
-  const moduleKey = (p: string): string => p.replace(/\.(js|mjs|cjs|jsx|ts|tsx|mts|cts|vue|svelte|json|py|pyi)$/, "")
+  // `.php` added: without it a php specifier never normalized to a comparable module key, which is
+  // the second half of the php blindness above (facet (b)).
+  const moduleKey = (p: string): string => p.replace(/\.(js|mjs|cjs|jsx|ts|tsx|mts|cts|vue|svelte|json|py|pyi|php|phtml)$/, "")
 
   /**
    * ── A RELATIVE-SPECIFIER REACHABILITY TEST IS A JAVASCRIPT/PYTHON PREMISE ─────────────────────
@@ -4547,8 +4549,30 @@ export function applyR1ScopingRefusal(
    * Same class as the Dart and Swift instances of ledger §31 — a JS/Python import-reachability
    * premise applied to a language whose module semantics differ. Third language to hit it.
    */
+  // ── PHP IS THE FOURTH LANGUAGE, AND ITS CASE IS THE MOST TOTAL YET ───────────────────────────
+  //
+  // The loop below builds `importsByFile` from `brain_import WHERE is_external = 0` and skips every
+  // `is_external = 1` row. For php that filter is TOTAL: MEASURED on the php store, **13,030 of
+  // 13,030 php `brain_import` rows carry `is_external = 1`** (0 carry 0). So the gate sees an EMPTY
+  // import list for EVERY php file, can never find reachability, and withdraws every row it scans.
+  //
+  // MEASURED COST: php's criterion-4 oracle reports 7,089 wrong of 9,204 decided (77.021%), and
+  // **all 7,089 are withdrawn-by-this-gate, ZERO are genuine mis-binds**. Three example rows, each an
+  // in-corpus declaration the store had indexed and this pass nulled:
+  //   PhpMyAdmin\Dbal\DatabaseInterface        src/DbTableExists.php:7   (declared src/Dbal/DatabaseInterface.php)
+  //   PhpMyAdmin\Container\ContainerBuilder    src/Application.php:10    (declared src/Container/ContainerBuilder.php)
+  //   PhpMyAdmin\Http\Factory\ResponseFactory src/Application.php:11    (declared src/Http/Factory/ResponseFactory.php)
+  //
+  // Two independent grass-blind layers compound, both fixed here:
+  //   (a) php was absent from this list, so the package-namespace branch never applied — a PHP
+  //       namespace is a NAMESPACE, not a directory, exactly like kotlin's;
+  //   (b) `moduleKey` below strips .js/.ts/.py/... but NOT .php, so a php specifier never normalized.
+  //
+  // PHP now takes the same package-namespace rule kotlin/java/csharp/scala take. A php `use A\B\C;`
+  // is reachable when the source file imports that name or a namespace wildcard, or sits in the same
+  // namespace — NOT when a dotted spelling happens to look like a path.
   const isPackageNamespaceLanguage = (lang: string): boolean =>
-    lang === "kotlin" || lang === "java" || lang === "csharp" || lang === "scala"
+    lang === "kotlin" || lang === "java" || lang === "csharp" || lang === "scala" || lang === "php"
 
   const importsByFile = new Map<string, string[]>()
   for (const r of rawDb
