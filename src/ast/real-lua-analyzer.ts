@@ -1103,8 +1103,110 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
     return false
   }
 
+  /**
+   * THE MISSING DECLARATION FORM: `Recv.field = function(...) ... end`.
+   *
+   * MEASURED DEFECT. `extractAssignment` returns at `plainVariableName`, which is
+   * `undefined` for any `dot_index_expression` LHS — and the accompanying comment
+   * calls that "field/table mutations are not declarations". That is true of
+   * `M.counter = 1`, and FALSE of `M.fn = function() end`, which declares a
+   * FUNCTION on the table exactly as `function M.fn() end` does. The two spellings
+   * are the same declaration to the language and were not the same declaration to
+   * this analyzer, so 109 of them across the plenary corpus produced NO SYMBOL AT
+   * ALL. Everything downstream inherits the hole:
+   *
+   *   `state.lua:87  state.format_argument = function(...)`
+   *                 -> no symbol named format_argument
+   *   `assert.lua:15 failure_message = astate.format_argument(failure_message)`
+   *                 -> `calls` edge targeting `format_argument`, no declaration to
+   *                    bind, GAP
+   *
+   * Measured on the live lua store (`.tmp-s2-lua`, 122 files): 11 of the 132
+   * source-symbol-attributed `calls` GAP rows name a field this form declares,
+   * across 6 files — and the store carries the 109 declarations as 0 symbols.
+   * The gap was recorded as "calls GAP 450", and a share of it is not a binding
+   * policy defect at all: the declaration was never published.
+   *
+   * THE SHAPE IS CHECKED, NOT THE NAME. A `dot_index_expression` LHS is emitted
+   * only when the RHS is a `function_definition`. A field assigned a table, a
+   * number, a call result or a string is a MUTATION of a value and stays
+   * unpublished — that is the guard that keeps this from flooding the store with
+   * symbols for every `M.x = nil`. Method form (`Recv:field = function`) is
+   * accepted too: it is an implicit-`self` member of the same table.
+   *
+   * OWNER is the HEAD of the receiver path, for the reason `functionOwner` gives
+   * for the `function Recv.field()` form: `a.b.f = function() end` has no symbol
+   * filed under `a.b`, so `a` is the only resolvable container. `qualifiedName`
+   * keeps the full path, which is what that field is FOR (M60 LUA-15).
+   *
+   * AND THE CONTAINER IS ADDED TO `declaredTables`, which is not cosmetic: it is
+   * what makes `constructorTarget` and `collectSupertypeLinks` see a table that
+   * was introduced only by member assignment (`local utils = {}` in one statement,
+   * members attached in others), matching what `extractFunction` already does for
+   * the `function Recv.field()` spelling.
+   */
+  private extractFieldFunctionDeclaration(node: Node, frame: LuaFrame, ctx: LuaContext): void {
+    const variableList = this.childOfType(node, "variable_list")
+    if (!variableList) return
+    // READ THE EXPRESSION LIST, not `assignmentValue`. That helper returns
+    // `childForFieldName("value")?.namedChild(0)`, and on THIS grammar the `value`
+    // field of an assignment_statement is the expression_list's own single child —
+    // measured: `variable_list | expression_list` as the two named children, while
+    // `childForFieldName("value")` hands back `function_definition` directly. So
+    // `assignmentValue` descended one level too far and returned the definition's
+    // first named child (`parameters`), which is never a function_definition and
+    // made this method a no-op. Reading the expression_list here is the shape every
+    // other assignment reader in this file uses.
+    const value = this.childOfType(node, "expression_list")?.namedChild(0)
+    // A declaration only when the value IS a function. Everything else on a
+    // field LHS is a value mutation, which this method deliberately does not
+    // publish — see the docstring.
+    if (value?.type !== "function_definition") return
+    for (let i = 0; i < variableList.namedChildCount; i++) {
+      const variable = variableList.namedChild(i)
+      if (!variable) continue
+      if (variable.type !== "dot_index_expression" && variable.type !== "method_index_expression") continue
+      const field = variable.namedChild(variable.namedChildCount - 1)
+      const receiver = variable.childForFieldName("table")
+      if (field?.type !== "identifier" || receiver?.type !== "identifier") continue
+      const name = field.text
+      const owner = receiver.text
+      if (!name || !owner) continue
+      ctx.declaredTables.add(owner)
+      ctx.symbols.push({
+        name,
+        kind: ASTEngine.SymbolKind.Method,
+        range: this.nodeToRange(variableList),
+        scope: frame.callable || "global",
+        ownerName: owner,
+        frameSelfName: frame.selfName,
+        ownerKind: ASTEngine.SymbolKind.Class,
+        visibility: frame.callable ? "private" : "public",
+        qualifiedName: `${owner}.${name}`,
+        parameters: this.extractParameters(value),
+        metadata: {
+          luaSpecific: true,
+          isLocal: !!frame.callable,
+          isMethod: true,
+          ownerTable: owner,
+          qualifiedName: `${owner}.${name}`,
+          // The form is the disclosure: a consumer that must not treat an
+          // assignment-declared member as a `function Recv.field` declaration can
+          // tell them apart without re-parsing.
+          declarationForm: "field-assignment",
+        },
+      })
+      const members = ctx.membersByOwner.get(owner) ?? new Map<string, number>()
+      if (!members.has(name)) members.set(name, variable.startPosition.row + 1)
+      ctx.membersByOwner.set(owner, members)
+    }
+  }
+
   private extractAssignment(node: Node, frame: LuaFrame, ctx: LuaContext): void {
     if (node.parent?.type === "variable_declaration" && this.isLocalVariableDeclaration(node.parent)) return
+    // THE DECLARATION FORM, before the NAME form: a `Recv.field = function` LHS is
+    // not a plain variable name and would be skipped below.
+    this.extractFieldFunctionDeclaration(node, frame, ctx)
     // M60 LUA-00: `name_list` is not a field in this grammar; the name list is
     // a `variable_list` child (see extractLocalDeclaration for the full shape).
     const variableList = this.childOfType(node, "variable_list")

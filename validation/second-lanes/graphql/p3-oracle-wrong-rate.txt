@@ -1,0 +1,9 @@
+  [diag] storeChildren 6191 · Pokemon|species present: true · symbols 13605
+graphql schema oracle over <corpus-root>/bb_tests/repositories/gql-genqlient
+  corpus: 112 documents · 1136 type declarations · 1094 distinct type names
+  ARM 1 plant-target : 499 decided · 0 reference(s) NOT bound
+  ARM 2 plant-plant  : 4995 decided · 0 declared field(s) not a resolved child
+  ARM 3 control-open : 2 decided · 0 WRONGLY bound
+  undecidable (excluded): 29096
+  DECIDED 5496 · WRONG 0 · wrong-rate 0.000%
+  VERDICT: quotable — 5496 decided rows meets the >=500 floor

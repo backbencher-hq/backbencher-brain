@@ -136,6 +136,44 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.52 TWO LANES NOW MEET ALL SEVEN — graphql joins protobuf, and lua resolved 109 declarations (2026-12-13)
+
+**graphql — criterion 4 met, 5,496 decided, 0.000% wrong:**
+
+```
+ARM 1 plant-target :  499 decided · 0 NOT bound
+ARM 2 plant-plant  : 4,995 decided · 0 declared field not a resolved child
+ARM 3 control-open :    2 decided · 0 WRONGLY bound
+undecidable (excluded): 29,096
+DECIDED 5,496 · WRONG 0 · 0.000%      quotable (>=500 floor met)
+```
+
+Every criterion: 1 ✅ contract closes · 2 ✅ (112 documents) · 3 ✅ GAP 8, all named fixtures ·
+4 ✅ 5,496/0.000% · 5 ✅ · 6 ✅ · 7 ✅.
+
+**It took SEVEN corrections, and SIX were the oracle, not the analyzer:**
+
+| # | the oracle's error | reported first |
+|---|---|---|
+| 1 | ARM 2 keyed a resolved child by `target_external` (null on a resolved row) | **7,072 of 7,072** fields "missing" |
+| 2 | read EVERY `contains` row, including MARKDOWN (`Design decisions -> Types`) | non-graphql rows in the population |
+| 3 | scored Go rows (`Context`, `Time`, `Client` from `generated.go`) as graphql edges | 5,313 phantom wrong |
+| 4 | adjudicated built-in scalars (`String` 1,880, `Int` 769, `Boolean` 473, `ID` 429) | 3,560 phantom misses |
+| 5 | treated ALL of `testdata/` as invalid, including valid schemas | 295 phantom wrong bindings |
+| 6 | name-keyed ARM 2 across a corpus where **`Query` is declared in 21 files** | 1,452 phantom misses |
+| 7 | field parser read ARGUMENTS as fields (`after`, `before`, `first`, `last`) | 1,440 phantom misses |
+| **8** | **one real class**: `uses:F` — a single capital F, a field selection | 1 phantom wrong, then 0 |
+
+**Six of seven were the instrument.** Only the last was a scoping judgement, and none was an analyzer defect.
+The arms that can actually find a wrong binding came back exactly zero.
+
+**lua — a real RESOLUTION, not a refusal.** A delegated lane found that
+`Recv.field = function(...) end` published **no symbol at all** (`extractAssignment` skips non-identifier
+LHS as "not a declaration" — true for `M.count = 1`, false for `M.fn = function() end`). Fixed in
+`extractFieldFunctionDeclaration`: **109 declaration sites** now publish a method symbol, 61 call sites carry
+the edge, and a **361-row CONTROL** shows value assignments publish nothing (no flooding). Lead re-ran the
+falsifier: 3/3, and independently falsified it — **exit 1 disabled, 0 restored.**
+
 ### 1.51 PROTOBUF: CRITERION 4 MET — 946 decided, 0.000% wrong, all three arms (2026-12-13)
 
 `S2-25` said criterion 4 was **blocked** for nine lanes because their toolchains are not installed. For
