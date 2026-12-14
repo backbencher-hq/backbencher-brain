@@ -136,6 +136,52 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.54 TWO HONEST WRONG-RATES, AND ONE STORE THAT IS INVALID (2026-12-13)
+
+**The owner asked for the most honest work, so the headline is that two of these three lanes did NOT
+produce 0.000% — and that is the correct outcome, not a failure to hide.**
+
+**lua — criterion 4: 825 decided, 57 wrong, 6.909% (lead re-ran, reproduced):**
+
+```
+ARM 1 plant-target : 124 decided · 52 NOT bound to their corpus module
+ARM 2 plant-plant  : 692 decided ·  2 declared-not-published
+ARM 3 control-open :   9 decided ·  3 WRONGLY bound
+undecidable (excluded): 4,248
+DECIDED 825 · WRONG 57 · 6.909%      quotable (>=500)
+```
+
+**ARM 2 is essentially clean (2 of 692).** ARM 1's 52 split into **44 cross-file mis-binds + 8 unbound**, and
+the mis-binds are a REAL analyzer class: `require('luassert.assert')` records
+`importProjectFile = lua/luassert/assert.lua` (correct) yet binds `target_symbol_id` to
+`lua/luassert/array.lua` — a module whose only relation is a shared leaf `assert`. That is the
+evidence-wrong-key shape this ledger has documented before, and it is the first time an oracle has CAUGHT it.
+
+**Eight corrections, and NONE was the analyzer's** — plus one provenance limit the lane disclosed rather
+than scored: the lua store predates commit `96750211e`, so `Recv.field = function` has 109 sites and **0
+symbols in this store** while `function Recv.field()` publishes 29 of 29. Those **511 rows were excluded as
+store-predates-fix**, not counted as defects. Scoring them would have re-reported an already-fixed bug —
+exactly the trap `R6` warns about in reverse.
+
+**solidity — criterion 4: 1,419 decided, 73 wrong, 5.144%, and the rate is ONE class:**
+
+All 73 are `@openzeppelin/contracts/...` imports. The corpus's own `remappings.txt` says
+`@openzeppelin/contracts/=contracts/`, so `"@openzeppelin/contracts/utils/Strings.sol"` **IS**
+`contracts/utils/Strings.sol` — file present, module symbol present, and the analyzer stamps them
+`declared-external` anyway. `grep -rn remapping src/` returns **nothing**: the resolver has no remapping
+support at all.
+
+**The proof is a control inside the data**: the SAME target files bind **798 of 798** when the import is
+written relatively (`./Strings.sol`). Path spelling is the only difference. Net of this one class the other
+1,346 decided rows are 0.000%. `forge-std/Test.sol` correctly stays external — its remap target
+`lib/forge-std/src` holds 0 `.sol` (empty submodule), and the oracle honours the remapping and still calls
+it absent.
+
+**erlang — ITS STORE IS INVALID AND MUST NOT BE QUOTED.** First-ever index died mid-run (the lock was taken
+by `dart-post` while it was in flight) and left **876,552 edges with 876,474 GAP and 78 resolved** — a
+0.0% coverage that measures an abandoned run, not the lane. Third time this has happened (scala, then this).
+An interrupted index is not a partial measurement; it is no measurement.
+
 ### 1.53 CLOJURE'S `uses` IS NOT A RESOLVER DEFECT — "zero resolved" is the correct answer (2026-12-13)
 
 The goal's own START-FROM line says **"uses 0/2,724 resolved"**, and I have reported it as a failure for

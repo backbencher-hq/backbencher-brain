@@ -1,0 +1,124 @@
+  [arm3-control] 3 external module bound ACROSS files:
+      imports:ffi src=lua/plenary/path.lua:439 bound->ffi in lua/plenary/strings.lua (module not in corpus; cross-file leaf collision)
+      imports:ffi src=lua/plenary/scandir.lua:335 bound->ffi in lua/plenary/strings.lua (module not in corpus; cross-file leaf collision)
+      imports:jit.profile src=lua/plenary/profile/p.lua:45 bound->profile in lua/plenary/profile.lua (module not in corpus; cross-file leaf collision)
+  [arm1-breakdown] 44 cross-file mis-bind · 8 unbound/contradictory
+  [arm1-refused] 35 row(s) withdrawn by a store policy (excluded, not scored):
+      imports:plenary.path src=lua/plenary/log.lua:10 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.path src=scripts/update_filetypes_from_github.lua:40 refused-non-code-target-language importProjectFile=-
+      imports:plenary.curl src=scripts/update_filetypes_from_github.lua:41 refused-production-to-test-declaration importProjectFile=-
+      imports:plenary.path src=lua/plenary/test_harness.lua:1 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.job src=lua/plenary/test_harness.lua:2 refused-non-code-target-language importProjectFile=lua/plenary/job.lua
+      imports:plenary.job src=lua/plenary/curl.lua:37 refused-non-code-target-language importProjectFile=lua/plenary/job.lua
+      imports:plenary.path src=lua/plenary/curl.lua:38 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.job src=tests/manual/large_job_spec.lua:3 refused-non-code-target-language importProjectFile=-
+      imports:plenary.job src=tests/plenary/async_testing_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.context_manager src=tests/plenary/context_manager_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.path src=tests/plenary/context_manager_spec.lua:3 refused-non-code-target-language importProjectFile=-
+      imports:plenary.filetype src=tests/plenary/filetype_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.path src=lua/plenary/filetype.lua:1 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.job src=tests/plenary/job_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.scandir src=lua/plenary/path.lua:602 refused-non-code-target-language importProjectFile=lua/plenary/scandir.lua
+      imports:plenary.scandir src=lua/plenary/path.lua:655 refused-non-code-target-language importProjectFile=lua/plenary/scandir.lua
+      imports:plenary.path src=lua/plenary/scandir.lua:1 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.path src=lua/plenary/strings.lua:1 refused-non-code-target-language importProjectFile=lua/plenary/path.lua
+      imports:plenary.path src=tests/plenary/path_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.scandir src=tests/plenary/popup_requires_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.path src=tests/plenary/popup_requires_spec.lua:2 refused-non-code-target-language importProjectFile=-
+      imports:plenary.popup src=tests/plenary/popup_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.scandir src=tests/plenary/scandir_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.path src=tests/plenary/scandir_spec.lua:157 refused-non-code-target-language importProjectFile=-
+      imports:plenary.strings src=tests/plenary/strings_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.window src=lua/plenary/popup/init.lua:9 refused-non-code-target-language importProjectFile=lua/plenary/window/init.lua
+      imports:plenary.strings src=lua/plenary/window/border.lua:1 refused-non-code-target-language importProjectFile=lua/plenary/strings.lua
+      imports:plenary.async src=tests/plenary/async/util_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.job src=tests/plenary/job/validation_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.async src=tests/plenary/async/async_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.async src=tests/plenary/async/channel_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.async src=tests/plenary/async/condvar_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.async src=tests/plenary/async/semaphore_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.async src=tests/plenary/async/test_spec.lua:1 refused-non-code-target-language importProjectFile=-
+      imports:plenary.vararg.rotate src=lua/plenary/vararg/init.lua:2 refused-production-to-test-declaration importProjectFile=lua/plenary/vararg/rotate.lua
+lua source oracle over <corpus-root>/bb_tests/repositories/plenary.nvim
+  corpus: 113 .lua files · 688 declarations · 304 module names
+  ARM 1 plant-target : 124 decided · 52 require(s) NOT bound to their corpus module
+  ARM 2 plant-plant  : 692 decided · 2 declaration(s) missing a symbol / bare call unbound
+  ARM 3 control-open : 9 decided · 3 WRONGLY bound to a project symbol
+  undecidable (excluded, not folded in): 4248
+        1241  arm2: name not uniquely declared (or not declared at all)
+         671  arm3: receiver is a parameter/local in scope of its file
+         652  arm3: stdlib/host receiver
+         418  arm3: receiver IS a table declared in the corpus
+         365  arm2: lua stdlib method name
+         290  arm2: assignment-form decl, store predates the assignment-form fix
+         221  arm2: unique decl is assignment-form, store predates the fix
+         148  arm3: stdlib method name on a colon call
+          82  arm2: qualified name declared more than once
+          65  arm3: single-letter receiver
+          63  arm2: lua builtin/global name
+          33  arm1: policy refusal (refused-non-code-target-language)
+          23  arm2: call has a receiver, not a bare call
+           9  arm1: module not in corpus
+           2  arm1: policy refusal (refused-production-to-test-declaration)
+  [arm1] 52 offending row(s):
+      imports:luassert.assert src=lua/luassert/spy.lua:2 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/stub.lua:2 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.spy src=lua/luassert/stub.lua:3 want=lua/luassert/spy.lua importProjectFile=lua/luassert/spy.lua bound->lua/luassert/mock.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.namespaces src=lua/luassert/util.lua:313 want=lua/luassert/namespaces.lua importProjectFile=lua/luassert/namespaces.lua bound->scripts/generate_luassert_types.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.log src=lua/plenary/test_harness.lua:5 want=lua/plenary/log.lua importProjectFile=lua/plenary/log.lua bound->scripts/update_filetypes_from_github.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.compat src=lua/plenary/curl.lua:39 want=lua/plenary/compat.lua importProjectFile=lua/plenary/compat.lua bound->lua/plenary/job.lua  [CROSS-FILE MIS-BIND]
+      imports:say src=lua/luassert/assert.lua:1 want=lua/say.lua importProjectFile=lua/say.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.namespaces src=lua/luassert/assert.lua:9 want=lua/luassert/namespaces.lua importProjectFile=lua/luassert/namespaces.lua bound->scripts/generate_luassert_types.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.profile.lua_profiler src=tests/manual/large_job_spec.lua:4 want=lua/plenary/profile/lua_profiler.lua importProjectFile=- bound->-
+      imports:plenary.functional src=tests/plenary/functional_spec.lua:1 want=lua/plenary/functional.lua importProjectFile=- bound->-
+      imports:plenary.iterators src=tests/plenary/iterators_spec.lua:1 want=lua/plenary/iterators.lua importProjectFile=- bound->-
+      imports:plenary.functional src=tests/plenary/iterators_spec.lua:2 want=lua/plenary/functional.lua importProjectFile=- bound->-
+      imports:luassert src=scripts/generate_luassert_types.lua:1 want=lua/luassert/init.lua importProjectFile=- bound->-
+      imports:luassert.assert src=lua/luassert/assertions.lua:9 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:say src=lua/luassert/assertions.lua:12 want=lua/say.lua importProjectFile=lua/say.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/init.lua:1 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assertions src=lua/luassert/init.lua:8 want=lua/luassert/assertions.lua importProjectFile=lua/luassert/assertions.lua bound->scripts/generate_luassert_types.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.modifiers src=lua/luassert/init.lua:9 want=lua/luassert/modifiers.lua importProjectFile=lua/luassert/modifiers.lua bound->scripts/generate_luassert_types.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.namespaces src=lua/luassert/match.lua:1 want=lua/luassert/namespaces.lua importProjectFile=lua/luassert/namespaces.lua bound->scripts/generate_luassert_types.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/modifiers.lua:2 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.compat src=lua/plenary/iterators.lua:10 want=lua/plenary/compat.lua importProjectFile=lua/plenary/compat.lua bound->lua/plenary/job.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.util src=lua/plenary/async/api.lua:1 want=lua/plenary/async/util.lua importProjectFile=lua/plenary/async/util.lua bound->lua/luassert/util.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.errors src=lua/plenary/async/async.lua:3 want=lua/plenary/errors.lua importProjectFile=lua/plenary/errors.lua bound->lua/plenary/async_lib/async.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.async src=lua/plenary/async/uv_async.lua:1 want=lua/plenary/async/async.lua importProjectFile=lua/plenary/async/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.async src=lua/plenary/async_lib/uv_async.lua:1 want=lua/plenary/async_lib/async.lua importProjectFile=lua/plenary/async_lib/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/formatters/init.lua:2 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.match src=lua/luassert/formatters/init.lua:3 want=lua/luassert/match.lua importProjectFile=lua/luassert/match.lua bound->lua/luassert/matchers/composite.lua  [CROSS-FILE MIS-BIND]
+      imports:say src=lua/luassert/languages/en.lua:1 want=lua/say.lua importProjectFile=lua/say.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/matchers/composite.lua:1 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:say src=lua/luassert/matchers/composite.lua:3 want=lua/say.lua importProjectFile=lua/say.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.async src=lua/plenary/async/control.lua:1 want=lua/plenary/async/async.lua importProjectFile=lua/plenary/async/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.async src=lua/plenary/async/init.lua:15 want=lua/plenary/async/async.lua importProjectFile=lua/plenary/async/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.async src=lua/plenary/async/lsp.lua:1 want=lua/plenary/async/async.lua importProjectFile=lua/plenary/async/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.util src=lua/plenary/async/tests.lua:1 want=lua/plenary/async/util.lua importProjectFile=lua/plenary/async/util.lua bound->lua/luassert/util.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.async src=lua/plenary/async/util.lua:1 want=lua/plenary/async/async.lua importProjectFile=lua/plenary/async/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.vararg src=lua/plenary/async/util.lua:2 want=lua/plenary/vararg/init.lua importProjectFile=lua/plenary/vararg/init.lua bound->lua/plenary/async/async.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.async src=lua/plenary/async_lib/init.lua:6 want=lua/plenary/async_lib/async.lua importProjectFile=lua/plenary/async_lib/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.util src=lua/plenary/async_lib/init.lua:8 want=lua/plenary/async_lib/util.lua importProjectFile=lua/plenary/async_lib/util.lua bound->lua/luassert/util.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.async src=lua/plenary/async_lib/lsp.lua:1 want=lua/plenary/async_lib/async.lua importProjectFile=lua/plenary/async_lib/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.async src=lua/plenary/async_lib/tests.lua:1 want=lua/plenary/async_lib/async.lua importProjectFile=lua/plenary/async_lib/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.util src=lua/plenary/async_lib/tests.lua:2 want=lua/plenary/async_lib/util.lua importProjectFile=lua/plenary/async_lib/util.lua bound->lua/luassert/util.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async_lib.async src=lua/plenary/async_lib/util.lua:1 want=lua/plenary/async_lib/async.lua importProjectFile=lua/plenary/async_lib/async.lua bound->lua/plenary/async_lib/api.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.compat src=lua/plenary/scandir.lua:4 want=lua/plenary/compat.lua importProjectFile=lua/plenary/compat.lua bound->lua/plenary/job.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.compat src=tests/plenary/path_spec.lua:3 want=lua/plenary/compat.lua importProjectFile=- bound->lua/plenary/job.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.collections.py_list src=tests/plenary/py_list_spec.lua:1 want=lua/plenary/collections/py_list.lua importProjectFile=- bound->-
+      imports:plenary.iterators src=tests/plenary/py_list_spec.lua:2 want=lua/plenary/iterators.lua importProjectFile=- bound->-
+      imports:plenary.vararg src=tests/plenary/rotate_spec.lua:1 want=lua/plenary/vararg/init.lua importProjectFile=- bound->lua/plenary/async/async.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.stub src=tests/plenary/scandir_spec.lua:3 want=lua/luassert/stub.lua importProjectFile=- bound->lua/luassert/mock.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.window.border src=lua/plenary/popup/init.lua:8 want=lua/plenary/window/border.lua importProjectFile=lua/plenary/window/border.lua bound->lua/plenary/window/float.lua  [CROSS-FILE MIS-BIND]
+      imports:luassert.assert src=lua/luassert/matchers/core.lua:9 want=lua/luassert/assert.lua importProjectFile=lua/luassert/assert.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:say src=lua/luassert/matchers/core.lua:12 want=lua/say.lua importProjectFile=lua/say.lua bound->lua/luassert/array.lua  [CROSS-FILE MIS-BIND]
+      imports:plenary.async.structs src=tests/plenary/async/deque_spec.lua:1 want=lua/plenary/async/structs.lua importProjectFile=- bound->-
+  [arm2] 2 offending row(s):
+      calls:sleep src=lua/plenary/async_lib/util.lua:52 declared once at tests/plenary/async/util_spec.lua:51 — unbound
+      calls:push src=tests/plenary/py_list_spec.lua:39 declared once at lua/plenary/collections/py_list.lua:80 — unbound
+  [arm3] 3 offending row(s):
+      imports:ffi src=lua/plenary/path.lua:439 bound->ffi in lua/plenary/strings.lua (module not in corpus; cross-file leaf collision)
+      imports:ffi src=lua/plenary/scandir.lua:335 bound->ffi in lua/plenary/strings.lua (module not in corpus; cross-file leaf collision)
+      imports:jit.profile src=lua/plenary/profile/p.lua:45 bound->profile in lua/plenary/profile.lua (module not in corpus; cross-file leaf collision)
+  DECIDED 825 · WRONG 57 · wrong-rate 6.909%
+  VERDICT: quotable — 825 decided rows meets the >=500 floor

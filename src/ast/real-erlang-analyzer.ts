@@ -250,6 +250,15 @@ interface ErlangContext {
    */
   macroAtoms: Map<string, string>
   /**
+   * EVERY macro name this file `-define`s, whatever its body. Filled by the same pre-pass that
+   * fills `macroAtoms`, from the same `pp_define` nodes — but `macroAtoms` only records the
+   * subset whose body is ONE bare atom (that is all a `-module(?M)` needs), so it cannot answer
+   * "is this macro declared in this file". This set can, and it is the CONTROL for the
+   * preprocessor-externality claim: a macro declared here IS resolvable and must never be
+   * published as an external target.
+   */
+  declaredMacros: Set<string>
+  /**
    * "name/arity" -> the LINE of the `-nifs` attribute that declared it.
    *
    * The line is kept because for an entry with no Erlang clause this attribute is
@@ -334,6 +343,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       fnBranches: new Map(),
       specs: new Map(),
       macroAtoms: new Map(),
+      declaredMacros: new Set(),
       nifEntries: new Map(),
       onLoadEntries: new Map(),
       functionSymbolByKey: new Map(),
@@ -702,6 +712,11 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       const lhs = this.getChildByType(form, "macro_lhs")
       const nameNode = lhs ? (this.getChildByType(lhs, "var") ?? this.getChildByType(lhs, "atom")) : undefined
       if (!nameNode?.text) continue
+      // EVERY declared macro name, before any body test. This is the file's own macro
+      // DECLARATION LIST, read from `pp_define` nodes and never from source text: the name is the
+      // `var`/`atom` child of `macro_lhs`. It is what makes the externality claim in
+      // `processMacroUse` falsifiable — a macro in this set is resolvable in this file.
+      ctx.declaredMacros.add(nameNode.text)
       // Only a body that is EXACTLY one atom is expandable without running the
       // preprocessor. `-define(X, some:expression)` or a concatenation stays
       // unresolved, and the module name stays unknown — which is the honest
@@ -2092,27 +2107,52 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     //    list instead of filing them under a cause that says the corpus failed to declare them.
     //    The claim carries the list itself, so a reviewer diffs one array to see what is being
     //    excused, and a target NOT in the list is REFUTED rather than sheltered.
-    // C. ANY OTHER MACRO. Unchanged: a user macro may be defined in this file, in an `-include`d
-    //    header, or nowhere, and the existing edge is the honest statement.
+    // C. ANY OTHER MACRO. A user macro may be defined in this file, in an `-include`d header, or
+    //    nowhere, and the existing edge is the honest statement.
+    //
+    // C1. A PREDEFINED MACRO IS A PROVEN EXTERNAL TARGET, under the TWO-VALUED rule that matters:
+    //     a macro is resolved by the PREPROCESSOR, so no declaration of it can ever exist in the
+    //     project, in a header, or anywhere else — an edge to it cannot bind and its target IS
+    //     outside. This reverses R69's earlier refusal to claim it, and the reason R69 refused
+    //     does not survive: R69 rejected the claim because claiming `?MODULE` external would put
+    //     the row OUTSIDE the resolution logic it had just used to file 14,910 rows under
+    //     `strict-absent`. But `strict-absent` was a made-up vocabulary, and "the target does not
+    //     resolve, and cannot" is exactly what `isExternalTarget` records — the very definition
+    //     this lane's P1 census used to bucket 309 preprocessor-macro rows. Two claims about one
+    //     fact, one of them uncountable, is the shape this programme removes.
+    //
+    //     THE CONTROL, and why it is not a courtesy: `-define(FOO, foo).` + `?FOO` is a macro that
+    //     RESOLVES — the pre-pass recorded the declaration, so `ctx.declaredMacros` holds it and
+    //     the external claim is NOT made. `?MODULE` can never be in that set (no program can
+    //     `-define` it for `epp`), but a program CAN `-define` a macro named like a builtin in
+    //     principle, and on that day the file's own declaration wins. The test is the file's own
+    //     `pp_define` list, never a text grep.
+    //
+    //     Both branches keep the macro-use reference; only the CLAIM differs. A locally declared
+    //     macro stays exactly the row it was.
     if (PREDEFINED_MACROS.has(nameNode.text)) {
-      this.pushRel(
-        ctx,
-        source,
-        nameNode.text,
-        ASTEngine.RelationshipType.References,
-        1.0,
-        {
-          erlangSpecific: true,
-          context: "macro use",
-          predefinedMacro: nameNode.text,
-          // THE CLAIM, carried on the edge: a predefined macro expands to a compile-time value
-          // and names no declaration in this project or any other.
-          languageNamespace: [...PREDEFINED_MACROS],
-          languageNamespacePolicy: "strict-absent",
-        },
-        line,
-      )
-      return
+      if (!ctx.declaredMacros.has(nameNode.text)) {
+        this.pushRel(
+          ctx,
+          source,
+          nameNode.text,
+          ASTEngine.RelationshipType.References,
+          1.0,
+          {
+            erlangSpecific: true,
+            context: "macro use",
+            predefinedMacro: nameNode.text,
+            // R69's priced claim is kept AND the store-facing externality is now stated, so a
+            // reader of either vocabulary sees the same fact rather than two rival ones.
+            languageNamespace: [...PREDEFINED_MACROS],
+            languageNamespacePolicy: "strict-absent",
+            isExternalTarget: true,
+            externalReason: "erlang-preprocessor-builtin",
+          },
+          line,
+        )
+        return
+      }
     }
 
     this.pushRel(

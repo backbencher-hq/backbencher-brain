@@ -313,6 +313,27 @@ edge is a heuristic guess** — the corpus dual lens reports a heuristic class o
   16,693 → **1,783**. Measured on `otp/erts/preloaded/src/erlang.erl` and pinned by
   the fixture `erlang/predefined-macros-r69`, whose `?MYMAC` forbid row fails the
   fixture if the analyzer simply claims **every** `?THING`.
+  **AND THEY ARE NOW `isExternalTarget` (2026-12-13, lane P1).** R69's refusal to claim them
+  external did not survive: `strict-absent` is a vocabulary this lane invented, whereas "the
+  target does not resolve **and cannot**" is exactly what the store's `isExternalTarget` records
+  — and it is the definition the lane's own P1 census used to bucket the 309 preprocessor-macro
+  rows as a CERTAIN external class (7.6% of the absent mass). A macro is resolved by the
+  PREPROCESSOR, so no declaration of a builtin can exist in the project, in an `-include`d
+  header, or anywhere else. Both claims now ride the row (`languageNamespace` + `strict-absent`
+  kept, `isExternalTarget: true` + `externalReason: "erlang-preprocessor-builtin"` added), so a
+  reader of either vocabulary sees one fact instead of two rival ones.
+  **THE CONTROL IS THE CLAIM'S FALSIFIER**: a macro the *same file* `-define`s is resolvable and
+  is NOT claimed external. The test is the file's own `pp_define` list, read through the AST into
+  `ctx.declaredMacros` — never a source-text grep. Verifier:
+  `validation/second-lanes/erlang/verify-preprocessor.ts` (checks: builtin claimed external ·
+  locally defined NOT claimed, non-vacuously · >=20 builtin rows). Reverting the stamp makes it
+  exit 1; so does claiming **every** macro use external.
+  **MEASURED, 100-file walk of `otp/lib`** (deterministic sorted walk, `npx tsx
+  validation/second-lanes/erlang/verify-preprocessor.ts`): 100 files · 356 macro-use rows ·
+  **54 builtin rows, all 54 now `isExternalTarget`** (0 before) · **279 rows are uses of macros
+  their own file `-define`s, 0 of them claimed external** · 0 builtin names locally declared.
+  **Full `otp/lib`, 3,899 files:** 125,716 macro-use rows · **12,397 builtin rows changed class**
+  · 42,431 locally-defined rows, **0** over-claimed.
   **BUILTIN TYPES ARE NOT THE SAME CASE and are deliberately NOT claimed**: `atom()`,
   `term()`, `string()` are *declarable*, and `erlang.erl` declares them itself
   (`-type atom() :: atom().`) — 21,932 of their reference rows are AMBIGUOUS, which
