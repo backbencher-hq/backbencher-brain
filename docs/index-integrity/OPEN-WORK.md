@@ -3810,3 +3810,63 @@ to its own declaration. The lane refused to ship this from a one-corpus count, w
 17 `decorates @available -> private var available` bindings from round 7 are still present and still
 FALSE. Removing them gives 11,515 resolved / GAP 1,416 with the contract still closed. A known-wrong
 binding that survives a round is worse than one that was never made.
+
+---
+
+## 56. THE HEAP FLAG I GAVE EVERY LANE WAS LARGER THAN THE MACHINE (2026-12-14)
+
+### The bug
+
+Every brief I have issued this campaign carries:
+
+```
+NODE_OPTIONS="--max-old-space-size=14336"
+```
+
+**The box has 15,860 MB total and, at the time of writing, 6,386 MB available.** I have been
+instructing every lane to permit a 14 GB heap on a machine that cannot supply half of it.
+
+That is not a conservative default that gets ignored — `--max-old-space-size` is the ceiling the GC
+is allowed to reach before it works hard. Set above physical availability, it lets the heap balloon
+into swap and the kernel OOM-killer terminates the process with no JS error and no stack. **The
+symptom is a silent death at whatever phase happens to be allocating.**
+
+### What it explains
+
+Dart's `--post` has now died twice at `[1/10] resolving cross-file relationships…`:
+
+```
+run 1 (15:19:18 -> 16:39): 4 log lines, 0 phases complete, no error message
+run 2 (earlier --force):   same phase, same silence
+```
+
+and the log for the second run contains **exactly 4 lines and no error**. A JavaScript exception
+would have printed. An OOM kill does not — which is why I have twice attributed a dead run to a
+"deadlock" or a "frozen phase" when the process was being killed by the machine.
+
+Dart's store is 5.2 GB — the largest in the fleet — and its derive phase is the most memory-hungry
+work in this campaign. It is exactly the workload that would hit a mis-sized ceiling first.
+
+### The correction
+
+**Heap must be sized to AVAILABLE memory, not to total or to a round number.** For this box:
+
+```
+available ~6.4 GB  ->  --max-old-space-size=4096   (leave headroom for SQLite page cache + V8 off-heap)
+```
+
+A store of 5.2 GB does not need a 14 GB heap; it needs the working set plus slack. When a lane hits a
+genuine heap limit, the failure is a visible `JavaScript heap out of memory` — which is a diagnosis.
+An OOM kill is not.
+
+### The rule
+
+**Never set a resource ceiling above what the machine can actually supply.** A limit that cannot be
+reached does not bound anything; it only removes the guard rail that would have failed loudly. This is
+the same class as the rest of this campaign's defects — a guarantee that is stated but not enforced —
+except here the guarantee was mine, given to twelve lanes, for ten days.
+
+### Owed
+
+Dart's `--post` re-run with `--max-old-space-size=4096`, watched to completion, with the constructor
+candidate set (2,525) as the acceptance number.
