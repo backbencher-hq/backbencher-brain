@@ -1409,6 +1409,60 @@ the residue is real and counted (3,849 of the 5,645 moved to an `extOK` claim ve
 carries a `.lua` file this module name names* — and nothing about symbols, so it never raises
 `resolved`.
 
+### The file claim was EVIDENCE THE BINDER IGNORED — the cross-file mis-bind, CLOSED
+
+The `importProjectFile` claim above was read by the incoming gate (which CONFIRMS it and discards it)
+and by **nothing in the resolution machinery**. So a `require` row whose analyzer had already statted
+the module file went on to the generic name arms (`r2-bare-name`, `i13-ranked`,
+`structural-declared-both-ends`), which match the edge's TARGET SPELLING or its LEAF against the
+symbol table — and the leaf wins wherever it is declared first.
+
+**MEASURED on the lua store** (`.tmp-s2-lua`, 122 files): of 77 bound `imports` rows carrying a claim,
+**59 resolved into a file other than the one they claim**, 18 into the right one. The oracle's own
+witness, quoted verbatim by `oracle-lua.ts` ARM 1:
+
+    require("luassert.assert")  in  lua/luassert/spy.lua
+      metadata.importProjectFile = lua/luassert/assert.lua      (CORRECT)
+      target_symbol_id           ->  lua/luassert/array.lua     (a file whose only relation
+                                                                 to the import is a member named `assert`)
+
+That is the "correct evidence, wrong key" class, and **a wrong binding is worse than no binding**: the
+store carries, on the row itself, the evidence that refutes its own answer. The gate scored 44 of the
+57 wrong decided require edges as cross-file mis-binds for exactly this reason.
+
+**THE RULE, now enforced in `resolveImportTargets`** (`applyImportFileClaims`,
+`src/ast/import-resolution.ts`). It reads the CLAIMED population (not the unbound one — the defect is
+a row that already carries a refuted target) and applies, in order:
+
+1. the claimed file publishes exactly ONE file-identity symbol (`module`, else `namespace`, the two
+   `FILE_DEPENDENCY_SYMBOL_TYPES` the file-dependency lane already binds) -> bind it;
+2. else the item's LEAF is declared EXACTLY ONCE in the claimed file -> bind it;
+3. else DETACH. A row whose own metadata names a different file is never re-pointed at a same-leaf
+   symbol elsewhere, and is never left pointing at one.
+
+A row already pointing into its claimed file is untouched (the idempotence gauge, `claimsHonoured`). A
+claim naming a file this store does not hold is left to the other arms and tagged
+`file-claim-names-no-indexed-file`: a claim the store cannot check is not evidence about *which* file,
+and forcing it would be the mirror of this defect. The claim key itself is read tolerantly (bare string
+in this lane, array in the conserved lanes).
+
+**MEASURED, before -> after, on the same store** (`validation/second-lanes/lua/verify-import-binding.ts`,
+which runs the REAL pass over a copy): cross-file mis-binds **59 -> 0**, correctly-in-claimed-file
+**18 -> 35**, detaching **52** rows that had been pointing elsewhere and whose claimed file offers no
+in-file identity (`luassert.assert` declares no symbol named `assert`; `luassert.spy` declares the name
+twice, so a choice there would be a guess). Claiming rows 116, unclaimed bound rows 22 unchanged and
+**0** of them forced by this rule (the control arm).
+
+**FALSIFIED BY THE ONE LINE THE FIX ADDS**: with the `applyImportFileClaims` call replaced by a no-op
+and nothing else changed, the same verifier reads **59 mis-binds -> 59** and **2 of 3 checks red (exit
+1)**; restored, **0 -> 0 (exit 0)**. The pass is a fixed point: asked a second time over the store it
+just corrected it writes **0** bindings and counts **35** already honoured.
+
+**What it does not claim**: this does not make lua's `imports` rows *resolved* — the claim asserts a
+file, not a declaration, exactly as section above states, and 52 rows that could only have been bound
+by a guess are now honestly detached. It also does not touch the residue the claim never named
+(`luarocks.*`, `tap`, the rocks this corpus does not vendor).
+
 ### The lane's largest cause, RULED and now BOUNDED from the gate's own two tables
 
 The largest not-resolved class is `uses` on `luaSpecific+relationshipType` — **44,797** (41,424 amb +

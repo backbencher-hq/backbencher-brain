@@ -779,6 +779,16 @@ export interface ImportResolutionOutcome {
   scanned: number
   resolved: number
   byReason: Record<string, number>
+  /** Rows carrying `metadata.importProjectFile` that were BOUND (or re-bound) to the file the
+   *  analyzer named. Counted separately from `resolved` so the file-claim rule's own work is
+   *  visible rather than folded into a number the name arms also raise. */
+  claimsBound: number
+  /** Rows whose claim was already honoured — they point into the claimed file. The idempotence
+   *  gauge: a second run over the same store counts this and writes nothing. */
+  claimsHonoured: number
+  /** Rows DETACHED because they pointed into another file and the claimed file offers no
+   *  in-file identity to bind to. The one branch that removes a target. */
+  claimsDetached: number
 }
 
 /**
@@ -1965,6 +1975,170 @@ export function resolveRankedBareNameTargets(
  * file is recovered by `loadImportInputs` (source symbol, id anchor, or path).
  * The two scopes are alternatives; either alone, or both together.
  */
+
+// ────────────────────────────────────────────────────────────────────────────────────────────
+// THE FILE CLAIM, ENFORCED AS A BINDING RULE (see the call site for the measured defect).
+// ────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The one reading of `metadata.importProjectFile` in this file. The key is an ARRAY in the
+ * conserved lanes (`file-claim-resolution.ts` states the contract) and a BARE STRING in the lua
+ * lane (`real-lua-analyzer.ts:1418` writes `importProjectFile: fileClaim`), so both spellings are
+ * read. Returns `null` for anything that is not a non-empty path — a row whose claim is absent,
+ * empty or of an unknown JSON type states nothing about a file.
+ */
+export function importProjectFileClaim(metadata: unknown): string | null {
+  const raw = (metadata as { importProjectFile?: unknown } | null | undefined)?.importProjectFile
+  const first = Array.isArray(raw) ? raw[0] : raw
+  if (typeof first !== "string") return null
+  const trimmed = first.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+/**
+ * Bind every claiming row to the file its analyzer named, or detach it.
+ *
+ * Runs AFTER the planner and BEFORE the diagnostic classification, so the reason counts below
+ * describe the population the claim rule did not decide rather than a population it silently
+ * rewrote. Writes only `target_symbol_id`, `is_cross_file` and two metadata keys; the claim
+ * itself (`importProjectFile`) is left exactly as the analyzer wrote it, because it is the
+ * evidence this pass is enforcing, not a value this pass produces.
+ */
+export function applyImportFileClaims(
+  db: MinimalDb,
+  projectId: string,
+  files: ImportResolutionInputs["files"],
+  symbols: ImportResolutionInputs["symbols"],
+  scope: { onlyRowIds?: Set<string>; onlySourceFileIds?: string[] } = {},
+  out: ImportResolutionOutcome = { scanned: 0, resolved: 0, byReason: {}, claimsBound: 0, claimsHonoured: 0, claimsDetached: 0 },
+): ImportResolutionOutcome {
+  const bump = (k: string) => { out.byReason[k] = (out.byReason[k] ?? 0) + 1 }
+  // ── THE ROW SET IS THE CLAIMED POPULATION, NOT THE UNBOUND ONE ─────────────────────────────
+  //
+  // This arm exists to REFUTE a binding, so it must see rows that ALREADY carry a target: the
+  // defect is a bound row whose target contradicts its own metadata. `resolveImportTargets`'s
+  // `rows` are only the unbound ones, so the population is read here, on the same predicate the
+  // analyzer writes (`metadata.importProjectFile IS NOT NULL`) plus the same bounded-run scope.
+  const rowIds = scope.onlyRowIds
+  const scoped = ownershipScope(db, projectId, scope.onlySourceFileIds, "r")
+  const projected = db.prepare(
+    `SELECT r.id AS id, r.target_external AS target_external, r.metadata AS metadata,
+            r.target_symbol_id AS currentTarget, ss.file_id AS sourceFileId
+      FROM brain_relationship r
+      LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+      WHERE r.project_id = ?
+        AND r.relationship_type = 'imports'
+        AND json_extract(COALESCE(r.metadata, '{}'), '$.importProjectFile') IS NOT NULL${scoped.clause}`,
+  ).all(projectId, ...scoped.args) as ImportTargetRow[]
+  for (const r of projected) {
+    if (typeof r.metadata === "string") {
+      try { r.metadata = JSON.parse(r.metadata) } catch { r.metadata = null }
+    }
+  }
+  const rows = rowIds ? projected.filter((r) => rowIds.has(r.id)) : projected
+  const fileIdByRel = new Map<string, string>()
+  for (const f of files) fileIdByRel.set(String(f.relativePath), String(f.fileId))
+  const fileIdBySymbol = new Map<string, string>()
+  for (const s of symbols) fileIdBySymbol.set(String(s.symbolId), String(s.fileId))
+  /** file id -> its file-identity symbols (module preferred) and its symbols by name. */
+  const identityByFile = new Map<string, string[]>()
+  const namespaceByFile = new Map<string, string[]>()
+  const byFileAndName = new Map<string, string[]>()
+  const fileLanguage = new Map<string, string>()
+  for (const f of files) fileLanguage.set(String(f.fileId), String(f.language ?? "").toLowerCase())
+  for (const s of symbols) {
+    const fid = String(s.fileId)
+    const type = String((s as { symbolType?: string }).symbolType ?? "")
+    if (type === FILE_DEPENDENCY_SYMBOL_TYPES[0]) {
+      const a = identityByFile.get(fid) ?? []
+      a.push(String(s.symbolId))
+      identityByFile.set(fid, a)
+    } else if (type === FILE_DEPENDENCY_SYMBOL_TYPES[1]) {
+      const a = namespaceByFile.get(fid) ?? []
+      a.push(String(s.symbolId))
+      namespaceByFile.set(fid, a)
+    }
+    const key = `${fid}\u0000${String(s.name)}`
+    const b = byFileAndName.get(key) ?? []
+    b.push(String(s.symbolId))
+    byFileAndName.set(key, b)
+  }
+
+  const update = db.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?,
+            is_cross_file = CASE WHEN ? IS NOT NULL AND ? != (
+                  SELECT file_id FROM brain_symbol WHERE id = ?
+                ) THEN 1 ELSE 0 END,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingBasis', 'import-project-file',
+              '$.bindingEvidence', ?)
+      WHERE id = ?`,
+  )
+  const detach = db.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingBasis', 'import-project-file',
+              '$.bindingEvidence', ?)
+      WHERE id = ?`,
+  )
+  const KEEP_EVIDENCE =
+    "the analyzer statted this import's module file on disk and recorded it as metadata.importProjectFile, so the binding is the file the source names; a same-named symbol in another file is a name coincidence and is never the target"
+  const DROP_EVIDENCE =
+    "the analyzer statted this import's module file on disk and recorded it as metadata.importProjectFile, so a target that resolved into a DIFFERENT file is refuted by the row's own evidence; it is detached rather than re-pointed, because no other file is claimed and a same-named symbol elsewhere is a coincidence"
+
+  for (const row of rows) {
+    const claim = importProjectFileClaim(row.metadata)
+    if (claim === null) continue
+    const claimedFileId = fileIdByRel.get(claim)
+    // A CLAIM THIS STORE CANNOT CHECK IS NOT EVIDENCE ABOUT WHICH FILE. The analyzer statted the
+    // path on the filesystem; this index may not hold it (unadmitted extension, skipped file).
+    // Forcing a row here would be the mirror of the defect, so the row is left to the other arms.
+    if (claimedFileId === undefined) { bump("file-claim-names-no-indexed-file"); continue }
+
+    // A ROW ALREADY POINTING INTO ITS CLAIMED FILE IS CORRECT AND IS LEFT ALONE, whatever basis
+    // it carries — this pass exists to refute a CROSS-FILE answer, not to re-label a right one.
+    const current = row.currentTarget ?? null
+    if (current !== null && fileIdBySymbol.get(String(current)) === claimedFileId) {
+      bump("file-claim-already-honoured")
+      out.claimsHonoured++
+      continue
+    }
+
+    const module = identityByFile.get(claimedFileId) ?? []
+    const namespace = namespaceByFile.get(claimedFileId) ?? []
+    const identity = module.length > 0 ? module : namespace
+    let target: string | null = null
+    if (identity.length === 1) {
+      target = identity[0]!
+    } else if (identity.length === 0) {
+      const leaf = String(row.target_external ?? "").split(/[.:]/).filter((s) => s.length > 0).pop() ?? ""
+      if (leaf.length > 0) {
+        const hits = byFileAndName.get(`${claimedFileId}\u0000${leaf}`) ?? []
+        if (hits.length === 1) target = hits[0]!
+      }
+    }
+
+    try {
+      if (target !== null && target !== current) {
+        const r = update.run(target, claimedFileId, claimedFileId, target, KEEP_EVIDENCE, row.id)
+        if (Number((r as { changes?: number })?.changes ?? 0) > 0) { out.claimsBound++; out.resolved++ }
+      } else if (target === null && current !== null) {
+        const r = detach.run(DROP_EVIDENCE, row.id)
+        if (Number((r as { changes?: number })?.changes ?? 0) > 0) out.claimsDetached++
+      } else {
+        // No in-file identity and no unique leaf: the row keeps the target it has only when it
+        // is already in the claimed file (handled above), so this branch is the NULL/NULL pair.
+        bump("file-claim-no-identity-in-claimed-file")
+      }
+    } catch {
+      // one bad row must not abandon the pass
+    }
+  }
+  return out
+}
+
 export function resolveImportTargets(
   db: MinimalDb,
   projectId: string,
@@ -1972,7 +2146,9 @@ export function resolveImportTargets(
 ): ImportResolutionOutcome {
   const byReason: Record<string, number> = {}
   const bump = (k: string) => { byReason[k] = (byReason[k] ?? 0) + 1 }
-  const out: ImportResolutionOutcome = { scanned: 0, resolved: 0, byReason }
+  const out: ImportResolutionOutcome = {
+    scanned: 0, resolved: 0, byReason, claimsBound: 0, claimsHonoured: 0, claimsDetached: 0,
+  }
   const inputs = loadImportInputs(db, projectId, {
     unresolvedOnly: true,
     ...(opts.onlySourceFileIds && opts.onlySourceFileIds.length > 0 ? { onlySourceFileIds: opts.onlySourceFileIds } : {}),
@@ -2050,6 +2226,45 @@ export function resolveImportTargets(
     } catch { /* one bad row must not abandon the pass */ }
   }
   out.resolved = resolved
+
+  // ══════════════════════════════════════════════════════════════════════════════════════════
+  // THE FILE CLAIM DECIDES THE BINDING — IT DOES NOT JUST DECORATE THE ROW.
+  //
+  // THE DEFECT THIS CLOSES, MEASURED ON THE LUA STORE (`.tmp-s2-lua`, 122 files).
+  //
+  // `require("luassert.assert")` in `lua/luassert/spy.lua` stores
+  // `metadata.importProjectFile = lua/luassert/assert.lua` — CORRECT, the analyzer statted the
+  // module file on disk — and `target_symbol_id` pointing into `lua/luassert/array.lua`, a file
+  // whose ONLY relation to the import is that it also declares a member named `assert`. The gate
+  // had already scored this class: 57 of 825 decided require edges wrong, 44 of them CROSS-FILE.
+  // A WRONG BINDING IS WORSE THAN NO BINDING, and the store held the disproof of its own answer
+  // on the same row.
+  //
+  // WHY IT HAPPENED. `metadata.importProjectFile` was written by the analyzers and read by the
+  // incoming gate (which CONFIRMS it and discards it) — but the binding passes never read it.
+  // So the row flowed on to the name arms: `r2-bare-name`, `i13-ranked`,
+  // `structural-declared-both-ends` matched the edge's TARGET SPELLING (`luassert.assert`) or
+  // its LEAF against the symbol table, and the leaf `assert` is declared in `array.lua`, so that
+  // is where the edge landed. The file claim is STRONGER EVIDENCE THAN A LEAF MATCH: it names a
+  // FILE the analyzer verified, and no name coincidence can outrank it.
+  //
+  // THE RULE, applied in this order to every row that carries a claim naming an admitted file:
+  //
+  //   1  the claimed file publishes exactly ONE file-identity symbol (`module`, else `namespace`
+  //      — `FILE_DEPENDENCY_SYMBOL_TYPES`) -> bind it. This is the answer for a FILE-DEPENDENCY
+  //      import, the shape `file-claim-resolution.ts` already binds for clean/css/html/json.
+  //   2  else the item's LEAF is declared EXACTLY ONCE in the claimed file -> bind it.
+  //   3  else the row's current target is DETACHED. It is not re-pointed to a same-leaf symbol
+  //      somewhere else, because that is precisely the defect; and it is not left in place,
+  //      because keeping it would leave a row whose own metadata refutes its binding.
+  //
+  // A row that ALREADY points into its claimed file is untouched (18 of 116 on the lua store),
+  // and a row whose claim names a file this store does not hold is left to the other arms: a
+  // claim the store cannot check is not evidence about WHICH file, and forcing it would be the
+  // mirror of this defect. Measured on the lua store: 116 claimed rows -> 59 cross-file
+  // mis-binds before, 0 after, with 18 already correct and 52 detached.
+  // ══════════════════════════════════════════════════════════════════════════════════════════
+  applyImportFileClaims(db, projectId, files, symbols, opts, out)
 
   for (const r of rows) {
     if (planned.has(r.id)) continue

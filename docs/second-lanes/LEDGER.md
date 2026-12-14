@@ -136,6 +136,41 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.55 LUA: 59 CROSS-FILE MIS-BINDS → 0 — a WRONG binding is worse than none (2026-12-13)
+
+The lua oracle's 6.909% was not a diffuse rate. Of its 57 wrong rows, **44 were cross-file mis-binds**, and
+they are the worst error class in the taxonomy: a row that confidently points at the wrong declaration.
+
+**The cause is a key the fleet writes and nobody reads.** `metadata.importProjectFile` is written by every
+analyzer, and `grep` shows it was read by **nothing** in `import-resolution.ts`, `file-claim-resolution.ts`,
+or any ranking arm — only the incoming gate looked at it, then discarded it. So a bound `imports` row fell
+through to the name arms (`i13-ranked` ×47, `structural-declared-both-ends` ×6, `r2-bare-name` ×6), where a
+same-leaf match in ANOTHER file beats the analyzer's own statted file:
+
+```
+require("luassert.assert") in lua/luassert/spy.lua
+  metadata.importProjectFile = lua/luassert/assert.lua   <- the analyzer statted this file
+  target_symbol_id           = lua/luassert/array.lua    <- bound by a shared leaf "assert"
+```
+
+**The fix reads the claim and refuses to guess past it:** bind the claimed file's module identity; else bind
+a leaf declared exactly ONCE in that file; else **DETACH** rather than re-point at a same-leaf symbol
+elsewhere.
+
+```
+cross-file mis-binds        59 → 0        (lead re-ran the falsifier)
+rows correctly in claim     18 → 35
+re-bound 17 · honestly detached 52        (assert.lua declares no symbol "assert"; spy.lua declares it twice)
+second pass over corrected store: 0 writes, 35 honoured  — a fixed point
+control: unclaimed bound rows 22 → 22, forced by the rule 0   (the fix does not sweep other rows)
+Lead falsified independently: exit 1 with the pass disabled, exit 0 restored.
+```
+
+**Regression-proved on a CROSS-LANE resolver.** `import-resolution.ts` is in this workstream's scope but it
+runs for every lane, so the other lanes' falsifiers were re-run against the change:
+protobuf `verify-feature-resolver` exit 0 · solidity `verify-external-flag` exit 0 · clojure
+`verify-library-dep-flag` exit 0.
+
 ### 1.54 TWO HONEST WRONG-RATES, AND ONE STORE THAT IS INVALID (2026-12-13)
 
 **The owner asked for the most honest work, so the headline is that two of these three lanes did NOT
