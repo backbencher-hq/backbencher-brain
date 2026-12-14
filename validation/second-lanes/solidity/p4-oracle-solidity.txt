@@ -2,10 +2,10 @@ solidity solc-free oracle over <corpus-root>/bb_tests/repositories/solidity
   corpus: 420 .sol files · 509 contract/interface/library declarations
   remappings honoured: @openzeppelin/contracts/=contracts · halmos-cheatcodes=lib/halmos-cheatcodes/src · erc4626-tests=lib/erc4626-tests · forge-std=lib/forge-std/src
   store rows considered: 2787 (imports+extends), of which solidity-sourced 1419
-  ARM 1 plant-target : 871 decided · 73 NOT bound + 0 bound to the WRONG file
+  ARM 1 plant-target : 871 decided · 0 NOT bound + 0 bound to the WRONG file
   ARM 2 plant-plant  : 450 decided · 0 declared-but-unbound + 0 bound to the WRONG declaration
   ARM 1 decomposition : 798 relative-spec (./ ../) · 73 remapped-spec (via remappings.txt)
-      relative-spec misses 0 · remapped-spec misses 73
+      relative-spec misses 0 · remapped-spec misses 0
   ARM 3 control-open : 98 decided (60 import + 38 inheritance base) · 0 WRONGLY bound to a project symbol
   undecidable (excluded, not folded in): 1368
       import:no-source-file: 1286
@@ -13,9 +13,5 @@ solidity solc-free oracle over <corpus-root>/bb_tests/repositories/solidity
       extends:non-solidity-source (javascript): 7
       extends:non-solidity-source (typescript): 5
       imports:non-solidity-source (javascript): 4
-  DECIDED 1419 · WRONG 73 · wrong-rate 5.144%
-  offending rows (first 3):
-    [ARM1 miss] test/governance/Governor.t.sol imports "@openzeppelin/contracts/utils/Strings.sol" (via remappings.txt) -> contracts/utils/Strings.sol · row UNBOUND [analyzer stamped declared-external: solidity-import-path-outside-corpus — but the corpus HAS this file]
-    [ARM1 miss] test/governance/Governor.t.sol imports "@openzeppelin/contracts/governance/Governor.sol" (via remappings.txt) -> contracts/governance/Governor.sol · row UNBOUND [analyzer stamped declared-external: solidity-import-path-outside-corpus — but the corpus HAS this file]
-    [ARM1 miss] test/metatx/ERC2771Forwarder.t.sol imports "@openzeppelin/contracts/metatx/ERC2771Forwarder.sol" (via remappings.txt) -> contracts/metatx/ERC2771Forwarder.sol · row UNBOUND [analyzer stamped declared-external: solidity-import-path-outside-corpus — but the corpus HAS this file]
+  DECIDED 1419 · WRONG 0 · wrong-rate 0.000%
   VERDICT: quotable — 1419 decided rows meets the >=500 floor

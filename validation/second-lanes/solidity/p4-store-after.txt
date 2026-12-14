@@ -1,15 +1,15 @@
 == solidity
-  edges 34947 = resolved 23616 + external 217 + by_design 10028 + residual-policy 0 + gap 1086
-  coverage 68.0%  (denominator 34730)
+  edges 34947 = resolved 23619 + external 1285 + by_design 9990 + residual-policy 0 + gap 53
+  coverage 67.6%  (RAW denominator 34947 = every emitted edge)  ·  70.2% net of external (denominator 33662, 1285 external set aside)
   contract: closes   cross-check: agrees
-  verdict: POPULATION-NOT-QUOTABLE  (1086 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+  verdict: POPULATION-NOT-QUOTABLE  (53 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
     uses           edges   17826  resolved    7955  by_design   9857  residual    0  GAP     14
-    calls          edges    6587  resolved    5390  by_design    118  residual    0  GAP    995
+    calls          edges    6587  resolved    5320  by_design     80  residual    0  GAP      0
     contains       edges    6439  resolved    6439  by_design      0  residual    0  GAP      0
     references     edges    1453  resolved    1365  by_design     50  residual    0  GAP     38
-    imports        edges     931  resolved     798  by_design      0  residual    0  GAP      0
+    imports        edges     931  resolved     871  by_design      0  residual    0  GAP      0
     exports        edges     524  resolved     524  by_design      0  residual    0  GAP      0
-    extends        edges     488  resolved     450  by_design      0  residual    0  GAP     38
+    extends        edges     488  resolved     450  by_design      0  residual    0  GAP      0
     overrides      edges     423  resolved     422  by_design      0  residual    0  GAP      1
     decorates      edges     144  resolved     144  by_design      0  residual    0  GAP      0
     implements     edges     107  resolved     107  by_design      0  residual    0  GAP      0

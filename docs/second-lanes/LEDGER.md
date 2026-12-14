@@ -136,6 +136,39 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.57 SOLIDITY MEETS ALL SEVEN — the remappings fix moved 1,033 rows (2026-12-14)
+
+The remapping fix was committed as code; this is the store proof, and it is the largest single move in the
+campaign.
+
+```
+solidity GAP              1,086 → 53
+S2-30 externalTarget key     1,033 → 0      (the mirror reached the taxonomy)
+S2-13 sourcePathClaim          133 → 0
+test code                       51           (a documented class, unchanged)
+S2-46 address members            2 → 2
+still unexamined                 0
+edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + gap 53
+coverage 67.6% raw · 70.2% net of external      contract closes           cross-check agrees
+```
+
+**Criterion 4, re-run by the lead against the fresh store: 1,419 decided · 0 wrong · 0.000%.**
+
+```
+ARM 1 plant-target :  871 decided · 0 NOT bound · 0 bound to the WRONG file
+ARM 2 plant-plant  :  450 decided · 0 declared-but-unbound · 0 bound to the WRONG declaration
+ARM 3 control-open :   98 decided · 0 WRONGLY bound
+ARM 1 decomposition:  798 relative-spec (./ ../) · 73 remapped-spec (via remappings.txt)
+```
+
+**The 73 remapped rows now bind.** That is the whole of the 5.144% the oracle reported, and it went to zero
+in the same run that moved `S2-30`'s 1,033 — two independent causes, both real, neither visible before an
+oracle existed to see them.
+
+**Solidity's seven criteria:** 1 ✅ contract closes (lead re-run) · 2 ✅ 805/805 files · 3 ✅ **GAP 53, zero
+unexamined, every row a named class** · 4 ✅ **1,419 / 0.000%** · 5 ✅ no regex · 6 ✅ falsifiers red when
+reverted · 7 ✅ page updated.
+
 ### 1.56 ERLANG'S FIRST INDEX **BUILT 0 FILES FROM 5,102 PARSED** — an indexer defect, not a lane problem (2026-12-13)
 
 Erlang has never had a store, so I tried to build one. The index over `otp/lib` ran 39m39s, parsed

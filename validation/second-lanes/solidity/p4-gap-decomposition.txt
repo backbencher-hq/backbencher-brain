@@ -1,8 +1,8 @@
-solidity GAP 1086
-  S2-30  externalTarget key unseen by the taxonomy      1033
+solidity GAP 53
+  S2-30  externalTarget key unseen by the taxonomy         0
   S2-13  sourcePathClaim outside the corpus                0
   test code                                               51
   S2-46  address built-in members (fixed in code)          2
   S2-45  Yul root bindings (fixed in code)                 0
   still unexamined                                         0
-  SUM                                                   1086 -> CLOSES
+  SUM                                                     53 -> CLOSES
