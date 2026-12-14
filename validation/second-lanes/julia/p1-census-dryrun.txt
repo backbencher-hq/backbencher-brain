@@ -1,0 +1,91 @@
+# julia P1 fault census — DRY-RUN EVIDENCE (2026-12-14)
+#
+# THIS LANE HAS NO STORE. Nothing below is julia's lane store. The tool was built and its
+# mechanism proved on foreign populations; criterion 1 (a store) stays UNMET and no coverage
+# number is quotable for julia from this file.
+#
+# reproduced by: npx tsx validation/second-lanes/julia/p1-census.ts <brain.db> julia
+
+==================================================================================
+1. THE ONLY STORE IN THIS CHECKOUT THAT HOLDS julia ROWS — 2 julia FILES
+   (both are fixtures: script/m29/wave-fixtures/julia/main.jl and
+    validation/m12/language-coverage/julia/Service.jl). This IS a real julia
+   population, so the cause-assignment path is exercised against julia rows — but
+   2 fixture files are not a corpus and these causes are NOT a lane measurement.
+==================================================================================
+== julia P1 fault census
+  store: ./.bb-data/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db
+  GAP population 11 (symbol-scoped 11 + file-level 0) -> CLOSES
+  causes sum to 11 -> CLOSES
+  excluded from this lane: 221468 file-level rows whose path is another language,
+    0 dead-end rows with no path in the id, 0 whose path is in NO brain_file row
+
+  -- by relationship_type --
+    contains                            5  45.5%
+    calls                               4  36.4%
+    references                          2  18.2%
+
+  -- by metadata discriminator --
+    <none>                                             11
+
+  -- by assigned cause --
+    unexplained                                 6  54.5%
+      basis: no resolver discriminator in metadata; needs a code read
+      e.g.  calls -> string
+      e.g.  calls -> length
+      e.g.  calls -> println
+    owner-member-key-unbound                    5  45.5%
+      basis: (by kind) a `contains` row's target is a qualified MEMBER key `owner.member`. Unbound, the member is a parametric-type member (`S{T}.f`) or a member of a type declared in another file — the target names a path the resolver cannot follow, not a missing declaration
+      e.g.  contains -> Greeter.GREETING
+      e.g.  contains -> Greeter.greet
+      e.g.  contains -> Greeter.main
+   EXIT CODE: 0  (0 = causes sum to the GAP)
+
+==================================================================================
+2. THE SUM ASSERTION IS LOAD-BEARING — a mutated copy that drops one cause
+   must FAIL. Run against the same store with owner-member-key-unbound rows skipped:
+
+     GAP population 11 -> FAILS / causes sum to 6 -> FAILS / EXIT CODE: 1
+
+   (The mutation was a sed of the live file to a temp copy, run, and DELETED. It is
+    not committed: a falsifier that stays in the tree becomes a second census.)
+==================================================================================
+
+==================================================================================
+3. REFUSALS — bad input exits 2, never 0 and never a stack trace
+==================================================================================
+$ npx tsx .../p1-census.ts ./no-such-store.db julia
+REFUSED: ./no-such-store.db is not a readable bb store (unable to open database file)
+   EXIT CODE: 2
+$ npx tsx .../p1-census.ts ./package.json julia
+REFUSED: ./package.json is not a readable bb store (file is not a database)
+   EXIT CODE: 2
+$ npx tsx .../p1-census.ts
+usage: p1-census.ts <brain.db> [language] [--json]
+   EXIT CODE: 2
+
+==================================================================================
+4. MECHANISM AT SCALE + SIBLING-TOOL PARITY — the same tool run on the flutter store's
+   objective-c rows. objective-c's own census reports GAP 25,035 on this store; this
+   tool closes at 21,695 because its population is DEAD-END rows only (it does not
+   join on a live source symbol), and its cause vocabulary is julia's, so 43.7% reads
+   unexplained — that is the WRONG vocabulary for this population, which is the point:
+   a cause census is only as good as the vocabulary read off its own analyzer.
+==================================================================================
+== objective-c P1 fault census
+  store: .tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db
+  GAP population 21695 (symbol-scoped 17342 + file-level 4353) -> CLOSES
+  causes sum to 21695 -> CLOSES
+  excluded from this lane: 21916 file-level rows whose path is another language,
+    0 dead-end rows with no path in the id, 0 whose path is in NO brain_file row
+
+  -- by relationship_type --
+    uses                             9693  44.7%
+    calls                            6955  32.1%
+    imports                          2022  9.3%
+    references                       2022  9.3%
+    part_of                           410  1.9%
+    instantiates                      230  1.1%
+    overrides                         209  1.0%
+    extends                            99  0.5%
+   EXIT CODE: 0  (CLOSES at scale: 21,695 rows)

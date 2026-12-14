@@ -35,6 +35,36 @@
 //  10 non-php row must be excluded            → `isPhpRow()` gate on BOTH arms
 // Any claim of a wrong rate is worthless if the instrument is wrong, so every offending row is PRINTED.
 //
+//
+// ── INSTRUMENT LOG (this lane, 2026-12-14) — every correction, in the order applied ────────────
+//  I1 UNDECIDABLE BUCKET AUDITED, BY REASON. A bucket that is only large is unauditable; the 4,424
+//     arm-1 exclusions were unexplained. They are now counted per reason
+//     (use-function-or-const 3571 · builtin-class 397 · declared-interface-not-class 218 ·
+//     declared-enum-not-class 205 · namespace-not-class 33) and the one reason that COULD hide a
+//     miss — `no-row-emitted`, an in-corpus declared import the store emitted no row for — is
+//     printed with examples. MEASURED: zero. No miss hides there.
+//  I2 A `no-row-emitted` COUNTER WAS ADDED for ARM 1 and ARM 3 separately, because "the store said
+//     nothing" and "the store said the wrong thing" are different verdicts.
+//  I3 AMBIGUOUS-LEAF RULE WAS TRIED IN THE UNBOUND BRANCH AND REVERTED. The tempting claim — if the
+//     leaf `Export` is declared in 4 files, an UNBOUND row is also undecidable — is FALSE. The
+//     expected class of an unbound row is fixed by its FULL FQN, which `uniqueDecl` has already
+//     proven unique; the 4 `Export` declarations carry 4 DIFFERENT FQNs. Applying it excluded 1,183
+//     genuine misses and dropped the rate 77.021% → 73.632%: an "instrument fix" that manufactured a
+//     cleaner number. Reverted, and the trap is documented at the site so it is not re-applied.
+//  I4 WRONG ROWS PARTITIONED BY CLASS. `wrong` is now split into rows the analyzer WITHDREW
+//     (policy refused-*) and rows it simply failed to bind. Summing them reported one number for two
+//     different defects. MEASURED: 7,089 wrong = 7,089 withdrawn + 0 unbound. The entire wrong rate
+//     is ONE mechanism, not a diffuse analyzer failure.
+//  I5 VERIFIED, NOT ASSUMED, the brief's remaining three traps: `refused-external-claim` rows exist
+//     (5, all `use Generator`, a builtin) and are already undecidable via BUILTIN_CLASSES, so none is
+//     scored; non-php import rows (668 ts/js) are excluded by `isPhpRow`; `metadata.importProjectFile`
+//     is present on NO imports/extends row in this store (80 rows, all `part_of`), so there is no
+//     mismatched-binding class to score. Each was measured against the store, not assumed absent.
+//  I6 POPULATION COVERAGE CHECKED: 0 of 1,232 corpus .php files with `use` clauses lack store import
+//     rows, and the extends LEFT JOIN loses nothing (0 rows with a NULL source_symbol_id).
+//  RED HERRINGS I DUMPED ON PURPOSE and did not "fix": the 78 symbol-level vs 13,615 file-level
+//  import rows are already handled (source comes from `source_external` first), and no php row
+//  carries a leading-backslash `extends` spelling, so the ARM 2 key needs no normalisation.
 //   npx tsx validation/second-lanes/php/oracle-php.ts <brain.db> <corpus root>
 import * as fs from "node:fs"
 import * as path from "node:path"
@@ -352,6 +382,17 @@ const pushIfRoom = (arr: string[], s: string) => {
 let arm1 = 0, arm1Miss = 0, arm1Un = 0, arm1GateWithdrawn = 0
 let arm2 = 0, arm2Miss = 0, arm2Un = 0
 let arm3 = 0, arm3Wrong = 0
+/** Every SCORED wrong row split by whether the analyzer WITHDREW it (policy refused-r1-*) or
+ *  simply failed to bind it. Different code paths, different verdicts — never sum them silently. */
+let wrongGateWithdrawn = 0
+let wrongUnbound = 0
+// WHY AN ARM 1 ROW WAS CALLED UNDECIDABLE. A bucket that is merely large is not audited; a bucket
+// whose REASONS are listed can be checked. `noRow` in particular is the one that would be a MISS
+// masquerading as undecidable: the corpus declares the class, the source imports it, and the store
+// emitted no row for the site at all.
+const arm1UnWhy: Record<string, number> = {}
+const arm1UnNoRow: string[] = []
+const un = (why: string) => { arm1Un++; arm1UnWhy[why] = (arm1UnWhy[why] ?? 0) + 1 }
 const gateWithdrawnShown: string[] = []
 
 const resolvedInCorpus = (fqn: string): Decl[] => declByFqn.get(fqn) ?? []
@@ -372,9 +413,9 @@ for (const [file, rows] of importsByFileStore) {
     storeByTarget.set(k, a)
   }
   for (const u of useSites.filter((s) => s.file === file)) {
-    if (!u.isClassImport) { arm1Un++; continue } // `use function`/`use const`: a different construct
+    if (!u.isClassImport) { un("use-function-or-const"); continue } // `use function`/`use const`: a different construct
     const leaf = u.fqn.includes("\\") ? u.fqn.slice(u.fqn.lastIndexOf("\\") + 1) : u.fqn
-    if (BUILTIN_CLASSES.has(leaf) || BUILTIN_CLASSES.has(u.fqn)) { arm1Un++; continue }
+    if (BUILTIN_CLASSES.has(leaf) || BUILTIN_CLASSES.has(u.fqn)) { un("builtin-class"); continue }
     const decl = uniqueDecl(u.fqn)
     const storeRows = storeByTarget.get(u.fqn.toLowerCase()) ?? []
     if (decl) {
@@ -385,9 +426,9 @@ for (const [file, rows] of importsByFileStore) {
       // declared) is refused BY DESIGN and would be a phantom miss here — the graphql #4/#5 class
       // (`String`/`Int` scored as misses). ARM 1's own definition is "whose declared CLASS exists", so
       // these are counted undecidable and shown, not scored.
-      if (decl.kind !== "class") { arm1Un++; continue }
-      if (storeRows.length === 0) { arm1Un++; continue } // no row emitted at all; not an adjudication
-      if (storeRows.length > 1) { arm1Un++; continue } // duplicate rows: which one is "the" bind?
+      if (decl.kind !== "class") { un(`declared-${decl.kind}-not-class`); continue }
+      if (storeRows.length === 0) { un("no-row-emitted"); if (arm1UnNoRow.length < 5) arm1UnNoRow.push(`${file}:${u.line} ${u.fqn}`); continue } // no row emitted at all; AUDITED below
+      if (storeRows.length > 1) { un("duplicate-rows"); continue } // duplicate rows: which one is "the" bind?
       const r = storeRows[0]!
       // --- THE `refused-r1-bare-leaf-unscoped` CLASS (and why it is SCORED, unlike protobuf's) ------
       //
@@ -411,22 +452,41 @@ for (const [file, rows] of importsByFileStore) {
         arm1GateWithdrawn++
         if (gateWithdrawnShown.length < 3) gateWithdrawnShown.push(`ARM1 ${file}:${u.line} use ${u.fqn} -> withdrawn by ${r.policy} (declared in ${decl.file})`)
       }
+      // --- THE `Export` RULE DOES *NOT* APPLY TO AN UNBOUND ROW (and a first version wrongly
+      //     applied it here — reverted, see INSTRUMENT LOG) -----------------------------------
+      // It is tempting to say "if the leaf is declared in several files, an unbound row is not
+      // decidable either". THAT IS FALSE FOR ARM 1, and testing it before believing it is the whole
+      // point. An unbound row's expected target is fixed by the FULL FQN, which `uniqueDecl` above
+      // has ALREADY proven resolves to exactly one declaration file. The 4 declarations named
+      // `Export` carry four DIFFERENT FQNs (`PhpMyAdmin\Config\Export`,
+      // `PhpMyAdmin\Config\Settings\Export`, `PhpMyAdmin\Export\Export`, …), so leaf ambiguity
+      // says nothing about which class `use PhpMyAdmin\Config\Settings\Export;` means. Applying
+      // the rule here would have excluded 1,183 genuine misses as undecidable and reported a rate
+      // 3.4 points LOWER than the truth — an instrument "fix" that biases toward a clean result.
+      // The rule below is correct only in the BOUND branch, where the question is "is the class the
+      // store picked a defensible reading of THIS leaf", which is exactly what name-keying could
+      // explain.
       if (!r.bound) {
         arm1++
         arm1Miss++
+        if (typeof r.policy === "string" && r.policy.startsWith("refused-")) wrongGateWithdrawn++
+        else wrongUnbound++
         pushIfRoom(misses, `ARM1 ${file}:${u.line} use ${u.fqn} -> NOT bound (declared in ${decl.file})`)
         continue
       }
+      const leafCands = declByLeaf.get(leaf) ?? []
+      const ambiguousLeaf = leafCands.length > 1
       const got = r.tsid ? symInfo.get(r.tsid) : undefined
       if (got && got.fqn === u.fqn) { arm1++; continue }
       // --- THE `Export` RULE (the brief's explicit warning) ---------------------------------
       // The corpus declares TWO classes named `Export`. If the store bound a DIFFERENT declaration that
       // still carries this leaf, the oracle cannot say the bind is wrong — the leaf is ambiguous and a
       // name-keyed analyzer had no other answer available. UNDECIDABLE, not wrong.
-      const leafCands = declByLeaf.get(leaf) ?? []
-      if (leafCands.length > 1) { arm1Un++; continue }
+      if (ambiguousLeaf) { un("ambiguous-leaf"); continue }
       arm1++
       arm1Miss++
+      if (typeof r.policy === "string" && r.policy.startsWith("refused-")) wrongGateWithdrawn++
+      else wrongUnbound++
       pushIfRoom(
         misses,
         `ARM1 ${file}:${u.line} use ${u.fqn} -> bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid} (expected ${decl.file})`,
@@ -434,14 +494,14 @@ for (const [file, rows] of importsByFileStore) {
       continue
     }
     // ARM 3 — the corpus does NOT declare this FQN. Binding it to a project symbol is a WRONG BINDING.
-    if (nsFqns.has(u.fqn)) { arm1Un++; continue } // a namespace import, not a class: different construct
+    if (nsFqns.has(u.fqn)) { un("namespace-not-class"); continue } // a namespace import, not a class: different construct
     // --- THE DEAD CONTROL ARM ---------------------------------------------------------------
     // The first version excluded every FQN that appears in ANY `use` clause (`useFqns`). That guard is a
     // TAUTOLOGY: this loop iterates `use` clauses, so every FQN reaching it is in `useFqns` by
     // construction — ARM 3 decided **0 rows** and a control arm that decides nothing proves nothing
     // (the store's 2,203 unclassified php imports were never checked). Removed; the question ARM 3 asks
     // is "does the corpus DECLARE this", and `uniqueDecl` above already answered it.
-    if (storeRows.length === 0) { arm1Un++; continue }
+    if (storeRows.length === 0) { un("arm3-no-row"); continue }
     for (const r of storeRows) {
       arm3++
       if (r.bound) {
@@ -489,6 +549,9 @@ for (const site of extSites) {
   if (!isBound(r)) {
     arm2++
     arm2Miss++
+    const pol2 = (() => { try { const m2 = JSON.parse(r.md ?? "{}"); return typeof m2.bindingPolicy === "string" ? m2.bindingPolicy : null } catch { return null } })()
+    if (typeof pol2 === "string" && pol2.startsWith("refused-")) wrongGateWithdrawn++
+    else wrongUnbound++
     pushIfRoom(misses, `ARM2 ${site.file}:${site.line} ${site.cls} extends ${site.written} -> NOT bound (declared ${target.fqn} in ${target.file})`)
     continue
   }
@@ -512,8 +575,19 @@ console.log(`  ARM 1 plant-target : ${arm1} decided · ${arm1Miss} NOT bound to 
 console.log(`  ARM 2 plant-plant  : ${arm2} decided · ${arm2Miss} declared-but-unbound extends`)
 console.log(`  ARM 3 control-open : ${arm3} decided · ${arm3Wrong} WRONGLY bound to a project symbol`)
 console.log(`  undecidable (excluded, not folded in): ${arm1Un + arm2Un}  [arm1 ${arm1Un} · arm2 ${arm2Un}]`)
+{
+  const parts = Object.entries(arm1UnWhy).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`)
+  console.log(`  arm1 undecidable, BY REASON: ${parts.join(" · ") || "(none)"}`)
+  if (arm1UnNoRow.length) {
+    console.log(`  ⚠ the NO-ROW class is an un-emitted row for a declared in-corpus import — sample:`)
+    for (const m of arm1UnNoRow) console.log(`    ${m}`)
+  }
+}
 console.log(`  of the ARM 1 misses above: ${arm1GateWithdrawn} were bound then WITHDRAWN by the r1 reachability gate`)
 console.log(`  DECIDED ${decided} · WRONG ${wrong} · wrong-rate ${Number.isNaN(rate) ? "n/a" : rate.toFixed(3) + "%"}`)
+console.log(`  ── the ${wrong} wrong rows, BY CLASS (they are not the same verdict) ──`)
+console.log(`     WITHDRAWN by the r1 gate (row carries refused-*): ${wrongGateWithdrawn}`)
+console.log(`     genuinely UNBOUND / mis-bound, no refusal recorded : ${wrongUnbound}`)
 if (gateWithdrawnShown.length) {
   console.log(`  ── the withdrawal class (sample) ──`)
   for (const m of gateWithdrawnShown) console.log(`    ${m}`)

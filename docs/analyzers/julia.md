@@ -5,6 +5,78 @@
 > `MISSING_DOC real-julia-analyzer.ts` while `julia.md` sat beside it). One reference to the old path
 > belongs to a shared file — `script/m14/completeness-inventory.ts:733` — and is reported, not edited.
 
+## Measurement state (2026-12-14) — this lane has NO STORE
+
+**This lane has never been indexed.** There is no lane store, so there is no stored population and
+**no coverage number is quotable for julia**. Everything below that reports a count is either an
+instrument run over the corpus on the filesystem, or an audit of files the analyzer parsed directly
+— **never a store query.** The stored-population sections further down this page are marked where
+they appear; they are not measurements of julia's own index.
+
+| Criterion | State | Evidence |
+|---|---|---|
+| **1 — a store** | **UNMET.** No store exists for this lane. | `find . -maxdepth 7 -name brain.db` over this checkout yields **488** stores with a `brain_file` table; **one** holds any `julia` row, and it holds **2 julia files**, both repo fixtures (`script/m29/wave-fixtures/julia/main.jl`, `validation/m12/language-coverage/julia/Service.jl`). That is a foreign fixture population, not this lane's index — see [The GAP census tool](#the-gap-census-tool-built-not-run). |
+| **2 — corpus** | **MET.** | `bb_tests/repositories/julia`, 941 regular `.jl` files; the saturation instrument exhausts it at 1,200 files — see *Fixability*. |
+| **3 — a GAP census** | **TOOL BUILT, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/julia/p1-census.ts` — see [below](#the-gap-census-tool-built-not-run) |
+| **4 — saturation (a quotable fixability rate)** | **MET — 56.3%, corpus exhausted.** | *Fixability — SATURATED by CORPUS EXHAUSTION* below: identical 157,990-edge population at the 1,200 and 2,400-file windows. |
+
+**Read criterion 4 honestly: a quotable saturation rate is not a store.** 56.3% is a store-free
+measurement — it says how much of julia's emitted-edge population a *hypothetical* resolver could
+reach without widening the corpus. It does not say how many rows an actual index would leave
+unresolved, because there is no actual index. The lane is exactly one `bb index` away from being
+able to answer that, and the tool that answers it is written and waiting.
+
+### The GAP census tool (built, not run)
+
+`validation/second-lanes/julia/p1-census.ts` assigns **every GAP row exactly one named cause** and
+exits non-zero when the causes do not sum to the GAP. It is adapted from
+`validation/second-lanes/objective-c/p1-census.ts`; the shape is reused (population definition,
+symbol-scoped + file-level routing, the sum assertion) and the **cause vocabulary is this lane's
+own**, read off the discriminators `src/ast/real-julia-analyzer.ts` actually writes.
+
+- The GAP population is defined by the **canonical taxonomy** (`gapSql()` in
+  `src/ast/binding-policy-taxonomy.ts`), never a hand-written negation — three `IS NULL` tests, so a
+  future metadata key lands in by-design instead of vanishing from both buckets.
+- Every cause is **read from metadata the analyzer already wrote**, never re-derived from the target
+  string: `isForeignCall`/`ffi`/`foreignSymbol` (the C seam), `isMacroCall` (`@inline`),
+  `isWhereBound`/`isSubtype` (a `where T` type variable), `isFieldRead`/`isOperatorMember` (a member
+  read off a receiver), `localBinding` (a proved local-scope binding), `isExternal`/`importForm` (a
+  module reference), `isJuliaInclude`/`partPath` (a file inclusion). A row the analyzer did not mark
+  is reported as `unexplained`, never guessed at.
+- **Two classes are assigned by KIND and say so in their basis** — `contains` (a parametric-type
+  member, `S{T}.f`) and `extends` (a `Base`/stdlib supertype). Julia's analyzer writes no
+  discriminator for either, so the census marks them `(by kind)` rather than pretending to a read.
+- File-level rows are routed through **`brain_file`**, not by extension: the store is the authority
+  on what it indexed, and the id is only a carrier.
+- Rows it excludes are **counted and printed**, never silently filtered: dead-end rows with no path
+  in the id, and file-level rows whose path the store files under another language.
+
+```bash
+npx tsx validation/second-lanes/julia/p1-census.ts <brain.db> [language] [--json]
+# exit 0 = causes sum to the GAP; 1 = they do not (census INVALID); 2 = bad input
+```
+
+**It cannot yet answer for this lane**, because there is no lane store to point it at. What *is*
+established, recorded in `validation/second-lanes/julia/p1-census-dryrun.txt`:
+
+- The **sum assertion is load-bearing**: a mutated copy that drops one cause prints `FAILS` and exits
+  **1** instead of 0. The mutation was run and deleted, not committed.
+- **Bad input is refused** with exit **2** and a sentence, not a stack trace: a nonexistent path
+  (`unable to open database file`), a file that is not a database (`file is not a database`), and a
+  missing argument (`usage: …`) all exit 2.
+- It **closes on the one store holding julia rows** (11 GAP rows, 6 `unexplained`, 5
+  `owner-member-key-unbound`) — the mechanism is exercised against real julia rows, but 2 fixture
+  files are **not a corpus**, and those causes are **not a lane measurement**.
+- It **closes at scale** on a foreign population (the flutter store's 21,695 objective-c GAP rows),
+  which proves the population and sum machinery over a real index. Its julia vocabulary reads 43.7%
+  of that population `unexplained` — the correct behaviour for the wrong analyzer, and the reason the
+  vocabulary is read per lane.
+
+**What the first real julia store must be held to:** the cause table must close, and the
+`unexplained` residue is the finding. The store-free dry runs above predict nothing about its size —
+2 fixture files and a foreign objective-c population cannot speak for julia's own corpus. The store
+is the only instrument that can measure it, which is why criterion 1 stays UNMET until one exists.
+
 **Canonical summary sections.** The **eleven** required analyzer-documentation sections come first, filled only from measurements recorded on this page and in the artifacts it cites; each names its instruments and links down to the long-form evidence in the rest of the page. Where the template asks for a datum this lane has never measured, the section says so and names the missing instrument rather than estimating it. Measurement currency: the whole-population arm below is the recorded 2026-10-28 run, and the later F1 grammar-audit correction (two dead literals removed, a keyword-parameter binding named) re-ran the fixture suite, the 5-file incoming check and the deterministic 40-file oracle unchanged; it reclassifies keyword-parameter bindings and changes no relationship count, but the whole-population arm itself was not re-run after it.
 
 ## Language
