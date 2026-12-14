@@ -136,6 +136,34 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.60 LUA: A MODULE SPECIFIER IS NOT A SYMBOL NAME — and the pass ORDER was never asserted (2026-12-14)
+
+The lua oracle's 45 unbound requires and 3 wrong bindings were **one root cause**, plus a finding about how
+the resolver is sequenced.
+
+**`require("X")`'s target is a MODULE SPECIFIER, and the bare/dotted name resolvers matched it against the
+SYMBOL table.** `luassert.assert` bound to `array.lua` because both declare `assert`.
+
+**The important discovery is not the fix, it is why the earlier fix did not hold.** `applyImportFileClaims`
+was correct and detached all 46 rows — but `resolveImportTargets` loads its population with
+`unresolvedOnly: true`, so **a row a name arm had already bound was never in the claims pass's population at
+all.** The claims pass cleaned up what the name arms had not touched; the name arms re-bound the rest. **No
+falsifier in the lane asserted ordering**, so both passes were "passing" while undoing each other. The new
+check (e) is exactly that: mis-binds = 0 after the claims pass **and** 0 after the name arms re-run.
+
+**Two more instrument defects in the last 16, both previously known shapes:**
+- `print` scored as a project function because it is declared once in the corpus
+  (`lua/plenary/busted.lua:35` shadows it deliberately). A global shadowed in ONE FILE is still the builtin
+  in every other file — the exclusion is now per-file, so it cannot hide a real miss.
+- receiver calls (`parse.auth`, `l:push`, `M.sleep`) scored bare because the `externalReceiver` guard reads a
+  **resolved-only** field, so on the unbound rows this arm scores it can never fire. That is
+  `LEDGER §1.52 #1` recurring inside the guard meant to prevent it.
+
+**Reported honestly, including what is NOT measured.** The measured store still reads **5.026%** (48 wrong
+of 955) because it predates the fix; the resolver fix needs a re-index and the 14 analyzer claims cannot be
+invented by a resolver. A modelled post-re-index figure was reported by the lane and is labelled as modelled,
+not quoted as a measurement.
+
 ### 1.59 PHP: THE CAUSE CENSUS CLOSES, AND THE SAME WRONG-KEY DEFECT IS THERE AT 593 ROWS (2026-12-14)
 
 php's GAP is the largest in the workstream, so the P1 census mattered more here than anywhere.
