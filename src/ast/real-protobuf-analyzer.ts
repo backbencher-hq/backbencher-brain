@@ -1700,6 +1700,19 @@ export class RealProtobufAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // The editions FEATURE import resolves an option's definition
                 // rather than a message, which is why it is not a re-export even
                 // though it names a file this one depends on.
+                //
+                // The editions FEATURE import — the flag stays, the EXTERNAL CLAIM does not.
+                //
+                // PB-FEATURE, FIRST ATTEMPT (reverted): this site stamped `isExternalTarget` on every
+                // `option`-modified import. The protoc-free oracle caught it at once — of the option
+                // imports it examined, `cpp_options.proto`, `cpp_features.proto` and
+                // `unittest_custom_options.proto` ARE IN THE CORPUS and were being declared external
+                // while binding correctly. 9 rows mis-flagged.
+                //
+                // The reason is structural: this analyzer sees ONE FILE and cannot know what the corpus
+                // contains, so no claim about absence belongs here. The disposition moves to the
+                // RESOLVER, which reads the file table and can say "this specifier names no admitted
+                // file" as a fact rather than a guess. The emission site keeps only the shape flag.
                 ...(modifier === "option" ? { isFeatureImport: true } : {}),
               })
             }
