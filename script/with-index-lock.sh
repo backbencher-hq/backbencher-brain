@@ -47,9 +47,31 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
+# ── PERSIST THE TOKEN, SO A LANE CAN ALWAYS PROVE WHAT IT HOLDS ──────────────────────────────
+#
+# MEASURED GAP (dart lane, 2026-12-14): it invoked this wrapper directly and captured only the
+# command's output, so when the fleet lock was later observed held by ANOTHER label it could not
+# produce the token it had been given — and therefore could not prove the acquire it had actually
+# made, nor release cleanly. Its own words: "I cannot produce the token my wrapper took."
+#
+# The information existed for the whole run and was thrown away at the end of the acquire. Writing
+# it to `.fleet-index.lock/tokens/<label>` makes the holder verifiable from the lock directory at any
+# time, including after the fact. The release still carries the real token in memory; this file is
+# evidence, not authorisation, and is removed on a successful release so it cannot be replayed.
+TOKENS_DIR="$HERE/.fleet-index.lock/tokens"
+if mkdir -p "$TOKENS_DIR" 2>/dev/null; then
+  printf '%s\n' "$TOKEN" > "$TOKENS_DIR/$LABEL" 2>/dev/null || true
+fi
+
 cleanup() {
-  "$HERE/script/index-lock.sh" release "$LABEL" "$TOKEN" >/dev/null 2>&1 \
-    || echo "WARNING: could not release the lock (token ${TOKEN:0:8}…); check script/index-lock.sh status" >&2
+  if "$HERE/script/index-lock.sh" release "$LABEL" "$TOKEN" >/dev/null 2>&1; then
+    rm -f "$TOKENS_DIR/$LABEL" 2>/dev/null || true
+  else
+    # Do NOT delete the evidence on a failed release — it is how a later reader reconstructs who held
+    # what and when the fleet lock stopped matching this run.
+    echo "WARNING: could not release the lock (token ${TOKEN:0:8}…); check script/index-lock.sh status" >&2
+    echo "         token retained at .fleet-index.lock/tokens/$LABEL for the record" >&2
+  fi
 }
 trap cleanup EXIT INT TERM
 
