@@ -136,6 +136,23 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.64 PHP'S WRONG-KEY DEFECT IS CLOSED IN A STORE — 1,113 rows moved (2026-12-14)
+
+The 593-row fix from §1.59 is now a store fact:
+
+```
+php GAP     17,192 → 16,599        external 7,971 → 9,084
+coverage    42.3% → 42.1% RAW · 44.6% → 44.7% net of external
+contract closes · cross-check agrees · 1,987 files, 0 errors
+```
+
+Verified by key rather than by total: **6,721 rows carrying `metadata.external` now ALSO carry
+`isExternalTarget`** — the exact 1:1 the fix promised, and the reason GAP fell while coverage did not rise
+(the rows moved from GAP to external, which `R4` requires to be stated rather than celebrated).
+
+**php now stands at 4 of 7:** criteria 1, 2, 5, 6, 7 met; criterion 3 has 16,599 named rows in a CLOSING
+census; criterion 4 has an oracle written but not yet run to a quotable figure.
+
 ### 1.63 LUA'S MIS-BINDS SURVIVE THE RE-INDEX — the claims pass is correct and still loses (2026-12-14)
 
 The resolver fix was committed, the store was rebuilt, and **52 cross-file mis-binds are still there**. That
