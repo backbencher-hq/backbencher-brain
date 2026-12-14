@@ -15,6 +15,7 @@ import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
 import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
+import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
@@ -12624,6 +12625,41 @@ export async function runPostProcessing(
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
+      }
+      /**
+       * ── GO: A METHOD PROMOTED FROM A STANDARD-LIBRARY TYPE IS EXTERNAL ────────────────────────
+       *
+       * Runs beside the package disposition because both answer "is this declaration inside the
+       * corpus?" — one by import path, this one by RECEIVER TYPE.
+       *
+       * The per-row proof is the field's DECLARED TYPE in the store, not a name list:
+       *     `n.c.configLock.Unlock` -> field `configLock` -> declared `sync.Mutex`
+       *     -> `Unlock` is promoted from a stdlib type, outside the corpus by construction.
+       * MEASURED at source: `.corpus/nomad/client/client.go:155` declares `configLock sync.Mutex`.
+       *
+       * The receiver-type test was proposed as the fleet-wide answer and this lane's own join
+       * killed that: **0 of go's 8,682 GAP rows name a leaf declared anywhere in the store**, so a
+       * receiver-type COLUMN would move zero rows. What this pass does is different — it uses the
+       * type the store ALREADY records on the field to classify rows whose targets live outside the
+       * corpus entirely.
+       *
+       * Verdicts, and the one it refuses: 1,252 stdlib_promoted (declare) · 77 local_type (refuse
+       * with a named policy) · 41 field-not-stdlib (name it, neither verdict applies) · 111 with no
+       * recorded expression stay in GAP as ANALYZER DEBT, because no disposition is honest without
+       * the shape. The census claimed 1,440; the proof says 1,252, and the 188-row difference is
+       * the price of replacing a name with a proof.
+       */
+      try {
+        const goStdlib = applyGoStdlibPromotedMethods(rawDb as any, projectId)
+        if (goStdlib.declared > 0 || goStdlib.refusedLocalType > 0) {
+          _log.log(
+            `        go stdlib-promoted methods: declared ${goStdlib.declared}, refused local-type ` +
+              `${goStdlib.refusedLocalType}, field-not-stdlib ${goStdlib.fieldNotStdlib}, ` +
+              `unresolved(analyzer debt) ${goStdlib.unresolved}`,
+          )
+        }
+      } catch (goStdlibErr: any) {
+        log.warn("go stdlib promoted methods failed", { error: goStdlibErr?.message })
       }
       // ── A DECLARATION CANNOT CONTAIN, IMPLEMENT OR EXTEND ITSELF ──────────────────────────────
       //
