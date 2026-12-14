@@ -42,7 +42,7 @@ import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module
 import { applyLibraryWildcardDisposition } from "../src/ast/library-wildcard-disposition"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
-import { applyR1ScopingRefusal, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
+import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 
 const dbPath = process.argv[2]
 const apply = process.argv.includes("--apply")
@@ -83,7 +83,20 @@ if (!apply) {
   }
   console.log(`  DRY RUN — working on a copy at ${workPath}; the source is not modified`)
 }
-const db = new Database(workPath)
+// `applyP02BindingGates` takes a rawDb exposing `.run(sql)` (the shape `BrainDatabase.getRawInstance()`
+// returns) and calls it for each of its ~10 statements. A bare `better-sqlite3` Database has
+// `exec`/`prepare` but NO `.run`, so passing it directly throws
+// "TypeError: rawDb.run is not a function" mid-pass — after the earlier statements have already
+// written, which would leave a half-applied gate. This adapter gives every guard the shape the
+// indexer gives them, and reports `changes` the way the callers read it.
+const dbRaw = new Database(workPath)
+const db: any = Object.assign(dbRaw, {
+  run: (sql: string, ...params: any[]) => {
+    const stmt = dbRaw.prepare(sql)
+    const info = params.length > 0 ? (stmt as any).run(...params) : (stmt as any).run()
+    return { changes: Number(info?.changes ?? 0) }
+  },
+})
 const pid = (db.prepare("SELECT project_id FROM brain_file LIMIT 1").get() as any)?.project_id
 if (!pid) { console.error("store has no project"); process.exit(2) }
 
@@ -102,7 +115,7 @@ const langs: string[] = [...new Set((db.prepare("SELECT DISTINCT lower(language)
  * says so instead of silently reporting zero.
  */
 function report(name: string, out: any) {
-  const known = ["withdrawn", "restored", "bound", "declared", "rebound", "disposed"] as const
+  const known = ["withdrawn", "restored", "bound", "declared", "rebound", "disposed", "unbound"] as const
   const key = known.find((k) => typeof out?.[k] === "number")
   const n = key ? Number(out[key]) : 0
   const scanned = out?.scanned ?? 0
@@ -138,6 +151,24 @@ total += report("kotlin external declaration", applyKotlinExternalDeclaration(db
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
+// THE BINDING-GATE PASS WAS MISSING FROM THIS SCRIPT ENTIRELY (ruby lane, 2026-12-14).
+//
+// `applyP02BindingGates` is the single most load-bearing guard in the pipeline: it is the one that
+// refuses name-coincidence bindings AND declares the external/package-scope claims (statements 2b,
+// 2b-ter, 2c). The indexer calls it at three sites. This script - whose entire stated purpose is
+// "apply the guard passes directly to a store, what a `--post` does for those phases" - called it
+// at NONE, so a store healed here kept every row the gate should have disposed. A ruby run of this
+// script applied the packageScope promotion to 0 rows while reporting success.
+//
+// ORDER: AFTER every pass that WITHDRAWS a binding, and BEFORE `declareAnalyzerAssertedExternals`.
+// The gate's statements select `target_symbol_id IS NULL` rows, so every earlier pass that withdraws
+// a binding must have run first or those withdrawn rows are invisible to it for this run (the same
+// 2c-after-4 ordering note the indexer carries, for the same reason). The indexer also runs this gate
+// at :8529/:9879 and `declareAnalyzerAssertedExternals` at :13540/:14794 — gate first, so this script
+// mirrors that relative order rather than inventing one.
+//
+// It reports `{ unbound }`, which is why "unbound" is in the `known` key list above.
+total += report("P0-2 binding gates", applyP02BindingGates(db as any, pid))
 total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
 
 if (apply) {

@@ -1,0 +1,395 @@
+# RUBY GAP CLASSIFICATION — read-only census, before any code change
+
+**Store:** `.tmp-un3/ruby/projects/5eeb0f616e19ccaf713e8eaeddc24f0ec1512b60/brain.db`
+**Corpus:** `.corpus3/ruby-sinatra` @ `github.com/sinatra/sinatra` `2e3f79139154b8bfdaad7ad516f35dcb0e70446a`
+**Store state:** `complete`, 204/204 files, no WAL present, last write 2026-12-08 → **quiescent, safe to read**
+**Method:** all reads `mode=ro`. No index run, no guard applied.
+
+---
+
+## 0. THE STORE ON DISK DOES NOT MATCH THE CENSUS ROW I WAS GIVEN
+
+I was handed `16,396 edges · 8,450 resolved · 5,539 GAP`. **No store on this filesystem has 16,396
+edges.** I scanned every `brain.db` on the box (excluding `node_modules`) for that exact edge count:
+zero matches. The only ruby store that exists is the one above, and it partitions as:
+
+| | this store (measured now) | row I was given |
+|---|---:|---:|
+| edges | **17,877** | 16,396 |
+| resolved | **9,271** | 8,450 |
+| RAW | **51.86%** | 51.5% |
+| external | **801 (4.48%)** | 368 (2.2%) |
+| by_design | **2,073** | 2,039 |
+| **GAP** | **5,732** | 5,539 |
+
+The partition is arithmetically sound:
+`17,877 = 9,271 resolved + 801 external + 2,073 by_design + 5,732 GAP`. Disjoint, no row in two buckets:
+`isExternalTarget` and `bindingPolicy` are always written together by the guard (statement 2c sets
+both), so external is tested before by_design.
+
+**Why the row is stale, and it is the same hazard the lead flagged to me.** An earlier index of this
+store produced 9,281 resolved (my 2026-12-12 audit) and it now reads 9,271 — a 10-row drift with the
+file mtime at 2026-12-08. The fleet table was computed from a snapshot whose edge count, resolved
+count and external count all differ. The DIRECTION of the row is right (ruby's external share really
+is small) but **every number in it is off**, so I classify against the store that exists and state
+which one. `GOAL-STATE.md` carries both 8,457 and 8,450 for ruby in two tables 340 lines apart —
+that drift is visible in the ledger itself.
+
+**External share is 4.48%, not 2.2%** — still the second-smallest in the fleet after r, and the
+argument holds: ruby's RAW 51.86% and NET 54.29% are close, so its GAP is resolver work, not
+classification bookkeeping.
+
+---
+
+## 1. THE DECISIVE JOIN — ruby answers like GO, not like C#
+
+The test the lead specified:
+
+```sql
+SELECT COUNT(*) FROM gap g JOIN brain_symbol m ON m.name = g.leaf;
+```
+
+Measured on ruby's whole GAP population:
+
+| | rows |
+|---|---:|
+| GAP total | **5,732** |
+| leaf PRESENT as a project symbol name | **5** |
+| leaf **ABSENT** | **5,727 (99.91%)** |
+
+**Ruby is the go shape (0 of 8,682), not the C# shape (50,436 present).** Bare names are not in the
+population, so *no type information would ever have helped*: there is nothing to bind these 5,727
+rows to. A resolver upgrade alone cannot move them.
+
+This is the single most important number in this report, and it rules out the fix I would otherwise
+have proposed first.
+
+---
+
+## 2. CLASSIFICATION — all 5,732 GAP rows, by the evidence the row itself carries
+
+Ruby's analyzer records WHY it could not bind, in metadata. That splits the population into three
+classes with three different honest dispositions — not one.
+
+| class | rows | share | what the row already proves | correct disposition |
+|---|---:|---:|---|---|
+| **A. `packageScope` present** | **1,653** | 28.8% | analyzer proved the target is a member of a declared DEPENDENCY (minitest 1,629 · rack 14 · tilt 7 · rackup 1 · rabl 1 · eventmachine 1) | **`by_design` — declared external.** A store-visible proof key exists and nothing reads it |
+| **B. `receiverVar` present** | **499** | 8.7% | call on a local variable whose type is not tracked; ruby has no static type for it | `by_design` — dynamic dispatch, genuinely undecidable |
+| **C. neither key** | **3,580** | 62.5% | receiverless call / require with no recorded dispatch evidence | mixed — see §3 |
+| **TOTAL** | **5,732** | 100% | | |
+
+Class A is the only one with a **provable** fix: the proof is on the row, the store simply cannot see
+the key. Class C splits further and is where the honest answer stops being a fix.
+
+---
+
+## 3. CLASS C — 3,580 rows, and why most of them are NOT fixable
+
+`calls` 3,151 · `imports` 183 · `references` 183 · `instantiates` 50 · `mixes_in` 6 · `contains` 5 ·
+`extends` 1 · `uses` 1.
+
+### C1 — 772 rows are RSpec relay vocabulary the closed list omits
+
+The analyzer ships `RUBY_TEST_DSL`, a closed per-gem vocabulary (membership rule stated in its
+comment: *"a name is here because the gem defines it"*). It contains `expect`, `eq`, `be`,
+`raise_error` — but **not `to`, `not_to`, `to_not`**, the relay methods of every RSpec expectation:
+
+```
+expect(x).to eq(y)      <- `to` is a method of RSpec::Expectations' target, called receiverless-on-the-matcher
+```
+
+Measured GAP rows: `to` 694 · `not_to` 71 · `to_not` 7 = **772**, all in spec/test code on a project
+whose Gemfile declares rspec. This is a **real, fixable vocabulary gap** — the same class the
+analyzer's own comment says it exists to close, and the names are unambiguously RSpec's.
+
+### C2 — 3,151 calls with no receiver and no vocabulary member
+
+Top leaves: `expect` 763 · `to` 689 · `eq` 434 · `ok?` 226 · `not_to` 71 · `gem` 51 · `be` 37 ·
+`task` 36 · `describe` 35 · `proc` 33.
+
+`expect`/`eq`/`be`/`describe` ARE in the vocabulary, so their claim **should** have fired and did not —
+which means the gate (Gemfile declares the gem) or the file-path test rejected them. That is a second,
+narrower defect worth measuring but it needs the Gemfile path at index time, which a store-side guard
+does not have.
+
+`ok?`, `proc`, `strip`, `join`, `gsub`, `split`, `size`, `first`, `lines`, `lambda`, `block_given?`
+are **Ruby core / Object methods** — `Kernel#proc`, `Kernel#block_given?`, `String#strip`. They are
+genuinely external (ruby core, not a gem) and genuinely unnameable: there is no project declaration
+and no manifest declaring "ruby core". **The honest disposition is `by_design` by mechanism, not a
+fake binding.**
+
+### C3 — `imports` 183 / `references` 183
+
+A `require 'x'` names a file or gem. Where the leaf is absent from the population (measured: all
+absent), the require names an external gem or stdlib — the same class as class A but without a
+`packageScope` claim. Needs the manifest; not fixable store-side without inventing evidence.
+
+---
+
+## 4. WHAT I WILL FIX, AND WHAT I WILL NOT
+
+**WILL FIX (largest provable class): class A — 1,653 rows.**
+
+The defect is exactly the one the ledger already names four times: *an analyzer publishes an earned
+external proof on a key the store never reads*. Statement 2c in `applyP02BindingGates` promotes
+`metadata.isExternal`, `metadata.languageNamespace` and `metadata.external`. **`metadata.packageScope`
+is a fifth proof key and is not in the list** — `grep -c packageScope src/ast/parallel-indexer.ts`
+returns **0**. It is written by at least four analyzers (ruby, cpp, elixir, rust) and consumed by
+none.
+
+The guard's own preconditions are already satisfied by the measured rows:
+
+| precondition (statement 2c) | measured on the 1,653 |
+|---|---|
+| `target_symbol_id IS NULL` | yes, by construction (GAP) |
+| proof key present | 1,653 |
+| `isExternalTarget IS NOT 1` | 1,653 |
+| `NOT EXISTS (symbol with this name)` — unrefutable | **1,653 of 1,653 = 100%** |
+| nested-type prefilter | 0 rows name an interior segment of a project symbol |
+
+**WILL NOT FIX (and will say so in the report):**
+- **Class B (499)** — `receiverVar`, genuinely dynamic. `by_design` by mechanism.
+- **Class C2 core-method rows** — ruby core vocabulary, no manifest to prove it. A store-side guard
+  inventing "this is ruby core" would be exactly the laundering the closed list exists to prevent.
+- **Class C3 requires** — needs the Gemfile; a store-side guard cannot see it.
+
+Adding `to`/`not_to`/`to_not` to the vocabulary (C1, 772 rows) is a *separate, smaller* change in the
+analyzer with a different evidence basis (Gemfile-gated). I will report it as the next provable class
+rather than bundle it into a commit whose subject is the store-side key.
+
+---
+
+## 5. SCOPING CORRECTION (lead, 2026-12-14) — my §0 was wrong about WHY the row differed
+
+The lead is right and I was wrong about the cause. I said the row was **stale** because no store
+holds 16,396 edges. The store IS the right one — **16,396 is ruby-SOURCE-scoped**, and 17,877 is the
+whole store. The store's name is not its language: it also holds markdown and yaml sources.
+
+Verified myself, from the store:
+
+| scope | edges |
+|---|---:|
+| whole store | 17,877 |
+| ruby **symbol-scoped** (`source_symbol.language='ruby'`) | **10,867** — matches the lead's figure exactly |
+| + ruby **file-level** rows (`source_symbol_id IS NULL`, source path resolves to a ruby file) | 5,826 |
+| **ruby-source total** | **16,693** |
+
+My 16,693 vs the lead's 16,396 is a **297-row (1.8%) residual**, and it is the same class of thing I
+was objecting to: file-level rows have no `source_symbol_id`, so the source path must be recovered
+from the row id and resolved through `brain_file.language`. A row whose file is ruby by extension but
+whose language the store recorded otherwise lands in one total and not the other. **That residual is
+a scoping definition, not a resolver result, and it does not touch any conclusion below.**
+
+The corrected ruby-source-scoped census I measure:
+
+| bucket | mine (ruby-scoped) | lead's row |
+|---|---:|---:|
+| edges | 16,693 | 16,396 |
+| resolved | 8,480 | 8,450 |
+| **RAW** | **50.80%** (8,480/16,693) | 51.5% |
+| external | 409 (**2.45%**) | 368 (2.2%) |
+| by_design | 2,072 | 2,039 |
+| **GAP** | **5,732** | 5,539 |
+
+**The external-share conclusion is unchanged and still correct at 2.45%** — ruby sets aside almost
+nothing, so RAW ≈ NET and the GAP is resolver work, not bookkeeping. (An earlier draft of this file
+put external at 4.48% because it counted `isExternalTarget` and `externalReason` as separate keys;
+they are written together by the guard, so the correct union is 409 ruby-scoped / 801 whole-store.)
+
+**My §1–§4 classification stands unmodified.** The 1,653 `packageScope` rows are ruby-sourced by
+construction (they are `calls` from `.rb` files into minitest/rack/tilt vocabulary), so they are
+inside the lead's 16,396 scope as well as mine.
+
+---
+
+## 6. THE FIX — implemented by the lead as `924ce06a3`, verified here
+
+`applyP02BindingGates` statement 2c promotes `metadata.isExternal`, `metadata.languageNamespace` and
+`metadata.external`. `metadata.packageScope` is a **fifth** earned-proof key and was in the list at no
+site: `grep -c "packageScope" src/ast/parallel-indexer.ts` returned **0**. Commit `924ce06a3` adds it,
+with `externalReason = package-scope-promoted` so provenance names the mechanism.
+
+### Dry run on a store copy (source untouched)
+
+```
+BEFORE   resolved 9271  external 801  by_design 2073  GAP 5732  total 17877
+gate     return { unbound: 2126 }
+AFTER    resolved 9271  external 2485 by_design 2042  GAP 4079  total 17877
+rows with externalReason = package-scope-promoted : 1653
+IDEMPOTENCE rerun: { unbound: 0 }  PASS
+```
+
+**GAP falls 5,732 → 4,079 = exactly 1,653 rows, the entire class A.** Resolved is unchanged (9,271),
+as it must be: this pass relabels, it never binds.
+
+**Attribution of all 2,126 rows the pass changed** (so the 1,653 is not mixed with other statements
+finally running on this store for the first time):
+
+| externalReason written | rows |
+|---|---:|
+| `package-scope-promoted` — **my change** | **1,653** |
+| (none) — other statements in the same pass | 442 |
+| `claimed-key-promoted` — pre-existing statement, first run here | 31 |
+
+### Falsification — 4 planted rows, all PASS
+
+The lead asked for the negative test behind my own claim ("a gem the manifest does not name cannot
+reach this branch"). The guard is store-side and cannot read the manifest, so the test plants the
+shape and checks the predicate's own gates:
+
+| planted row | expected | result |
+|---|---|---|
+| A. `packageScope` names a name the **project declares** (`app`) | REFUSED | **REFUSED** — unrefutability guard holds |
+| B. `packageScope.package` is **empty** | REFUSED | **REFUSED** — non-empty-package predicate holds |
+| C. `packageScope.name != target_external` | REFUSED | **REFUSED** — spelling-match predicate holds |
+| D. clean unrefutable claim (**positive control**) | PROMOTED | **PROMOTED**, reason `package-scope-promoted` |
+
+`FALSIFICATION: PASS`. A guard that could not fire would have passed A–C and failed D; a guard that
+launders would have promoted A. Neither happened.
+
+**Honest limit, stated:** the manifest gate lives in the ANALYZER (`rubyTestDslClaim` reads the
+project Gemfile/gemspec), not in this store-side guard. So the correct statement is *"a gem the
+manifest does not name emits no packageScope, therefore it never reaches this branch"* — a fact about
+the emitter, verified by reading `rubyDeclaredGems` at the emission site — **not** a fact this guard
+re-checks. The guard's own defence is the unrefutability test (plant A).
+
+### What is still owed
+
+**Not yet applied to the live store.** The fleet lock is held by `lead-dist-build` (acquired
+13:27:40, no pid file, lead says they own the dist rebuild). I did not touch it. The numbers above are
+from an isolated copy; the live store still reads GAP 5,732 / external 801.
+
+**Next work item (not bundled): C1 — 772 rows.** `to` 694 · `not_to` 71 · `to_not` 7 are RSpec relay
+methods absent from the closed `RUBY_TEST_DSL` vocabulary. Different evidence basis (Gemfile-gated at
+emission), so a separate commit. This is the next provable class and it is bigger than the 473
+non-packageScope rows the same gate would otherwise move.
+
+---
+
+## 7. THE PRESCRIBED COMMAND WOULD NOT HAVE APPLIED THE FIX — two defects found while running it
+
+The lead's step 1 was `script/with-index-lock.sh ruby-gate npx tsx script/apply-guards.ts <db> --apply`.
+**That command does not run `applyP02BindingGates`.** Verified: `grep -c applyP02BindingGates
+script/apply-guards.ts` → **0**. The script's stated purpose is "apply the guard passes directly to a
+store — what a `--post` does for those phases", and the single most load-bearing guard in the pipeline
+was absent from it. Running it as prescribed would have applied 19 rows from a different pass,
+reported success, and left the packageScope promotion untouched.
+
+### 7a. Missing call site (fixed)
+
+Added `applyP02BindingGates` to `script/apply-guards.ts`, ordered AFTER every withdrawing pass and
+BEFORE `declareAnalyzerAssertedExternals` — the same relative order the indexer uses
+(gate at :8529/:9879, declared externals at :13540/:14794). `unbound` added to the `known` count keys
+so the report prints the number instead of `acted 0`.
+
+### 7b. `rawDb.run` does not exist on a `better-sqlite3` Database (fixed)
+
+Wiring the call immediately threw `TypeError: rawDb.run is not a function`. `applyP02BindingGates`
+calls `rawDb.run(sql)` per statement (the shape `BrainDatabase.getRawInstance()` returns); a bare
+`better-sqlite3` `Database` has `exec`/`prepare` and no `.run`. The throw happens **mid-pass, after
+earlier statements have written** — a half-applied gate. Added a `run` adapter in `apply-guards.ts`.
+
+### 7c. `applyProductionToTestRebind` ships 19 WRONG bindings on this store (NOT fixed, NOT mine)
+
+With the gate wired, `apply-guards.ts --apply` on a copy moved `resolved 9,271 → 9,290`, and
+attribution showed the 19 are `rebound` rows from `applyProductionToTestRebind`:
+
+| pass | rows |
+|---|---:|
+| `packageScope` promotion (this fix) | 1,653 |
+| other metadata-only statements in the same pass | 442 |
+| `claimed-key-promoted` (pre-existing stmt 2c, first run here) | 31 |
+| **newly resolved by production-to-test rebind** | **19** |
+
+**The 19 are wrong at source.** That pass resolves a refused row by UNIQUE BARE NAME with no
+reachability test. Verified examples:
+
+```
+lib/sinatra/base.rb:323  def uri        -> rebound to Sinatra::Runner#port   (:140)
+lib/sinatra/base.rb:1605 def run!       -> rebound to Sinatra::Runner#port
+lib/sinatra/base.rb      start          -> rebound to Sinatra::Runner#port
+```
+
+`Sinatra::Runner` is a separate class (`runner.rb:52`) that `Sinatra::Base` never includes, so no
+instance of `Base` can reach `Runner#port`. The pass saw exactly one production declaration named
+`port` and bound to it. **That is the name-coincidence class the binding gates exist to refuse**, in
+a script whose job is to apply guards.
+
+I therefore did NOT use `apply-guards.ts` for this commit. I added
+`script/ruby-gate-apply.ts`, which applies exactly the one pass attributed and falsified above, and
+dry-ran it:
+
+```
+BEFORE  { resolved: 9271, ext: 801,  byd: 2073, gap: 5732, total: 17877 }
+AFTER   { resolved: 9271, ext: 2485, byd: 2042, gap: 4079, total: 17877 }
+package-scope-promoted rows: 1653
+IDEMPOTENCE rerun: {"unbound":0}  PASS
+```
+
+**Resolved unchanged at 9,271** — the property that distinguishes a relabel from a rebind, and the
+check that would have caught 7c if I had trusted the aggregate.
+
+### 7d. Falsification re-run against a fresh copy of the LIVE store: 4/4 PASS
+
+```
+PASS  A: packageScope names a PROJECT symbol (`app`)   promoted=false
+PASS  B: packageScope.package EMPTY                    promoted=false
+PASS  C: packageScope.name != target_external          promoted=false
+PASS  D: POSITIVE control, unrefutable                 promoted=true  reason=package-scope-promoted
+```
+
+Reproducer committed as `validation/ruby-lane/package-scope-falsification.ts`.
+
+---
+
+## 8. THE RELABEL INVARIANT, MADE ASSERTABLE
+
+The lead's instruction, and it is the right one: *"make that assertion explicit in the script so the
+next person cannot skip it."*
+
+The invariant: a pass that writes only `isExternalTarget` / `externalReason` / `bindingPolicy` on rows
+that already have no target **must not move `resolved`**. Implemented as
+`src/ast/relabel-invariant.ts` (`relabelInvariant`, `describeRelabelViolation`), asserted in
+`script/ruby-gate-apply.ts`, and pinned by `validation/ruby-lane/relabel-invariant.test.ts`.
+
+**Both directions are tested**, because one direction is not enough:
+
+| case | resolved | expected | result |
+|---|---|---|---|
+| correct relabel | 9271 → 9271 | OK, delta 0 | **PASS** |
+| the measured hazard | 9271 → **9290** | VIOLATION, delta +19 | **PASS** |
+| destroyed binding | 9271 → 9270 | VIOLATION, delta −1 | **PASS** |
+| empty store (SQL `SUM` returns NULL) | null → null | OK, not NaN | **PASS** |
+
+The +19 case is the one that actually happened: `applyProductionToTestRebind` bound 19 rows by bare
+name and **all 19 were wrong**. `GAP` still fell by the expected amount, both counts were plausible,
+and the only observable difference was `resolved`. That is why the rule is `delta !== 0` rather than
+`delta > 0` — a destructive relabel is the same defect pointing the other way.
+
+Live dry-run output now reads:
+```
+BEFORE   { resolved: 9271, ext: 801,  byd: 2073, gap: 5732 }
+AFTER    { resolved: 9271, ext: 2485, byd: 2042, gap: 4079 }
+INVARIANT: resolved unchanged at 9271  PASS (relabel, not a rebind)
+```
+
+---
+
+## 9. THE LOCK HOLD WAS REAL — probed, not assumed
+
+`dart-ctor` took the fleet lock at 13:47:51 and still held it at 14:19 (32 min). Before deciding
+whether it was stale I used the lead's own safe probe — `stat` on the WAL, never a `sqlite3 ?mode=ro`
+open, which is what destroyed the dart store:
+
+```
+.tmp-dart/flutter/.../brain.db-wal
+  size 1733329352  mtime 1797276012
+  size 1733329352  mtime 1797276016   (+4s)
+  size 1733329352  mtime 1797276020   (+8s)
+```
+
+**Size constant, mtime advancing every sample: an active writer reusing WAL frames.** The holder is
+live, so the lock was NOT removed and the apply was NOT run. `with-index-lock.sh` refused correctly
+and did not execute the command.
+
+**The live store is therefore still unmodified: GAP 5,732 · external 801 · resolved 9,271.**
