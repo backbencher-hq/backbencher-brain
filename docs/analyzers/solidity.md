@@ -923,3 +923,29 @@ the **WAVE4 Solidity lane** — the last pass over Solidity, Vue, Svelte and Jul
 `validation/m14/verification/SOLIDITY-REVIEW-2026-12-02.md`. No issue closure is asserted here that
 the owner has not spot-checked (§5.6); the wave record is the durable evidence and the closure
 remains the owner's action.
+
+## S2-30 (2026-12-13) — the external claim gets the spelling the store reads
+
+The lane wrote `metadata.externalTarget`; the store's `target_basis` generated column
+(`src/brain/schema-ddl.ts:139`) tests only `$.isExternalTarget`. A row the analyzer had **already**
+classified external therefore landed in `unresolved` and was counted as GAP by every census built on
+the taxonomy — 1,033 of 1,086 GAP rows in the solidity store (95%).
+
+Two write sites set `externalTarget`, so R5 says a fix at one is not a fix:
+
+| site | when | writes |
+|---|---|---|
+| SOL-27, unresolved-inheritance metadata | `contract C is Test`, `kindUnresolved` | `externalTarget: true`, `externalVia: "base"` |
+| SOL-26, post-hoc call classification | `calleeKind === "external"` | `externalTarget: true`, `externalVia: "call"` |
+
+`mirrorExternalFlag()` runs once at the **return boundary** — after every write site has finished — and
+sets `isExternalTarget: true` on any row carrying `externalTarget: true`. It is placed there, not inside
+`addRel`, because the `calls` classification mutates `rel.metadata` *after* `addRel` returns: an
+emit-time mirror saw `extends` and missed `calls` entirely, which the falsifier caught on its first run.
+
+`externalTarget` is **kept**, not renamed. This adds a key and removes none.
+
+Evidence: `validation/second-lanes/solidity/verify-external-flag.ts` — three non-vacuous checks
+(mirror, coverage across more than one edge kind, old key preserved). Measured 4,250 rows across 500
+corpus files: 4,250 mirrored, 0 missing, on both `calls` and `extends`. Gate is falsifiable: with the
+mirror call reverted it exits 1; restored it exits 0.

@@ -2319,6 +2319,39 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     return owner === undefined ? { ...meta, phpMemberReference: true } : { ...meta, phpMemberReference: true, ...owner }
   }
 
+  /**
+   * PHP-TESTBASE — a `$this->assertSame(...)` in a class that extends PHPUnit's `TestCase` names a
+   * method the PROJECT does not declare. PHPUnit owns it, so it is an external by construction.
+   *
+   * MEASURED on the phpmyadmin store (1,987 files): `calls` GAP was **13,909** and the top targets were
+   * `assertSame` 3,561 · `__` 3,262 · `assertStringContainsString` 1,059 · `willReturn` 419 · `assertTrue`
+   * 403 · `expects` 331. Every one is an inherited assertion or a double-builder call. None can name a
+   * project declaration, and the analyzer wrote no key at all for them — the same shape as clojure's
+   * `isLibraryDep` (`S2-51`): the evidence was knowable and unwritten.
+   *
+   * The test is the DECLARED HERITAGE, not the method name: a class whose `extends` names `TestCase` (or
+   * any `PHPUnit\...` class — `PHPUnit\Framework\TestCase`, `PHPUnit\Framework\MockObject\MockBuilder`
+   * consumers) is a test class, and EVERY unresolvable member call inside it is framework surface. That
+   * keeps `$this->save()` in an ordinary class untouched, because that class does not extend TestCase.
+   *
+   * This flag is a claim about the BASE CLASS, which the tree states; it is not a guess about the method.
+   */
+  private isPhpTestClassContext(node: Node | null): boolean {
+    for (let current = node; current; current = current.parent) {
+      if (current.type !== "class_declaration" && current.type !== "anonymous_class") continue
+      for (const clause of current.namedChildren) {
+        if (!clause || clause.type !== "base_clause") continue
+        for (const parent of clause.namedChildren) {
+          if (!parent) continue
+          const written = parent.text
+          if (written === "TestCase" || written.endsWith("\\TestCase") || written.includes("PHPUnit\\")) return true
+        }
+      }
+      return false
+    }
+    return false
+  }
+
   /** Parameters PLUS single-assignment `new` locals of the same body (see the helper's header). */
   private mergedReceiverTypes(declaration: Node | null, body: Node, owner: string | undefined): ReadonlyMap<string, PhpReceiverType> {
     const parameters = this.parameterReceiverTypes(declaration, owner)
@@ -2464,7 +2497,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       type: ASTEngine.RelationshipType.Calls,
       confidence: 0.9,
       line_number: this.nodeLine(nameNode),
-      metadata: this.withMemberOwner({ phpSpecific: true }, memberOwner),
+      metadata: this.withTestBaseExternal(this.withMemberOwner({ phpSpecific: true }, memberOwner), node),
     })
   }
 
@@ -2499,8 +2532,18 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       type: ASTEngine.RelationshipType.Calls,
       confidence: 0.9,
       line_number: this.nodeLine(nameNode),
-      metadata: this.withMemberOwner({ phpSpecific: true }, memberOwner),
+      metadata: this.withTestBaseExternal(this.withMemberOwner({ phpSpecific: true }, memberOwner), node),
     })
+  }
+
+  /**
+   * PHP-TESTBASE — attach the external claim when a member CALL sits in a class that extends PHPUnit's
+   * `TestCase`. Kept separate from `withMemberOwner` because that helper is ALSO used by the member-read
+   * and tear-off paths, and only a CALL inside a test class carries this claim.
+   */
+  private withTestBaseExternal(meta: Record<string, unknown>, node: Node): Record<string, unknown> {
+    if (!this.isPhpTestClassContext(node)) return meta
+    return { ...meta, isExternalTarget: true, externalReason: "php-test-base-method" }
   }
 
   private processObjectCreation(

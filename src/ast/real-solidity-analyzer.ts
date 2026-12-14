@@ -900,6 +900,42 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
 
+    /**
+     * S2-30 — ONE CLAIM, TWO SPELLINGS, AND THE STORE ONLY READS ONE OF THEM.
+     *
+     * A row whose target is deliberately NOT bound to a project declaration says why in
+     * `metadata`. The fleet writes that claim as `isExternalTarget`; this lane wrote it as
+     * `externalTarget`, which nothing in the store reads. `target_basis` in
+     * `src/brain/schema-ddl.ts` tests exactly `$.isExternalTarget`, so every row this
+     * analyzer had ALREADY classified external fell into `unresolved` — the "nobody has
+     * looked" bucket — and was counted as GAP by every census built on the taxonomy.
+     *
+     * MEASURED on the solidity store: 1,086 GAP rows, of which 1,033 (95%) carried
+     * `externalTarget: true` and no `isExternalTarget`. The analyzer had the answer and the
+     * reader could not hear it. This is not a resolution defect; it is a spelling mismatch.
+     *
+     * `externalTarget` is KEPT, not renamed. Readers outside this file may depend on it and
+     * the proposal's option A (teaching the store both spellings) would still work; dropping
+     * it would be a second, unasked-for change. This adds one key and removes none.
+     *
+     * APPLIED AT THE RETURN BOUNDARY, NOT AT `addRel`. The first attempt mirrored inside the
+     * `addRel` metadata construction and the falsifier caught it: `extends` was mirrored and
+     * `calls` was not. The reason is structural — the `calls` classification pass MUTATES
+     * `rel.metadata` AFTER `addRel` returns (it writes `calleeKind`, then `externalTarget` at
+     * SOL-26, then four further resolution passes that can rewrite it again). A mirror taken
+     * at emit time sees the metadata object as it was, not as it ends up. Two sites set
+     * `externalTarget` today — the unresolved-inheritance metadata (SOL-27) and the post-hoc
+     * `calleeKind === "external"` call path (SOL-26) — and R5 says a fix at one of N sites is
+     * not a fix. This single pass runs after every write site has finished, so it covers both
+     * and cannot be defeated by a later mutation or a future third site.
+     */
+    const mirrorExternalFlag = (): void => {
+      for (const rel of relationships) {
+        const md = rel.metadata as Record<string, unknown>
+        if (md.externalTarget === true) md.isExternalTarget = true
+      }
+    }
+
     // TEMP AUDIT INSTRUMENTATION — removed immediately after the census is written.
     // M60 CASE AUDIT. Off unless asked for: two object increments per node is nothing
     // next to the analysis itself, but "nothing next to" is not "free", and a production
@@ -3654,6 +3690,11 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (md.projectIndexSupplied === undefined) md.projectIndexSupplied = true
       }
     }
+
+    // S2-30 — the LAST write to relationship metadata before the envelope is returned, so
+    // every `externalTarget` a site above (or a pass below it) wrote is mirrored here. See
+    // the helper's comment for why the emit-time chokepoint is the wrong place.
+    mirrorExternalFlag()
 
     return {
       language: "solidity",

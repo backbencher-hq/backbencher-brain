@@ -155,6 +155,58 @@ const LUA54_GLOBALS: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * THE NEOVIM HOST-API RECEIVERS — the names a Lua plugin's calls reach that are
+ * not the Lua standard library and are not declared by the project either.
+ *
+ * WHY THIS EXISTS AND WHY IT IS A SEPARATE LIST. `markStdlibExternal` claims the
+ * Lua 5.4 standard library, and its two lists are transcribed from the language's
+ * own manual — that is what makes the claim defensible. But the population this
+ * analyzer actually failed to classify on the neovim corpus is DOMINATED by a
+ * different vendor surface, and MEASURING it is what named the list rather than
+ * taste: of the 454 `calls` rows still reading GAP (`target_symbol_id IS NULL`,
+ * no `bindingPolicy`, no `isExternalTarget`, no `externalReason`) in the live
+ * `.tmp-s2-lua` store over plenary.nvim, 216 are calls THROUGH one of these
+ * receivers, 201 are methods on a project-local table (`state.format_argument`,
+ * `assert.register`, `spy.is_spy`), 25 are bare globals and 8 are Lua 5.4 tables.
+ * The single largest class after the local-method class is this one, and it is
+ * provably external: no Lua file in such a project declares `vim`, `uv` or `jit`,
+ * and `vim.api.nvim_buf_set_lines` names `<nvim_buf_set_lines>` in the host — a
+ * function no project tree can contain, because it does not exist as Lua source.
+ *
+ * WHAT IT CLAIMS, AND NOTHING MORE. Exactly one statement per marked edge: the
+ * receiver of this member read is a documented Neovim/LuaJIT host table, and this
+ * file declares no local of that name at or before the edge's line. The
+ * shadowing guard is the SAME one-sided test the stdlib rules use (a Lua local is
+ * visible from its declaration line onward, never above it), applied through the
+ * same `declaredAt` map — measured at 15 of the 163 `vim.*` GAP calls being
+ * shadowed by a file-local `vim`, so the guard is load-bearing on this corpus and
+ * not decoration.
+ *
+ * WHAT IT DOES NOT DO. It does not claim anything about a LOCAL table's methods
+ * (`state.snapshot()` targets a symbol this project may well declare, and the
+ * name alone cannot tell a local from a rock), it does not resolve `uv` calls to
+ * libuv members it has no declaration for, and it rewrites no target. `jit` is
+ * LuaJIT rather than Lua 5.4, which is why it is here and not in the manual lists —
+ * and why the claim it supports is stated as "the LuaJIT host table", not "the
+ * Lua 5.4 standard library".
+ *
+ * A NAME ON THIS LIST IS NOT THE SAME AS A NAME ON `LUA54_TABLES`: `vim`, `uv` and
+ * `_G.jit` are documented host tables, but `vim` is not in any Lua manual, so the
+ * `externalKind` they publish names the host (`neovim-api` / `luajit-api`) and a
+ * reader can always tell which vendor claim it is looking at.
+ */
+const HOST_API_RECEIVERS: ReadonlySet<string> = new Set(["vim", "uv", "jit"])
+
+/** The `externalKind` a marked edge publishes for each host receiver. The two
+ *  kinds are kept apart because LuaJIT's `jit` table is not part of the Neovim
+ *  API and a consumer aggregating "neovim" edges would otherwise absorb it. */
+const HOST_API_KIND: ReadonlyMap<string, string> = new Map([
+  ["vim", "neovim-api"],
+  ["uv", "luv-api"],
+  ["jit", "luajit-api"],
+])
+
+/**
  * THE MODULE BASES a lua `require` is resolved against — the ONE part of this fix that is lua's
  * and not the shared guard's.
  *
@@ -283,6 +335,17 @@ interface LuaContext {
    *  basic-library GLOBAL — a bare identifier call or read, never a member's field.
    *  Held for the same reason and decided by the same guard; see `LUA54_GLOBALS`. */
   stdlibGlobalCandidates: Array<{ rel: ASTEngine.UniversalRelationship; name: string }>
+  /** The NEOVIM/LuaJIT host-API receivers: edges whose TARGET is the field of a
+   *  member read whose RECEIVER names a documented host table (`vim`, `uv`, `jit`).
+   *  Held back for the same reason as the two lists above and decided by the same
+   *  one-sided shadowing guard; see `HOST_API_RECEIVERS`. */
+  hostApiCandidates: Array<{ rel: ASTEngine.UniversalRelationship; receiver: string }>
+  /** The receiver CHAIN of each host-API candidate, head-first (`vim.loop.fs_open`
+   *  is `["vim","loop"]`). `stdlibReceiverOf` returns only an identifier receiver,
+   *  so a nested chain's head is not recoverable from it, and the intermediate
+   *  segment is what makes the claim checkable: a file that declares `local loop`
+   *  is calling its own table, not libuv. */
+  hostApiChains: Map<ASTEngine.UniversalRelationship, string[]>
   /**
    * THE PROJECT ROOT and the file's own path, exactly as the caller gave them
    * (`AnalyzeContext.projectRoot` / `analyze`'s `filePath`). Held so a `require` can state the ONE
@@ -341,6 +404,8 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
       wrapperFactories: new Set<string>(),
       stdlibCandidates: [],
       stdlibGlobalCandidates: [],
+      hostApiCandidates: [],
+      hostApiChains: new Map(),
       ...(rooted ? { projectRoot: projectRootRaw, filePath: filePathRaw } : {}),
       moduleFileClaims: new Map<string, string | null>(),
     }
@@ -2308,6 +2373,19 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // which is a structural fact about this edge's own node and needs no list.
     const receiver = nameNode ? this.stdlibReceiverOf(nameNode) : null
     if (receiver) ctx.stdlibCandidates.push({ rel: relationship, receiver })
+    // THE HOST-API HALF, on the same funnel and for the same reason: a call through
+    // `vim`, `uv` or `jit` names a function that lives in the editor/LuaJIT runtime
+    // and can never be declared by the project, so the edge is external by
+    // construction. The receiver CHAIN is captured here because this is the only
+    // place the node is in hand — see `hostApiChains` for why the head alone is not
+    // enough to make the claim checkable.
+    if (nameNode) {
+      const chain = this.hostApiReceiverChainOf(nameNode)
+      if (chain) {
+        ctx.hostApiCandidates.push({ rel: relationship, receiver: chain[0]! })
+        ctx.hostApiChains.set(relationship, chain)
+      }
+    }
     // M60 LUA-57: the OTHER half of §6.1, and the same discipline. `calls` and `uses`
     // are the two types whose target IS a name looked up through `_ENV`, so a bare
     // spelling there can be the standard library's own global; every other type
@@ -2366,6 +2444,67 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
     const receiver = owner.childForFieldName("table")
     if (!receiver || receiver.type !== "identifier") return null
     return receiver.text
+  }
+
+  /**
+   * THE HOST-API RECEIVER CHAIN of a member read, head-first, or `null`.
+   *
+   * `stdlibReceiverOf` deliberately returns only an IDENTIFIER receiver, which is
+   * the whole truth for `string.format` but not for `vim.loop.fs_open`: there the
+   * owning expression's receiver is itself a `dot_index_expression`, so the
+   * identifier receiver of the INNER node (``vim.loop``) is `loop`, and a rule
+   * keyed on the outer receiver would see `loop` and have to answer "is `loop` a
+   * host table" — a question with no defensible answer.
+   *
+   * So this walks DOWN the chain to the head identifier and returns it with the
+   * intermediate segments, which is exactly what the guard needs: the head decides
+   * whether the vendor table was read at all, and EVERY intermediate segment has to
+   * pass the same shadow test (`local loop = {}` makes `vim.loop.fs_open` the
+   * file's own table). Returning `null` for anything that is not a chain of plain
+   * identifier/dot segments is the safe direction: no chain, no claim.
+   *
+   * `bracket_index_expression` is excluded for `stdlibReceiverOf`'s reason — a
+   * computed subscript is not a name in the tree — and `method_index_expression`
+   * is accepted at the LEAF only when the node is its method, so `vim:foo()` is
+   * marked and `t:vim()` is not.
+   */
+  private hostApiReceiverChainOf(nameNode: Node): string[] | null {
+    const owner = nameNode.parent
+    if (!owner) return null
+    if (owner.type !== "dot_index_expression" && owner.type !== "method_index_expression") return null
+    const field = owner.childForFieldName("field") ?? owner.childForFieldName("method")
+    if (!field || !this.isSameNode(field, nameNode)) return null
+    // The RECEIVER spine only — the callee's own segment is deliberately NOT part of
+    // the chain, because shadowing is a property of the RECEIVER and never of the
+    // field name. Measured, and it was the difference between right and wrong on the
+    // corpus: `vim.deep_equal(...)` inside a file that declares
+    // `function List:deep_equal(other)` has a `deep_equal` the file declares at or
+    // before the edge, and a chain that carried the callee withheld the mark on a
+    // call that reads the host table — 332 unshadowed `vim`/`uv`/`jit` call sites in
+    // source against 161 marked, with `vim.deep_equal` and `vim.deep_copy` the
+    // visible victims. The field is not a local read: `vim.deep_equal` is a member
+    // lookup on `vim`, and `local deep_equal` never changes what it denotes.
+    //
+    // DESCEND rather than climb: `vim.loop.fs_open` is
+    // dot_index(dot_index(vim, loop), fs_open), so the callee's parent holds the
+    // receiver `vim.loop`. A first version climbed from the callee UP and returned
+    // the head of the INNER owner (`loop`), which is not a host receiver, so every
+    // nested call was silently unmarked and the nested count read 0.
+    const segments: string[] = []
+    let cursor: Node | null = owner.childForFieldName("table")
+    while (cursor) {
+      if (cursor.type === "identifier") {
+        segments.unshift(cursor.text)
+        return segments.length >= 1 ? segments : null
+      }
+      if (cursor.type !== "dot_index_expression" && cursor.type !== "method_index_expression") return null
+      const inner = cursor.childForFieldName("field") ?? cursor.childForFieldName("method")
+      const innerTable = cursor.childForFieldName("table")
+      if (!inner || !innerTable) return null
+      segments.unshift(inner.text)
+      cursor = innerTable
+    }
+    return null
   }
 
   /**
@@ -2453,7 +2592,7 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
    * LUA-55 in docs/analyzers/lua.md.
    */
   private markStdlibExternal(ctx: LuaContext): void {
-    if (ctx.stdlibCandidates.length === 0 && ctx.stdlibGlobalCandidates.length === 0) return
+    if (ctx.stdlibCandidates.length === 0 && ctx.stdlibGlobalCandidates.length === 0 && ctx.hostApiCandidates.length === 0) return
     // The shadowing guard, on the language's own rule rather than the file's
     // extent.
     //
@@ -2528,6 +2667,28 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (lines && lines.some(l => l <= 0 || (line > 0 && l <= line))) continue
       rel.metadata.external = true
       rel.metadata.externalKind = "lua54-global"
+      this.publishGateExternalKey(rel.metadata)
+    }
+    // THE HOST-API RECEIVERS, through the SAME guard and for the same one-sided
+    // reason. Every segment of the chain is tested, not just the head: `vim.loop.fs_open`
+    // is the host table only while NEITHER `vim` nor `loop` is declared at or before
+    // the edge, because `local loop = {}` makes `vim.loop` the file's own table. A
+    // declaration anywhere on the chain withholds the mark — the direction that can
+    // lose a mark and can never invent one.
+    for (const { rel, receiver } of ctx.hostApiCandidates) {
+      if (!HOST_API_RECEIVERS.has(receiver)) continue
+      const chain = ctx.hostApiChains.get(rel) ?? [receiver]
+      const line = Number(rel.line_number ?? 0)
+      let shadowed = false
+      for (const seg of chain) {
+        const lines = declaredAt.get(seg)
+        if (lines && lines.some(l => l <= 0 || (line > 0 && l <= line))) { shadowed = true; break }
+      }
+      if (shadowed) continue
+      rel.metadata.external = true
+      rel.metadata.externalKind = HOST_API_KIND.get(receiver) ?? "host-api"
+      rel.metadata.externalReceiver = receiver
+      rel.metadata.externalReceiverChain = chain.join(".")
       this.publishGateExternalKey(rel.metadata)
     }
   }

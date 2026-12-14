@@ -136,6 +136,58 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.49 FOUR LANES GIVEN THE EXTERNAL DISPOSITION THEIR ANALYZERS ALREADY KNEW (2026-12-13)
+
+The campaign's recurring defect — **the evidence is on the row and the key the taxonomy reads is absent** —
+was fixed four more times, each with a falsifier the lead ran RED before accepting it.
+
+| lane | fix | sites | falsifier |
+|---|---|---:|---|
+| **solidity** | `mirrorExternalFlag()` copies `externalTarget` → `isExternalTarget` | 1 chokepoint | 3 checks, **calls + extends** both mirrored; exit 1 disabled |
+| **php** | `withTestBaseExternal()` marks member calls in a `TestCase` subclass | 2 emitters | 5 checks incl. an **ordinary-class CONTROL** (0/51 flagged); exit 1 disabled |
+| **lua** | host-API receivers (`vim.*`, `vim.loop.*`, `vim.api.*`) reach `isExternalTarget` | 3 chokepoints | 3 checks incl. a **withheld control** (66 rows withheld); exit 1 disabled |
+| **scala** | `certifyScalaStdlibExternals()` writes the stdlib disposition | 1 pass | 3 checks incl. 3 **control arms**; exit 1 disabled |
+
+**Store-measured effects (honest denominator, §1.49a):**
+
+```
+lua        GAP 1,675 → 1,457   external 737 → 1,038   raw coverage 62.5%
+php        GAP 18,618 → 17,192 external 5,608 → 7,971  raw coverage 42.3%
+```
+
+**The solidity trap is worth recording because it defeats the obvious placement.** The natural chokepoint
+is the `addRel` metadata construction — and it DOES NOT WORK here: the `calls` pass mutates
+`rel.metadata` AFTER `addRel` returns (calleeKind, then `externalTarget` at SOL-26, then four more passes).
+A mirror at emit time would see metadata as it was, not as it ends up, and would have missed **523 of 634
+`calls` rows while appearing to fix `extends`** — a one-of-two-sites fix that a type-only check would pass.
+The working placement is the RETURN BOUNDARY of `analyze()`.
+
+**scala's store is INVALID and must not be quoted.** Its previous store was 281 files; the full-corpus
+re-index died at phase 1/10 (the same silent death protobuf hit) and left **912,818 edges with 894,506
+GAP — a 0.5% coverage that measures the abandoned run, not the lane**. The analyzer fix is real and
+falsified; the STORE is not. Re-indexing scala needs a run that survives phase 1, which is a scheduling
+problem I will not paper over with a number.
+
+### 1.49a THE DENOMINATOR NOW PRINTS BOTH RATIOS (the owner's correction)
+
+`coverage = resolved / (edges − external)` removes every external row before dividing. It is defensible —
+an external dependency is not the project's to resolve — but quoting it ALONE is how **84.4% and 54.1%
+came to describe the same clojure store** (15,329 of 42,727 edges, 36%, left the denominator).
+
+Both are now printed, raw first:
+
+| lane | raw | net of external |
+|---|---:|---:|
+| protobuf | 100.0% | 100.0% |
+| solidity | 67.6% | 68.0% |
+| clojure | **54.1%** | **84.4%** |
+| graphql | **78.1%** | **97.3%** |
+| lua | 62.5% | 71.5% |
+| php | 42.3% | 44.6% |
+| scala | 0.5% | 0.5% (INVALID STORE) |
+
+## 2. OPEN WORK
+
 ### 1.48 PHP: 7,178 `imports` rows now bind, and the subagent corrected my premise (2026-12-13)
 
 A delegated PHP task resolved namespace-shortened `imports`, and **it pushed back on my specification with a

@@ -1528,6 +1528,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // see SCALA_PLATFORM_BARE_TYPES. Runs AFTER the dotted pass so an edge already claimed there is
     // never re-read (guard 3 of the dotted pass is the same discipline applied per-pass).
     this.certifyScalaPlatformBareTypes(relationships, symbols)
+    // SDJ-21 (2026-12-13): the DISPOSITION the store reads. The two passes above publish
+    // `languageNamespace`, which the store's generated `target_basis` column never tests — measured,
+    // 0 of 1,734 namespace-claimed rows are GAP and 0 of the 4,962 GAP rows carry the key. This pass
+    // writes `isExternalTarget` so the same decision reaches the column that scores it.
+    this.certifyScalaStdlibExternals(rootNode, relationships, symbols)
 
     return {
       symbols,
@@ -3149,6 +3154,122 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       // the gate's own contract into the product without anyone noticing.
       md.languageNamespace = [...SCALA_PLATFORM_BARE_TYPES]
       md.languageNamespacePolicy = "strict-absent"
+      certified++
+    }
+    return certified
+  }
+
+  /**
+   * SDJ-21 (2026-12-13): THE `scala-stdlib` EXTERNAL DISPOSITION — `isExternalTarget` ON THE RELATIONSHIP.
+   *
+   * ## The measured defect this closes
+   *
+   * The scala store (`.tmp-small-langs/bb-data-scala`, 281 files, `complete`) holds **4,962 GAP rows**
+   * — rows whose `target_symbol_id` is NULL and which carry no `bindingPolicy`, no `isExternalTarget`
+   * and no `externalReason`. The lane's own P1 census attributes 96% of them to the standard library,
+   * but **`target_basis` is a generated column that tests exactly `$.isExternalTarget`**
+   * (`schema-ddl.ts:139`), so an unmeasured, unflagged stdlib reference and a broken edge read the
+   * same in every column. That is the escalation: the evidence class was known and the DISPOSITION was
+   * never published.
+   *
+   * ## Why the ANALYSIS was right and the two existing claim passes could not fix it
+   *
+   * `certifyJvmPlatformTargets` and `certifyScalaPlatformBareTypes` both publish
+   * `metadata.languageNamespace`. Measured on this store: **1,734 rows carry `languageNamespace`, and
+   * NONE of them is in the GAP** — the claim reaches the rows it reaches and then leaves them reading
+   * `symbol`/`unresolved` because the store's generated column never tests that key. The fix is not a
+   * new decision about which targets are external; it is to publish the decision in the spelling the
+   * store reads.
+   *
+   * ## THE RULE IS AN FQN PREFIX TEST, NOT "LOOKS STANDARD" — and that distinction is measured
+   *
+   * The brief allows a bare name "on the Predef/AnyVal surface". Measured on this store's 4,384 bare
+   * GAP targets, that rule would be a falsehood at scale: the uppercase-initial population is
+   * dominated by **third-party** names — `Matchers`/`Specification`/`AnyWordSpec` (ScalaTest),
+   * `Mockito`/`ArgumentMatchers`, `JValue`/`JField`/`JObject`/`JString` (json4s),
+   * `CloseableHttpClient`/`ServerConnector` (Jetty/Apache HC), `CacheBuilder` (Guava). Those are
+   * library dependencies, NOT the language's predeclared vocabulary, and calling them stdlib would
+   * relabel a real unresolved dependency as a proven external — the laundering direction this
+   * campaign forbids. So the bare arm is NOT taken here; it stays with the existing closed, audited
+   * `SCALA_PLATFORM_BARE_TYPES` list and its `strict-absent` policy, which is a priced decision this
+   * method does not re-open.
+   *
+   * The arm taken is the one with EVIDENCE ON THE ROW: a target that is dotted and rooted at a
+   * namespace root. Measured reach on this store: **204 rows**, all `scala.*` (`scala.jdk.CollectionConverters`,
+   * `scala.util.matching.Regex`, `scala.io.Codec`, `scala.annotation.tailrec`, `scala.util.Try`, …).
+   * Dotted `java.*`/`javax.*` GAP rows: **0** (already claimed by the JVM pass), which is why the
+   * count is 204 rather than the 4,962 the lane's 96% figure describes.
+   *
+   * ## THE FIVE GUARDS, each a fact
+   *
+   *   1. **A DOT IS REQUIRED.** `scala` alone is a name a file can declare (`class scala`), not a
+   *      namespace.
+   *   2. **FQN ROOT IN THE CLOSED SET.** `substr(target, 0, dot)` must be `scala`/`java`/`javax`/`sun`
+   *      — the same roots the JVM pass certifies, spelled once.
+   *   3. **THE FILE'S OWN MODULE IS NOT UNDER THAT ROOT.** Identical to the JVM pass's guard and for
+   *      the same reason: a file that writes `package scala.collection` is naming ITS OWN declarations.
+   *   4. **THE FILE DOES NOT DECLARE THE TARGET.** Second line of defence, same as both existing passes.
+   *   5. **NO SECOND CLAIM.** An edge already carrying a claim keeps it (the `SCALA_CLAIM_KEYS_ON_EDGE`
+   *      sweep) — so this pass never stacks on top of the JVM/bare passes.
+   *
+   * ## Relationship to SDJ-16, which REFUSED the `scala` root — stated, not hidden
+   *
+   * SDJ-16 refused `scala` as a PACKAGE the lane may certify, because scala3's own library declares
+   * under `package scala.*` (1,015 files), and the arbiter's namespace claim would then HIDE a
+   * resolution. This method makes the same claim in a DIFFERENT channel with different consequences,
+   * and it is honest to say the residual risk is not zero: `isExternalTarget` excludes a row from
+   * later resolution arms, so on a corpus that declares `package scala.*` a row could be labelled
+   * external where a declaration exists. Three facts bound it: (a) on the admitted scala corpora
+   * measured so far the store declares **0 symbols** under `scala.*`/`java.*`/`javax.*` (this store:
+   * 281 files, all `org.scalatra`/`org.eclipse`/…); (b) guards 3 and 4 refuse the case where the
+   * naming file itself is the declarer; (c) `externalReason` is stamped so every row carries its
+   * provenance and the class is countable and revisitable rather than silent.
+   */
+  private certifyScalaStdlibExternals(
+    rootNode: Node,
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+  ): number {
+    const moduleName = this.scalaModuleName(rootNode)
+    const headDot = moduleName.indexOf(".")
+    const ownModuleHead =
+      moduleName === RealScalaAnalyzer.FILE_MODULE ? "" : headDot < 0 ? moduleName : moduleName.slice(0, headDot)
+    // Guard 3: this file's own module decides which roots are local to it.
+    const localRoot = SCALA_JVM_PLATFORM_ROOTS.has(ownModuleHead) || ownModuleHead === "scala" ? ownModuleHead : ""
+
+    const declaredHere = new Set<string>()
+    for (const s of symbols) {
+      if (s.name) declaredHere.add(String(s.name))
+      const q = (s as { qualifiedName?: unknown }).qualifiedName
+      if (typeof q === "string" && q.length > 0) declaredHere.add(q)
+    }
+
+    let certified = 0
+    for (const rel of relationships) {
+      const md = rel.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      // Guard 5 first, so a claimed edge is never even read for a target shape.
+      let claimed = false
+      for (const k of SCALA_CLAIM_KEYS_ON_EDGE) {
+        if (md[k] !== undefined) { claimed = true; break }
+      }
+      if (claimed) continue
+      const target = String(rel.target ?? "")
+      // Guard 1: a dot is what makes the leading segment a NAMESPACE rather than a name.
+      const dot = target.indexOf(".")
+      if (dot <= 0) continue
+      // Guard 2: the FQN root, in the closed set.
+      const root = target.slice(0, dot)
+      if (localRoot === root) continue
+      if (!SCALA_JVM_PLATFORM_ROOTS.has(root) && root !== "scala") continue
+      // Guard 4: a name this file declares is its own declaration.
+      if (declaredHere.has(target)) continue
+      md.isExternalTarget = true
+      md.externalReason = "scala-stdlib"
+      md.externalProof =
+        "the target carries an FQN rooted at a standard-library/platform namespace the admitted corpus cannot declare " +
+        "(`scala`/`java`/`javax`/`sun`), it is dotted so the leading segment is a namespace and not a bare name, the " +
+        "naming file's own module is not under that root, and the file declares no symbol of that spelling"
       certified++
     }
     return certified
