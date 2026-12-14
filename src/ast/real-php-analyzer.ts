@@ -4276,8 +4276,34 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       // contract is stated in the same terms, so the boolean is the spelling that is read.
       // `externalKind` keeps the classification the string carried — nothing is lost — and
       // `metadata.externalLabelling.byKind` still counts it for the corpus walk.
+      //
+      // ── THE CLAIM WAS RIGHT AND THE TAXONOMY COULD NOT READ IT (fixed 2026-12-14) ──────────
+      //
+      // `metadata.external` is the GATE's spelling. The COVERAGE taxonomy does not read it:
+      // `gapSql` in `src/ast/binding-policy-taxonomy.ts` tests exactly three keys —
+      // `bindingPolicy IS NULL`, `isExternalTarget IS NULL`, `externalReason IS NULL`. So a row
+      // labelled here carried a correct, named, one-file-decidable external claim and still
+      // counted as GAP, because the taxonomy was looking for a different key.
+      //
+      // MEASURED on the phpmyadmin store (1,987 files, 186,181 edges): of the php lane's 17,182
+      // GAP rows, **593 carried `external: true` AND a named `externalKind`** — 258
+      // `php-internal-function`, 330 `php-language-construct`, 5 `php-internal-class` — and
+      // **0 of the 593 carried `isExternalTarget` or `externalReason`**. Every one was a correct
+      // decision read as unexamined work.
+      //
+      // This is the same defect as clojure's `isLibraryDep` (`S2-51`), the protobuf lane's
+      // `externalTarget`, and php's own `isCaughtError`: **the analyzer already knows the answer
+      // and writes it under a key the taxonomy does not read.** So the fix is not a new
+      // classification — it is spelling the SAME claim in the keys the taxonomy reads. Nothing
+      // is inferred here; `kind` was already derived from `phpInternalKind`/the identity table
+      // above, and the shadowing guard above still owns the false-positive case.
+      //
+      // `external`/`externalKind` are KEPT rather than replaced: the incoming gate reads
+      // `external`, and removing it would trade one invisible claim for another.
       md.external = true
       md.externalKind = kind
+      md.isExternalTarget = true
+      md.externalReason = `php-${kind}`
       labelled++
       byKind[kind] = (byKind[kind] ?? 0) + 1
     }

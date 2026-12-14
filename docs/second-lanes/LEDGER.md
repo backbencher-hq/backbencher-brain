@@ -136,6 +136,47 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.59 PHP: THE CAUSE CENSUS CLOSES, AND THE SAME WRONG-KEY DEFECT IS THERE AT 593 ROWS (2026-12-14)
+
+php's GAP is the largest in the workstream, so the P1 census mattered more here than anywhere.
+
+```
+GAP 17,182  =  calls 12,271 · imports 2,197 · decorates 1,537 · uses 586
+            +  references 317 · instantiates 161 · extends 60 · implements 45 · contains 8
+```
+
+**And it was measured through the ONE taxonomy (`gapSql`), not a local predicate** — a hand-rolled
+`isExternalTarget` test reported **93,238** because it ignored `bindingPolicy`. That is the denominator lesson
+again, in a different instrument.
+
+**The cause split SUMS to the population:**
+
+| cause | rows | share |
+|---|---:|---:|
+| member call, owner in-corpus but member not declared on it | 7,339 | 42.7% |
+| function call/import, target declared nowhere (`__`, `_pgettext`, vendor) | 3,857 | 22.4% |
+| type/const reference, no shape at all | 2,139 | 12.4% |
+| member read/call, no derivable owner | 1,715 | 10.0% |
+| PHP attribute naming a vendor attribute class | 1,537 | 8.9% |
+| **php-src claim under a key the taxonomy does not read** | **593** | 3.5% |
+| PHP builtin type, no claim written | 2 | 0.0% |
+
+**That 593 is the campaign's recurring defect, found a sixth time.** `labelExternalTargets` already wrote
+`metadata.external: true` with a named `externalKind` (258 `php-internal-function`, 330
+`php-language-construct`, 5 `php-internal-class`) and **0 of the 593 carried `isExternalTarget` or
+`externalReason`** — the two keys the taxonomy actually reads. Correct decisions, filed as unexamined work.
+Fixed at `real-php-analyzer.ts:4305`, keeping `external` for the incoming gate; falsifier 4/4 with a
+shadowed-declaration CONTROL, and the lead falsified it independently (exit 1 reverted, 0 restored).
+
+**The largest cause is NOT fixable from one file, and was recorded rather than half-done.** 6,171 of the
+7,339 are `self::assertSame(...)` in a class whose DIRECT base is `AbstractTestCase`, which extends
+`PHPUnit\Framework\TestCase` *in another file*. `isPhpTestClassContext` reads the direct `base_clause`
+only — it correctly fires for `class ExportTest extends TestCase` (327/327 flagged) and correctly does not
+fire one hop away. Closing it needs a resolver pass, not an AST change.
+
+**Two more instances of the same shape, left for the owner:** `extends`/`implements` already carry
+`isFrameworkContract` (105 rows) and `decorates` carries `isAttribute` — both read by nothing in the taxonomy.
+
 ### 1.58 CLOJURE'S CROSS-NAMESPACE CALLS ARE NOT BINDING — 72.782%, and it is the analyzer (2026-12-14)
 
 clojure's criterion-4 oracle returns the worst number in the workstream, and I reproduced it and

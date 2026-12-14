@@ -3841,3 +3841,62 @@ degraded 0**, so no number in this section is measured on a fallback path.
 - **Whether the 172 path-shaped targets should carry a file claim.** The one claim available
   (`importProjectFile`) REFUTES a missing file rather than declaring it external, so it is
   counted against the lane — left unmarked and reported.
+
+## The phpmyadmin store's GAP, named (2026-12-14)
+
+The first php store with a real corpus behind it (`1,232` php files, `186,181` edges). The php
+lane's GAP — measured through the ONE taxonomy, `gapSql` in `src/ast/binding-policy-taxonomy.ts`,
+which reads exactly `bindingPolicy`, `isExternalTarget` and `externalReason` — is **17,182 rows**,
+and every one now has a named cause. The classes sum to the population.
+
+By `relationship_type`, split by whether the row has a `source_symbol_id`:
+
+| type | symbol-scoped | file-level | total |
+|---|---:|---:|---:|
+| calls | 12,271 | 0 | 12,271 |
+| imports | 0 | 2,197 | 2,197 |
+| decorates | 1,537 | 0 | 1,537 |
+| uses | 586 | 0 | 586 |
+| references | 317 | 0 | 317 |
+| instantiates | 161 | 0 | 161 |
+| extends | 60 | 0 | 60 |
+| implements | 45 | 0 | 45 |
+| contains | 8 | 0 | 8 |
+| **TOTAL** | **14,985** | **2,197** | **17,182** |
+
+Causes, summing to 17,182:
+
+| cause | rows | share |
+|---|---:|---:|
+| member call whose owner is in-corpus but the member is not declared on it | 7,339 | 42.7% |
+| function call/import whose target the corpus declares nowhere (`__`, `_pgettext`, vendor fns) | 3,857 | 22.4% |
+| type/const reference with no claim written (no shape) | 2,139 | 12.4% |
+| member read/call on a receiver with no derivable owner | 1,715 | 10.0% |
+| PHP attribute (`#[...]`) naming a framework/vendor attribute class | 1,537 | 8.9% |
+| **php-src external claim written under a key the taxonomy does not read** | **593** | **3.5%** |
+| PHP builtin TYPE with no claim written | 2 | 0.0% |
+| **SUM** | **17,182** | **CLOSES** |
+
+### The 593 — the family's recurring defect, fixed
+
+`labelExternalTargets` already decided these rows correctly and wrote
+`metadata.external = true` + `metadata.externalKind` (`php-internal-function` 258,
+`php-language-construct` 330, `php-internal-class` 5). **None carried `isExternalTarget` or
+`externalReason`**, so `gapSql` could not see the claim: 593 correct decisions read as unexamined
+work. This is the same shape as clojure's `isLibraryDep`, the protobuf lane's `externalTarget`
+and php's own `isCaughtError` — the analyzer knows the answer and writes it under a key nothing
+reads. The fix spells the same claim in the keys the taxonomy reads and keeps `external` for the
+incoming gate. GAP **17,182 → 16,589**. Falsifier:
+`validation/second-lanes/php/verify-external-claim-taxonomy.ts` — 4 checks (taxonomy-reads,
+claim-preserved, no-flooding, and a CONTROL that a same-file `function phpLocalCollision()`
+collision is never labelled external); RED exit 1 reverted, GREEN exit 0 restored.
+
+### The largest cause is NOT fixable from one file
+
+6,171 of the 7,339 rows are `self::assertSame(...)`-shaped calls in a class whose **direct base is
+`AbstractTestCase`**, and `AbstractTestCase extends PHPUnit\Framework\TestCase` — a fact in a
+*different file*. `isPhpTestClassContext` reads the direct `base_clause` only, so the PHPUnit
+claim correctly fires for `class ExportTest extends TestCase` (all 327 of its calls carry
+`php-test-base-method`) and correctly does NOT fire one hop away. Extending it needs the corpus's
+heritage graph, i.e. a RESOLVER pass (`php-project-overrides.ts` shape), not an AST change —
+recorded here rather than half-done.

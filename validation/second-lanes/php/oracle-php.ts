@@ -1,0 +1,535 @@
+// THE PHP SOURCE ORACLE (criterion 4 for php).
+//
+// `php` is not installed (S2-25), so the plan's toolchain oracle cannot run. But php's class binding is
+// DECIDABLE FROM SOURCE by a reader that shares none of the analyzer's code:
+//     namespace X;            use A\B\C;            use A\B\C as D;
+//     class C extends P implements I       interface/enum/trait C extends P
+// This is that reader. It strips comments/strings/heredocs, tracks brace depth, and never imports anything
+// from `src/`.
+//
+// THREE ARMS (same shape as the protobuf, graphql and lua oracles):
+//   ARM 1 plant-target : every `use A\B\C;` whose FQN the corpus DOES declare must bind to that class.
+//   ARM 2 plant-plant  : every `class C extends P` where P resolves to an in-corpus class must bind.
+//   ARM 3 control-open : a `use` naming a class the corpus does NOT declare must NOT be bound to any
+//                        project symbol.
+//
+// Undecidable rows are counted and EXCLUDED, never folded in as pass or fail (R2: UNKNOWN is not 0).
+//
+// ── THE FIFTEEN WAYS THE PREDECESSORS WERE WRONG (LEDGER 1.52 / 1.54) AND WHERE THIS FILE GUARDS EACH ──
+//   1 child keyed on a null column            → ARM 3 uses `IS NULL` as the NEGATIVE test only; every key
+//                                               is built from target_external / source_external, both non-null
+//   2 unscoped population (markdown rows)     → every arm requires the row's SOURCE file to be `.php`
+//   3 other-language rows scored              → same guard; this store holds html/xml/ts/python rows too
+//   4 builtins/scalars scored as plants       → PHP BUILTIN_CLASSES (ArrayObject, Throwable, …) are
+//                                               undecidable, never misses
+//   5 "fixture dir" used as a proxy           → no directory is treated as invalid; only DECLARATION decides
+//   6 name-keyed arms under duplicate names   → ARM 2 only adjudicates a name that resolves to ONE
+//                                               declaration; ARM 1 falls back to undecidable, not wrong,
+//                                               when only the LEAF is ambiguous (see `Export`)
+//   7 argument tokens read as fields          → declarations anchor at LINE START (`^(final|abstract|…)`)
+//   ── and the three this lane's brief names explicitly ──
+//   8 INNER JOIN on source_symbol_id drops file-level rows → php imports are FILE-LEVEL (78 of 13,693 rows
+//     carry a source symbol). Imports are keyed on `source_external`; extends (symbol-level) LEFT JOINs and
+//     counts a row with no resolvable file as undecidable rather than losing it
+//   9 builtins are not declarations           → BUILTIN_CLASSES + scalar/keyword guard
+//  10 non-php row must be excluded            → `isPhpRow()` gate on BOTH arms
+// Any claim of a wrong rate is worthless if the instrument is wrong, so every offending row is PRINTED.
+//
+//   npx tsx validation/second-lanes/php/oracle-php.ts <brain.db> <corpus root>
+import * as fs from "node:fs"
+import * as path from "node:path"
+import Database from "better-sqlite3"
+
+const dbPath = process.argv[2]!
+const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/phpmyadmin"
+const db = new Database(dbPath, { readonly: true })
+
+/** php INTERNAL classes. A `use`/`extends` naming one of these is not a statement about the corpus —
+ *  it is the language's own surface (ledger 1.52 #4: graphql scored `String`/`Int` as misses). */
+const BUILTIN_CLASSES = new Set(
+  (
+    "ArrayAccess ArrayIterator ArrayObject Closure Countable DateTime DateTimeImmutable DateTimeInterface " +
+    "Exception Error ErrorException Generator Iterator IteratorAggregate JsonSerializable LogicException " +
+    "RuntimeException InvalidArgumentException Throwable Traversable Serializable stdClass Stringable " +
+    "SplObjectStorage SplStack SplQueue SplFixedArray ArrayIterator RecursiveArrayIterator " +
+    "RecursiveIteratorIterator ReflectionClass ReflectionMethod ReflectionProperty ReflectionFunction " +
+    "SimpleXMLElement DOMDocument DOMElement DOMNode DOMXPath PDO PDOStatement PDOException mysqli " +
+    "SoapClient SoapFault ZipArchive Phar PharData WeakMap WeakReference Attribute UnitEnum BackedEnum " +
+    "Stringable TypeError ValueError UnhandledMatchError ArgumentCountError ArithmeticError DivisionByZeroError " +
+    "DomainException LengthException OutOfBoundsException OutOfRangeException OverflowException " +
+    "RangeException UnderflowException UnexpectedValueException BadFunctionCallException BadMethodCallException " +
+    "Callable DirectoryIterator FilesystemIterator GlobIterator LimitIterator InfiniteIterator " +
+    "AppendIterator CachingIterator RegexIterator SplFileInfo SplFileObject SplTempFileObject SessionHandler " +
+    "SessionHandlerInterface SplSubject SplObserver SplHeap SplMinHeap SplMaxHeap SplPriorityQueue " +
+    "CurlHandle CurlMultiHandle GdImage XMLReader XMLWriter XSLTProcessor"
+  )
+    .split(/\s+/)
+    .filter(Boolean),
+)
+
+// ── corpus scan: what does the SOURCE declare, independently of the store? ─────────────────────────
+type Decl = { file: string; line: number; kind: string; ns: string; name: string; fqn: string }
+const decls: Decl[] = []
+type UseSite = { file: string; line: number; fqn: string; alias: string; isClassImport: boolean }
+const useSites: UseSite[] = []
+type ExtSite = { file: string; line: number; cls: string; written: string; ns: string }
+const extSites: ExtSite[] = []
+const phpFiles: string[] = []
+function walk(d: string) {
+  let es: fs.Dirent[]
+  try {
+    es = fs.readdirSync(d, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const e of es) {
+    const p = path.join(d, e.name)
+    if (e.isDirectory()) walk(p)
+    else if (e.name.toLowerCase().endsWith(".php")) phpFiles.push(p)
+  }
+}
+walk(corpus)
+
+/** Blank out comments, strings and heredocs, PRESERVING newlines so line numbers stay exact. A
+ *  declaration inside a comment or a string is not a declaration. `#[…]` is an ATTRIBUTE, not a `#`
+ *  comment (php 8), so it is passed through and only its string arguments are blanked. */
+function stripPhp(text: string): string {
+  const out: string[] = []
+  const n = text.length
+  let i = 0
+  const push = (c: string) => out.push(c)
+  const blank = (c: string) => push(c === "\n" ? "\n" : " ")
+  while (i < n) {
+    const c = text[i]!
+    const c2 = text[i + 1]
+    if (c === "/" && c2 === "/") {
+      while (i < n && text[i] !== "\n") { blank(text[i]!); i++ }
+      continue
+    }
+    if (c === "#" && c2 !== "[") {
+      while (i < n && text[i] !== "\n") { blank(text[i]!); i++ }
+      continue
+    }
+    if (c === "/" && c2 === "*") {
+      blank(c); blank(c2!); i += 2
+      while (i < n && !(text[i] === "*" && text[i + 1] === "/")) { blank(text[i]!); i++ }
+      if (i < n) { blank("*"); blank("/"); i += 2 }
+      continue
+    }
+    if (c === "<" && c2 === "<" && text[i + 2] === "<") {
+      // heredoc / nowdoc: <<<LABEL or <<<"LABEL" … LABEL;
+      const m = /^<<<[ \t]*(?:"([A-Za-z_][A-Za-z0-9_]*)"|'([A-Za-z_][A-Za-z0-9_]*)'|([A-Za-z_][A-Za-z0-9_]*))\r?\n/.exec(
+        text.slice(i, i + 80),
+      )
+      if (m) {
+        const label = (m[1] ?? m[2] ?? m[3])!
+        for (let k = 0; k < m[0].length; k++) blank(text[i + k]!)
+        i += m[0].length
+        const endRe = new RegExp(`^[ \\t]*${label}\\b`, "m")
+        const rest = text.slice(i)
+        const em = endRe.exec(rest)
+        const stop = em ? i + em.index + em[0].length : n
+        while (i < stop) { blank(text[i]!); i++ }
+        continue
+      }
+    }
+    if (c === "'") {
+      blank(c); i++
+      while (i < n && text[i] !== "'") {
+        if (text[i] === "\\" && i + 1 < n) { blank(text[i]!); i++ }
+        blank(text[i]!); i++
+      }
+      if (i < n) { blank("'"); i++ }
+      continue
+    }
+    if (c === '"') {
+      blank(c); i++
+      while (i < n && text[i] !== '"') {
+        if (text[i] === "\\" && i + 1 < n) { blank(text[i]!); i++ }
+        blank(text[i]!); i++
+      }
+      if (i < n) { blank('"'); i++ }
+      continue
+    }
+    push(c)
+    i++
+  }
+  return out.join("")
+}
+
+const RE_NS = /^namespace\s+([A-Za-z_\\][A-Za-z0-9_\\]*)\s*[;{]/
+const RE_USE = /^use\s+([^;]+);/
+const RE_DECL = /^(?:(?:final|abstract|readonly)\s+)*(class|interface|trait|enum)\s+([A-Za-z_][A-Za-z0-9_]*)(.*)$/
+const RE_EXTENDS = /\bextends\s+([A-Za-z_\\][A-Za-z0-9_\\]*)/
+
+for (const f of phpFiles) {
+  let text: string
+  try {
+    text = fs.readFileSync(f, "utf8")
+  } catch {
+    continue
+  }
+  const rel = path.relative(corpus, f).split(path.sep).join("/")
+  const stripped = stripPhp(text)
+  let ns = ""
+  let depth = 0
+  let ln = 0
+  for (const raw of stripped.split("\n")) {
+    ln++
+    const line = raw.trim()
+    if (line === "") {
+      // braces on a blank line cannot occur after stripping, but keep depth honest
+      continue
+    }
+    if (depth === 0) {
+      const m = RE_NS.exec(line)
+      if (m) {
+        ns = m[1]!
+        continue
+      }
+      if (line.startsWith("use ")) {
+        const u = RE_USE.exec(line)
+        if (u) {
+          const body = u[1]!.trim()
+          // `use function X\y;` / `use const X\Y;` are a DIFFERENT construct — not a class import.
+          const isClassImport = !/^(function|const)\s+/.test(body)
+          let spec = body
+          let alias = ""
+          const asM = /\s+as\s+([A-Za-z_][A-Za-z0-9_]*)$/i.exec(spec)
+          if (asM) {
+            alias = asM[1]!
+            spec = spec.slice(0, asM.index).trim()
+          }
+          // grouped `use A\B\{C, D};` — expand, so the leaf of each member is the real FQN.
+          const grp = /^([A-Za-z_\\][A-Za-z0-9_\\]*)\\\{(.*)\}$/.exec(spec)
+          const fqns = grp
+            ? grp[2]!.split(",").map((s) => s.trim()).filter(Boolean).map((s) => `${grp[1]}\\${s}`)
+            : [spec]
+          for (const fqn of fqns) {
+            const clean = fqn.replace(/^\\/, "")
+            const leaf = clean.includes("\\") ? clean.slice(clean.lastIndexOf("\\") + 1) : clean
+            useSites.push({ file: rel, line: ln, fqn: clean, alias: alias || leaf, isClassImport })
+            if (isClassImport) decls.push({ file: rel, line: ln, kind: "use", ns, name: leaf, fqn: clean })
+          }
+          continue
+        }
+      }
+      const d = RE_DECL.exec(line)
+      if (d) {
+        const name = d[2]!
+        const fqn = ns ? `${ns}\\${name}` : name
+        decls.push({ file: rel, line: ln, kind: d[1]!, ns, name, fqn })
+        const ex = RE_EXTENDS.exec(d[3] ?? "")
+        if (ex) extSites.push({ file: rel, line: ln, cls: name, written: ex[1]!, ns })
+      }
+    }
+    for (const ch of line) {
+      if (ch === "{") depth++
+      else if (ch === "}") depth = Math.max(0, depth - 1)
+    }
+  }
+}
+
+// A `use` is NOT a declaration of that class — it only contributes the FQN to the class-declaration set when
+// the class is declared here. Keep the two populations apart so ARM 1 asks the store about DECLARATIONS.
+const classDecls = decls.filter((d) => d.kind !== "use")
+const declByFqn = new Map<string, Decl[]>()
+const declByLeaf = new Map<string, Decl[]>()
+const nsFqns = new Set<string>()
+for (const d of classDecls) {
+  const a = declByFqn.get(d.fqn) ?? []
+  a.push(d)
+  declByFqn.set(d.fqn, a)
+  const l = declByLeaf.get(d.name) ?? []
+  l.push(d)
+  declByLeaf.set(d.name, l)
+  nsFqns.add(d.ns)
+}
+const useFqns = new Set(decls.filter((d) => d.kind === "use").map((d) => d.fqn))
+/** imports of one file: leaf -> FQN, used to resolve a bare `extends P`. */
+const importsByFile = new Map<string, Map<string, string>>()
+for (const u of useSites) {
+  if (!u.isClassImport) continue
+  const m = importsByFile.get(u.file) ?? new Map<string, string>()
+  if (!m.has(u.alias)) m.set(u.alias, u.fqn)
+  importsByFile.set(u.file, m)
+}
+
+// ── store side ─────────────────────────────────────────────────────────────────────────────────────
+// php imports are FILE-LEVEL: only 78 of 13,693 `imports` rows carry a source_symbol_id, so an INNER JOIN
+// on it silently deletes 13,615 rows of exactly the population ARM 1/3 score. Keyed on source_external.
+type ImpRow = { file: string; target: string; bound: boolean; tsid: string | null; policy: string | null }
+const allPhpFiles = new Set(
+  (
+    db.prepare(`SELECT relative_path p FROM brain_file WHERE language='php'`).all() as Array<{ p: string }>
+  ).map((r) => r.p),
+)
+
+const isPhpRow = (src: string | null): boolean =>
+  typeof src === "string" && src.length > 0 && (src.toLowerCase().endsWith(".php") || allPhpFiles.has(src))
+
+const impRows = db
+  .prepare(
+    `SELECT r.id id, r.target_symbol_id tsid, r.target_external te, r.source_external se,
+            r.source_symbol_id ssid, r.metadata md
+       FROM brain_relationship r
+      WHERE r.relationship_type='imports'`,
+  )
+  .all() as any[]
+
+const importsByFileStore = new Map<string, ImpRow[]>()
+for (const r of impRows) {
+  const src =
+    typeof r.se === "string" && r.se.length > 0
+      ? (r.se as string)
+      : typeof r.ssid === "string" && r.ssid.length > 0
+        ? ((db.prepare(`SELECT f.relative_path p FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.id=?`).get(r.ssid) as any)?.p ?? "")
+        : ""
+  if (!isPhpRow(src)) continue
+  const target = String(r.te ?? "")
+  if (target === "") continue
+  const arr = importsByFileStore.get(src) ?? []
+  arr.push({
+    file: src,
+    target,
+    bound: typeof r.tsid === "string" && r.tsid.length > 0,
+    tsid: r.tsid ?? null,
+    policy: (() => {
+      try {
+        const md = JSON.parse(r.md ?? "{}")
+        return typeof md.bindingPolicy === "string" ? md.bindingPolicy : null
+      } catch {
+        return null
+      }
+    })(),
+  })
+  importsByFileStore.set(src, arr)
+}
+
+/** resolved symbol id -> its FQN, for binding CORRECTNESS (not just "is it bound"). */
+const symInfo = new Map<string, { fqn: string; file: string; name: string }>()
+for (const s of db
+  .prepare(
+    `SELECT s.id id, s.name name, COALESCE(s.qualified_name,'') qn, f.relative_path p
+       FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE f.language='php'`,
+  )
+  .all() as any[]) {
+  symInfo.set(s.id, { fqn: s.qn || s.name, file: s.p, name: s.name })
+}
+
+const extRows = db
+  .prepare(
+    `SELECT r.id id, r.target_symbol_id tsid, r.target_external te, r.source_symbol_id ssid,
+            r.metadata md, sf.relative_path srcfile
+       FROM brain_relationship r
+       LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+       LEFT JOIN brain_file   sf ON sf.id = ss.file_id
+      WHERE r.relationship_type='extends'`,
+  )
+  .all() as any[]
+const extByKey = new Map<string, any[]>()
+for (const r of extRows) {
+  if (!isPhpRow(r.srcfile)) continue
+  const t = String(r.te ?? "")
+  if (t === "") continue
+  const k = `${r.srcfile}|${t.replace(/^\\/, "").toLowerCase()}`
+  const a = extByKey.get(k) ?? []
+  a.push(r)
+  extByKey.set(k, a)
+}
+/** A row's bound-ness is `target_symbol_id IS NOT NULL` — it is NOT a column on `extends` rows, and
+ *  reading it as one made ARM 2 report 603 of 603 unbound against a store that had 592 of them bound.
+ *  This is the ledger-1.52 #1 class (a key read off a column that does not carry it), caught in-house. */
+const isBound = (r: any): boolean => typeof r.tsid === "string" && r.tsid.length > 0
+
+// ── adjudication ───────────────────────────────────────────────────────────────────────────────────
+const misses: string[] = []
+const wrongBinds: string[] = []
+const pushIfRoom = (arr: string[], s: string) => {
+  if (arr.length < 60) arr.push(s)
+}
+
+let arm1 = 0, arm1Miss = 0, arm1Un = 0, arm1GateWithdrawn = 0
+let arm2 = 0, arm2Miss = 0, arm2Un = 0
+let arm3 = 0, arm3Wrong = 0
+const gateWithdrawnShown: string[] = []
+
+const resolvedInCorpus = (fqn: string): Decl[] => declByFqn.get(fqn) ?? []
+/** exactly one DISTINCT declaration file for this FQN → the store has one right answer. */
+const uniqueDecl = (fqn: string): Decl | null => {
+  const c = resolvedInCorpus(fqn)
+  const files = new Set(c.map((d) => d.file))
+  return c.length > 0 && files.size === 1 ? c[0]! : null
+}
+
+// ARM 1 + ARM 3 — the file's `use` clauses.
+for (const [file, rows] of importsByFileStore) {
+  const storeByTarget = new Map<string, ImpRow[]>()
+  for (const r of rows) {
+    const k = r.target.replace(/^\\/, "").toLowerCase()
+    const a = storeByTarget.get(k) ?? []
+    a.push(r)
+    storeByTarget.set(k, a)
+  }
+  for (const u of useSites.filter((s) => s.file === file)) {
+    if (!u.isClassImport) { arm1Un++; continue } // `use function`/`use const`: a different construct
+    const leaf = u.fqn.includes("\\") ? u.fqn.slice(u.fqn.lastIndexOf("\\") + 1) : u.fqn
+    if (BUILTIN_CLASSES.has(leaf) || BUILTIN_CLASSES.has(u.fqn)) { arm1Un++; continue }
+    const decl = uniqueDecl(u.fqn)
+    const storeRows = storeByTarget.get(u.fqn.toLowerCase()) ?? []
+    if (decl) {
+      // ARM 1 — the corpus DECLARES this FQN, so the row must bind to it.
+      // --- AN INTERFACE/TRAIT/ENUM IS NOT A CLASS, AND THE ANALYZER SAYS SO ---------------------
+      // `reconcilePhpTypeTargets` binds an import only when `candidate.kind === 'class'` (an explicit,
+      // commented rule in that pass), so a `use` of an in-corpus INTERFACE (10 declared) or ENUM (24
+      // declared) is refused BY DESIGN and would be a phantom miss here — the graphql #4/#5 class
+      // (`String`/`Int` scored as misses). ARM 1's own definition is "whose declared CLASS exists", so
+      // these are counted undecidable and shown, not scored.
+      if (decl.kind !== "class") { arm1Un++; continue }
+      if (storeRows.length === 0) { arm1Un++; continue } // no row emitted at all; not an adjudication
+      if (storeRows.length > 1) { arm1Un++; continue } // duplicate rows: which one is "the" bind?
+      const r = storeRows[0]!
+      // --- THE `refused-r1-bare-leaf-unscoped` CLASS (and why it is SCORED, unlike protobuf's) ------
+      //
+      // 7,656 php imports carry `bindingPolicy: refused-r1-bare-leaf-unscoped`. The r1 reachability
+      // gate bound them (the resolver DID bind: a read-only replay of `reconcilePhpTypeTargets`' exact
+      // identity table binds 7,173 of the 13,025), then UNDID the bind because in that gate's view "no
+      // import of the source file reaches the target file".
+      //
+      // That premise is false for PHP, and measurably so: the gate builds `importsByFile` from
+      // `brain_import WHERE is_external = 0`, and **all 13,030 php rows carry is_external = 1**
+      // (`SELECT COUNT(*) FROM brain_import WHERE is_external=0` across EVERY language: 526). So the
+      // gate sees an EMPTY import list for every php source file and refuses on no evidence. Same class
+      // as kotlin §31 / the lua `require` reachability premise: a JS/Python import-reachability rule
+      // applied to a language whose module semantics differ.
+      //
+      // Protobuf EXCLUDED its `refused-*` rows because there the gate had withdrawn them CORRECTLY.
+      // Here the gate is the thing that is wrong, so the row is a wrong DECISION and is scored —
+      // solidity's precedent (LEDGER 1.54), where the whole rate was one named class. It is counted in
+      // `arm1GateWithdrawn` as well, so the class is visible rather than blended into a total.
+      if (typeof r.policy === "string" && r.policy.startsWith("refused-")) {
+        arm1GateWithdrawn++
+        if (gateWithdrawnShown.length < 3) gateWithdrawnShown.push(`ARM1 ${file}:${u.line} use ${u.fqn} -> withdrawn by ${r.policy} (declared in ${decl.file})`)
+      }
+      if (!r.bound) {
+        arm1++
+        arm1Miss++
+        pushIfRoom(misses, `ARM1 ${file}:${u.line} use ${u.fqn} -> NOT bound (declared in ${decl.file})`)
+        continue
+      }
+      const got = r.tsid ? symInfo.get(r.tsid) : undefined
+      if (got && got.fqn === u.fqn) { arm1++; continue }
+      // --- THE `Export` RULE (the brief's explicit warning) ---------------------------------
+      // The corpus declares TWO classes named `Export`. If the store bound a DIFFERENT declaration that
+      // still carries this leaf, the oracle cannot say the bind is wrong — the leaf is ambiguous and a
+      // name-keyed analyzer had no other answer available. UNDECIDABLE, not wrong.
+      const leafCands = declByLeaf.get(leaf) ?? []
+      if (leafCands.length > 1) { arm1Un++; continue }
+      arm1++
+      arm1Miss++
+      pushIfRoom(
+        misses,
+        `ARM1 ${file}:${u.line} use ${u.fqn} -> bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid} (expected ${decl.file})`,
+      )
+      continue
+    }
+    // ARM 3 — the corpus does NOT declare this FQN. Binding it to a project symbol is a WRONG BINDING.
+    if (nsFqns.has(u.fqn)) { arm1Un++; continue } // a namespace import, not a class: different construct
+    // --- THE DEAD CONTROL ARM ---------------------------------------------------------------
+    // The first version excluded every FQN that appears in ANY `use` clause (`useFqns`). That guard is a
+    // TAUTOLOGY: this loop iterates `use` clauses, so every FQN reaching it is in `useFqns` by
+    // construction — ARM 3 decided **0 rows** and a control arm that decides nothing proves nothing
+    // (the store's 2,203 unclassified php imports were never checked). Removed; the question ARM 3 asks
+    // is "does the corpus DECLARE this", and `uniqueDecl` above already answered it.
+    if (storeRows.length === 0) { arm1Un++; continue }
+    for (const r of storeRows) {
+      arm3++
+      if (r.bound) {
+        arm3Wrong++
+        const got = r.tsid ? symInfo.get(r.tsid) : undefined
+        pushIfRoom(wrongBinds, `ARM3 ${file}:${u.line} use ${u.fqn} (ABSENT from corpus) -> WRONGLY bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid}`)
+      }
+    }
+  }
+}
+
+// ARM 2 — `class C extends P` where P resolves to an in-corpus class.
+for (const site of extSites) {
+  const written = site.written.replace(/^\\/, "")
+  const leaf = written.includes("\\") ? written.slice(written.lastIndexOf("\\") + 1) : written
+  if (BUILTIN_CLASSES.has(leaf)) { arm2Un++; continue }
+  const cands: string[] = []
+  if (site.written.startsWith("\\")) cands.push(written)
+  else if (written.includes("\\")) {
+    if (site.ns) cands.push(`${site.ns}\\${written}`)
+    cands.push(written)
+  } else {
+    const imp = importsByFile.get(site.file)?.get(leaf)
+    if (imp) cands.push(imp)
+    else {
+      if (site.ns) cands.push(`${site.ns}\\${leaf}`)
+      cands.push(leaf)
+    }
+  }
+  const inCorpusCands = cands.filter((c) => resolvedInCorpus(c).length > 0)
+  let target: Decl | null = null
+  if (inCorpusCands.length === 1) target = uniqueDecl(inCorpusCands[0]!)
+  else if (inCorpusCands.length > 1) {
+    // two candidate FQNs both declared (or one declared twice): the oracle cannot adjudicate
+    arm2Un++
+    continue
+  }
+  if (!target) { arm2Un++; continue }
+  if (target.file === site.file) { arm2Un++; continue } // self-extension cannot occur in valid php
+  const key = `${site.file}|${written.toLowerCase()}`
+  const rows = extByKey.get(key) ?? []
+  if (rows.length === 0) { arm2Un++; continue } // the store emitted no row for this site
+  if (rows.length > 1) { arm2Un++; continue }
+  const r = rows[0]!
+  if (!isBound(r)) {
+    arm2++
+    arm2Miss++
+    pushIfRoom(misses, `ARM2 ${site.file}:${site.line} ${site.cls} extends ${site.written} -> NOT bound (declared ${target.fqn} in ${target.file})`)
+    continue
+  }
+  const got = symInfo.get(r.tsid)
+  if (got && got.fqn === target.fqn) { arm2++; continue }
+  // the leaf is declared in more than one file -> name-keyed ambiguity is undecidable, not wrong
+  if ((declByLeaf.get(leaf) ?? []).length > 1) { arm2Un++; continue }
+  arm2++
+  arm2Miss++
+  pushIfRoom(misses, `ARM2 ${site.file}:${site.line} ${site.cls} extends ${site.written} -> bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid} (expected ${target.file})`)
+}
+
+const decided = arm1 + arm2 + arm3
+const wrong = arm1Miss + arm2Miss + arm3Wrong
+const rate = decided === 0 ? NaN : (wrong / decided) * 100
+
+console.log(`php source-verifying oracle over ${corpus}`)
+console.log(`  corpus: ${phpFiles.length} .php files · ${classDecls.length} class-like declarations · ${useSites.length} use sites`)
+console.log(`  store : ${allPhpFiles.size} php files · ${impRows.length} total imports rows · ${extRows.length} extends rows`)
+console.log(`  ARM 1 plant-target : ${arm1} decided · ${arm1Miss} NOT bound to their declared class`)
+console.log(`  ARM 2 plant-plant  : ${arm2} decided · ${arm2Miss} declared-but-unbound extends`)
+console.log(`  ARM 3 control-open : ${arm3} decided · ${arm3Wrong} WRONGLY bound to a project symbol`)
+console.log(`  undecidable (excluded, not folded in): ${arm1Un + arm2Un}  [arm1 ${arm1Un} · arm2 ${arm2Un}]`)
+console.log(`  of the ARM 1 misses above: ${arm1GateWithdrawn} were bound then WITHDRAWN by the r1 reachability gate`)
+console.log(`  DECIDED ${decided} · WRONG ${wrong} · wrong-rate ${Number.isNaN(rate) ? "n/a" : rate.toFixed(3) + "%"}`)
+if (gateWithdrawnShown.length) {
+  console.log(`  ── the withdrawal class (sample) ──`)
+  for (const m of gateWithdrawnShown) console.log(`    ${m}`)
+}
+if (misses.length) {
+  console.log(`  ── offending rows (first ${misses.length}) ──`)
+  for (const m of misses) console.log(`    ${m}`)
+}
+if (wrongBinds.length) {
+  console.log(`  ── wrong bindings (first ${wrongBinds.length}) ──`)
+  for (const m of wrongBinds) console.log(`    ${m}`)
+}
+console.log(
+  decided >= 500
+    ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
+    : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
+)
+db.close()
+process.exit(0)
