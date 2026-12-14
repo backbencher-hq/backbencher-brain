@@ -136,6 +136,42 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.65 A THIRD ORDERING DEFECT, AND THIS ONE IS DECISIVE: the dotted resolver never runs on a full index (2026-12-14)
+
+clojure's qualified-binding fix is built into `dist/`, wired, typechecked, and its falsifier passes against
+the real passes. I re-indexed a full `--force` store and the binding did **not** move:
+
+```
+qualified calls bound:  108 of 8,396     (unchanged)
+cljs.env/with-compiler-env bound:  0     (unchanged)
+GAP 502 → 458 (an unrelated 44 rows moved)
+```
+
+**Why: `resolveDottedTargets` is called from exactly ONE place in the indexer — line 14660, which is the
+BOUNDED INCREMENTAL path.** A full `--force` index goes through the resolution sequence at 8400-8900, which
+calls `resolveImportTargets` (8425, 8832), the owner-channel claim, and the ranked passes — and **never calls
+`resolveDottedTargets` at all** (`grep resolveDottedTargets src/ast/parallel-indexer.ts` returns the import
+line and one call site, both on the 14xxx bounded path).
+
+So my fix — and the `applyClojureQualifiedExactBindings` arm inside it — is **correct code that a full index
+cannot reach**. The falsifier passes because it invokes the pass DIRECTLY, which is exactly the `R6` trap in
+reverse: proving a pass works is not proving an index runs it.
+
+**This is the third ordering/plumbing defect this campaign has found in one week**, and it is the most
+serious, because it means: a fix verified against a pass can be dead in production, and the store will look
+like the fix never worked. The three are now:
+
+1. `§1.55` `applyImportFileClaims` detached rows that name arms re-bound (in-resolver ordering)
+2. `§1.63/§1.64` eight indexer passes ignore `importProjectFile`, so a claim is undone by whichever runs last
+3. **this one** — a resolver pass is simply not invoked by the full index path
+
+**The fix belongs in `src/ast/parallel-indexer.ts` (a shared file: proposed, not applied).** The clause is one
+call: invoke `resolveDottedTargets` after the name strategies in the full sequence, the way 14660 does for the
+bounded path. Until then clojure's 4,721 qualified rows cannot bind, whatever the resolver says.
+
+**Reported honestly:** clojure stays at 6/7 with criterion 4 at 72.782%. The number did not improve because
+the store cannot reflect the fix, not because the fix is wrong.
+
 ### 1.64 PHP'S WRONG-KEY DEFECT IS CLOSED IN A STORE — 1,113 rows moved (2026-12-14)
 
 The 593-row fix from §1.59 is now a store fact:
