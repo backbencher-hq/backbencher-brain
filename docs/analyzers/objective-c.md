@@ -1,5 +1,143 @@
 # objective-c.md
 
+## Measurement state (2026-12-14)
+
+**This lane has NO STORE.** It is one of three lanes in the second-lanes workstream
+(erlang, julia, objective-c) that have never been indexed, so there is no stored
+population and **no coverage number is quotable for this lane**. Everything below that
+reports a count is either an oracle run over a corpus on the filesystem, or an edge
+audit over files the analyzer parsed directly — never a store query.
+
+| Criterion | State | Evidence |
+|---|---|---|
+| **1 — a store** | **UNMET.** No store exists for this lane. | `find . -name brain.db` yields no objective-c store. The only stores carrying `language='objective-c'` rows in this checkout belong to OTHER lanes' projects (flutter 540 files) and are **not this lane's index** — they are a foreign population, used here only to dry-run the census tool. |
+| **2 — corpus** | met | `sdwebimage` `c3ad5e1a`, `afnetworking` `d9f589cc`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*) |
+| **3 — a GAP census** | **TOOL BUILT, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/objective-c/p1-census.ts` — see below |
+| **4 — an oracle with a decided denominator** | **MET** — see the oracle table | `script/second-lanes/objc-oracle.sh` |
+
+### The oracle: clang is this lane's toolchain, and it is installed
+
+Objective-C is the **only lane in the workstream whose plan-specified oracle exists on
+this machine**. The other nine name `solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`,
+`protoc`, `scalac` — every one absent (S2-25). `clang` **18.1.3 (1ubuntu1)** is present,
+and `script/second-lanes/objc-oracle.sh` runs it.
+
+`clang -fsyntax-only` proves a translation unit parses and that its headers resolve. It
+does **not** hand back a call graph, so what it adjudicates here is the class of edge a
+compiler invocation can falsify: every published `#import`/`#include` target, checked for
+the property clang would need it to have (quoted include → does the file exist; system
+include → a framework/system header clang resolves through its own search paths).
+
+Re-derived 2026-12-14 by running the script; both pinned windows reproduce the recorded
+numbers to the row:
+
+```
+$ script/second-lanes/objc-oracle.sh <corpus-root>/bb_tests/repositories/afnetworking 60
+objc-oracle: clang 18.1.3 (1ubuntu1)
+  objc SDK: ABSENT — an include the corpus lacks is UNVERIFIABLE, not wrong
+files 60
+  header claims        154   (of 154 extracted)
+  resolved (quoted)    83
+  external (system)    71
+  UNRESOLVED (quoted)  0
+  DECIDED              154   (the wrong-rate denominator)
+  contract: 154 = 83 + 71 + 0 + 0 -> CLOSES
+
+$ script/second-lanes/objc-oracle.sh <corpus-root>/bb_tests/repositories/afnetworking 80
+  header claims        214 · resolved 108 · external 106 · UNRESOLVED 0 · UNVERIFIABLE 0
+  contract: 214 = 108 + 106 + 0 + 0 -> CLOSES
+
+$ script/second-lanes/objc-oracle.sh <corpus-root>/bb_tests/repositories/sdwebimage 250
+  header claims        668 · resolved 517 · external 136 · UNRESOLVED 0 · UNVERIFIABLE 15
+  contract: 668 = 517 + 136 + 0 + 15 -> CLOSES   (DECIDED 653)
+```
+
+**The headline is 154 claims / 83 resolved / 71 external / 0 unresolved**, contract
+closing. Over both corpora the lane's P3 denominator is **867 DECIDED rows with 0
+unresolved**, a wrong-rate of 0.00% on the header-dependency class.
+
+**What that number is not.** Three limits, stated rather than implied:
+
+- It adjudicates the **header-dependency class only**. clang cannot referee `calls`,
+  `uses`, `contains` or any other edge class.
+- The clang control **does not parse** `afnetworking/Example/main.m` — expected for a
+  partial corpus, since the example app's SDK headers are absent. It is noted and is
+  **not** used as a floor.
+- 15 sdwebimage rows are **UNVERIFIABLE**, not wrong: this machine has **no Objective-C
+  SDK at all**, so a quoted include naming a header the corpus lacks proves nothing.
+  That is why the third bucket exists, and why the denominator is DECIDED (653) rather
+  than total (668).
+
+### The GAP census tool
+
+`validation/second-lanes/objective-c/p1-census.ts` assigns **every GAP row exactly one
+named cause** and exits non-zero when the causes do not sum to the GAP. It is adapted
+from `validation/second-lanes/clojure/p1-census.ts` — the shape is reused (population
+definition, symbol-scoped + file-level routing, the sum assertion); the **cause
+vocabulary is this lane's own**, because its analyzers write different discriminators.
+
+- The GAP population is defined by the **canonical taxonomy** (`gapSql()` in
+  `src/ast/binding-policy-taxonomy.ts`), never a hand-written negation — three `IS NULL`
+  tests, so a future metadata key lands in by-design instead of vanishing from both
+  buckets.
+- Every cause is **read from metadata the analyzer already wrote**, never re-derived
+  from text. `reasonCode` names the doubt; boolean producers (`isMessageExpression`,
+  `isCFunctionCall`, `isFieldInvocation`, `localBinding`) name which producer emitted
+  the row. A census that re-derived causes from the target string would be a second,
+  weaker analyzer disagreeing with the first.
+- File-level rows are routed through **`brain_file`**, not by extension:
+  `detectLanguageFromPath("Foo.h")` returns `c` with no content (headers are
+  disambiguated by content markers), so a path-only test would file every objective-c
+  header row under C. The store is the authority on what it indexed.
+
+```bash
+npx tsx validation/second-lanes/objective-c/p1-census.ts <brain.db> [language] [--json]
+```
+
+**It cannot yet answer for this lane**, because there is no lane store to point it at.
+It **has been dry-run** against a store that carries `objective-c` rows — the flutter
+store at `.tmp-dart/flutter`, 540 objective-c files — to prove the tool runs, closes,
+and fails loudly on a bad input. That result is recorded in
+`validation/second-lanes/objective-c/p1-census-dryrun.txt` and is **not** a statement
+about this lane:
+
+```
+GAP population 25035 (symbol-scoped 19974 + file-level 5061) -> CLOSES
+causes sum to 25035 -> CLOSES
+  local-binding-unlabeled               8548  34.1%
+  c-callee-not-in-unit                  4051  16.2%
+  message-send-dynamic-dispatch         3492  14.0%
+  include-target-not-in-project         2336   9.3%
+  value-read-scope-inference            1990   8.0%
+  quoted-include-unbound                1906   7.6%
+  field-invocation-kind-unknown          991   4.0%
+  system-include-not-flagged-external    917   3.7%
+  override-first-parent-guess            412   1.7%
+  allocator-receiver-unchecked           230   0.9%
+  superclass-or-protocol-outside-project  154  0.6%
+  clang-module-not-resolved                7   0.0%
+  override-base-declared-in-file           1   0.0%
+```
+
+What that dry run **does** establish, and it is worth stating because it is a prediction
+the lane can be held to: **0 rows fell to `unexplained`**. Every GAP row in a foreign
+objective-c population carried a discriminator the analyzer itself wrote. That is a
+property of this analyzer's metadata discipline, and the first real lane store should
+reproduce it — if it does not, the residue is the finding.
+
+The dry run also separates two classes the single word "includes" would have merged, and
+the separation is the analyzers' own `isSystem` verdict: `quoted-include-unbound`
+(`isSystem=false` — project-local, the only part of the family a resolver could move)
+versus `system-include-not-flagged-external` (`isSystem=true` — a framework or clang
+module no project symbol can ever name, i.e. a declared-external class never declared).
+
+### What is needed to close criterion 1
+
+One `bb index` run over a pinned objective-c corpus, under the lock discipline the lead
+holds. Nothing else is blocked: the oracle is installed and reproducible, the census tool
+is written and proven to close, and the corpus is pinned. **Until that run happens this
+page must not be read as reporting a coverage number for objective-c.**
+
 ## Language
 
 - Analyzer file: `src/ast/real-objective-c-analyzer.ts`

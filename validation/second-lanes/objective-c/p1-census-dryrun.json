@@ -1,0 +1,113 @@
+{
+  "language": "objective-c",
+  "db": "./.tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db",
+  "gap": 25035,
+  "closes": true,
+  "summed": 25035,
+  "populations": {
+    "symbolScoped": 19974,
+    "fileLevel": 5061
+  },
+  "causes": [
+    {
+      "cause": "local-binding-unlabeled",
+      "rows": 8548,
+      "share": 0.3414,
+      "basis": "metadata.localBinding=true: the analyzer proved the name is bound in a LOCAL scope, so no project declaration can be its target — the NULL is correct and only the policy label is missing"
+    },
+    {
+      "cause": "c-callee-not-in-unit",
+      "rows": 4051,
+      "share": 0.1618,
+      "basis": "metadata.isCFunctionCall=true: the identifier is exact but the callee is defined outside this translation unit, and the grammar cannot tell a function from a macro"
+    },
+    {
+      "cause": "message-send-dynamic-dispatch",
+      "rows": 3492,
+      "share": 0.1395,
+      "basis": "metadata.isMessageExpression=true: the selector is exact but which class implements it is decided at runtime — a refusal by design, not a resolver miss"
+    },
+    {
+      "cause": "include-target-not-in-project",
+      "rows": 2336,
+      "share": 0.0933,
+      "basis": "reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)"
+    },
+    {
+      "cause": "value-read-scope-inference",
+      "rows": 1990,
+      "share": 0.0795,
+      "basis": "reasonCode=value-read-by-scope-inference: the read is exact, but which binding the name denotes is inferred from scope (and the row carries no localBinding proof)"
+    },
+    {
+      "cause": "quoted-include-unbound",
+      "rows": 1906,
+      "share": 0.0761,
+      "basis": "metadata.isSystem=false: a QUOTED include the analyzer resolved as project-local but did not bind to any symbol — the one part of the include family a resolver could actually move"
+    },
+    {
+      "cause": "field-invocation-kind-unknown",
+      "rows": 991,
+      "share": 0.0396,
+      "basis": "metadata.isFieldInvocation=true: the field name is exact but whether it holds a block, a function pointer or a C++ member is not determined"
+    },
+    {
+      "cause": "system-include-not-flagged-external",
+      "rows": 917,
+      "share": 0.0366,
+      "basis": "metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`"
+    },
+    {
+      "cause": "override-first-parent-guess",
+      "rows": 412,
+      "share": 0.0165,
+      "basis": "reasonCode=first-parent-guess: a deterministic below-threshold guess at the first parent, which is a refusal to claim rather than a miss"
+    },
+    {
+      "cause": "allocator-receiver-unchecked",
+      "rows": 230,
+      "share": 0.0092,
+      "basis": "reasonCode=allocator-receiver-not-cross-file-checked: the alloc/new receiver is exact but is not checked across files to denote an allocatable class"
+    },
+    {
+      "cause": "superclass-or-protocol-outside-project",
+      "rows": 154,
+      "share": 0.0062,
+      "basis": "an `extends`/`implements` row whose superclass or adopted protocol is declared in another file of another language or outside the project (NSObject, XCTestCase, UIViewController, Flutter* plugin protocols): the name is exact and simply has no in-project declaration to bind"
+    },
+    {
+      "cause": "clang-module-not-resolved",
+      "rows": 7,
+      "share": 0.0003,
+      "basis": "reasonCode=clang-module-name-not-resolved (@import / module spelling)"
+    },
+    {
+      "cause": "override-base-declared-in-file",
+      "rows": 1,
+      "share": 0,
+      "basis": "reasonCode=verified-base-declared-in-file: the base IS declared in this file, so this row is a resolver miss the verification could not bind"
+    }
+  ],
+  "byKind": {
+    "uses": 10538,
+    "calls": 8534,
+    "imports": 2343,
+    "references": 2343,
+    "part_of": 480,
+    "overrides": 413,
+    "instantiates": 230,
+    "extends": 99,
+    "implements": 55
+  },
+  "byDiscriminator": {
+    "reasonCode,localBinding": 8548,
+    "reasonCode": 4746,
+    "reasonCode,isCFunctionCall": 4051,
+    "reasonCode,isMessageExpression": 3492,
+    "isSystem": 2823,
+    "reasonCode,isFieldInvocation": 991,
+    "reasonCode,isObjCAlloc": 230,
+    "<none>": 150,
+    "isProtocolInheritance": 4
+  }
+}
