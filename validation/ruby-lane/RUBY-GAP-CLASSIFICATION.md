@@ -490,3 +490,48 @@ resolved **9,271 unchanged** (it cannot rise — §10.1), external +2,077.
 Analyzer change is **emit-time**, so it requires a **reindex** to take effect; it cannot be applied
 store-side. `dist/` is rebuilt with it. The fleet lock was held throughout
 (`s2-sc-post2` → `s2-php-r1`), so **the reindex has not run** and the store is untouched.
+
+---
+
+## 11. A STALE-LOCK JUDGEMENT I AM NOT QUALIFIED TO MAKE — PID NAMESPACE
+
+Waiting on the fleet lock for the C1 reindex, I nearly concluded the holder was stale. **That
+inference is invalid in this environment and I want it on the record before anyone acts on it.**
+
+Evidence I had:
+
+```
+lock holder      : s2-php-r1, acquired 17:41:49, held 44+ min
+ps -eo args      : no "bb index" / tsup process
+php store db     : mtime 18:04:16 (writes 20 min AFTER the lock was acquired)
+php store WAL    : 0 bytes, idle since 18:04
+```
+
+That reads as "holder died after its last write". **It is not a satisfiable question here:**
+
+```
+readlink /proc/self/ns/pid  ->  pid:[4026532727]
+readlink /proc/1/ns/pid     ->  pid:[4026532727]
+/proc/1/cmdline             ->  bwrap ... --unshare-pid --proc /proc
+visible pids                ->  4   (all mine)
+```
+
+The session runs in an **isolated PID namespace** (`bwrap --unshare-pid`), so `ps` can only ever see
+this sandbox's own processes. **Absence of a process in `ps` is not evidence that the lock is stale.**
+The `s2-php-r1` holder may be alive on the host and completely invisible from here.
+
+**Consequences, applied:**
+
+- The lock was **not removed**, and the reindex was **not run**. A wrong staleness call is the hazard
+  that already destroyed the dart store once.
+- `npm run build` also requires `.fleet-index.lock` (see `script/build-lock.sh`), so the dist rebuild
+  is blocked by the same holder. Both the rebuild and the reindex are gated on one release.
+- **This is a real limitation of this lane's evidence, not a temporary inconvenience.** Any future
+  "is that lock stale?" decision from this sandbox must be made by the lead or by a process outside
+  the namespace; from here the question cannot be answered.
+
+**Also recorded:** `dist/` is currently **stale relative to `src/`** — the committed analyzer change
+was refactored after the 17:41 build, so `dist/real-ruby-analyzer-ZCN7XKPH.js` carries the
+pre-refactor file-keyed cache (`grep -c dirOfFile` → 0). It is **functionally correct** (both the
+manifest walk and the relay names are present) but slower. The rebuild must happen before the
+reindex, or the index runs the slower code.
