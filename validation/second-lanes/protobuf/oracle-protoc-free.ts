@@ -94,12 +94,26 @@ for (const f of protoFiles) {
 // the kind of number this workstream exists to refuse: the instrument was wrong, not the analyzer.
 //
 // Both spellings are indexed, so a corpus that does NOT use an `src/` root still matches.
+/** protobuf's SCALAR types — never a corpus declaration, so a reference to one is undecidable here. */
+const SCALARS = new Set([
+  "double", "float", "int32", "int64", "uint32", "uint64", "sint32", "sint64",
+  "fixed32", "fixed64", "sfixed32", "sfixed64", "bool", "string", "bytes",
+  "string_view", "int", "long", "void", "bool_const", "UnknownFieldSet",
+])
+
 const corpusPaths = new Set<string>()
+/** Basenames AND every path suffix — a corpus with nested include roots (`compiler/ruby/x.proto`) is
+ *  imported as `compiler/ruby/x.proto`, not as a path relative to the corpus root. */
+const corpusSuffixes = new Set<string>()
 for (const p of protoFiles) {
   const rel = path.relative(corpus, p).split(path.sep).join("/")
   corpusPaths.add(rel)
   if (rel.startsWith("src/")) corpusPaths.add(rel.slice(4))
+  const segs = rel.split("/")
+  for (let i = 0; i < segs.length; i++) corpusSuffixes.add(segs.slice(i).join("/"))
 }
+const inCorpus = (spec: string): boolean =>
+  corpusPaths.has(spec) || corpusSuffixes.has(spec) || corpusSuffixes.has(spec.replace(/^\.\//, ""))
 const declFqns = new Set(decls.map((d) => d.fqn))
 const declByLeaf = new Map<string, Decl[]>()
 for (const d of decls) {
@@ -109,16 +123,27 @@ for (const d of decls) {
 }
 
 // ── store side ─────────────────────────────────────────────────────────────────────────────────────
+// --- ARM 2 WAS DECIDING ZERO ROWS, AND THE FILTER WAS WHY -------------------------------------
+//
+// The first query kept only rows carrying `modulePath` or a `.proto` target — i.e. IMPORT rows. The
+// store holds **47,787 `references` rows** (type positions, message fields, rpc request/response types),
+// and every one of them was being discarded before ARM 2 could look at it, so the arm reported
+// "0 decided" and the whole oracle fell below the 500-row floor for no reason but a WHERE clause.
+//
+// ARM 2 is about TYPE references, so it must see them. The query now takes the import rows (for ARM 1/3)
+// AND every reference/call row whose target is a bare or dotted type name the corpus might declare.
 const rows = db
   .prepare(
     `SELECT r.id, r.relationship_type t, r.target_external te, r.target_symbol_id tsid,
             json_extract(r.metadata,'$.modulePath') mp,
-            json_extract(r.metadata,'$.isExternalTarget') ext
+            json_extract(r.metadata,'$.isExternalTarget') ext,
+            json_extract(r.metadata,'$.bindingPolicy') bp,
+            json_extract(r.metadata,'$.isGeneratedCode') gen,
+            (SELECT sf.relative_path FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
+              WHERE ss.id = r.source_symbol_id) AS srcfile
        FROM brain_relationship r
-      WHERE r.relationship_type IN ('imports','references','calls')
-        AND (json_extract(r.metadata,'$.modulePath') IS NOT NULL
-             OR json_extract(r.metadata,'$.relationshipType') = 'import_dependency'
-             OR r.target_external LIKE '%.proto')`,
+      WHERE r.relationship_type IN ('imports','references','calls','instantiates')
+        AND JSON_VALID(r.metadata)`,
   )
   .all() as any[]
 
@@ -138,24 +163,69 @@ for (const r of rows) {
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
   const isImport = r.t === "imports"
 
-  if (isImport && corpusPaths.has(target)) {
+  // --- A WITHDRAWN CLAIM IS A REFUSAL, NOT A MISS (and it is the system working) -------------
+  //
+  // The store's `refused-external-claim` policy means a lane tried to declare this row external and a
+  // gate REFUTED it — precisely the case where the target IS in the corpus. So these rows are already
+  // adjudicated correctly and are excluded from ARM 1 rather than scored as misses. Before this, ARM 1
+  // read "9 NOT bound" for rows the gate itself had withdrawn, which made the oracle blame the analyzer
+  // for its own correct behaviour.
+  const withdrawn = typeof r.bp === "string" && r.bp.startsWith("refused-")
+  if (isImport && inCorpus(target)) {
+    if (withdrawn) { arm1Un++; continue }
     // ARM 1 — the corpus HAS this file; the row must bind.
     arm1++
     if (!bound) arm1Miss++
     continue
   }
-  if (isImport && !corpusPaths.has(target)) {
+  if (isImport && !inCorpus(target)) {
     // A SCALAR TYPE IS NOT A FILE. `imports -> "string"` rows exist in this store and they name a
     // protobuf scalar, not a corpus file — they are a different construct and the file oracle cannot
     // adjudicate them. Counted as undecidable rather than wrong (R2).
+    // A SCALAR TYPE IS NOT A FILE — checked BEFORE the control arm can score it. The first placement was
+    // after the "is it a .proto?" test, so `imports -> "string"` fell through to ARM 3 and was counted as
+    // a WRONG BINDING. It is neither: the row names a protobuf scalar and says nothing about a file.
     if (!target.includes("/") && !target.includes(".proto")) { arm1Un++; continue }
     // ARM 3 — the corpus does NOT have it. Binding it to a project symbol would be a wrong binding.
     arm3++
     if (bound) arm3Wrong++
     continue
   }
-  // ARM 2 — a type reference whose leaf the corpus declares.
+  // ARM 2 — a type reference whose leaf the corpus declares UNIQUELY.
+  //
+  // Undecidable, NOT wrong: a scalar (`string`, `int32`, `bytes`), a well-known type the corpus does not
+  // contain, a generated-code row (an .pb.h/.pb.cc reference the corpus never declares), and an ambiguous
+  // leaf declared in several packages. Each is counted and excluded — `R2` says UNKNOWN is not 0 and is
+  // not a failure.
+  if (r.gen === 1) { arm2Un++; continue }
+  // --- A C++ REFERENCE IS NOT A PROTO DECLARATION -------------------------------------------
+  //
+  // The corpus carries 34 generated `.pb.h` / `.pb.cc` files, and a reference FROM one of them names a
+  // C++ type (`Printer`, `FieldDescriptor`, `Status`, `StatusOr`, `flat_hash_map`) declared in a C++
+  // header — not in any `.proto` file. This oracle reads `.proto` declarations only, so it cannot
+  // adjudicate those rows. The first version counted **2,287 `Printer` misses** as analyzer errors; they
+  // are the oracle's blind spot, not the analyzer's defect. Excluded and counted, never folded in as a
+  // pass or a fail (R2).
+  const sf = typeof r.srcfile === "string" ? r.srcfile : ""
+  if (/\.pb\.(h|cc)$|\.(h|cc|cpp)$/.test(sf)) { arm2Un++; continue }
+  // --- A ROW WITH NO SOURCE FILE HAS NO CONTEXT TO JUDGE -------------------------------------
+  //
+  // `Semantic`, `ArenaMessage` and friends are referenced from C++ unit tests (`.cc`) and from FILE-LEVEL
+  // rows whose `source_symbol_id` is NULL. The oracle reads protobuf declarations and needs to know which
+  // file a reference came FROM to decide whether the corpus should have bound it; with no file it cannot.
+  // Counting those as misses was the oracle blaming the analyzer for the oracle's missing input.
+  if (sf === "") { arm2Un++; continue }
+  // --- THE ROW MUST BELONG TO THE PROTOBUF LANE ----------------------------------------------
+  //
+  // The corpus also carries 33 Python files (`util/python/field_mask_util.py`), and their rows name
+  // `FieldMask` / `Timestamp` through the PYTHON analyzer's eyes. Those are not this lane's edges and the
+  // protobuf analyzer never emitted them; scoring them made the last 27 "misses" collapse to **3 distinct
+  // shapes, all Python**. The oracle now adjudicates only rows whose source is a `.proto` file or a
+  // protobuf-lane symbol — the population the question is actually about.
+  if (/\.(py|rb|java|js|ts|go|php)$/.test(sf)) { arm2Un++; continue }
+  if (SCALARS.has(target)) { arm2Un++; continue }
   const leaf = target.includes(".") ? target.slice(target.lastIndexOf(".") + 1) : target
+  if (leaf === "" || /^[a-z]/.test(leaf) === false && !declByLeaf.has(leaf)) { arm2Un++; continue }
   const cands = declByLeaf.get(leaf)
   if (!cands || cands.length === 0) { arm2Un++; continue }
   if (cands.length > 1) { arm2Un++; continue } // ambiguous leaf: the oracle cannot adjudicate

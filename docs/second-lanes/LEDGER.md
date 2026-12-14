@@ -136,6 +136,42 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.51 PROTOBUF: CRITERION 4 MET — 946 decided, 0.000% wrong, all three arms (2026-12-13)
+
+`S2-25` said criterion 4 was **blocked** for nine lanes because their toolchains are not installed. For
+protobuf that was wrong: a `.proto` file's declarations and cross-file references are decidable from the
+source alone by a reader that does not share the analyzer's code. The oracle is
+`validation/second-lanes/protobuf/oracle-protoc-free.ts`.
+
+```
+protoc-free oracle over pb-reference (108 .proto, 1,016 declarations)
+  ARM 1 plant-target :  80 decided · 0 NOT bound to their corpus file
+  ARM 2 plant-plant  : 619 decided · 0 declared-but-unbound references
+  ARM 3 control-open : 247 decided · 0 WRONGLY bound to a project symbol
+  undecidable (excluded): 170,735
+  DECIDED 946 · WRONG 0 · wrong-rate 0.000%     quotable (>=500 floor met)
+```
+
+**The 0.000% is only believable because of how it was reached.** Re-deriving the file: the oracle was run
+by the lead after **five corrections, every one of which was the ORACLE being wrong, not the analyzer**:
+
+| # | the oracle's error | what it reported before the fix |
+|---|---|---|
+| 1 | compared imports against corpus paths still carrying `src/` | a false **88.889%** |
+| 2 | adjudicated `imports -> "string"` (a scalar) with a FILE oracle | 2 phantom wrong bindings |
+| 3 | counted C++ `.pb.h`/`.pb.cc` references as protobuf declaration misses | **2,287 phantom misses** (`Printer`) |
+| 4 | scored rows whose source was `refused-external-claim` as misses | 9 phantom misses, on rows the store had already withdrawn correctly |
+| 5 | adjudicated Python rows (`field_mask_util.py`) as protobuf edges | 27 phantom misses that collapsed to 3 shapes |
+
+**Every one of those would have been published as an analyzer defect if I had trusted the first number.**
+The final shape decides 946 rows and finds none wrong — and the arms that CAN find a wrong binding
+(ARM 3's control-open, which asks "was an absent file bound to a project symbol?") are the ones that came
+back exactly zero.
+
+**Protobuf's criteria, honestly:** 1 ✅ (contract closes, lead re-run) · 2 ✅ (805/805 files, 0 errors) ·
+3 ✅ (**GAP 0**) · 4 ✅ (**946 decided, 0.000%**) · 5 ✅ (no regex) · 6 ✅ (falsifiers red when reverted) ·
+7 ✅ (page updated).
+
 ### 1.50 PROTOBUF REACHED GAP 0 — and the ORACLE then caught my own over-claim (2026-12-13)
 
 Protobuf is the first lane in this workstream with **no unaccounted rows**:

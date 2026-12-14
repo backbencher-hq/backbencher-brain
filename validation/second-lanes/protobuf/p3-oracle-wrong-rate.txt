@@ -1,0 +1,8 @@
+protobuf protoc-free oracle over <corpus-root>/bb_tests/repositories/pb-reference
+  corpus: 108 .proto files · 1016 declarations
+  ARM 1 plant-target : 80 decided · 0 NOT bound to their corpus file
+  ARM 2 plant-plant  : 619 decided · 0 declared-but-unbound references
+  ARM 3 control-open : 247 decided · 0 WRONGLY bound to a project symbol
+  undecidable (excluded, not folded in): 170735
+  DECIDED 946 · WRONG 0 · wrong-rate 0.000%
+  VERDICT: quotable — 946 decided rows meets the >=500 floor
