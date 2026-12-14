@@ -13,6 +13,8 @@ import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refus
 import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
 import { applySwiftStoreDispositions } from "./swift-store-dispositions"
+import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
+import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
@@ -8542,6 +8544,38 @@ const insertFile = rawDb.prepare(`
         if (contain.repaired > 0) {
           log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
         }
+        /**
+         * ── FILE-LEVEL CONTAINMENT: THE ROWS EVERY `contains` RESOLVER IS STRUCTURALLY BLIND TO ──
+         *
+         * MUST RUN AFTER `applyContainmentRepair` (the lane that wrote the pass specified this, and
+         * the ordering is load-bearing: this pass takes only rows that repair left unbound).
+         *
+         * THE DEFECT, measured on the javascript store: of 259 `contains` GAP rows, **258 are
+         * FILE-LEVEL** (`source_symbol_id IS NULL`, exactly one symbol-scoped). Every containment
+         * resolver requires a source symbol — `applyContainmentRepair` INNER JOINs
+         * `brain_symbol ss ON ss.id = r.source_symbol_id`, and the ranked pass requires
+         * `r.source_symbol_id IS NOT NULL` — so both arms were blind to every one of them. The
+         * generic name resolver only reached a file-level row when the name was unambiguous
+         * project-wide, which is why 309 of 567 bound and 258 did not.
+         *
+         * THE EVIDENCE IS IN THE ROW ITSELF: a file-level row's id carries the declaration's own
+         * line, and `brain_symbol.line_start` is that same coordinate. Classified over all 258:
+         *     name declared exactly once in that file                 61  -> binds
+         *     name declared 2+ times, exactly ONE at the row's line  197  -> binds to THAT one
+         *     none or several at that line                             0
+         *     name not in that file                                    0
+         * All 258 decidable, nothing guessed. Scoped by `file_id` throughout, so it cannot
+         * re-introduce the cross-file bug `cross-file-contains-refusal.ts` exists to prevent —
+         * lexical enclosure is a property of ONE file's text.
+         */
+        try {
+          const flc = applyFileLevelContainsBinding(rawDb as any, projectId)
+          if (flc.bound > 0) {
+            log.info("file-level contains bound", { scanned: flc.scanned, bound: flc.bound })
+          }
+        } catch (flcErr: any) {
+          log.warn("file-level contains binding failed", { error: flcErr?.message })
+        }
         // GO PACKAGE LOCALITY stays HERE and is correct here: it REBINDS by the source file's own
         // import table rather than selecting on an existing target, so an unbound row is exactly
         // its input. It is the one pass in this block that belongs before resolution.
@@ -13614,6 +13648,40 @@ export async function runPostProcessing(
       // DIFFERENT reach than the name arms and than the markdown arm: a claim can point at any
       // language's file, and the row is otherwise unreachable because a path is not a name.
       applyFileClaimResolution(rawDb as any, projectId, _log)
+      /**
+       * ── TYPESCRIPT: THE GAP IS UNDECLARED EXTERNALITY, AND THE VOCABULARY IS SHIPPED ──────────
+       *
+       * Runs BEFORE `declareAnalyzerAssertedExternals` because both answer the same question — "is
+       * this row reachable by anything in the project?" — and this arm has the stronger evidence:
+       * a name that the project's OWN shipped `typescript/lib/*.d.ts` declares is external by
+       * construction, not by assertion.
+       *
+       * MEASURED on the typescript store: the decisive join returns **0 of 6,947 by every spelling**
+       * (exact, qualified_name, leaf-segment) — no name-matching resolver can find these, the GO
+       * answer rather than the C# one. **3,150 of them name something a `lib.*.d.ts` declares**
+       * (`WheelEvent`, `Navigator`, `Date.now`), which is undeclared externality; the vocabulary is
+       * DERIVED at call time from the shipped files (1,922 names) and every claim cites one.
+       *
+       * TWO THINGS THIS PASS GETS RIGHT THAT A NAME TEST DOES NOT:
+       *  1. Name-absence is NOT externality proof. `ISessionFileDiff` and `ProtocolURI` look like
+       *     project names and ARE project code (`X as Alias`). Declaring those external would be the
+       *     false-claim defect, so the vocabulary test is used, never the absence test.
+       *  2. The shadow test is FILE-SCOPE, not project-wide. A project-wide test refuted
+       *     `Date.getTime` because an unrelated file declares a symbol called `Date`, and a global is
+       *     shadowed by a LOCAL declaration. File-scope costs 1,018 rows and that cost is the price
+       *     of the claim being true.
+       */
+      try {
+        const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
+        if (tsLib.declared > 0) {
+          _log.log(
+            `        typescript lib externals: declared ${tsLib.declared} of ${tsLib.scanned} ` +
+              `(${tsLib.shadowedBySourceFile} refused as shadowed by a local declaration)`,
+          )
+        }
+      } catch (tsLibErr: any) {
+        log.warn("typescript lib external declaration failed", { error: tsLibErr?.message })
+      }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //
       // LAST in the relationships phase, deliberately, and it can only ever be last: its entire
