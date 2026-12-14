@@ -784,6 +784,52 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.67 PHP'S `is_external` IS ONE FALL-THROUGH, AND I FOUND IT BY TRACING THE READER (2026-12-14)
+
+Adding `php` to `isPackageNamespaceLanguage` was necessary and **insufficient** — a full re-index left every
+number identical, because the empty-import-list problem is upstream of the gate.
+
+1. `src/ast/pool-worker.ts:2290-2299` decides an import's externality. When the analyzer declares nothing, it
+   falls back to the **JS/TS bare-specifier idiom**: `!module.startsWith(".") && !module.startsWith("/")`.
+2. **A php `use PhpMyAdmin\Dbal\DatabaseInterface;` starts with neither** — so every php namespace import is
+   external by construction. MEASURED: **13,030 of 13,030** php `brain_import` rows carry `is_external = 1`,
+   including **7,758 that name `PhpMyAdmin\…` literally**.
+3. `src/ast/parallel-indexer.ts:4581` builds the r1 gate's `importsByFile` from `is_external = 0` ⇒ **the gate
+   sees an EMPTY import list for every php file**, withdraws every row it scans. That is php's entire 77.021%
+   oracle wrong-rate, and **zero of those rows are genuine mis-binds**.
+
+**The analyzer already had the right answer and was ignored.** `phpUseIsExternal`
+(`real-php-analyzer.ts:4156`) reads `composer.json` PSR-4 roots and returns `false` under a declared prefix.
+Verified directly: `parseFile` on `src/DbTableExists.php` with `projectRoot` gives **`isExternal=false` for all
+three imports**. The store said 1 because **`dist/` was stale** — the bundle contains neither
+`phpUseExternality` nor `project-declares-it`; `dist` was built at 18:38, the analyzer edited at 18:50.
+
+**Two rules earned:** check `dist` staleness before EVERY index (`stat` the newest `dist/*.js` against the
+edited source); and a lane's own comment can already name the fix — `pool-worker.ts:2734-2752` documents this
+exact class and lists php, while the externality fallback directly below it was left alone.
+
+### 1.68 LUA: 4.258%, AND THE 36 IS EXACTLY THE PROPOSAL'S VALUE (2026-12-14)
+
+```
+ARM 1 146 decided · 36 wrong   ARM 2 808 · 2   ARM 3 9 · 3
+DECIDED 963 · WRONG 41 · 4.258%   quotable
+```
+
+**The number that matters is 36, not 41.** All 36 ARM-1 rows carry the CORRECT claim and the WRONG target at
+once (`plenary.compat` from `scandir.lua:4` claims `lua/plenary/compat.lua`, binds `lua/plenary/job.lua`).
+Those 36 are **site-key-identical** to the rows `PROPOSAL-i13-claim-guard.md` addresses — so 36 is now the
+measured value of applying that proposal, not an estimate. ARM 3's 3 are worse: modules the corpus LACKS
+(`ffi`, `jit.profile`) bound to same-leaf project modules. **Zero** in-corpus mis-resolutions.
+
+**The lane found a defect in its own oracle and fixed it with both directions asserted.** ARM 2 scored bare
+calls with no parameter guard while ARM 3 had one — producing 4 phantom misses AND hiding **2 genuine
+mis-binds as PASSES** (`fun.lua:18` `map`, `job.lua:333` `cb`). Verifier reproduces 43/967 in RED, 41/963 in
+GREEN.
+
+**Measurement trap kept:** 159 of 179 lua `imports` rows have a NULL `source_symbol_id`, so a plain SQL join
+sees 20 rows and reports 3 mismatches instead of 36.
+
+
 ## 2. OPEN WORK
 
 ### 1.48 PHP: 7,178 `imports` rows now bind, and the subagent corrected my premise (2026-12-13)
