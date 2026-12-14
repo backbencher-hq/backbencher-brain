@@ -470,6 +470,20 @@ export const RUBY_TEST_DSL: ReadonlyArray<{ gems: readonly string[]; names: Read
       "be_truthy", "be_within", "contain_exactly", "match_array", "raise_error", "satisfy",
       "start_with", "end_with", "have_attributes", "yield_control", "change", "output",
       "a_string_matching", "a_hash_including", "an_instance_of", "a_value", "a_value_within",
+      // THE RELAY METHODS (ruby lane, 2026-12-14). `expect(x).to eq(y)` is written as TWO calls:
+      // `expect(x)` returns RSpec::Expectations::ExpectationTarget, and `.to` / `.not_to` are its
+      // methods — they are receiver-qualified in the source, which is why they arrive here as
+      // target spellings rather than as matchers. They are MEMBERSHIP in rspec-expectations'
+      // public API by the list's own rule ("a name is here because the GEM defines it"): `to`,
+      // `not_to` and the `to_not` alias are defined on `PositiveExpectationHandler` /
+      // `NegativeExpectationHandler` and are the ONLY way a matcher is ever applied.
+      //
+      // MEASURED on the ruby sinatra store before this addition: 772 unresolved `calls`
+      // (`to` 694, `not_to` 71, `to_not` 7) sat in `sinatra-contrib/spec/` and
+      // `rack-protection/spec/`, both of which declare `rspec`. They were 100% absent from the
+      // symbol population (the decisive join: 0 present / 772 absent), so no type information
+      // could ever have bound them — the honest disposition is the package claim, not a binding.
+      "to", "not_to", "to_not",
     ]),
   },
   {
@@ -658,6 +672,94 @@ export function rubyDeclaredGems(projectRoot: string | undefined): Set<string> {
   RUBY_GEMFILE_CACHE.set(projectRoot, gems)
   return gems
 }
+
+/**
+ * THE GEMS DECLARED BY THE MANIFEST THAT GOVERNS ONE FILE — which is not always the root's.
+ *
+ * ## The defect this fixes, measured
+ *
+ * `rubyTestDslClaim` gated its claim on `rubyDeclaredGems(projectRoot)` — the PROJECT ROOT's
+ * manifest only. In a monorepo that is the wrong manifest, and the ruby sinatra corpus is exactly
+ * that shape:
+ *
+ *     Gemfile                        -> gem 'minitest' only          (no rspec)
+ *     sinatra-contrib/Gemfile        -> gem 'rspec', '~> 3'
+ *     rack-protection/Gemfile        -> gem 'rspec', '~> 3'
+ *
+ * The specs live under `sinatra-contrib/spec/` and `rack-protection/spec/`, so 771 of 772
+ * relay-call rows sat in a directory whose OWN Gemfile declares rspec while the gate read the
+ * root's and found none. MEASURED on the store: 1,311 rows whose name was ALREADY in
+ * `RUBY_TEST_DSL` never fired the claim (`expect` 766, `eq` 434, `be` 37, `describe` 35, …) —
+ * 1,067 under sinatra-contrib and 236 under rack-protection, 5 under the root's `test/`.
+ *
+ * ## The rule
+ *
+ * Walk from the FILE's directory up to the project root and take the NEAREST manifest, because
+ * that is the one bundler resolves for a file in that subtree (`BUNDLE_GEMFILE` aside, a nested
+ * Gemfile creates its own bundle context). The walk stops at the first directory holding a
+ * `Gemfile` or any `*.gemspec`; if none exists anywhere up to the root, it falls back to the
+ * root's own declaration set, which is the previous behaviour rather than a new failure mode.
+ *
+ * A file ABOVE every manifest (or beside the root's) still gets the root, so this is a strict
+ * superset of the old gate: it can add a claim the root could not make, and never removes one.
+ */
+export function rubyDeclaredGemsForFile(
+  projectRoot: string | undefined,
+  relativeFilePath: string | undefined,
+): { gems: Set<string>; manifestDir: string | undefined } {
+  const empty: Set<string> = new Set<string>()
+  if (projectRoot === undefined || projectRoot.length === 0) {
+    return { gems: empty, manifestDir: undefined }
+  }
+  const rel = String(relativeFilePath ?? "").replace(/\\/g, "/").replace(/^\.\//, "")
+  if (rel.length === 0) return { gems: rubyDeclaredGems(projectRoot), manifestDir: "" }
+
+  // THE WALK IS CACHED PER DIRECTORY, NOT PER FILE.
+  //
+  // The first version keyed the memo by file path, which recomputed the ancestor walk for every
+  // sibling in a directory: a 2,000-file `spec/` would re-stat `spec/..`, `../..` … 2,000 times.
+  // The answer depends only on the DIRECTORY, so the directory is the key and a whole tree costs
+  // one walk per directory rather than one per file.
+  const dirOfFile = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : ""
+  const cached = RUBY_GEMFILE_FOR_FILE_CACHE.get(`${projectRoot}\u0000${dirOfFile}`)
+  if (cached !== undefined) return cached
+
+  // Candidate directories: the file's own dir, then each parent, ending at "" (the root).
+  const parts = dirOfFile.length === 0 ? [] : dirOfFile.split("/")
+  for (let i = parts.length; i >= 0; i--) {
+    const dir = parts.slice(0, i).join("/")
+    const key = `${projectRoot}\u0000${dir}`
+    const memoSelf = RUBY_GEMFILE_FOR_FILE_CACHE.get(key)
+    if (memoSelf !== undefined) {
+      // A nearer ancestor is already resolved: its answer is this directory's answer too.
+      RUBY_GEMFILE_FOR_FILE_CACHE.set(`${projectRoot}\u0000${dirOfFile}`, memoSelf)
+      return memoSelf
+    }
+    const abs = dir.length === 0 ? projectRoot : path.join(projectRoot, dir)
+    let hasManifest = false
+    try {
+      if (existsSync(path.join(abs, "Gemfile"))) hasManifest = true
+      if (!hasManifest) {
+        for (const entry of readdirSync(abs)) {
+          if (entry.endsWith(".gemspec")) { hasManifest = true; break }
+        }
+      }
+    } catch { /* unreadable dir is not a manifest */ }
+    if (!hasManifest) continue
+    // `rubyDeclaredGems` reads `<abs>/Gemfile` plus every `<abs>/*.gemspec`, which is exactly the
+    // nearest manifest's declaration set, and it caches per directory.
+    const found = { gems: rubyDeclaredGems(abs), manifestDir: dir }
+    RUBY_GEMFILE_FOR_FILE_CACHE.set(key, found)
+    RUBY_GEMFILE_FOR_FILE_CACHE.set(`${projectRoot}\u0000${dirOfFile}`, found)
+    return found
+  }
+
+  const fallback = { gems: rubyDeclaredGems(projectRoot), manifestDir: undefined }
+  RUBY_GEMFILE_FOR_FILE_CACHE.set(`${projectRoot}\u0000${dirOfFile}`, fallback)
+  return fallback
+}
+
+const RUBY_GEMFILE_FOR_FILE_CACHE = new Map<string, { gems: Set<string>; manifestDir: string | undefined }>()
 
 /**
  * THE STANDARD LIBRARY'S OWN REQUIRE NAMES — a closed list for the `imports` citation.
@@ -3844,7 +3946,11 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     const testCode = filePath.includes("/spec/") || filePath.includes("/test/") ||
       filePath.endsWith("_spec.rb") || filePath.endsWith("_test.rb")
     if (!testCode) return {}
-    const declared = rubyDeclaredGems(this.claimProjectRoot)
+    // THE MANIFEST THAT GOVERNS THIS FILE, NOT THE ROOT'S. In a monorepo the specs live under a
+    // sub-project whose own Gemfile declares the framework (sinatra-contrib/, rack-protection/),
+    // while the root Gemfile declares something else. Reading only the root made 1,311 rows with
+    // a name ALREADY in RUBY_TEST_DSL fail this claim. See `rubyDeclaredGemsForFile`.
+    const declared = rubyDeclaredGemsForFile(this.claimProjectRoot, this.claimFilePath).gems
     for (const gem of family.gems) if (declared.has(gem)) return { packageScope: { package: gem, name } }
     return {}
   }

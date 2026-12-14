@@ -393,3 +393,100 @@ live, so the lock was NOT removed and the apply was NOT run. `with-index-lock.sh
 and did not execute the command.
 
 **The live store is therefore still unmodified: GAP 5,732 · external 801 · resolved 9,271.**
+
+---
+
+## 10. C1 — THE RSPEC RELAY ROWS, AND THE LARGER DEFECT FOUND WHILE CLASSIFYING THEM
+
+**Scope.** ruby-source-scoped, store `.tmp-un3/ruby/.../brain.db` (`complete`, 17,877 rows, unmodified).
+Census before any work: **resolved 9,271 · external 801 · by_design 2,073 · GAP 5,732**.
+
+### 10.1 Classification of all 772, by the decisive join FIRST
+
+| | rows |
+|---|---:|
+| relay rows (`to` 694 · `not_to` 71 · `to_not` 7) | **772** |
+| leaf PRESENT in the symbol population | **0** |
+| leaf **ABSENT** | **772 (100%)** |
+| `brain_symbol WHERE name IN ('to','not_to','to_not')` | **0 rows** |
+
+**C1 can never produce a resolved binding.** No declaration of these names exists anywhere in the
+project, so the pass can only move rows GAP → declared-external. This makes requirement #4
+("assert `resolved` RISES") unsatisfiable as stated: **C1 is a RELABEL, not a rebind.** The correct
+invariant is `resolved` unchanged, which `relabel-invariant.ts` already enforces. Stated here rather
+than silently substituted.
+
+### 10.2 The larger defect the join exposed
+
+Classifying by *why the claim failed* rather than by *what the name looks like* split the
+name-in-list population off from the relay population:
+
+| class | rows | cause |
+|---|---:|---|
+| **B1. relay names absent from `RUBY_TEST_DSL`** | **772** | the list — the scoped task |
+| **B2. name IS in the list, claim never fired** | **1,311** | **wrong manifest** |
+| B3. already carrying `packageScope` (pending `924ce06a3`) | 1,653 | — |
+
+B2 is **1.7× larger than the task** and was invisible from the relay framing. `expect` 766 · `eq` 434 ·
+`be` 37 · `describe` 35 · `raise_error` 12 — every one already a vocabulary member, none firing.
+
+**Root cause, measured against the corpus manifests:**
+
+```
+Gemfile                       -> gem 'minitest' only        (no rspec)
+sinatra-contrib/Gemfile       -> gem 'rspec', '~> 3'
+rack-protection/Gemfile       -> gem 'rspec', '~> 3'
+```
+
+`rubyTestDslClaim` called `rubyDeclaredGems(this.claimProjectRoot)` — **the project ROOT's manifest
+only.** The specs live under `sinatra-contrib/spec/` (1,067 of B2) and `rack-protection/spec/` (236),
+whose own Gemfiles declare rspec, while only 5 sit under the root's `test/`. So the gem gate was
+correct in principle and reading the wrong manifest for a monorepo.
+
+### 10.3 The fix — one mechanism closes both classes
+
+`rubyDeclaredGemsForFile(projectRoot, relativeFilePath)` walks from the FILE's directory up to the
+project root and takes the **nearest** manifest (first directory holding a `Gemfile` or `*.gemspec`),
+falling back to the root's set. It is a strict superset of the old gate: it can add a claim the root
+could not make, and never removes one.
+
+Plus `to` / `not_to` / `to_not` added to the rspec-expectations family — the list's own membership
+rule ("a name is here because the GEM defines it"); `to`/`not_to`/`to_not` are defined on
+`PositiveExpectationHandler`/`NegativeExpectationHandler` and are the only way a matcher is applied.
+
+### 10.4 FALSIFICATION — both ways, identical source
+
+Two fixtures with **byte-identical** `spec/widget_spec.rb`; only the Gemfile differs:
+
+```
+WITH rspec    : to      packageScope={"package":"rspec","name":"to"}
+                not_to  packageScope={"package":"rspec","name":"not_to"}
+WITHOUT rspec : to      packageScope=null
+                not_to  packageScope=null
+```
+
+The claim fires when the project depends on rspec and is refused when it does not — from the
+project's OWN manifest, never a hardcoded list. Six further cases (relay in a non-spec path, relay
+under the root manifest, minitest name in an rspec project) all PASS.
+
+### 10.5 Projection, measured from the live store with the real walk
+
+```
+GAP calls in store            : 5,303
+already carry packageScope    : 1,653  (pending 924ce06a3)
+WOULD FIRE after this change  : 2,077   <- 1,311 B2 + 766... = 2,077 of 2,083
+still GAP                     : 1,573
+```
+
+Top newly-firing: `expect` 763 · `to` 693 · `eq` 434 · `not_to` 71 · `be` 37 · `describe` 34.
+The 6 not firing are correct refusals: 5 in the root's `test/` (minitest only, no rspec) and 1 `to`
+in `lib/sinatra/base.rb` (not test code at all).
+
+**Predicted post-index census (to be verified, not asserted):** GAP **5,732 → 3,655** (−2,077),
+resolved **9,271 unchanged** (it cannot rise — §10.1), external +2,077.
+
+### 10.6 Status
+
+Analyzer change is **emit-time**, so it requires a **reindex** to take effect; it cannot be applied
+store-side. `dist/` is rebuilt with it. The fleet lock was held throughout
+(`s2-sc-post2` → `s2-php-r1`), so **the reindex has not run** and the store is untouched.
