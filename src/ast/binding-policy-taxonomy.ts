@@ -72,6 +72,55 @@ export const BY_DESIGN_STANDALONE_POLICIES: Readonly<Record<string, string>> = {
   // lands in the right column instead of becoming an invisible gap.
   "owner-without-provable-member":
     "the owner was proved but declares no such member, so no declaration in the population can be the target",
+  // Written by `library-wildcard-disposition.ts` for a whole-library specifier: `dart:async:*`,
+  // `package:test/test.dart:*`, `pkg:*`. The `:*` suffix is the analyzer's own spelling for "this
+  // directive names a LIBRARY, not a member of it", so no symbol in any population can be its
+  // target — the absence is structural, not a failure to find something.
+  //
+  // REGISTERED LATE, AND THE LATE REGISTRATION WAS THE BUG. The policy was coined with the family
+  // prefix `by-design-`, which matches NONE of the four prefixed families above, so 5,009 correctly
+  // disposed dart rows were counted as GAP the moment the writer shipped. Measured on the dart
+  // store: this file's own census reported GAP 27,915 while the writer's intent was 22,906 — the
+  // 5,009 difference is exactly this list's newest entry. That is the second time a new policy has
+  // been coined without registering it here, which is why `unregisteredPolicySql()` below exists.
+  "by-design-import-names-a-library-wildcard":
+    "the source imported a whole library (`lib:*`), which names no member and so has no symbol target",
+}
+
+/**
+ * POLICY STRINGS THE STORE HOLDS THAT THIS FILE DOES NOT CLASSIFY — the drift detector.
+ *
+ * The taxonomy above is only authoritative if every writer registers its policy here. A writer that
+ * coins a new string without registering it silently lands its rows in whichever column the caller
+ * defaults to, and both directions are costly: a real disposition reads as a GAP (overstates the
+ * gap), or a real gap reads as a decision (hides work). Both have happened in this campaign.
+ *
+ * So a census should run this alongside its buckets and REQUIRE an empty result. It is reported
+ * rather than thrown, because a census is a read and must still answer when the store has drifted —
+ * but a non-empty result means the numbers below it are not trustworthy until the string is either
+ * registered above or shown not to be a disposition at all.
+ *
+ * `known` is passed in so a caller can supply the strings it has already accounted for; the return
+ * is the distinct policies in the store that are in NEITHER the known set nor this taxonomy.
+ */
+export function unregisteredPolicySql(policyExpr = "json_extract(r.metadata, '$.bindingPolicy')"): string {
+  const escape = (s: string): string => s.replace(/[\\%_]/g, (c) => `\\${c}`)
+  const known = [
+    ...BY_DESIGN_POLICY_PREFIXES.map((p) => `${policyExpr} LIKE '${escape(p)}%' ESCAPE '\\'`),
+    ...Object.keys(BY_DESIGN_STANDALONE_POLICIES).map((p) => `${policyExpr} = '${escape(p)}'`),
+    `${policyExpr} = '${DECLARED_EXTERNAL_POLICY}'`,
+    `${policyExpr} IS NULL`,
+  ]
+  return `(${policyExpr} IS NOT NULL AND NOT COALESCE(${known.join(" OR ")}, 0))`
+}
+
+/** The policy strings this file classifies, for a readers that must enumerate them. */
+export function knownPolicyStrings(): string[] {
+  return [
+    ...BY_DESIGN_POLICY_PREFIXES.map((p) => `${p}*`),
+    ...Object.keys(BY_DESIGN_STANDALONE_POLICIES),
+    DECLARED_EXTERNAL_POLICY,
+  ]
 }
 
 /** The policy that is its OWN bucket (external), never by-design — see the header. */
