@@ -3746,3 +3746,67 @@ locks and conflating them is how a store gets corrupted.
 3. Run `--post`, NOT `--force`, with `BB_EMBEDDING_DISABLED=1`.
 4. Hold the result to the measured ceiling: **2,525** constructor-candidate rows.
 5. Do not poll the store during the run — that mistake already destroyed this store once (§50).
+
+---
+
+## 55. SWIFT: THE GAP IS ABSENT TARGETS, AND ITS by_design COLUMN HOLDS MISLABELLED GAP (2026-12-14)
+
+### The join, whole population
+
+```
+calls 645 · uses 405 · implements 143 · instantiates 107 · extends 53 · decorates 43 · contains 2 · renders 1
+     -> 0 PRESENT, 1,399 ABSENT
+```
+
+**Swift is a Go, not a C#.** Not one of the 1,399 GAP rows names anything this project declares. No
+resolver, no import graph and no type can bind them, because there is nothing to find. The shape
+confirms it: `implements`/`instantiates`/`extends` are 100% capitalised platform protocols and classes
+(`Sendable` 67, `Equatable`, `Hashable`, `CodingKey`, `UITableViewController`); `calls`/`uses` are
+lowercase members on locals and platform values; `decorates` are compiler attributes.
+
+**AND ALL 1,399 CARRY NO bindingPolicy AT ALL** — never refused, just undecided. Criterion 1 fails
+for a reason nobody had named: they are not hard, they were never looked at.
+
+### The 4,587-row over-withdrawal, and why it cannot be recovered
+
+4,587 swift rows carry `refused-r1-bare-leaf-unscoped` and **4,587 of 4,587 name a symbol the project
+DOES declare** (4,461 real, 126 docs-only). That is 95% of the 4,844 `by_design` column, and the
+premise is the JS/Python import-reachability rule that does not hold for Swift.
+
+But they are **not provable**, and the member-access rule from §53 is the reason: applied to the 4,542
+still withdrawn, the leaf declared in the SAME FILE is **0**. Not one. Narrowing to single-declaration
+candidates gives 755, then 57 — and **all 57 are extensions of Foundation types** (`UUID()`,
+`NSLock()`, `JSONDecoder()`, `String.Encoding`). The project EXTENDS those types; it does not declare
+them.
+
+**FALSIFIED BY THE LANE, NOT ASSERTED:** it planted `UUID()` against its sole candidate
+`extension UUID` in `Tests/RequestInterceptorTests.swift` and read it back. The binding would assert
+that a Foundation call constructs the project's extension of the type. Fabrication — so it was not
+shipped. This is the ruby/elixir lesson applied without being told twice.
+
+### The correct reading of swift's by_design column
+
+The lane's own words, and they matter: the 4,542 are **unresolved INTERNAL rows that a JS-premised
+guard withdrew — correctly labelled as decided, wrongly decided.** The label is honest; the decision
+is not.
+
+**Under criterion 1 that is not a pass. It is a mislabelled gap.** A by_design row asserts "a named
+policy declined to guess"; these rows assert it about bindings the guard had no business judging.
+Recording the class is what keeps the fleet total honest, and it means swift's 64.9% net coverage
+contains ~4,542 rows that are unresolved in fact.
+
+### The one bounded provable item: 43 decorates attributes
+
+`unchecked` 35, `TaskLocal` 6, `main` 1, `dynamicMemberLookup` 1 — all real Swift attributes, all with
+0 declarations, all flagged `isSwiftAttribute`. They are excluded only because a prior five-repo census
+found `unchecked` (1) and `main` (6) declared elsewhere.
+
+**The gate is the five-repo re-census, not more analysis**, and the rule is strict-absent: any name
+declared in ANY admitted repository stays unclaimed, so a project shipping its own `@main` still binds
+to its own declaration. The lane refused to ship this from a one-corpus count, which was right.
+
+### Also outstanding, and it should not survive another round
+
+17 `decorates @available -> private var available` bindings from round 7 are still present and still
+FALSE. Removing them gives 11,515 resolved / GAP 1,416 with the contract still closed. A known-wrong
+binding that survives a round is worse than one that was never made.
