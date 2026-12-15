@@ -4766,3 +4766,75 @@ re-evaluate 57,301 annotation rows, not 9** — its own pass with its own falsif
 **Java's 17 stands, with the reason now measured rather than assumed.** And java proved itself
 rewrite-proof: counting by `bindingBasis` vs `bindingPolicy` gives identical buckets, because its 302,072
 resolved rows carry a basis and **no policy at all**.
+
+---
+
+## 72. STANDING STATE — WHERE THE CAMPAIGN IS, WRITTEN TO DISK (2026-12-15 07:33)
+
+### The rule this file exists to enforce
+
+**A long agent session's summary is a mechanical action log, not a handoff.** Everything below is in
+tracked files; nothing depends on a transcript surviving.
+
+### Certified, with the remainder named
+
+| language | GAP | NET | what the certification actually says |
+|---|---:|---:|---|
+| **swift** | **0** | 64.8% | every row disposed, **but 4,587 sit in by_design as a MISLABELLED GAP** — tagged `premiseMismatch` so it is quotable without prose |
+| **java** | **17** | 57.7% | 9 unclosable by policy write (reason measured), 7 a varargs parameter, 1 a JPMS module |
+| **elixir** | **79** | 96.3% | 12 macro-generated callbacks + 77 absent modules (corpus boundary) |
+| **r** | **2,406** | 45.7% | 0 name a project declaration (control 1,988 of 7,182); criterion 3 closed by 197 withdrawals |
+| **typescript** | **3,382** | 80.3% | fully attributed, with a recorded 1,884-row self-edge caveat |
+| **kotlin** | **5,609** | 75.4% | all 16,966 attributed across seven tiers; R1 is 96.4% locals |
+
+### Languages fenced with a named boundary, not certified
+
+| language | GAP | the boundary |
+|---|---:|---|
+| **javascript** | 19,300 | **PARSE boundary** behind a RULED grammar: 275 files fail to parse, 92.7% `@flow`. Flagship: `ReactHooks.js` has 22 exported hooks on disk and 2 symbols stored |
+| **c** | 7,662 | corpus boundary: 1,902 declared external (3 store-side guards), 1,203 refused as **vendored** (`deps/` holds 560 C/H files, the store holds 0) |
+| **cpp** | 3,547 | 881 disposed as **template parameters** (fmt's own `Char`/`OutputIt`), 2,073 stdlib left named in GAP |
+| **go** | 7,628 | receiver-typing wall: 3,195 undeclared receivers need local-type inference; 5,119 imports correctly by-design pending a schema-level package entity |
+| **csharp** | 2,328 | 856 project-type qualifiers need a scope check; ~737 locals need `local_declaration` tracking |
+| **dart** | 23,432 | unquotable — `status=partial`; one clean post in flight |
+
+### The seven guard defects, one shape, and the refined statement of it
+
+```
+typescript 152,152 · dart 68,561 · go ~19,187 · kotlin 17,366 · swift 9,193 · javascript 2,568 · go pkg ~8,400
+```
+
+**Go's lane produced the cleanest framing of the family after having two of its own hypotheses refuted:**
+
+```
+1. a shared first segment is not ownership     (structs.* — a stdlib name, 117 project directories)
+2. a namespace suffix is not ownership         (java — a prefix does not own targets under it)
+3. a same-file name is not ownership           (the inverse — a file declaration does not own a
+                                                member reached through a base variable)
+4. an alias is not its natural name            (log -> hclog in 110 files vs real log in 6)
+```
+
+**All four: inferring ownership from a NAME instead of reading the evidence that records it.**
+
+### The three instrument rules that came out of tonight, each learned by getting it wrong first
+
+1. **A closing contract is not evidence of correctness.** A census reported `GAP = −39,012` — arithmetically impossible — while the contract "closed", because the double-count sat on both sides of the sum.
+2. **A `--post` cannot move a parse-time marker.** A verified fix reported "correct, not in the store" rather than a win, because the marker is written at parse time and `--post` does not re-parse.
+3. **A guard that exists only in a script nobody runs does not guard anything.** I claimed a normaliser "runs as the last normalisation" when `parallel-indexer.ts` was not in its call-site list — the fourth instance of the `storeResults` vs `runPostProcessing` defect, committed while writing the fix for its third.
+
+### The measurement rules, all learned by publishing a wrong number first
+
+- **A population defined by a regex has as many sizes as there are regexes.** Six extractions of one js population gave 584 · 644 · 1,547 · 2,374 · 4,625 · 8,068. **Publish the disagreement, not a midpoint.**
+- **Test set properties, not totals.** The exported-vs-any-declaration contradiction was only findable by asking whether one set could contain something the other did not.
+- **Count a rebind by `bindingBasis`, not `bindingPolicy`** — the metadata normalisation rewrites the policy after the early passes.
+- **A join that returns zero on everything proves nothing.** Every clean zero tonight carried a control (R 1,988 of 7,182 · C 3,937 of 15,059 · cpp 2,329 of 5,824 · js 110,539 of 252,950).
+- **`qualified_name` is fully qualified ONLY in java.** Go, kotlin, csharp and js store the bare name, so a namespace derived from it is EMPTY and refuses nothing. **Tell: a count that does not move after a fix that should move it.**
+
+### The one sentence worth carrying forward
+
+Javascript's lane, on why it refused to propose a build:
+
+> **"The measurement that would justify the build is only obtainable by doing the build."**
+
+**An unbounded payoff cannot justify an unbounded build.** That is an argument *against* building, and
+it is the disposition that ended the largest finding of the night without a speculative pass.
