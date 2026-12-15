@@ -27,6 +27,7 @@ import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reacha
 import { applyCSharpStaticQualifierRebind } from "./csharp-static-qualifier-rebind"
 import { deriveProjectRoot } from "./bash-command-substitution-refusal"
 import { applyCSharpOverloadArityRebind } from "./csharp-overload-arity-rebind"
+import { applyCSharpBclStaticExternal } from "./csharp-bcl-static-external"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -13054,6 +13055,36 @@ export async function runPostProcessing(
         }
       } catch (csARErr: any) {
         log.warn("csharp overload arity rebind failed", { error: csARErr?.message })
+      }
+      // ── C#: A STATIC CALL ON A BCL TYPE IS EXTERNAL BY CLOSED VOCABULARY ──────────────────────
+      //
+      // MUST RUN AFTER the arity rebind. `System.Math` cannot be extended by any project, so a call
+      // written in static position on a framework type name, in a project that declares no such type
+      // the calling file can see, has an external target rather than a failed resolution.
+      //
+      // BOTH REFUTATIONS ARE CARRIED PER ROW, and both were measured to fire:
+      //   (A) a project TYPE of that name VISIBLE from the calling file  -> 0 rows on newtonsoft
+      //   (B) the calling file declares a symbol of that spelling        -> 6 rows (Guid 1, Encoding 5)
+      // Those 6 are the "color color" rule: a field/property/method named `Encoding` shadows the type
+      // name in simple-name resolution, so the row must stay unresolved rather than be declared.
+      //
+      // MEASURED ON THE STORE: 375 candidates, 369 declared, 6 refuted, 0 visible-type refutations.
+      // FALSIFIED: 369/369 cite the call expression on their own line (100.00%), and both negative
+      // controls are 0 — no claimed row names a type visible to its caller, none is shadowed in its
+      // own file.
+      //
+      // THIS IS A RELABEL, NOT A REBIND: it writes isExternalTarget, never target_symbol_id, so
+      // `resolved` must NOT move. Asserted in the probe harness: dRes == 0.
+      try {
+        const csBcl = applyCSharpBclStaticExternal(rawDb as any, projectId)
+        if (csBcl.declared > 0) {
+          _log.log(
+            `        csharp bcl static external: declared ${csBcl.declared} of ${csBcl.scanned} ` +
+              `(visible-type refuted ${csBcl.refutedVisibleType}, shadow refuted ${csBcl.refutedShadow})`,
+          )
+        }
+      } catch (csBclErr: any) {
+        log.warn("csharp bcl static external failed", { error: csBclErr?.message })
       }
       // ── SWIFT: THE SAME r1 PREMISE, ON A LANGUAGE WITH NO IMPORTS AT ALL ────────────────────────
       //
