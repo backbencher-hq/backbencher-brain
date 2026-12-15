@@ -1,0 +1,13 @@
+== objective-c  (BEFORE — the certified store, measured at 08:29 before the force wiped it)
+  edges 8103 = resolved 2366 + external 186 + by_design 2938 + residual-policy 0 + gap 2613
+  coverage 29.2%  (RAW denominator 8103 = every emitted edge)  ·  29.9% net of external (denominator 7917, 186 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (2613 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+
+store: {"status":"complete","totalFiles":120,"indexedFiles":120,"totalRelationships":9211,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 826
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree
+
+NOTE: this reproduces the certified 7/7 baseline exactly (2,366 + 186 + 2,938 + 0 + GAP 2,613), so the
+instrument was validated against the certified numbers BEFORE the reindex destroyed that store.
