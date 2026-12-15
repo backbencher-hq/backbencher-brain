@@ -4,8 +4,8 @@
   "note": "One row per markdown file that names a bb tool. A file that documents a tool and is absent here is a defect: run --write after adding one.",
   "counts": {
     "product-map": 2,
-    "shipped-reference": 25,
-    "internal-record": 257,
+    "shipped-reference": 23,
+    "internal-record": 259,
     "per-tool-evidence": 73
   },
   "total": 357,
@@ -887,13 +887,13 @@
     },
     {
       "path": "docs/indexing/DEAD-ASSETS.md",
-      "cls": "shipped-reference",
-      "reason": "listed in package.json files (ships with the package)"
+      "cls": "internal-record",
+      "reason": "ships inside docs/indexing/ but is an audit/decision record, not a reference"
     },
     {
       "path": "docs/indexing/INDEXER-REVIEW.md",
-      "cls": "shipped-reference",
-      "reason": "listed in package.json files (ships with the package)"
+      "cls": "internal-record",
+      "reason": "ships inside docs/indexing/ but is an audit/decision record, not a reference"
     },
     {
       "path": "docs/indexing/discovery-matrix.md",

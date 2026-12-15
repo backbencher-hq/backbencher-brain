@@ -95,7 +95,19 @@ function classify(rel: string): Entry {
   const inShipped = shipped.some((p) =>
     p.includes("*") ? rel.startsWith(p.split("*")[0]) : rel === p || rel.startsWith(p + "/"),
   )
-  if (inShipped) return { path: rel, cls: "shipped-reference", reason: "listed in package.json files (ships with the package)" }
+  // SHIPPED IS NOT THE SAME AS REFERENCE. Two pages under docs/indexing/ are shipped
+  // because the directory ships, but they are an audit and a decision record, not a
+  // reference a caller reads to use a tool: "Decision needed — dead assets shipped in
+  // every install" and "Indexer review — time, space, scope". Classifying them as
+  // shipped-reference would demand they appear in the reader's map, which would be
+  // wrong — they are engineering record that happens to travel with the package.
+  const SHIPPED_BUT_INTERNAL = new Set(["docs/indexing/DEAD-ASSETS.md", "docs/indexing/INDEXER-REVIEW.md"])
+  if (inShipped && !SHIPPED_BUT_INTERNAL.has(rel)) {
+    return { path: rel, cls: "shipped-reference", reason: "listed in package.json files (ships with the package)" }
+  }
+  if (inShipped) {
+    return { path: rel, cls: "internal-record", reason: "ships inside docs/indexing/ but is an audit/decision record, not a reference" }
+  }
   if (rel === "README.md" || rel === "AGENTS.md" || rel === "docs/README.md") {
     return { path: rel, cls: "product-map", reason: "repository/agent entry point that maps the docs" }
   }
@@ -214,7 +226,27 @@ if (WRITE) {
   fail("docs/data/tool-doc-inventory.json is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write")
 }
 
-// 4. The classes must all be populated. An empty class means the classifier silently
+// 4. Every PRODUCT-FACING page must be reachable from the repository's own map.
+//
+// The scatter this inventory exists to fix was partly a NAVIGATION problem: a reader
+// had to grep to find where a tool was described. docs/README.md is the map, so a
+// product page the map never names is a page nobody arrives at. The check compares
+// filenames, which is what a link contains, and it covers the shipped reference pages
+// and the hand guides — the classes a user is actually meant to open.
+{
+  const mapText = readFileSync(path.join(ROOT, "docs/README.md"), "utf8")
+  const unreachable = entries
+    .filter((e) => e.cls === "shipped-reference" || e.cls === "product-map")
+    .filter((e) => e.path !== "docs/README.md")
+    .filter((e) => !mapText.includes(e.path.split("/").pop() as string))
+    .map((e) => e.path)
+  for (const rel of unreachable) fail(`${rel} is a product doc but docs/README.md never names it, so the map cannot reach it`)
+  if (!entries.some((e) => e.cls === "shipped-reference")) {
+    fail("no file was classified shipped-reference, so the map-reachability check compared an empty set")
+  }
+}
+
+// 5. The classes must all be populated. An empty class means the classifier silently
 //    stopped matching, which would read as "no problem here".
 for (const cls of ["shipped-reference", "product-map", "per-tool-evidence", "internal-record"] as const) {
   if ((counts[cls] ?? 0) === 0) fail(`no file was classified "${cls}" — the classifier is not matching, so an empty class is not a clean one`)
