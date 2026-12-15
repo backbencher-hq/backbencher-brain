@@ -136,8 +136,8 @@ read-only, no network). Every finding names the exact fix command:
 ```
 bb doctor — diagnostics
 
-✗ No embedding configuration.
-  Fix: bb setup
+· No embedding configuration. bb runs in keyword-only mode, which is fully supported.
+  Fix: bb setup (add an embedding key) — optional; without one bb_ask searches the full-text index
 ! global config file has mode 644 — the key may be world-readable.
   Fix: bb doctor --fix
 · No stored vectors for this project (no index or empty). Config model: g-model.

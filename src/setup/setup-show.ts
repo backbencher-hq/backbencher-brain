@@ -137,7 +137,26 @@ export function describeEmbeddingConfig(cwd = process.cwd(), env: Record<string,
   const global = home || dataFile ? { ...(home ?? {}), ...(dataFile ?? {}) } : null
   // The SOURCE file named for the global tier: whichever of the pair actually
   // contributed, so a reader is told where the winning config lives.
-  const globalSourceFile = dataFile && Object.keys(dataFile).length > 0 ? globalFile : (homeFile ?? globalFile)
+  //
+  // "CONTRIBUTED" IS NOT "HAS KEYS". This test was `Object.keys(dataFile).length > 0`,
+  // which treats a PRESENT, VALID, EMPTY config (`{}` — what a fresh setup writes
+  // before anything is configured) as absent, and falls through to the home path.
+  // The consequence was not cosmetic: the global tier then reported the HOME file's
+  // mode (or `undefined` when no home config exists), so `planDoctorFixes` saw a
+  // 0644 data-dir config as a tier with no file and produced NO action and NO
+  // refusal, while `bb doctor --fix` reported `applied: true` for a permission
+  // defect it had not repaired. A file that parses is present, however few keys it
+  // holds; only an unreadable/absent path is not.
+  // A PATH THAT EXISTS BUT CANNOT BE READ AS JSON IS STILL THE SOURCE.
+  //
+  // `readJsonSafe` returns null for BOTH "absent" and "present but unparseable"
+  // (it must never crash a show command), so keying presence on `dataFile !== null`
+  // still let a DIRECTORY named config.json fall through to the home path: the tier
+  // then reported a file that does not carry the defect, planDoctorFixes produced no
+  // action and no refusal, and `bb doctor --fix` answered `applied: true` for a state
+  // it had not even named. Existence is a separate fact from parseability, so it is
+  // asked separately — the reader is told which path is actually there.
+  const globalSourceFile = existsSync(globalFile) ? globalFile : dataFile !== null ? globalFile : (homeFile ?? globalFile)
 
   const envTier = completeTier(
     "env",

@@ -65,7 +65,25 @@ check("H1: mode rendering verbatim (mode: 600)", E.includes("mode: 600"))
 
 // 3. Verbatim doctor output (header, no-config finding with fix, mode warn with fix).
 const DOCTOR_HEADER = "bb doctor — diagnostics"
-const NOCONFIG = "✗ No embedding configuration."
+// DERIVED FROM THE CODE, because this drifted. The finding moved from
+// `severity: "fail"` to `severity: "info"` by owner decision (wave 2: no-key is a
+// SUPPORTED mode — "keyless is a supported mode", e3292553e), which changed its
+// marker from `✗` to `·` and its message from "No embedding configuration." to a
+// sentence explaining keyword-only mode. This constant kept the old marker, so H1
+// demanded the binary emit text the tool had deliberately stopped emitting. Reading
+// the severity + message out of the source keeps the assertion tied to the contract
+// instead of to one snapshot of it.
+const SEVERITY_ICON: Record<string, string> = { fail: "✗", warn: "!", info: "·" }
+const NOCONFIG = (() => {
+  const src = readFileSync(path.join(ROOT, "src/setup/doctor.ts"), "utf8")
+  const sev = src.match(/id: "no-config",\s*\n\s*severity: "(\w+)"/)?.[1]
+  const msg = src.match(/id: "no-config",[\s\S]*?message:\s*\n?\s*skipped\s*\n?\s*\?\s*"[^"]*"\s*\n?\s*:\s*"([^"]+)"/)?.[1]
+  if (!sev || !msg || !SEVERITY_ICON[sev]) {
+    console.log("  FAIL: H0: the no-config finding could not be read from src/setup/doctor.ts")
+    process.exit(1)
+  }
+  return `${SEVERITY_ICON[sev]} ${msg}`
+})()
 const NOCONFIG_FIX = "Fix: bb setup"
 const MODE_WARN = "config file has mode 644 — the key may be world-readable."
 const MODE_FIX = "Fix: bb doctor --fix"

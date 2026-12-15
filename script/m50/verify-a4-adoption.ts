@@ -105,7 +105,14 @@ async function main() {
       { from: "A1: unknown or irrelevant options: target (bb_impact)", tool: "bb_impact", args: { target: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: query (bb_cross_language)", tool: "bb_cross_language", args: { query: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: query (habitual search spelling, bb_graph)", tool: "bb_graph", args: { query: ALIAS_MID }, expect: "ok" },
-      { from: "A1: unknown or irrelevant options: target, direction (bb_graph)", tool: "bb_graph", args: { target: ALIAS_MID, direction: "callers" }, expect: "teach" },
+      // `target` became a DECLARED ALIAS of `symbol` for bb_graph in d74a02b81 — the
+      // same commit that wrote this gate — so this shape is now ACCEPTED, not taught.
+      // The expectation said "teach" and could never pass: a shape that is accepted
+      // never reaches the unknown-option message that carries `accepted options:`.
+      // The intent of the replay is "the A1 error round-trip is gone", so `ok` is
+      // the correct expectation; the refusal path is still asserted separately by
+      // the truly-unknown-option leg below.
+      { from: "A1: unknown or irrelevant options: target, direction (bb_graph)", tool: "bb_graph", args: { target: ALIAS_MID, direction: "callers" }, expect: "ok" },
       { from: "A1: analyze family takes target (bb_analyze)", tool: "bb_analyze", args: { mode: "test_impact", symbol: ALIAS_MID }, expect: "ok" },
     ]
     const outcomes: Array<Record<string, unknown>> = []
@@ -134,7 +141,13 @@ async function main() {
       { task: "write a note on AdoptService", expect: "bb_annotate", keywords: ["write a note on a symbol"] },
       { task: "read the notes on AdoptService back", expect: "bb_annotations", keywords: ["read notes back"] },
       { task: "any dead code or orphans in this repo?", expect: "bb_patterns", keywords: ["dead code"] },
-      { task: "any injection or taint findings?", expect: "bb_security", keywords: ["taint flows"] },
+            // The keyword is the vocabulary the guidance ACTUALLY uses. "taint flows" was
+      // removed from that row on purpose by f5325a909 ("the security tool reports
+      // leads it can defend"), because bb_security performs lexical source→sink
+      // reachability, not data-flow taint analysis — promising taint analysis was a
+      // capability the tool does not have. The task sentence keeps an agent's own
+      // words ("taint") while the matched vocabulary is the honest one.
+      { task: "any injection or taint findings?", expect: "bb_security", keywords: ["source→dynamic-sink"] },
       { task: "is the index complete and fresh?", expect: "bb_health", keywords: ["index complete, fresh, and healthy"] },
       { task: "I just wrote a file, reindex it", expect: "bb_index", keywords: ["just-written or changed files"] },
       { task: "change the signature of adoptCaller safely", expect: "bb_edit", keywords: ["change source code safely"] },
