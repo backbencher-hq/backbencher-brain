@@ -134,6 +134,14 @@ held at **both** populations — which is what the tool asserts — but the coun
 the flutter lane, and borrowing it is precisely why this lane needs its own store. The
 re-derived run is recorded in `validation/second-lanes/objective-c/p1-census-rederived.txt`.
 
+**Re-verified 2026-12-14 23:2x, and note there are TWO flutter projects.** The one-liner
+`find .tmp-dart/flutter -name brain.db` returns two stores and the choice matters: the
+1.5 GB `701fe11…` store holds **no** objective-c rows and returns `GAP population 0`
+(exit 0, a vacuous pass), while the 5.1 GB `dd46081…` store reproduces
+`GAP population 13147 … -> CLOSES`, `causes sum to 13147 -> CLOSES`, exit 0, with **0
+rows to `unexplained`** — the metadata-discipline prediction above holds. Tooling status is
+therefore *verified working*; the open item is still the missing lane store, not the tool.
+
 The dry run also separates two classes the single word "includes" would have merged, and
 the separation is the analyzers' own `isSystem` verdict: `quoted-include-unbound`
 (`isSystem=false` — project-local, the only part of the family a resolver could move)
@@ -146,6 +154,19 @@ One `bb index` run over a pinned objective-c corpus, under the lock discipline t
 holds. Nothing else is blocked: the oracle is installed and reproducible, the census tool
 is written and proven to close, and the corpus is pinned. **Until that run happens this
 page must not be read as reporting a coverage number for objective-c.**
+
+**The exact command is now a copy-paste block** in
+[`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md) §0b, with a
+preflight gate (`script/index-lock.sh status`, dist/version, corpus and fresh-`BB_DATA_DIR`
+checks) that must pass first. Two corrections that block encodes, both verified against the
+running CLI rather than reasoned about: `--no-embeddings` **does not exist** (it fails at
+parse with `error: unknown option`, exit 1 — the real kill switch is
+`BB_EMBEDDING_DISABLED=1`), and a fresh `BB_DATA_DIR` **does not** disable embeddings
+because `~/.bb/config.json` is merged in regardless (`src/config/config.ts:78-81`) and holds
+a live remote key on this box. Consequence for acceptance: with embeddings deliberately off,
+`bb health` reports `Embedding Coverage` as an error, so the store reads
+`healthStatus: "unhealthy"` while `quick_check` is `ok` and the census closes — that is the
+correct reading of a keyword-only store, not a corrupt index.
 
 ## Language
 

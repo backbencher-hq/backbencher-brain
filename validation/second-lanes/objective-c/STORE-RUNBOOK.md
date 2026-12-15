@@ -8,49 +8,130 @@ number it quotes on 2026-12-14 — nothing here is copied from an earlier report
 
 ---
 
-## 0. What the lead runs (the one command)
+## 0. PREFLIGHT — run this first, it gates everything else
+
+Every check below was executed against this checkout on **2026-12-14 23:2x** unless marked
+otherwise. If any line fails, **stop** — do not start the index.
 
 ```bash
 cd <corpus-root>/mcp/backbencher-brain
-script/index-lock.sh acquire objc-lane          # the fleet mutex, not optional
-cd <corpus-root>/bb_tests/repositories/afnetworking
-BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc \
-NODE_OPTIONS=--max-old-space-size=12288 \
-  <corpus-root>/mcp/backbencher-brain/bin/bb index \
-    <corpus-root>/bb_tests/repositories/afnetworking
-cd <corpus-root>/mcp/backbencher-brain
-script/index-lock.sh release objc-lane
+
+# (1) the fleet mutex. "free" is the ONLY pass. Anything else: wait for the holder.
+script/index-lock.sh status
+
+# (2) the binary is COMPILED, not source. bin/bb imports dist/cli/index.js — a dist older
+#     than src/ runs an analyzer that no longer matches the tree. Must print 0.2.4.
+node bin/bb --version
+
+# (3) the flag set this runbook uses actually exists (parse-time; no index is started).
+node bin/bb index --help | grep -E -- '--no-setup|--verbose'
+
+# (4) the corpus is the one the oracle ran against, and the project id is still this.
+test -d <corpus-root>/bb_tests/repositories/afnetworking && echo corpus-ok
+find <corpus-root>/bb_tests/repositories/afnetworking -type f \( -name '*.m' -o -name '*.h' \) | wc -l   # expect 80
+
+# (5) the lane store does NOT exist yet (a re-run needs --resume, see §5).
+test ! -e <corpus-root>/bb_tests/.bb-objc && echo fresh-data-dir-ok
 ```
 
-Notes that are decisions, not preferences:
+**dist freshness — recorded, and it is a WARNING, not a pass.** `dist/cli/index.js` is
+`2026-12-14 21:57:54`; the newest `src/**.ts` is `23:06:21`, so **12 `src/` files are newer
+than the build**. That is the campaign's worst repeated failure mode (a stale `dist` killed a
+JavaScript reindex mid-derivation on 2026-12-12 and left a store reading 2,994 against a
+previous 23,742). None of the 12 is `src/ast/*objective-c*.ts` — the newest of those is
+`real-objective-c-analyzer.ts` at `2026-12-13 04:23:25`, which **is** older than the build —
+and the compiled analyzer is present in `dist/chunk-*.js`. So **the objective-c path is
+current in this build**; the other 12 files are other lanes' work. If a rebuild has happened
+between this writing and the run, `node bin/bb --version` is still the cheapest proof the
+binary is coherant; a `dist` older than the analyzer does not fail loudly, it just emits
+stale rows.
 
-- **`BB_DATA_DIR` is fresh** (`<corpus-root>/bb_tests/.bb-objc`). It must not exist
-  before the run — `bb` creates `<BB_DATA_DIR>/projects/<sha1>/brain.db`. This keeps the
-  lane's store out of `~/.bb` and away from every other lane's store. The store path is
-  therefore **predictable in advance**:
-  `<corpus-root>/bb_tests/.bb-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db`
-  (`sha1(realpath of the project dir)` truncated to 40 hex — re-derived from
-  `src/util/project-id.ts:37`, not guessed. The mechanism was then **validated against a
-  store that already exists**: recomputing `sha1` of this repo's realpath yields
-  `1d3d57103be91b8f9716d70199fe28a3f39245d9`, and `~/.bb/projects/<that id>/brain.db` is
-  present on disk. So the predicted path is derived from a verified formula.)
-- **`--no-embeddings` DOES NOT EXIST.** Verified against `bb index --help`: the flag set is
-  `--force --no-setup --skip-post-processing --post --file --changed --resume --import
-  --exclude --concurrency --verbose`. There is no embedding on/off switch on `index`.
-  Embeddings are a separate, config-gated phase: with no embedding provider configured
-  (the default in a fresh `BB_DATA_DIR`), no embedding work happens. Do **not** invent the
-  flag; `--no-embeddings` would be rejected as an unknown option. If the first-run setup
-  prompt is a concern (it is not, for a non-TTY pipe — `maybeRunEmbeddingSetup` never hangs
-  off a TTY, `src/cli/index.ts:84-86`), append **`--no-setup`**.
-- **`NODE_OPTIONS=--max-old-space-size=12288`** is included as instructed. The corpus is
-  small (120 indexable files, 3.5 MB); the heap ceiling is headroom against the derived
-  phases, not a measured requirement.
-- **`--skip-post-processing` is deliberately NOT used.** It would leave relationships
-  unresolved, which is precisely the population the census measures. The run must be a
-  full index.
-- `bb index` on this corpus is expected to take well under the lane's budget; no objective-c
-  store has been built before, so this is the first run of the objective-c path against a
-  real store.
+---
+
+## 0b. THE ONE COMMAND (copy-paste block — nothing here is optional)
+
+```bash
+set -euo pipefail
+cd <corpus-root>/mcp/backbencher-brain
+
+# ── gate: fail loudly instead of corrupting another lane's derived phases ──────────────
+if [ "$(script/index-lock.sh status)" != "free" ]; then
+  echo "REFUSED: index lock not free -> $(script/index-lock.sh status)"; exit 1
+fi
+
+# ── the lock mints a TOKEN; capture it, or release will refuse you later ──────────────
+ACQ="$(script/index-lock.sh acquire objc-lane)"
+echo "$ACQ"
+TOKEN="$(printf '%s\n' "$ACQ" | sed -n 's/^TOKEN=//p')"
+
+# Arm the release BEFORE validating the token: a lock we acquired must not be leaked by a
+# failure in the very next line. An empty token makes release refuse harmlessly.
+cleanup() { script/index-lock.sh release objc-lane "$TOKEN" || true; }
+trap cleanup EXIT
+
+test -n "$TOKEN" || { echo "REFUSED: acquire gave no token — inspect: script/index-lock.sh status"; exit 1; }
+
+# ── the index ─────────────────────────────────────────────────────────────────────────
+export BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc
+export BB_EMBEDDING_DISABLED=1          # the REAL kill switch; see below
+export NODE_OPTIONS=--max-old-space-size=6144
+
+# Flags BEFORE the positional dir — unambiguous under commander, and proven parseable:
+#   node bin/bb index --no-setup --verbose <dir>
+<corpus-root>/mcp/backbencher-brain/bin/bb index \
+  --no-setup \
+  <corpus-root>/bb_tests/repositories/afnetworking
+```
+
+**Why each line, and what breaks without it:**
+
+- **`BB_EMBEDDING_DISABLED=1` is required, and a fresh `BB_DATA_DIR` does NOT give it.**
+  This was the runbook's silent defect. `src/config/config.ts:78-81` merges
+  `{...homeConfig, ...dataDirConfig}` — so `~/.bb/config.json` (which **exists on this box**,
+  mode `0600`, carrying `embedding_base_url: https://integrate.api.nvidia.com/v1`,
+  `embedding_model: nvidia/nemotron-3.5-embed-8b` and a live API key) is merged **in even
+  when `BB_DATA_DIR` points at a brand-new directory**. A "fresh data dir" therefore has a
+  fully configured REMOTE provider, and `bb index` runs the embedding reconcile pass against
+  `integrate.api.nvidia.com`. `BB_EMBEDDING_DISABLED=1` (read by `isEmbeddingDisabled`,
+  `src/brain/semantic/embedding-config.ts:116`) short-circuits `embedOpenAICompatible` before
+  any HTTP call. Accepted on-values are `1/true/yes/on`; anything else is treated as OFF.
+- **`--no-embeddings` DOES NOT EXIST — proven, not asserted.** `node bin/bb index
+  --no-embeddings <dir>` prints `error: unknown option '--no-embeddings'` and exits **1**
+  before touching a store. The real flag set from `node bin/bb index --help` is:
+  `--force --no-setup --skip-post-processing --post --file <path> --changed --resume
+  --import <db> --exclude <globs> --concurrency <n> --verbose`. There is no embedding
+  on/off switch on `index`; the switch is the env var above.
+- **`--no-setup`** is belt-and-braces. It is not strictly needed off a TTY —
+  `maybeRunEmbeddingSetup` returns `reason:"non-tty"` without prompting
+  (`src/setup/embedding-setup.ts:590`) — but it makes the run deterministic when someone
+  invokes it from an interactive shell. It is in the legal flag matrix as a modifier, so it
+  does not change the run's semantics.
+- **`--skip-post-processing` must NOT be added.** It defers exactly the relationship
+  resolution the census measures; the run has to be a full index.
+- **The token round-trip is mandatory, not style.** `release` requires the token minted by
+  `acquire` (`script/index-lock.sh:66-77`); `release objc-lane` **without** the token is
+  REFUSED while another holder's label sits in the lock. The old runbook's bare
+  `release objc-lane` fails silently-ish and leaves the fleet mutex stuck.
+- **`NODE_OPTIONS` is 6144, not 12288.** The box has 15 GB with 7 GB already in use and 8
+  cores. A 12 GB heap ceiling on a 3.5 MB / 120-file corpus is unmotivated headroom that
+  turns an OOM into a swap death instead of a clean failure. 6 GB is still ~1000x the parse
+  set; raise it only if `bb index` actually reports a heap fault.
+
+**The store path is predictable in advance** (nothing is created until the run):
+
+```
+<corpus-root>/bb_tests/.bb-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
+```
+
+`sha1(realpath(project dir))` truncated to 40 hex — `src/util/project-id.ts:37`. Re-derived
+today by computing `sha1("<corpus-root>/bb_tests/repositories/afnetworking")`
+= `51ea7a33867badeee4cc700e5215fec9c08a4bfa`, and the path has **no spaces**: `bin/bb` is
+invoked by absolute path, so the run needs no `PATH` export (`bb` is not on `PATH` on this
+box — `which bb` is not found). `<BB_DATA_DIR>/projects/<id>/` is created recursively by
+`src/brain/database.ts:380`, so the data dir must not be pre-created by hand.
+
+Expected wall time: well under the lane's budget. No objective-c store has been built
+before, so this is the path's first run against a real store.
 
 ---
 
@@ -191,37 +272,49 @@ file count, that fallback is what to inspect.
 
 ## 3. Acceptance numbers to verify AFTER the run
 
-Run these from the repo root with the same `BB_DATA_DIR` exported.
+All of §3 is one block — copy-paste it whole. Every check is a hard gate: the block exits
+non-zero on the first failure, so a partial store cannot be reported as accepted.
 
 ```bash
+set -euo pipefail
+cd <corpus-root>/mcp/backbencher-brain
 export BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc
 DB=$BB_DATA_DIR/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
+
+test -f "$DB" || { echo "FAIL 3a: store missing at $DB"; exit 1; }          # 3a
+FILES=$(sqlite3 "$DB" "SELECT COUNT(*) FROM brain_file;")
+SYMS=$(sqlite3 "$DB" "SELECT COUNT(*) FROM brain_symbol;")
+echo "3b: files=$FILES symbols=$SYMS"
+[ "$FILES" -ge 100 ] && [ "$FILES" -le 130 ] || { echo "FAIL 3b: file count off ~120"; exit 1; }
+[ "$SYMS" -gt 0 ] || { echo "FAIL 3b: zero symbols — analyzer did not run"; exit 1; }
+sqlite3 "$DB" "SELECT language, COUNT(*) FROM brain_file GROUP BY language ORDER BY 2 DESC;"
+sqlite3 "$DB" "SELECT relationship_type, COUNT(*) FROM brain_relationship GROUP BY 1 ORDER BY 2 DESC;"  # 3b-bis
+[ "$(sqlite3 "$DB" 'PRAGMA quick_check;')" = "ok" ] || { echo "FAIL 3c: quick_check"; exit 1; }         # 3c
+echo "3a-3c PASS"
 ```
 
 ### 3a. The store exists at the predicted path
 
-```bash
-ls -la "$DB"        # expect a multi-MB brain.db, no leftover -wal growth once idle
-```
+`test -f "$DB"` — covered by the block above. Additionally the file should be multi-MB with
+no leftover `-wal` growth once the run is idle.
 
 ### 3b. File and symbol counts (the criterion-1 evidence)
 
-```bash
-sqlite3 "$DB" "SELECT COUNT(*) FROM brain_file;"
-sqlite3 "$DB" "SELECT COUNT(*) FROM brain_symbol;"
-sqlite3 "$DB" "SELECT language, COUNT(*) FROM brain_file GROUP BY language ORDER BY 2 DESC;"
-```
-
-Expected `brain_file`: **~120** (the computed discovery population above). Small
-disagreement is expected and acceptable only if it is explained by files that fail to
-parse; a number wildly off 120 (e.g. 240) means symlinks/excludes behaved differently and
-the run should be inspected before its numbers are quoted.
+Expected `brain_file`: **~120**. The block accepts 100–130. Small disagreement is expected
+and acceptable only if it is explained by files that fail to parse; a number wildly off 120
+(e.g. 240) means symlinks/excludes behaved differently and the run should be inspected
+before its numbers are quoted.
 
 Expected `brain_file` by language, approximately:
 
 ```
 objective-c 75 · json 25 · markdown 6 · c 5 · swift 4 · yaml 4 · ruby 1
 ```
+
+**Re-derived today, not carried over:** running `detectLanguageFromPath(rel, content)` over
+the real corpus (symlinks not followed) gives exactly `routed total: 120 | .m+.h on disk: 80`
+and the distribution above. The `.m`+`.h` 80 vs routed 75 gap is the 5 declaration-free
+headers of §2, as predicted.
 
 `brain_symbol` must be **> 0** — and for this corpus, substantially > 0. An objective-c
 store with 0 symbols means the analyzer did not run; that fails acceptance.
@@ -250,15 +343,32 @@ than 39, that is a new finding and should be reported rather than absorbed.
 sqlite3 "$DB" "PRAGMA quick_check;"      # must print exactly: ok
 ```
 
-Optionally, for the full battery and freshness:
+Optionally, for the full battery and freshness — **note the bare `bb`**: `bb` is NOT on
+`PATH` on this box, so the absolute path is required:
 
 ```bash
-bb health <corpus-root>/bb_tests/repositories/afnetworking
+<corpus-root>/mcp/backbencher-brain/bin/bb health \
+  <corpus-root>/bb_tests/repositories/afnetworking --integrity
 ```
 
 `bb health` reports a three-state verdict; read `healthy` / `healthStatus` in the answer
 rather than inferring health from a lack of errors (`--integrity` is what makes the verdict
 a real pass instead of `undetermined`).
+
+**EXPECTED, and not a failure of this run: `Embedding Coverage` is an ERROR-severity
+check on a store indexed with `BB_EMBEDDING_DISABLED=1`.** `checkEmbeddingCoverage`
+(`src/brain/brain-index-health.ts:1160-1174`) returns `status:"error"` whenever the
+embedding table holds zero readable vectors, and that is precisely the state the kill
+switch produces — the table exists but nothing is written to it. Because the health
+verdict derives from every scored check (`deriveVerdict` counts any `error` as `broken`),
+this store will report **`healthStatus: "unhealthy"`, `verdict: "broken"`** while every
+structural check passes. That is the *correct* reading of a deliberately keyword-only
+store, not a corrupt index: `PRAGMA quick_check` and the census are the acceptance gates
+for this lane, and the embedding check is measuring a capability the run switched off on
+purpose. **Do not "fix" it by removing `BB_EMBEDDING_DISABLED=1` and re-running** — that
+would spend the user's NVIDIA key and embed 20k+ symbols to satisfy a check this lane never
+needed. If a future run wants vectors, drop the env var and accept the network cost; the
+index itself is identical either way.
 
 ### 3d. The census must close
 
@@ -288,8 +398,16 @@ Pass criteria, all three required:
 
 1. `GAP population … -> CLOSES` (the taxonomy's positive `gapSql()` definition).
 2. `causes sum to N -> CLOSES` — every GAP row got exactly one named cause.
-3. Exit code **0**. Exit 1 means the causes do not sum to the GAP, i.e. the census is
-   lying; exit 2 means the store/schema could not be opened.
+3. Exit code **0**. Exit **1** means either the causes do not sum to the GAP (the census is
+   lying) **or** the DB could not be opened — measured today: pointing the tool at
+   `/nonexistent/brain.db` throws an **uncaught** `TypeError: Cannot open database because
+   the directory does not exist` and exits **1**, not 2. Exit **2** is only the missing-
+   argument usage guard (`p1-census.ts:48`). So **distinguish the two exit-1 causes by
+   looking at stderr**: a stack trace means "wrong path", a `causes sum` line means "the
+   taxonomy does not close". A GAP of **0** is also a legitimate exit-0 result (verified
+   today against `.tmp-dart/flutter`'s second project, which holds no objective-c rows) —
+   `GAP population 0 — the store holds no unresolved objective-c rows.` would mean the
+   store parsed nothing usable, and for this corpus that FAILS 3b, not 3d.
 
 `unexplained` must be **absent or 0**. The cause vocabulary is this lane's own
 (`local-binding-unlabeled`, `c-callee-not-in-unit`, `message-send-dynamic-dispatch`,
@@ -326,34 +444,63 @@ files 60
   contract: 154 = 83 + 71 + 0 + 0 -> CLOSES
 ```
 
-**Census tool — runs and closes, but NOT at 25,035 any more.** The dry-run of record
-(`p1-census-dryrun.txt/.json`) was taken against the flutter store at mtime 14:20 with
-first-64MB-window `sha256 453f8dae…`. By 19:17 that same path had
-`sha256 fdb11d9d…` (the file is 5.25 GB plus a 1.7 GB WAL — it is the flutter lane's
-store and is being **actively rewritten right now**). So the store changed identity between
-the dry-run and this re-derivation. Re-running the census command twice against the
-current path returned a **stable 13,147** (the two runs agree, so this is the store's real
-population now, not a flaky read):
+**Census tool — re-verified TODAY at 23:2x, runs and closes. The store has to be named
+exactly, and there are TWO flutter projects.**
+
+The one-liner in the brief (`find .tmp-dart/flutter -name brain.db`) returns **two** stores,
+and picking the wrong one makes the tool look broken:
+
+| path | size | objective-c rows | census result |
+|---|---|---|---|
+| `…/projects/701fe119f75be5a354d92d833b7c18df3eebbe5a/brain.db` | 1.5 GB | none | `GAP population 0 — the store holds no unresolved objective-c rows.` (exit 0) |
+| `…/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db` | 5.1 GB | 540 files | **`GAP population 13147 (symbol-scoped 8794 + file-level 4353) -> CLOSES`**, `causes sum to 13147 -> CLOSES`, exit 0 |
+
+So the dry-run proving the tool works is the **`dd46…`** store. Re-run today, unchanged from
+the 19:17 figure:
 
 ```
 GAP population 13147 (symbol-scoped 8794 + file-level 4353) -> CLOSES
 causes sum to 13147 -> CLOSES
 ```
 
-Both runs exited 0. **The tool is not broken; the foreign store moved under it.** This is a
-property of borrowing another lane's store, not a defect in the census — which is exactly
-why the lane needs its own. The closure property (causes sum to GAP) held at both 25,035
-and 13,147, and that property is what the tool actually asserts.
+with the cause breakdown intact and no `unexplained` bucket:
+
+```
+calls 6955 · imports 2022 · references 2022 · uses 1145 · part_of 410 · instantiates 230 ·
+overrides 209 · extends 99 · implements 55
+c-callee-not-in-unit 3735 · message-send-dynamic-dispatch 2802 · include-target-not-in-project 2016 ·
+quoted-include-unbound 1619 · value-read-scope-inference 1145 · system-include-not-flagged-external 813 ·
+field-invocation-kind-unknown 418 · allocator-receiver-unchecked 230 · override-first-parent-guess 208 ·
+superclass-or-protocol-outside-project 154 · clang-module-not-resolved 6 · override-base-declared-in-file 1
+```
+
+**Tooling status: verified working.** The earlier note that this store was "being actively
+rewritten" is stale — the run is now stable and repeatable (same GAP twice, both exit 0).
+The closure property (causes sum to GAP) is what the tool asserts, and it holds. The lane
+still needs its own store because a foreign population cannot be quoted as its coverage.
 
 ---
 
 ## 5. What NOT to do
 
 - Do **not** run `bb index` without first holding `script/index-lock.sh` — one index at a
-  time is a fleet mutex, not a convention.
-- Do **not** pass `--no-embeddings` (does not exist) or `--skip-post-processing` (leaves the
-  relationships the census measures unresolved).
+  time is a fleet mutex, not a convention. Acquire mints a **token**; release without it is
+  refused (`script/index-lock.sh:66-77`), which is how a lock gets stuck for hours.
+- Do **not** pass `--no-embeddings` — proven to fail at parse time: `error: unknown option
+  '--no-embeddings'`, exit 1. The real switch is `BB_EMBEDDING_DISABLED=1`.
+- Do **not** assume a fresh `BB_DATA_DIR` means "no embeddings". `~/.bb/config.json` is
+  merged in regardless (`src/config/config.ts:78-81`) and it holds a live remote key on this
+  box. Without `BB_EMBEDDING_DISABLED=1` the run will call `integrate.api.nvidia.com`.
+- Do **not** pass `--skip-post-processing` (leaves the relationships the census measures
+  unresolved).
+- Do **not** treat `bb health` reading `unhealthy`/`broken` as a failed store. With
+  embeddings deliberately disabled, the `Embedding Coverage` check is an error by
+  construction (see §3c). `quick_check` + census closure are this lane's gates.
 - Do **not** point the census at `sdwebimage`'s or the flutter store as this lane's store —
   those are foreign populations valid only as dry-runs.
+- Do **not** use the 1.5 GB `701fe11…` flutter store to "prove" the census works: it holds
+  no objective-c rows and returns GAP 0. Use `dd460819…`.
 - Do **not** quote 25,035 as the lane's number. It is a superseded snapshot of a store this
   lane does not own.
+- Do **not** re-run the index over a half-built store without `--resume`. A killed run
+  leaves partial rows; `--resume` continues from the checkpoint, a plain re-run does not.
