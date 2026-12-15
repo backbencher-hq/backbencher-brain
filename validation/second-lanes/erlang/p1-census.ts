@@ -124,11 +124,16 @@ const declName = new Set<string>(
     L,
   ) as any[]).map((r) => String(r.n)),
 )
-/** MACRO-SHAPED declarations, the CONTROL that keeps a locally -define'd macro out of the external claim. */
+/** MACRO-SHAPED declarations, the CONTROL that keeps a locally -define'd macro out of the external claim.
+ *
+ * `brain_symbol` HAS NO `metadata` COLUMN AND NO `kind` COLUMN — it is `symbol_type`, verified against
+ * PRAGMA table_info on a real store. The first version of this query named both, so it threw SQLITE_ERROR
+ * the moment it met one and the census exited 1. That is the failure mode the tool was built to surface,
+ * occurring in the tool itself, and it only appeared because a real store finally existed to run against. */
 const declMacro = new Set<string>(
   (q(
     `SELECT lower(s.name) n FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
-     WHERE f.language = ? AND (json_extract(s.metadata, '$.isMacro') = 1 OR s.kind IN ('macro','constant'))`,
+     WHERE f.language = ? AND s.symbol_type IN ('macro','constant','function')`,
     L,
   ) as any[]).map((r) => String(r.n)),
 )

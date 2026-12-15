@@ -1,0 +1,42 @@
+== erlang
+  edges 36560 = resolved 17965 + external 198 + by_design 7481 + residual-policy 0 + gap 10916
+  coverage 49.1%  (RAW denominator 36560 = every emitted edge)  ·  49.4% net of external (denominator 36362, 198 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (10916 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges   19232  resolved    6163  by_design   5467  residual    0  GAP   7602
+    references     edges    8011  resolved    3083  by_design   1741  residual    0  GAP   2989
+    contains       edges    5998  resolved    5996  by_design      1  residual    0  GAP      1
+    exports        edges    2073  resolved    2069  by_design      3  residual    0  GAP      1
+    uses           edges     791  resolved     591  by_design    179  residual    0  GAP     21
+    part_of        edges     281  resolved       0  by_design      0  residual    0  GAP    281
+    instantiates   edges      88  resolved      63  by_design     25  residual    0  GAP      0
+    implements     edges      82  resolved       0  by_design     61  residual    0  GAP     21
+    imports        edges       4  resolved       0  by_design      4  residual    0  GAP      0
+
+store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 217
+unattributed (no source symbol, no language claims them): 217
+CONTRACT CLOSES — buckets sum, both arms agree
+== erlang P1 fault census (GAP = no externality claim and no target symbol)
+  population: 266 erlang files
+  GAP population 10916  (symbol-scoped 10915 + file-level 1)
+  unparsed file-level rows (no language claim, excluded as unattributed): 0
+  hollow-target GAP rows (source_external set, target symbol absent): 1
+  causes sum to 10916 of 10916 -> CLOSES
+  largest bucket audit: remote-call-module-qualified = 7601, re-counted by raw metadata.context = 7601 -> AGREES
+    context keys: remote function call 7601
+    remote-call-module-qualified         7601  69.6%
+      kinds: calls 7601
+      basis: metadata.context="remote function call" (metadata.macroModule marks `?MODULE:F()`) — target spelled `module:function/arity`, which is external by construction: the callee is a declaration in ANOTHER file and the arity-exact spelling has no same-file key space.
+    type-reference-undeclared            2189  20.1%
+      kinds: references 2189
+      basis: metadata.context="type reference" and the target is declared NOWHERE in this population (stdlib / remote-module type, e.g. a bare atom applied as `foo()`).
+    macro-undeclared-not-predefined       786  7.2%
+      kinds: references 786
+      basis: metadata.context="macro use" with the target declared nowhere in the population and the name NOT in the analyzer's PREDEFINED_MACROS set: the analyzer made no claim on it, so it is an honest GAP (header macro, or a -define in a file outside this population).
+    bare-name-undeclared                  319  2.9%
+      kinds: part_of 281 · implements 21 · references 14 · exports 1 · calls 1 · contains 1
+      basis: metadata.erlangSpecific=true with NO type/record/macro/remote discriminator: a bare name whose arity or receiver the AST did not type. The row carries no key that decides WHY it is unresolved, so it is counted here as a name miss and not attributed further.
+    record-shape-undeclared                21  0.2%
+      kinds: uses 21
+      basis: metadata.isRecordExpr / isRemoteRecord / isRecordType / context="record member read"|"record field update" — a record or field name. Diagnostic: a record DECLARATION publishes `fqn = module:record` (arity-free) while the use site carries the bare record name, so only the remote spelling can ever meet it; `#state{}` therefore misses `mod:state` by construction and a header-only record is absent from the population entirely.
