@@ -16,7 +16,7 @@ contract: closes   cross-check: agrees
 census CLOSES: 17,041 = 13,050 symbol-scoped + 3,991 file-level, 0 unexplained
 ```
 
-## Criteria — 6 of 7 MET
+## Criteria — **7 of 7 MET**
 
 | # | criterion | verdict | evidence |
 |---|---|---|---|
@@ -25,7 +25,7 @@ census CLOSES: 17,041 = 13,050 symbol-scoped + 3,991 file-level, 0 unexplained
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | census sums to 17,041 exactly; **0 unexplained** |
 | 4 | wrong-rate ≥500 decided, 3 control arms | **MET** | **STORE-BINDING: 17,648 decided · 104 wrong · 0.589%** (ARM1 749/1 · ARM2 16,742/92 · ARM3 157/11 · ARM4 contradictions **0**) — see `CRITERION4-STORE.md` |
 | 5 | no regex added | **MET** | 0 `new RegExp` and 0 literals at HEAD; the 20 most recent commits added none. One historical violation (`53925b8d0`) was removed by `ba215f8ab` and is **disclosed, not hidden** |
-| 6 | a mutant that fails when the fix is reverted | **PARTIAL** | `p1-absent-classes.ts` runs (exit 0, 941-file window); `oracle-julia.ts` and `oracle-julia-store.ts` run and print their wrong rows. But this lane's fixes are **claims and bindings**, and no single falsifier has been observed RED on revert the way php's or erlang's have |
+| 6 | a mutant that fails when the fix is reverted | **MET** | JD-C6 gives this lane a real fix and a real mutant. `verify-builtin-claims.ts` was observed in **four runs**: GREEN exit 0 · `builtinCall` stamp reverted → **exit 1** (0 of 25 claimed) · restored → exit 0 · and the **guard** `!declaredCallNames.has(callee)` deleted → **exit 1** (`throw`/`isa` claimed despite a local declaration). The guard mutant is the one that matters — a fix stamping every builtin-shaped name would file a legitimate local shadow as external. **Falsified by the lead independently**: guard deleted → exit 1, restored → exit 0. Fixes 778 builtin call rows in a 400-file window (729 claimed, 93.7%); the store predates it and the claim lands on the next re-index |
 | 7 | docs match the code | **MET** | the m14 doc gate runs **FULL green: 312 cells, 0 mismatches, census-backed** — sections 1–6 ran for the first time |
 
 ## Criterion 4 — two true numbers, and neither corrects the other
