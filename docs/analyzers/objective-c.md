@@ -3,15 +3,32 @@
 ## Measurement state (2026-12-15)
 
 **This lane now HAS A STORE** — `afnetworking` `d9f589c`, 120 files, 2,113 symbols, 9,211 relationships.
-Coverage is **still not quotable**, but no longer because the population is unmeasurable: the denominator's
-two attribution arms now agree and its contract closes, and what blocks the quote is a **2,821-row GAP
-population** carrying no `bindingPolicy`, no `isExternalTarget` and no `externalReason`.
+Coverage is **still not quotable as a single certified number** only in the instrument's strict sense:
+the denominator's two attribution arms agree and its contract closes, and what blocks its `QUOTABLE`
+verdict is a **2,613-row GAP population** carrying no `bindingPolicy`, no `isExternalTarget` and no
+`externalReason`. That GAP is criterion 3's population — named and closed below — while the excluded
+arms (external 186, by_design 2,644) are fully reasoned.
 
 ```
-edges 8,103 = resolved 2,366 + external 0 + by_design 2,916 + residual-policy 0 + gap 2,821
-coverage 29.2% RAW · 29.2% net of external      contract: closes   cross-check: agrees
-verdict: POPULATION-NOT-QUOTABLE                unattributed: 0
+edges 8,103 = resolved 2,660 + external 186 + by_design 2,644 + residual-policy 0 + gap 2,613
+coverage 32.8% RAW (÷8,103) · 33.6% net of external (÷7,917, 186 set aside)
+contract: closes   cross-check: agrees   unattributed: 0
+verdict: POPULATION-NOT-QUOTABLE (2,613 GAP rows; instrument gate, not an unreasoned exclusion)
 ```
+
+Live witnesses (re-run 2026-12-15): `validation/second-lanes/objective-c/DENOMINATOR-LIVE.txt`,
+`C2-REASON-CHECK-LIVE.txt`, `P1-CENSUS-LIVE.txt`. The 186 external rows all carry
+`externalReason: "objc-system-framework"` (62 `imports` + 62 `part_of` + 62 `references` twins), and
+all 2,644 `by_design` rows carry a `bindingPolicy` (`terminal-local-binding` 1,561 +
+`refused-r1-bare-leaf-unscoped` 1,053 + `refused-cross-language-leaf` 20 +
+`refused-non-code-target-language` 10).
+
+> **Superseded numbers, kept visible.** Before the 2026-12-15 forced re-index under `bd22a83ad`
+> (the dotted pass moved 294 rows from by_design to resolved) the store read
+> `8,103 = resolved 2,366 + external 186 + by_design 2,938 + 0 + GAP 2,613`, **29.2% RAW /
+> 29.9% net**, and before OC-SYS-1 the external arm was 0 (`8,103 = 2,366 + 0 + 2,916 + 0 + 2,821`,
+> 29.2% / 29.2%). Those figures are SUPERSEDED by the live block above; the store-table and
+> `dotted-proof/denominator-before.txt` keep them auditable.
 
 The first run of the denominator reported `cross-check: DISAGREES` and `826 unattributed rows`, and **both
 were instrument defects, not lane defects** — the router is filename-only and answers `c` for a `.h` the
@@ -23,8 +40,8 @@ one. See [`validation/second-lanes/objective-c/FINDING-826-unattributed.md`](../
 |---|---|---|
 | **1 — a store** | **MET.** Store at `$BB_DATA_DIR/projects/51ea7a33…/brain.db`; run pre-verified in [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md). | Recommended corpus `afnetworking` `d9f589c`: 120 indexable files (75 objective-c / 25 json / 6 markdown / 5 c / 4 swift / 4 yaml / 1 ruby). |
 | **2 — corpus** | met | `sdwebimage` `c3ad5e1`, `afnetworking` `d9f589c`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*). First-store recommendation was **`afnetworking`** (0 unresolved oracle coverage, 0 symlinks, 3.5 MB). |
-| **3 — a GAP census** | **MEASURED ON THE LANE STORE — 2,821 GAP rows, so the population is not yet quotable.** | `validation/second-lanes/instrument/denominator.ts` — see the block above. |
-| **4 — an oracle with a decided denominator** | **MET** — see the oracle table | `script/second-lanes/objc-oracle.sh` |
+| **3 — a GAP census** | **MEASURED ON THE LANE STORE — 2,613 GAP rows, CLOSES, 0 unexplained.** | `validation/second-lanes/objective-c/P1-CENSUS-LIVE.txt` — see the block above and the *GAP census* table below. |
+| **4 — an oracle with a decided denominator** | **PARTIAL (LEDGER D12 arm clause)** — clang header oracle adjudicates **header-dependency resolution only**, not the registry falsification triad | `script/second-lanes/objc-oracle.sh`; 867 decided / 0 unresolved on that class |
 
 ### The oracle: clang is this lane's toolchain, and it is installed
 
@@ -63,14 +80,22 @@ $ script/second-lanes/objc-oracle.sh <corpus-root>/bb_tests/repositories/sdwebim
   contract: 668 = 517 + 136 + 0 + 15 -> CLOSES   (DECIDED 653)
 ```
 
-**The headline is 154 claims / 83 resolved / 71 external / 0 unresolved**, contract
-closing. Over both corpora the lane's P3 denominator is **867 DECIDED rows with 0
-unresolved**, a wrong-rate of 0.00% on the header-dependency class.
+**The headline is 214 claims / 108 resolved / 106 external / 0 unresolved on afnetworking (limit
+400) and 668 claims / 517 / 136 / 0 unresolved + 15 unverifiable on sdwebimage (limit 250)**,
+both contracts closing. Over both corpora the lane's P3 denominator is **867 DECIDED rows with 0
+unresolved**, a wrong-rate of 0.00% on the **header-dependency class**. Re-run 2026-12-15 (the
+numbers reproduce to the row): `ORACLE-LIVE-afnetworking.txt`, `ORACLE-LIVE-sdwebimage.txt`.
 
-**What that number is not.** Three limits, stated rather than implied:
+**What that number is and is not. Four limits, stated rather than implied:**
 
-- It adjudicates the **header-dependency class only**. clang cannot referee `calls`,
-  `uses`, `contains` or any other edge class.
+- **It adjudicates header-dependency RESOLUTION only, not the registry triad.** clang
+  `-fsyntax-only` proves a translation unit parses and that its headers resolve; it does not hand
+  back a call graph and cannot referee `calls`, `uses`, `contains` or any other edge class. The
+  oracle runs **measurement strata** (a quoted include resolves / a system include is external /
+  an unresolved quoted include is wrong), **not** the registry falsification triad
+  (plant-target / plant-text / control-open) that PLAN §P3 names. **Criterion 4 is therefore
+  PARTIAL on the arm clause (LEDGER D12)**, with the 867/0 header-oracle measurement recorded
+  beside it; no objective-c oracle has been falsified.
 - The clang control **does not parse** `afnetworking/Example/main.m` — expected for a
   partial corpus, since the example app's SDK headers are absent. It is noted and is
   **not** used as a floor.
@@ -78,6 +103,9 @@ unresolved**, a wrong-rate of 0.00% on the header-dependency class.
   SDK at all**, so a quoted include naming a header the corpus lacks proves nothing.
   That is why the third bucket exists, and why the denominator is DECIDED (653) rather
   than total (668).
+- The oracle reads the **analyzer's emitted header claims**, not the store's bound rows: it is
+  independent of the store-binding pass, which is the property criterion 4 asks a source-reading
+  oracle to have.
 
 ### The GAP census tool
 
@@ -106,8 +134,37 @@ npx tsx validation/second-lanes/objective-c/p1-census.ts <brain.db> [language] [
 ```
 
 **It now answers for this lane** — the lane store exists and the census closes on it at
-**2,821 GAP rows across 10 named causes, 0 unexplained** (see the *GAP census* result
-below and [`validation/second-lanes/objective-c/DONE-AUDIT.md`](../../validation/second-lanes/objective-c/DONE-AUDIT.md)).
+**2,613 GAP rows across 10 named causes, 0 unexplained** (live re-run 2026-12-15:
+`P1-CENSUS-LIVE.txt`; see the *GAP census* table just below and
+[`validation/second-lanes/objective-c/DONE-AUDIT.md`](../../validation/second-lanes/objective-c/DONE-AUDIT.md)).
+The superseded pre-re-index population was 2,821.
+
+| GAP cause (live store) | rows | share |
+|---|---:|---:|
+| message-send-dynamic-dispatch | 1,247 | 47.7% |
+| c-callee-not-in-unit | 667 | 25.5% |
+| value-read-scope-inference | 187 | 7.2% |
+| include-target-not-in-project | 146 | 5.6% |
+| quoted-include-unbound | 121 | 4.6% |
+| system-include-not-flagged-external | 76 | 2.9% |
+| superclass-or-protocol-outside-project | 60 | 2.3% |
+| allocator-receiver-unchecked | 57 | 2.2% |
+| override-first-parent-guess | 38 | 1.5% |
+| field-invocation-kind-unknown | 14 | 0.5% |
+| **sum** | **2,613** | **100.0%** |
+
+The population is 2,613 = 2,270 symbol-scoped + 343 file-level → CLOSES; causes sum to 2,613 →
+CLOSES. **Superseded pre-re-index causes (2,821):** `c-callee-not-in-unit` 689 ·
+`include-target-not-in-project` 208 · `system-include-not-flagged-external` 200 ·
+`value-read-scope-inference` 187 · `quoted-include-unbound` 121 ·
+`superclass-or-protocol-outside-project` 60 · `allocator-receiver-unchecked` 57 ·
+`override-first-parent-guess` 38 · `field-invocation-kind-unknown` 14 ·
+`message-send-dynamic-dispatch` 1,247. The 208 GAP reduction is **186 rows moving to external
+via OC-SYS-1** (62 `imports` + 62 `part_of` from `system-include-not-flagged-external` 200→76, plus
+62 `references` twins from `include-target-not-in-project` 208→146) **plus 22 rows of churn in
+`c-callee-not-in-unit`** (689→667); the remaining 76 `isSystem=true` GAP rows are the ones the
+closed prefix vocabulary does not claim — see OC-SYS-1 below.
+
 Before that store existed it **was dry-run** against a store that carried `objective-c` rows — the flutter
 store at `.tmp-dart/flutter`, 540 objective-c files — to prove the tool runs, closes,
 and fails loudly on a bad input. That result is recorded in
@@ -163,10 +220,12 @@ module no project symbol can ever name, i.e. a declared-external class never dec
 
 #### OC-SYS-1 — the system-framework external claim (the second class is now priced)
 
-The `system-include-not-flagged-external` class was the lane's last open criterion: on this
-lane's store it held **200 rows**, all carrying `metadata.isSystem: true` and none carrying
+The `system-include-not-flagged-external` class was the lane's last open criterion: on the
+pre-OC-SYS-1 store it held **200 rows**, all carrying `metadata.isSystem: true` and none carrying
 `isExternalTarget`, which is why objective-c's `external` arm read **0**. The analyzer now
-prices those rows. `OBJC_SYSTEM_FRAMEWORK_PREFIXES` is a closed, spelled-out vocabulary of
+prices those rows (and the post-re-index store now carries **186** external rows, all
+`objc-system-framework`, leaving 76 `isSystem=true` GAP rows outside the closed prefix
+vocabulary). `OBJC_SYSTEM_FRAMEWORK_PREFIXES` is a closed, spelled-out vocabulary of
 sixteen platform framework prefixes (`Foundation/`, `UIKit/`, `AppKit/`, `Cocoa/`,
 `CoreGraphics/`, `QuartzCore/`, `CoreServices/`, `CoreData/`, `AVFoundation/`,
 `SystemConfiguration/`, `Security/`, `MobileCoreServices/`, `WebKit/`, `WatchKit/`,
@@ -188,19 +247,24 @@ All three rows of the include family (`imports`, its `part_of` inclusion twin an
 `references` twin) carry `isExternalTarget: true` + `externalReason: "objc-system-framework"`,
 because the census classifies on `metadata.isSystem` for every kind and a stamp on one row
 would leave the named class open. Falsifier:
-`validation/second-lanes/objective-c/verify-system-framework.ts` (124 rows claimed on the
-afnetworking corpus; control `<UIKit/UIKit.h>` and `<AFNetworking/…>` held by the project are
-NOT claimed, sibling `<Foundation/Foundation.h>` IS; reverting the stamp → exit 1, deleting
-the guard → exit 1). **The store predates this fix**: no re-index ran, so those 200 rows stay
-GAP until one does.
+`validation/second-lanes/objective-c/verify-system-framework.ts` (re-run 2026-12-15: 80 files
+walked, **124/124** system-framework rows claimed external — 62 `imports` + 62 `part_of`;
+control `<UIKit/UIKit.h>` and `<AFNetworking/…>` held by the project are NOT claimed, sibling
+`<Foundation/Foundation.h>` IS; reverting the stamp → exit 1, deleting the guard → exit 1;
+**RESULT: GREEN**). **LANDED IN THE STORE after the 2026-12-15 re-index**: the live store carries
+**186** rows stamped `objc-system-framework` (62 `imports` + 62 `part_of` + 62 `references`),
+all with `target_symbol_id` NULL, so the external arm is 186 and every one is reasoned.
 
 ### Criterion 1 is now CLOSED — the store exists
 
 The `bb index` run over the pinned `afnetworking` corpus happened; the store records
 **120 files · 2,113 symbols · 9,211 relationships**, and the denominator closes on it
 (`cross-check: agrees`, `unattributed: 0`). The page above therefore *does* report a
-coverage number for objective-c — **29.2%**, with the `POPULATION-NOT-QUOTABLE` verdict
-explained by the 2,821-row GAP population, not by a missing store.
+coverage number for objective-c — **32.8% RAW / 33.6% net of external (186 set aside)**,
+with the `POPULATION-NOT-QUOTABLE` verdict explained by the 2,613-row GAP population, not
+by a missing store. (**Superseded:** the pre-dotted-pass store read 29.2% RAW / 29.9% net
+with resolved 2,366 and by_design 2,938; the pre-OC-SYS-1 store read 29.2% / 29.2% with
+external 0 and GAP 2,821.)
 
 **What remains open is not the store but the GAP close-out.** The runbook that produced it,
 including the preflight gate (`script/index-lock.sh status`, dist/version, corpus and

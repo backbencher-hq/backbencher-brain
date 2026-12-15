@@ -1,0 +1,10 @@
+== erlang
+  edges 36560 = resolved 17677 + external 2243 + by_design 7450 + residual-policy 0 + gap 9190
+  coverage 48.4%  (RAW denominator 36560 = every emitted edge)  ·  51.5% net of external (denominator 34317, 2243 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (9190 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+
+store: {"status":"complete","totalFiles":303,"indexedFiles":303,"totalRelationships":38068,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 217
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree

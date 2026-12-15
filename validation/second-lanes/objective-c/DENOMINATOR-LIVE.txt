@@ -1,0 +1,10 @@
+== objective-c
+  edges 8103 = resolved 2660 + external 186 + by_design 2644 + residual-policy 0 + gap 2613
+  coverage 32.8%  (RAW denominator 8103 = every emitted edge)  ·  33.6% net of external (denominator 7917, 186 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (2613 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+
+store: {"status":"complete","totalFiles":120,"indexedFiles":120,"totalRelationships":9211,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 826
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree

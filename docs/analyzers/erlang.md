@@ -1695,12 +1695,15 @@ declaration for one can exist in any project, so a reference to one is a PROVEN 
 target — the same two-valued fact that makes `?MODULE` an external target (ER-D46).
 
 Before ER-D51 the analyzer emitted those rows with no claim at all. On the rebar3 corpus
-(266 files) they were the SECOND largest GAP class: **2,189 `type-reference-undeclared`
-rows (20.1% of the 10,916 GAP)**, of which **1,706 (77.9%)** name a predefined type. The
-analyzer knew the name was builtin and never said so — a WRONG-KEY-shaped silence, not a
-missing declaration. `-type`/`-opaque`/`-record` declarations WERE published throughout
-(`brain_symbol` holds 378 `type` rows), so the class was a resolution problem, not a
-publication defect.
+(266 files) they were the SECOND largest GAP class in the PRE-ER-D51 store: **2,189
+`type-reference-undeclared` rows (20.1% of the pre-fix 10,916 GAP)**, of which **1,706
+(77.9%)** name a predefined type. **Those pre-fix figures are SUPERSEDED**: after the
+2026-12-15 04:03 ET re-index ER-D51 moved 2,025 rows to external and the live GAP is
+9,190, of which `type-reference-undeclared` is 483 (5.3%) — see the store table below.
+The analyzer knew the name was builtin and never said so — a WRONG-KEY-shaped silence,
+not a missing declaration. `-type`/`-opaque`/`-record` declarations WERE published
+throughout (`brain_symbol` holds 378 `type` rows), so the class was a resolution problem,
+not a publication defect.
 
 The stamp is `isExternalTarget: true` + `externalReason: "erlang-builtin-type"`, plus the
 priced `builtinType` / `languageNamespace` / `languageNamespacePolicy: "strict-absent"`
@@ -1709,7 +1712,7 @@ claim in the preprocessor lane's vocabulary.
 **The stdlib module types are deliberately NOT claimed.** `file:name/0`, `filename`,
 `chardata`, `io_device`, `uri_string`, `proplist` name REAL declarations in a ring the
 analyzer cannot see, and a project may legitimately declare its own. 325 such rows in the
-same census stay unclaimed.
+pre-ER-D51 fresh-parse census stay unclaimed.
 
 **The control is load-bearing.** Erlang lets a module shadow a predefined name
 (`-type string() :: my_string().` is legal). The claim requires `!ctx.declaredTypes.has(name)`,
@@ -1724,31 +1727,34 @@ control rows, 0 claimed. Both falsifier directions were run RED: reverting the s
 (a)+(b2); deleting the `ctx.declaredTypes` guard fails (b2) with
 `string()` claimed external.
 
-**NOT LANDED IN THE STORE — the fix is proven on a FRESH PARSE, and the store is STALE.**
-Every figure in the paragraph above comes from `verify-builtin-types.ts`, which calls
-`ASTEngine.parseFile` directly and imports nothing from a store. The committed rebar3 store
-(`.tmp-erlang-first/…/brain.db`, 303 files) PREDATES ER-D51 and still carries
-**0** rows stamped `erlang-builtin-type` (verified: `brain_relationship` like-match = 0). The
-2,189 `type-reference-undeclared` GAP rows are therefore still GAP **in that store**, and the
-1,706-row recovery is a prediction about the next index, not a measurement of this one. Re-indexing
-is outstanding and is what would move the class.
+**LANDED IN THE STORE AFTER THE 2026-12-15 04:03 ET RE-INDEX.** The fresh-parse figures
+above (120 files walked, 1,085 builtin-type rows, 335 control rows) come from
+`verify-builtin-types.ts`, which calls `ASTEngine.parseFile` directly. The re-indexed
+committed store (`.tmp-erlang-first/…/brain.db`, 303 files) now carries **2,025**
+`references` rows stamped `isExternalTarget: true` with
+`externalReason: "erlang-builtin-type"`, all with `target_symbol_id` NULL; the remaining
+`type-reference-undeclared` GAP class fell from 2,189 to **483** (5.3% of the 9,190 GAP).
+The 1,706-row recovery was the pre-fix prediction; the store-wide claimed population is
+2,025 rows. The falsifier `verify-builtin-types.ts` still exits 0 (fresh parse, GREEN).
 
 ## Known OTP behaviour externality (ER-D53)
 
 A `-behaviour(gen_server)` edge targets a callback module that **cannot** be declared in this
 population, so it is external by construction — but `processBehaviourAttribute` pushed the
 `implements` edge BEFORE consulting `OTP_BEHAVIOURS`, so the knowledge set a pattern flag and never
-reached the row. MEASURED on the store: **82 `implements` rows, 61 carrying a `bindingPolicy` and
+reached the row. MEASURED on the PRE-FIX store: **82 `implements` rows, 61 carrying a `bindingPolicy` and
 21 silent** — the same construct claimed on some rows and not others.
 
 The fix computes the boolean before `pushRel` and stamps `isExternalTarget: true` +
 `externalReason: "erlang-otp-behaviour"`. The control is a project-side `-behaviour(my_own)`: not in
 the set, stays unclaimed.
 
-**NOT LANDED IN THE STORE.** Proven on a fresh parse, both directions, in one file (`gen_server` →
-external, `my_own_beh` → undefined). Against the committed store
-`verify-otp-behaviour-claim.ts` exits **1**: `b` fails `0 claimed vs 20 known` because the store
-predates the fix, while `a0`/`a1`/`c0`/`c1`/`c2` pass. Code correct, store stale, re-index outstanding.
+**LANDED IN THE STORE AFTER THE 2026-12-15 04:03 ET RE-INDEX.** The live store has **82
+`implements` rows: 20 carry `externalReason: "erlang-otp-behaviour"` (`supervisor` 9, `application`
+9, `gen_server` 1, `gen_event` 1), 61 remain claimed `by_design` as
+`refused-r1-bare-leaf-unscoped`, and 1 (`eunit_listener`) is silent because it is not in
+`OTP_BEHAVIOURS`.** Against the live store `verify-otp-behaviour-claim.ts` exits **0** (PASS 6/6):
+`a0`/`a1` non-vacuity, `b` 20 claimed vs 20 known, `c0`/`c1`/`c2` controls all PASS.
 
 ## The rebar3 store, as measured (the numbers the rest of this page is calibrated against)
 
@@ -1758,45 +1764,60 @@ Every figure below was re-read from it on 2026-12-15 and is corroborated by
 
 | quantity | value |
 |---|---|
-| `brain_file` | **303** (261 `.erl` + 8 `.hrl` + 34 non-Erlang assets) |
+| `brain_file` | **303** (258 `.erl` + 8 `.hrl` + 37 non-Erlang assets; 261 `.erl` + 8 `.hrl` on disk, 3 `.erl` not indexed — `.gitignore`d `r3_safe_erl_term.erl` and `_checkouts/` templates) |
 | `brain_symbol` | **7,013** |
 | `brain_relationship` | **38,068** |
-| edges in the census | **36,560** = resolved **17,965** + external **198** + by_design **7,481** + GAP **10,916** |
-| coverage | **49.1%** RAW (÷36,560) · **49.4%** net of external (÷36,362) |
+| edges in the census | **36,560** = resolved **17,677** + external **2,243** + by_design **7,450** + residual-policy **0** + GAP **9,190** |
+| coverage | **48.4%** RAW (÷36,560) · **51.5%** net of external (÷34,317, 2,243 external set aside) |
 
-The GAP **CLOSES**: its five causes sum to 10,916 of 10,916, re-counted from the rows' own metadata
-and confirmed by re-running `p1-census.ts` against this store.
+Re-read from the live store on 2026-12-15 by `instrument/denominator.ts` (exit 0, `contract:
+closes`, `cross-check: agrees`); committed output is
+`validation/second-lanes/erlang/DENOMINATOR-LIVE.txt`. The 2,243 external rows all carry an
+`externalReason` (2,025 `erlang-builtin-type` + 198 `erlang-preprocessor-builtin` + 20
+`erlang-otp-behaviour`); all 7,450 `by_design` rows carry a `bindingPolicy`. The
+**pre-ER-D51/pre-ER-D53 figures are SUPERSEDED**: before the 2026-12-15 04:03 ET re-index the
+store read `36,560 = 17,965 + 198 + 7,481 + 0 + 10,916`, 49.1% RAW / 49.4% net, with a
+10,916 GAP split `7,601 / 2,189 / 786 / 319 / 21`. Those are kept here only so the movement is
+auditable; they are not the live store.
+
+The GAP **CLOSES**: its five causes sum to 9,190 of 9,190, re-counted from the rows' own metadata
+and confirmed by re-running `p1-census.ts` against this store (exit 0). Live class table:
 
 | GAP class | rows | share |
 |---|---|---|
-| remote-call-module-qualified | 7,601 | 69.6% |
-| type-reference-undeclared | 2,189 | 20.1% |
-| macro-undeclared-not-predefined | 786 | 7.2% |
-| bare-name-undeclared | 319 | 2.9% |
+| remote-call-module-qualified | 7,601 | 82.7% |
+| macro-undeclared-not-predefined | 786 | 8.6% |
+| type-reference-undeclared | 483 | 5.3% |
+| bare-name-undeclared | 299 | 3.3% |
 | record-shape-undeclared | 21 | 0.2% |
 
-`verify-store-completeness.ts <brain.db> --root <corpus> --expect-files 303` → **PASS**, every
-check, `brain_file 303 vs corpus 303 delta +0`.
+(Compare the SUPERSEDED pre-re-index table: `7,601 / 2,189 / 786 / 319 / 21` of 10,916. The
+movement is ER-D51's 2,025 builtin-type rows leaving the GAP plus churn; the census re-closes
+at 9,190 = 9,189 symbol-scoped + 1 file-level.)
+
+`verify-store-completeness.ts <brain.db> --root <corpus>` → **PASS**, every check,
+`brain_file 303 vs corpus 303 delta +0`, on disk 261 `.erl` + 8 `.hrl`.
 
 ## Bare-name and record-shape GAP classes (ER-D52)
 
 The P0 baseline carried two classes whose basis text was an ADMITTED UNKNOWN, not a cause:
-`bare-name-undeclared` (319 rows, 2.9%) and `record-shape-undeclared` (21 rows, 0.2%).
-`validation/second-lanes/erlang/p3-bare-name-classify.ts` opens them and reads every class off the
-row's OWN metadata keys; the partition sums to 319 and the probe refuses to run against a store
-whose GAP predicate disagrees with it.
+`bare-name-undeclared` (SUPERSEDED pre-re-index: 319 rows, 2.9%) and `record-shape-undeclared`
+(21 rows live, 0.2%). `validation/second-lanes/erlang/p3-bare-name-classify.ts` opens them and
+reads every class off the row's OWN metadata keys; the live partition sums to 299 (was 319 before
+the 04:03 ET re-index, whose 20 `otp-behaviour-known` rows are now `erlang-otp-behaviour`
+external) and the probe refuses to run against a store whose GAP predicate disagrees with it.
 
-**`bare-name-undeclared` is NOT BIF-dominated — no BIF claim was added.** The BIF share is
-**4/319 = 1.25%**, an order of magnitude under the 30% threshold, so the ER-D51 wrong-key pattern
-was NOT licensed here and no analyzer code was changed. The measured partition:
+**`bare-name-undeclared` is NOT BIF-dominated — no BIF claim was added.** The live BIF share is
+**4/299 = 1.34%**, an order of magnitude under the 30% threshold, so the ER-D51 wrong-key pattern
+was NOT licensed here and no analyzer code was changed. The measured live partition (superseded
+pre-re-index: `281 / 20 / 10 / 4 / 3 / 1` of 319):
 
 | class | rows | share | construct |
 |---|---|---|---|
-| header-include-path | 281 | 88.1% | `-include`/`-include_lib` — a PATH, marked `isFileInclusion:1` on all 281 |
-| otp-behaviour-known | 20 | 6.3% | `-behaviour(gen_server\|supervisor\|application\|gen_event)` |
-| remote-fun-value | 10 | 3.1% | `fun module:function/arity` — external by construction |
+| header-include-path | 281 | 94.0% | `-include`/`-include_lib` — a PATH, marked `isFileInclusion:1` on all 281 |
+| remote-fun-value | 10 | 3.3% | `fun module:function/arity` — external by construction |
 | bif | 4 | 1.3% | bare `atom_to_list` in vendored protobuf code |
-| local-call binder defect | 3 | 0.9% | `anon_repo_config` in `rebar_hex_repos.erl` |
+| local-call binder defect | 3 | 1.0% | `anon_repo_config` in `rebar_hex_repos.erl` |
 | behaviour-unknown | 1 | 0.3% | `-behaviour(eunit_listener)` |
 
 The 281 header rows are not a defect but a MIS-CLASSIFICATION: the analyzer stamps
@@ -1804,11 +1825,12 @@ The 281 header rows are not a defect but a MIS-CLASSIFICATION: the analyzer stam
 so a path target is counted as a name miss. ER-D46 already documents that these are file
 inclusions; the census owes them a bucket, not the analyzer a fix.
 
-The 21 `implements` rows split the same way: 20 name an OTP behaviour (all but `eunit_listener`
-are in `OTP_BEHAVIOURS`), and the other 61 `implements` rows in the store are already claimed
-`by_design` as `refused-r1-bare-leaf-unscoped`. The two populations are the same construct —
-a `-behaviour(X)` edge whose target is a declaration in another file — and only one of them
-carries the design claim.
+The `implements` rows now split as the store table states: **82 total — 20 carry
+`externalReason: "erlang-otp-behaviour"` (all but `eunit_listener` are in `OTP_BEHAVIOURS`), 61
+remain claimed `by_design` as `refused-r1-bare-leaf-unscoped`, and 1 (`eunit_listener`) is
+silent.** Before the re-index, all 21 non-`by_design` `implements` rows were in the
+`bare-name-undeclared` GAP (20 `otp-behaviour-known` + 1 `behaviour-unknown`); the 20 are the
+rows ER-D53 moved to external.
 
 **Real finding, not fixed here: the store drops a symbol the parser emits (ER-D54).**
 `apps/rebar/src/rebar_hex_repos.erl` is published with 20 symbols, but `ASTEngine.parseFile`
@@ -1838,20 +1860,31 @@ side, and `-record(?MODULE, …)` publishes no struct and no fields at all.
 
 `npx tsc --noEmit` exits 0; no analyzer file was modified by ER-D52.
 
-## Criterion 4 — the STORE-BINDING wrong-rate (now measured, and quotable)
+## Criterion 4 — the STORE-BINDING wrong-rate (a MEASUREMENT; PARTIAL on the D12 arm clause)
 
 **The measurement the store-free oracle refused.** `validation/second-lanes/erlang/oracle-erlang.ts`
-scored 14,365 decided rows / 33 wrong / 0.230%, but its own header says a "0 wrong" there "does NOT
-prove the store would have bound these rows, because binding is a different pass (LEDGER §1.65)". An
-erlang store now exists (`.tmp-erlang-first`, 303 `brain_file` / 7,013 symbols / 38,068 relationships),
-so the wrong pass is now measured in the right one:
-`validation/second-lanes/erlang/oracle-erlang-store.ts`.
+scored 14,365 decided rows / 33 wrong / 0.230% (ARM 1 150/0 · ARM 2 6,607/33 · ARM 3 7,608/0), but its
+own header says a "0 wrong" there "does NOT prove the store would have bound these rows, because binding
+is a different pass (LEDGER §1.65)". An erlang store now exists (`.tmp-erlang-first`, 303 `brain_file` /
+7,013 symbols / 38,068 relationships), so the wrong pass is measured in the right one:
+`validation/second-lanes/erlang/oracle-erlang-store.ts`, which reuses that oracle's corrected SOURCE
+SCANNER verbatim (all nine instrument fixes; none rewritten) and asks the STORE what it actually bound.
 
-It reuses that oracle's corrected SOURCE SCANNER verbatim (all nine instrument fixes; none rewritten)
-and asks the STORE what it actually bound. **DECIDED 14,187 · WRONG 46 · wrong-rate 0.324%** — a
-store-binding wrong-rate, over the ≥500 decided floor. **Criterion 4 is QUOTABLE.**
+**STORE-BINDING: DECIDED 14,187 · WRONG 46 · wrong-rate 0.324%**, over the ≥500 decided floor. This is
+a **measurement** (LEDGER D11: criterion 4 asks for a wrong-rate measured, not a zero-wrong bar). It is
+measured on the store oracle's own **store-binding population**; the store-free corpus oracle's
+**14,365 decided / 33 wrong / 0.230%** is a *different population* (emission fidelity) and is reported
+beside it, never conflated with it.
 
-| arm | decided | wrong | what a pass means |
+**Criterion 4 is PARTIAL, not MET, on the arm clause (LEDGER D12).** The PLAN's three arm names
+(plant-target / plant-text / control-open) are the registry's **falsification triad** — `plant-text`
+blanks the row's cited evidence line and must stop it reading OK. No second-lanes oracle runs that
+triad (no `plant-text` appears anywhere under `validation/second-lanes/` or `script/second-lanes/`, and
+no `FALSIFICATION` artifact exists for the ten lanes); what the erlang oracles print are measurement
+strata and **no erlang oracle has been falsified**. The measured wrong-rate stands as a measurement;
+the "3 control arms" certification does not.
+
+| arm (store-binding oracle, live store) | decided | wrong | what a pass means |
 |---|---|---|---|
 | 1 plant-target | 0 (**ABSENT**) | — | `-include("x.hrl")` bound to that corpus file |
 | 2 plant-plant | 6,588 | 45 unbound + 1 wrong target | `m:f(...)` bound to that function's symbol |
@@ -1859,12 +1892,27 @@ store-binding wrong-rate, over the ≥500 decided floor. **Criterion 4 is QUOTAB
 | 4 self-contradiction | — | **1** | row that is BOUND *and* stamped `isExternalTarget` |
 | WITHDRAWN | excluded | **5,478** | `refused-r1-bare-leaf-unscoped` — bound then withdrawn, not a mis-binding |
 
-**ARM 1 is ABSENT, not wrong, and is reported that way.** The store holds 281 `part_of` include rows and
-**zero** are bound anywhere in the store; no `.hrl` carries a file-identity symbol to bind to (0 ordinary
-file-identity symbols among all 8 `.hrl` files). Scoring it would have produced 150/150 — a 100% arm that
-reads as a catastrophic defect when the channel does not exist. Its 294 rows are counted UNDECIDABLE and
-excluded from DECIDED (the `p1-absent-classes` precedent: a target class the store cannot represent is
-named, never scored).
+**ARM 1 is ABSENT, not wrong, and is reported that way (LEDGER D14).** The store holds 281 `part_of`
+include rows and **zero** are bound anywhere in the store, because no `.hrl` carries a file-identity
+symbol to bind to (0 ordinary file-identity symbols among all 8 `.hrl` files). Scoring it would have
+produced 150/150 — a 100% arm that reads as a catastrophic defect when the channel does not exist. Its
+294 rows are counted UNDECIDABLE and excluded from DECIDED (the `p1-absent-classes` precedent: a target
+class the store cannot represent is named, never scored). The arm is implemented in code and empty in
+population; it is not a wrong result.
+
+**Both oracle populations, disclosed separately:**
+
+| oracle | reads | decided | wrong | rate | arms |
+|---|---|---|---|---|---|
+| `oracle-erlang-store.ts` (store-binding) | live store + corpus source scan | **14,187** | **46** | **0.324%** | ARM1 0 ABSENT · ARM2 6,588/46 · ARM3 7,599/0 · ARM4 1 · WITHDRAWN 5,478 reachable |
+| `oracle-erlang.ts` (store-free, emission fidelity) | corpus source scan only | **14,365** | **33** | **0.230%** | ARM1 150/0 · ARM2 6,607/33 · ARM3 7,608/0 |
+
+The store oracle re-read the post-fix store (re-indexed 04:03:04 ET): its store-wide WITHDRAWN bucket
+moved 7,480 → 7,449 while DECIDED/WRONG stayed identical, because the 2,045 rows ER-D51/ER-D53
+reclassified (2,025 `references` + 20 `implements`) were never ARM 2/ARM 3 `calls` or ARM 1 `part_of`
+rows and so were never in this oracle's denominator. Full witness:
+`validation/second-lanes/erlang/oracle-erlang-store.out.txt` (appended 04:xx re-run section) and
+`oracle-erlang.out.txt`.
 
 **The three traps were real and each one changed a number.**
 * **Trap 1 — no INNER JOIN on `source_symbol_id`.** This store writes two row-id shapes, and the second
@@ -1877,12 +1925,13 @@ named, never scored).
   (`cth_readable_failonly.erl:LOCATION` → `FILE` in a relx template): the store names a target symbol
   while also claiming nothing bears it. Held as its own arm, in neither numerator nor denominator —
   folding it in either direction is how a contradiction becomes a green number.
-* **Trap 3 — `refused-r1-bare-leaf-unscoped` is WITHDRAWN, not never-bound.** **7,480** rows (5,467
-  `calls`, 1,741 `references`, 179 `uses`, 61 `implements`, 25 `instantiates`, 4 `imports`, 3
-  `exports`); **5,478** of them are reachable by ARM 2's decided set. They are excluded from the rate and
-  printed as their own bucket: the r1 pass matched a bare leaf against the project-wide qualified-name
-  table and the policy then **refused** the bind, with a reason. Charging them as mis-bindings would
-  charge the store with a defect it does not have.
+* **Trap 3 — `refused-r1-bare-leaf-unscoped` is WITHDRAWN, not never-bound.** **7,449** rows live
+  (5,467 `calls`, 1,710 `references`, 179 `uses`, 61 `implements`, 25 `instantiates`, 4 `imports`, 3
+  `exports`; 7,480 pre-re-index, 5,467 / 1,741 / 179 / 61 / 25 / 4 / 3); **5,478** of them are
+  reachable by ARM 2's decided set. They are excluded from the rate and printed as their own bucket:
+  the r1 pass matched a bare leaf against the project-wide qualified-name table and the policy then
+  **refused** the bind, with a reason. Charging them as mis-bindings would charge the store with a
+  defect it does not have.
 
 **Two instrument bugs found and fixed before this number was quotable** (the campaign's recurring
 failure — every oracle was wrong several times and every time it was the INSTRUMENT):

@@ -1,0 +1,23 @@
+== erlang P1 fault census (GAP = no externality claim and no target symbol)
+  population: 266 erlang files
+  GAP population 9190  (symbol-scoped 9189 + file-level 1)
+  unparsed file-level rows (no language claim, excluded as unattributed): 0
+  hollow-target GAP rows (source_external set, target symbol absent): 1
+  causes sum to 9190 of 9190 -> CLOSES
+  largest bucket audit: remote-call-module-qualified = 7601, re-counted by raw metadata.context = 7601 -> AGREES
+    context keys: remote function call 7601
+    remote-call-module-qualified         7601  82.7%
+      kinds: calls 7601
+      basis: metadata.context="remote function call" (metadata.macroModule marks `?MODULE:F()`) — target spelled `module:function/arity`, which is external by construction: the callee is a declaration in ANOTHER file and the arity-exact spelling has no same-file key space.
+    macro-undeclared-not-predefined       786  8.6%
+      kinds: references 786
+      basis: metadata.context="macro use" with the target declared nowhere in the population and the name NOT in the analyzer's PREDEFINED_MACROS set: the analyzer made no claim on it, so it is an honest GAP (header macro, or a -define in a file outside this population).
+    type-reference-undeclared             483  5.3%
+      kinds: references 483
+      basis: metadata.context="type reference" and the target is declared NOWHERE in this population (stdlib / remote-module type, e.g. a bare atom applied as `foo()`).
+    bare-name-undeclared                  299  3.3%
+      kinds: part_of 281 · references 14 · exports 1 · calls 1 · contains 1 · implements 1
+      basis: metadata.erlangSpecific=true with NO type/record/macro/remote discriminator: a bare name whose arity or receiver the AST did not type. The row carries no key that decides WHY it is unresolved, so it is counted here as a name miss and not attributed further.
+    record-shape-undeclared                21  0.2%
+      kinds: uses 21
+      basis: metadata.isRecordExpr / isRemoteRecord / isRecordType / context="record member read"|"record field update" — a record or field name. Diagnostic: a record DECLARATION publishes `fqn = module:record` (arity-free) while the use site carries the bare record name, so only the remote spelling can ever meet it; `#state{}` therefore misses `mod:state` by construction and a header-only record is absent from the population entirely.

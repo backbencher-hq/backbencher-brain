@@ -1,0 +1,47 @@
+== objective-c P1 fault census
+  store: .tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
+  GAP population 2613 (symbol-scoped 2270 + file-level 343) -> CLOSES
+  causes sum to 2613 -> CLOSES
+
+  -- by relationship_type --
+    calls                            1928  73.8%
+    uses                              187  7.2%
+    imports                           146  5.6%
+    references                        146  5.6%
+    instantiates                       57  2.2%
+    part_of                            51  2.0%
+    overrides                          38  1.5%
+    extends                            36  1.4%
+    implements                         24  0.9%
+
+  -- by metadata discriminator --
+    reasonCode,isMessageExpression                   1247
+    reasonCode,isCFunctionCall                        667
+    reasonCode                                        371
+    isSystem                                          197
+    reasonCode,isObjCAlloc                             57
+    <none>                                             53
+    reasonCode,isFieldInvocation                       14
+    isProtocolInheritance                               7
+
+  -- by assigned cause --
+    message-send-dynamic-dispatch            1247  47.7%
+      basis: metadata.isMessageExpression=true: the selector is exact but which class implements it is decided at runtime — a refusal by design, not a resolver miss
+    c-callee-not-in-unit                      667  25.5%
+      basis: metadata.isCFunctionCall=true: the identifier is exact but the callee is defined outside this translation unit, and the grammar cannot tell a function from a macro
+    value-read-scope-inference                187  7.2%
+      basis: reasonCode=value-read-by-scope-inference: the read is exact, but which binding the name denotes is inferred from scope (and the row carries no localBinding proof)
+    include-target-not-in-project             146  5.6%
+      basis: reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)
+    quoted-include-unbound                    121  4.6%
+      basis: metadata.isSystem=false: a QUOTED include the analyzer resolved as project-local but did not bind to any symbol — the one part of the include family a resolver could actually move
+    system-include-not-flagged-external        76  2.9%
+      basis: metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`
+    superclass-or-protocol-outside-project     60  2.3%
+      basis: an `extends`/`implements` row whose superclass or adopted protocol is declared in another file of another language or outside the project (NSObject, XCTestCase, UIViewController, Flutter* plugin protocols): the name is exact and simply has no in-project declaration to bind
+    allocator-receiver-unchecked               57  2.2%
+      basis: reasonCode=allocator-receiver-not-cross-file-checked: the alloc/new receiver is exact but is not checked across files to denote an allocatable class
+    override-first-parent-guess                38  1.5%
+      basis: reasonCode=first-parent-guess: a deterministic below-threshold guess at the first parent, which is a refusal to claim rather than a miss
+    field-invocation-kind-unknown              14  0.5%
+      basis: metadata.isFieldInvocation=true: the field name is exact but whether it holds a block, a function pointer or a C++ member is not determined
