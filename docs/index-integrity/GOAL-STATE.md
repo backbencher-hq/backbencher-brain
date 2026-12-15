@@ -1908,3 +1908,61 @@ swift is at 0.**
 present=0. The eight `complete` stores cover 8 of 15 verdicts and carry no such bias. **The lane refuses
 to quote the ceiling as closure** — dart's own answer was 48.7% of its GAP, not 100%, because half the
 residue was instance members and enum values no corpus widening resolves.
+
+---
+
+## ROUND 23 — GO IS COMPLETE: 33,866 → 7,463, FOUR OF SIX UNITS ON THE PREDICTED NUMBER TO THE ROW
+
+```
+go 314,300 = 128,823 resolved + 61,190 external + 116,824 by_design + 7,463 GAP   CONTRACT PASS
+GAP       33,866 -> 7,463   (-26,403, -78%)
+coverage  36.3% -> 50.9%    (+14.6 points)
+```
+
+**Four of six units landed on their predicted number to the row:** 1,150 · 15,271 · 5,962 · 165.
+That is not luck — each was predicted before the run and reported unchanged after.
+
+**The 165 verified independently:** `78 go-field-type-stdlib-subpackage` + `87
+go-field-type-third-party-module` = **165 exactly, and 0 of them are BOUND.** The two claims are
+distinguishable in `externalClaimKind` + `externalProvenance` while the policy value stays the registered
+`declared-external` — because `declaredExternalSql()` matches that string **exactly** and a novel one
+would trip the `unregisteredPolicySql()` drift detector the same lane reported as a defect earlier.
+
+### The -61 that acceptance said should not move, traced rather than absorbed
+
+`resolved 128,884 → 128,823 = −61`, `by_design +61`. **Not that pass.** Diffing by policy shows
+`refused-production-to-test-declaration` going **3 → 63 (+60)**, written by
+`applyMultiLangTypeRefusals` in `src/ast/multi-lang-type-refusals.ts:190` — an existing shared pass that
+re-ran this post and refused 60 rows it had not refused before.
+
+**Reported rather than absorbed.** My own dart post log shows the same pass running there
+(`multi-lang type refusals: withdrew 9,346`), which corroborates the mechanism independently.
+
+### Every remaining go row has a named reason
+
+```
+3,195 undeclared receivers   14.9% readable at emission, 55.3% need local-type inference
+                             -> the store has no local-scope model. NOT BUILT, deliberately.
+1,660 ambiguous field types  refused by every pass rather than resolved by picking a winner
+  814 analyzer debt          FIXED at emission (typeExpression, 8fbae92f3)
+5,119 imports                correctly by-design, in-module; needs a schema package entity
+```
+
+### Six findings that were not dispositions
+
+1. **The 36,880 reconciliation** — four hypotheses had misnamed the actor; the diff-by-policy settled it
+2. **go missing from the package-namespace list** (`parallel-indexer.ts:4580`) — the actual mechanism
+3. **14 project symbols marked external** (`structs.AllocMetric` etc.)
+4. **The unregistered taxonomy string**
+5. **The alias hazard** (`log` → hclog in 110 files vs real `log` in 6)
+6. **`typeExpression` for 814 rows**, fixed at emission
+
+### The two rules the lane kept learning, and they are the campaign's
+
+> **Inferring ownership from a NAME instead of reading the evidence that records it** — four instances:
+> shared first segment · namespace suffix · same-file name · import alias.
+
+> **A number that does not reconcile against the actor you assumed is telling you the actor is wrong.**
+
+**The second one is how the 36,880 was solved**, and it is the more transferable of the two: it converts
+an unexplained delta from a mystery into a *location*.
