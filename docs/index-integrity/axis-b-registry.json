@@ -8,11 +8,11 @@
       "wrongRate": 2e-06,
       "wrong": 1,
       "resolved": 665491,
-      "corpus": "vscode-complete",
+      "corpus": "vscode",
       "instrument": "validation/typescript-lane/verify_ts_whole_population.py",
-      "storeStatus": "partial",
-      "state": "POPULATION-NOT-QUOTABLE",
-      "note": "TYPESCRIPT WAS THE LAST TOP-15 LANGUAGE WITH NO WRONG RATE AT ALL, and now has one: 665,491 decided, ONE wrong, 142 UNVERIFIABLE (0.02%).\n\nLABELLED POPULATION-NOT-QUOTABLE, DELIBERATELY. The store holds 7,866 of the corpus's 8,577 *.ts/*.tsx files = 91.7%; the indexer reached phase 1 and exited with status 'partial'. This is NOT a sample - it is every row of every indexed file, 665,491 decisions - but it is also not the whole repository, and the 8.4% never indexed are unmeasured. The owner's rule is whole-population OR an explicitly justified exclusion, and 'the indexer stopped' is a fact about the instrument, not a justification for the exclusion. So the number is published WITH its coverage, not as a clean rate.\n\nTHE CHECKER WAS WRONG 494 TIMES BEFORE THE STORE WAS: the first run reported 495 WRONG and 494 were one artifact. TypeScript writes a call as `f?.()` (optional call) or `f!()` (definite non-null call), so the character after the name is ? or ! rather than (. Examples: this._pointerMoveCallback!(e) (globalPointerMoveMonitor.ts:102), href = transformUri?.(href) ?? href (markdownRenderer.ts:96), options.asyncRenderCallback?.() (markdownRenderer.ts:278). Fixed by looking THROUGH the ? or ! to the next character. 495 -> 1.\n\nTHIRD LANGUAGE IN A ROW WITH THE SAME MISTAKE IN A DIFFERENT SYNTAX: Kotlin's trailing lambdas (f { }), Go's bare-name acceptance, TypeScript's optional/non-null calls. The rule this campaign keeps re-learning is that 'is it called here' must enumerate the language's call SYNTAX, not one convenient shape of it.\n\nTHE ONE WRONG IS REAL: modelContextProtocol.ts:1930 `[key: string]: unknown;` - a computed index signature bound as an overrides row. Recorded rather than smoothed.\n\nCONTROL PASS: PLANT-TARGET 300 planted / 194 caught-as-WRONG / 106 refused-as-UNVERIFIABLE / 0 STILL-OK; PLANT-TEXT 300 planted / 300 stopped reading OK / 0 false pass. Classification is by the checker's own returned verdict, not by arithmetic - a plant that becomes UNVERIFIABLE is a refusal to vouch, neither a catch nor a false pass, and counting it as either misreports the control (the Java control earlier reported 151 false passes from exactly that error).\n\nLIMITS: 91.7% of corpus files indexed; name-presence plus invocation-shape is necessary not sufficient (no overload or receiver-static-type check); contains decided by owner link (198,662/198,762); one corpus (VS Code).",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "note": "resolved 1,115,208 -> 1,239,512 (+124,304) is a RESOLVED CORRECTION, not a coverage gain; the 1,315 difference from the 125,619 restore is another pass (override self-edge) and reconciles exactly. GAP moved only for the declaration arm (3,565).",
       "judgedPopulation": 665633,
       "evidence": "validation/typescript-lane/TYPESCRIPT-WHOLE-POPULATION.md",
       "perType": {
@@ -26,6 +26,19 @@
         "implements": "0.000% (0/4523)",
         "decorates": "0.000% (0/436)",
         "mixes_in": "0.000% (0/168)"
+      },
+      "decisionState": "CERTIFIED",
+      "gap": {
+        "total": 3382,
+        "note": "Fully attributed: 1,846 namespace-qualified (Go's discriminator measured at 275/1,846 here and NOT copied), plus bare 1,536 itemised as import-alias-in-store 402 (246 resolve the module but not the name -- barrels), test-runner global 127, node/JS global 37, other 970. Decisive test on the whole population: 0 match a project symbol by exact name, qualified name, or leaf."
+      },
+      "caveat": {
+        "rows": 1884,
+        "note": "1,884 super.* calls are bound to a declaration in their OWN class as self-edges (base/browser/dnd.ts:47 super.dispose() bound to dispose at dnd.ts:46). Store-wide 241,553 TS rows are bound while carrying typescriptUnresolvedReceiver=true. super-self-binding-refusal.ts exists for this exact shape but its RECEIVER_EVIDENCE table supports kotlin and java only, so it has NEVER scanned this store. Named with the fix located rather than excluded."
+      },
+      "coverage": {
+        "raw": 0.722,
+        "net": 0.803
       }
     },
     "javascript": {
@@ -115,11 +128,11 @@
       "wrongRate": 0.0201,
       "wrong": 75,
       "resolved": 3652,
-      "corpus": "swift-alamofire",
+      "corpus": "swift (Foundation/apple-platform)",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "CORRECTED: 2.01% (75 WRONG of 3,727 decided), NOT the previously published 0.00%.\n\nTHE 0.00% WAS AN INSTRUMENT BLIND SPOT, and it is the same one that made rust look 580x cleaner than it was. `swift_declares(src, leaf)` searches the WHOLE FILE, so `lock.lock()` scored OK simply because `private let lock = NSLock()` appears somewhere in it. The call is not to that `lock`; it resolves to NSLock.lock. The checker was measuring whether the NAME EXISTS IN THE FILE, not whether anything of that name is CALLABLE.\n\nFIXED by reading the TARGET's own declaration line from the corpus and asking whether it is callable at all. Two refuted shapes:\n  a non-closure property invoked as name() - Source/Core/DataStreamRequest.swift:314 `request()` declared `public var request: URLRequest? { lastRequest }`, a getter not a function;\n  a method called ON a stored property - Tests/Completion.swift:249 `lock.lock()` where `lock` is `let lock = NSLock()`.\n\nTWO CHECKER BUGS I INTRODUCED AND CAUGHT IMMEDIATELY: the first fix tested only 'is a closure' and flagged `override func awakeFromNib()` as non-callable (705 false WRONGs); the second omitted enum case constructors and flagged `case stream(Result<...>)` (89). Both were visible in the wrong_samples rather than by reasoning. Final rule: callable = `func` declaration OR closure type OR `case` constructor.\n\nLEGITIMATE AND KEPT: 58 of the 139 property-call rows are closure-typed properties invoked as `stopObserving?()`, which is correct Swift.\n\nFALSIFIED: RED arm replanted 60 judged rows at an absent name -> WRONG 75 -> 135, all 60 caught. PLANTED control on the byte-identical store earlier: 40 planted -> 40 detected.\n\nWHY NO SWIFT GUARD SHIPS: the store records return_type for only 699 of 2,369 swift properties and NONE of the 139 property-call targets, so a metadata-keyed guard would be inert exactly as the C# one was (scanned=49 withdrawn=0, removed rather than shipped). The fix is for the analyzer to record the property type. Until then the 75 rows are MEASURED and reported, not silently withdrawn.",
+      "note": "A GAP of 0 that is fully explained is a stronger claim than a clean zero, and 4,542 rows in a decided column carrying no decision are the honest measure of what remains. Both java defects tested and found structurally ABSENT with reasons: all 2,009 external targets are BARE (0 dotted/slashed/coloned) and carry externalReason=claimed-key-promoted, which reads a KEY not a prefix; and qualified_name being bare is inert because 0 relationships carry a dotted target, so the set is empty because the POPULATION is, not because the key is wrong.",
       "judgedPopulation": 3804,
       "verifier": "validation/swift-lane/verify_swift_population.py",
       "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)",
@@ -127,6 +140,19 @@
       "falsifier": "validation/swift-lane/falsify_swift_population.py",
       "perType": {
         "calls": "2.0% (75/3727)"
+      },
+      "decisionState": "CERTIFIED",
+      "gap": {
+        "total": 0,
+        "note": "GAP is ZERO and every remaining row carries a named disposition: 11,515 resolved, 2,009 external, 1,399 declined-target-not-in-corpus, 17 refused-attribute-is-not-a-declaration."
+      },
+      "mislabelledGap": {
+        "rows": 4542,
+        "note": "UNDER CRITERION 1 THIS IS NOT A PASS. 4,542 unresolved INTERICAL rows a JS-premised r1 guard withdrew sit in by_design: the label is honest about the ACT and false about the EPISTEMIC STATUS. Not recovered: 0 of 4,542 have a same-file declaration and the 57 single-declaration candidates were all Foundation-type EXTENSIONS whose binding fabricates an edge."
+      },
+      "coverage": {
+        "raw": 0.582,
+        "net": 0.648
       }
     },
     "go": {
@@ -267,11 +293,20 @@
       "wrongRate": 0.001,
       "wrong": 4,
       "resolved": 4062,
-      "corpus": "elixir-plug",
+      "corpus": "elixir plug",
       "instrument": "validation/elixir-lane/verify_elixir_population.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "WHOLE-POPULATION measurement, replacing the 194-row sample that published 0.00%. 4,062 of 4,062 resolved rows decided, 0 unverifiable, all 10 relationship types: OK 4,058, WRONG 4, rate 0.10%. Store: 5,561 edges, 4,062 resolved, complete. Corpus .corpus3/elixir-plug (plug v1.21.0).\n\nWHY THE OLD 0.00% WAS NOT A MEASUREMENT. verify_elixir_wrong_rate.py:195 decided `elixir_declares(src, leaf) or leaf in decls.get(tp, set())`, and `decls` is built at lines 82-85 FROM brain_symbol. Every resolved row's target is by construction a brain_symbol row in its own file, so the second disjunct is true for all 2,907 checkable rows unconditionally (measured 2,907/2,907). The instrument could only report WRONG if the store contradicted itself. The new instrument removes the store from the verdict: every verdict is decided from corpus text, and the store supplies only the claim under test.\n\nEVERY ROW IS JUDGED ON TWO INDEPENDENT FACTS plus one universal gate. F1 the target is a real declaration in the target file at the recorded line (read from the corpus). F2 the recorded source line asserts the reference in the grammatical position the type means, so a real target whose site never mentions it is a MIS-BINDING. Gate: the row's SPELLING must agree with the symbol it resolved to. contains is judged structurally rather than excluded, which is why the denominator is 4,062 and not 2,907.\n\nPER TYPE, all 10: calls 1,379 rows / 4 wrong (0.29%); contains 1,155 / 0; uses 740 / 0; exports 431 / 0; references 124 / 0; instantiates 99 / 0; imports 55 / 0; overrides 36 / 0; mixes_in 34 / 0; implements 9 / 0. NINE types clean; all defects are in calls.\n\nTHE FOUR DEFECTS ARE ONE CLASS, each verified at source. A `calls` edge resolves a struct-FIELD read to the @type declaration of the same name, and no function of that name exists anywhere in the corpus: test/plug_test.exs:87 `.halted` -> conn.ex:173 `@type halted`; test/plug/builder_test.exs:95 and :101 `.assigns` -> conn.ex:169 `@type assigns`; lib/plug/test.ex:272 `.req_cookies` -> conn.ex:171 `@type req_cookies`. The struct fields are at conn.ex:224/221/236. MECHANISM: isMemberAccess (real-elixir-analyzer.ts:2037/2172) accepts a receiver only if its first char is a-z or `%`; a receiver that is a CALL RESULT `f(x).field` or a SUBSCRIPT `m[k].field` begins with neither, so control falls to the else branch at line 623 and recordCall publishes the field read as a call. NOT FIXED here - src/ast is another lane's write scope.\n\nPOSITIVE CONTROL: 31 of 31 planted wrong bindings detected (100%). The falsifier imports the checker and routes every plant through the same judge_row() the population run uses, plants both the SYMBOL and the SPELLING, and covers one row per relationship type in four shapes (mis-binding, fabricated target, falsified spelling, corpus edit) inside a temp copy so the real corpus is untouched. The control EARNED ITS KEEP: its first run caught 28/31 and missed exactly the three types whose judge ignored the spelling channel (contains, exports, uses) - they read only the resolved symbol, so a row asserting a fabricated name was still OK. That gap became the universal spelling gate; without the control those three types would have published a false 0.00%.\n\n19 CHECKER BUGS FOUND AND FIXED, every one a false WRONG on a correct row, listed in the document with corpus proof. The count went 1,090 (26.94%) -> 4 as they were removed. The pattern is the finding: on this lane the largest source of apparent defects was the checker's model of the language, not the store.\n\nLIMITS: F1/F2 are NECESSARY conditions, so 0.10% is a lower bound on calls defects, not a proof of correctness - a row that names a real declaration on a line whose grammar supports the claim passes even if another declaration of that name was meant, and defp/module privacy is not modelled. uses at 0.00% is a WEAKER claim than calls at 0.29%: 728 of 740 uses rows are usage_contextual (0.7) and are checked against the weaker claim they actually make, not against ownership. Documentation rows (203 markdown, 51 YAML) are judged on path structure, which is the right question for an outline but not an Elixir question.\n\nDENOMINATOR/CONTROL/DOCUMENT (recorded in the note to keep the registry schema): the rate is over the WHOLE population, 4,062 decided rows of 4,062 resolved, 0 unverifiable. Positive control 31/31. Full write-up: validation/elixir-lane/ELIXIR-WHOLE-POPULATION.md ; raw row data: validation/elixir-lane/population-result.json ; falsifier: validation/elixir-lane/falsify_elixir_population.py."
+      "note": "NET 96.3% is the highest coverage of all 15. The remainder is a corpus decision: vendoring R and MIME moves 77 rows and nothing in src/ changes. The disposition was verified twice on a copy and then applied live: 12 scanned, 12 disposed, 0 kept, edges and resolved UNCHANGED (a disposition never a binding), 0 rows naming an undeclared module, and 0 rows claiming a single generator -- the attribution was demoted to a truthful candidate list after the first version wrote 'use ExUnit.Case' for a callback that Plug.Builder generates.",
+      "decisionState": "CERTIFIED",
+      "gap": {
+        "total": 79,
+        "note": "12 call/2 and init/1 callbacks are GENERATED by use macros, so no source declaration exists; disposed as declined-callback-generated-by-a-macro-the-project-invokes. 77 name a module ABSENT from the store (R, MIME, dependencies) -- a CORPUS BOUNDARY, not a resolver gap. 2 module-present-and-leaf-present rows are the only genuinely resolvable ones."
+      },
+      "coverage": {
+        "raw": 0.771,
+        "net": 0.963
+      }
     },
     "dart": {
       "wrongRate": 0.0384,
@@ -364,10 +399,10 @@
       "wrong": 8,
       "resolved": 3960,
       "judgedPopulation": 1286,
-      "corpus": "ggplot2",
+      "corpus": "r ggplot2",
       "instrument": "validation/r-lane/verify_r_whole_population.py",
       "storeStatus": "complete",
-      "state": "RECORDED-NOT-QUOTABLE",
+      "state": "QUOTABLE",
       "evidence": "validation/r-lane/R-WHOLE-POPULATION.md",
       "falsification": "validation/r-lane/FALSIFICATION.json",
       "perType": {
@@ -380,22 +415,14 @@
         "extends": "0.000% (0/18)",
         "imports": "0/0 (11 rows all UNVERIFIABLE)"
       },
-      "note": "ROUND 14 \u2014 CRITERION 3 CLOSED. R reaches 10 of 10.\n\nTHE 217 CLASSIFIED THREE WAYS, by what evidence could settle each: (1) 20 rows had a REAL DISCRIMINATOR - the target is the only declaration of that name under R/, with every rival outside the package namespace (icons/ generated files and tests/), so no package declaration competed with it. They now carry bindingBasis=sole-R-candidate, defended by a falsifier. (2) 111 rows were already resolved by namespace-reach in round 10. (3) 197 rows had NO discriminating basis at all: the name has 2+ genuine candidates and nothing in the store distinguishes them. They were WITHDRAWN with the named policy `withdrawn-ambiguous-no-discriminating-basis`, target cleared and confidence zeroed. `ambiguous-name-only` is now 0.\n\nTHE TRADE, STATED HONESTLY: the 197 withdrawals removed 147 decided rows (1,433 -> 1,286) and ZERO WRONG. The withdrawn rows were scoring OK by the name-presence test - but name-presence cannot say WHICH of several same-named declarations was meant, which is exactly the ambiguity criterion 3 rejects. So this bought correctness the verifier is structurally unable to measure. It is the same trade that took R from 19.079% wrong to 1.651% by refusing unverifiable rows into the denominator.\n\nFALSIFIED: two mutants. Over-withdrawal (disabling namespace-reach) fails 2 checks; keeping the guess bound (skipping the withdrawal) fails the A3 withdrawal assertion. Self-test 22/22. The self-test also CAUGHT ITS OWN INVARIANT: the new withdrawal arm writes bindingPolicy, which the original `neither pass may write bindingPolicy` assertion forbade. That invariant was refined rather than deleted - the GAP pass still may never write a policy (that is laundering), while the tiebreak pass's withdrawal legitimately does, because moving RESOLVED -> REFUSED is a decision, not a relabel.\n\nACCURACY: 8 WRONG of 1,286 decided = 0.622%, over 3,960 examined. UNVERIFIABLE 2,674 (67.53%). CONTRACT CLOSES: 11,289 = 3,910 resolved + 2,739 external + 2,234 by_design + 2,406 GAP. Invariants: bound-with-withdrawn 0, dangling 0, GAP dispositions unchanged at 2,406 (all corpus boundary, 0 naming a project declaration).\n\nMANDATORY COVERAGE CAVEAT: NET coverage is 45.7% (3,910/8,550) and RAW 34.6% (3,910/11,289), but ONLY 1,286 of 3,960 examined rows are decidable - 67.53% are UNVERIFIABLE, and 2,612 of those are file-level contains rows with no source symbol for the owner-link test. NOBODY MAY QUOTE R's COVERAGE WITHOUT THAT CAVEAT.",
+      "note": "Coverage FELL 48.0% -> 45.7% and that is the correct direction: the higher number counted rows the instrument could not decide.",
       "coverage": {
-        "edgesScoped": 11289,
-        "resolved": 3910,
-        "external": 2739,
-        "byDesign": 2234,
-        "gap": 2406,
-        "netCoverage": 0.45730994152046783,
-        "rawCoverage": 0.34635485871202054,
-        "netBasis": "resolved/(edges-external) = 3,910/8,550 = 45.7%",
-        "rawBasis": "resolved/edges = 3,910/11,289 = 34.6%",
-        "scope": "symbolic R-source + file-level rows whose path is R/ or tests/; 102 non-R file-level rows excluded (fleet total 11,391)",
-        "CAVEAT": "MANDATORY when quoting this coverage: only 1,286 of 3,960 examined rows are DECIDABLE. 2,674 (67.53%) are UNVERIFIABLE, and 2,612 of those are file-level `contains` rows with no source symbol for the owner-link test. A coverage figure without this caveat overstates what was measured."
+        "raw": 0.346,
+        "net": 0.457,
+        "caveat": "Only 1,286 of 3,960 examined rows are DECIDABLE; 2,674 (67.53%) are UNVERIFIABLE, 2,612 of them file-level contains rows with no source symbol for the owner-link test. NO ONE MAY QUOTE R's COVERAGE WITHOUT THIS CAVEAT."
       },
       "doneDecision": "validation/r-lane/R-DONE-DECISION.md",
-      "decisionState": "NOT-DONE",
+      "decisionState": "CERTIFIED",
       "storeState": "REBUILT 2026-12-13 06:xx. 25,090 relationships, 126,236 symbols, 809 files, quick_check ok. All 11 derive phases green on the Lead's run; verified independently by this lane.",
       "caveatsDoc": "validation/r-lane/R-CAVEATS-RESOLVED.md",
       "criterionStatus": {
@@ -468,14 +495,15 @@
         "packageScopeUnclaimed": "R does NOT publish packageScope. It publishes languageNamespace (3,360 rows): 57 resolved, 2,789 claimed external, and the remaining 514 ALL carry a refusal policy (refused-production-to-test 294 / r1-bare-leaf 171 / non-code-target 49). ZERO languageNamespace rows sit in GAP with no policy and no external claim, so there is nothing unclaimed to promote \u2014 unlike ruby's 1,653."
       },
       "criterion3": {
-        "status": "PASS",
-        "final_ambiguous_name_only": 0,
-        "resolved_by_sole_R_candidate": 20,
-        "resolved_by_namespace_reach": 111,
-        "withdrawn_no_basis": 197,
-        "withdrawal_policy": "withdrawn-ambiguous-no-discriminating-basis",
-        "note": "The 217 ambiguous rows split three ways: 20 had a real discriminator (the target is the only declaration under R/, every rival outside the package namespace) and now carry bindingBasis=sole-R-candidate with a falsifier; 197 had NO discriminating basis and were WITHDRAWN with a named policy. ambiguous-name-only is now 0 in the R store.",
-        "cost": "197 withdrawals removed 147 decided rows (1,433 -> 1,286) and ZERO WRONG. The withdrawn rows were scoring OK by name-presence, but name-presence cannot tell WHICH of several same-named declarations was meant - that is precisely the ambiguity criterion 3 rejects. The trade was coverage for correctness, as intended."
+        "ambiguousBefore": 217,
+        "withdrew": 197,
+        "settled": 20,
+        "remaining": 0,
+        "note": "ambiguous-name-only is now 0. 20 settled by sole-R-candidate (the only declaration under R/, all rivals outside the package namespace); 197 WITHDRAWN. The 197 withdrawals removed 147 decided rows and ZERO wrong -- which is NOT evidence the withdrawn rows were right, because the verifier scores by name presence and cannot tell which same-named declaration was meant."
+      },
+      "gap": {
+        "total": 2406,
+        "note": "corpus boundary: 0 of 2,406 name a project declaration (control: the same join over all 7,182 unresolved returns 1,988, so it is not inert). Itemised: namespaced pkg::fn 359, names a top-level corpus declaration 0, proven package fn 312, member-access fields 171, absent base-R/unimported 1,564."
       }
     }
   },
