@@ -4347,3 +4347,73 @@ declaration** and all 799 are file-level `uses` rows.
 **The same blindness that made `file-level-contains-binding.ts` necessary applies one layer over.**
 A module that parameterises by LANGUAGE is still blind to rows that carry no source symbol, and
 "reuse the existing one with a wider language list" is the fix that looks right and moves nothing.
+
+---
+
+## 65. A RESOLVED ROW ASSERTING IT WAS REFUSED — AND THE INVARIANT THAT LOOKED LIKE PROOF BUT WAS CIRCULAR (2026-12-15)
+
+### The defect
+
+**62,444 dart rows carry `target_symbol_id IS NOT NULL` AND a `refused-%` policy.** Attributed by who
+bound them:
+
+```
+45,258  r1-qualified-name
+ 8,466  i13-ranked
+ 7,484  (none)
+ 1,038  r2-bare-name
+   198  structural-declared-both-ends
+```
+
+**A row can be RESOLVED while still asserting it was REFUSED.** The pass that resolves a row does not
+clear the `bindingPolicy` it left behind. Any consumer reading that policy — including the shared
+taxonomy, which classifies `refused-` as by-design — misfiles it.
+
+### What it broke, and the arithmetic that caught it
+
+The dart lane's census script reported **GAP = −39,012** — a negative count. Impossible. Cause: its
+by-design CASE lacked a `target_symbol_id IS NOT NULL` guard, so a row that was BOTH bound and carrying
+a stale refusal was counted in `resolved` and `by_design` at once.
+
+**AND THE CONTRACT STILL "CLOSED":** `611,627 + 5,701 + 305,686 + (−39,012) = 884,002 PASS`. **The
+double-count sat on both sides of the sum.** The purest form of this campaign's recurring law: *a
+closing contract is not evidence of correctness.* The only reason it was caught is that one term was
+arithmetically impossible.
+
+**Verified: the shared instrument (`axis-b-type-coverage.ts`) is NOT affected** — it carries
+`WHEN r.target_symbol_id IS NOT NULL THEN 0` as the FIRST branch of the by-design CASE, and its dart
+row sums exactly. The defect was confined to the lane's script.
+
+### The circular "proof", retracted by the lane itself
+
+The lane first argued `resolved + by_design = 854,869` was identical before and after, and concluded
+nothing had changed. **That invariant was computed using round 7's `by_design` — the exact quantity in
+doubt.** And `GAP` is the residual (`edges − res − ext − bd`), so the contract closes *by construction*
+and absorbs any inflation of `by_design`. Both readings fit it.
+
+**The test that DOES separate them uses the buggy script's own sign:**
+```
+round 7 : reported gap  23,432 = computed  23,432   -> no suppression
+now     : reported gap -39,012 = computed -39,012   -> suppression 62,444
+```
+**Same script, opposite sign.** A positive gap then means zero resolved rows carried a `refused-`
+policy; a negative gap now means 62,444 do. Only a change in the STORE can produce that.
+
+**So the +62,610 IS a real resolution event** — and it is **not** the lane's scope-aware arm, whose own
+`reasonCode` wrote ZERO rows because its entire input population had already been emptied by phase 1
+binding those refusals directly.
+
+### The rule
+
+**A row's disposition and its target must not contradict each other, and the guard belongs at the
+WRITER.** The pass that binds must clear the policy. Recording this beside §57 (a bound row carrying a
+withdrawal policy) and §63 (a proof tag in the disposition channel): **three separate instances of
+"primary state correct, side field contradicting it", all found in one night, all by a lane auditing a
+number.**
+
+### And a method lesson the lane paid for
+
+It published a wrong retraction, the Lead verified it independently, and then it retracted the
+retraction with a better test. **The churn was real cost. But it ended with the right answer, and the
+thing that produced the right answer was: find a test where the two hypotheses predict DIFFERENT
+signs, not a test where both fit.**
