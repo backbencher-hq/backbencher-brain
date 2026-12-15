@@ -1026,3 +1026,51 @@ the correct reading of my own rule, and the lane made it better than I stated it
 The lane reported `swift-store-dispositions.ts` as still unwired. **It is wired at
 `parallel-indexer.ts:13828`**, last in the relationships phase, committed in `2622cb1e9`. The store is
 already correct either way; the lane's check predated the commit.
+
+---
+
+## ROUND 8 SUMMARY — THREE LANGUAGES WITH A FULLY-ATTRIBUTED REMAINDER
+
+### The fleet, contract verified
+
+```
+4,521,140 edges = 2,791,050 resolved + 528,670 external + 1,112,466 by_design + 88,954 GAP
+RAW 61.7%  NET-of-external 69.9%  contract PASSES
+```
+
+GAP **174,986 → 88,954 (−49%)** across the campaign. RAW was understated at 56.4% at baseline only
+because the instrument was dropping file-level rows; the honest comparison at equal scope is
+**61.7% → 69.9% net**.
+
+### The GAP work order now
+
+```
+dart 23,445 · javascript 19,558 · go 8,778 · c 7,662 · typescript 6,947
+kotlin 5,609 · ruby 3,810 · cpp 3,547 · csharp 2,763 · r · python · elixir 93 · java 17 · swift 0
+```
+
+### What three languages now have, and it is not a clean zero
+
+| language | GAP | the stronger claim |
+|---|---:|---|
+| **swift** | **0** | but **4,542 rows sit in by_design with no decision** — a mislabelled gap, measured and stated |
+| **java** | **17** | every row named to a cause AND a reason it cannot close; refused to write a policy that would fabricate the proof |
+| **kotlin** | **5,609** | all 16,966 attributed across seven tiers that sum to the population; refused an instrument-class exception worth 34 rows |
+
+**A fully-attributed remainder is a stronger claim than a clean zero, and all three lanes reached for
+the remainder rather than the zero.** Java's formulation is the one to keep: *"A GAP of 17 that is fully
+explained is a stronger claim than a GAP of 9 reached through an unverifiable policy."*
+
+### Three defects of mine found by lanes this round
+
+1. **`projectPath` is not in scope in `runPostProcessing`** — a build blocker that stopped every lane's
+   build, found by the go lane while auditing its own work.
+2. **A shared first segment is not ownership** — 14 project `structs.*` types marked external, the java
+   defect transposed. My first fix read `qualified_name` and did nothing, because **only java stores a
+   fully-qualified name** (§61).
+3. **`qualifiedType` is a third shape, not an absent one** — 920 rows called "no evidence" that carry
+   type references.
+
+**And the pattern across all three: each was caught by a lane checking a number it expected against a
+second source.** The go lane's line — *"I nearly reported it as a regression; I checked instead"* — is
+the whole method.
