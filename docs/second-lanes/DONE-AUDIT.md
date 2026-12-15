@@ -24,14 +24,15 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ⚠️ | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ❌ header-only / arm ❌ | ❌ |
+| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ⚠️ | ✅ |
+| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 
-**No lane is 7/7.** Five lanes — protobuf, graphql, lua, php, clojure — are 6/7 with criterion 4 PARTIAL
-only on the D12 arm clause (their measurements are real and quotable). The rest are re-opened on
+**No lane is 7/7.** Seven lanes — protobuf, graphql, lua, php, clojure, erlang and objective-c — are
+6/7 with criterion 4 PARTIAL only (their measurements are real; the arm clause is the D12 gap; objective-c's
+oracle is header-only and covers one edge class). solidity, julia and scala are re-opened on
 lane-specific criteria as listed below. **0 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
@@ -84,16 +85,23 @@ PARTIAL rather than MET.
   (397/6,785) and crit-3 claim ("sums to 17,041 exactly; 0 unexplained") are stale. Five residual-policy
   rows carry the unregistered policy `calls-in-command-substitution-to-variable` (a taxonomy gap).
   Criterion 4 measurement is 17,648/104/0.589% (store oracle).
-- **erlang — criterion 7 (page stale) and criterion 4 arm clause.** The page quoted the pre-2026-12-15
-  04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916; 49.1%/49.4%); the live partition is
-  17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%). The store oracle is 14,187/46/0.324% with ARM 1
-  **0 decided — ABSENT** (D14); the corpus oracle is 14,365/33/0.230% over a different population.
-- **objective-c — criteria 3, 4 and 7.** Criterion 4 is ❌ under D12: the clang oracle adjudicates header
-  resolution only (867 decided / 0 unresolved), ONE edge class, not the registry triad. Criterion 3: the
-  live census closes GAP 2,613 (symbol-scoped 2,270 + file-level 343) but the audit's cause list is stale
-  (sums 2,821 against 2,613 live); the live causes sum to 2,613. Criterion 7: page and audit disagree
-  (29.2% vs live 32.8% RAW / 33.6% net; external 186 with reason; self-contradictory "7 of 7" vs
-  "Criterion 2 is PARTIAL" header). Being refreshed.
+- **erlang — criterion 4 arm clause only (page and audit refreshed 2026-12-15, `402fae0e3`).** The page
+  quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;
+  49.1%/49.4%); the live partition is 17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%) and the page now
+  carries it. Criterion 3 closes: live census causes sum 9,190 (remote-call-module-qualified 7,601 ·
+  macro-undeclared-not-predefined 786 · type-reference-undeclared 483 · bare-name-undeclared 299 ·
+  record-shape-undeclared 21). The store oracle is 14,187/46/0.324% with ARM 1 **0 decided — ABSENT**
+  (D14); the corpus oracle is 14,365/33/0.230% over a different population.
+- **objective-c — criterion 4 only (page and audit refreshed 2026-12-15, `402fae0e3`).** Criterion 4 is
+  ❌ under D12: the clang oracle adjudicates header resolution only (867 decided / 0 unresolved), ONE
+  edge class, not the registry triad. Criterion 3: the live census closes GAP 2,613 (symbol-scoped 2,270 +
+  file-level 343) with 10 live causes summing to 2,613 (message-send-dynamic-dispatch 1,247 ·
+  c-callee-not-in-unit 667 · value-read-scope-inference 187 · include-target-not-in-project 146 ·
+  quoted-include-unbound 121 · system-include-not-flagged-external 76 ·
+  superclass-or-protocol-outside-project 60 · allocator-receiver-unchecked 57 ·
+  override-first-parent-guess 38 · field-invocation-kind-unknown 14). Criterion 7 now live: 32.8% RAW /
+  33.6% net; external 186 all `objc-system-framework`; the self-contradictory "7 of 7" vs "Criterion 2
+  is PARTIAL" header is removed.
 - **scala — criterion 4 NOT MET on the measurement.** 16,367 decided · 1,586 wrong · 9.690% post-p5;
   **182 rows are wrongly bound**, not a refusal class like php/clojure, so criterion 4 fails even under
   D11; it also fails the D12 arm clause. Defect 5 is CLOSED on the store of record (ARM 4 888 -> 0, bound
