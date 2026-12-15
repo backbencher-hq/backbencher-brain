@@ -63,9 +63,9 @@ member-read-receiver-local-declared 156 · member-read-receiver-undeclared 112 �
 exports-module-return-field 23 · member-read-no-receiver 13 · call-identifier-not-declared 12.
 
 The certified wrong-rate is **963 decided · 41 wrong · 4.258%** over
-`<corpus-root>/bb_tests/repositories/plenary.nvim` (see the LUA-54 oracle table below); the lane's
-criterion-4 entry in `validation/second-lanes/lua/DONE-AUDIT.md` is **PARTIAL on the arm clause**
-(LEDGER D11/D12).
+`<corpus-root>/bb_tests/repositories/plenary.nvim` (see the LUA-54 oracle table below); the lane is
+now **MET on criterion 4** under LEDGER D11/D12: the D12 falsification triad passes (see the triad
+paragraph below the LUA-54 strata table).
 
 ## Language
 
@@ -2074,6 +2074,21 @@ the bolded row: **963 decided · 41 wrong · 4.258%** over `<corpus-root>/bb_tes
 (113 `.lua` files, the oracle's own default at `oracle-lua.ts:35`), which is what `DONE-AUDIT.md` criterion 4
 cites. The two rows differ because the instrument fixes moved the arm populations (ARM 1 134→146, ARM 2 1123→808,
 pooling to 955 vs 963 decided), not because the analyzer regressed.
+
+**The D12 falsification triad (criterion 4's arm clause) — PASS, all three arms fired.**
+`validation/second-lanes/lua/falsify-lua-oracle.ts` re-runs the real `oracle-lua.ts` via
+`--verdicts` on copies of the store (better-sqlite3 `.backup`) and the corpus, and plants:
+
+| arm | what is planted | result |
+|---|---|---|
+| plant-target | 356 OK bound rows repointed at a different-named declaration (name not on the row's source line) in a store copy | **356/356 caught as WRONG** · 0 refused · **0 false passes** |
+| plant-text | cited source line blanked in a corpus copy for all 922 OK rows | **922/922 stopped reading OK** (116 unverifiable · 806 no longer decided; the 532 declaration-site rows are source declarations, so a blanked corpus line removes them from the decided set) · **0 false passes** |
+| control-open | unplanted re-read on the copies | **963/963 baseline verdicts identical** |
+
+Originals untouched: store sha256 `7debedefa36f8c50f882a934b9f39f3fd00f138edb87a607b626cd0776a3d297` and corpus
+tree sha256 `194db97345307123078ae324ef2dec978f9a182491fb177bdcdb6229e7a2f68f` unchanged before/after; verdict
+mode leaves the printed strata and aggregates byte-identical (`oracle-lua.out.txt`: DECIDED 963 · WRONG 41 ·
+4.258%, ARM 1 146/36, ARM 2 808/2, ARM 3 9/3). Artifact: `validation/second-lanes/lua/FALSIFICATION.json`.
 
 #### The last 16 were the ORACLE, not the analyzer
 
