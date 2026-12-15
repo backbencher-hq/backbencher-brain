@@ -893,3 +893,50 @@ a pass whose filter differed from the price would move a DIFFERENT number than t
 published". Changing a fleet-wide filter to fix 48 ruby rows, without re-pricing every other lane
 against it, is the exact move this campaign has recorded as a defect. **Reported with the mechanism
 and the measured size so the decision can be made once, fleet-wide.**
+
+---
+
+## 17. CRITERION 3 — RUBY IS ALREADY AT ZERO; THE 217 AMBIGUOUS ROWS ARE R's
+
+Ruby was asked to close "the 217 ambiguous-name rows (criterion 3)". **That population does not
+exist in the ruby store**, and the citation belongs to a different lane.
+
+### Ruby has zero ambiguous-only resolutions
+
+Exhaustive, on `.tmp-un3/ruby` (17,877 rows, GAP 1,953):
+
+| probe | rows |
+|---|---:|
+| `bindingBasis = 'ambiguous-name-only'` | **0** |
+| `bindingBasis = 'namespace-reach'` | **0** |
+| `metadata.ambiguity` present | **0** |
+| `metadata LIKE '%ambiguous%'` | 4 — all `.rubocop.yml` `AmbiguousBlockAssociation`, unrelated |
+
+The gate that writes the marker cannot have fired here. `parallel-indexer.ts:5587` requires
+`confidence >= 1.0 AND is_cross_file = 1` over `calls`/`uses`/`references`, and that population is
+**0** in this store: every resolved ruby `calls` row carries confidence 0.9, and the only
+`is_cross_file = 1` rows at 1.0 are `imports` 97 / `extends` 18 / `mixes_in` 7 — none of them the
+labelled types.
+
+The nearest ruby analogue — bound cross-file rows whose target name is declared in several files —
+is `structural-declared-both-ends` 75 · `r1-qualified-name` 33 · `owner-member` 10. **All 118 carry a
+recorded basis; none says `ambiguous-name-only`.**
+
+### The 217 is R's, and both citations say so
+
+- `OPEN-WORK.md:3095`, under `### Strict ten-criterion verdict for R`:
+  *"Criterion 3 — PARTIAL. 111 of 328 ambiguous rows resolved by namespace-reach; 217 remain."*
+- `GOAL-STATE.md:1137`, directly after R's classifier table:
+  *"The single failure is criterion 3: 217 rows rest on ambiguous-name-only with no tie-break"*
+- `GOAL-STATE.md:1362`: **`| r | 2,406 | 48.3% | … criterion 3 (217 ambiguous) is the one failure |`**
+
+Git confirms it: `5e3c9689a "ledger §44: R 1.241% -> 0.558%"`.
+
+**Criterion 3 as written** — *"ambiguous-only resolutions zero, **or** a recorded tie-break basis per
+row"* — is satisfied by the first branch. **Ruby passes criterion 3.**
+
+### A second mismatch worth recording
+
+The reactivation quoted ruby **GAP 1,764**; this store reads **1,953** post-relay. A scan of every
+`brain.db` on the box finds no store reading 1,764 — the same monotone offset as the 297
+Rakefile/Gemfile scoping split (§14), not a different corpus.
