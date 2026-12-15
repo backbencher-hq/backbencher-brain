@@ -21,6 +21,7 @@ import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotati
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
 import { applyCSharpStaticQualifierRebind } from "./csharp-static-qualifier-rebind"
+import { deriveProjectRoot } from "./bash-command-substitution-refusal"
 import { applyCSharpOverloadArityRebind } from "./csharp-overload-arity-rebind"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
@@ -12883,13 +12884,34 @@ export async function runPostProcessing(
       //
       // THIS IS A REBIND, so `resolved` must rise by exactly `resolved` — assertable and asserted.
       try {
-        const csAR = applyCSharpOverloadArityRebind(rawDb as any, projectId, projectPath)
+        /**
+         * THE CORPUS ROOT IS DERIVED FROM THE STORE, NOT ASSUMED FROM SCOPE.
+         *
+         * MEASURED BUILD BLOCKER, flagged by the go lane before it could block the fleet: this call
+         * referenced `projectPath`, which does not exist in `runPostProcessing` — the function takes
+         * `(projectId, opts)` and nothing else. `npx tsc --noEmit` reported
+         * `parallel-indexer.ts(12886): Cannot find name 'projectPath'`, and since every `npm run build`
+         * typechecks first, ONE missing name in this file stopped every lane's build.
+         *
+         * `deriveProjectRoot` is the established convention for exactly this: it reconstructs the root
+         * from `brain_file.path` minus `brain_file.relative_path`, which is the only place the absolute
+         * location is recorded. Two other passes already use it for the same reason.
+         *
+         * If the store cannot answer, the pass is SKIPPED rather than run against a guessed root —
+         * this rebind reads corpus source to recover arity, and a wrong root would read the wrong tree.
+         */
+        const csRoot = deriveProjectRoot(rawDb as any, projectId)
+        if (!csRoot) {
+          _log.log("        csharp overload arity rebind: SKIPPED (store records no absolute project root)")
+        } else {
+        const csAR = applyCSharpOverloadArityRebind(rawDb as any, projectId, csRoot)
         if (csAR.resolved > 0) {
           _log.log(
             `        csharp overload arity rebind: resolved ${csAR.resolved} of ${csAR.scanned} ` +
               `(ambiguous ${csAR.ambiguous}, arity unreadable ${csAR.arityUnreadable}, ` +
               `no match ${csAR.noMatch})`,
           )
+        }
         }
       } catch (csARErr: any) {
         log.warn("csharp overload arity rebind failed", { error: csARErr?.message })
