@@ -1,0 +1,17 @@
+## 1. directive matrix through ASTEngine.parseFile (fixtures, c grammar by content)
+  inc_angle_quote.h      lang=c            imports[]=2 rels={"imports":1,"part_of":1}
+  imp_angle_quote.h      lang=c            imports[]=0 rels={}
+  imp_angle_only.h       lang=c            imports[]=0 rels={}
+  imp_quote_only.h       lang=c            imports[]=0 rels={}
+
+## 2. why: the C grammar does not model `#import` as an include
+  inc_angle_quote.h      preproc_include(system_lib_string) preproc_include(string_literal) declaration(primitive_type,identifier)
+  imp_angle_only.h       preproc_call(preproc_directive,preproc_arg) declaration(primitive_type,identifier)
+
+## 3. c-routed shortfall over 2 corpora
+  declared import/include sites 189 · files emitting ZERO include-family edge 19 · sites lost 189
+  relationships the c path still emits from these files: {"references":110,"exports":12,"calls":25,"uses":2}
+
+## 4. ownership: the same bytes forced through the objective-c grammar
+  AFNetworking.h             forced lang=objective-c imports[]=9 rels={"imports":9,"part_of":9,"references":9}
+  UIKit+AFNetworking.h       forced lang=objective-c imports[]=10 rels={"imports":10,"part_of":10,"references":10}

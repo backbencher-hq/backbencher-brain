@@ -206,19 +206,40 @@ correct reading of a keyword-only store, not a corrupt index.
   (44 symbols, 4 declared/#imported → 4 emitted), `AFSecurityPolicy.h` (2 → 2),
   `AFURLSessionManager.h` (6 → 6). A production store agrees (flutter: `.h` →
   `objective-c` 189, `cpp` 1268, `c` 182).
-- **KNOWN LIMITATION — declaration-free `#import`-only headers lose their edges.** A `.h`
-  with no `@interface`/`@protocol`/`@implementation` and no C++ marker routes to `c`, and
-  under the shared C-family path **`#include` emits but `#import` does not**. Isolated
-  reproduction: `#include <stdio.h>` + `#include "local.h"` → `imports:1`; the same file
-  with `#import` → `imports:0, rels:{}`. On `afnetworking` this is 5 umbrella/macro headers
-  (declared `#import`/`#include` counts 0 + 9 + 19 + 10 + 1 = **39**) whose edges are absent
-  from a store, e.g. `AFNetworking/AFNetworking.h`: 9 declared → 0 emitted. Forcing the same
-  bytes through the objective-c grammar recovers them (`imports:9`), so the analyzer can
-  claim these edges and it is the router's `c` verdict that drops them. The 39 are **absent
-  claims, not unresolved ones**, so the oracle's denominator is unaffected; but a store will
-  hold ~39 fewer `imports` rows than the corpus declares, and anyone differencing declared
-  against stored must expect that. Pre-existing router behaviour, not introduced by this
-  lane's store — recorded here so the first store's counts are not read as complete.
+- **KNOWN LIMITATION — declaration-free `#import`-only headers lose their edges, and the
+  shortfall is 189 sites, not 39.** A `.h` with no `@interface`/`@protocol`/`@implementation`
+  and no C++ marker routes to `c`, and under the shared C-family path **`#include` emits but
+  `#import` does not**. Re-measured 2026-12-15 through the production entry
+  (`ASTEngine.parseFile`) by `validation/second-lanes/objective-c/header-shortfall-probe.ts`;
+  output frozen in `header-shortfall.txt`:
+  - **It is the DIRECTIVE, not the file.** A directive matrix of four fixtures that differ only
+    in spelling: `#include <stdio.h>` + `#include "local.h"` → `imports:1, part_of:1`; the
+    same two lines as `#import` → `rels:{}`. `#import <X>` alone and `#import "x"` alone →
+    `rels:{}` each.
+  - **Why:** the C grammar has no `preproc_include` for it. `#include` parses as
+    `preproc_include(system_lib_string|string_literal)` — the node the analyzer's arm keys on —
+    while `#import` parses as `preproc_call(preproc_directive, preproc_arg)`, an anonymous
+    shell with **no include path node**, so no `imports`/`references`/`part_of` row can be read
+    from it without reaching into raw `preproc_arg` text.
+  - **The corpus number is 19 headers / 189 sites**, not the previously recorded 5 headers /
+    39 sites. Over `afnetworking` + `sdwebimage`, every `c`-routed header carrying a directive
+    (19 of 19) emits **zero** include-family rows: declared 189, lost 189 — e.g.
+    `AFNetworking/AFNetworking.h` 9 → 0, `UIKit+AFNetworking/UIKit+AFNetworking.h` 10 → 0,
+    `SDWebImage/include/SDWebImage/SDWebImage.h` 61 → 0. The same files still emit
+    `{"references":110,"exports":12,"calls":25,"uses":2}` — the loss is scoped to the
+    directive family. (The old 39 counted a subset of paths; the 189 is the directive-site
+    count over the same two corpora.)
+  - **Ownership: the C lane's, not this analyzer's.** Forcing the same bytes through the
+    objective-c grammar recovers every site (`AFNetworking.h` → `imports:9, part_of:9,
+    references:9`; `UIKit+AFNetworking.h` → `imports:10`), so the analyzer CAN claim these
+    edges — what drops them is the router's `c` verdict plus the C analyzer's
+    `preproc_include`-only arm (`src/ast/real-c-analyzer.ts:2937`). Fixing it means teaching
+    the *C* analyzer's include arm to read a `preproc_call` whose `preproc_directive` is
+    `#import`, which is a C-lane change and must not be smuggled into this file.
+  - **What it costs a store:** the lost rows are **absent claims, not unresolved ones**, so
+    the oracle's denominator is unaffected; a store will hold 189 fewer `imports`/`references`/
+    `part_of` rows than the corpus declares, and anyone differencing declared against stored
+    must expect that. Pre-existing router/C behaviour, not introduced by this lane's store.
 - **Sampling universe: the ROUTER's, not an extension list.** The lane reads `.m`
   plus the headers `language-detection.ts` hands to objective-c (`ext: "m,h"` behind a
   content guard in `script/m14/differential.ts`). Before the M60 wave it was `"m"`, so
@@ -241,9 +262,9 @@ correct reading of a keyword-only store, not a corrupt index.
 | parameters | — | extracted from `method_parameter`/`method_type` structure available but not stored on symbols (ObjC selectors are fragmented by design) |
 | returnType / type | — | available in `method_type`/`type_name` but not stored on symbols |
 | documentation/comments | — | n/a (ObjC comments not extracted as doc) |
-| complexity metrics | ✅ | `complexity` = symbol count; `linesOfCode` on file metadata |
+| complexity metrics | ✅ | `complexity` per symbol = **cyclomatic** complexity, not symbol count: `calculateCyclomaticComplexity` counts 1 + `if`/`for`/`while`/`do`/`case`/`conditional_expression` nodes + short-circuit `&&`/`||` `binary_expression` operators (C-family T1 parity, operator read from the node's `operator` field — the token is anonymous, so namedChild iteration misses it). `linesOfCode` on file metadata |
 | syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in `parseErrors` |
-| decorators/attributes | ✅ | `@property` attributes parsed but not surfaced per-symbol |
+| decorators/attributes | — | **Not parsed.** The `@property` branch reads the declared name only (`findDeclaredName`) and emits `metadata: { objcSpecific: true }`; no attribute (`nonatomic`, `copy`, `strong`, an `NS_REFINED_FOR_SWIFT` marker) is read or published, so there is nothing being withheld. `isClassMethod`/`isInstanceMethod` are the only per-symbol flags actually emitted, on methods. (The pre-fix row claimed attributes were "parsed but not surfaced" — the parsing half was not happening.) |
 
 ### A declaration and its implementation are TWO symbols — a NAME is not an IDENTITY
 
@@ -347,6 +368,16 @@ two different doubts the same fact:
 A row at confidence 1.0 carries NO code: a code there would claim a doubt that does not
 exist. `contains`/`extends`/`implements`/`exports`/`imports` are all 1.0 and all silent.
 
+**One more discriminator rides `uses` rows and is not a reason code.** After the walk, every
+`isBareRead` `uses` edge whose leaf is NOT a name this file publishes is respelled
+`<source>\u0000<leaf>` (`BINDING_SEP`, `src/ast/types.ts:335`) and stamped
+`metadata.localBinding = true` — the row still carries its `value-read-by-scope-inference`
+code, so the two are independent: the code says the binding is inferred, `localBinding` says
+the analyzer proved the name is scope-local and no project declaration can ever be its target.
+The GAP census consumes it as its STRONGEST cause (`local-binding-unlabeled`, checked before
+every `reasonCode` rule in `p1-census.ts`), which is why it matters that it is documented here
+rather than only in the census.
+
 ### OC-ONT-6: `<...>` is three different lists, separated by position
 
 `@interface Cache <KeyType, ObjectType> : Store <KeyType, ObjectType> <CacheProtocol>`
@@ -385,11 +416,12 @@ relationships use `root`. The dedup key includes the relationship TYPE
 
 ### `extends` carries two facts, and the flag is what separates them
 
-Measured over the router's 329-file universe, the 255 `extends` edges split:
+Measured over the router's 328-file universe (re-derived 2026-12-15: 254 `extends` edges, the
+one-edge drift from the 255 below being later analyzer work), the split is:
 
 | shape | count | example | metadata |
 |---|---|---|---|
-| class → superclass | 200 | `DetailViewController → UIViewController` | none |
+| class → superclass | 199 | `DetailViewController → UIViewController` | none |
 | protocol → protocol | 55 | `SDImageCache → NSObject` | `isProtocolInheritance: true` |
 
 Both are real inheritance relations, and `@protocol P <Q>` genuinely is one — the
@@ -452,7 +484,7 @@ subclass file *because* it is an override), and path targets
   `[[Foo alloc] init]`/`[Foo new]` → instantiates Foo
 - Value reads (OC-E): `uses` for parameters, locals, ivars/properties, globals
   and bare receivers — with the declaration, callee, selector-name and
-  assignment-LHS gates above
+  assignment-LHS gates listed in *Noise rules* below
 - C function calls inside methods: `dispatch_once(...)` → calls
 - Config headers (`.h` without class-declaration markers): routed to the
   shared C-family path (same as C++ `shape_config.h` precedent) — constants,
@@ -522,12 +554,19 @@ content of this section.**
   that the reading was complete or free of the analyzer's own assumptions. It is a consistency
   check with high value and a known ceiling.
 - **M14 F5, `deriveObjcEdges`** in `script/m14/differential.ts` — the tree-truth oracle, over
-  `sdwebimage` and `afnetworking`. **Currently unrunnable, for every language in the
-  repository**: the hcl wave added its `LANGS` entry at line 20025, inside a function body,
-  instead of into the `LANGS` map at line 604, so the harness fails to parse. That is the
-  shared lane's defect, not this one's, and it is not worked around here.
+  `sdwebimage` and `afnetworking`. **Re-measured 2026-12-15: it imports and runs again.** The
+  earlier note here ("unrunnable, for every language, because an hcl `LANGS` entry landed at
+  line 20025 inside a function body") no longer describes the file: `LANGS` at
+  `script/m14/differential.ts:1076` carries 50 entries including `objc`, and importing
+  `deriveObjcEdges` under **bun** succeeds and returns tree-truth rows — on
+  `AFHTTPSessionManager.h` it derives 7 edges, the four `references` being
+  `Foundation/Foundation.h`, `SystemConfiguration/SystemConfiguration.h`,
+  `TargetConditionals.h` and `AFURLSessionManager.h`. The one platform caveat that remains is
+  the runner, not the harness: `tsx`/Node cannot load it because
+  `script/m14/oracles/vue-contains.ts` (imported transitively) uses top-level `await` in a
+  CommonJS context, so this oracle runs under bun like the rest of `script/m14`.
 
-  Even once it runs, it **cannot referee a grammar change**, which is the job this round most
+  What it still **cannot** do is referee a grammar change, which is the job this round most
   needed. The oracle derives its edges from the same tree the grammar produced, so a change
   that removes a phantom and a change that loses an edge are indistinguishable to it. That is
   why the M60 grammar wave was verified by diffing **the analyzer's own output** edge by edge
@@ -554,7 +593,13 @@ content-sniffed for `@interface|@protocol|@implementation`:
 
 **329 files — 5,095 symbols, 24,114 relationships, 918 imports** (all `type: "include"`,
 918/918 with a line), 36 files carrying an ERROR node, 0 crashes, 0 duplicate ids, 0 unknown
-sentinels, and **100% line + `evidenceClass` coverage on every relationship**.
+sentinels, and **100% line + `evidenceClass` coverage on every relationship**. Re-derived
+2026-12-15 through `ASTEngine.parseFile` over the same three pinned clones the landed analyzer
+now publishes **5,023 symbols / 26,747 relationships / 917 imports over 328 routed files**
+(172 of 193 headers admitted; 36 files with an ERROR node; **0 unlined and 0 relationships
+missing `evidenceClass`** across the whole 26,747). The drift is the analyzer's own later work,
+not a corpus change — the coverage properties above held exactly, the counts did not stay
+frozen, and the 24,114 figure should be read as the M60-wave snapshot it is.
 
 Before the M60 wave the header half did not exist in these claims, and that is where the
 wave's defect lived: **11 headers lost 122 real symbols**, `AFHTTPSessionManager.h` analysing
