@@ -1417,3 +1417,52 @@ Every one is a premise sound for one language applied where that language's sema
 
 **Not one was found by looking for defects. Every one was found by a lane auditing a number it had
 been asked to report.**
+
+---
+
+## ROUND 15 — GO LANDED EXACTLY; DART'S NUMBERS ARE NOT QUOTABLE AND I WILL NOT CLAIM THEM
+
+### Go: every number predicted before the run, matched after
+
+```
+go 314,300 = 128,884 resolved + 61,025 external + 116,763 by_design + 7,628 GAP   PASS
+resolved   113,613 -> 128,884  = +15,271   predicted 15,271  EXACT
+external    55,063 ->  61,025  = + 5,962   predicted  5,962  EXACT
+by_design  137,996 -> 116,763  = -21,233   = 15,271 + 5,962, reconciles to the row
+GAP          7,628 ->   7,628  UNCHANGED   (neither pass touches the gap population)
+coverage      43.8% ->   50.9%
+```
+
+**Both passes verified by direct store attribution:** `rebind-go-same-package` 15,271 rows (15,271
+resolved, 100% bound), `go-external-qualifier` 5,962 rows. The rebind used four **explicitly named**
+guard policies so a future guard must OPT IN rather than be swept up; the external-qualifier pass
+requires exactly ONE external import path because "an ambiguous proof is worse than an honest
+refusal" and left all **43,612 honest refusals** untouched.
+
+**Go's method note is the standard:** *"every number in this report was predicted before the run and
+matched after — and the three errors I caught this round (81/81 r1, 100% unvalidated-qualifier,
+'5,962 had exactly one matching import') were all the same shape: a measurement answering a
+neighbouring question. The tell each time was a number that did not reconcile against the actor I had
+assumed."*
+
+### Dart: `status = partial`, so NOTHING about it is quotable
+
+```
+dart 884,002 = 611,627 resolved + 5,701 external + 243,242 by_design + 23,432 GAP
+resolved 549,017 -> 611,627 = +62,610   predicted +12,142   <- 5.2x the prediction
+GAP 23,432 UNCHANGED · status: partial · log truncated at [1/10]
+```
+
+**I am not claiming the 62,610.** The run's log stops at phase 1 and the store reports `partial`, so
+the derive was interrupted — exactly the condition under which no dart number has been quotable all
+campaign. A partial store's buckets describe the part that was written.
+
+**And I could not attribute it.** I checked my own `refused-field-access` narrowing first, because it
+has **no language filter** and could have reached every store: **0 dart rows carry `isFieldAccess=1`
+as resolved.** Not that. The by_design families moved (`305,852 -> 248,943`) but the three families I
+can name — 191,073 / 52,169 / 5,701 — do not account for the change, so a fourth family shrank and I
+cannot name it without the run's own counters.
+
+**That is the honest position: an unattributed 62,610-row movement in a partial store.** The
+`12,142` prediction is neither confirmed nor refuted. Dart needs one clean `--post` with the log
+intact before any of it is reported.
