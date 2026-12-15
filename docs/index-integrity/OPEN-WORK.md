@@ -4458,3 +4458,44 @@ If the fleet lock has to be honoured across a multi-hour run, then **`with-index
 heartbeat/lease that a long holder renews** — otherwise any advisory lock held past its holder's
 patience is silently reassigned and the only protection left is the per-store lock. That is adequate
 for safety but it means the fleet lock is currently NOT doing the queueing job it is documented to do.
+
+---
+
+## 67. I RE-MADE THE `storeResults` DEFECT WHILE COMMITTING ITS OWN FIX (2026-12-15)
+
+### The sequence, which is the point
+
+1. Ledger §65: 62,444 dart rows were resolved while carrying a `refused-%` policy.
+2. I wrote `clearPolicyOnBoundRows` and wired it into **`script/apply-guards.ts`**, and the commit
+   message said it **"runs as the last normalisation."**
+3. The dart lane grepped every call site and found: **`parallel-indexer.ts` was not in the list**, and
+   `apply-guards.ts` is a **standalone script `bb index` never invokes**.
+4. **This is the fourth instance of the exact defect this campaign has been fixing** — a pass correct as
+   a function and inert in the product because it lives on a path the pipeline does not reach
+   (`storeResults` vs `runPostProcessing`; a guard only in a script nobody runs).
+
+Fixed in `95cf745ef`: both normalisers now run inside `runPostProcessing`, after the relationships
+phase and immediately before `recordPhase`.
+
+### Why the commit message was the tell
+
+**I asserted a property of the code in the same sentence that created it, without checking the call
+site.** The message said "runs as the last normalisation"; the truth was "exists as a function in a
+script". A commit message is a claim about behaviour, and I wrote it from intent rather than from a grep.
+
+**The rule this establishes: a commit message that asserts WHERE or WHEN a pass runs must quote the
+call site.** "Wired at `<file>:<line>`" is checkable; "runs as the last normalisation" is not.
+
+### And the detection was better than the fix
+
+The lane found it by grepping both normaliser names across the repo **against my own commit message**,
+then listed the four call sites side by side. **It did not run a store to discover this** — it compared
+what I said to what the code does, which costs nothing and catches the class every time.
+
+It then did the second half, which is rarer: it **predicted the misleading reading before the numbers
+arrived** — *"if I reported 'unregistered policies: 62,444, items 1-4 otherwise clean' you would
+reasonably read the drift line as a live defect in tonight's store, when in fact it is a guard that has
+not been invoked."*
+
+**Reporting the thing that will be misread, before it is read, is worth more than a clean-looking
+report.**
