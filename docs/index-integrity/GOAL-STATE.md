@@ -2035,3 +2035,62 @@ Go's closing note on the second one is the part worth keeping:
 > *"The thing that made them work together was cheap and unglamorous: I stopped reasoning about which
 > code did the damage and started diffing the store before and after. **That decomposition had no
 > opinion, which is exactly why it named the actor four hypotheses had missed.**"*
+
+---
+
+## ROUND 25 — DART'S (a') LANDED (+12,166) AND THE RUN WAS KILLED BY A BUILD AT MINUTE 280
+
+### The measurement, which is the good news
+
+```
+dart 884,002 = 561,183 resolved + 5,701 external + 293,686 by_design + 23,432 GAP   PASS
+resolved 549,017 -> 561,183 = +12,166      predicted 12,142   (+24, +0.2%)
+```
+
+**The scope-aware uniqueness restore landed on its prediction.** And the DERIVE PROOF is intact — all
+three by-design families PRESENT against their references:
+
+```
+terminal-local-binding                      191,073   [167,994 ref]   PRESENT
+withdrawn-owner-without-provable-member      52,169   [ 60,446 ref]   PRESENT
+declared-external                             5,701   [ 21,778 ref]   PRESENT
+```
+
+**So the relationship derive completed. The four failed phases are `enrichment`, `health`, `integrity`,
+`contentFts` — auxiliary surfaces that do not touch the relationship buckets.** GAP 23,432 unchanged,
+which is correct: this arm is a rebind, not a gap pass.
+
+### Why the run died, and it is a defect neither §58 nor §66 describes alone
+
+**A 280-minute post started at 05:01 holding the fleet lock as `dart-clean`. At 05:33 the fleet lock was
+REASSIGNED to another lane. At 08:14 `npm run build` ran, found the fleet lock FREE (it was), passed the
+build guard cleanly, and `tsup clean:true` deleted `dist/brain-relationship-enrichment-*.js`,
+`dist/project-health-*.js`, `dist/brain-index-health-*.js` and `dist/content-search-*.js` from under the
+running process.** At 09:41 four phases died with `ERR_MODULE_NOT_FOUND`.
+
+**§58 said "never build into a live index" and the guard enforced it on the FLEET lock. §66 said "the
+per-store lock is the one bound to the data". Neither alone is sufficient: a long run loses its fleet
+lease and keeps writing correctly, so the guard watched the wrong lock for 280 minutes.**
+
+**Fixed in `9c6b8eb46`:** the build guard now waits on **either** the fleet lock held by another lane
+**or** any store lock present anywhere. Falsified both ways, and the practical test was unplanned but
+convincing — two genuine store locks existed while I was testing, and the guard correctly refused for
+**both**, naming each with its WAL quiet time:
+
+```
+build guard: waiting ... (holder: STORE lock held: .tmp-julia/projects/1367a552... -- WAL quiet 234m)
+```
+
+**The principle I made it state explicitly: QUIET IS NOT DEATH.** A long in-memory resolve legitimately
+writes nothing for 60+ minutes, so the diagnostic names the store and the duration rather than guessing
+at liveness.
+
+### The honest position on dart
+
+**Its relationship numbers are measured and defensible; its `status` is `partial` because four auxiliary
+phases died to a build that should never have run.** I am reporting the buckets as measured and the
+status as the blocker, rather than either hiding the partial or discarding 280 minutes of correct work.
+
+**One dart number to be careful with:** this is still the 12,082-file whole-checkout population, not
+round 5's 5,465, so **no delta against round 5 is computed** — per the rule the dart lane established
+when it first caught this comparison being made.
