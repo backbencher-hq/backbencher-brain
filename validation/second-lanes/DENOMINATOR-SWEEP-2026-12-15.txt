@@ -1,0 +1,50 @@
+########## protobuf
+  edges 9162 = resolved 9152 + external 10 + by_design 0 + residual-policy 0 + gap 0
+  coverage 99.9%  (RAW denominator 9162 = every emitted edge)  ·  100.0% net of external (denominator 9152, 10 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: QUOTABLE
+########## graphql
+  edges 18080 = resolved 14114 + external 3579 + by_design 379 + residual-policy 0 + gap 8
+  coverage 78.1%  (RAW denominator 18080 = every emitted edge)  ·  97.3% net of external (denominator 14501, 3579 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (8 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## solidity
+  edges 34947 = resolved 23619 + external 1285 + by_design 9990 + residual-policy 0 + gap 53
+  coverage 67.6%  (RAW denominator 34947 = every emitted edge)  ·  70.2% net of external (denominator 33662, 1285 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (53 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## lua
+  edges 8379 = resolved 5372 + external 1038 + by_design 594 + residual-policy 0 + gap 1375
+  coverage 64.1%  (RAW denominator 8379 = every emitted edge)  ·  73.2% net of external (denominator 7341, 1038 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (1375 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## php
+  edges 155662 = resolved 65472 + external 9084 + by_design 64507 + residual-policy 0 + gap 16599
+  coverage 42.1%  (RAW denominator 155662 = every emitted edge)  ·  44.7% net of external (denominator 146578, 9084 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (16599 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## clojure
+  edges 42602 = resolved 23105 + external 15408 + by_design 3783 + residual-policy 0 + gap 306
+  coverage 54.2%  (RAW denominator 42602 = every emitted edge)  ·  85.0% net of external (denominator 27194, 15408 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (306 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## erlang
+  edges 36560 = resolved 17677 + external 2243 + by_design 7450 + residual-policy 0 + gap 9190
+  coverage 48.4%  (RAW denominator 36560 = every emitted edge)  ·  51.5% net of external (denominator 34317, 2243 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (9190 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## julia
+  edges 242181 = resolved 171216 + external 4718 + by_design 51921 + residual-policy 5 + gap 14321
+  coverage 70.7%  (RAW denominator 242181 = every emitted edge)  ·  72.1% net of external (denominator 237463, 4718 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (14321 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## objective-c
+  edges 8103 = resolved 2660 + external 186 + by_design 2644 + residual-policy 0 + gap 2613
+  coverage 32.8%  (RAW denominator 8103 = every emitted edge)  ·  33.6% net of external (denominator 7917, 186 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (2613 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+########## scala
+  edges 912818 = resolved 842216 + external 17024 + by_design 0 + residual-policy 0 + gap 53578
+  coverage 92.3%  (RAW denominator 912818 = every emitted edge)  ·  94.0% net of external (denominator 895794, 17024 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (53578 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))

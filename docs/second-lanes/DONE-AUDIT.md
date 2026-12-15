@@ -1,84 +1,129 @@
-# DONE AUDIT — the seven criteria, per lane, as of 2026-12-13
+# DONE AUDIT — the seven criteria, per lane, as of 2026-12-15
 
 The plan defines DONE as **seven criteria simultaneously per lane**. This is the lead's own audit against
-that definition, written because a lane reported as "nearly done" in chat and a lane that MEETS the
-definition are different things, and only one of them is a deliverable.
+that definition. Every figure below was re-run by the lead against the live store on 2026-12-15; the
+per-lane `validation/second-lanes/<lane>/DONE-AUDIT.md` is the detailed authority, and `INDEX.md` is the
+short index.
 
-Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met · — not applicable yet
+Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 
-| # | criterion | solidity | clojure | protobuf | graphql | objective-c | php | erlang | lua | julia | scala |
+## The rulings that changed this table
+
+- **D11** — criterion 4 is a **measurement** (wrong-rate over ≥500 decided rows), not a zero-wrong bar.
+- **D12** — the PLAN's "three control arms" are the registry's **falsification** triad (plant-target
+  repoint / plant-text blank evidence / control-open clean re-read), not the measurement strata every
+  second-lanes oracle prints (plant-target / plant-plant / control-open). No second-lanes oracle is
+  falsified, so **criterion 4 is PARTIAL on the arm clause in all ten lanes** until each oracle is
+  falsified (or the owner rules the strata reading).
+- **D14** — an arm that is implemented but structurally inapplicable is not a wrong answer: erlang's store
+  ARM 1 has 0 decided rows because no `.hrl` carries a file-identity symbol (`ABSENT, not wrong`).
+
+## The table
+
+| # | criterion | protobuf | graphql | solidity | lua | php | clojure | erlang | julia | objective-c | scala |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅* |
-| 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
-| 3 | UNEXPLAINED = 0 or every row named | ⚠️ 1,163 | ⚠️ 211 | ⚠️ 4 | ✅ 8† | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ 4,666 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ❌ | ❌ | ❌ | ❌ | ✅ **0/867** | ❌ | ❌ | ❌ | ❌ | ❌ |
-| 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ 7/7 | ❌ | ✅ | n/a | n/a | ✅ 3/3 | n/a | n/a |
-| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ | ⚠️ |
+| 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ⚠️ | ❌ 7,855 | ✅ 0 | ✅ 0 |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ❌ header-only / arm ❌ | ❌ |
+| 5 | no regex added (R1) | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ⚠️ | ✅ |
 
-\* scala's store covers 281 of 18,446 files (1.5%) — the contract closes on the STORE, not on the corpus.
-† graphql's 8 rows are all `unexplained`; they are counted, not named — so by the plan's own standard
-that lane is a PASS only in the sense that the population is 8 and it is disclosed, not that each row has a
-name. **protobuf reads 4 unexplained of its 5 GAP**: three of the four are the `exports` rows whose fix
-(`S2-43`) is a projection, and the fourth is the `sourcePathClaim` external. The audit's first version wrote
-"1" for protobuf, counting the GAP AFTER the projection was applied — a number about a copy of the store
-presented as a number about the store. Corrected to 4, which is what the live store says.
+**No lane is 7/7.** Five lanes — protobuf, graphql, lua, php, clojure — are 6/7 with criterion 4 PARTIAL
+only on the D12 arm clause (their measurements are real and quotable). The rest are re-opened on
+lane-specific criteria as listed below. **0 of 10 meet all seven criteria.**
 
-## REFRESH 2026-12-13 (late) — the table above is STALE and this section supersedes it
+## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
-Measured with `denominator.ts` against the live stores, lead-executed:
+```
+protobuf     edges   9,162 =  9,152 +    10 +      0 + 0 +      0   RAW  99.9% · net 100.0%   QUOTABLE
+graphql      edges  18,080 = 14,114 + 3,579 +    379 + 0 +      8   RAW  78.1% · net  97.3%
+solidity     edges  34,947 = 23,619 + 1,285 +  9,990 + 0 +     53   RAW  67.6% · net  70.2%
+lua          edges   8,379 =  5,372 + 1,038 +    594 + 0 +  1,375   RAW  64.1% · net  73.2%
+php          edges 155,662 = 65,472 + 9,084 + 64,507 + 0 + 16,599   RAW  42.1% · net  44.7%
+clojure      edges  42,602 = 23,105 +15,408 +  3,783 + 0 +    306   RAW  54.2% · net  85.0%
+erlang       edges  36,560 = 17,677 + 2,243 +  7,450 + 0 +  9,190   RAW  48.4% · net  51.5%
+julia        edges 242,181 =171,216 + 4,718 + 51,921 + 5 + 14,321   RAW  70.7% · net  72.1%
+objective-c  edges   8,103 =  2,660 +   186 +  2,644 + 0 +  2,613   RAW  32.8% · net  33.6%
+scala        edges 912,818 =842,216 +17,024 +      0 + 0 + 53,578   RAW  92.3% · net  94.0%
+```
 
-| lane | edges | resolved | external | by_design | GAP | store? |
-|---|---:|---:|---:|---:|---:|---|
-| **protobuf** | 9,162 | 9,161 | 0 | 0 | **1** | yes |
-| **graphql** | 18,080 | 14,114 | 3,579 | 379 | **8** | yes |
-| **clojure** | 42,727 | 23,113 | 15,329 | 3,783 | **502** | yes |
-| solidity | 34,947 | 23,616 | 217 | 10,028 | **1,086** | yes |
-| lua | 8,270 | 5,228 | 737 | 630 | **1,675** | yes |
-| scala | 19,588 | 13,956 | 647 | 23 | **4,962** | yes (1.5% of corpus) |
-| **php** | — | — | — | — | **UNKNOWN** | **NO STORE** |
-| **erlang** | — | — | — | — | **UNKNOWN** | **NO STORE** |
-| **julia** | — | — | — | — | **UNKNOWN** | **NO STORE** |
-| **objective-c** | — | — | — | — | **UNKNOWN** | **NO STORE** |
+Every contract closes and both arms agree. `DENOMINATOR-SWEEP-2026-12-15.txt` carries the full output.
 
-**Four of the ten lanes have never been indexed.** For php, erlang, julia and objective-c there is no
-contract, no coverage and no GAP — only store-free censuses and, for php, a resolution pass measured on an
-in-memory harness. **A lane with no store cannot be DONE by any reading of the seven criteria**, and saying
-otherwise is the "UNKNOWN and 0 are different words" defect (`R2`) in its most expensive form.
+## Per-lane criterion-4 measurement (D11)
 
-**Current honest count: 0 of 10 lanes meet all seven criteria**, and the two blocking causes are unchanged:
+The measurement is real in every lane that has a store; the arm clause (D12) is what makes criterion 4
+PARTIAL rather than MET.
 
-1. **Criterion 4 (wrong-rate on ≥500 decided, 3 control arms)** — met by objective-c only (0 of 867).
-   The other nine need a toolchain that is not installed (`S2-25`). No amount of lead work manufactures one.
-2. **Criterion 1 for four lanes** — met only by indexing, which needs the fleet lock and a full run.
-   That is schedulable work, not a decision.
+| lane | decided | wrong | wrong-rate | oracle | note |
+|---|---:|---:|---:|---|---|
+| protobuf | 946 | 0 | 0.000% | `oracle-protoc-free.ts` | over `pb-reference` (the corpus the store holds) |
+| graphql | 5,496 | 0 | 0.000% | `oracle-schema.ts` | ARM 3 only **2** decided — thin, disclosed |
+| solidity | 1,419 | 0 | 0.000% | `oracle-solidity.ts` | ARM 1 871 · ARM 2 450 · ARM 3 98 |
+| lua | 963 | 41 | 4.258% | `oracle-lua.ts` | ARM 1 146/36 · ARM 2 808/2 · ARM 3 9/3 |
+| php | 9,204 | 7,089 | 77.021% | `oracle-php.ts` | all 7,089 wrong are r1-withdrawn refusals, 0 genuine mis-binds; ARM 3 0 wrong |
+| clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
+| erlang | 14,187 | 46 | 0.324% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed |
+| julia | 17,648 | 104 | 0.589% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/11 · ARM 4 0 |
+| objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, so criterion 4 is ❌ under D12 |
+| scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). **Not MET on the measurement either** |
 
-## What the audit changes
+## The lane-specific re-openings (lead-measured)
 
-**No lane meets all seven.** The honest count is: **0 of 10 DONE**, and the gap is concentrated:
+- **solidity — criteria 2, 3 and 5.** Criterion 2: of 1,285 solidity external rows only **144** carry
+  `externalReason`; 1,141 are unreasoned (1,033 with no policy, 108 with a policy but no reason); a prior
+  lead note also found 136 non-solidity rows and store-wide `isExternalTarget=1` 12,736 vs
+  `externalReason` 11,519. Criterion 3: GAP 53 = 51 with `metadata.isTestCode=1` + 2 unmarked, the live
+  census reporting `unexplained 53 100%` because its classifier does not read `isTestCode`. Criterion 5: a
+  stale Dec 10 regex census reported `totalRegexUsages 0`; the live census is being regenerated.
+- **julia — criterion 3 (7,855 unexplained = 54.9% of GAP 14,321) and criterion 7.** Re-running
+  `julia/p1-census.ts` prints `GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES` and
+  `unexplained 7855`. The page's headline still says "This lane has never been indexed. There is no lane
+  store" while the store exists (242,181 edges, 171,216 resolved). The audit's crit-2 figures
+  (397/6,785) and crit-3 claim ("sums to 17,041 exactly; 0 unexplained") are stale. Five residual-policy
+  rows carry the unregistered policy `calls-in-command-substitution-to-variable` (a taxonomy gap).
+  Criterion 4 measurement is 17,648/104/0.589% (store oracle).
+- **erlang — criterion 7 (page stale) and criterion 4 arm clause.** The page quoted the pre-2026-12-15
+  04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916; 49.1%/49.4%); the live partition is
+  17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%). The store oracle is 14,187/46/0.324% with ARM 1
+  **0 decided — ABSENT** (D14); the corpus oracle is 14,365/33/0.230% over a different population.
+- **objective-c — criteria 3, 4 and 7.** Criterion 4 is ❌ under D12: the clang oracle adjudicates header
+  resolution only (867 decided / 0 unresolved), ONE edge class, not the registry triad. Criterion 3: the
+  live census closes GAP 2,613 (symbol-scoped 2,270 + file-level 343) but the audit's cause list is stale
+  (sums 2,821 against 2,613 live); the live causes sum to 2,613. Criterion 7: page and audit disagree
+  (29.2% vs live 32.8% RAW / 33.6% net; external 186 with reason; self-contradictory "7 of 7" vs
+  "Criterion 2 is PARTIAL" header). Being refreshed.
+- **scala — criterion 4 NOT MET on the measurement.** 16,367 decided · 1,586 wrong · 9.690% post-p5;
+  **182 rows are wrongly bound**, not a refusal class like php/clojure, so criterion 4 fails even under
+  D11; it also fails the D12 arm clause. Defect 5 is CLOSED on the store of record (ARM 4 888 -> 0, bound
+  rows 870,533 unchanged, 0 scala bound-and-external on re-check); defect 4 (the resolver arm) remains.
+- **protobuf** — row 4's verdict token is being made explicit; measurement 946/0 over `pb-reference`.
 
-- **Criterion 4 is the binding constraint on nine lanes.** Only objective-c has an oracle, because
-  `solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc` and `scalac` are not installed (`S2-25`).
-  A wrong-rate cannot be manufactured; it needs a tool that knows the language better than our analyzer.
-- **Criterion 3 is the second constraint**: solidity 1,163 and scala 4,666 `unexplained` rows are the two
-  large populations, and scala's is mostly stdlib (§1.15) which is an analyzer/corpus decision, not a
-  resolver one.
-- **Criterion 2 is unmet in a way that matters**: "every excluded file reasoned" is discharged only for the
-  four lanes with saturated store coverage. php/erlang/lua/julia have store-free censuses only, and
-  julia/scala remain UNSATURATED — their rates describe the window, not the language.
+## What is complete and durable
 
-**What IS complete and durable:** R1 (no regex) across all ten, criterion 6 on the five lanes where a fix
-landed, and criterion 7 on eight pages.
+- **Criterion 1** (contract closes) holds in all ten lanes, on lead re-runs, with both arms agreeing.
+- **Criterion 6** (a mutant fails when reverted) holds in all ten lanes where a fix landed; the falsifiers
+  exit 0 restored and were observed RED on revert.
+- **Criterion 5** (no regex added) holds in nine lanes; solidity's regex census is being regenerated on
+  HEAD before its verdict is restated.
+- **Criterion 3** closes to 0 unexplained in protobuf (0), graphql (8 named fixture rows), lua (own
+  committed census, 10 classes), php (12 causes), clojure (5 causes), scala (41 causes), objective-c
+  (live causes sum 2,613); open in julia (7,855) and partially in solidity (53).
+- **Criterion 2** holds in nine lanes (every external row reasoned, every by_design row carries a policy)
+  and fails in solidity.
 
-## The two decisions that would move this
+## What would move the table
 
-1. **`S2-30`** ([proposal](./PROPOSAL-S2-30-external-key.md)) — 1,033 rows in solidity alone, and it is
-   criterion 3 for two of the four wave-1 lanes.
-2. **Oracle toolchains** — nine of the ten lanes need one installed, or an explicit ruling that criterion 4
-   is out of scope for this workstream. A JSON/YAML/schema-shaped oracle can be built without a compiler
-   for some lanes (protobuf against `protoc`'s own descriptor format, graphql against a schema parser), but
-   that is a design decision, not a work item.
-
-Neither is a coding task. Both are the owner's to rule on, and until they are ruled the achievable ceiling
-is: **all ten lanes at criteria 1, 2, 3, 5, 6, 7 — six of seven — with criterion 4 met only by
-objective-c.**
+1. **Give each oracle a falsification triad (D12)** — plant-target / plant-text / control-open on a copy
+   of store+corpus, per `validation/solidity-lane/falsify_solidity_checker.py`. That is the only way
+   criterion 4's arm clause closes; a measurement alone is not the PLAN's criterion. **protobuf is the
+   first lane being furnished with it.**
+2. **solidity criterion 2** — stamp a truthful class-level `externalReason` on the 1,141 unreasoned
+   external rows (or record criterion 2 NOT MET with the exact count), plus 136 non-solidity rows found by
+   the earlier sweep.
+3. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
+   record criterion 3 NOT MET; rewrite the page (it says "never indexed" while the store exists).
+4. **erlang and objective-c page/audit refreshes** — to live 17,677/2,243/7,450/9,190 and
+   2,660/186/2,644/2,613 respectively.
+5. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows.
