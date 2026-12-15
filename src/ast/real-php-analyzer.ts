@@ -4176,8 +4176,12 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       const under = sorted.some((r) => {
         // A composer PSR-4 prefix is written WITH its trailing separator (`"Project\\": "src/"`),
         // so BOTH ends are stripped before the comparison — leaving the trailing backslash in
-        // made the prefix `Project\\` and no `use` ever matched it.
-        const norm = phpStripLeadingBackslashes(r).replace(/\\+$/, "")
+        // made the prefix `Project\\` and no `use` ever matched it. Trailing backslashes are
+        // trimmed by a character scan, not a regex (R1: no regex decides a name/fact), and the
+        // literal that used to sit here was the one regex the no-regex gate reported at HEAD.
+        let end = r.length
+        while (end > 0 && r.charCodeAt(end - 1) === 92) end--
+        const norm = phpStripLeadingBackslashes(r.slice(0, end))
         return norm.length > 0 && fqnClean.toLowerCase().startsWith(norm.toLowerCase() + "\\")
       })
       if (under) return false
