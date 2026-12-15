@@ -33,6 +33,13 @@ ARM 3 control-open : 247 decided · 0 WRONGLY bound to a project symbol
 undecidable (excluded, not folded in): 170,735
 ```
 
+**Falsification triad (D12) — PASS** (`validation/second-lanes/protobuf/falsify-protoc-free.ts`, artifact
+`validation/second-lanes/protobuf/FALSIFICATION.json`): plant-target **699/699 caught as WRONG** (0 refused,
+0 false passes), plant-text **946/946 stopped reading OK** (0 false passes), control-open **946/946 verdicts
+identical**. All three arms fired. The falsifier re-runs this oracle via `--verdicts` on copies of the store
+and corpus; verdict mode also checks the bound symbol's identity and the row's cited line, with the printed
+aggregates unchanged.
+
 **The oracle caught a defect in this lane's own fix before it shipped**: a first attempt stamped
 `isExternalTarget` on every `option`-modified feature import, and the oracle showed `cpp_options.proto`,
 `cpp_features.proto` and `unittest_custom_options.proto` are IN the corpus and were binding correctly —

@@ -15,7 +15,7 @@ contract: closes    cross-check: agrees
 | 1 | contract closes on a **lead** re-run | `denominator.ts protobuf` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **both** ratios on one line; every external row carries `externalReason`, every `by_design` row carries `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **GAP 0** - no unaccounted rows. Per kind: contains 7,635/7,635 · references 1,433/1,433 · exports 4/4. |
-| 4 | wrong-rate >=500 decided, 3 control arms | ARM 1 80 · ARM 2 619 · ARM 3 247 = **946 decided · 0 wrong · 0.000%** — **over `pb-reference` (108 `.proto`), which is the corpus the store holds and the oracle's own default**. The store contains 108 `.proto` files under `src/google/protobuf/` and none from `pb-googleapis`; running the same oracle over that OTHER corpus gives **348 decided / 80 wrong / 22.99%**, which is a different measurement of a different corpus and is NOT this lane's number. |
+| 4 | wrong-rate >=500 decided, 3 control arms | wrong-rate **946 decided · 0 wrong · 0.000%** over `pb-reference` (108 `.proto`), the corpus the store holds and the oracle's own default: ARM 1 80 · ARM 2 619 · ARM 3 247. The store contains 108 `.proto` files under `src/google/protobuf/` and none from `pb-googleapis`; running the same oracle over that OTHER corpus gives **348 decided / 80 wrong / 22.99%**, a different measurement of a different corpus and NOT this lane's number. **Falsification triad (D12), `falsify-protoc-free.ts` → `FALSIFICATION.json`: PASS** — plant-target **699/699 caught as WRONG** (0 refused, 0 false passes), plant-text **946/946 stopped reading OK** (0 false passes), control-open **946/946 verdicts identical**; all three arms fired (no D14 empty arm). **MET** (measurement per D11, does not require zero wrong; triad per D12). |
 | 5 | no regex added | 0 regex constructs added by this lane's fixes |
 | 6 | mutant fails when the fix is reverted | falsifiers exit 0, each observed RED when reverted in its own commit |
 | 7 | docs match the code | the page carries the measured state, including the RAW denominator first |
@@ -30,6 +30,25 @@ The oracle caught a defect in this lane's own fix before it shipped: a first att
 **9 rows declared external while resolvable**. The claim moved from the analyzer (which sees one file and cannot
 know what the corpus holds) to `src/ast/protobuf-external-declaration.ts`, a resolver pass with a refutation arm
 that re-checks the file table on every run.
+
+### Falsification triad (LEDGER D12) — `FALSIFICATION.json`
+
+The oracle's three printed strata (ARM 1 plant-target / ARM 2 plant-plant / ARM 3 control-open) are measurement
+strata, not the registry's falsification triad. `validation/second-lanes/protobuf/falsify-protoc-free.ts`
+runs the triad on **copies** of the store and corpus (SQLite backup + `cpSync`, originals opened read-only and
+sha256-checked unchanged) by re-running `oracle-protoc-free.ts` with `--verdicts` and recording one verdict per
+decided row. To make both plants observable the oracle's verdict mode also verifies the bound symbol's identity
+(ARM 1: file + package namespace; ARM 2: leaf, FQN and file) and the row's cited source line; the baseline
+aggregates are unchanged (946 · 0 · 0.000%).
+
+| arm | plant | n | result |
+|---|---|---|---|
+| plant-target | repoint OK bound rows at a differently-named declaration that does not occur on the cited line (store copy) | 699 | **699 caught as WRONG**, 0 refused, **0 false passes** |
+| plant-text | blank the cited source line of every OK row (corpus copy) | 946 | **946 stopped reading OK**, 0 false passes |
+| control-open | unplanted re-read on the copies | 946 | **946/946 verdicts identical**, 0 extra |
+
+All three arms fired and passed (`pass: true`). Artifact: `validation/second-lanes/protobuf/FALSIFICATION.json`.
+Re-derive: `npx tsx validation/second-lanes/protobuf/falsify-protoc-free.ts` (exit 0).
 
 ## The RAW ratio is quoted first on purpose
 
