@@ -1,0 +1,99 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+STORE-BINDING RUN — the criterion-4 measurement, against a REAL julia store (first ever)
+  runner : npx tsx validation/second-lanes/julia/oracle-julia-store.ts <brain.db> <corpus>
+  store  : .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+  corpus : $PWD/.tmp-julia-stage (STAGED, git-stripped) — 1,985 .jl on disk
+  ran clean on the first invocation. NO FIX was needed — the blind write holds.
+  wall   : 2m43s
+
+ARM TABLE (store-binding)
+  ARM 1 plant-target :    749 decided ·   1 wrong  (include with no part_of row naming it)
+  ARM 2 plant-plant  : 16,742 decided ·  92 wrong  (source declaration, no symbol in its own file)
+  ARM 3 control-open :    157 decided ·  11 wrong  (control module import BOUND to a project symbol)
+  ARM 4 self-contra  :      0 store-wide, 0 calls, 0 in corpus paths   [excluded, not folded in]
+  WITHDRAWN          :      0 reachable by these arms, 0 store-wide     [excluded from num. AND denom.]
+  undecidable        : ARM1 186 · ARM2 2,672 · ARM3 0                   [disclosed, never scored]
+
+  DECIDED 17,648 · WRONG 104 · wrong-rate 0.589% · WITHDRAWN 0
+  VERDICT: QUOTABLE as criterion 4 — 17,648 store-bound decided rows clears the >=500 floor
+           (35.3x) with three control arms present, no self-contradiction, no withdrawal.
+
+EMISSION (source oracle) vs STORE-BINDING — the comparison that matters
+  source oracle (oracle-julia.ts)      : 12,913 decided / 86 wrong / 0.666%  over 941 files
+  store oracle  (this file)            : 17,648 decided / 104 wrong / 0.589% over 1,612 scored files
+
+  The two rates are NOT the same measurement and neither is the other's error bar.
+    * deciding population differs by 4,735 rows: the store run scores 1,612 of 1,985 corpus files
+      (671 more files than the 941-file emission window), so ARM1 298 -> 749 and ARM2 12,541 ->
+      16,742. A store-binding measure can be BETTER here only because the store binds rows the
+      emission-only pass never adjudicated.
+    * the RATE moves the other way in kind: 104/17,648 = 0.589% vs 86/12,913 = 0.666%, i.e. the
+      store is 0.077pp BETTER. That is not the store resolving anything the source missed — the
+      numerator GREW (86 -> 104) while the denominator grew faster. Denominator growth dilutes.
+    * THREE WRONG ROWS ARE STORE-ONLY FACTS, not source facts: all 11 ARM 3 errors and the ARM 1
+      miss are properties of binding, and the source oracle cannot see them:
+        - ARM3 11: dotted imports resolve through the project-wide symbol table and land on a
+          same-named symbol in an unrelated package (LinearAlgebra.norm -> StaticArrays norm;
+          Core/IR -> julia/base/boot.jl:IR x9). A CONFIDENT WRONG TARGET — worse than unbound.
+        - ARM1 1: the ONLY corpus include miss sits in julia/test/project/deps/Foo1/src/Foo.jl,
+          which is one of the 15 corpus .jl files the STORE NEVER INDEXED (0 rows for any
+          '*/deps/*' path). It is a DISCOVERY gap, not a binding defect — but it is scored in,
+          because a store that does not hold the file cannot answer for it.
+    * honest read: the store-binding rate is quotable and marginally better, but the two are
+      different passes over different populations. Quote BOTH, never one as a correction of the
+      other. The store measure is strictly more demanding (it can fail a row the emission pass
+      passes) at a population 36.7% larger.
+
+ARM 1 SUB-QUESTION — does `using X` bind when X is a corpus module?
+  YES. using_statement rows store-wide 2,644, bound 1,484 (56.1%); unbound 1,160.
+  Restricted to roots that are module symbols this corpus DECLARES: 935 / 1,537 bound (60.8%).
+  Per-root (corpus-declared, bound/total): Test 444 rows -> 0 bound; Random 130/130;
+    Base 98/98; DataFrames 63/63; Dates 52/52; Libdl 48/48; UUIDs 41/41; InteractiveUtils 34/34;
+    Markdown 27/27; JSON 27/27; TOML 24/24; Flux 20/20; Serialization 19/19; Printf 19/19;
+    Base.BinaryPlatforms 19/19; .Main.OffsetArrays 18/18; Pkg.Types 17/17; Graphs 17/17;
+    Base.Threads 16/16.
+  CONTROL roots absent from this corpus correctly stay unbound: LinearAlgebra 0/56,
+    Statistics 0/28, SparseArrays 0/16, Core 0/22, Documenter 0/54, Pkg 0/28, Query 0/17.
+  The ONE anomaly is `Test` (444 rows, 0 bound) — Test IS in the store (julia/stdlib/Test/src),
+  so this is a real binding miss on the single heaviest consumer, not an absent channel. It does
+  not enter criterion 4: ARM 3 only scores CONTROL (non-corpus) roots, and Test is corpus-declared.
+
+THE 17,041 GAP — is it the SAME CLASS as the erlang builtin/external facts?
+  YES, and the class is UNANIMOUS. Full symbol-scoped GAP (julia source) = 13,050; file-level
+  GAP outside the p1 lane's exclusion = 3,991; p1 total 17,041 CLOSES (reproduced here: 13,050
+  symbol-scoped reproduces exactly).
+
+  15-ROW SAMPLE (deterministic, ordered by id, offset 3000) — SHAPE COUNTS of the 15:
+     julia builtin / intrinsic / Core-fn ............  6  (throw, isa, getfield, setfield!, Core._import,
+                                                          Core.memoryrefset!, getglobal, fieldtype,
+                                                          Core.get_binding_type, or_int)
+     C-foreign (ccall, jl_* symbol) .................  4  (jl_prepend_cwd, jl_uv_flush,
+                                                          jl_module_parent, jl_set_istopmod)
+     stdlib type name, no in-project declaration ....  4  (AbstractString x4, Day, SHA1, DataType,
+                                                          Vararg, svec)
+     member-of-receiver (metadata.isFieldRead) ......  1  (digestlen off SHA)
+     qualified external module path .................  1  (LibGit2.Error.ENOTFOUND)
+     macro ..........................................  0 in this draw (158 store-wide)
+
+  THE DECIDING NUMBER — the erlang criterion was "the analyzer KNOWS the fact but never claims it".
+    GAP rows whose target names a symbol that exists ANYWHERE in this project ......... 0 / 13,050
+    GAP rows whose target has no in-project declaration at all ...................... 13,050 / 13,050
+    GAP rows carrying isForeignCall=1 (C symbol — no .jl can ever declare it) .......  1,336
+    GAP rows carrying isFieldRead=1 (member of a receiver's type) ..................  2,595
+    GAP rows carrying isQualifiedReference=1 (external module path) ................    227
+    GAP rows carrying isMacroCall=1 ................................................    158
+  ZERO of 13,050 is recoverable by any resolver walk over this corpus. Not one GAP row is a
+  same-name in-project symbol that the resolver failed to bind. This is exactly the erlang
+  erlang-builtin-type / erlang-preprocessor-builtin-macro shape: the analyzer holds the fact and
+  the target is genuinely outside the population, so the defect is a MISSING EXTERNAL CLAIM
+  (no isExternalTarget / externalReason stamp), NOT a resolution miss.
+
+  Distinct GAP target names: 3,271 of 76,461 project symbol names.
+
+  WHAT TO FIX (not fixed here — write scope): stamp these rows external instead of leaving them
+  GAP, which sets the 90.0% RAW coverage aside honestly. The recoverable contract is
+  +0 rows by resolution, +~17,041 rows by external claim -> coverage denominator 242,181 - 17,041
+  = 225,140 with the same 217,958 resolved, reported as ~96.8% net rather than 90.0% RAW.
+
+TYPECHECK: npx tsc --noEmit -> exit 0.
