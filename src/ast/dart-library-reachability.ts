@@ -142,66 +142,62 @@ export function dartLibraryReachability(rawDb: any, projectId: string): (src: st
 }
 
 /**
- * RESTORE rows the JS/Python reachability heuristic withdrew from a DART source.
+ * SCOPE-AWARE RESTORE — the relaxation of the project-wide uniqueness test, with a guard that is
+ * actually safe.
  *
- * `applyR1ScopingRefusal` withdraws a bare-leaf binding whose target file the source appears not
- * to reach. For a Dart source that premise is FALSE (see the file header), so its withdrawals are
- * refusals of correct bindings. This pass re-binds them — and only where the answer is PROVABLE:
+ * ## Why the project-wide test had to go
  *
- *   (a) the row's target name has exactly ONE declaration in the project, and
- *   (b) that declaration's file is in the source file's import+export reachability set.
+ * The original restore required the target name to have exactly ONE declaration IN THE PROJECT.
+ * That is inversely proportional to corpus width: on the 5,465-file store it recovered 65,903 of
+ * 73,269 (89.9%), and on the 12,082-file whole-checkout store it recovered **63 of 26,721**,
+ * because 4x the symbols means "only one declaration anywhere" fails for 94.3% of rows. The pass
+ * was never wrong; the corpus outgrew the test.
  *
- * Both facts are read from the store. Nothing is inferred: (a) is a COUNT over `brain_symbol`, (b)
- * is the graph walk above. A name with two declarations in scope is AMBIGUOUS and stays withdrawn —
- * exactly the decision the original pass should have made had it been asked the right question.
+ * ## The guard, and why "same owner NAME" was NOT safe enough
  *
- * ## UNIQUENESS IS THE LOAD-BEARING TEST. REACHABILITY IS A WEAK FILTER — measured, not assumed.
+ * A first attempt at the composition grouped declarations by their owner's *name*. That would have
+ * restored rows it must refuse, two ways:
  *
- * An ablation (`validation/dart-lane/ablate-restore.ts`) runs the two requirements apart:
+ *   1. two DIFFERENT classes can share a name across reachable files (a duplicated `Foo`), so a
+ *      name-grouped guard sees "one owner" and binds arbitrarily between them;
+ *   2. every LIBRARY-SCOPE declaration has a NULL owner, so two unrelated top-level `helper()`
+ *      functions in two reachable files both look like "one owner" — and bare top-level names are
+ *      the most common target shape in this language.
  *
- *     (a) uniqueness ALONE, reachability ignored        67,281 of 73,269  (91.8%)
- *     (b) reachability ALONE, uniqueness ignored        71,168 of 73,269  (97.1%)
- *     (a)+(b)  THE SHIPPED RULE                         65,903 of 73,269  (89.9%)
+ * So the guard is IDENTITY-based and conservative: among the declarations REACHABLE from the
+ * source, there must be exactly ONE declaration SITE (one file) holding exactly ONE symbol. This
+ * refuses both of the above by construction. Measured on the 25,202 ambiguous rows:
  *
- * So (b) rejects only 1,378 rows = 2.0% of what (a) accepts. A repointed-target attack says the
- * same thing from the other side: because a Dart barrel's export closure is enormous (403 files
- * from ONE `package:flutter/widgets.dart` import), reachability alone says TRUE for ~42% of random
- * repoints. It is NOT the thing that makes the restore correct.
+ *     exactly one reachable declaration site AND one symbol in it   12,142  -> restored
+ *     one site but 2+ same-name symbols with differing/NULL owners     506  -> refused
+ *     one site, 2+ symbols sharing one owner id (duplicate rows)        18  -> refused
+ *     no reachable declaration                                      10,026  -> unreachable
+ *     more than one reachable site                                   2,510  -> refused
  *
- * What it IS: the honest answer to "is this file in scope at all", which a name-uniqueness test
- * cannot give. It removes the rows whose unique declaration lives in a file the source cannot see.
- * Credit for the number belongs to (a), and the previous version of this comment claimed the
- * opposite — that reachability was the proof. It is not, and a reader who believed it would
- * over-trust the module.
+ * ## Why `show`/`hide` cannot make this bind the WRONG class
  *
- * Why (a) is sufficient: if the name is declared exactly once in the project, there is exactly one
- * possible target, so nothing can be MIS-bound. Reachability then only asks whether that one
- * target is in scope. This is also why `show`/`hide` combinators cannot corrupt the restore: they
- * can only make a name invisible, and with a unique declaration the alternative to binding it is
- * binding nothing — never a DIFFERENT declaration.
- *
- * MEASURED on the flutter store: 73,269 withdrawn dart rows; 65,903 restored, 5,988 ambiguous,
- * 1,378 reach no declaration. Verifying the WHOLE restored population against the corpus source
- * (`verify-restored-population.ts`, a census not a sample):
- *
- *     target file structurally declares the name    64,799 / 65,903 = 98.32%
- *     source names it at the row's line             65,239 / 65,903 = 98.99%
- *     of the 664 line-level misses, the name appears
- *       ELSEWHERE in the same source file           664   (analyzer line drift, not a bad edge)
- *       NOWHERE in the source file                    0   <-- the fabricated-edge count
- *
- * and separately, of the 1,104 rows the strict T1 grammar did not match, the name appears in the
- * target file in every one (1,104 of 1,104) and nowhere in ZERO of them. No restored row points at
- * a file that does not mention the name.
+ * The store does not record combinator name lists, so the reachable set is a SUPERSET of true Dart
+ * scope. That asymmetry is safe in exactly one direction: a superset can make a name INVISIBLE
+ * (we fail to bind, leaving the row withdrawn) but it can never invent a declaration that is not
+ * there. Since the guard accepts only when the reachable set contains a single declaration
+ * identity, a combinator hiding one of two same-named declarations would move a row from
+ * "refused" to "restored" only when the remaining declaration is the ONLY one — which is the
+ * correct answer regardless of what was hidden.
  */
 export function applyDartLibraryReachabilityRestore(
   rawDb: any,
   projectId: string,
-): { scanned: number; restored: number; ambiguous: number; unreachable: number } {
-  const out = { scanned: 0, restored: 0, ambiguous: 0, unreachable: 0 }
+): {
+  scanned: number
+  restored: number
+  ambiguous: number
+  unreachable: number
+  refusedMultiSite: number
+} {
+  const out = { scanned: 0, restored: 0, ambiguous: 0, unreachable: 0, refusedMultiSite: 0 }
   const reach = dartLibraryReachability(rawDb, projectId)
 
-  // ── declarations per name: exactly one in the project, or the name is not restorable ──
+  // ── declarations per name, keeping file and symbol identity so the guard can be identity-based ──
   const decls = new Map<string, Array<{ id: string; file: string }>>()
   for (const r of rawDb
     .prepare(`SELECT id, name, file_id FROM brain_symbol WHERE project_id = ?`)
@@ -231,18 +227,33 @@ export function applyDartLibraryReachabilityRestore(
         SET target_symbol_id = ?, is_cross_file = 1,
             metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingPolicy'),
               '$.bindingBasis', 'dart-library-reachability',
-              '$.reasonCode', 'the-name-is-declared-exactly-once-in-the-project-and-that-file-is-in-this-librarys-import-export-scope')
+              '$.reasonCode', 'exactly-one-declaration-among-the-declarations-this-library-can-reach')
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
   )
 
   for (const r of rows) {
     out.scanned++
-    const cands = decls.get(String(r.name ?? "")) ?? []
-    if (cands.length !== 1) { out.ambiguous++; continue }
-    const c = cands[0]!
-    if (!reach(String(r.sf ?? ""), c.file)) { out.unreachable++; continue }
-    const res = bind.run(c.id, r.id, projectId)
-    if (Number(res.changes || 0) > 0) out.restored++
+    const name = String(r.name ?? "")
+    const sf = String(r.sf ?? "")
+    const cands = decls.get(name) ?? []
+    if (cands.length === 1) {
+      // the ORIGINAL rule still applies and is still the cheapest path
+      const c = cands[0]!
+      if (!reach(sf, c.file)) { out.unreachable++; continue }
+      if (Number(bind.run(c.id, r.id, projectId).changes || 0) > 0) out.restored++
+      continue
+    }
+    // ── the relaxation: filter to what the source can REACH, then demand one identity ──
+    let inScope: Array<{ id: string; file: string }> | null = null
+    for (const c of cands) {
+      if (!reach(sf, c.file)) continue
+      ;(inScope ??= []).push(c)
+    }
+    if (!inScope) { out.unreachable++; continue }
+    const sites = new Set(inScope.map((c) => c.file))
+    if (sites.size !== 1) { out.refusedMultiSite++; continue }
+    if (inScope.length !== 1) { out.ambiguous++; continue }
+    if (Number(bind.run(inScope[0]!.id, r.id, projectId).changes || 0) > 0) out.restored++
   }
   return out
 }
