@@ -2,13 +2,86 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-12-10T02:38:17.021Z",
+  "generatedAt": "2026-12-15T23:44:18.652Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 0,
+  "totalRegexUsages": 5,
   "analyzersScanned": 50,
-  "byClassification": {},
-  "byReceiverCategory": {},
-  "perFile": []
+  "byClassification": {
+    "needs_review": 5
+  },
+  "byReceiverCategory": {
+    "identifier": 1,
+    "other": 4
+  },
+  "perFile": [
+    {
+      "file": "real-ruby-analyzer.ts",
+      "count": 4,
+      "usages": [
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 722,
+          "column": 52,
+          "source": "/\\\\/g",
+          "operation": "replace",
+          "receiver": "String(relativeFilePath ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 722,
+          "column": 72,
+          "source": "/^\\.\\//",
+          "operation": "replace",
+          "receiver": "String(relativeFilePath ?? \"\").replace(/\\\\/g, \"/\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 724,
+          "column": 50,
+          "source": "/\\\\/g",
+          "operation": "replace",
+          "receiver": "String(projectRoot)",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 724,
+          "column": 70,
+          "source": "/\\/+$/",
+          "operation": "replace",
+          "receiver": "String(projectRoot).replace(/\\\\/g, \"/\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-r-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-r-analyzer.ts",
+          "line": 1107,
+          "column": 63,
+          "source": "/^[A-Za-z.][A-Za-z0-9._]*$/",
+          "operation": "test",
+          "receiver": "text",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    }
+  ]
 }
