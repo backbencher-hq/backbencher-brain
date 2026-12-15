@@ -38,6 +38,7 @@ machine-local directories are ignored; they are not repository content.
 | configure embeddings, `bb setup`, `bb doctor` | [`indexing/embeddings.md`](./indexing/embeddings.md) and [`../EMBEDDINGS.md`](../EMBEDDINGS.md) |
 | see what discovery actually scans | [`indexing/discovery-matrix.md`](./indexing/discovery-matrix.md) |
 | look up a tool | [`tools/`](./tools/) (one page per tool), or [`data/public-tools.json`](./data/public-tools.json) for machine-readable contracts |
+| see where EVERY tool is documented, and what was verified | [`data/tool-doc-inventory.md`](./data/tool-doc-inventory.md) — the generated index: 357 files, four classes, per-tool coverage |
 | understand the module layout | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`GRAPH_ENGINE.md`](./GRAPH_ENGINE.md) |
 | read an analyzer's contract | [`analyzers/README.md`](./analyzers/README.md) — one canonical page per analyzer |
 | prove the **agent** benefit (does bb help an agent, not just the analyzer) | [`benchmarks/DESIGN.md`](./benchmarks/DESIGN.md) — arms, endpoints, three report levels, transcripts-as-evidence, pre-registration, and what the benchmark may not claim |

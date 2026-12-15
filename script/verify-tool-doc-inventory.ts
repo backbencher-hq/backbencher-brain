@@ -159,6 +159,9 @@ for (const rel of mdFiles.sort()) {
     continue
   }
   if (!TOOL_RE.test(body)) continue
+  // The generated index names every tool by construction. Classifying it would make it
+  // both an input and an output of this gate, so regenerating would always look stale.
+  if (rel === "docs/data/tool-doc-inventory.md") continue
   entries.push(classify(rel))
 }
 
@@ -198,6 +201,93 @@ const doc = {
   perTool,
 }
 
+/**
+ * The human-readable index, generated from the same data as the JSON record.
+ *
+ * Hand-writing this page would reintroduce the defect the whole pass exists to
+ * remove: a listing whose counts drift from the tree it describes. Every number
+ * below is read from `doc` and `perTool`, and the page is written only under
+ * `--write --markdown`.
+ */
+function renderMarkdown(): string {
+  const shipped = entries.filter((e) => e.cls === "shipped-reference").map((e) => e.path)
+  const product = entries.filter((e) => e.cls === "product-map").map((e) => e.path)
+  const link = (rel: string): string => {
+    const base = path.posix.relative("docs", rel)
+    return `[\`${path.posix.basename(rel)}\`](./${base})`
+  }
+  const guideRows = perTool
+    .map((t) => {
+      const guides = t.handGuides.length ? t.handGuides.map(link).join(", ") : "_(none)_"
+      return `| \`${t.tool}\` | ${link(t.referencePage)} | ${guides} | \`${t.evidenceDir}/\` | ${t.filesNaming} |`
+    })
+    .join("\n")
+  const shippedOther = shipped.filter((p) => !p.startsWith("docs/tools/"))
+  return `# Tool documentation index
+
+Every file in this repository that names one of the ${PUBLIC_TOOL_DESCRIPTORS.length} tools, classified once. The machine-readable record beside it is [\`tool-doc-inventory.json\`](../data/tool-doc-inventory.json); \`script/verify-tool-doc-inventory.ts\` fails when this page, that record, and the tree disagree.
+
+Totals: **${doc.total} files** name a tool — ${counts["shipped-reference"] ?? 0} shipped reference, ${counts["product-map"] ?? 0} product docs, ${counts["per-tool-evidence"] ?? 0} per-tool evidence, ${counts["internal-record"] ?? 0} internal record.
+
+## The four classes
+
+| Class | What it means | Who reads it |
+| --- | --- | --- |
+| **shipped-reference** | Listed in \`package.json\` \`files\`, so it ships with the package. Contract pages and the guides that explain how to use a tool. | Callers of the tool. |
+| **product-map** | Not packaged, but product-facing: the deep hand-written guides and this repository's own documentation map. | Readers arriving from the repo root. |
+| **per-tool-evidence** | \`validation/tools/<tool>/\` — how each tool was proven, with measurements. | Contributors checking evidence. |
+| **internal-record** | Milestone and lane records, where issue identifiers are correct vocabulary. | Maintainers tracing history. |
+
+## Per-tool coverage
+
+Every tool has a generated reference page, at least one deep guide, and an evidence directory. A tool missing any of the three is a failure this page's generator reports.
+
+| Tool | Reference page | Deep guides | Evidence | Files naming it |
+| --- | --- | --- | --- | --- |
+${guideRows}
+
+## Shipped reference (${counts["shipped-reference"] ?? 0})
+
+### Generated contract pages (${PUBLIC_TOOL_DESCRIPTORS.length})
+
+${PUBLIC_TOOL_DESCRIPTORS.map((t) => `[\`tools/${t.name}.md\`](./tools/${t.name}.md)`).join(" · ")}
+
+Produced by \`script/verify-tool-docs.ts\` from the curated sources in \`script/tool-docs/curation/\`. Never hand-edited.
+
+### Other shipped pages
+
+${shippedOther.map((p) => `- [\`${p}\`](../../${p})`).join("\n")}
+
+## Product map (${counts["product-map"] ?? 0})
+
+${product.map((p) => `- [\`${p}\`](../../${p})`).join("\n")}
+
+## Per-tool evidence (${counts["per-tool-evidence"] ?? 0})
+
+\`validation/tools/<tool>/\` — gate results, audits and review pages produced while proving each tool. These record measurements, not contracts, and are held to the registry only for tool and mode names. List them with \`ls validation/tools/bb_*/\`.
+
+## What is verified, and by what
+
+| Question | Answered by |
+| --- | --- |
+| Does every tool have a reference page, a guide and an evidence directory? | \`script/verify-tool-doc-inventory.ts\` |
+| Does every generated page match the registry, the template and the voice contract? | \`script/verify-tool-docs.ts\` |
+| Does every documented parameter, default and bound match the live schema? | \`script/m31/verify-tool-docs-deep.ts\` |
+| Does every page's prose match a real reply? | \`script/verify-tool-page-claims.ts\` |
+| Do the deep guides agree with the registry and with each other? | \`script/m31/verify-bb-docs-truth.ts\` |
+| Do the surfaces agree on the owner cascade? | \`script/m48/verify-d1-doc-truth.ts\` |
+| Is every documented \`BB_*\` variable one the code actually reads? | \`script/m31/verify-bb-docs-truth.ts\` |
+
+## Adding or renaming a tool
+
+1. Add the descriptor and handler under \`src/mcp/tools/<tool>/\`.
+2. Add \`script/tool-docs/curation/<tool>.ts\` and regenerate that page: \`npx tsx script/verify-tool-docs.ts --only <tool> --write\`.
+3. Add a deep guide under \`docs/\` if the tool has behaviour the contract page cannot carry, and name it in \`docs/README.md\`.
+4. Create \`validation/tools/<tool>/\` with the evidence proving it.
+5. Refresh both records: \`npx tsx script/verify-tool-doc-inventory.ts --write --markdown\`.
+`
+}
+
 // ── the checks ───────────────────────────────────────────────────────────────
 let failures = 0
 const fail = (message: string): void => {
@@ -228,11 +318,28 @@ try {
 } catch {
   actual = ""
 }
+const MD_OUT = path.join(ROOT, "docs/data/tool-doc-inventory.md")
 if (WRITE) {
   writeFileSync(OUT, expected)
+  writeFileSync(MD_OUT, renderMarkdown())
   console.log(`tool-doc inventory written: ${entries.length} files, ${Object.keys(counts).length} classes`)
 } else if (actual !== expected) {
-  fail("docs/data/tool-doc-inventory.json is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write")
+  fail("docs/data/tool-doc-inventory.json is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write --markdown")
+}
+
+// The human-readable index is generated from the same data, so it cannot drift from
+// the record beside it. Checking the markdown too means a stale index is a failure
+// rather than a page a reader trusts after it stopped being true.
+if (!WRITE) {
+  let mdActual = ""
+  try {
+    mdActual = readFileSync(path.join(ROOT, "docs/data/tool-doc-inventory.md"), "utf8")
+  } catch {
+    mdActual = ""
+  }
+  if (mdActual !== renderMarkdown()) {
+    fail("docs/data/tool-doc-inventory.md is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write --markdown")
+  }
 }
 
 // 4. Every PRODUCT-FACING page must be reachable from the repository's own map.
