@@ -1287,3 +1287,61 @@ them and the row is withdrawn as `ownerNotInPopulation`. **45 of the 49 candidat
 would resolve under 'single module + exactly one member'; 181 stay declined because several modules
 share the owner spelling. Quoting 287 would overstate it 6×."* It did **not** widen the shared
 `CLASS_LIKE` constant without re-pricing php/ts/js/java/python, which is the recorded defect shape.
+
+---
+
+## ROUND 13 — 125,619 ROWS PREVENTED BUT NOT REPAIRED, AND THE FLEET'S BIGGEST SINGLE DEFECT
+
+### The distinction that matters: a fix can prevent a state without repairing it
+
+I narrowed the `refused-field-access` gate (`10455b516`) so it withdraws only cross-file field access,
+because **152,152 withdrawn rows were ALL same-file bindings** — verified independently on an 800-row
+sample, 800 of 800. But the TS lane then checked the precondition before spending a 35-minute run:
+
+```
+refused-field-access rows remaining : 152,159
+  target_symbol_id IS NULL          : 152,159   (ALL)
+  BOUND                             :       0
+```
+
+**The gate only evaluates BOUND rows. The damage is already done and my fix cannot reach it.** A
+re-run recovers **zero**. The lane reported this instead of running it.
+
+**THE HONEST RECOVERABLE FIGURE IS 125,619, NOT 152,152:**
+```
+exactly ONE same-file declaration  (provable)  125,619
+multiple same-file declarations    (ambiguous)  26,497  <- correctly refused
+none                                                 36
+```
+My own 2,000-row sample agrees in shape: 1,502 / 497 / 1.
+
+**Two routes were measured and the better one was chosen on principle, not convenience:** restore from
+the pre-run snapshot would recover 152,116 but would restore the 26,497 ambiguous rows **arbitrarily**
+— exactly the arbitrary-pick defect this campaign exists to remove. Re-derivation from the store
+recovers less and refuses what it cannot prove.
+
+**THE 26,497 IS ITSELF A FINDING:** *"the old resolver was choosing among multiple same-named
+same-file fields."* That is the arbitrary-pick class stated as a number.
+
+### Five guards corrected this session, all the same shape
+
+| guard | rows | the premise that was too coarse |
+|---|---:|---|
+| dart library reachability | 68,561 | JS/Python import reachability |
+| kotlin r1 scoping | 17,366 | relative-specifier reachability |
+| swift r1 scoping | 9,193 | import reachability in a flat namespace |
+| go package locality | ~8,400 | a package is a directory, not a module |
+| javascript host-global | 2,568 | analyzer proved the receiver, then withdrew |
+| **typescript field-access** | **152,152** | **"a property read carries no declaration identity" — false when the field is declared in the calling file** |
+
+**TypeScript's is the largest single instance in the campaign, and it was found by a lane auditing a
+guard pass it had been told to run — not by looking for defects.**
+
+### Two ordering defects, both caught by a second run
+
+- **`apply-guards.ts` was not idempotent** — `rerun acted 65` (implements 62, extends 2, contains 1).
+  `applyReflexiveEdgeRefusal` refuses BOUND rows, so any later pass that re-binds one makes it regress.
+  **Moved to run last** (`8b12f6835`), the same rule the swift dispositions needed.
+- **A proof tag was written into the disposition channel** — 7,596 rows across three stores.
+
+**Both were invisible on the first run and exposed only by running twice.**
