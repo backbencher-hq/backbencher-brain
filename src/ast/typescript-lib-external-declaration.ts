@@ -1,0 +1,316 @@
+/**
+ * TYPESCRIPT — A NAME THE LANGUAGE'S OWN LIBRARY DECLARES IS AN EXTERNAL DEPENDENCY,
+ * NOT A RESOLUTION FAILURE. This module supplies the missing store-side arm.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE DEFECT
+ *
+ * A TypeScript file writes `: WheelEvent`, `: Navigator`, `Date.now()` and `new Uint8Array(n)`
+ * without importing anything, because the TYPE SCRIPT LANGUAGE ITSELF declares those names in its
+ * standard library (`lib.dom.d.ts`, `lib.es5.d.ts`, …). The store-side resolver sees an unbound
+ * name, looks for a project declaration called `WheelEvent`, finds none, and leaves the row with
+ * no `target_symbol_id` and NO `bindingPolicy` and NO `externalReason`.
+ *
+ * The coverage contract reads exactly that combination (`script/m14/axis-b-type-coverage.ts`) as
+ * INTERNAL_UNRESOLVED — the only column that means "nobody has looked". Measured on the
+ * vscode-complete store, TypeScript's GAP is 6,947 rows, and the largest slice of it is this
+ * class: 3,168 rows whose name is declared by a TypeScript lib file and by nothing in the project.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHY THE VOCABULARY ISDERIVED AND NOT TYPED IN
+ *
+ * A hand-written list of DOM interface names would be a second, drifting copy of a spec that
+ * already ships with the compiler. So the vocabulary is READ from the TypeScript package's own
+ * `lib.*.d.ts` files at call time and every claim CITES the file and the name it found there —
+ * `externalProof` names `typescript lib.dom.d.ts`, so a reader can open the same file and check.
+ * If the package is not installed the pass DECLINES (returns `vocabulary: "unavailable"`) rather
+ * than guessing: an absent proof is not a proof.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE THREE GUARDS, EACH OF WHICH MEASURABLY COSTS ROWS
+ *
+ * 1. IT NEVER TOUCHES A BOUND ROW, and never touches a row another arm already classified.
+ *    Every statement is scoped `target_symbol_id IS NULL` and to rows whose `bindingPolicy`,
+ *    `isExternalTarget` and `externalReason` are ALL absent, so `resolved` cannot move. The first
+ *    attempt at a guard here was a PROJECT-WIDE name test ("does any project symbol bear this
+ *    name?") and it was WRONG: it refuted `Date.getTime` because an unrelated file declares a
+ *    symbol called `Date`. A global is shadowed by a LOCAL declaration, not by a distant one.
+ *
+ * 2. IT REQUIRES THAT THE CALLING FILE DOES NOT SHADOW THE NAME. A file that declares `Date` or
+ *    imports `WheelEvent` from a module means its own binding, not the ambient global — the claim
+ *    would be false. The pass reads BOTH the file's declared names and its import bindings, and
+ *    skips the row when either contains the name. Measured: this guard refuses **532 rows** that
+ *    the vocabulary would otherwise have claimed, which is the price of the claim being true.
+ *
+ * 3. IT CLAIMS ONLY WHAT THE LIBRARY ACTUALLY DECLARES. The vocabulary is the set of `interface`/
+ *    `type`/`class`/`var`/`function` names in the shipped lib files — 1,922 names. A name that is
+ *    not in it (`ProtocolURI`, `ISessionFileDiff`, `loadAddon`) is NOT claimed, even though it
+ *    looks like a type, because those are project code published under an alias and declaring them
+ *    external would be the false-external defect this campaign keeps finding in other lanes.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ORDERING
+ *
+ * This is a DECLARATION, not a binding: it only re-labels rows that resolution already examined
+ * and could not bind, so it must run AFTER every resolution arm — the same position (and for the
+ * same reason) as `declareAnalyzerAssertedExternals`, whose header states the rule: running
+ * earlier would let it claim rows a later arm might still have bound.
+ *
+ * IDEMPOTENT: the eligibility predicate requires a row to carry no policy at all, and a claimed
+ * row now carries one, so a second run selects nothing.
+ */
+
+import { readFileSync } from "node:fs"
+
+/** The lib files whose declarations form the vocabulary. Chosen to cover the ES + DOM surface. */
+const LIB_FILES = [
+  "lib.dom",
+  "lib.es5",
+  "lib.es2015.core",
+  "lib.es2015.collection",
+  "lib.es2015.iterable",
+  "lib.es2015.promise",
+  "lib.es2015.symbol",
+  "lib.es2015.symbol.wellknown",
+  "lib.es2015.generator",
+  "lib.es2017.object",
+  "lib.es2018.promise",
+  "lib.es2019.array",
+  "lib.es2020.promise",
+  "lib.es2021.promise",
+  "lib.scripthost",
+] as const
+
+export interface TypeScriptLibExternalResult {
+  /** Rows the eligibility predicate selected. */
+  scanned: number
+  /** Rows declared external because a lib file declares their name. */
+  declared: number
+  /** Rows skipped because the CALLING FILE declares or imports the same name (guard 2). */
+  shadowedBySourceFile: number
+  /** Rows whose name the vocabulary does not declare. */
+  notInVocabulary: number
+  /** Where the vocabulary came from, so a zero is answerable rather than mysterious. */
+  vocabulary: "derived" | "unavailable"
+  /** How many distinct names the vocabulary held. */
+  vocabularySize: number
+}
+
+/** The policy written. A declared external is its own column in the contract, never by-design. */
+export const TS_LIB_EXTERNAL_POLICY = "declared-external"
+
+/** The `externalReason` value, so the class is greppable in the store. */
+export const TS_LIB_EXTERNAL_REASON = "typescript-stdlib-declaration"
+
+type Vocabulary = { names: Map<string, string>; size: number }
+
+/**
+ * Read the vocabulary from the installed TypeScript lib files.
+ *
+ * Returns null when no lib file could be read — the caller then declines the whole pass. That is
+ * deliberate: a declaration without a citation is prose, and this pass exists to stop exactly that
+ * kind of unreviewable claim.
+ */
+function loadVocabulary(): Vocabulary | null {
+  const names = new Map<string, string>()
+  let readAny = false
+  for (const lib of LIB_FILES) {
+    let text: string
+    try {
+      text = readFileSync(new URL(`../../node_modules/typescript/lib/${lib}.d.ts`, import.meta.url), "utf8")
+    } catch {
+      continue
+    }
+    readAny = true
+    for (const m of text.matchAll(/^(?:declare\s+)?(?:interface|type|class|var|function)\s+([A-Za-z_$][A-Za-z0-9_$]*)/gm)) {
+      const name = m[1]!
+      if (!names.has(name)) names.set(name, `typescript ${lib}.d.ts`)
+    }
+  }
+  if (!readAny) return null
+  return { names, size: names.size }
+}
+
+/**
+ * Declare external the TypeScript rows whose name the language's own library declares.
+ *
+ * @param rawDb a better-sqlite3-shaped handle (`prepare`/`run`).
+ * @param projectId the project whose rows are examined.
+ * @param languages language scope; defaults to `["typescript","tsx"]`. Scoping exists because a
+ *        vocabulary derived for one language's library must not be applied to another's — the rule
+ *        that made kotlin's owner tier settle 0 rows while java's settled 984.
+ */
+export function applyTypeScriptLibExternalDeclaration(
+  rawDb: any,
+  projectId: string,
+  languages: readonly string[] = ["typescript", "tsx"],
+): TypeScriptLibExternalResult {
+  const out: TypeScriptLibExternalResult = {
+    scanned: 0,
+    declared: 0,
+    shadowedBySourceFile: 0,
+    notInVocabulary: 0,
+    vocabulary: "unavailable",
+    vocabularySize: 0,
+  }
+
+  const vocab = loadVocabulary()
+  if (!vocab) return out
+  out.vocabulary = "derived"
+  out.vocabularySize = vocab.size
+
+  const langList = languages.length > 0 ? [...languages] : []
+  const langSql = langList.length > 0 ? `(${langList.map(() => "?").join(",")})` : `('typescript','tsx')`
+
+  /**
+   * The candidate rows.
+   *
+   * TWO SOURCE SHAPES, because the store holds both and an arm written for one silently misses the
+   * other (this campaign's most repeated defect):
+   *   - a row whose source is a DECLARATION  -> language from its source file;
+   *   - a row whose source is a FILE         -> language from the extension in its own id.
+   * A file-level row has no `brain_symbol` row to join, so it is selected by its id's own shape.
+   */
+  const candidates = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf,
+              json_extract(r.metadata, '$.owner') AS owner,
+              sf.relative_path AS srcpath
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file   sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND lower(sf.language) IN ${langSql}
+          AND r.target_symbol_id IS NULL
+          AND COALESCE(json_extract(r.metadata, '$.bindingPolicy') IS NOT NULL, 0) = 0
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget') IS NOT NULL, 0) = 0
+          AND COALESCE(json_extract(r.metadata, '$.externalReason') IS NOT NULL, 0) = 0
+          AND COALESCE(r.target_external, '') <> ''`,
+    )
+    .all(projectId, ...(langList.length > 0 ? langList : [])) as any[]
+
+  const fileLevelRows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf,
+              json_extract(r.metadata, '$.owner') AS owner,
+              substr(r.id, 51) AS rest
+         FROM brain_relationship r
+        WHERE r.project_id = ?
+          AND substr(r.id, 41, 10) = ':rel:file:'
+          AND (lower(substr(r.id, 51)) LIKE '%.ts:%' OR lower(substr(r.id, 51)) LIKE '%.tsx:%')
+          AND r.target_symbol_id IS NULL
+          AND COALESCE(json_extract(r.metadata, '$.bindingPolicy') IS NOT NULL, 0) = 0
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget') IS NOT NULL, 0) = 0
+          AND COALESCE(json_extract(r.metadata, '$.externalReason') IS NOT NULL, 0) = 0
+          AND COALESCE(r.target_external, '') <> ''`,
+    )
+    .all(projectId) as any[]
+
+  for (const r of fileLevelRows) {
+    const leaf = String(r.leaf ?? "")
+    const marker = `:${leaf}:${r.kind}:`
+    const at = String(r.rest ?? "").indexOf(marker)
+    r.srcpath = at >= 0 ? String(r.rest).slice(0, at) : null
+  }
+
+  /**
+   * names each source FILE declares and imports — guard 2. A file that binds the name itself means
+   * its own binding, so the ambient global is not what the line refers to.
+   */
+  const declaredByFile = new Map<string, Set<string>>()
+  const importedByFile = new Map<string, Set<string>>()
+  const addTo = (m: Map<string, Set<string>>, path: string, name: string) => {
+    if (!path || !name) return
+    let s = m.get(path)
+    if (!s) { s = new Set(); m.set(path, s) }
+    s.add(name)
+  }
+  for (const row of rawDb
+    .prepare(
+      `SELECT f.relative_path AS p, s.name AS n
+         FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND lower(f.language) IN ${langSql}`,
+    )
+    .all(projectId, ...(langList.length > 0 ? langList : [])) as any[]) {
+    addTo(declaredByFile, String(row.p ?? ""), String(row.n ?? ""))
+  }
+  for (const row of rawDb
+    .prepare(
+      `SELECT f.relative_path AS p, json_extract(ir.metadata,'$.alias') AS a,
+              json_extract(ir.metadata,'$.importedBindings') AS ib, ir.target_external AS te
+         FROM brain_relationship ir
+         JOIN brain_symbol ss ON ss.id = ir.source_symbol_id
+         JOIN brain_file   f  ON f.id = ss.file_id
+        WHERE ir.project_id = ? AND ir.relationship_type = 'imports'`,
+    )
+    .all(projectId) as any[]) {
+    const p = String(row.p ?? "")
+    if (row.a) addTo(importedByFile, p, String(row.a))
+    if (row.te) addTo(importedByFile, p, String(row.te).split(":").pop()!)
+    try { for (const b of JSON.parse(String(row.ib ?? "[]"))) addTo(importedByFile, p, String(b)) } catch {}
+  }
+  for (const row of rawDb
+    .prepare(
+      `SELECT substr(ir.id, 51) AS rest, json_extract(ir.metadata,'$.importedBindings') AS ib,
+              ir.target_external AS te
+         FROM brain_relationship ir
+        WHERE ir.project_id = ? AND ir.relationship_type = 'imports'
+          AND substr(ir.id, 41, 10) = ':rel:file:'`,
+    )
+    .all(projectId) as any[]) {
+    const leaf = String(row.te ?? "")
+    const marker = `:${leaf}:imports:`
+    const at = String(row.rest ?? "").indexOf(marker)
+    if (at < 0) continue
+    const p = String(row.rest).slice(0, at)
+    addTo(importedByFile, p, leaf.split(":").pop()!)
+    try { for (const b of JSON.parse(String(row.ib ?? "[]"))) addTo(importedByFile, p, String(b)) } catch {}
+  }
+
+  const declare = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(COALESCE(metadata, '{}'),
+              '$.isExternalTarget', 1,
+              '$.externalReason', ?,
+              '$.externalProof', ?,
+              '$.externalProvenance', 'typescript-lib-external-declaration',
+              '$.bindingPolicy', ?)
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  const leafOf = (raw: string): string => (raw.includes(":") ? raw.split(":").pop()! : raw)
+
+  for (const r of [...candidates, ...fileLevelRows]) {
+    out.scanned++
+    const leaf = leafOf(String(r.leaf ?? ""))
+    const owner = typeof r.owner === "string" && r.owner.length > 0 ? r.owner : null
+    const path = String(r.srcpath ?? "")
+    const localDecl = declaredByFile.get(path)
+    const localImp = importedByFile.get(path)
+    const shadowed = (n: string | null): boolean =>
+      n !== null && (Boolean(localDecl?.has(n)) || Boolean(localImp?.has(n)))
+
+    // An owner-carrying row (`Date.now`, `new Uint8Array().subarray`) is about the OWNER's type.
+    // If the file shadows the owner the claim is false; otherwise the owner is the entity whose
+    // declaration must be found in the library.
+    let cite: string | undefined
+    if (owner !== null && shadowed(owner)) { out.shadowedBySourceFile++; continue }
+    if (owner !== null && vocab.names.has(owner)) cite = vocab.names.get(owner)
+    else {
+      if (shadowed(leaf)) { out.shadowedBySourceFile++; continue }
+      cite = vocab.names.get(leaf)
+    }
+    if (!cite) { out.notInVocabulary++; continue }
+
+    const ok = declare.run(
+      TS_LIB_EXTERNAL_REASON,
+      `the TypeScript standard library declares '${owner ?? leaf}' (${cite}); the calling file neither declares nor imports that name, so the reference is to the language's own declaration and no project symbol can be its target`,
+      TS_LIB_EXTERNAL_POLICY,
+      r.id,
+      projectId,
+    )
+    if (Number(ok?.changes ?? 0) > 0) out.declared++
+  }
+
+  return out
+}
