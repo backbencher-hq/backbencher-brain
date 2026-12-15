@@ -784,6 +784,48 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.74 ERLANG HAS A STORE — and its first three GAP classes were each resolved differently (2026-12-15)
+
+A lane that has never had a store now has one, and the classes its census named have been worked to three
+different conclusions, which is the useful part.
+
+```
+built 303 files · 7,013 symbols · 38,068 relationships · 308 imports   (rebar3, acceptance PASS, delta +0)
+edges 36,560 = resolved 17,965 + external 198 + by_design 7,481 + GAP 10,916
+coverage 49.1% RAW · 49.4% net of external · contract closes · census CLOSES at 0 unexplained
+```
+
+| class | rows | verdict |
+|---|---:|---|
+| remote-call-module-qualified | 7,601 | **99.7% CORRECT** (module not in corpus); real loss is 5,475 WITHDRAWN rows |
+| type-reference-undeclared | 2,189 | **1,706 are builtin prelude types** — claimed, ER-D51 |
+| macro-undeclared-not-predefined | 786 | **0 of 12 recoverable** — OTP header macros, outside the population |
+| bare-name / record-shape | 340 | in progress |
+
+**Three classes, three honest outcomes, and only one of them was a fix.** That is what a census is for: the
+2,189-row class produced a real wrong-key defect, the 786-row class produced a proven null result, and the 7,601
+class turned out to be 99.7% correct with the actual loss sitting in a *different* population the census never
+named.
+
+**The 5,475 is defect 4b and it is a rule, not an exemption.** `applyR1ScopingRefusal`
+(`parallel-indexer.ts:4619`) tests `instr(target_external,'.') = 0` — "is this a bare leaf?" — while its sibling
+passes at `:5282` and `:9237` already test BOTH separators. An erlang `module:function` is not a bare leaf. php
+lost 7,660 rows to the same predicate; erlang loses 5,475. **Two lanes, two separators, one predicate**, so defect
+4 is now stated as: *a refusal pass may not withdraw a row whose target spelling is qualified in this language's
+own separator.*
+
+**The macro null result is worth recording precisely because it is a null result.** 0 of the 20-row sample are
+`-define`d in an included header; corpus-wide, 0 of the 12 distinct macros appear in any `-define`; the analyzer
+DOES hold the include graph (178 `part_of` rows name `eunit.hrl`) but its terminus is outside `brain_file`, so
+traversal proves externality and can never prove declaration. Resolving them would need a hardcoded OTP macro
+vocabulary — the invented namespace this analyzer's comments already refuse. **A proven null is worth more than a
+plausible fix that binds guesswork.**
+
+**And the census tool was broken, found by its own subject.** Its macro query named
+`json_extract(s.metadata,'$.isMacro')` and `s.kind`; `brain_symbol` has neither — it is `symbol_type`. It threw
+`SQLITE_ERROR` on first contact with a real store and exited 1: the failure mode the tool exists to surface,
+occurring in the tool, invisible until there was something to run it against.
+
 ### 1.73 JULIA's 56.3%: THE NUMBER REPRODUCES, THE LADDER IS NON-MONOTONIC, CRITERION 4 UNMET (2026-12-14)
 
 A second, independent verifier ran the genuinely-distinct windows the first one did not. This is the evidence
