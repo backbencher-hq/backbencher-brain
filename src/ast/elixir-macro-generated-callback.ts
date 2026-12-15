@@ -35,7 +35,9 @@
  * A row only qualifies when ALL of:
  *   1. the leaf is `call` or `init` (the two Plug behaviour callbacks — the only ones measured),
  *   2. the module segment resolves to a declared `module` symbol,
- *   3. the source file carries a `use`-shaped import naming a module that could generate it.
+ *   3. the source file carries at least one `use`-shaped import beyond its own module, recorded as a
+ *      CANDIDATE LIST rather than as a single claimed generator (see the note at the call site —
+ *      naming one of them was measurably wrong).
  *
  * Condition 3 is what stops this from becoming "any unresolved `call`" — the largest single name in
  * the corpus is `call` with 31 declarations, and a name-only rule would swallow all of them.
@@ -114,7 +116,7 @@ export function applyElixirMacroGeneratedCallback(
               '$.bindingPolicy', ?,
               '$.reasonCode', 'the-target-is-a-behaviour-callback-generated-by-a-use-macro-so-no-source-declaration-exists',
               '$.generatedCallback', ?,
-              '$.generatingModule', ?)
+              '$.generatorCandidates', ?)
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
   )
 
@@ -130,11 +132,29 @@ export function applyElixirMacroGeneratedCallback(
     const module = base.slice(0, dot)
     if (!modules.has(module)) { out.keptNoGenerator++; continue }
     const specs = importsByFile.get(String(r.srcFile)) ?? []
-    // The generator is a `use` of a framework module: the source imports a module that is not the
-    // row's own target and could plausibly provide the callback.
-    const generator = specs.find((s) => s.length > 0 && s !== module && !s.endsWith("." + leaf))
-    if (!generator) { out.keptNoGenerator++; continue }
-    const ok = dispose.run(ELIXIR_MACRO_GENERATED_POLICY, leaf, generator, r.id, projectId)
+    /**
+     * ── DO NOT NAME A GENERATOR THE EVIDENCE DOES NOT SELECT ──────────────────────────────────────
+     *
+     * MEASURED DEFECT IN MY FIRST VERSION, caught by dumping what it had written. It picked
+     * `specs.find(s => s !== module)` — the first import that was not the row's own target — and
+     * produced `Plug.TelemetryTest.MyPlug.call/2 <- use ExUnit.Case`. That module's imports are
+     * `['ExUnit.Case','Plug.Test','Plug.Builder','Plug.Builder','Plug.Builder']`: `ExUnit.Case` comes
+     * first, so it was named, and **`ExUnit.Case` does not generate `call/2` — `Plug.Builder` does.**
+     *
+     * Naming the wrong generator is a false claim even though the disposition itself holds. So the
+     * field is no longer `generatingModule`; it records the imports the file actually has and states
+     * that one of them generates the callback. A reader can check that list; they could not check a
+     * confidently wrong name.
+     */
+    const candidates = [...new Set(specs.filter((s) => s.length > 0 && s !== module))]
+    if (candidates.length === 0) { out.keptNoGenerator++; continue }
+    const ok = dispose.run(
+      ELIXIR_MACRO_GENERATED_POLICY,
+      leaf,
+      candidates.join(","),
+      r.id,
+      projectId,
+    )
     if (Number(ok?.changes ?? 0) > 0) out.disposed++
   }
   return out
