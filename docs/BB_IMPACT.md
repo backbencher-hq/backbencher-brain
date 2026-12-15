@@ -168,9 +168,8 @@ never breached: `shownCount` equals it and the reason names
   `cascade.rangeFolded` counts those rows, so the over-count is visible.
 - A `relationshipTypes` kind that is not a relationship kind is **refused**, not
   measured as an empty set: the error names every accepted kind. This changed
-  when the vocabulary check landed in the shared graph engine (`bb_graph`'s
-  GRPH-002) — it is one rule for both tools rather than two, and the older text
-  here described the pre-fix behaviour.
+  when the vocabulary check landed in the shared graph engine — it is one rule
+  for both tools rather than two.
 - `totalCountIfKnown` and `directCount` are both `null` when the counting walk
   hits its own ceiling, its circuit breaker, or the call deadline; the answer says
   which, and `reproducible: false` is published.

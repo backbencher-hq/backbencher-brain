@@ -180,13 +180,13 @@ command, because it does not accept `refresh`.
   `truncated`. The match rule is the documented four fields (name, qualified
   name, docstring, stored body) on BOTH the classic and the bounded path — a name
   hit never suppresses the body phase, so a body-only word is reachable whether
-  or not a symbol name also matched (SRCH-011).
+  or not a symbol name also matched.
 - Regex matching scans at most 20,000 candidate names and runs under a 2,000 ms
   matching budget enforced by terminating the worker. A cut scan returns a
   declared bounded answer ("this is NOT a complete answer"), never a silent empty
   page, and its count is a FLOOR — `totalMatchesAtLeast` with
   `totalMatchesComplete:false` — so a match that sorted past the cap cannot read
-  as an unqualified miss (SRCH-012). Worker startup is not charged to the
+  as an unqualified miss. Worker startup is not charged to the
   matching budget.
 - `symbol` mode with a `filePath` the index does not contain is a named refusal
   (`filePath is not indexed: <path>`), not an empty success — an unknown file and
@@ -210,9 +210,9 @@ same matching loop inline and declares `unisolated-scan`.
 
 ```bash
 # The two gates this tool owns. `bounds-gate.ts` asserts what a match COUNT means
-# (SRCH-002/003/004/006/008/009); `contract-gate.ts` asserts the three mode
-# contracts a second sweep measured (SRCH-011/012/013) on BOTH content paths — the
-# giant corpus is required for SRCH-011/012, which a small fixture cannot reach.
+# `contract-gate.ts` asserts the three mode
+# contracts measured on BOTH content paths — the
+# giant corpus is required for the largest cases, which a small fixture cannot reach.
 BB_DATA_DIR=$PWD/validation/tools/bb_search/bbdata BB_NO_AUTO_REFRESH=1 \
   npx tsx validation/tools/bb_search/work/bounds-gate.ts \
   $PWD/validation/tools/bb_search/work/project-cap $PWD/validation/tools/bb_search/work/project

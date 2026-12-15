@@ -34,7 +34,7 @@ are the two flags that select the one behaviour that changes the index.
   empty index, an incomplete index, a failed refresh, or a corpus that is mostly
   gone from disk) make `healthy: false` and make the CLI exit non-zero.
 
-### A corpus that is mostly gone is an ERROR, not a warning (HLTH-002)
+### A corpus that is mostly gone is an error, not a warning
 
 `STALE_FILES` reports `stale` and `missing` together. A handful of deleted files
 is routine churn between index runs and stays a **warning** — if it were an error,
@@ -94,7 +94,7 @@ counters say `indexedFiles < totalFiles`. The report therefore prints a
 - `partial` — the run recorded `status=partial` itself.
 
 `indexStatus.isIncomplete` is **the same predicate** — it is `derivedStatus ===
-"incomplete"`, not a second opinion computed from the raw gap (HLTH-003). A
+"incomplete"`, not a second opinion computed from the raw gap. A
 fully-explained skip (one oversize file, or files that were already indexed and
 unchanged) reports `isIncomplete: false` with `derivedStatus: "complete"`, while
 the raw gap stays visible as `indexShortfall`/`runSkippedFiles`/`shortfallCause`.
@@ -160,7 +160,7 @@ Three states, three findings, and none of them is a false alarm:
   asserted as a negative, because a warning that also fires on the healthy case
   is noise.
 
-### When the measurement was taken (SYS-014)
+### When the measurement was taken
 
 The reference corpus is a **live** project, so a count with no clock is not
 reproducible and a before/after pair spanning a reindex is invalid. Every report
@@ -252,7 +252,7 @@ The CLI exits non-zero when the report's `healthStatus` is `unhealthy`, and the
 MCP result's `healthy` is `false` in the same state — one predicate, two
 projections.
 
-It is NOT "an error-severity warning is present" (HLTH-009). That condition is a
+It is NOT "an error-severity warning is present". That condition is a
 strict SUBSET: the integrity battery's findings are CHECKS, so a store can be
 `unhealthy` with zero error-severity warnings. Measured: `bb health --integrity`
 on a 7,773-file store printed `health: UNHEALTHY` (verdict `broken`, 5

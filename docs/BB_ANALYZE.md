@@ -3,7 +3,7 @@ Author: Muhammad Ishaq Khan
 
 WHAT THIS DOCUMENT IS — the prose reference for bb_analyze: what each of the SEVEN surviving
 modes actually computes, where its numbers come from, and every declared bound. (It said "eleven"
-until ANLZ-016 removed four modes that duplicated bb_graph/bb_impact.)
+until four modes that duplicated bb_graph/bb_impact were removed.)
 WHO IT IS FOR — callers who need the behaviour behind the generated
 docs/tools/bb_analyze.md contract page.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_analyze/{descriptor,handler}.ts,
@@ -17,7 +17,7 @@ scripts named in the Verification section.
 has **seven** modes, and every one of them is **bounded** and says so: what it
 returned, what exists, and whether the answer is the whole set.
 
-## What was removed, and why (ANLZ-016)
+## What this tool does not do, and why
 
 This tool used to have eleven modes. Four were **cut** because each answered a
 question a sibling tool answers, and answered it less completely. The owner's
@@ -41,7 +41,7 @@ zero overlap on byte-identical edges even though both declared the same totals.
 `file` existed only to parameterise the graph walks, so they left with those
 modes rather than staying declared-but-always-refused. `bb_graph` accepts both,
 defaults depth to the same 5, and publishes the same `depthCap`, `rootMatch` and
-`crossCopy` declaration — which is where ANLZ-002's and SYS-010's contracts live
+`crossCopy` declaration — which is where those contracts live
 now. A remedy for a retired mode is not silence, either: the MCP/CLI boundary
 answers a retired name with the sibling call to make, because a tool must be
 helpful, not forced.
@@ -381,7 +381,7 @@ Each metric covers the **whole scope**, and the report says how wide it is:
 - `depthOfInheritance` — **always unavailable.** Hierarchy analysis is not
   implemented and is not fabricated.
 
-## `impact` — RETIRED (ANLZ-016)
+## `impact` — not a mode of this tool
 
 **This mode no longer exists.** It was cut because it duplicated `bb_impact`:
 both run the SAME canonical `src/lsp/impact.ts` walk, and measured on bettercap

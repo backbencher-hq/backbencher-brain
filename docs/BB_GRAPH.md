@@ -207,7 +207,7 @@ answer looks complete: on the 1,981-file bettercap index,
 Gate: `npx tsx validation/tools/bb_graph/verify-clock-floor.ts`.
 
 **Raising `edgeLimit` can return FEWER rows — and the answer already tells you why.**
-(GRPH-013.) A larger site allowance lets the walk produce MORE edges, so
+A larger site allowance lets the walk produce MORE edges, so
 `totalCallers`/`totalCallees` rise; on a byte-bound corpus the transport budget then
 has more to drop, and since it keeps a *slice* of each array, the delivered page can
 shrink. Measured on bettercap:
