@@ -46,6 +46,7 @@ import { applySwiftModuleScopeRestore } from "./swift-module-scope"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import { applyGoSamePackageRebind } from "./go-same-package-rebind"
 import { applyGoExternalQualifierDisposition } from "./go-external-qualifier"
+import { applyGoFieldTypeExternal } from "./go-field-type-external"
 import {
   applyGoQualifierExternalDeclaration,
   applyGoImportExternalDeclaration,
@@ -13852,6 +13853,39 @@ export async function runPostProcessing(
         }
       } catch (geqErr: any) {
         log.warn("go external-qualifier disposition failed", { error: geqErr?.message })
+      }
+      // ── GO FIELD-TYPE EXTERNAL — the field's DECLARED TYPE names a package outside the project ──
+      //
+      // 2,015 unbound selector rows have a receiver that IS a declared field, so
+      // `brain_symbol.return_type` already holds its type. The stdlib arm consumes that evidence only
+      // when the type's package is a STANDARD-LIBRARY top-level; everything else it declines, and no
+      // other pass looked. MEASURED on the nomad store: 165 of them name a package the CALLING FILE
+      // imports from outside the project — 78 standard-library sub-package (`net/rpc`, `os/exec`,
+      // `crypto/x509`), 87 third-party module (`google.golang.org/grpc`, `hashicorp/raft`).
+      //
+      // The proof chain, visible in three file:line references:
+      //     client/rpc.go:42      c.rpcServer.ServeRequest(codec)
+      //     client/client.go:269  rpcServer     *rpc.Server
+      //     client/rpc.go:10      "net/rpc"
+      // Every link is store data. Ambiguity is refused: 1,660 rows whose field name has more than one
+      // declared type are left alone, never resolved by picking a winner.
+      //
+      // THE TWO CLAIMS STAY DISTINGUISHABLE. `brain_import.is_external=1` means "outside this
+      // project", which INCLUDES the standard library's sub-packages; those are Go's own library, not
+      // a third-party dependency, and a reader must be able to tell which a row carries. So the policy
+      // value stays the registered `declared-external` (a novel string would trip
+      // `unregisteredPolicySql()`, the very drift detector this lane reported as a defect) and the
+      // claim lives in `externalClaimKind` + a distinct `externalProvenance`.
+      try {
+        const gfe = applyGoFieldTypeExternal(rawDb as any, projectId)
+        if (gfe.disposedStdlibSub + gfe.disposedThirdParty > 0) {
+          _log.log(
+            `        go field-type external: stdlib-sub ${gfe.disposedStdlibSub}, third-party ${gfe.disposedThirdParty} ` +
+              `(kept ambiguous ${gfe.ambiguousFieldType}, no import proof ${gfe.noImportProof})`,
+          )
+        }
+      } catch (gfeErr: any) {
+        log.warn("go field-type external failed", { error: gfeErr?.message })
       }
       // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
       // legal only if the source file can REACH the target's module - by importing it, by
