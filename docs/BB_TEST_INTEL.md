@@ -120,17 +120,24 @@ Withheld candidate rows are declared in `provenance.unknowns` with the same
 Ranking: `riskScore = complexity*2 + gravity*10`, so high-complexity / high-gravity untested
 symbols rank above trivial ones.
 
-## Mode: impact
+## Test impact across the tool set
 
-`testImpact(projectId, target)` → which tests exercise a changed symbol, split into
-`directTests` (depth 0) and `indirectTests` (transitive, via the shared graph engine's caller
-traversal), plus `affectedTestFiles`. `runtimeCoverage` is `{ available: false }` unless a
-real artifact is supplied. Unknown target returns `found: false`.
+The question "which tests exercise this changed symbol?" is answered by
+`test_impact`, a mode of `bb_analyze` — not by a separate `impact` mode. It returns
+`directTests` (depth 0) and `indirectTests` (transitive, via the shared graph
+engine's caller traversal), plus `affectedTestFiles`. `runtimeCoverage` is
+`{ available: false }` unless a real artifact is supplied. An unknown target
+returns `found: false`.
 
-**Not validated by this engine:** impact walks the graph engine's caller set (the same
-stored relationship rows, read through the traversal) and does not apply
-`validateTestLink`. Treat its rows as graph evidence with the graph engine's own stated
-limits; the validation contract above applies to `test_mapping` and `test_gaps`.
+For blast radius rather than test coverage — every dependent of a symbol, not only
+the ones with test edges — use `bb_impact`, which owns the bounded reverse-dependency
+walk.
+
+**Not validated by this engine:** `test_impact` walks the graph engine's caller set
+(the same stored relationship rows, read through the traversal) and does not apply
+`validateTestLink`. Its rows are graph evidence, subject to the graph engine's own
+stated limits; the validation contract above applies to `test_mapping` and
+`test_gaps`.
 
 ## Symbol scope
 
@@ -150,7 +157,7 @@ the canonical `AnalysisExclusions`.
   whose tests import the package and call `session.New()` remain.
 - Gaps: `untested` (complex) ranks above a trivial untested `helper`.
 - Impact: changing `add` lists `testAdd` as a direct test and `calc.test.ts` as an affected
-  test file (graph evidence, see "Mode: impact").
+  test file (graph evidence, see "Test impact across the tool set").
 
 ## Verification
 

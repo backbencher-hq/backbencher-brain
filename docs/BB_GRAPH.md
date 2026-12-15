@@ -79,18 +79,17 @@ Every parameter below is either exercised by a gate or refused by name. "Refused
 means the call fails with a message naming the accepted values — it never comes
 back as an empty answer that reads as evidence about the graph.
 
-| Parameter | Default | Effect | Refusal |
-|---|---|---|---|
-| `symbol` | — (required) | The symbol to root at. Bare name, or a qualified spelling (`Widget.render`, `Owner#member`). | blank is refused (`requires symbol`), not echoed back as a not-found scan |
-| `file` | unset | Pins WHICH copy: an exact indexed project-relative or absolute path. `disambiguatedBy` becomes `"file"`. | — |
-| `direction` | `"both"` | `callers` (skip the callee walk entirely — measurably cheaper), `callees`, or `both`. | an unknown direction is refused |
-| `maxDepth` | `5` (max `10`) | Expansion depth. See the table above. | fractional values are **refused, never floored**; `< 1` refused |
-| `edgeLimit` | `200` (max `5000`) | Per-query call-site limit. Reaching it sets `truncated` and reports the root's uncapped count. **Raising it can return FEWER rows** — see below. | whole numbers only |
-| `maxEdges` | `1000` (max `5000`) | Hard bound on the whole answer across directions and depths. A value BELOW `edgeLimit` is honored, not raised. | fractional values refused, never floored |
-| `timeBudgetMs` | `0` — **no clock bound** | Wall-clock ceiling. Checked between statements, never inside one, so a run that hits it returns a **declared SAMPLE** (`timeBudgetExhausted`). Leaving it unset keeps the answer reproducible and byte-identical on a re-run. | — |
-| `includeCrossLanguage` | `true` | `false` removes edges the indexer marked cross-language; the count removed is reported per direction. | — |
-| `relationshipTypes` | every stored kind | The kinds to follow. An **alias spelling** (`call`, `use`, `import`, `inherits`, `usage`, `reference`) is canonicalized to the kind it names, and the answer echoes the kind that was actually searched. | a name that is **not** a relationship kind is refused, naming the vocabulary — never answered as 0 edges |
-| `includeTests` | — | **Not a `bb_graph` parameter.** Test sources are ordinary source here; to exclude them, use a path-scoped question or `bb_visualize`, which owns this filter. | — |
+| Parameter | Type | Meaning |
+|---|---|---|
+| `symbol` | string (required) | The symbol to root at. A bare name, or a qualified spelling (`Widget.render`, `Owner#member`). Default: none — a blank value is refused. |
+| `file` | string | Pins WHICH copy of an ambiguous name: an exact indexed project-relative or absolute path. When it disambiguates, `rootMatch.disambiguatedBy` is `"file"`. Default: unset. |
+| `direction` | `"callers"` \| `"callees"` \| `"both"` | Which side to walk. `callers` skips the callee walk entirely and is measurably cheaper. Default: `"both"`. An unknown value is refused. |
+| `maxDepth` | number | Expansion depth, at most 10. The root is depth 0, so `maxDepth: 1` returns direct neighbours only. Default: `5`. Fractional values are refused rather than floored, and a value below 1 is refused. |
+| `edgeLimit` | number | Per-query call-site limit, at most 5000. Reaching it sets `truncated` and reports the root's uncapped count. A larger value lets the walk produce MORE edges, which can make a byte-bounded page smaller — read `truncationReasons` before concluding the site cap is what limited the answer. Default: `200`. Whole numbers only. |
+| `maxEdges` | number | Hard bound on the whole answer across both directions and all depths, at most 5000. A value below `edgeLimit` is honoured, not raised. Default: `1000`. Fractional values are refused rather than floored. |
+| `timeBudgetMs` | number | Wall-clock ceiling for the walk. Checked between statements and never inside one, so an answer that reaches it returns a declared SAMPLE with `summary.timeBudgetExhausted: true`. Leaving it unset keeps the answer reproducible and byte-identical across re-runs; there is no value that makes a clock-bounded answer reproducible. Default: `0` (no clock bound). |
+| `includeCrossLanguage` | boolean | `false` removes the edges the indexer marked cross-language, and the number removed is reported per direction. Default: `true`. |
+| `relationshipTypes` | array of string | The relationship kinds to follow. An alias spelling (`call`, `use`, `import`, `inherits`, `usage`, `reference`) is canonicalized to the kind it names, and the answer echoes the kind actually searched. Omitted means every kind the index stores, which is deliberately not narrowed: `contains` is the parent-to-member edge, so excluding it means a traversal rooted at a class cannot reach that class's own methods. A name that is not a relationship kind is refused with the stored vocabulary named, never answered as an empty set. |
 
 `bb_graph` takes exactly these nine parameters. Filters that belong to a
 DIFFERENT surface are named here so a reader does not look for them: `layout`,

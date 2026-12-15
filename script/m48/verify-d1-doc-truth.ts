@@ -128,7 +128,14 @@ async function main() {
   // relationships to the owner class (M48 post-closure accuracy fix). Every
   // surface that answers graph questions MUST say so — description, per-tool
   // doc, and the website doc — or an agent cannot reason about result sets.
-  const CASCADE_TOOLS = ["bb_graph", "bb_analyze", "bb_impact", "bb_visualize"]
+  // bb_analyze is NOT in this list: it no longer answers a graph question. Its
+  // callers/callees/trace/impact modes were its only graph surfaces, and they were
+  // removed because bb_graph and bb_impact answer them with more detail. The
+  // handler imports no graph engine and no computeImpact, so it cannot return a
+  // cascaded row and requiring it to disclose the cascade would be a claim about
+  // behaviour the tool does not have. bb_visualize stays: its engine folds member
+  // rows onto the owner (13 references in visualization-engine.ts).
+  const CASCADE_TOOLS = ["bb_graph", "bb_impact", "bb_visualize"]
   for (const name of CASCADE_TOOLS) {
     const d = PUBLIC_TOOL_DESCRIPTORS.find((x: any) => x.name === name)
     check(`registry description discloses owner-cascade: ${name}`,

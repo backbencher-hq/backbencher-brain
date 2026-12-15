@@ -160,7 +160,10 @@ for (const [mode, sibling] of Object.entries(RETIRED_SIBLING)) {
   const r = await call({ mode, target: "mid" })
   harness.check(`retired mode "${mode}" is still refused`, r.isError === true, r.text.slice(0, 140))
   harness.check(`retired mode "${mode}" names its sibling door (${sibling})`, r.text.includes(sibling), r.text.slice(0, 200))
-  harness.check(`retired mode "${mode}" declares the retirement (ANLZ-016)`, /RETIRED/.test(r.text) && /ANLZ-016/.test(r.text), r.text.slice(0, 160))
+  // The refusal must be a TEACHING message: it names the sibling door itself, not
+  // an internal tracker id. Asserting the id here would pin campaign bookkeeping
+  // into text the caller reads.
+  harness.check(`retired mode "${mode}" refusal names the sibling door itself`, r.text.includes(sibling) && /not a mode of this tool/.test(r.text), r.text.slice(0, 160))
   harness.check(`retired mode "${mode}" is absent from the descriptor's mode list`, !descriptor.modes.includes(mode), JSON.stringify(descriptor.modes))
 }
 // The two lists must not overlap — a mode in both would pass both arms above and

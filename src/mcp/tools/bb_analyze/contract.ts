@@ -114,9 +114,9 @@ export function retiredModeRefusal(mode: string): string {
   const entry = RETIRED_MODES[mode]
   if (!entry) return `bb_analyze: mode "${mode}" is not a mode of this tool`
   return (
-    `bb_analyze: mode "${mode}" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. ` +
-    `Use ${entry.use} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: ${entry.reason}. ` +
-    `bb_analyze now owns ONLY the questions no sibling tool answers: ${ANALYZE_MODES.join(", ")}.`
+    `bb_analyze: mode "${mode}" is not a mode of this tool — it answered a question another tool answers with more detail. ` +
+    `Use ${entry.use} instead. Why that tool wins the question: ${entry.reason}. ` +
+    `bb_analyze owns the questions no sibling tool answers: ${ANALYZE_MODES.join(", ")}.`
   )
 }
 

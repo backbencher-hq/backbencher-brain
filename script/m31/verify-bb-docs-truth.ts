@@ -91,6 +91,11 @@ async function main() {
     "BB_DOC_REFERENCE.md", "BB_EDIT.md", "BB_HEALTH.md", "BB_IMPACT.md",
     "BB_MIGRATE.md", "BB_PATTERNS.md", "BB_SEARCH.md", "BB_SECURITY.md",
     "BB_TEST_INTEL.md", "BB_TEST_QUALITY.md", "BB_VISUALIZE.md",
+    // BB_GRAPH.md is the hand-written deep guide for bb_graph, linked from the
+    // generated page's "Deep guides" section (the same relation the other tools'
+    // guides have). It was published but never added to this roster, so the gate
+    // reported it as "unexpected" and its parameter table went unchecked.
+    "BB_GRAPH.md",
   ]
   const missingGuides = expectedGuides.filter((f) => !bbFiles.includes(f))
   const unexpectedGuides = bbFiles.filter((f) => !expectedGuides.includes(f))

@@ -288,6 +288,87 @@ function indexRequirementNote(tool: any): string {
   return ` (except ${free.map((mode: string) => `\`${mode}\``).join(", ")}, which needs no index at all: it plans from the request and the disk, resolves no symbol, and reindexes the file it wrote — so it works on a project the indexer has never run over, and that is how such a project gets its first indexed rows)`
 }
 
+/**
+ * THE CANONICAL TOOL-DOCUMENT TEMPLATE.
+ *
+ * Every docs/tools/<tool>.md page is produced by `renderReference` below and has
+ * exactly these twelve sections, in this order. The list is declared here, next
+ * to the renderer that emits it, so a section cannot be added to the prose
+ * without being added to the template — and so the gate can assert that every
+ * page matches without restating the list a second time.
+ *
+ * WHY A TEMPLATE AT ALL: sixteen pages written by sixteen passes drift. A reader
+ * moving from `bb_search` to `bb_graph` should not have to relearn where the
+ * bounds live, whether refusals are listed, or how staleness is described. The
+ * order below is also the order a caller needs the information in: what it is
+ * and whether it writes (Contract), how to call it (Input Schema), what comes
+ * back (Returns), then progressively more specialist material (Errors,
+ * Limitations, Performance, Safety, Evidence Semantics), then the two sections
+ * that place it among its siblings (Relationship to other tools, Deep guides),
+ * and finally the freshness terms the answer is governed by (Staleness).
+ */
+export const TOOL_DOC_SECTIONS = [
+  "Contract",
+  "Input Schema",
+  "Returns",
+  "Examples",
+  "Errors",
+  "Limitations",
+  "Performance",
+  "Safety",
+  "Evidence Semantics",
+  "Relationship to other tools",
+  "Deep guides",
+  "Staleness",
+] as const
+
+/**
+ * THE VOICE CONTRACT for tool documentation.
+ *
+ * These are the rules the generator and the curation files are held to. They
+ * exist because the pages had drifted into three failure modes that make a
+ * reference page harder to use, not easier:
+ *
+ *   1. NARRATING THE MAINTAINER. "The owner wanted this", "per the owner's
+ *      decision" — the reader of a tool page is a caller of the software, not a
+ *      participant in how it came to be. A rule the software enforces is stated
+ *      as a rule the software enforces.
+ *
+ *   2. NARRATING THE REPAIR HISTORY. "It did not:" / "This used to refuse" /
+ *      "before this, a 4,000-character target produced…" — the page describes
+ *      the software as it is. The history of a defect belongs in the ledger and
+ *      the commit, not in the reference a caller reads to use the tool.
+ *
+ *   3. TELLING THE READER HOW TO WRITE. A tool page is read, not authored. It
+ *      says what is true; it does not instruct a future editor to "be sure to
+ *      mention" a fact.
+ *
+ * In every case the test is the same: does the sentence describe the SOFTWARE
+ * (keep) or does it describe the PEOPLE who built or will edit it (remove)?
+ */
+export const DOC_VOICE_RULES: ReadonlyArray<{ name: string; pattern: RegExp; why: string }> = [
+  {
+    name: "maintainer-narration",
+    pattern: /\bthe owner(?:'s|\s+(?:wanted|asked|said|decided|required|chose|instructed|preferred|told|intended))|\bper the owner\b/i,
+    why: "state what the software does; do not narrate who asked for it",
+  },
+  {
+    name: "repair-history",
+    pattern: /\b(?:This|It) (?:used to|did not|previously)\b|\bbefore this,?\b|\bwas previously (?:refused|required|returned|silent)\b|\bit was (?:refused|silently)\b/i,
+    why: "describe the current behaviour; the defect history belongs in the ledger",
+  },
+  {
+    name: "author-addressee",
+    pattern: /\b(?:do not|don't|never) (?:write|add|say|use|mention|claim)\b|\bbe sure to (?:mention|note|say)\b|\byou (?:must|should|need to) (?:write|mention|note)\b/i,
+    why: "a reference page is read, not authored — it states facts, it does not brief an editor",
+  },
+  {
+    name: "campaign-issue-id",
+    pattern: /\b(?:ANLZ|SRCH|GRPH|IMPACT|IMP|VIZ|UNIQ|ASK|SEC|PATT|HLTH|DOC|IDX|SYS|M[0-9]{2})\-[0-9]{2,4}\b/,
+    why: "issue identifiers are campaign bookkeeping, not documentation of the software",
+  },
+]
+
 function renderReference(tool: any): string {
   const schema = JSON.stringify(tool.inputSchema, null, 2)
   const examples = tool.documentation.examples.map((example: unknown) => `\`${JSON.stringify(example)}\``).join("\n\n")
@@ -302,7 +383,7 @@ function renderReference(tool: any): string {
     "-->",
     "",
   ].join("\n")
-  return `${authorHeader}# \`${tool.name}\`\n\n${tool.description}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${tool.performance}\n\n## Safety\n\n${tool.safety}\n\n## Evidence Semantics\n\n${tool.evidence}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${stalenessSection(tool)}\n\nThis page is generated from the executable registry and curated documentation. Regenerate THIS page with \`npx tsx script/verify-tool-docs.ts --only ${tool.name} --write\` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (\`--write --all\`); a bare \`--write\` refuses and names every artifact it would rewrite (SYS-015).\n`
+  return `${authorHeader}# \`${tool.name}\`\n\n${tool.description}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${tool.performance}\n\n## Safety\n\n${tool.safety}\n\n## Evidence Semantics\n\n${tool.evidence}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${stalenessSection(tool)}\n\nThis page is generated from the executable registry and curated documentation. Regenerate THIS page with \`npx tsx script/verify-tool-docs.ts --only ${tool.name} --write\` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (\`--write --all\`); a bare \`--write\` refuses and names every artifact it would rewrite.\n`
 }
 
 // M56.T1 (#781): the website's tool reference is generated HERE, in the same
