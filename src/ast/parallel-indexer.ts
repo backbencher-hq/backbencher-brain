@@ -166,6 +166,7 @@ import {
 import { retargetCrossFileOverrides } from "./override-retarget"
 import { retargetJuliaMethodTableBindings } from "./julia-binding-collapse"
 import { claimOwnerCarryingTargets, resolveMemberTargetsByOwner } from "./member-owner-resolution"
+import { resolveRubyModuleOwners } from "./ruby-module-owner-resolution"
 import { resolveMarkdownStructuralReferents } from "./markdown-structural-referent"
 import { reconcilePhpProjectOverrides } from "./php-project-overrides"
 import { reconcilePhpTypeTargets } from "./php-type-resolution"
@@ -15138,6 +15139,28 @@ export async function runBoundedPostProcessing(
     const _t = Date.now()
     try {
       const owners = resolveMemberTargetsByOwner(rawDb as any, projectId, { reconcile: true })
+      // RUBY-SCOPED, AND DELIBERATELY A SEPARATE PASS RATHER THAN A WIDER `CLASS_LIKE`.
+      //
+      // `resolveMemberTargetsByOwner` resolves a receiver-carrying row only against owners in
+      // CLASS_LIKE = [class, interface, trait, enum], which is the kind filter the php reason-census
+      // priced. Ruby's `Sinatra::Helpers`, `Sinatra::ContentFor` and a test harness's
+      // `RouteAddedTest` are `symbol_type='module'`, so every such row misses the owner lookup and
+      // keeps a withdrawal it should not have. Measured: 49 withdrawn ruby rows have a target
+      // declared under the same owner in the same file, 45 of them module-owned.
+      //
+      // Widening CLASS_LIKE would move php/ts/js/java/python in the same commit; this pass's only
+      // door is `lower(sf.language)='ruby'`, so no other language can change. See
+      // `ruby-module-owner-resolution.ts` for the rule and the measured decline counts (181 of 287
+      // module-owned rows stay declined because several modules share the owner spelling).
+      let _rubyMod: any = null
+      try {
+        _rubyMod = resolveRubyModuleOwners(rawDb as any, projectId)
+        if (_rubyMod.bound > 0) {
+          log.info("ruby module-owner bindings", { bound: _rubyMod.bound, scanned: _rubyMod.scanned })
+        }
+      } catch (e: any) {
+        log.warn("ruby module-owner resolution skipped", { error: e?.message ?? String(e) })
+      }
       // The markdown lane's structural-referent arm. It resolves the two classes of markdown
       // referential edge whose referent is a TERMINAL FACT about the file model — a link whose
       // target IS a published document symbol named by its own relative_path, and a `#fragment`

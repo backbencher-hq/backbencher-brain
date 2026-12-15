@@ -940,3 +940,102 @@ row"* — is satisfied by the first branch. **Ruby passes criterion 3.**
 The reactivation quoted ruby **GAP 1,764**; this store reads **1,953** post-relay. A scan of every
 `brain.db` on the box finds no store reading 1,764 — the same monotone offset as the 297
 Rakefile/Gemfile scoping split (§14), not a different corpus.
+
+---
+
+## 18. THE MODULE-OWNER FIX — 29 bound, ruby-path only, `CLASS_LIKE` untouched
+
+### The change
+
+New pass `src/ast/ruby-module-owner-resolution.ts`, wired into the pipeline immediately after
+`resolveMemberTargetsByOwner`. **`CLASS_LIKE` was not touched**, so php/typescript/javascript/java/
+python cannot move. The only door into the new pass is `lower(sf.language) = 'ruby'`, asserted in its
+SQL, and a store with no ruby rows costs one indexed query.
+
+Rule (deliberately narrower than "a module declares it"):
+1. `calls`, ruby-sourced, unbound, carries `metadata.owner`;
+2. **exactly one** `symbol_type='module'` carries that name;
+3. **exactly one** member of it carries the leaf name, and its kind is callable
+   (`method`/`function`/`constructor`).
+
+On binding it **removes** `bindingPolicy` (a bound row carrying `withdrawn-%` is the contradiction the
+typescript lane paid for: 294,494 rows) and records `bindingBasis='ruby-module-owner'`, where a
+binding's evidence belongs.
+
+### Applied to the live store — invariant asserted, not observed
+
+```
+BEFORE resolved: 9,761
+pass: {"scanned":528,"bound":29,"ownerNotAModule":279,"ownerAmbiguous":177,
+       "noSuchMember":30,"memberAmbiguous":0,"notCallable":13}
+AFTER  resolved: 9,790
+INVARIANT: resolved rose by exactly bound (+29)  PASS
+bound rows still carrying a withdrawn-% policy: 0  PASS
+IDEMPOTENCE rerun: bound=0  PASS
+```
+
+### Why 29, not 48 — the reconciliation, stated rather than smoothed
+
+§16 measured **48** withdrawn rows whose target is declared same-owner same-file. The pass binds
+**29**. Every step is accounted for:
+
+| | rows |
+|---|---:|
+| matched (§16) | **48** |
+| owner is a `module` (the remaining 1 is class-like, a different question) | 47 |
+| **declined: several modules share the owner spelling** | **−14** |
+| boundable by the single-module rule | 33 |
+| **declined: the only member is a `property` (`attr_accessor`), not callable** | **−4** |
+| **BOUND** | **29** |
+
+The 4 declined are all `Sinatra::Delegator.target`, declared `attr_accessor :target` at
+`lib/sinatra/base.rb:2120`. Admitting a property into a `calls` resolution is the rule the ts lane
+already priced (TS-T1: only when the stored `return_type` declares a callable type); **ruby publishes
+no `return_type` for an `attr_accessor`**, so these 4 stay declined and are NAMED here rather than
+given an invented rule.
+
+The 14 declined on shared spelling are the 181-class the §16 note predicted (`Helpers` is both
+`Sinatra::Helpers` and `Sinatra::RespondWith::Helpers`); a shared owner name is a guess and this pass
+does not guess.
+
+### Source-verified bindings
+
+```
+RouteAddedTest.procs        :16 uses,  :6  'def self.procs ; @procs ; end'
+ContentFor.content_blocks   :135 uses, :191 'def content_blocks'
+IntegrationStartHelper.wait_timeout :62 uses, :52 'def wait_timeout'
+```
+
+### Falsification: 7/7 PASS, and proven able to FAIL
+
+`validation/ruby-lane/module-owner-falsification.ts`, four arms on a copy of the live store:
+
+| arm | planted | expected | result |
+|---|---|---|---|
+| A | single module, one callable member | BIND | **PASS**, landed on the intended declaration, cleared the policy, recorded its basis |
+| B | owner names **two** modules | refuse | **PASS** |
+| C | module declares no such member | refuse | **PASS** |
+| D | only a `property` member | refuse | **PASS** |
+
+**Mutation test (a falsifier that cannot fail is decoration).** I removed the ambiguity guard and made
+the pass bind any member of the module — a guessing pass. The falsifier then **FAILED on C and D while
+still passing A**, exactly as it must. The pass was restored and re-verified.
+
+*One harness correction worth recording:* the first version planted its rows on whatever module the
+store returned first, which was a **yaml** module (`.rubocop.yml`), so the POSITIVE arm failed for the
+harness's reason rather than the pass's. The harness now selects a **ruby** source explicitly — the
+same "test the interface the code actually sees" lesson as §12.
+
+### Final ruby-scoped census (16,693 row of record)
+
+| | rows |
+|---|---:|
+| resolved | **8,998** |
+| external | 4,103 |
+| by_design | 1,639 |
+| **GAP** | **1,953** |
+| **RAW** | **53.90%** |
+| **NET** | **71.47%** |
+
+The 29 bindings moved `by_design` → `resolved`, leaving GAP unchanged at 1,953 — a rebind improves
+coverage, and GAP is the "nobody looked" column, which this pass does not clear.
