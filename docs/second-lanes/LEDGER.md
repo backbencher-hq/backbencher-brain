@@ -784,6 +784,44 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.76 ERLANG MEETS ALL SEVEN — and criterion 4 changed from a REFUSED claim to a QUOTABLE one (2026-12-15)
+
+**Seven of ten lanes now meet all seven criteria.** The interesting part is not the seventh lane; it is that
+erlang's criterion 4 was *refused* twice before it was earned.
+
+```
+STORE-BINDING: DECIDED 14,187 · WRONG 46 · 0.324%   quotable
+
+ARM 1 plant-target      :      0 decided  (ABSENT, not wrong)
+ARM 2 plant-plant       :  6,588 decided · 45 unbound + 1 bound to the WRONG symbol
+ARM 3 control-open      :  7,599 decided · 0 external call bound to a project symbol
+ARM 4 self-contradiction:      1 store-wide
+WITHDRAWN, excluded     :  5,478 reachable
+```
+
+**The history matters more than the figure.** First there was no oracle; then a store-free oracle measured
+**0.230% emission fidelity** and explicitly refused criterion 4, because a measurement in the wrong pass is
+indistinguishable from one that does not work (§1.65). Only once the lane had a STORE could the same three arms be
+asked of the store — and then the claim was available.
+
+**ARM 1 is ABSENT, not wrong, and that distinction is why the number is quotable at all.** The store holds 281
+include rows and **zero** are bound, because **no `.hrl` file carries a file-identity symbol** (verified: 0 among
+`.hrl` files). An include *cannot* bind in this store's symbol space. Scoring it would have produced **150 of 150
+wrong** and a fake catastrophic defect; those 294 rows are counted undecidable instead.
+
+**Three traps, each one previously paid for in another lane:**
+- the INNER JOIN would have deleted **217 file-level rows** and manufactured wrongness — row-id recovery took
+  covered rows 37,851 → **38,068, unrecoverable 0**;
+- exactly **1** bound-AND-`isExternalTarget` row exists, held as its **own arm** rather than folded into numerator
+  or denominator — the scala lesson (§1.72, 5,806 rows) applied to a lane where the count is 1;
+- **7,480** `refused-r1-bare-leaf-unscoped` rows are **WITHDRAWN** (bound, then refused with a reason) and held out
+  of the rate rather than counted as misses. That is defect 4b's population, reported not scored.
+
+**Two instrument bugs were caught before quoting**, both the instrument and neither the analyzer: ARM 3's
+line-scoped test condemned a correct local call sitting beside an external one **446 times** (the source oracle's
+correction 3b, re-paid from scratch), and a wrong-target bind had been dropped from the numerator (46 → 45) — a
+wrong-target bind is the worst kind and is now counted.
+
 ### 1.75 FIVE OF SEVEN LANES ARE NOW AT 6/7 OR 7/7 — and two of the three gains came from an overclaim check (2026-12-15)
 
 | lane | criteria | note |
