@@ -355,15 +355,41 @@
       "partialReason": "measured 2026-12-15 in .tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db: status=partial, time_updated 2026-12-07T22:47:17Z, 1 parse error; 156 stored files; derived rows present (FTS 5,421; health row)."
     },
     "ruby": {
-      "wrongRate": 0.00931,
+      "wrongRate": 0.004352,
       "state": "QUOTABLE",
-      "population": 9281,
-      "decided": 4833,
-      "wrong": 45,
-      "ok": 4409,
-      "unverifiable": 4448,
-      "coverage": "100% judged of 9,281 resolved; 47.93% of them UNVERIFIABLE and never counted as OK",
-      "evidence": "validation/ruby-lane/RUBY-WHOLE-POPULATION.md",
+      "population": 8998,
+      "decided": 4596,
+      "wrong": 20,
+      "ok": 4576,
+      "unverifiable": 4402,
+      "coverage": {
+        "scope": "ruby source-scoped (symbol-sourced 10,867 + file-level 5,826 whose row-id path is a ruby file) = 16,693 edges",
+        "edges": 16693,
+        "resolved": 8998,
+        "external": 4103,
+        "byDesign": 1639,
+        "gap": 1953,
+        "raw": 0.539,
+        "net": 0.7147,
+        "fleet16Filter": {
+          "edges": 16396,
+          "resolved": 8958,
+          "external": 4060,
+          "byDesign": 1614,
+          "gap": 1764,
+          "raw": 0.5464,
+          "net": 0.7262,
+          "note": "fleet16 keeps a file-level row only when the recovered path ends .rb/.rake/.gemspec; the 297 dropped rows are Rakefile/Gemfile files (189 of them GAP) - a narrower definition, not a different store."
+        },
+        "wholeStore": {
+          "edges": 17877,
+          "resolved": 9790,
+          "external": 4495,
+          "byDesign": 1639,
+          "gap": 1953
+        }
+      },
+      "evidence": "validation/ruby-lane/RUBY-CERTIFICATION-RECONCILIATION.md; validation/ruby-lane/RUBY-WHOLE-POPULATION.md",
       "verifier": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "perType": {
         "uses": "48.33% (246/509)",
@@ -377,14 +403,47 @@
         "mixes_in": "0.00%",
         "exports": "0.00%"
       },
-      "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here. ROUND-8 CORRECTION: the 8.770% was a VERIFIER DEFECT, not a resolver defect. 379 of 424 wrong verdicts were the checker's own blind spots \u2014 chiefly enclosing_class() taking max-indent rather than the lexical frame (236 rows) and the store recording owners dotted (Stream.@front) while the model is ::-qualified (Sinatra::Helpers::Stream). Corrected 424/4,833 -> 45/4,833 = 0.931%, denominator unchanged. Nine defects enumerated in validation/ruby-lane/RUBY-RATE-AUDIT.md. The falsification control still returns WRONG on planted wrong claims (9/9), so blind spots were removed, not verdicts. TWO of the lane's earlier examples were themselves falsified \u2014 middleware_test.rb:30 binds MiddlewareTest.@app (its own class, correct), NOT Sinatra::Base.@app. Lead correction: the largest real group is labelled \"imports 21/21\" in the audit but the store has ZERO ruby imports rows \u2014 they are calls (12) and contains (3); the substance stands (a `require` naming a module is not a call to that name) but a fix must target calls.",
-      "measuredAt": "2026-12-10",
+      "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here. ROUND-8 CORRECTION: the 8.770% was a VERIFIER DEFECT, not a resolver defect. 379 of 424 wrong verdicts were the checker's own blind spots \u2014 chiefly enclosing_class() taking max-indent rather than the lexical frame (236 rows) and the store recording owners dotted (Stream.@front) while the model is ::-qualified (Sinatra::Helpers::Stream). Corrected 424/4,833 -> 45/4,833 = 0.931%, denominator unchanged. Nine defects enumerated in validation/ruby-lane/RUBY-RATE-AUDIT.md. The falsification control still returns WRONG on planted wrong claims (9/9), so blind spots were removed, not verdicts. TWO of the lane's earlier examples were themselves falsified \u2014 middleware_test.rb:30 binds MiddlewareTest.@app (its own class, correct), NOT Sinatra::Base.@app. Lead correction: the largest real group is labelled \"imports 21/21\" in the audit but the store has ZERO ruby imports rows \u2014 they are calls (12) and contains (3); the substance stands (a `require` naming a module is not a call to that name) but a fix must target calls.\n\nRE-MEASURED 2026-12-15 (RUBY-CERTIFICATION-RECONCILIATION.md): the recorded 0.931% (45/4,833 decided, 12-10) does NOT survive the 12-15 reindex. Current store, ruby source-scoped: 8,998 resolved = 4,576 OK + 20 WRONG + 4,402 unverifiable (48.92%); wrong_rate 0.435% (20/4,596 decided), all 20 in `imports` (a `require` bound to a same-named method: require 'uri' -> Helpers.uri, require 'logger' -> CustomLogger.logger, require 'nokogiri' -> Templates.nokogiri). THE 21/21 NOTE CORRECTION IS WITHDRAWN AND WAS WRONG IN BOTH HALVES: the audit store (9,281 resolved) DID hold 21 resolved `imports` rows (file-level, source_symbol_id NULL), and the rows at those require lines were imports 21 + references 21, calls 2, contains 0 - so 12+3=15 was never 21 and the fix targets `imports`, not calls. The 'imports rows = 0' observation is true only for symbol-sourced rows (fleet instrument joins via source_symbol_id, so it cannot see the 100 file-level imports rows). fleet16 filter (16,396 edges) vs ruby source-scoped (16,693): the 297-row difference is Rakefile/Gemfile file-level rows; the 189 GAP difference is those rows' GAP.",
+      "measuredAt": "2026-12-15 (re-measured read-only on the current store; RUBY-CERTIFICATION-RECONCILIATION.md)",
       "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "storeStatus": "complete",
       "corpus": "ruby-sinatra",
       "store": ".tmp-un3/ruby \u00b7 status complete \u00b7 17,877 edges \u00b7 9,281 resolved",
-      "resolved": 4833,
-      "judgedPopulation": 4833
+      "resolved": 4596,
+      "judgedPopulation": 4596,
+      "historicalRecorded": {
+        "wrong": 45,
+        "decided": 4833,
+        "wrongRate": 0.00931,
+        "measuredAt": "2026-12-10",
+        "note": "superseded: measured on the pre-2026-12-15-reindex store; the 12-15 reindex moved the population (resolved 9,281 -> 8,998 ruby-scoped)."
+      },
+      "gap": {
+        "total": 1953,
+        "fleet16Total": 1764,
+        "dispositions": {
+          "bare-name-calls-no-owner": 659,
+          "receiverVar-present": 494,
+          "test-DSL-not-in-closed-vocabulary": 494,
+          "require-import-manifest-gated": 286,
+          "instantiates-mixes_in-other": 20
+        },
+        "note": "0 of 1,953 GAP rows name a project symbol; 0 carry bindingPolicy; per-kind: calls 1,609, references 183, imports 103, instantiates 50, mixes_in 6, extends 1, uses 1."
+      },
+      "criterionStatus": {
+        "1-no-unknown": "PASS (1,953 GAP itemised, 0 name a project symbol)",
+        "2-no-unexplained": "PASS (every unresolved row in external/by_design/GAP; unregisteredPolicySql = 0)",
+        "3-no-ambiguous": "PASS (ambiguous-name-only 0; the 217 were r's)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "PASS (prod->test resolved 0 symbol + 0 file)",
+        "6-all-kinds": "PASS (10 kinds; every kind resolved or GAP cause)",
+        "7-resolved-correctly": "PASS on measurement (0.435%, 20/4,596 decided; falsifier 9/9) / PARTIAL on the D12 arm clause (control triad not run for ruby)",
+        "8-no-regex": "PASS (no new regex; manifest reader is the parser)",
+        "9-best-perf": "PASS (recorded: 204 files, 45.3s)",
+        "10-coverage": "PASS (scope + denominators stated: 16,693 ruby-scoped; RAW 53.90% / NET 71.47%)"
+      },
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "the recorded 0.931% (45/4,833, 12-10) was superseded by the 12-15 reindex; re-measured on the current store: 0.435% (20/4,596 decided). Still NOT-DONE: criterion 7's control-arm clause is PARTIAL under D12 (the three-arm triad not run for ruby, as in all second-lanes); 20 wrong `imports` rows remain (require bound to a same-named method, e.g. require 'uri' -> Helpers.uri); the 21/21 registry note is WITHDRAWN - the audit store HAD 21 resolved imports rows (file-level, source NULL) and the fix targets `imports`, not calls. The recorded 0.931% was re-measured as 0.435%; state QUOTABLE is restored on that measured figure, but certification is NOT claimed."
     },
     "python": {
       "wrongRate": 0.0023,
@@ -646,7 +705,7 @@
       "instrument": "validation/r-lane/verify_r_whole_population.py",
       "storeStatus": "partial",
       "state": "RECORDED-NOT-QUOTABLE",
-      "evidence": "validation/r-lane/R-WHOLE-POPULATION.md",
+      "evidence": "validation/r-lane/R-CERTIFICATION-RECONCILIATION.md; validation/r-lane/R-WHOLE-POPULATION.md",
       "falsification": "validation/r-lane/FALSIFICATION.json",
       "perType": {
         "calls": "1.471% (6/408)",
@@ -662,25 +721,48 @@
       "coverage": {
         "raw": 0.346,
         "net": 0.457,
-        "caveat": "Only 1,286 of 3,960 examined rows are DECIDABLE; 2,674 (67.53%) are UNVERIFIABLE, 2,612 of them file-level contains rows with no source symbol for the owner-link test. NO ONE MAY QUOTE R's COVERAGE WITHOUT THIS CAVEAT."
+        "scopes": {
+          "symbolicRSource": {
+            "edges": 7294,
+            "resolved": 637,
+            "external": 2124,
+            "byDesign": 2189,
+            "gap": 2344
+          },
+          "fleetScope": {
+            "edges": 11289,
+            "resolved": 3910,
+            "external": 2739,
+            "byDesign": 2234,
+            "gap": 2406
+          },
+          "fullRScope": {
+            "edges": 11391,
+            "resolved": 3960,
+            "external": 2789,
+            "byDesign": 2236,
+            "gap": 2406
+          }
+        },
+        "caveat": "Only 1,286 of 3,960 examined rows are DECIDABLE; 2,674 (67.53%) are UNVERIFIABLE, 2,612 of them file-level contains rows with no source symbol for the owner-link test. NO ONE MAY QUOTE R's COVERAGE WITHOUT THIS CAVEAT. RAW 34.6% / NET 45.7% are the full-R scope (11,391). Note the 197 round-14 withdrawals moved 197 rows from resolved to by_design (resolved 4,157 -> 3,960; by_design 2,039 -> 2,236); the stale pre-withdrawal numbers also closed arithmetically."
       },
       "doneDecision": "validation/r-lane/R-DONE-DECISION.md",
       "decisionState": "NOT-DONE",
       "storeState": "REBUILT 2026-12-13 06:xx. 25,090 relationships, 126,236 symbols, 809 files, quick_check ok. All 11 derive phases green on the Lead's run; verified independently by this lane.",
       "caveatsDoc": "validation/r-lane/R-CAVEATS-RESOLVED.md",
       "criterionStatus": {
-        "1_noUnknown": "PASS (projected) - ggproto edges now emitted; clean extends=9 over 130 real edges is gone",
-        "2_noUnexplained": "FAIL (strict per-row reading; RE-MEASURED 2026-12-15) - 17 of 2,344 symbol GAP rows carry an empty-string reasonCode ('') and 60 of 62 file-level GAP rows carry no reasonCode: 77 of 2,406 lack one; 2,327 symbol + 2 file carry a reasonCode. 0 GAP rows carry bindingPolicy (the fleet instrument defines a GAP row as one with no bindingPolicy). The stored '2,171 of 2,344' figure was stale. Cheap pure backfill still required for the 77.",
-        "3_noAmbiguous": "PASS (RE-MEASURED 2026-12-15) - rows with metadata.bindingBasis='ambiguous-name-only': 546 total, 0 bound (all 546 are unbound/refused). The stored 'FAIL - 328 rows bound ambiguous-name-only' text was stale.",
-        "4_noAbsent": "PASS",
-        "5_bothDirections": "PASS",
-        "6_allKinds": "PASS (projected) - ggproto modelled in 05ea1f495",
-        "7_resolvedCorrectly": "PROJECTED PASS, contingent on the rate not rising",
-        "8_noRegex": "PASS",
-        "9_perf": "PASS",
-        "10_coverageStated": "PASS"
+        "1_noUnknown": "PASS (GAP 2,406; 0 of 2,406 name a project declaration; control 1,988 of 7,182 unresolved do)",
+        "2_noUnexplained": "FAIL strict per-row / PASS class-level - 77 of 2,406 GAP rows carry no reasonCode: 17 symbol (empty string '') + 60 file-level (NULL); 2,327 symbol + 2 file carry one",
+        "3_noAmbiguous": "PASS - ambiguous-name-only 546 total, 0 bound (349 refused + 197 withdrawn); 20 sole-R-candidate + 111 namespace-reach are resolved",
+        "4_noAbsent": "PASS - dangling target_symbol_id 0",
+        "5_bothDirections": "PASS - symbol prod->test 0; all four cells measured both scopes",
+        "6_allKinds": "PASS - 8 kinds emitted; zero-kind rulings named",
+        "7_resolvedCorrectly": "PASS measured - 8 WRONG of 1,286 decided = 0.622%; falsifier PASS both ways; falsifier/plant arms per R-TEN-CRITERIA-FINAL.md",
+        "8_noRegex": "FAIL strict - 1 live regex at src/ast/real-r-analyzer.ts:1107 (/^[A-Za-z.][A-Za-z0-9._]*$/), introduced by 05ea1f495; confirmed by the M12 regex census (real-r-analyzer.ts:1107, 1 usage); the recorded '0 live regex' is stale",
+        "9_bestPerf": "PASS on perf (809 files, 0 errors, 0 timeouts, 163,758 ms) but store status partial with 12 phase errors",
+        "10_coverage": "PASS with caveat - 45.7% NET / 34.6% RAW (fleet scope); 1,286 of 3,960 decidable"
       },
-      "measuredAt": "2026-12-13 (post-rebuild + guard 0d87cff41 applied directly, both directions verified)",
+      "measuredAt": "2026-12-15 (re-measured read-only; R-CERTIFICATION-RECONCILIATION.md)",
       "metadataPasses": {
         "module": "src/ast/r-binding-metadata-passes.ts",
         "selfTest": "npx tsx src/ast/r-binding-metadata-passes.ts --self-test",
@@ -746,11 +828,26 @@
       },
       "gap": {
         "total": 2406,
-        "note": "corpus boundary: 0 of 2,406 name a project declaration (control: the same join over all 7,182 unresolved returns 1,988, so it is not inert). Itemised: namespaced pkg::fn 359, names a top-level corpus declaration 0, proven package fn 312, member-access fields 171, absent base-R/unimported 1,564."
+        "symbolLevel": 2344,
+        "fileLevel": 62,
+        "lacksReasonCode": {
+          "symbol": 17,
+          "file": 60,
+          "total": 77,
+          "note": "17 symbol rows carry an empty-string reasonCode (''), 60 file-level rows carry NULL; 2,327 symbol + 2 file carry one."
+        }
       },
       "partialReason": "measured 2026-12-15 in .tmp-r-lane/projects/c2f62d5408a8cc747accd26132610e6a10ab6a64/brain.db (2.58GB, WAL 0): status=partial, time_updated 2026-12-13T10:33:18Z, 12 errors across relationships/enrichment/gravity/health/integrity/contentFts (2 each). Derived rows present: FTS 126,236; health updated 2026-12-13T11:06:01Z; 20,993 enriched rows; patterns factory_consumer 23 + adapter 1. A green --post on 2026-12-14 (10 phases, 459s, exit 0) wrote those derived rows and left status partial.",
-      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence.",
-      "externalRowsWithoutBindingPolicy": 25
+      "decisionStateReason": "re-measured 2026-12-15: NOT certified 10/10 as the store stands. Two strict FAILs: criterion 2 (77 of 2,406 GAP rows lack a reasonCode: 17 symbol empty-string + 60 file-level null) and criterion 8 (1 live regex at src/ast/real-r-analyzer.ts:1107, introduced by 05ea1f495; the recorded '0 live regex' is stale). Plus status partial with 12 phase errors (--post cannot promote). Six clean PASS (1,3,4,5,6,7), criterion 10 PASS with caveat. Live store: 11,391 = 3,960 resolved + 2,789 external + 2,236 by_design + 2,406 GAP; 8 WRONG of 1,286 decided = 0.622%. The recorded criterion-3 FAIL (328 bound ambiguous) was stale: 546 ambiguous-name-only rows total, 0 bound. The recorded criterion-2 '2,171 of 2,344' was stale: 77 of 2,406.",
+      "externalRowsWithoutBindingPolicy": 25,
+      "noRegexLive": {
+        "count": 1,
+        "file": "src/ast/real-r-analyzer.ts",
+        "line": 1107,
+        "source": "/^[A-Za-z.][A-Za-z0-9._]*$/",
+        "introducedBy": "05ea1f495",
+        "census": "validation/m12/results/regex-census.json perFile real-r-analyzer.ts:1107 (1 usage); strict gate reports UNJUSTIFIED"
+      }
     }
   },
   "_quotableCount": 10,
