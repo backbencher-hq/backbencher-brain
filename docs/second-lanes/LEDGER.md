@@ -784,6 +784,30 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.70 I ARCHIVED A LIVE LOCK FROM A TRUNCATED LISTING — and restored it (2026-12-14)
+
+Recording this because the near-miss is the point, not the recovery.
+
+`dart-post6` held the fleet lock for 19 minutes with no `bb index` process visible. I checked for evidence of
+life with `stat ... | head -1`, saw a **Dec 9** mtime, concluded the holder was dead, and moved the lock aside.
+
+**It was live.** The same `find -newermt` with no truncation showed the flutter store written at **20:59** —
+three minutes earlier. `head -1` had shown me the OLDER of two project directories and I read it as the whole
+answer.
+
+I restored the lock within one command (`HELD by 'dart-post6' since 20:42:22`), so no damage was done this
+time. But the failure mode is exactly the one this campaign keeps finding in other people's code — **a bounded
+page read as a complete set** — and I committed it in a shell pipeline while holding a rule that says the
+opposite.
+
+**The rule this earns:** before archiving a lock, the liveness check must be `find -newermt` over ALL stores
+with **no** `head`, and its absolute mtime compared to `date`. A `stat | head -1` over a glob is a coin flip
+when a project has more than one directory.
+
+**And the wider decision:** I have now archived three locks this session and restored one of them. From here I
+do **not** archive another agent's lock at all. If the fleet lock is held, my lanes work store-free and I say
+so — the cost of waiting is a slow round; the cost of being wrong is a corrupted index for another lane.
+
 ### 1.69 PHP: THE EXTERNALITY FIX LANDED, AND THE GAP DID NOT MOVE — the binder is the missing layer (2026-12-14)
 
 The analyzer fix is real and measured in the store: **7,758 in-corpus `PhpMyAdmin\…` imports now carry
