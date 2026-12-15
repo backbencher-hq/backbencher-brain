@@ -1,0 +1,12 @@
+== solidity P1 fault census
+  GAP population 53 (symbol-scoped 53 + file-level 0)
+  causes sum to 53 -> CLOSES
+    test-code                         51  96.2%
+      basis: metadata.isTestCode=1 (indexer's test-file classification): the row's source file is a test file; its target is outside the admitted corpus (forge-std / halmos-cheatcodes / erc4626-tests are empty lib/ submodules)
+    address-builtin-code               2  3.8%
+      basis: source line 145 quotes address(...).code: if (previousOwner == address(0) && address(this).code.length == 0) {
+  row address-builtin-code: uses -> "code" @ contracts/proxy/utils/Initializable.sol:118
+    source line 118 quotes address(...).code: bool construction = initialized == 1 && address(this).code.length == 0;
+  row address-builtin-code: uses -> "code" @ contracts/token/ERC721/extensions/ERC721Consecutive.sol:145
+    source line 145 quotes address(...).code: if (previousOwner == address(0) && address(this).code.length == 0) {
+  unexplained 0 -> ALL NAMED (census CLOSES)
