@@ -15,7 +15,7 @@ contract: closes    cross-check: agrees
 | 1 | contract closes on a **lead** re-run | **MET** | `denominator.ts clojure` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **MET** | **both** ratios on one line. 15,408 external all carry `externalReason`; 3,783 `by_design` all carry `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | GAP 306 = 5 named causes summing exactly (resolver-miss-bare-call 289 · interop-member 8 · interop 4 · target-symbol-not-stored 3 · imported-class-heritage 2). `unexplained` 0 |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **MET (as a measurement)** | **3,843 decided · 2,797 wrong · 72.782%**; ARM 3 control-open 467 decided · **0** wrongly bound |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **MET (as a measurement)** | **3,843 decided · 2,797 wrong · 72.782%** — measured over `<corpus-root>/mcp/backbencher-brain/.corpus3/clojure-clojurescript` (the oracle's own default, `oracle-clojure.ts:40`; 296 `.clj`/`.cljc`/`.cljs` sources, and all 382 store files resolve under this root — verified 0 missing); ARM 3 control-open 467 decided · **0** wrongly bound |
 | 5 | no regex added | **MET (after a fix this round)** | 1 construct found and removed — `/[\[\]\s]/.test(libName)` replaced by the analyzer's own `isPublishableName` character scan |
 | 6 | mutant fails when the fix is reverted | **MET** | **all four falsifiers exit 0** (below), each observed RED when reverted in its own commit |
 | 7 | docs match the code | **MET (after fixes)** | CLJ-D98/D99 documented; the false "Regex inventory: None." corrected; recorded GAP 458→306 arm added |

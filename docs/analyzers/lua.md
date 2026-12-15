@@ -2039,6 +2039,14 @@ analyzer now produces.
 | resolver fixed (store as found) | 134 · 14 | 1123 · 16 | 9 · **0** | 1266 | 30 | 2.370% |
 | + analyzer claims modelled (post-reindex) | 134 · **0** | 1123 · 16 | 9 · **0** | 1266 | 16 | 1.264% |
 | + the oracle's own two instrument defects fixed | **134 · 0** | **812 · 0** | **9 · 0** | 955 | **0** | **0.000%** |
+| **the CERTIFIED row** (re-measured 2026-12-15, `oracle-lua.out.txt`) | **146 · 36** | **808 · 2** | **9 · 3** | **963** | **41** | **4.258%** |
+
+The 0.000% row above is the *projection* the oracle reached once its own two instrument defects were fixed; it is
+**not** the quotable number and must never be quoted as the lane's wrong-rate. The certified, quotable reading is
+the bolded row: **963 decided · 41 wrong · 4.258%** over `<corpus-root>/bb_tests/repositories/plenary.nvim`
+(113 `.lua` files, the oracle's own default at `oracle-lua.ts:35`), which is what `DONE-AUDIT.md` criterion 4
+cites. The two rows differ because the instrument fixes moved the arm populations (ARM 1 134→146, ARM 2 1123→808,
+pooling to 955 vs 963 decided), not because the analyzer regressed.
 
 #### The last 16 were the ORACLE, not the analyzer
 
