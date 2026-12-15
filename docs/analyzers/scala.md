@@ -661,16 +661,23 @@ own attempts at the class-disjointness control were themselves the defect they w
 
 ## ARM 3 control-open: 182 wrong bindings are RESOLVER-side (measured 2026-12-14, re-derived 2026-12-15)
 
-### ⚠ CRITERION 4 IS **NOT MET** — 14.338% wrong, and the ARM 4 contradiction (measured 2026-12-15)
+### ⚠ CRITERION 4 IS **NOT MET** — 9.690% wrong after p5 (was 14.338%)
 
 **This is the finding the page most needs and least wants, so it is stated before the mechanism that
-explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) measures, over
-**17,255 decided** rows — **re-derived 2026-12-15 against the current store**, superseding the
-17,240 · 2,473 · 14.345% this page previously carried:
+explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reads, against
+the **current store of record** (p5 applied — see §"Defect 5 recovered as a lane-owned post-index
+pass" below):
 
 ```
-DECIDED 17,255 · WRONG 2,474 · 14.338%
+DECIDED 16,367 · WRONG 1,586 · 9.690%      ARM 4 888 -> 0
 ```
+
+> **Superseded figures, kept so the movement is auditable.** Before p5 the same oracle read
+> **DECIDED 17,255 · WRONG 2,474 · 14.338%** — and before the C12 oracle fix, 17,240 · 2,473 ·
+> 14.345%. p5 retracted the 1,855 stale external claims whose own bindings refuted them, which
+> retired the 888 ARM 4 rows from the decided population; **it changed no binding** (bound-row count
+> 870,533 -> 870,533 and a SHA-256 over all bound rows identical before and after). The paragraphs
+> below describe the pre-p5 state and are kept for that reason.
 
 > **Why the number moved, and why it moved the way it did.** The oracle's declaration regex rejected
 > SCOPED access modifiers (`private[scala]`), hiding 283 corpus declarations from three arms. The fix
