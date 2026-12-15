@@ -1724,6 +1724,60 @@ control rows, 0 claimed. Both falsifier directions were run RED: reverting the s
 (a)+(b2); deleting the `ctx.declaredTypes` guard fails (b2) with
 `string()` claimed external.
 
+**NOT LANDED IN THE STORE — the fix is proven on a FRESH PARSE, and the store is STALE.**
+Every figure in the paragraph above comes from `verify-builtin-types.ts`, which calls
+`ASTEngine.parseFile` directly and imports nothing from a store. The committed rebar3 store
+(`.tmp-erlang-first/…/brain.db`, 303 files) PREDATES ER-D51 and still carries
+**0** rows stamped `erlang-builtin-type` (verified: `brain_relationship` like-match = 0). The
+2,189 `type-reference-undeclared` GAP rows are therefore still GAP **in that store**, and the
+1,706-row recovery is a prediction about the next index, not a measurement of this one. Re-indexing
+is outstanding and is what would move the class.
+
+## Known OTP behaviour externality (ER-D53)
+
+A `-behaviour(gen_server)` edge targets a callback module that **cannot** be declared in this
+population, so it is external by construction — but `processBehaviourAttribute` pushed the
+`implements` edge BEFORE consulting `OTP_BEHAVIOURS`, so the knowledge set a pattern flag and never
+reached the row. MEASURED on the store: **82 `implements` rows, 61 carrying a `bindingPolicy` and
+21 silent** — the same construct claimed on some rows and not others.
+
+The fix computes the boolean before `pushRel` and stamps `isExternalTarget: true` +
+`externalReason: "erlang-otp-behaviour"`. The control is a project-side `-behaviour(my_own)`: not in
+the set, stays unclaimed.
+
+**NOT LANDED IN THE STORE.** Proven on a fresh parse, both directions, in one file (`gen_server` →
+external, `my_own_beh` → undefined). Against the committed store
+`verify-otp-behaviour-claim.ts` exits **1**: `b` fails `0 claimed vs 20 known` because the store
+predates the fix, while `a0`/`a1`/`c0`/`c1`/`c2` pass. Code correct, store stale, re-index outstanding.
+
+## The rebar3 store, as measured (the numbers the rest of this page is calibrated against)
+
+The committed store is `.tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db`.
+Every figure below was re-read from it on 2026-12-15 and is corroborated by
+`validation/second-lanes/erlang/p0-store-baseline.txt`:
+
+| quantity | value |
+|---|---|
+| `brain_file` | **303** (261 `.erl` + 8 `.hrl` + 34 non-Erlang assets) |
+| `brain_symbol` | **7,013** |
+| `brain_relationship` | **38,068** |
+| edges in the census | **36,560** = resolved **17,965** + external **198** + by_design **7,481** + GAP **10,916** |
+| coverage | **49.1%** RAW (÷36,560) · **49.4%** net of external (÷36,362) |
+
+The GAP **CLOSES**: its five causes sum to 10,916 of 10,916, re-counted from the rows' own metadata
+and confirmed by re-running `p1-census.ts` against this store.
+
+| GAP class | rows | share |
+|---|---|---|
+| remote-call-module-qualified | 7,601 | 69.6% |
+| type-reference-undeclared | 2,189 | 20.1% |
+| macro-undeclared-not-predefined | 786 | 7.2% |
+| bare-name-undeclared | 319 | 2.9% |
+| record-shape-undeclared | 21 | 0.2% |
+
+`verify-store-completeness.ts <brain.db> --root <corpus> --expect-files 303` → **PASS**, every
+check, `brain_file 303 vs corpus 303 delta +0`.
+
 ## Bare-name and record-shape GAP classes (ER-D52)
 
 The P0 baseline carried two classes whose basis text was an ADMITTED UNKNOWN, not a cause:
