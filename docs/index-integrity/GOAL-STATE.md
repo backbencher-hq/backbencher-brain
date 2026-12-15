@@ -1466,3 +1466,77 @@ cannot name it without the run's own counters.
 **That is the honest position: an unattributed 62,610-row movement in a partial store.** The
 `12,142` prediction is neither confirmed nor refuted. Dart needs one clean `--post` with the log
 intact before any of it is reported.
+
+---
+
+## ROUND 16 — TYPESCRIPT RECOVERS 124,304 AND R REACHES 10/10
+
+### TypeScript: the 152,152 repair landed, and it explains its own shortfall
+
+```
+edges      1,717,413 UNCHANGED
+resolved   1,115,208 -> 1,239,512   (+124,304)
+by_design    425,492 ->   301,188   (-124,304)
+GAP            3,382 ->     3,382   UNCHANGED
+refused-field-access 152,152 -> 26,533
+bound-with-withdrawn      0   ·   IDEMPOTENT: rerun acted 0
+```
+
+**The acceptance was ~125,619 and it recovered 124,304 — and the 1,315 difference is explained rather
+than rounded:** a DIFFERENT pass in the same run withdrew 1,315 (`override self-edge`, scanned 1,315
+acted 1,315), corroborated by the census showing `overrides` 9,510 → 8,195, exactly 1,315.
+`125,619 − 1,315 = 124,304` measured exact. **The lane did not adjust its pass to make the headline
+match.**
+
+**And the ordering fix is proven:** `reflexive edges (rerun) acted 0` — the 65-row non-convergence
+from `8b12f6835` is gone.
+
+**The 26,497 ambiguous rows were classified as asked, and NOT smuggled in:** 7,160 are provable by
+"exactly one PRECEDING declaration (order)", 531 by span, **18,806 genuinely cannot be settled**. The
+lane refused to include the 7,691 because *"the approved scope is 'exactly one declaration', and
+proximity/span is a weaker kind of proof that deserves its own ruling rather than being smuggled in
+under this one."* That is correct.
+
+### R: 10 of 10
+
+```
+217 ambiguous rows ->  20 settled by `sole-R-candidate`  ·  197 WITHDRAWN as `withdrawn-ambiguous-no-discriminating-basis`
+ambiguous-name-only remaining: 0
+decided 1,433 -> 1,286  ·  WRONG 8 -> 8
+contract 11,289 = 3,910 + 2,739 + 2,234 + 2,406   PASS
+```
+
+**197 withdrawals removed 147 decided rows and ZERO wrong.** The lane's own reading of that: *"that is
+NOT evidence the withdrawn rows were right — the verifier scores by name presence and cannot tell which
+of several same-named declarations was meant. They read OK because the ambiguity was invisible to the
+instrument, which is exactly what criterion 3 rejects."*
+
+**Coverage FELL 48.0% → 45.7% and that is the correct direction** — the higher number counted rows the
+instrument could not decide. **Criterion 10's caveat is now written into the registry's
+`coverage.CAVEAT` field** so it travels with the number: only **1,286 of 3,960 examined rows are
+decidable**; 2,674 (67.53%) are UNVERIFIABLE.
+
+### Ruby: 29 module-owner binds, with the funnel reconciled
+
+`528 scanned · 29 bound · 279 ownerNotAModule · 177 ownerAmbiguous · 30 noSuchMember · 13 notCallable`
+— and `resolved +29 exactly`, `bound rows carrying withdrawn-% = 0`, `rerun bound = 0`.
+
+**Why 29 and not 48, reconciled rather than smoothed:** 48 → 47 module-owned → −14 shared-module-spelling
+→ 33 → −4 member-is-a-`property` → **29**. The 4 are `Sinatra::Delegator.target` (`attr_accessor
+:target`), and **ruby publishes no `return_type` for an attr_accessor** — so they stay declined and
+named rather than given an invented rule.
+
+**And the falsifier was mutation-tested:** the lane broke the pass on purpose and the falsifier failed
+on the negative arms while still passing the positive. *"A falsifier that cannot fail is decoration;
+this one discriminates."*
+
+### Ledger §65 — the defect underneath all of it
+
+**62,444 dart rows are RESOLVED while still asserting they were REFUSED**, because the pass that binds
+does not clear the policy. It produced **GAP = −39,012** in the lane's census — arithmetically
+impossible — **while the contract still closed, because the double-count sat on both sides of the sum.**
+
+Third instance tonight of *primary state correct, side field contradicting it*: §57 (bound with
+withdrawal), §63 (proof tag in the disposition channel), §65 (resolved asserting refused).
+**The rule: the guard belongs at the WRITER — the pass that binds must clear the policy.**
+`clearPolicyOnBoundRows` is now wired into `apply-guards.ts` (`deffdaac2`) so existing rows normalise.
