@@ -15,7 +15,7 @@ file can go stale and the audits are re-derived from a store.
 
 ## Status
 
-**One lane is 7/7 on the PLAN's own standard: protobuf** (its oracle now has the D12 falsification triad,
+**Two lanes are 7/7 on the PLAN's own standard: protobuf and lua** (its oracle now has the D12 falsification triad,
 lead re-run: plant-target 699/699 caught, plant-text 946/946 stopped, control-open 946/946). Every other
 lane is re-opened on criterion 4's arm clause (LEDGER D11/D12) and several on other criteria as well, each
 on lead-measured evidence, not an audit's own claim.
@@ -24,7 +24,7 @@ on lead-measured evidence, not an audit's own claim.
 |---|---|---|
 | protobuf | **7/7** (crit 4: 946 decided / 0 wrong + falsification triad PASS; crit 5 fixed a helper regex the census cannot see) | `validation/second-lanes/protobuf/DONE-AUDIT.md` |
 | graphql | 6/7 + crit 4 (measurement 5,496/0; arm clause PARTIAL) | `validation/second-lanes/graphql/DONE-AUDIT.md` |
-| lua | 6/7 + crit 4 (measurement 963/41; arm clause PARTIAL) | `validation/second-lanes/lua/DONE-AUDIT.md` (crit 3 by own census, page headline added 2026-12-15) |
+| lua | **7/7** (crit 4: 963/41 measurement + falsification triad PASS; crit 3 by own census) | `validation/second-lanes/lua/DONE-AUDIT.md` (page headline added 2026-12-15) |
 | php | 6/7 + crit 4 (measurement 9,204/7,089; arm clause PARTIAL) | `validation/second-lanes/php/DONE-AUDIT.md` |
 | clojure | 6/7 + crit 4 (measurement 3,843/2,797; arm clause PARTIAL) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
 | scala | 6/7, crit 4 NOT MET (182 wrong binds, 1,379 not bound, 24 missed; 9.690% post-p5) + arm clause PARTIAL | `validation/second-lanes/scala/DONE-AUDIT.md` |
