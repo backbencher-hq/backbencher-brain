@@ -6,7 +6,8 @@
 edges 18,080 = resolved 14,114 + external 3,579 + by_design 379 + gap 8
 coverage 78.1% RAW (every emitted edge)  ·  97.3% net of external (denominator 14,501)
 contract: closes    cross-check: agrees
-GAP 8 = 8 rows in deliberately-invalid `testdata/` fixtures, each named by file:line
+GAP 8 = 8 rows, every one inside `generate/testdata/` (2 `references` to `Bogus` in the
+deliberately-invalid schemas, 6 `uses` in `parsing/fragments*.graphql` and `parsing-errors/`)
 ```
 
 **Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%**, measured by
@@ -356,6 +357,8 @@ store, and the two must not be read as one table:
 graphql  365 files   18,080 edges = 14,114 resolved + 3,579 external + 379 by_design + 8 GAP
          coverage 97.3% (denominator 14,501)     contract closes, both arms agree
 P1 census: 8 GAP rows, all `unexplained` — this is the entire remaining work on this corpus
+  re-derived 2026-12-15: the 8 are 2 `Bogus` refs (InvalidSchema*.schema.graphql) + 6 `uses` in
+  fragments*.graphql / parsing-errors — still all `unexplained`, none outside `generate/testdata/`
 ```
 
 By edges and GAP this is the healthiest lane in the second-lanes workstream: 8 unresolved rows against
@@ -1270,7 +1273,7 @@ same afternoon (`1c530e78b`, four construction sites, `ignorecase: false`). **Th
 working as written — a file spelled with the capital-D `testData` it was written for** — which is why the
 post-fix run still charges one file to it rather than reading 0. **And `.graphqls` was routed nowhere in the analyzer fleet when this section was written — it was FIXED while this lane's fleet census ran, and this section is now labelled PRE-FIX everywhere below.** `language-detection.ts` gained one map entry, `graphqls: "graphql"` (**`1150b2140`, 15:12 today**), so the corpus's 97 `.graphqls` files are admitted and routed from that commit on, and the price below is what that one entry was worth. **The fix moves this lane's OWN population and no number in this section has been re-derived over it**: the lane's census reads 1,911 files (305 `.gql` + 1,606 `.graphql`) precisely because the unrouted 97 were excluded, and the router now accepts them, so the population this lane's numbers describe has grown by 97 and every rate below is a rate over the smaller set. That is stated rather than silently rewritten — re-running the lane's census over the larger population is the falsifier and it is still owed.
 
-The class `.graphqls` belongs to now HAS the census it lacked: `script/m60/unrouted-extension-census.ts` → `validation/m14/measurements/unrouted-extension-census.json`, and **`.graphqls` is that census's first settled row**. A live walk cannot contain it any more, because "fixed" is exactly what that means, so the census keeps a ledger of the rows this wave fixed, prices each on its real file pool, and REPLAYS this document's artifact as the citation beside it — the settled entry reads the corpus's `.graphqls` count, its own stride priced at run time, and `armA`'s 97 files / 83,371 symbols / 195,108 relationships quoted from `unrouted-population-price.json` rather than transcribed — the settled entry reports **97 counted + 3 over the census's 1 MB sampling cap**, and the corpus holds **100 tracked `.graphqls`** (`graphql-java`'s three 5–7 MB test schemas are the difference), so the lane arithmetic above should be read as **+97 under that cap and +100 without it**. The census's method, its results over 1,059 refused extensions, and its own four self-corrections are recorded in `docs/analyzers/unrouted-extensions-census.md`. It is a product gap rather than a ruling, and the gap is closed; what remains open is the REST of the class.
+The class `.graphqls` belongs to now HAS the census it lacked: `script/m60/unrouted-extension-census.ts` → `validation/m14/measurements/unrouted-extension-census.json`, and **`.graphqls` is that census's first settled row**. A live walk cannot contain it any more, because "fixed" is exactly what that means, so the census keeps a ledger of the rows this wave fixed, prices each on its real file pool, and REPLAYS this document's artifact as the citation beside it — the settled entry reads the corpus's `.graphqls` count, its own stride priced at run time, and `armA`'s 97 files / 83,371 symbols / 195,108 relationships quoted from `unrouted-population-price.json` rather than transcribed — the settled entry reports **97 counted + 3 over the census's 1 MB sampling cap**, and the corpus holds **100 tracked `.graphqls`** (`graphql-java`'s three 5–7 MB test schemas are the difference), so the lane arithmetic above should be read as **+97 under that cap and +100 without it**. The census's method and its results over 1,059 refused extensions are produced by `script/m60/unrouted-extension-census.ts` into `validation/m14/measurements/unrouted-extension-census.json`. It is a product gap rather than a ruling, and the gap is closed; what remains open is the REST of the class.
 recorded here because this lane's census (1,911 = 305 `.gql` + 1,606 `.graphql`) correctly excludes those
 files and a reader comparing the two numbers deserves the reason. **The census the router's comment points at does NOT
 answer this question, and that is worth knowing before it is trusted for it**:

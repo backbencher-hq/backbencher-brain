@@ -5,7 +5,7 @@ pinned** grammar.
 
 | | |
 |---|---|
-| Analyzer | `src/ast/real-protobuf-analyzer.ts` (1,885 lines, re-measured 2026-11-01) |
+| Analyzer | `src/ast/real-protobuf-analyzer.ts` (1,906 lines, re-measured 2026-12-15 — was 1,885 on 2026-11-01) |
 | Grammar | `grammars/tree-sitter-proto/` — `amaanq/tree-sitter-proto` @ `e9f6b43f`, 8 patches |
 | Wired WASM | `wasm/tree-sitter-protobuf.wasm` — 81,735 B, sha256 `4624eb6d4b7830dd…` |
 | Replaced WASM | 72,342 B, sha256 `dbbde8a8f047b6b6…` — **not a stored artifact.** `ensureBaseline()` in `script/m14/tmp/protobuf/paths.mts:93` rebuilds it from `.upstream-revision` and checks the sha. *(This cell previously named `<fixture-root>/graphql/baseline/tree-sitter-proto-UPSTREAM.wasm`; that directory was deleted, and the header kept naming a path with nothing behind it while the body had already recorded the relocation.)* |
@@ -92,7 +92,7 @@ that construct's fields — not the file, and not its neighbours.
 
 ## Language
 
-- Analyzer file: `src/ast/real-protobuf-analyzer.ts` (1,885 lines)
+- Analyzer file: `src/ast/real-protobuf-analyzer.ts` (1,906 lines, re-measured 2026-12-15)
 - Parser: `tree-sitter-proto` — `grammars/tree-sitter-proto/`, `amaanq/tree-sitter-proto`
   @ `e9f6b43f`, plus **eight local patches** (each proven necessary in "The eight patches"
   below). **No protobuf grammar is published on npm** — `tree-sitter-protobuf`,

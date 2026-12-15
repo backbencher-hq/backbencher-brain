@@ -15,7 +15,7 @@ contract: closes    cross-check: agrees
 | 1 | contract closes on a **lead** re-run | `denominator.ts protobuf` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **both** ratios on one line; every external row carries `externalReason`, every `by_design` row carries `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **GAP 0** - no unaccounted rows. Per kind: contains 7,635/7,635 · references 1,433/1,433 · exports 4/4. |
-| 4 | wrong-rate >=500 decided, 3 control arms | ARM 1 80 · ARM 2 619 · ARM 3 247 = **946 decided · 0 wrong · 0.000%** |
+| 4 | wrong-rate >=500 decided, 3 control arms | ARM 1 80 · ARM 2 619 · ARM 3 247 = **946 decided · 0 wrong · 0.000%** — **over `pb-reference` (108 `.proto`), which is the corpus the store holds and the oracle's own default**. The store contains 108 `.proto` files under `src/google/protobuf/` and none from `pb-googleapis`; running the same oracle over that OTHER corpus gives **348 decided / 80 wrong / 22.99%**, which is a different measurement of a different corpus and is NOT this lane's number. |
 | 5 | no regex added | 0 regex constructs added by this lane's fixes |
 | 6 | mutant fails when the fix is reverted | falsifiers exit 0, each observed RED when reverted in its own commit |
 | 7 | docs match the code | the page carries the measured state, including the RAW denominator first |
