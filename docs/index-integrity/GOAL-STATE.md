@@ -2094,3 +2094,81 @@ status as the blocker, rather than either hiding the partial or discarding 280 m
 **One dart number to be careful with:** this is still the 12,082-file whole-checkout population, not
 round 5's 5,465, so **no delta against round 5 is computed** — per the rule the dart lane established
 when it first caught this comparison being made.
+
+---
+
+## ROUND 26 — DART'S (a') ATTRIBUTED TWO WAYS, AND THE LANE REVERSED ITSELF WITH EVIDENCE
+
+### The pass's own counters, and the store's attribution, agreeing
+
+```
+pass log:  dart library reachability: restored 12,236 of 26,721
+           (ambiguous 527, unresolved 11,446, refusedMultiSite 0)
+store:     NEW scope-aware arm (a')   12,166
+           OLD project-wide rule      48,281
+```
+
+**26,721 rows were pending when the pass ran** — so the arm's input was never empty. **Prediction 12,142
+→ measured 12,166 (+0.2%).** The ~70 difference is rows both rules reach.
+
+**And the lane explicitly reversed its own earlier conclusion:** *"I told you the pending `refused-r1`
+population looked empty and that (a') would never materialise. It was NOT empty... My earlier reading came
+from a store state the aborted 03:38 run had already partially modified. The arm is not superseded on
+this corpus; it is the thing that produced the delta."*
+
+**That is the right disposition and better than either I offered:** neither a dead end nor a design for
+later — **a working design whose input had been misdiagnosed from a store changed by an aborted run.**
+
+### `status=partial` is exactly the four auxiliaries and has no second site
+
+```
+✓ relationships  15,751,196ms
+✗ enrichment  ✗ health  ✗ integrity  ✗ contentFts      all ERR_MODULE_NOT_FOUND
+indexing_errors: 37 parse entries (29 Timeout, 6 crashed, 2 max retries), ALL RECOVERED
+12,082 of 12,082 files present · missingAfterRecovery 0
+```
+
+**`relationships` COMPLETED, and it is the only phase that moves resolved/by_design/external — so the
+census is valid.** And `dc6f9cbb3` is confirmed behaving correctly: **no second site.**
+
+### The buckets, with the three arithmetic checks that would have caught a negative GAP
+
+```
+884,002 = 561,183 resolved + 5,701 external + 293,686 by_design + 23,432 GAP   PASS
+internal coverage 63.9%
+GAP >= 0 ✓   by_design <= unresolved ✓   sum == edges ✓
+```
+
+**DERIVE PROOF all PRESENT:** terminal-local-binding 191,073 [167,994] · withdrawn-owner-without-provable-member 52,169 [60,446] · declared-external 5,701 [21,778].
+
+**UNREGISTERED POLICIES: ZERO.** The proof tags that made the detector fire on round 2 were cleared this
+run by `95cf745ef`. **My guard fix is confirmed working by the very instrument that found the problem.**
+
+**Constructor false positives: 545 of 19,522 = 2.8%** — third population in a row at 2.8%, unchanged by
+corpus width, framing intact.
+
+### The honest caveat the lane added about its own pass
+
+**26 of the 12,142 identity-audited rows are still BOUND but "classified no reachable declaration NOW"**
+— they qualified at pass time and a later phase withdrew an import/export edge the reachability walk
+reads. **So the pass's verdict is a function of graph state that later phases mutate, which makes its
+idempotence CONDITIONAL: a second `--post` restores ~2, not 12,166.** The run confirms it
+(`scanned 14,485, restored 2`). **That belongs in the module header and the lane said so.**
+
+### Four falsifier defects the lane found in its own instruments, all by disbelieving a number
+
+```
+T1  passed VACUOUSLY -- ran after the pass had bound the rows, so it graded a filter against an empty set
+T2  graded the new guard against 48,274 bindings from earlier runs, reporting 129 false failures
+T3  crashed dereferencing a row with no reachable declaration -- would have read as a working pass FAILING
+census guard  lacked target_symbol_id IS NOT NULL, producing GAP = -39,012
+```
+
+**Every one was found by disbelieving a number, not by reading the code.**
+
+### Why dart is not quotable yet, and why I am not forcing it
+
+Two **foreign** store locks block a clean build (`.tmp-julia` 244 min, `.tmp-small-langs/...scala` 41 min).
+**I am not clearing another lane's lock** — that is the hazard this campaign spent all night refusing.
+Dart's **relationship numbers are measured and defensible**; only `status` is blocked, and the lane's own
+finding says a re-run would change the census by roughly nothing. **It waits for a quiet window.**
