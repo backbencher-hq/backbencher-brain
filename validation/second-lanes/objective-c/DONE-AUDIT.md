@@ -83,3 +83,38 @@ a quoted include the analyzer itself resolved as project-local but did not bind.
 * `objc-oracle.sh` → exit 0 on both corpora, both contracts close
 
 No `bb index` run was performed and nothing under `src/` was modified by this audit.
+
+---
+
+## Why criterion 2 is PARTIAL — verified at the row level, not inferred (lead, 2026-12-15)
+
+The audit says this lane's `external` arm is **0**, so "net of external" and RAW are the same number and there is
+nothing set aside to reason about. That reads like an instrument failure, so it was checked against the rows
+rather than accepted from the coverage line.
+
+The store *does* hold **368** rows stamped `isExternalTarget=1` with an `externalReason`. They are not this
+language's:
+
+| source file language of the 368 external-claimed rows | rows |
+|---|---:|
+| markdown | **321** |
+| swift | 28 |
+| yaml | 6 |
+| **objective-c** | **0** |
+
+And the population criterion 2 governs is unambiguous:
+
+```
+objective-c GAP rows (unbound, target_symbol_id NULL)   5,058
+of those, carrying ANY external claim                       0
+```
+
+**Zero objective-c row claims externality.** The 368 live in `Example/` markdown, Swift and YAML files the corpus
+happens to contain — the same non-Scala residue scala carries 118 rows of. So the denominator's `external 0` is
+**correct for the objective-c population**, the two ratios genuinely coincide, and criterion 2 is PARTIAL for a
+structural reason rather than a measurement gap.
+
+**What would close it:** the analyzer needs to claim externality for the 200 `system-include-not-flagged-external`
+rows its own census already names (Foundation/UIKit headers — declarations no objective-c corpus can contain).
+That is one vocabulary and one gated stamp, the same shape as julia's JD-C6 and erlang's ER-D51, and it is the
+single highest-value change left on this lane.
