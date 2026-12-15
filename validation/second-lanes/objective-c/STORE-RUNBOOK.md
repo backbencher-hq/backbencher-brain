@@ -31,7 +31,7 @@ test -d <corpus-root>/bb_tests/repositories/afnetworking && echo corpus-ok
 find <corpus-root>/bb_tests/repositories/afnetworking -type f \( -name '*.m' -o -name '*.h' \) | wc -l   # expect 80
 
 # (5) the lane store does NOT exist yet (a re-run needs --resume, see §5).
-test ! -e <corpus-root>/bb_tests/.bb-objc && echo fresh-data-dir-ok
+test ! -e $PWD/.tmp-objc && echo fresh-data-dir-ok
 ```
 
 **dist freshness — recorded, and it is a WARNING, not a pass.** `dist/cli/index.js` is
@@ -72,7 +72,7 @@ trap cleanup EXIT
 test -n "$TOKEN" || { echo "REFUSED: acquire gave no token — inspect: script/index-lock.sh status"; exit 1; }
 
 # ── the index ─────────────────────────────────────────────────────────────────────────
-export BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc
+export BB_DATA_DIR=$PWD/.tmp-objc
 export BB_EMBEDDING_DISABLED=1          # the REAL kill switch; see below
 export NODE_OPTIONS=--max-old-space-size=6144
 
@@ -120,7 +120,7 @@ export NODE_OPTIONS=--max-old-space-size=6144
 **The store path is predictable in advance** (nothing is created until the run):
 
 ```
-<corpus-root>/bb_tests/.bb-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
+$PWD/.tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
 ```
 
 `sha1(realpath(project dir))` truncated to 40 hex — `src/util/project-id.ts:37`. Re-derived
@@ -278,7 +278,7 @@ non-zero on the first failure, so a partial store cannot be reported as accepted
 ```bash
 set -euo pipefail
 cd <corpus-root>/mcp/backbencher-brain
-export BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc
+export BB_DATA_DIR=$PWD/.tmp-objc
 DB=$BB_DATA_DIR/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
 
 test -f "$DB" || { echo "FAIL 3a: store missing at $DB"; exit 1; }          # 3a
@@ -383,7 +383,7 @@ whatever the store says, and it must *close*):
 
 ```
 == objective-c P1 fault census
-  store: <corpus-root>/bb_tests/.bb-objc/projects/51ea.../brain.db
+  store: $PWD/.tmp-objc/projects/51ea.../brain.db
   GAP population <N> (symbol-scoped <a> + file-level <b>) -> CLOSES
   causes sum to <N> -> CLOSES
 
