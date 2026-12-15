@@ -1,0 +1,33 @@
+# julia P0 store baseline — BLOCKED (no store built)
+# lane: julia-store2   generated: 2026-12-15T09:20:42Z
+# RESULT: BLOCKED — fleet lock never released; no index run attempted.
+
+## Lock
+HELD by 'go-post3' since 2026-12-15 04:04:29
+# Held continuously by 'go-post3' for the full 15-minute poll window
+# (first poll 04:05:58Z, last poll 09:20:04 local / 04:20:04Z, 30s cadence, ~30 polls).
+# Lock was NEVER acquired, NEVER archived, NEVER deleted. No index process was started.
+
+## Preflight (done, no lock required)
+dist/cli/index.js        mtime 1797325452  (2026-12-15 04:04:12.357223721 -0500)
+src/ast/real-julia-analyzer.ts mtime 1796784155  (2026-12-08 21:42:35.864032384 -0500)
+# dist is NEWER than src -> npx tsup NOT required.
+# present: bin/bb, validation/second-lanes/instrument/denominator.ts, validation/second-lanes/julia/p1-census.ts
+
+## Corpus reality check (discrepancy vs task brief)
+# tasks said ~1,985 .jl files across 14 repos.
+# actual <corpus-root>/bb_tests/repositories/julia/*.jl        = 950
+# actual top-level non-repo dirs under that path                  = 10 (base Compiler contrib doc etc stdlib test ... — a single repo, not 14)
+# actual .jl across ALL <corpus-root>/bb_tests/repositories/*/  = 2008 (199 repos)
+# -> the given path is ONE julia checkout with 950 .jl files; the ~1,985/14 figure does not match it.
+
+## Measurements 1-5: NOT RUN
+# 1. brain.db path + pragma quick_check : N/A (no store)
+# 2. brain_file count + language breakdown : N/A
+# 3. denominator.ts coverage line : N/A
+# 4. p1-census.ts gap/exit code : N/A
+# 5. store-binding check (using X -> bound row) : N/A
+# No partial/fabricated numbers recorded: none of these can be measured without a store.
+
+## To unblock
+# release by go-post3, then re-dispatch this lane; index command is ready and preflighted.
