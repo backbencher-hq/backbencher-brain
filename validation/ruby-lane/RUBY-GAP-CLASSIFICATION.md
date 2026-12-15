@@ -822,3 +822,74 @@ number (they sit on BOUND rows, so no census bucket moves) but they are exactly 
 flagged: a policy string with no taxonomy entry, invisible to `unregisteredPolicySql`'s guarantee.
 **This is reported, not fixed** — the fix is a taxonomy decision (register them as binding-proof
 tags or move them to `bindingBasis`), it spans languages, and it is not mine to make unilaterally.
+
+---
+
+## 16. THE SAME-DIRECTORY CHECK — ruby has the defect, at 49 rows, and the mechanism is named
+
+The lead's go finding: 29.8% of go's withdrawn rows had source and target in the **same package
+directory**, i.e. legitimate bindings wrongly withdrawn. Ruby has no packages; its analogue is the
+same file (ruby's `require_relative` scoping is per-file for a member name). Asking the strictest
+form — a withdrawal whose target is declared **under the same owner, in the same file**:
+
+```
+WITHDRAWN/REFUSED rows whose target IS declared same-owner same-file : 49
+   withdrawn-owner-without-provable-member : 49
+   (all other withdrawal/refusal policies) :  0
+```
+
+All 49 are `calls`; targets are 44 `method` and 5 `property`. **This is a real defect class, not a
+name collision** — the owner and the qualified name both match exactly.
+
+### Verified instances at source
+
+```
+test/route_added_hook_test.rb   module RouteAddedTest
+  :5   def self.routes ; @routes ; end
+  :15  RouteAddedTest.routes.clear          <- withdrawn, target IS :5
+
+sinatra-contrib/lib/sinatra/content_for.rb   module ContentFor
+  :135  content_blocks[key.to_sym] << ...   <- withdrawn
+  :191  def content_blocks                  <- declared, same module, same file
+
+lib/sinatra/base.rb   module Helpers
+  :298  headers.delete 'content-length'     <- withdrawn, Helpers.headers declared same module
+```
+
+### The mechanism — a Ruby-blind kind list, not a scoping rule
+
+`member-owner-resolution.ts` resolves a receiver-carrying row only against owners in
+
+```
+const CLASS_LIKE = ["class", "interface", "trait", "enum"] as const
+```
+
+**`module` is not in that list.** Ruby's `Sinatra::Helpers`, `Sinatra::ContentFor`,
+`Sinatra::Delegator`, `RouteAddedTest` are all `symbol_type='module'`, so `byName.get(owner)` misses
+them and the row is counted `ownerNotInPopulation`. Measured distribution of the 49:
+
+| owner kind | rows |
+|---|---:|
+| **module (invisible to the pass)** | **45** |
+| class-like (visible) | 4 |
+
+The 4 visible ones are a different, smaller question: e.g. `lib/sinatra/base.rb:376`
+`Base.mime_type(type)` — an explicit receiver with `Base.mime_type` declared in the same file. Those
+decline for a different reason (the owner key is the bare `Base` while three `mime_type` declarations
+exist project-wide) and are NOT the same class as the 45.
+
+### What including `module` would actually buy, measured before proposing
+
+Simulated on a copy against the live store: of the 287 unbound rows whose owner is a module,
+**48** would resolve under "single module of that name + exactly one member of the leaf name"; **181**
+would still decline because more than one module shares the owner spelling (a genuine ambiguity the
+pass is right to refuse). So the honest size of this class is **~48 rows**, not 287 — and it is worth
+stating that way, because quoting 287 would overstate it by 6×.
+
+**NOT FIXED, deliberately.** `CLASS_LIKE` is shared by every language: widening it to `module`
+changes `member-owner-resolution` for php, ts, js, java, python and the rest, and the module's own
+docstring says the kind filter is "MIRRORED from `validation/m14/fixtures/php/reason-census.mts` …
+a pass whose filter differed from the price would move a DIFFERENT number than the one the lane
+published". Changing a fleet-wide filter to fix 48 ruby rows, without re-pricing every other lane
+against it, is the exact move this campaign has recorded as a defect. **Reported with the mechanism
+and the measured size so the decision can be made once, fleet-wide.**
