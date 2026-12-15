@@ -40,13 +40,14 @@ import { applyKotlinExternalDeclaration } from "../src/ast/kotlin-external-decla
 import { applyElixirQualifiedCallRebind } from "../src/ast/elixir-qualified-call-rebind"
 import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module-external"
 import { applyLibraryWildcardDisposition } from "../src/ast/library-wildcard-disposition"
-import { clearStaleWithdrawalOnBoundRows } from "../src/ast/binding-state-invariant"
+import { clearStaleWithdrawalOnBoundRows, clearPolicyOnBoundRows } from "../src/ast/binding-state-invariant"
 import { applyElixirMacroGeneratedCallback } from "../src/ast/elixir-macro-generated-callback"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
+import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
 
 const dbPath = process.argv[2]
 const apply = process.argv.includes("--apply")
@@ -187,6 +188,22 @@ total += report("elixir macro-generated callbacks", applyElixirMacroGeneratedCal
  */
 total += report("reflexive edges", applyReflexiveEdgeRefusal(db as any, pid))
 // MUST RUN LAST: it normalises a state every other pass can create, and it must see their final word.
+/**
+ * ── A BOUND ROW MUST NOT CARRY ANY DISPOSITION POLICY (ledger §65) ────────────────────────────
+ *
+ * MEASURED: 62,444 dart rows carried `target_symbol_id IS NOT NULL` AND a `refused-%` policy,
+ * because the pass that resolves a row does not clear the policy it left behind. Attributed by who
+ * bound them: r1-qualified-name 45,258, i13-ranked 8,466, (none) 7,484, r2-bare-name 1,038.
+ *
+ * It broke a census by double-counting those rows in `resolved` AND `by_design`, which produced
+ * **GAP = -39,012** — and the contract still closed, because the double-count sat on both sides of
+ * the sum. This normaliser makes the state honest; it moves no bucket (a bound row counts as
+ * resolved first) and it is what lets `unregisteredPolicySql` stay meaningful.
+ *
+ * Runs AFTER the withdrawal normaliser: that one handles `withdrawn-%` on bound rows, this one
+ * handles every remaining policy shape. Both are store-state repairs, not decisions.
+ */
+total += report("disposition policy on bound rows", clearPolicyOnBoundRows(db as any, pid))
 total += report("stale withdrawal on bound rows", clearStaleWithdrawalOnBoundRows(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
 // THE BINDING-GATE PASS WAS MISSING FROM THIS SCRIPT ENTIRELY (ruby lane, 2026-12-14).
@@ -207,6 +224,19 @@ total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(d
 //
 // It reports `{ unbound }`, which is why "unbound" is in the `known` key list above.
 total += report("P0-2 binding gates", applyP02BindingGates(db as any, pid))
+// THE FIELD-ACCESS RESTORE — RUNS AFTER THE GATE, BECAUSE THE GATE IS WHAT WRITES THE POLICY.
+//
+// Statement 1a of `applyP02BindingGates` is the arm that withdrew these rows, so this repair can
+// only see them after it. It consumes `refused-field-access` + NULL target and restores the rows
+// whose name has EXACTLY ONE declaration in the calling file — the same-file case the gate's own
+// fix (10455b516) now keeps, which the fixed statement cannot reach because its outer predicate
+// still requires a non-NULL target and these rows are already NULL.
+//
+// It REPAIRS, so it must not run before any pass that could re-withdraw what it restores; nothing
+// after it in this script touches these rows. The 26,497 rows with SEVERAL same-file declarations
+// are deliberately left refused: picking among peers is the arbitrary-pick defect this campaign
+// exists to remove, and their count is itself the finding.
+total += report("typescript field-access restore", applyTypeScriptFieldAccessRestore(db as any, pid))
 total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
 
 if (apply) {
