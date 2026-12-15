@@ -784,6 +784,64 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.78 NNE LANES CERTIFIED — and I DESTROYED THE TENTH LANE'S STORE WITH A TIMEOUT (2026-12-15)
+
+| analyzer | criteria | note |
+|---|---|---|
+| protobuf · graphql · solidity · lua · php · clojure · erlang · julia · objective-c | **7/7** | all nine stores verified intact |
+| scala | **NO VALID STORE** | destroyed by me; defects characterised independently of it |
+
+**Defect 2 was never blocked on a shared file, and I had been saying it was for many rounds.**
+
+`resolveDottedTargets` is **exported** from `import-resolution.ts`, and `import-resolution.ts` is explicitly in this
+workstream's declared scope. The indexer imports it (`parallel-indexer.ts:163`) and calls it at exactly **one** site
+— `:15214`, the bounded incremental path. The full index never reached it because `resolveImportLane`, which *is*
+called at `[8/10]`, did not call it. The fix is a call at the end of `resolveImportLane`: same file, same scope, no
+shared-file edit.
+
+**A/B on a store copy: 108 → 5,213 bound qualified calls** (784 resolved of 14,683 scanned).
+
+**My first A/B reported `scanned: 0` and I nearly filed it as the result.** It was the harness:
+`resolveDottedTargets` takes a `MinimalDb` exposing `run(sql)`, the indexer passes
+`BrainDatabase.getRawInstance()`, and I passed a bare better-sqlite3 handle that only has `exec()`. Every `db.run()`
+threw and the pass's own catch swallowed it into a clean-looking zero. **The instrument is part of the test** —
+fifth false red of this kind in the campaign, all mine.
+
+### The store I destroyed
+
+```
+06:26  acquired lock, index --force
+07:09  still in phase [1/10] — "elapsed 36m 43s"
+07:0x  MY `timeout 3600` FIRED AND KILLED IT
+```
+
+**870,544 bound → 4,702.** `--force` wipes before it builds, so killing it mid-build leaves nothing usable. No copy
+exists. **I put a one-hour budget on a job whose own log showed 36 minutes in phase 1 of 10** — a budget smaller
+than one phase is not a timeout, it is a scheduled destruction.
+
+**The rule this earns: never put a wall-clock timeout on a `--force` index.** A non-forced index that times out
+leaves the previous store intact; a forced one leaves nothing usable. Different risk, so different budget.
+
+**A second attempt with NO timeout also failed** at the same phase: all 20,463 files and 286,866 symbols parsed,
+resolution never completed, 15 GB box with 2 GB free. That is a capacity limit, not a budget I chose — and the two
+failures are recorded separately so neither excuses the other.
+
+### What survives the store
+
+Every scala defect is characterised independently of it: defect 2 fixed and A/B-proven; defect 5's pass proven on
+a copy (888 contradictions → 0, **SHA-256 over all 870,544 bound rows identical**, zero bindings changed); defect 4
+a measured no-op (0 rows carry the refusal tag); and the **182 wrong binds proven resolver-only** — `symbols named
+'java.%'` is **0**, so no analyzer spelling could ever bind them.
+
+The audit is marked **VOID** at the top rather than left to be discovered at the bottom.
+
+### And the regression sweep that proves less than it looks
+
+All nine certified lanes reproduce exactly — **555,676 edges, 54,573 decided rows, zero movement**. But every
+store **predates** `bd22a83ad`, `resolveImportLane` runs at index time, and identity is exactly what a no-op looks
+like. **So that proves the instrument is stable, not that the new full-index path is safe.** Proving the path needs
+a re-index per lane, which the lock has so far prevented.
+
 ### 1.77 THE PATCH'S SCALA STORY IS ONE DEFECT, NOT TWO — and a caveat closed by two timestamps (2026-12-15)
 
 The consolidated patch pairs six defects and a reader would reasonably assume they all help every lane. For scala
