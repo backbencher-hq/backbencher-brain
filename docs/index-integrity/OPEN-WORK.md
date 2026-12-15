@@ -4232,3 +4232,75 @@ resolution pass in that commit could explain.
 - Never withdraw a same-package row; a Go package is a directory.
 - Re-run and report BOTH columns: GAP stays ~7,628 (or improves) **and** `resolved` recovers toward
   131,307. If it does not recover, that is the finding.
+
+---
+
+## 63. A `--post` CANNOT MOVE A PARSE-TIME MARKER, AND A VERIFIED FIX CAN STILL BE UNMEASURED (2026-12-15)
+
+### The failure that looks like a fix not working
+
+The javascript lane fixed a real defect — `real-javascript-analyzer.ts` proved a receiver was a
+host global and then stamped `javascriptUnresolvedReceiver: true` anyway, so the withdrawal pass nulled
+2,568 rows it had just decided. The fix is correct and verified (probe over 10 host-global rows:
+**0 marked unproven**, was 10 of 10).
+
+Then it ran a full `--post`. **The 2,568 did not move: 90,016 → 90,016.**
+
+### Why, and it is structural
+
+**The marker is written at PARSE time. `--post` does not re-parse.** The store still holds the
+parse-era boolean. Proof the lane produced: those rows' `inferredAt` timestamps are all
+`1797143746833`–`1797144060214`, i.e. **Dec 14 parse time, none from the 03:07–03:37 post.**
+
+Contrast with the `contains` fix in the SAME post, which moved exactly as designed (23,284 → 23,542) —
+**because it is a post-time pass.** Two fixes, one post, one landed and one could not.
+
+**THE RULE: a fix lands where its marker is written.**
+- parse-time marker → needs `--force` or a targeted re-parse
+- post-time pass → lands on `--post`
+
+**And the corollary that matters more: a verified fix is not a measured number.** The 2,568 must be
+reported as *"fix correct, not in the store"* — never as a win — until a re-parse lands it. The lane
+said exactly that and refused to book it.
+
+### The tripwire that fired and was traced, not celebrated
+
+`resolved` rose **+3,190** and the lane's own tripwire said stop. It diffed every newly-bound row by
+`bindingBasis`:
+
+```
+2,902 = structural-declared-both-ends (2,265) + owner-member (637)   <- pipeline, not this fix
+  288 = 258 contains + 30 uses/calls                                  <- this fix
+```
+**88% of the movement was someone else's pipeline.** *"A +3,190 would have been reported as my win by
+anyone not diffing."*
+
+### The 8,012 funnel, and where the evidence actually dies
+
+```
+1. all same-file                                    8,012
+2. minus property/field access                      2,621  -> 5,391   (need a RECEIVER TYPE, not a name)
+3. minus generic builtin/Jest names                   417  -> 4,974
+4. minus multi-declaration same-file                4,651  ->   323   <- THE EVIDENCE BOUNDARY
+5. minus not-unique-in-file                             5  ->   318
+PROVABLE = 318
+```
+
+**Step 4 is the collapse and it is honest: `render` alone is 3,920 of the 4,651** (declared 1,663
+times), then `assertLog` 111 (96×), `renderIntoDocument` 80 (5×), `startTransition` 58 (25×). **No
+same-file rule can pick a winner among 1,663 declarations.**
+
+**And the falsifier caught its own filter being incomplete:** at step 4 the count was 323 and the
+falsifier refused with **5 assertion failures** — rows whose name is declared more than once in the
+same file. Adding the uniqueness step gave 318 with `assertionFailures: 0`, and it was self-tested
+FIRST so it is proven able to fail.
+
+### The same gate defect, smaller, in javascript
+
+`refused-field-access`: **1,768 rows, 806 (45.6%) name a declaration in the same file** — the same
+damage class as typescript's 152,159, at a much smaller scale. **Counted and reported before building
+anything**, and the lane noted the exact-uniqueness number would be strictly smaller than 806 and that
+the phase which writes the policy must be checked before assuming it rides a post.
+
+**That last instinct is the whole lesson: it had just been burned by assuming a post would land a
+parse-time fix.**
