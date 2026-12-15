@@ -1747,3 +1747,81 @@ PROJECTED, no pass written.** The 21-row refutation is the same shape as R14's `
 `dart-clean` at 86 minutes, phase `[1/10]`, store lock held by its own pid, WAL buffering as prior
 cycles did before their first flush. **One prior cycle ran 213 minutes, so this is inside range and
 nothing is wrong.** Its numbers will be reported when it lands, and NOT before.
+
+---
+
+## ROUND 21 — GO REFUSES A 15% FIELD AND FINDS 165 PROVABLE ROWS BESIDE IT
+
+### The refusal, which is the judgement call of the night
+
+The question was whether `receiverType` could be added "one line" at emission to clear go's 3,195
+undeclared receivers. The lane measured it in **three separate layers** instead of assuming:
+
+```
+1. THE POPULATION (5,855 unbound selector rows)
+     receiver IS a declared field (store already has its type)   2,015  34.4%
+     receiver is a call result                                     521   8.9%
+     receiver is a package import                                  119   2.0%
+     receiver UNDECLARED (local/param)                           3,195  54.6%  <- the population
+
+2. WHAT IS IN SCOPE AT EMISSION (700 sampled, 220 files)
+     86.2% have a typed declaration in the same function            <- looks like the answer
+
+3. IS receiverType ACTUALLY ONE LINE?   14.9%, NOT 86%
+     DIRECT  a written type adjacent to the declaration            100  14.9%
+     ONE_HOP callee return type already in the symbol table          1   0.1%
+     CHAINED needs a small local-type inference                    371  55.3%
+     none                                                          199  29.7%
+```
+
+**The dominant shape is `for _, tc := range testCases` where `testCases` was declared several statements
+earlier** — the receiver's type needs the RANGE EXPRESSION's type, which needs following a variable to
+its own declaration. **That is local-type inference, a different and larger piece of work.**
+
+> ***"A typed declaration exists in the function" and "the type is readable at the emission site" are
+> different questions.***
+
+**The lane split the measurement BEFORE building rather than after, and declined to ship a field that
+serves 15% and calls itself one line.**
+
+### The better class the measurement found beside it
+
+Of the 2,015 rows whose receiver IS a declared field, `brain_symbol.return_type` **already holds the
+answer**:
+
+```
+field name has >1 declared type (ambiguous, left alone)              1,660
+field type is a Go stdlib package (the shipped arm)                     14
+unqualified / no import proof                                         271
+field type belongs to a package this file imports from OUTSIDE      -> 165 PROVABLE
+    standard-library sub-package   78   (os/exec 27, crypto/x509 20, sync/atomic 13, net/http 7)
+    third-party module             87   (grpc 37, raft 11, vault/api 7, moby/moby 6)
+```
+
+**Verified at source:** `client/rpc.go:42` `c.rpcServer.ServeRequest(codec)`, field
+`rpcServer *rpc.Server` at `client/client.go:269`, `"net/rpc"` imported at `client/rpc.go:10`. The whole
+proof chain is three file:line references.
+
+### And a conflation caught in its own draft
+
+Its first cut reported **"165 provable external" as one number** — but `brain_import.is_external=1` means
+"outside this project", which **includes standard-library sub-packages.** `os/exec`, `net/rpc` and
+`crypto/x509` were being counted as third-party. **Both are genuinely external and both are provable, but
+they are different claims, and summing them would have overstated the interesting half.** Split into
+**78 stdlib-sub / 87 third-party** before reporting.
+
+### Java closed with its remainder fully explained
+
+```
+804,824 = 302,072 resolved + 280,926 external + 221,809 by_design + 17 GAP · NET 57.7% · 10/10
+```
+
+**Refuted my hypothesis that the 9 `errorprone` rows were an analyzer gap:** all nine files are exactly
+2 lines with a **fully qualified** annotation, so the source legitimately needs no import — and the
+refutation was made airtight by a **contrast case in the same corpus** (guava ships `package-info.java`
+files WITH imports, whose rows are already claimed). **The real reason is a KIND LIST: `annotation` is not
+in `IMPORT_KINDS`, and admitting it would re-evaluate 57,301 rows, not 9.** Named as its own future pass,
+measured, refused tonight.
+
+**Java also proved itself rewrite-proof:** counting by `bindingBasis` vs `bindingPolicy` gives identical
+buckets, because its 302,072 resolved rows carry a basis and **no policy at all**.
