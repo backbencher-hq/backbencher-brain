@@ -1646,3 +1646,52 @@ the defect I had just fixed in the C pass (1,203 vendored rows).
 **Left unattributed deliberately rather than given a pass that would be wrong.** The template-parameter
 class needs a different proof — the row's own template head — and that is a real design question, not a
 vocabulary entry. Recording it as the cpp work item rather than shipping a plausible claim.
+
+---
+
+## ROUND 19 — CPP 881 DISPOSED, AND TWO LANGUAGES THAT LOOK ALIKE NEED OPPOSITE PASSES
+
+### The pair that matters
+
+C and cpp pass the **same** decisive join and need **opposite** treatments:
+
+```
+C    GAP 6,351 · leaf declared 0 · control 3,937 of 15,059
+     targets: strcasecmp, freeReplyObject, lua_State   -> libc + VENDORED libraries
+     correct pass: declare external, EXCEPT vendored (1,203 refused)
+
+cpp  GAP 2,954 · leaf declared 0 · control 2,329 of 5,824
+     targets: Char, OutputIt, FormatContext            -> fmt's OWN TEMPLATE PARAMETERS
+     correct pass: NAME a disposition, never declare external (881 disposed)
+```
+
+**A C-style "absent from the store ⇒ external" vocabulary applied to cpp would have claimed all 881 and
+been wrong**, asserting fmt depends on a package that does not exist. That is exactly the class of
+defect the C pass itself had on its first attempt (1,203 vendored rows). **Two languages, one join, one
+answer each — and the join cannot tell them apart.**
+
+### What made the difference
+
+**Source, not the store.** `template <typename Char>` appears in 29 chrono.h template heads, 21
+compile.h, 7 color.h — and `brain_symbol` has **no `template_parameter` kind at all** (method 2,609 ·
+function 2,341 · class 1,042 · property 988 · macro 611 · constructor 550 · type 510 · constant 434 ·
+variable 283 · enum_member 251). A template parameter is not merely unrecorded for that row; **the
+store has no model for it.**
+
+### Measured
+
+```
+cpp: 2,954 scanned · 881 disposed (29.8%) · 2,073 left in GAP
+     edges and resolved UNCHANGED   (a named disposition, never a binding)
+     disposed rows without provenance: 0
+```
+
+**The remaining 2,073 are stdlib / POSIX / `<type_traits>` intrinsics and are deliberately untouched.**
+They need their own vocabulary and their own ruling, and folding them in here would make this pass's
+number unreadable — `duration`, `FILE`, `tm`, `back_inserter`, `true_type`, `false_type`, `declval`.
+
+### The pattern this completes
+
+Six guard defects this campaign were a premise from one language applied where another's semantics
+differ. **This is the first time the same principle prevented a defect BEFORE it was shipped**, because
+the C pass's failure was fresh and I checked cpp against it rather than reusing the code.
