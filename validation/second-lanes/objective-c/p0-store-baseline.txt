@@ -1,42 +1,68 @@
-objective-c P0 STORE BASELINE — BLOCKED (no store built this round)
-=====================================================================
-Date: 2026-12-15 02:54 (America/New_York)
-Agent: objc-store2
+== objective-c
+  edges 7560 = resolved 2071 + external 0 + by_design 2903 + residual-policy 0 + gap 2586
+  coverage 27.4%  (RAW denominator 7560 = every emitted edge)  ·  27.4% net of external (denominator 7560, 0 external set aside)
+  contract: closes   cross-check: DISAGREES
+  verdict: INVALID  (the two attribution arms disagree)
+    calls          edges    3072  resolved     541  by_design    585  residual    0  GAP   1946
+    uses           edges    2631  resolved     637  by_design   1807  residual    0  GAP    187
+    contains       edges     793  resolved     793  by_design      0  residual    0  GAP      0
+    overrides      edges     316  resolved       2  by_design    291  residual    0  GAP     23
+    imports        edges     152  resolved       5  by_design      0  residual    0  GAP    147
+    references     edges     152  resolved       5  by_design      0  residual    0  GAP    147
+    part_of        edges     147  resolved       1  by_design     87  residual    0  GAP     59
+    instantiates   edges     145  resolved      36  by_design     52  residual    0  GAP     57
+    exports        edges     106  resolved      51  by_design     55  residual    0  GAP      0
+    extends        edges      36  resolved       0  by_design     25  residual    0  GAP     11
+    implements     edges      10  resolved       0  by_design      1  residual    0  GAP      9
 
-RESULT: BLOCKED — the fleet index lock was never released.
+store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 826
+unattributed (no source symbol, no language claims them): 826
+CONTRACT FAILED — no number above is quotable
+== objective-c P1 fault census
+  store: .tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
+  GAP population 2821 (symbol-scoped 2292 + file-level 529) -> CLOSES
+  causes sum to 2821 -> CLOSES
 
-Fleet lock timeline
-  Checked every 30s from 02:42:50 to 02:54:20 (exactly 12 minutes of polling).
-  HELD by 'go-post2' since 2026-12-15 02:40:30 for the entire window.
-  Status line at cutoff: "HELD by 'go-post2' since 2026-12-15 02:40:30"
-  Lock directory .fleet-index.lock/ contains holder=go-post2, since=2026-12-15 02:40:30.
+  -- by relationship_type --
+    calls                            1950  69.1%
+    imports                           208  7.4%
+    references                        208  7.4%
+    uses                              187  6.6%
+    part_of                           113  4.0%
+    instantiates                       57  2.0%
+    overrides                          38  1.3%
+    extends                            36  1.3%
+    implements                         24  0.9%
 
-  The lock was NOT acquired, NOT archived, NOT deleted. Held duration at cutoff was
-  ~14.3 minutes. This is a live holder from another lane, so the wait is the correct
-  response, not a stale-lock removal.
+  -- by metadata discriminator --
+    reasonCode,isMessageExpression                   1247
+    reasonCode,isCFunctionCall                        689
+    reasonCode                                        433
+    isSystem                                          321
+    reasonCode,isObjCAlloc                             57
+    <none>                                             53
+    reasonCode,isFieldInvocation                       14
+    isProtocolInheritance                               7
 
-Pre-flight verification that DID pass
-  dist freshness: stat -c %Y dist/cli/index.js = 1797320413
-                  stat -c %Y src/ast/real-objective-c-analyzer.ts = 1797153805
-  dist is NEWER than the analyzer source by 166,608s (~1.9 days), so no `npx tsup`
-  rebuild was required before indexing.
-
-  Tooling present: bin/bb, sqlite3, npx tsx; node v24.24.0; 8 cores; ~2 GB available RAM.
-
-What was NOT run (and therefore no numbers should be quoted for any of it)
-  1. No `./bin/bb index <corpus-root>/bb_tests/repositories/afnetworking`
-     => no $BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc store was created.
-  2. No brain.db path to report (find "$BB_DATA_DIR" -name brain.db returns nothing).
-  3. Acceptance numbers (brain_file ~120 with 75-80 objective-c, brain_symbol>0,
-     brain_relationship>0, PRAGMA quick_check) are UNMEASURED. Do not carry forward
-     the 120/75 figures from STORE-RUNBOOK.md as if they were observed this round.
-  4. denominator.ts coverage line (both ratios) — UNMEASURED, contract closure unknown.
-  5. p1-census.ts — UNMEASURED, GAP closure unknown. GAP 13,147 remains an expectation
-     from the runbook, not a measurement of this store.
-
-State of the .bb-objc directory at cutoff: never created (mkdir -p is part of the
-gated block that only runs under the lock).
-
-To resume: wait for 'go-post2' to release, re-verify dist freshness, acquire
-  script/index-lock.sh acquire objc-store
-then run the exact gated block from the brief and fill in the five numbers above.
+  -- by assigned cause --
+    message-send-dynamic-dispatch            1247  44.2%
+      basis: metadata.isMessageExpression=true: the selector is exact but which class implements it is decided at runtime — a refusal by design, not a resolver miss
+    c-callee-not-in-unit                      689  24.4%
+      basis: metadata.isCFunctionCall=true: the identifier is exact but the callee is defined outside this translation unit, and the grammar cannot tell a function from a macro
+    include-target-not-in-project             208  7.4%
+      basis: reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)
+    system-include-not-flagged-external       200  7.1%
+      basis: metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`
+    value-read-scope-inference                187  6.6%
+      basis: reasonCode=value-read-by-scope-inference: the read is exact, but which binding the name denotes is inferred from scope (and the row carries no localBinding proof)
+    quoted-include-unbound                    121  4.3%
+      basis: metadata.isSystem=false: a QUOTED include the analyzer resolved as project-local but did not bind to any symbol — the one part of the include family a resolver could actually move
+    superclass-or-protocol-outside-project     60  2.1%
+      basis: an `extends`/`implements` row whose superclass or adopted protocol is declared in another file of another language or outside the project (NSObject, XCTestCase, UIViewController, Flutter* plugin protocols): the name is exact and simply has no in-project declaration to bind
+    allocator-receiver-unchecked               57  2.0%
+      basis: reasonCode=allocator-receiver-not-cross-file-checked: the alloc/new receiver is exact but is not checked across files to denote an allocatable class
+    override-first-parent-guess                38  1.4%
+      basis: reasonCode=first-parent-guess: a deterministic below-threshold guess at the first parent, which is a refusal to claim rather than a miss
+    field-invocation-kind-unknown              14  0.5%
+      basis: metadata.isFieldInvocation=true: the field name is exact but whether it holds a block, a function pointer or a C++ member is not determined
