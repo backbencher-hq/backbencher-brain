@@ -99,27 +99,41 @@ runs, and the D2/D3 sections carry both. **Code locations in this table are line
 | `mixes_in` | ❌ no | **Not emitted — tried, shipped, and withdrawn the same day (SOL-24).** 0 `RelationshipType.MixesIn` sites. `using L for T` was published as `mixes_in` (27 rows, 1.0/`structural`) and removed: the vocabulary's contract requires the mixin to become a supertype MEMBER, and Solidity adds no member — after `using MathLib for Price`, `Price` is still `uint128`, has no `double`, and `p.double()` binds as `MathLib.double(p)` only where a directive is in scope; the composing actor is the SCOPE, not the type. The 27 `references` rows to the same libraries remain, and the 124 `using_directive` sites split 27 declared-host + 54 `for *` + 39 primitive host + 4 braced function set. | — |
 | `part_of` | ❌ no | **Not emitted and not applicable.** 0 `RelationshipType.PartOf` sites. Solidity has no part-file directive: a file dependency is an `import` naming a MODULE compiled in its own scope (already `imports`, one edge per path), not a fragment sharing another unit's single scope. Declaration nesting — a struct inside a contract — is `contains`, and 0 of the grammar's 124 named types names a part construct. | — |
 
-## Measured state, 2026-12-14 — ALL SEVEN criteria met
+## Measured state, 2026-12-15 — 4 of 7 criteria met, criterion 4 PARTIAL, criteria 2 and 5 NOT MET
 
 ```
-edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + gap 53
+edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + residual-policy 0 + gap 53
 coverage 67.6% RAW (every emitted edge)  ·  70.2% net of external (denominator 33,662)
-contract: closes    cross-check: agrees    store: 814/814 files, 0 errors
-GAP 53 = 51 test code + 2 address built-ins (fixed in code, awaiting a further re-index)
-         still unexamined: 0
+contract: closes    cross-check: agrees    store: 814/814 files, 0 errors, 0 syntax
+verdict: POPULATION-NOT-QUOTABLE (GAP 53)
+GAP 53 = 51 test-code (metadata.isTestCode=1; all 51 files import forge-std / halmos-cheatcodes / erc4626-tests, whose lib/ submodules are empty)
+       + 2 address built-in .code (contracts/proxy/utils/Initializable.sol:118, ERC721Consecutive.sol:145; fixed in code, awaiting re-index)
+         unexplained: 0  (p1-census.ts, P1-CENSUS-LIVE.txt; a row whose cause cannot be evidenced stays unexplained and the census exits 1)
 ```
 
-**Criterion 4 (wrong-rate) — 1,419 decided, 0 wrong, 0.000%**, measured by
-`validation/second-lanes/solidity/oracle-solidity.ts`, a source-reading oracle that shares no code with this
-analyzer (solc is not installed):
+The three criteria that are not met are recorded in `validation/second-lanes/solidity/DONE-AUDIT.md`:
 
-```
-ARM 1 plant-target :  871 decided · 0 NOT bound · 0 bound to the WRONG file
-ARM 2 plant-plant  :  450 decided · 0 declared-but-unbound · 0 bound to the WRONG declaration
-ARM 3 control-open :   98 decided · 0 WRONGLY bound to a project symbol
-ARM 1 decomposition:  798 relative-spec (./ ../) · 73 remapped-spec (via remappings.txt)
-undecidable (excluded, not folded in): 1,368
-```
+- **Criterion 2 NOT MET** — the coverage line and both ratios are printed, but of the 1,285 external rows
+  only **144 carry `externalReason`**; **1,141 do not** (`c2-reason-check.mts`: external 1285, extWithReason
+  144; `c2-unreasoned-externals.ts` / `C2-UNREASONED-EXTERNALS.txt`: 1,141/1,141 classified, no write).
+  The 1,141 split: 958 test-framework calls + 38 test-framework bases outside the corpus, 54 UDVT
+  `.wrap/.unwrap` built-ins, 17 address built-ins, 2 `abi.encodeCall`, 4 `fv/harnesses` calls to functions
+  defined only in `fv/diff/*.patch`; **52 refused rows and 16 test rows name a declaration the project
+  itself declares** (e.g. `IERC20`, `IAccessManager`, `ClonesTest`, `TamperType`). No blanket reason was
+  stamped: "external" is the wrong predicate for a project-declared target. The same store also has 136
+  file-level `isExternalTarget` rows without a reason — **all 136 typescript, not solidity**.
+- **Criterion 4 PARTIAL (LEDGER D12)** — the wrong-rate measurement is **1,419 decided, 0 wrong, 0.000%**
+  (oracle arms: plant-target 871 · plant-plant 450 · control-open 98). Those arms are **measurement
+  strata**, not the PLAN's falsification triad (plant-target / plant-text / control-open), so the arm
+  clause is not met and no second-lanes oracle is falsified. The 1,419 / 0 / 0.000% stands as a measurement.
+- **Criterion 5 NOT MET** — `bash script/m14/no-regex-gate.sh` reports 6 regex literals in the 50
+  `real-*-analyzer.ts` (php 1 · r 1 · ruby 4), **0 in `real-solidity-analyzer.ts`**, and
+  `npx tsx script/m12/regex-census.ts --head` finds 6 total, none solidity; `script/m60/solidity-zero-regex.ts`
+  passes (0 operations, 0 literals, 4/4 helpers). But the census scans only `real-*-analyzer.ts` and is
+  blind to the helpers: **6 regex literals were added in `src/ast/solidity-*.ts`** — 5 in
+  `solidity-remappings.ts` (9eb58894b: `:80` two `.replace` comment strippers, `:94` `const re = /remappings…/g`,
+  `:96` `.matchAll`, `:125` `.split(/\r?\n/)`) and 1 in `solidity-external-declaration.ts:113`
+  (`spec.replace(/^\.\//, "")`, 023881c9c). The analyzer file added 0; the helpers did not.
 
 **The 73 remapped rows are the whole of the 5.144% this oracle first reported.** Foundry's
 `remappings.txt` (`@openzeppelin/contracts/=contracts/`) was not honoured anywhere in the resolver;
@@ -128,6 +142,12 @@ files that bound 798/798 when written relatively now bind when written through a
 
 **The RAW ratio is quoted first on purpose.** `resolved / (edges - external)` removes 1,285 rows from the
 denominator; quoting only 70.2% would describe a different population than the 67.6% above.
+
+**Criterion-3 classification is live, not a claim.** `p1-census.ts <db> solidity` prints each of the 2
+`address-builtin-code` rows with the source line it read (`address(this).code.length`), and exits 1 while
+any row remains `unexplained`. Before the 2026-12-15 update the same census reported `unexplained 53 100%`
+because `causeOf()` read neither `metadata.isTestCode` nor the address built-in shape; the
+`p4-gap-decomposition.txt` figures were a manual probe, not the live census.
 
 ## Differential ground truth
 
@@ -466,9 +486,17 @@ figure, and it is still not a qualified one.
 
 ## Regex inventory
 
-**Zero.** 0 regex operations and 0 stored regex literals in
-`src/ast/real-solidity-analyzer.ts`, enforced — not asserted — by
-`script/m60/solidity-zero-regex.ts`.
+**Zero in the analyzer file; NOT zero in the lane's helpers.** 0 regex operations and 0 stored regex
+literals in `src/ast/real-solidity-analyzer.ts`, enforced — not asserted — by
+`script/m60/solidity-zero-regex.ts` (PASS: 0 operations, 0 literals, 4/4 helpers). The tree-wide
+`bash script/m14/no-regex-gate.sh` (6 literals, all in php/r/ruby analyzers) and
+`npx tsx script/m12/regex-census.ts --head` (50 analyzers, 6 usages) scan only `real-*-analyzer.ts`,
+so they are blind to `src/ast/solidity-*.ts`. Those helpers carry **6 regex literals added by the
+lane's fixes**: 5 in `src/ast/solidity-remappings.ts` (9eb58894b — `:80` two `.replace` comment
+strippers, `:94` `const re = /remappings…/g`, `:96` `.matchAll`, `:125` `.split(/\r?\n/)`) and 1 in
+`src/ast/solidity-external-declaration.ts:113` (`spec.replace(/^\.\//, "")`, 023881c9c). That makes
+criterion 5 ("no regex added (AST census unchanged or improved)") **NOT MET** for this lane; the
+analyzer-file policy ("no regex decides a fact") is intact.
 
 The policy the analyzer's header states: **no regex in that file decides a fact.**
 Every symbol, relationship, type and parameter is read off the AST. The four
