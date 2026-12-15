@@ -463,6 +463,15 @@ grep -nE '\.(replace|match|test|split|exec)\(/|new RegExp' src/ast/real-php-anal
 The census figure was a statement about a different tree, and a reader could not have caught that
 without grepping — which is why this section states its scan rather than only its number.
 
+**The claim regressed once more and is true again (2026-12-15).** The `is_external` fix `2571c657ec`
+added a literal back into the analyzer — `phpUseIsExternal`'s
+`phpStripLeadingBackslashes(r).replace(/\\+$/, "")` at `real-php-analyzer.ts:4180` — and the
+`no-regex-gate.sh` AST census reported exactly that line at HEAD while the lane audit was still
+claiming "0 regex constructs". It is replaced by a character scan over trailing backslashes
+(`7f1585b1a`, `phpStripLeadingBackslashes(r.slice(0, end))`); `npx tsc --noEmit` exits 0, the gate
+now reports **5** literals in scope (r 1 · ruby 4, none php) and the census was regenerated at HEAD
+(`5e54c633c`). The scan above again returns no output.
+
 
 ## Differential ground truth
 
@@ -3387,6 +3396,21 @@ the owner-resolution gate unchanged and green (this round touched the analyzer, 
 
 This is a declaration, so it is written as exit criteria with the command that shows each one, not as a
 summary. A reader who disagrees with the verdict has something to run.
+
+## Criterion 4 — the source oracle and the D12 falsification triad (2026-12-15)
+
+`validation/second-lanes/php/oracle-php.ts` is a source-reading oracle sharing no code with the analyzer.
+Its measurement: **9,204 decided · 7,089 wrong · 77.021%** over `phpmyadmin` (1,232 `.php`), arms ARM 1
+7,078 · ARM 2 603 · ARM 3 1,523 with **0** wrong bindings. The 7,089 wrong are **r1-withdrawn refusals**,
+not mis-binds — the caveat below the table states it.
+
+**The D12 falsification triad — PASS, all three arms fired.** `falsify-php-oracle.ts` re-runs the oracle
+via `--verdicts` on copies of store + corpus (SQLite backup + `cpSync`; originals sha256-checked
+unchanged): plant-target **592/592 caught as WRONG** (the 592 bound OK rows; 2,115 OK rows total, the 7,089
+wrong are refusals, disclosed; 0 refused, 0 false passes), plant-text **2,115/2,115 stopped reading OK**
+(0 false passes), control-open **9,204/9,204 verdicts identical**. Artifact
+`validation/second-lanes/php/FALSIFICATION.json`. The three printed arms are measurement strata, not the
+triad.
 
 ## The criteria, and where each one stands
 
