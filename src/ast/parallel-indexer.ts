@@ -14,6 +14,7 @@ import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-contain
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
 import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
+import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyElixirMacroGeneratedCallback } from "./elixir-macro-generated-callback"
@@ -13994,6 +13995,40 @@ export async function runPostProcessing(
        * re-introduce the cross-file bug `cross-file-contains-refusal.ts` exists to prevent.
        */
       try {
+        /**
+         * ── FILE-LEVEL FIELD-ACCESS RESTORE (javascript), AFTER the relationships phase ────────
+         *
+         * Runs here because it must see only the RESIDUAL refused rows: the relationships phase
+         * rebinds rows and rewrites metadata, which clears a stale policy as a side effect — measured
+         * at 2,928 rows cleared by one post (4,696 -> 1,768). Running earlier would let this pass
+         * restore rows that rebind is about to settle anyway.
+         *
+         * WHY IT CANNOT REUSE THE TYPESCRIPT MODULE, measured: `typescript-field-access-restore.ts`
+         * selects with `JOIN brain_symbol ss ON ss.id = r.source_symbol_id`, and **1,334 of
+         * javascript's 1,768 unbound rows are FILE-LEVEL** (source_symbol_id IS NULL). Calling it
+         * with `["javascript","jsx"]` restores ZERO. Verified independently. Same structural blindness
+         * that made `file-level-contains-binding.ts` necessary, one layer over.
+         *
+         * MEASURED on a clean copy: refused-field-access 1,768 -> 969 (-799), resolved +799,
+         * by_design -799, **GAP UNCHANGED** (a relabel, not a coverage change). 806 scanned, 799
+         * restored, 7 kept ambiguous; the 962 with no same-file declaration never entered `scanned` —
+         * silent by design rather than counted as a near-miss.
+         *
+         * FALSIFIED BOTH WAYS and self-tested against the unfixed store first (it failed there, as it
+         * must): a real file with a unique same-file declaration restores; a real file whose name is
+         * declared nowhere in it stays refused; the 7 ambiguous stay refused.
+         */
+        try {
+          const far = applyFileLevelFieldAccessRestore(rawDb as any, projectId)
+          if (far.restored > 0) {
+            _log.log(
+              `        file-level field-access: restored ${far.restored} of ${far.scanned} scanned ` +
+                `(ambiguous ${far.keptAmbiguous})`,
+            )
+          }
+        } catch (farErr: any) {
+          log.warn("file-level field-access restore failed", { error: farErr?.message })
+        }
         const flc = applyFileLevelContainsBinding(rawDb as any, projectId)
         if (flc.bound > 0) {
           _log.log(`        file-level contains: bound ${flc.bound} of ${flc.scanned} scanned`)
