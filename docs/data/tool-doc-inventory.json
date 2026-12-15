@@ -3,9 +3,9 @@
   "generatedBy": "script/verify-tool-doc-inventory.ts",
   "note": "One row per markdown file that names a bb tool. A file that documents a tool and is absent here is a defect: run --write after adding one.",
   "counts": {
-    "product-map": 2,
+    "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 259,
+    "internal-record": 239,
     "per-tool-evidence": 73
   },
   "total": 357,
@@ -82,103 +82,103 @@
     },
     {
       "path": "docs/BB_ANALYSIS_HISTORY.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_ANALYZE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_ANNOTATE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_ANNOTATIONS.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_ASK.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_CROSS_LANGUAGE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_DOC.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_DOC_EXAMPLES.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_DOC_REFERENCE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_EDIT.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_GRAPH.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_HEALTH.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_IMPACT.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_MIGRATE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_PATTERNS.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_SEARCH.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_SECURITY.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_TEST_INTEL.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_TEST_QUALITY.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/BB_VISUALIZE.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
+      "cls": "product-map",
+      "reason": "hand-written deep guide, linked from the tool's shipped page"
     },
     {
       "path": "docs/EMBEDDINGS.md",
@@ -1800,7 +1800,10 @@
     {
       "tool": "bb_search",
       "referencePage": "docs/tools/bb_search.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_DOC.md",
+        "docs/BB_SEARCH.md"
+      ],
       "evidenceDir": "validation/tools/bb_search",
       "evidenceDirExists": true,
       "filesNaming": 102
@@ -1808,7 +1811,11 @@
     {
       "tool": "bb_ask",
       "referencePage": "docs/tools/bb_ask.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ASK.md",
+        "docs/BB_HEALTH.md",
+        "docs/BB_SEARCH.md"
+      ],
       "evidenceDir": "validation/tools/bb_ask",
       "evidenceDirExists": true,
       "filesNaming": 99
@@ -1816,7 +1823,11 @@
     {
       "tool": "bb_health",
       "referencePage": "docs/tools/bb_health.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYSIS_HISTORY.md",
+        "docs/BB_GRAPH.md",
+        "docs/BB_HEALTH.md"
+      ],
       "evidenceDir": "validation/tools/bb_health",
       "evidenceDirExists": true,
       "filesNaming": 95
@@ -1824,7 +1835,11 @@
     {
       "tool": "bb_patterns",
       "referencePage": "docs/tools/bb_patterns.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYSIS_HISTORY.md",
+        "docs/BB_PATTERNS.md",
+        "docs/BB_SECURITY.md"
+      ],
       "evidenceDir": "validation/tools/bb_patterns",
       "evidenceDirExists": true,
       "filesNaming": 102
@@ -1832,7 +1847,10 @@
     {
       "tool": "bb_security",
       "referencePage": "docs/tools/bb_security.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYSIS_HISTORY.md",
+        "docs/BB_SECURITY.md"
+      ],
       "evidenceDir": "validation/tools/bb_security",
       "evidenceDirExists": true,
       "filesNaming": 82
@@ -1840,7 +1858,11 @@
     {
       "tool": "bb_visualize",
       "referencePage": "docs/tools/bb_visualize.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_GRAPH.md",
+        "docs/BB_PATTERNS.md",
+        "docs/BB_VISUALIZE.md"
+      ],
       "evidenceDir": "validation/tools/bb_visualize",
       "evidenceDirExists": true,
       "filesNaming": 71
@@ -1848,7 +1870,9 @@
     {
       "tool": "bb_migrate",
       "referencePage": "docs/tools/bb_migrate.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_MIGRATE.md"
+      ],
       "evidenceDir": "validation/tools/bb_migrate",
       "evidenceDirExists": true,
       "filesNaming": 48
@@ -1856,7 +1880,12 @@
     {
       "tool": "bb_analyze",
       "referencePage": "docs/tools/bb_analyze.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYSIS_HISTORY.md",
+        "docs/BB_ANALYZE.md",
+        "docs/BB_TEST_INTEL.md",
+        "docs/BB_TEST_QUALITY.md"
+      ],
       "evidenceDir": "validation/tools/bb_analyze",
       "evidenceDirExists": true,
       "filesNaming": 92
@@ -1864,7 +1893,11 @@
     {
       "tool": "bb_doc",
       "referencePage": "docs/tools/bb_doc.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_DOC.md",
+        "docs/BB_DOC_EXAMPLES.md",
+        "docs/BB_DOC_REFERENCE.md"
+      ],
       "evidenceDir": "validation/tools/bb_doc",
       "evidenceDirExists": true,
       "filesNaming": 75
@@ -1872,7 +1905,12 @@
     {
       "tool": "bb_edit",
       "referencePage": "docs/tools/bb_edit.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANNOTATE.md",
+        "docs/BB_DOC.md",
+        "docs/BB_DOC_REFERENCE.md",
+        "docs/BB_EDIT.md"
+      ],
       "evidenceDir": "validation/tools/bb_edit",
       "evidenceDirExists": true,
       "filesNaming": 73
@@ -1880,7 +1918,13 @@
     {
       "tool": "bb_index",
       "referencePage": "docs/tools/bb_index.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ASK.md",
+        "docs/BB_DOC_EXAMPLES.md",
+        "docs/BB_MIGRATE.md",
+        "docs/BB_PATTERNS.md",
+        "docs/BB_SECURITY.md"
+      ],
       "evidenceDir": "validation/tools/bb_index",
       "evidenceDirExists": true,
       "filesNaming": 71
@@ -1888,7 +1932,13 @@
     {
       "tool": "bb_graph",
       "referencePage": "docs/tools/bb_graph.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYZE.md",
+        "docs/BB_GRAPH.md",
+        "docs/BB_IMPACT.md",
+        "docs/BB_PATTERNS.md",
+        "docs/BB_VISUALIZE.md"
+      ],
       "evidenceDir": "validation/tools/bb_graph",
       "evidenceDirExists": true,
       "filesNaming": 148
@@ -1896,7 +1946,11 @@
     {
       "tool": "bb_impact",
       "referencePage": "docs/tools/bb_impact.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANALYZE.md",
+        "docs/BB_IMPACT.md",
+        "docs/BB_TEST_INTEL.md"
+      ],
       "evidenceDir": "validation/tools/bb_impact",
       "evidenceDirExists": true,
       "filesNaming": 110
@@ -1904,7 +1958,9 @@
     {
       "tool": "bb_cross_language",
       "referencePage": "docs/tools/bb_cross_language.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_CROSS_LANGUAGE.md"
+      ],
       "evidenceDir": "validation/tools/bb_cross_language",
       "evidenceDirExists": true,
       "filesNaming": 55
@@ -1912,7 +1968,9 @@
     {
       "tool": "bb_annotate",
       "referencePage": "docs/tools/bb_annotate.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANNOTATE.md"
+      ],
       "evidenceDir": "validation/tools/bb_annotate",
       "evidenceDirExists": true,
       "filesNaming": 42
@@ -1920,7 +1978,10 @@
     {
       "tool": "bb_annotations",
       "referencePage": "docs/tools/bb_annotations.md",
-      "handGuides": [],
+      "handGuides": [
+        "docs/BB_ANNOTATE.md",
+        "docs/BB_ANNOTATIONS.md"
+      ],
       "evidenceDir": "validation/tools/bb_annotations",
       "evidenceDirExists": true,
       "filesNaming": 39

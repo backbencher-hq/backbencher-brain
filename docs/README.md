@@ -109,7 +109,7 @@ limits a caller must carry forward.
 | `bb_cross_language` | [`BB_CROSS_LANGUAGE.md`](./BB_CROSS_LANGUAGE.md) |
 | `bb_doc` | [`BB_DOC.md`](./BB_DOC.md), [`BB_DOC_REFERENCE.md`](./BB_DOC_REFERENCE.md), [`BB_DOC_EXAMPLES.md`](./BB_DOC_EXAMPLES.md) |
 | `bb_edit` | [`BB_EDIT.md`](./BB_EDIT.md) |
-| `bb_graph` | [`GRAPH_ENGINE.md`](./GRAPH_ENGINE.md) — the graph model rather than a per-tool guide |
+| `bb_graph` | [`BB_GRAPH.md`](./BB_GRAPH.md) — the per-tool guide; [`GRAPH_ENGINE.md`](./GRAPH_ENGINE.md) for the graph model the edge semantics come from |
 | `bb_health` | [`BB_HEALTH.md`](./BB_HEALTH.md) |
 | `bb_impact` | [`BB_IMPACT.md`](./BB_IMPACT.md) |
 | `bb_index` | [`indexing/README.md`](./indexing/README.md) — flags, resume, performance, troubleshooting |

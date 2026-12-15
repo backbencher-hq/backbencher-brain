@@ -108,6 +108,15 @@ function classify(rel: string): Entry {
   if (inShipped) {
     return { path: rel, cls: "internal-record", reason: "ships inside docs/indexing/ but is an audit/decision record, not a reference" }
   }
+  // THE HAND GUIDES ARE USER-FACING EVEN THOUGH THEY DO NOT SHIP. docs/BB_*.md is
+  // the deep reference for each tool — where the graph engine, the test-intelligence
+  // internals and the edit safety model are actually explained — and the shipped pages
+  // link to them from "Deep guides". They are absent from the npm `files` list, so a
+  // classifier keyed only on packaging filed them as internal record and reported
+  // "0 hand guides" for every tool, which is the opposite of the truth.
+  if (rel.startsWith("docs/BB_")) {
+    return { path: rel, cls: "product-map", reason: "hand-written deep guide, linked from the tool's shipped page" }
+  }
   if (rel === "README.md" || rel === "AGENTS.md" || rel === "docs/README.md") {
     return { path: rel, cls: "product-map", reason: "repository/agent entry point that maps the docs" }
   }
@@ -271,7 +280,13 @@ if (WRITE) {
     // retirement, so it is exempt by role rather than by wording.
     if (entry.path === "CHANGELOG.md") continue
     const body = readFileSync(path.join(ROOT, entry.path), "utf8")
-    for (const line of body.split("\n")) {
+    const lines = body.split("\n")
+    for (let i = 0; i < lines.length; i++) {
+      // The denial is often ONE WRAPPED SENTENCE, so the name and the words that
+      // mark it absent can sit on different lines: "(`bb_write`, `bb_update`, ...)
+      // are not registered tools". Scanning the line with its neighbour keeps the
+      // check from reporting correct prose as a defect.
+      const line = lines[i] + " " + (lines[i + 1] ?? "")
       for (const m of line.matchAll(/`(bb_[a-z_]+)`/g)) {
         const name = m[1]
         if (registry.has(name)) continue
