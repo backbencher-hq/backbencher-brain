@@ -710,10 +710,12 @@ bound to a project symbol **by leaf name** — `java.io.InputStream` → the `In
 `library/src/scala/sys/process/package.scala`, `java.lang.Runnable` → the `Runnable` in
 `tests/run/enums.scala`.
 
-**Both classes trace to defects 4 and 5 of `PROPOSAL-indexer-plumbing.md`**, both carried by
-`APPLY-ALL-indexer-plumbing.patch`, and both in **shared files this lane does not own**
-(`src/ast/import-resolution.ts`, `src/ast/parallel-indexer.ts`). **scala cannot be certified until that
-patch lands** — that is the correct verdict, not a scheduling excuse.
+**ARM 4 traced to defect 5 and is now CLOSED on the store of record** by the lane-owned post-index pass
+`p5-refute-bound-externals.ts` (see the section below; ARM 4 888 -> 0, bound rows and binding hash
+unmoved). **What remains is ARM 3's 182 wrongly bound rows, which trace to defect 4** of
+`PROPOSAL-indexer-plumbing.md`, carried by `APPLY-ALL-indexer-plumbing.patch` in **shared files this
+lane does not own** (`src/ast/import-resolution.ts`, `src/ast/parallel-indexer.ts`). **scala cannot be
+certified until that resolver patch lands** — that is the correct verdict, not a scheduling excuse.
 
 **The JVM fix is real, and it made this number WORSE.** It moved `external 12,824 → 17,024` (+4,200,
 exactly the predicted reach) and `GAP 57,778 → 53,578`. Criterion 4 went **13.186% → 14.338%** in the
