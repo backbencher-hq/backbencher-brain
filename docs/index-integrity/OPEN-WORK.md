@@ -4304,3 +4304,46 @@ the phase which writes the policy must be checked before assuming it rides a pos
 
 **That last instinct is the whole lesson: it had just been burned by assuming a post would land a
 parse-time fix.**
+
+---
+
+## 64. TWO WAYS A MARKER FAILS TO REACH THE STORE, AND ONLY ONE NEEDS A RE-PARSE (2026-12-15)
+
+§63 established that a `--post` cannot move a **parse-time boolean**. The javascript lane then found
+the complementary case and the distinction is now complete.
+
+### A parse-time BOOLEAN is frozen until re-parse
+
+`javascriptUnresolvedReceiver` is computed by the analyzer during parsing and stored on the row. No
+post-time pass recomputes it, so the 2,568 rows still carry the old verdict. Proof: their `inferredAt`
+timestamps are all Dec 14 parse time, none from the post that ran 03:07–03:37. **Only
+`--force`/targeted reparse can land the fix.**
+
+### A POLICY can be cleared by any later pass that REBINDS the row
+
+`refused-field-access` is stamped by `applyP02BindingGates` inside **`runBoundedPostProcessing`**,
+which `--post` never reaches — so by reachability it looks just as unreachable. **But it is
+post-reachable anyway:** the lane measured its post **clearing 2,928 such rows** (4,696 → 1,768), all
+now BOUND by `structural-declared-both-ends` 2,265 / `owner-member` 637 / `r2-bare-name-same-file` 26.
+The relationships phase rebinds rows and rewrites their metadata, **which drops the stale policy as a
+side effect.**
+
+### The rule
+
+**Ask where the marker lives, not where the pass lives.**
+- a boolean written at parse time → frozen → needs a re-parse
+- a policy on a row something else can rebind → dropped by the rebind → lands on a post
+
+That is why `contains` and the host-global fix were in the SAME post and only one moved.
+
+### And the structural blindness underneath it
+
+Calling the existing `typescript-field-access-restore.ts` with `["javascript","jsx"]` — the obvious
+move — **restores ZERO.** Its select is `JOIN brain_symbol ss ON ss.id = r.source_symbol_id`, and
+**1,334 of javascript's 1,768 unbound `refused-field-access` rows are FILE-LEVEL**
+(`source_symbol_id IS NULL`). Verified independently. Of the 1,768, **799 have exactly one same-file
+declaration** and all 799 are file-level `uses` rows.
+
+**The same blindness that made `file-level-contains-binding.ts` necessary applies one layer over.**
+A module that parameterises by LANGUAGE is still blind to rows that carry no source symbol, and
+"reuse the existing one with a wider language list" is the fix that looks right and moves nothing.
