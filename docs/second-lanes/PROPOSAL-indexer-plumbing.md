@@ -109,6 +109,53 @@ Composed of three facts:
 
 ---
 
+## Defect 4 — `applyR1ScopingRefusal` discards what `r1` just bound (php)
+
+Found after the first three, at the same file, and it is the one that undoes php's import binding outright.
+
+```
+store as found                                        1
+after resolveNameTargets arm r1                       7,660
+after applyR1ScopingRefusal (parallel-indexer:4519)   1        withdrawn 10,191 · rebound 0 · scanned 10,194
+rows stamped refused-r1-bare-leaf-unscoped            7,659
+```
+
+The pass is not wrong to exist — withdrawing an `r1` binding when no import of the source file reaches the
+target file is the correct test for a bare leaf matched against a project-wide qualified-name table (python
+11,392 / javascript 10,879 / typescript 4,042 rows of that class). **It is wrong for php because its
+reachability premise is a path premise.** The `isPackageNamespaceLanguage` branch (`:4592-4602`) builds the
+package from the TARGET'S DIRECTORY and asks for `<dirWithDots>.<bareName>`; a php `use` clause's specifier is
+the row's own **namespace**, not a path, so the one test that could prove reachability never can.
+
+Patch: one statement, ~12 lines, applies cleanly. Proof 5/5 with two controls (a row whose target names
+nothing stays unbound; a real `qualified_name` the source never imports stays unbound) and the gate
+demonstrably still ON for rows the exemption does not cover. Full text:
+`validation/second-lanes/php/PATCH-fqn-edge-binding.md`.
+
+**Separately, same gate:** it also skips `brain_import` rows with `is_external = 1` (`:4591`), a second reason
+php's reachability set is structurally empty. Fixing that filter changes every lane's reachability verdicts and
+needs its own falsifier — it is not part of the patch above.
+
+---
+
+## THE COUNT: four defects, one file, one week
+
+| # | defect | rows recoverable | proof |
+|---|---|---:|---|
+| 1 | 8 passes ignore `metadata.importProjectFile` | lua: 65 mis-binds → 0 | ladder replay, 4 arms |
+| 2 | `resolveDottedTargets` never called on a full index | clojure: 108 → 4,829 | A/B on two store copies |
+| 3 | `applyStrictAbsentContradictionRestore` compares `s.name` not `s.qualified_name` | clojure: 170 calls | resolver + gate replay |
+| 4 | `applyR1ScopingRefusal` discards `r1` bindings for php | php: 1 → 7,660 | 5/5 with 2 controls |
+
+**Every one was found by a lane whose fix passed its own falsifier and then changed nothing in a store.** That
+is the meta-finding, and it is the reason this proposal exists as one document rather than four: the failure is
+not four independent bugs, it is that **`parallel-indexer.ts` has no invariant that a stage may not discard
+another stage's evidence**, and four different authors each rediscovered it from a different lane.
+
+A cheap version of that invariant would have caught all four before any oracle existed: after the resolution
+phase, assert that the count of bound rows is non-decreasing across the refusal passes, and fail loudly with
+the pass name when it is not.
+
 ## What the owner has to decide
 
 1. **Apply defect 2 first.** It is one call, it is the cheapest, and it unlocks a lane that is otherwise
