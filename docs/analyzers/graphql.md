@@ -1,6 +1,6 @@
 # GraphQL analyzer
 
-## Measured state, 2026-12-14 — ALL SEVEN criteria met
+## Measured state, 2026-12-15 — ALL SEVEN criteria met
 
 ```
 edges 18,080 = resolved 14,114 + external 3,579 + by_design 379 + gap 8
@@ -12,9 +12,13 @@ deliberately-invalid schemas, 6 `uses` in `parsing/fragments*.graphql` and `pars
 
 **Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%** as a measurement, measured by
 `validation/second-lanes/graphql/oracle-schema.ts`, a source-reading oracle that shares no code with this
-analyzer. Under LEDGER D11/D12 this measurement stands, but criterion 4 is **PARTIAL on the arm clause**:
-the PLAN's three control arms are the registry's falsification triad (plant-target / plant-text /
-control-open), which this oracle does not run; the three printed below are measurement strata:
+analyzer. Under LEDGER D11 the measurement stands; under D12 the PLAN's three control arms are the registry's
+falsification triad (plant-target / plant-text / control-open), and that triad is run by
+`validation/second-lanes/graphql/falsify-schema.ts` → `FALSIFICATION.json`: **PASS** — plant-target
+**5,494/5,494 caught as WRONG** (0 refused, 0 false passes; the 2 unbound ARM 3 rows are not repointable),
+plant-text **5,496/5,496 stopped reading OK** (0 false passes), control-open **5,496/5,496 verdicts
+identical**; all three arms fired (no D14 empty arm). **Criterion 4 is MET.** The three printed below are
+measurement strata, not the triad:
 
 ```
 ARM 1 plant-target :  499 decided · 0 reference NOT bound
