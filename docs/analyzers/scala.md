@@ -746,8 +746,14 @@ and mutates the finished store; scala now has one:
 
 `validation/second-lanes/scala/p5-refute-bound-externals.ts` — dry-run by default, `--apply` to write,
 and it asserts the bound-row count **and** a SHA-256 over all 870,544 bound rows are unmoved or it
-fails the run. Measured on a copy of the scala store: **1,855 claims retracted, 0 bindings changed,
-ARM 4 888 → 0, wrong-rate 14.338 % → 9.690 %**, ARMs 1–3 bit-identical, second run a no-op.
+fails the run. **APPLIED TO THE STORE OF RECORD on 2026-12-15** (not only to a copy): `--apply`
+retracted **1,855 claims**, bound row count **870,533 → 870,533**, binding hash
+`2ae84de5c435c523…` identical, and the retraction log
+`brain.db.p5-refuted.jsonl` holds the 1,855 rows. The oracle re-run against the store afterwards
+reads **DECIDED 16,367 · WRONG 1,586 · 9.690 %**, **ARM 4 888 → 0**, ARMs 1–3 bit-identical
+(2,018/1,379/1 · 12,197/24 · 2,152/182). Verified independently by the lead: `bound+external` rows in
+**scala source files = 0** (the 3,947 still bound-and-external belong to java/css/javascript source
+files, which is why the pass is scoped to scala sources and not to the whole store).
 
 Two things a reader must not take from that. First, the pass is scoped by **file path derived from the
 row id**, not by a language join: all 888 ARM 4 rows are file-level (`source_symbol_id IS NULL`), so a
