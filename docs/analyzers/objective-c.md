@@ -105,8 +105,10 @@ vocabulary is this lane's own**, because its analyzers write different discrimin
 npx tsx validation/second-lanes/objective-c/p1-census.ts <brain.db> [language] [--json]
 ```
 
-**It cannot yet answer for this lane**, because there is no lane store to point it at.
-It **has been dry-run** against a store that carries `objective-c` rows — the flutter
+**It now answers for this lane** — the lane store exists and the census closes on it at
+**2,821 GAP rows across 10 named causes, 0 unexplained** (see the *GAP census* result
+below and [`validation/second-lanes/objective-c/DONE-AUDIT.md`](../../validation/second-lanes/objective-c/DONE-AUDIT.md)).
+Before that store existed it **was dry-run** against a store that carried `objective-c` rows — the flutter
 store at `.tmp-dart/flutter`, 540 objective-c files — to prove the tool runs, closes,
 and fails loudly on a bad input. That result is recorded in
 `validation/second-lanes/objective-c/p1-census-dryrun.txt` and is **not** a statement
@@ -159,12 +161,18 @@ the separation is the analyzers' own `isSystem` verdict: `quoted-include-unbound
 versus `system-include-not-flagged-external` (`isSystem=true` — a framework or clang
 module no project symbol can ever name, i.e. a declared-external class never declared).
 
-### What is needed to close criterion 1
+### Criterion 1 is now CLOSED — the store exists
 
-One `bb index` run over a pinned objective-c corpus, under the lock discipline the lead
-holds. Nothing else is blocked: the oracle is installed and reproducible, the census tool
-is written and proven to close, and the corpus is pinned. **Until that run happens this
-page must not be read as reporting a coverage number for objective-c.**
+The `bb index` run over the pinned `afnetworking` corpus happened; the store records
+**120 files · 2,113 symbols · 9,211 relationships**, and the denominator closes on it
+(`cross-check: agrees`, `unattributed: 0`). The page above therefore *does* report a
+coverage number for objective-c — **29.2%**, with the `POPULATION-NOT-QUOTABLE` verdict
+explained by the 2,821-row GAP population, not by a missing store.
+
+**What remains open is not the store but the GAP close-out.** The runbook that produced it,
+including the preflight gate (`script/index-lock.sh status`, dist/version, corpus and
+fresh-`BB_DATA_DIR` checks) and the two corrections it encodes, is kept below because it is
+still the reproduction recipe.
 
 **The exact command is now a copy-paste block** in
 [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md) §0b, with a
