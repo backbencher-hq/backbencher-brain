@@ -1,0 +1,6 @@
+  (mutant-count scan: 8 current-state figure(s) checked, 6 historical citation(s) exempted by an explicit past-tense marker)
+doc tables check — docs/analyzers/julia.md
+census: validation/second-lanes/julia/census.json (mtime 2026-12-15 08:25:53; clean: 0 degraded, analysedFiles 1985 of 1985)
+cells checked: 312
+
+PASS — every table cell equals the instrument's value

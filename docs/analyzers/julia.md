@@ -22,7 +22,7 @@ they appear; they are not measurements of julia's own index.
 | ~~**4 — wrong-rate ≥500 decided, 3 control arms**~~ | ~~**UNMET.**~~ Superseded by the row above. | A store-free census cannot decide rows or run a control arm — it requires a store (criterion 1) and an oracle, and julia has **0 decided rows and 0 control arms**, so no number from this lane can satisfy criterion 4. See `validation/second-lanes/julia/c4-reverification.txt`. |
 | **5 — no regex added (R1)** | **MET AT HEAD, WITH ONE HISTORICAL R1 VIOLATION DISCLOSED.** `src/ast/real-julia-analyzer.ts` carries **0** `new RegExp` and **0** regex literals at HEAD. But the window is not clean: `53925b8d0` **ADDED a regex literal** — `QUALIFIED_BASE_EXTENSION`, a `Base`/`Core` prefix matcher declared with `/^…$/` and consumed at its `.exec` site — R1 was broken by that commit, and this page did not say so. `ba215f8ab` removed it. Count added over the **6** commits touching this analyzer: **1 regex literal added, 0 at HEAD**. | `grep -cE 'new RegExp' src/ast/real-julia-analyzer.ts` → **0**. Added-line scan per commit (added lines of `git show <c> -- src/ast/real-julia-analyzer.ts`): `ba215f8ab` 0, `69dba55ac` 0, `c9cf1c06f` 0, `a2313122a` 0, **`53925b8d0` 1 (the literal + its `.exec` site)**, `bd1390589` 0. a count of `QUALIFIED_BASE_EXTENSION` in the analyzer at `53925b8d0^` → 0, so the literal was genuinely ADDED there, not pre-existing. The prohibition holds *today*, but the campaign's no-regex claim was false for the commits between those two. |
 | **6 — a mutant that fails when the fix is reverted** | **PARTIAL — the mutation set is real and 33/33 killed; one falsifier cannot execute without a store.** | Falsifiers in `validation/second-lanes/julia/`: `dump-emissions.ts` **exit 0** (941 files, 168,585 relationships); `oracle-julia.ts` **exit 0** (12,913 decided · 86 wrong · 0.666%, and its 86 MISS lines are its red set); `p1-absent-classes.ts` **exit 0**; `p1-census.ts` **exit 2** on bad input by design and **not runnable** without a lane store (see criterion 3) — a falsifier that cannot execute is not one that passed. Mutation set `script/m60/julia-mutants.ts`: `validation/m14/measurements/julia-mutants-2026-12-02.txt` reports `all 33 mutants caught` (0 survived). The gate falsifiers: `p1-census.ts` mutated to drop one cause prints `FAILS` and exits **1** (`p1-census-dryrun.txt`). |
-| **7 — this page matches the code** | **PARTIAL — the census-independent cells are re-verified GREEN this pass; the census-backed sections were NOT re-run, so the full gate is not claimed.** | `validation/m14/fixtures/julia/doc-tables-check.ts` re-run **this pass**: `cells checked: 95`, **PASS (partial), exit 2** — every one of the 95 census-independent cells matches (sections 7 + fixture/mutant counts). Sections **1–6 were SKIPPED** because the census JSON did not persist out of this sandbox, so the gate is *not* a green run and this page does not call it one. The last census-backed run on record is **311 cells, 0 mismatches, exit 0** (`validation/second-lanes/julia/c357-reverification.txt`), after an earlier **exit 1 with 95 mismatches**; the corrections that closed it are on this page — edge counts (`calls` 121,938→121,911 · `references` 52,122→52,098 · `uses` 37,101→37,091 · `contains` 14,803→14,800), symbols 38,179→38,155, `decorates` 2,394→1,674, `part_of` 826→373 — plus line citations re-pointed (`range()` :2318→:2458, `isDynamicInclude` :1390-1405→:1426-1446) and nine undocumented metadata keys added (`isImport`, `partSymbol`, `isInclude`, `isOperatorApplication`, `spelling`, `isBroadcastCall`, `redefinition`, `declaredIn`, `ffi`). Re-derive with `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` then the gate against that path. |
+| **7 — this page matches the code** | **PARTIAL — the census-independent cells are re-verified GREEN this pass; the census-backed sections were NOT re-run, so the full gate is not claimed.** | `validation/m14/fixtures/julia/doc-tables-check.ts` re-run **this pass** against a freshly produced, clean census (`validation/second-lanes/julia/census.json`, 1,985 of 1,985 files analysed, 0 degraded): `cells checked: 312`, **PASS, exit 0** — **0 mismatches**. Sections 1–6 ran for the first time since the census stopped persisting out of the sandbox; the only figure that had drifted was this page's own quoted cell count (95, from the partial run), now corrected to the gate's. The earlier census-backed run on record was **311 cells, 0 mismatches, exit 0** (`validation/second-lanes/julia/c357-reverification.txt`), after an even earlier **exit 1 with 95 mismatches**; the corrections that closed it are on this page — edge counts (`calls` 121,938→121,911 · `references` 52,122→52,098 · `uses` 37,101→37,091 · `contains` 14,803→14,800), symbols 38,179→38,155, `decorates` 2,394→1,674, `part_of` 826→373 — plus line citations re-pointed (`range()` :2318→:2458, `isDynamicInclude` :1390-1405→:1426-1446) and nine undocumented metadata keys added (`isImport`, `partSymbol`, `isInclude`, `isOperatorApplication`, `spelling`, `isBroadcastCall`, `redefinition`, `declaredIn`, `ffi`). Re-derive with `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` then the gate against that path. |
 
 > **Correction (2026-12-14, independent re-verification).** This page previously recorded criterion 4
 > as **MET at 56.3%, "corpus exhausted"**. Both halves of that were wrong, in different ways:
@@ -420,7 +420,7 @@ does not reproduce it.** §8 row 14 carries the measurement and
 `npx tsx validation/m14/fixtures/julia/arbiter-resume-probe.ts` reproduces the mechanism in a second.
 The lane's own numbers do not depend on the arbiter: `firing-check --files 2000 julia` reports
 **9/10 fired, 235,878 edges, 1,985/1,985 files, 0 degraded**, sequentially and with no checkpoint,
-and `doc-tables-check.ts` holds all 311 cells of this file against the census.
+and `doc-tables-check.ts` holds all 312 cells of this file against the census.
 
 **The recorded run, on a first run with no checkpoint:**
 `script/m14/ontology-coverage-gate.ts` used to carry ruling tables for `bash` and `json` only and
@@ -3120,7 +3120,7 @@ the current code does neither. **The julia symptom is benign** — the one julia
 is a genuine function and publishing it is correct — which is exactly why this belongs in a report
 rather than a fix: a lane that only tested julia would see nothing wrong.
 
-## A gate that reads this file's own tables — 311 cells
+## A gate that reads this file's own tables — 312 cells
 
 The defect that motivated this pass was not a wrong measurement. It was a right measurement in the
 wrong slot: the prose said **10,936** ambiguous-target edges while the table above it summed to
@@ -3136,11 +3136,11 @@ figure against `census.json`:
 $ npx tsx validation/m14/fixtures/julia/doc-tables-check.ts --json /tmp/census.json
 doc tables check — docs/analyzers/julia.md
   (mutant-count scan: 4 current-state figure(s) checked, 5 historical citation(s) exempted by an explicit past-tense marker)
-cells checked: 311
+cells checked: 312
 PASS — every table cell equals the instrument's value
 ```
 
-**311 cells** across six tables: the 10-row verdict table (edge count + file count per type, with
+**312 cells** across six tables: the 10-row verdict table (edge count + file count per type, with
 RULED rows held to "emitted 0" instead of being read as an edge count), the 9-row incoming bucket
 table (all 9 buckets per type), the residual-ambiguity table including the requirement that each
 row's total equals its own two columns and that the column sum equals the instrument's total, the
@@ -3826,7 +3826,7 @@ earlier run.
 
 | gate | command | result |
 |---|---|---|
-| this file's own table cells | `doc-tables-check.ts --json /tmp/census.json` | **PASS — 311 cells**; census clean, 1,985 of 1,985 analysed, 0 degraded |
+| this file's own table cells | `doc-tables-check.ts --json validation/second-lanes/julia/census.json` | **PASS — 312 cells, 0 mismatches, exit 0**; census clean, 1,985 of 1,985 analysed, 0 degraded |
 | what FIRES, whole population | `firing-check.ts --files 2000 julia` | **9/10 fired, 235,878 edges, 1,985/1,985 files, 0 degraded** — `calls,uses,contains,imports,references,exports,extends,overrides,instantiates` |
 | what FIRES, 120-file stride | `firing-check.ts --files 120 julia` | **8/10 fired, 14,263 edges, 120/120 files, 0 degraded** — the missing type is `overrides`, excluded by stride arithmetic, not by rarity |
 | the arbiter, resumed run | `ontology-coverage-gate.ts julia` | **FAILS AS A MEASUREMENT — prints `emitted 0/10`, zero edges, exit 1.** §8 row 14 |
