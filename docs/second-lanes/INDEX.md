@@ -15,7 +15,7 @@ file can go stale and the audits are re-derived from a store.
 
 ## Status
 
-**Three lanes are 7/7 on the PLAN's own standard: protobuf, lua and graphql** (its oracle now has the D12 falsification triad,
+**Four lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql and clojure** (its oracle now has the D12 falsification triad,
 lead re-run: plant-target 699/699 caught, plant-text 946/946 stopped, control-open 946/946). Every other
 lane is re-opened on criterion 4's arm clause (LEDGER D11/D12) and several on other criteria as well, each
 on lead-measured evidence, not an audit's own claim.
@@ -26,7 +26,7 @@ on lead-measured evidence, not an audit's own claim.
 | graphql | **7/7** (crit 4: 5,496/0 measurement + falsification triad PASS) | `validation/second-lanes/graphql/DONE-AUDIT.md` |
 | lua | **7/7** (crit 4: 963/41 measurement + falsification triad PASS; crit 3 by own census) | `validation/second-lanes/lua/DONE-AUDIT.md` (page headline added 2026-12-15) |
 | php | 6/7 + crit 4 (measurement 9,204/7,089; arm clause PARTIAL) | `validation/second-lanes/php/DONE-AUDIT.md` |
-| clojure | 6/7 + crit 4 (measurement 3,843/2,797; arm clause PARTIAL) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
+| clojure | **7/7** (crit 4: 3,843/2,797 measurement + falsification triad PASS) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
 | scala | 6/7, crit 4 NOT MET (182 wrong binds, 1,379 not bound, 24 missed; 9.690% post-p5) + arm clause PARTIAL | `validation/second-lanes/scala/DONE-AUDIT.md` |
 | solidity | re-opened: crit 2 (1,141 unreasoned external), crit 3 (53 GAP), crit 5 — being re-derived | `validation/second-lanes/solidity/DONE-AUDIT.md` |
 | erlang | re-opened: crit 7 (page stale) + crit 4 arm clause; ARM 1 ABSENT disclosed (D14) | `validation/second-lanes/erlang/DONE-AUDIT.md` |
