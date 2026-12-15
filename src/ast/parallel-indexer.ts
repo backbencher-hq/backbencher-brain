@@ -41,6 +41,7 @@ import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability
 import { applySwiftModuleScopeRestore } from "./swift-module-scope"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import { applyGoSamePackageRebind } from "./go-same-package-rebind"
+import { applyGoExternalQualifierDisposition } from "./go-external-qualifier"
 import {
   applyGoQualifierExternalDeclaration,
   applyGoImportExternalDeclaration,
@@ -13761,6 +13762,31 @@ export async function runPostProcessing(
         }
       } catch (gsrErr: any) {
         log.warn("go same-package rebind failed", { error: gsrErr?.message })
+      }
+      // ── GO EXTERNAL-QUALIFIER DISPOSITION — a refusal that read as "unknown" for a provable case ──
+      //
+      // The qualified binder matches a qualifier against the calling file's INTERNAL imports
+      // (`is_external = 0` by construction — it exists to bind to a declaration this project holds).
+      // An EXTERNAL package qualifier can therefore never match, and the row is refused as
+      // `refused-unvalidated-qualifier` — a policy that reads as "we could not check the qualifier"
+      // when the file's own import statement proves exactly what it is.
+      //
+      // MEASURED on the nomad store: of 49,574 such rows, 43,612 correctly match no internal AND no
+      // external import (a variable or unknown qualifier — the refusal is honest and they STAY in the
+      // gap), and 5,962 name an external package: shoenig/test/must 2,631, testify/require 1,721,
+      // testify/assert 261, hashicorp/go-memdb 219. Verified at source (client_test.go:48 imports
+      // testify/require). Those become declared-external on the import edge, which is the same proof
+      // shape as the stdlib arm and the import arm — no project declaration is fabricated.
+      try {
+        const geq = applyGoExternalQualifierDisposition(rawDb as any, projectId)
+        if (geq.disposed > 0) {
+          _log.log(
+            `        go external-qualifier: declared ${geq.disposed} of ${geq.scanned} ` +
+              `(kept honest refusals ${geq.noExternalQualifier}, internal-qualified ${geq.internalQualifier})`,
+          )
+        }
+      } catch (geqErr: any) {
+        log.warn("go external-qualifier disposition failed", { error: geqErr?.message })
       }
       // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
       // legal only if the source file can REACH the target's module - by importing it, by
