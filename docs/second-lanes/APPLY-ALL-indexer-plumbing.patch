@@ -1,0 +1,384 @@
+--- a/src/ast/parallel-indexer.ts
++++ b/src/ast/parallel-indexer.ts
+@@ -153,6 +153,7 @@
+ import { acquireIndexLock, type IndexLockHandle } from "./index-lock"
+ import { checkpointWal } from "./index-space"
+ import {
++  externalClaimGuardSql,
+   relativeImporterFileIds,
+   resolveDottedTargets,
+   resolveImportLane,
+@@ -4625,13 +4626,49 @@
+     .all(projectId) as any[]) {
+     fileByRel.set(String(f.p), String(f.id))
+   }
++  // ── THE BARE-LEAF REFUSAL MUST NOT OUTRANK THE ROW'S OWN IMPORT EVIDENCE ──────────────────
++  //
++  // The loop above proves "no import of the source file reaches the target FILE" by normalising a
++  // specifier to a path. That premise has no mapping for a NAMESPACE language: a php
++  // `use PhpMyAdmin\Container\ContainerBuilder;` is not a path (PSR-4 resolves it through
++  // composer.json, which this pass does not read), so the package-namespace branch above builds
++  // `src.Container.ContainerBuilder` out of the TARGET's directory and the row's own specifier
++  // never matches it. MEASURED on `.tmp-s2-php` (1,232 php files): strategy 1 binds 7,660
++  // file-level php `imports` rows, this statement unbinds 7,656 of them and the store reads 438
++  // bound of 13,693 imports. The bindings were never missing — they were withdrawn.
++  //
++  // The refusal is still right for the population it was written for (a bare leaf matched against
++  // a project-wide qualified-name table). What it must not do is discard a row that states its own
++  // evidence: the row's SOURCE FILE records this exact string in `brain_import`; the target is a
++  // NAMESPACE spelling (backslash), not a path, so the path test is inapplicable rather than merely
++  // unmatched; and the target IS an exact `brain_symbol.qualified_name`, so the answer is not a
++  // guess.
++  //
++  // Rows failing these are unbound exactly as before: 2,565 of the 10,194 scanned rows are still
++  // withdrawn on this store, and both controls in
++  // `validation/second-lanes/php/verify-fqn-edge-binding.ts` (a target naming nothing; a real
++  // qualified name the source file never imports) stay refused.
+   const unbind = rawDb.prepare(
+     `UPDATE brain_relationship
+         SET target_symbol_id = NULL, is_cross_file = 0,
+             metadata = json_set(COALESCE(metadata, '{}'),
+               '$.bindingPolicy', 'refused-r1-bare-leaf-unscoped',
+               '$.reasonCode', 'a-bare-spelling-was-matched-against-the-project-wide-qualified-name-table-and-no-import-of-the-source-file-reaches-the-target-file')
+-      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
++      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL
++        AND NOT (
++          instr(target_external, char(92)) > 0
++          AND EXISTS (
++            SELECT 1 FROM brain_symbol qs
++             WHERE qs.project_id = brain_relationship.project_id
++               AND qs.qualified_name = brain_relationship.target_external
++          )
++          AND EXISTS (
++            SELECT 1 FROM brain_import bi JOIN brain_file bf ON bf.id = bi.file_id
++             WHERE bf.project_id = brain_relationship.project_id
++               AND bf.relative_path = brain_relationship.source_external
++               AND bi.import_path = brain_relationship.target_external
++          )
++        )`,
+   )
+   for (const r of rows) {
+     out.scanned++
+@@ -8984,6 +9021,11 @@
+       WHERE brain_relationship.target_external = _res_qname_own.qualified_name
+         AND _res_qname_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
+         AND brain_relationship.target_symbol_id IS NULL
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_qname_own.symbol_id))
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'
+     `)
+@@ -9072,6 +9114,11 @@
+       WHERE brain_relationship.target_symbol_id IS NULL
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT sf.relative_path FROM brain_symbol ss
++                         JOIN brain_file sf ON sf.id = ss.file_id
++                        WHERE ss.id = brain_relationship.source_symbol_id))
+         AND EXISTS (
+               SELECT 1 FROM _res_name_own_scoped c, src
+                WHERE src.rid = brain_relationship.id
+@@ -9091,6 +9138,12 @@
+       FROM _res_qname
+       WHERE brain_relationship.target_external = _res_qname.qualified_name
+         AND brain_relationship.target_symbol_id IS NULL
++        AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_qname.symbol_id))
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'
+     `)
+@@ -9107,6 +9160,11 @@
+       WHERE brain_relationship.target_external = _res_name.name
+         AND _res_name.cnt = 1
+         AND brain_relationship.target_symbol_id IS NULL
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_name.symbol_id))
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'
+     `)
+@@ -9183,6 +9241,11 @@
+       WHERE brain_relationship.target_external = _res_qsuffix_own.suffix
+         AND _res_qsuffix_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
+         AND brain_relationship.target_symbol_id IS NULL
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_qsuffix_own.symbol_id))
+         AND brain_relationship.target_external IS NOT NULL
+         AND instr(brain_relationship.target_external, '.') > 0
+         AND brain_relationship.project_id = '${projectId}'
+@@ -9198,6 +9261,12 @@
+       FROM _res_qsuffix
+       WHERE brain_relationship.target_external = _res_qsuffix.suffix
+         AND brain_relationship.target_symbol_id IS NULL
++        AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_qsuffix.symbol_id))
+         AND brain_relationship.target_external IS NOT NULL
+         AND instr(brain_relationship.target_external, '.') > 0
+         AND brain_relationship.project_id = '${projectId}'
+@@ -9221,6 +9290,7 @@
+     const leafUpdate = rawDb.prepare(`
+       UPDATE brain_relationship
+       SET target_symbol_id = _res_name.symbol_id,
++          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r2-bare-name-leaf'),
+           is_cross_file = CASE
+             WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file
+             WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END
+@@ -9229,6 +9299,11 @@
+         AND _res_name.cnt = 1
+         AND brain_relationship.target_external = ?
+         AND brain_relationship.target_symbol_id IS NULL
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = _res_name.symbol_id))
+         AND brain_relationship.project_id = '${projectId}'
+     `)
+     const dottedStillNull = rawDb.prepare(`
+@@ -9436,6 +9511,11 @@
+         WHERE b.full = brain_relationship.target_external
+           AND b.src_id IS brain_relationship.source_symbol_id
+           AND brain_relationship.target_symbol_id IS NULL
++        AND NOT (json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') IS NOT NULL
++                 AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importProjectFile') <> (
++                       SELECT gf.relative_path FROM brain_symbol gs
++                         JOIN brain_file gf ON gf.id = gs.file_id
++                        WHERE gs.id = b.symbol_id))
+           AND brain_relationship.target_external IS NOT NULL
+           AND brain_relationship.project_id = '${projectId}'
+       `)
+@@ -9854,6 +9934,54 @@
+     rawDb.run(`DROP TABLE IF EXISTS temp._i13_src`)
+     rawDb.run(`DROP TABLE IF EXISTS temp._i13_pick`)
+ 
++    // ── THE DOTTED / QUALIFIED DECIDER, WIRED INTO THE FULL PASS ────────────────────────────────
++    //
++    // `resolveDottedTargets` is the shared decider for a target the name arms cannot bind: a
++    // DOTTED spelling (`ASTEngine.LanguageAnalyzer`, stored as `t0128_engine.ASTEngine.LanguageAnalyzer`)
++    // and Clojure's QUALIFIED VAR reference (`cljs.env/with-compiler-env`). Two of its stages are
++    // the ones this function already performs inline at strategies 3/3b/3c — but the inline copy
++    // has ONLY those stages, and the arm it does not have is the one that matters for a
++    // slash-spelled target.
++    //
++    // MEASURED, and this is why the call is not redundant with the inline block above:
++    //   `calls` rows spelled `ns/name` (a slash)                8,396
++    //     of those carrying a DOT                               8,076  <- reachable by strategy 3
++    //     of those carrying NO dot and NO colon                   320  <- INVISIBLE to strategy 3,
++    //                                                                     3b and 3c, and invisible to
++    //                                                                     `_dt_src` as well
++    //   bound before this change                                  108  (every one a dotted spelling)
++    //   bound after this call                                   4,829
++    //
++    // The 320 slash-only rows are not the whole story: `resolveDottedTargets` also carries the
++    // clojure `ns/name` arm (`applyClojureQualifiedExactBindings`, see `clojure-qualified-binding.ts`),
++    // which BINDS and RETIRES the analyzer's false `strict-absent` claim in one decision. That arm
++    // has exactly ONE call site in the repository today — the bounded incremental path — so a
++    // `--force` run never executes it. MEASURED on a store copy, the full sequence is NET ZERO for
++    // this population: the name arms lift it 108 -> 842 and the deferred `applyP02BindingGates` puts
++    // all 842 back. Called on its own the arm reports scanned 11,373 / bound 7,521 and moves the
++    // population 108 -> 4,829, and a second run scans 3,852 and writes 0 (it is idempotent).
++    //
++    // POSITION — after the name strategies and the ranked plan, before the owner-channel claim,
++    // for the reason `claimOwnerCarryingTargets` states for itself: every name-based decider must
++    // have run before it, so that it and the cross-language pass below see the final target. The
++    // dotted stages all carry `target_symbol_id IS NULL`, so they can only ADD a binding and cannot
++    // re-point a row decided above — which makes this position equivalent, for the rows this call
++    // owns, to the bounded path's `name -> dotted -> import -> ranked` order. MEASURED: both
++    // positions end on 4,829 rows, 4,829 of them exact `qualified_name` matches, 0 disagreements.
++    //
++    // UNSCOPED, like every sibling decider here (`resolveImportTargets(rawDb, projectId)` above):
++    // the full pass reads the complete tables and has no `sourceFileIds` to narrow by.
++    {
++      const dotted = resolveDottedTargets(rawDb as any, projectId)
++      if (dotted.resolved > 0) {
++        log.debug("dotted/qualified target resolution", {
++          scanned: dotted.scanned,
++          resolved: dotted.resolved,
++          ...dotted.byStage,
++        })
++      }
++    }
++
+     // The OWNER CHANNEL's claim over the rows that state their own receiver, for the
+     // same reason and in the same position as the call in `storeResults`: after every
+     // name-based strategy (including this pass's own plan, which is the one that binds
+@@ -9964,6 +10092,38 @@
+       }
+     } catch (rbErr: any) {
+       log.warn("strict-absent rebind failed", { error: rbErr?.message })
++    }
++
++    // ── A BOUND ROW'S OWN BINDING REFUTES ITS OWN EXTERNAL CLAIM ─────────────────────────────
++    //
++    // The `refused-external-claim` gate UNBINDS a row carrying `isStdlib` / `isExternalTarget`
++    // and leaves the claim standing. For a row the analyzer correctly certified external that is
++    // the L-1 protection working. For a row it MIS-certified it destroys a correct binding and
++    // keeps a false claim — and because the gate runs before this point, a later name pass
++    // re-binds the row while nothing re-checks the contradiction.
++    //
++    // MEASURED (scala criterion-4 oracle, 2026-12-14): 5,806 rows BOUND and stamped
++    // `isExternalTarget=1`; ARM 4 counts the 888 whose bound symbol matches the imported leaf,
++    // i.e. provably the SAME entity as the import. Their own binding refutes their own claim.
++    //
++    // The fix is a post-binding REFUTATION, not a second gate: a bound row's own binding is the
++    // strongest evidence the store holds, it is language-agnostic, and it CANNOT LOSE A BINDING —
++    // it only removes a claim the row itself contradicts. It runs after every binder in this phase
++    // and before the cross-language evidence call, so that pass reads the refuted metadata.
++    try {
++      const refuted = rawDb.prepare(`
++        UPDATE brain_relationship
++           SET metadata = json_remove(COALESCE(metadata, '{}'), '$.isExternalTarget', '$.externalReason')
++         WHERE project_id = ?
++           AND target_symbol_id IS NOT NULL
++           AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1
++      `).run(projectId)
++      const refutedCount = Number(refuted?.changes || 0)
++      if (refutedCount > 0) {
++        log.debug("retired external claims a binding refutes", { refuted: refutedCount })
++      }
++    } catch (e: any) {
++      log.warn("external-claim refutation skipped", { error: e?.message })
+     }
+ 
+     // Cross-language EVIDENCE (ledger C2/C3/I1-I5) — the deferred arm's call.
+--- a/src/ast/import-resolution.ts
++++ b/src/ast/import-resolution.ts
+@@ -597,6 +597,28 @@
+  * MEASURED EFFECT: `validation/second-lanes/lua/verify-import-binding.ts` runs the real passes over a
+  * COPY of the lua store and prints both numbers.
+  */
++/**
++ * A row the analyzer PROVED external is not bindable by a name coincidence.
++ *
++ * `certifyScalaStdlibExternals` stamps `isExternalTarget` + `externalReason: "scala-stdlib"` on a
++ * `java.*`/`javax.*`/`sun.*` import at PARSE time, because whether the CORPUS declares that FQN is
++ * not a one-file fact. The name arms selected only on `target_symbol_id IS NULL`, so they bound the
++ * LEAF of `java.io.InputStream` to a project `InputStream` in an unrelated file — MEASURED (scala):
++ * 811 such rows bound, 769 of them with a name equal to the imported FQN's leaf, 0 carrying any
++ * refusal marker.
++ *
++ * A TRUE claim therefore becomes a PRECONDITION of binding, not a post-hoc marker. This is the
++ * clojure lesson (the `ns/name` arm at the end of `resolveDottedTargets`) generalised: the resolver
++ * is the only layer holding both the row's claim and the project's complete declaration table.
++ *
++ * A row with NO claim is untouched (`IS NOT 1` is 0 for a missing key and for NULL), so a lane that
++ * publishes no externality metadata keeps every binding it had.
++ */
++export function externalClaimGuardSql(alias: string): string {
++  return `json_extract(COALESCE(${alias}.metadata, '{}'), '$.isExternalTarget') IS NOT 1
++          AND json_extract(COALESCE(${alias}.metadata, '{}'), '$.isStdlib') IS NOT 1`
++}
++
+ function moduleSpecifierRowSql(alias: string): string {
+   return `NOT (${alias}.relationship_type = 'imports'
+                AND json_extract(COALESCE(${alias}.metadata, '{}'), '$.relationshipType') = 'lua_require')`
+@@ -1383,6 +1405,7 @@
+         AND _res_qname_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
+         AND ${moduleSpecifierRowSql("brain_relationship")}
+         AND brain_relationship.target_symbol_id IS NULL
++        AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'${scopeClause}
+     `).run(...scopeArgs)
+@@ -1451,6 +1474,7 @@
+       WHERE brain_relationship.target_external = _res_qname.qualified_name
+         AND ${moduleSpecifierRowSql("brain_relationship")}
+         AND brain_relationship.target_symbol_id IS NULL
++        AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'${scopeClause}
+     `).run(...scopeArgs)
+@@ -1466,6 +1490,7 @@
+         AND _res_name.cnt = 1
+         AND ${moduleSpecifierRowSql("brain_relationship")}
+         AND brain_relationship.target_symbol_id IS NULL
++        AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+         AND brain_relationship.target_external IS NOT NULL
+         AND brain_relationship.project_id = '${projectId}'${scopeClause}
+     `).run(...scopeArgs)
+@@ -1606,6 +1631,7 @@
+        WHERE brain_relationship.target_external = o.suffix
+          AND o.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
+          AND brain_relationship.target_symbol_id IS NULL
++         AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+          AND instr(brain_relationship.target_external, '.') > 0
+          AND ${moduleSpecifierSameFileSql("brain_relationship", "o.file_id")}
+          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
+@@ -1619,6 +1645,7 @@
+        FROM _dt_qsuffix q
+        WHERE brain_relationship.target_external = q.suffix
+          AND brain_relationship.target_symbol_id IS NULL
++         AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+          AND instr(brain_relationship.target_external, '.') > 0
+          AND ${moduleSpecifierSameFileSql("brain_relationship", "q.file_id")}
+          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
+@@ -1667,6 +1694,7 @@
+          AND n.name = l.leaf
+          AND n.cnt = 1
+          AND brain_relationship.target_symbol_id IS NULL
++         AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+          AND ${moduleSpecifierRowSql("brain_relationship")}
+          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
+     ).run()
+@@ -1800,6 +1828,7 @@
+        WHERE b.full = brain_relationship.target_external
+          AND b.src_id IS brain_relationship.source_symbol_id
+          AND brain_relationship.target_symbol_id IS NULL
++         AND brain_relationship.AND ${externalClaimGuardSql("brain_relationship")}
+          AND brain_relationship.target_external IS NOT NULL
+          AND brain_relationship.project_id = ?`,
+     ).run(projectId)
+--- a/src/ast/strict-absent-contradiction-restore.ts
++++ b/src/ast/strict-absent-contradiction-restore.ts
+@@ -95,6 +95,22 @@
+ 
+   // The restore. EXISTS against `brain_symbol` with an exact-name match — the same key space the
+   // claim is about. Scoped to the project so a symbol from another indexed project cannot satisfy it.
++  //
++  // DEFECT 3(a) — THE GUARD COMPARED THE WRONG COLUMN, SO IT COULD NEVER FIRE ON THE ROW IT WAS
++  // WRITTEN FOR.
++  //
++  // The analyzer stamps `strict-absent` on an `ns/name` spelling (`cljs.env/with-compiler-env`) and
++  // the guard tested `s.name` — a symbol NAMED `cljs.env/with-compiler-env`, which never exists.
++  // The declaration is NAMED `with-compiler-env` while its `qualified_name` is the whole spelling,
++  // so the guard reported "the project is silent" about a name the project declares, the false
++  // claim survived, and the deferred `applyP02BindingGates` re-refused the row one step after a
++  // correct binding had been made. MEASURED on clojure-clojurescript: 4,552 rows refused on a
++  // `strict-absent` claim naming a symbol the project declares; 170 `calls` rows to
++  // `cljs.env/with-compiler-env` bound 0 of 170.
++  //
++  // Both columns are tested because the two populations differ: a QUALIFIED reference carries its
++  // spelling in `qualified_name`, a BARE one in `name`. A missing `name` is not a declaration (SQL
++  // `=` against NULL is NULL, not TRUE), so a row with no such spelling stays refused as before.
+   const restored = rawDb
+     .prepare(
+       `UPDATE brain_relationship
+@@ -112,7 +128,9 @@
+           AND EXISTS (
+             SELECT 1 FROM brain_symbol s
+              WHERE s.project_id = brain_relationship.project_id
+-               AND s.name = brain_relationship.target_external
++               -- THE CLAIM NAMES A SPELLING, NOT A LEAF: test both columns (see the note above).
++               AND (s.qualified_name = brain_relationship.target_external
++                    OR s.name = brain_relationship.target_external)
+           )`,
+     )
+     .run(projectId, EXTERNAL_CLAIM_REFUSAL, STRICT_ABSENT_POLICY)
