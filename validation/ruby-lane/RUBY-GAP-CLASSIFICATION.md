@@ -613,3 +613,54 @@ baseline, not against the stale store. Recorded rather than quietly restated.
 The 18:39 run used a `dist/` built at 18:38, i.e. **before** the absolute-path fix at 18:50. The
 rebuild is required and is blocked on the fleet lock (`js-contains`). `unregisteredPolicySql()` on
 the current store: **ZERO unregistered policies — PASS** (`package-scope-promoted` is registered).
+
+---
+
+## 13. PRE-REINDEX STATE, AND THE `withdrawn-%` CHECK IN RUBY
+
+### The new invariant check the lead asked for: ruby is CLEAN
+
+```
+SELECT COUNT(*) FROM brain_relationship
+ WHERE target_symbol_id IS NOT NULL AND bindingPolicy LIKE 'withdrawn-%'   ->  0
+```
+
+Ruby has **zero** bound rows carrying a stale withdrawal policy, against 294,494 in typescript.
+Confirmed by running the normalisation itself on a copy of the live store:
+
+```
+clearStaleWithdrawalOnBoundRows -> {"contradictory":0,"cleared":0,"remaining":0}
+```
+
+Ruby's 392 `withdrawn-*` rows (`withdrawn-owner-without-provable-member`) are **all unbound**
+(0 bound / 392 unbound), which is the correct state for a withdrawal: the row was bound, a gate
+withdrew it, the policy records why. `withdrawn-` is a registered **prefix** in
+`BY_DESIGN_POLICY_PREFIXES`, so `unregisteredPolicySql()` returns **ZERO** and the class is
+accounted for.
+
+### Store census right now (pre-second-reindex, 17,877 rows)
+
+| bucket | whole store | ruby-scoped (16,693) |
+|---|---:|---:|
+| resolved | 9,756 | 8,964 |
+| external | 2,454 | 2,062 |
+| by_design | 1,668 | 1,668 |
+| GAP | 3,999 | 3,999 |
+| RAW | — | **53.70%** |
+| NET | — | **61.27%** |
+
+### The fleet row does not match any store I can reach
+
+The reactivation message quotes **16,396 / 8,924 / ext 2,019 / byd 1,643 / GAP 3,810**. My
+measurement of the same store is **16,693 / 8,964 / 2,062 / 1,668 / 3,999**. I scanned every
+`brain.db` modified since 18:00: the only ruby-bearing stores are `.tmp-un3/ruby` (this one, 17,877
+rows) and the dart store (114 incidental ruby edges). **No store on this box reads 16,396.**
+The delta is 297 edges / 40 resolved / 43 external / 25 by_design / 189 GAP — the same monotone
+offset seen before, which is a scoping definition (file-level rows recovered from the row id), not a
+different corpus. The relay work is measured against the store that exists.
+
+### Status
+
+`dist/` is newer than `src/` and carries all three fixes (absolute-path normalisation, directory-keyed
+memo, relay vocabulary). The `--force` reindex is **blocked**: fleet lock held by `dart-post6` since
+20:42:22, which the lead stated is alive — the wrapper will refuse correctly and I will not clear it.
