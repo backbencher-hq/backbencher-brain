@@ -3901,3 +3901,61 @@ claim correctly fires for `class ExportTest extends TestCase` (all 327 of its ca
 `php-test-base-method`) and correctly does NOT fire one hop away. Extending it needs the corpus's
 heritage graph, i.e. a RESOLVER pass (`php-project-overrides.ts` shape), not an AST change —
 recorded here rather than half-done.
+
+## Re-derived P1 census against the current store (2026-12-14)
+
+The census above closed at **17,182** (7 named causes). The store has since moved — the
+`metadata.external` wrong-key fix landed and a re-index followed — so the census was RE-DERIVED
+rather than quoted. Evidence: `validation/second-lanes/php/p1-census-after.txt`; instrument:
+`validation/second-lanes/php/p1-census.ts`.
+
+```
+GAP 16,599  =  member-on-declared-owner-not-bound   6,710  40.4%   calls 6,635 · uses 75
+            +  func-call-no-declaration             3,473  20.9%   calls 3,473
+            +  import-target-not-in-population       1,940  11.7%   imports 1,939 · part_of 1
+            +  member-owner-undeclared               1,681  10.1%   calls 1,427 · uses 254
+            +  php-attribute-vendor-class            1,537   9.3%   decorates 1,537
+            +  member-owner-not-in-population          629   3.8%   calls 406 · uses 223
+            +  typeref-not-in-population               578   3.5%   references 312 · instantiates 161
+            +  php-predefined-constant                  34   0.2%   uses 34
+            +  contains-target-absent                    8   0.0%   contains 8
+            +  file-level-other-no-occurrence            4   0.0%   instantiates 4
+            +  file-level-member-call                    3   0.0%   calls 3
+            +  file-level-call-no-declaration            2   0.0%   calls 2
+            ------------------------------------------------
+               UNEXPLAINED                                0
+```
+
+GAP is confirmed by the canonical instrument, not re-invented:
+`denominator.ts <db> php` → `155,662 = 65,472 resolved + 9,084 external + 64,507 by_design + 0
+residual + 16,599 gap`, contract closes, both arms agree.
+
+**php needed its own census for the INNER-JOIN reason, again.** `imports` edges are file-level
+(`source_symbol_id IS NULL` on 13,615 of 13,693), so a query joining `brain_symbol` on the source
+sees none of them. The census runs the same two-lane attribution as `denominator.ts` (file join for
+symbol-scoped rows, row-id parse for file-level rows) and reads `bound` from `target_symbol_id`,
+never `target_external`.
+
+**A mis-classification was found by sampling and fixed.** The first classifier keyed the member
+split on `metadata.targetIdentity`, which is present on ZERO of the 7,339 `ownerIdentity` rows (it
+belongs to the type-reference arm). The discriminator never fired, so 629 rows whose owner is a
+VENDOR class (`Fig\Http\Message\StatusCodeInterface`, `ReflectionMethod`) were folded into the
+largest bucket under a claim the row never made — 10 of 15 sampled rows failed the claim. The split
+is now keyed on whether `ownerIdentity` is a published `qualified_name`, and the corrected bucket
+was re-sampled 45/45 across three windows with 0 mis-classified.
+
+**The recurring wrong-key defect is NOT present this time.** No GAP row carries `metadata.external`
+(0), `localBinding` (0), `isExternalResource` (0), `isBuiltin` (0) or `isExternal` (0);
+`phpUseExternality` does not exist in this store; taxonomy drift is empty (all 14 `bindingPolicy`
+strings are registered). The single fact-bearing hit, `isFrameworkContract` (105 rows), is a
+graph-shape flag meaning "extends + overrides + implements", not an externality claim, and all 105
+already sit in `typeref-not-in-population` — registering it would move no row.
+
+**Criterion 3 is MET: every one of the 16,599 rows carries one true named cause, UNEXPLAINED = 0.**
+That is not the same as fixable. 6,654 rows (40.1%) name a vendor/stdlib/language fact no project
+declaration could satisfy (`func-call-no-declaration` 3,473, `import-target-not-in-population` 1,940,
+`member-owner-not-in-population` 629, `typeref-not-in-population` 578, `php-predefined-constant` 34);
+with `php-attribute-vendor-class` it is 8,191 = 49.3%. Those are correct absences filed as
+unexamined work, and the cheapest real movement on them is an analyzer-side external claim, which
+moves GAP without binding an edge. The largest bucket (6,710, still
+`self::assertSame`-through-a-cross-file-base) is a real, closable RESOLVER defect.

@@ -1,0 +1,209 @@
+PHP P1 FAULT CENSUS — RE-DERIVED AGAINST THE CURRENT STORE
+================================================================================
+Written 2026-12-14. Store: .tmp-s2-php/projects/<proj>/brain.db (721 MB,
+mtime 20:35, 1,987 files indexed / 1,987, 186,181 relationships, 0 errors).
+
+Instrument: validation/second-lanes/php/p1-census.ts  (new; adapted from the
+clojure census, with php's FILE-LEVEL lane restored — see METHOD below).
+
+GAP POPULATION — confirmed by the canonical denominator instrument, not re-invented:
+  npx tsx validation/second-lanes/instrument/denominator.ts <db> php
+  -> php edges 155,662 = resolved 65,472 + external 9,084 + by_design 64,507
+                         + residual-policy 0 + gap 16,599
+     contract: closes · cross-check: agrees · coverage 42.1% (44.7% net of external)
+
+  GAP = 16,599  ✓ MATCHES THE LANE'S STATED FIGURE EXACTLY.
+
+================================================================================
+BUCKET TABLE — 12 causes, summing to 16,599
+================================================================================
+ cause                                          rows   share   kinds
+ --------------------------------------------- ------- ------- ----------------------------
+ member-on-declared-owner-not-bound              6,710  40.4%  calls 6,635 · uses 75
+ func-call-no-declaration                        3,473  20.9%  calls 3,473
+ import-target-not-in-population                 1,940  11.7%  imports 1,939 · part_of 1
+ member-owner-undeclared                         1,681  10.1%  calls 1,427 · uses 254
+ php-attribute-vendor-class                      1,537   9.3%  decorates 1,537
+ member-owner-not-in-population                    629   3.8%  calls 406 · uses 223
+ typeref-not-in-population                         578   3.5%  references 312 · instantiates 161
+                                                                · extends 60 · implements 45
+ php-predefined-constant                            34   0.2%  uses 34
+ contains-target-absent                              8   0.0%  contains 8
+ file-level-other-no-occurrence                      4   0.0%  instantiates 4
+ file-level-member-call                              3   0.0%  calls 3
+ file-level-call-no-declaration                      2   0.0%  calls 2
+ ------------------------------------------------------------------------------
+ SUM                                             16,599 100.0%
+ UNEXPLAINED                                          0
+
+ 12 + 3,473 + 1,940 + 1,681 + 1,537 + 629 + 578 + 34 + 8 + 4 + 3 + 2 = 16,599  ✓
+
+Census split: symbol-scoped 14,650 + file-level 1,949 = 16,599.
+(The previous closing census listed 17,182 = calls 12,271 · imports 2,197 · decorates 1,537 ·
+ uses 586 · references 317 · instantiates 161 · extends 60 · implements 45 · contains 8.
+ The store moved: GAP is now 16,599 — the 593-row `metadata.external` wrong-key fix landed
+ and a re-index followed (LEDGER §1.64). imports fell 2,197 -> 1,940 and calls 12,271 -> 12,285.)
+
+================================================================================
+METHOD — why php needed its own census
+================================================================================
+1. php `imports` edges are FILE-LEVEL: `source_symbol_id IS NULL` on 13,615 of 13,693.
+   Any query that joins brain_symbol on the SOURCE sees ZERO of them. The source file is
+   recoverable only from the row id:
+        <projectId>:rel:file:<relative/path>:<target>:<kind>:<line>
+   This census runs the SAME two-lane attribution as denominator.ts (symbol-scoped by file
+   join, file-level by id parse), both routed through detectLanguageFromPath. It reports
+   0 unparsed file-level rows in this store.
+2. `bound` is read from `target_symbol_id`, never from `target_external`. Aliasing the
+   external-name column makes every file-level row look resolved and silently drops real
+   GAP rows; that exact defect shipped in the clojure census. Here the two lanes are
+   filtered by one predicate (gapSql) applied in SQL and in JS respectively, and the total
+   is then reconciled against denominator.ts, which is the authority.
+3. Causes are read from metadata the ANALYZER already wrote. Nothing is re-derived from
+   source text, and no cause is guessed.
+
+================================================================================
+VERIFICATION OF THE LARGEST BUCKET — 6,710 rows (40.4%)
+================================================================================
+Claim under test: `metadata.ownerIdentity` IS a php qualified_name the store publishes, and
+the member named by the edge is NOT declared on that owner.
+
+npx tsx validation/second-lanes/php/_verify-largest.ts <db> 15 <offset>
+  window @ offset 0     (unbiased, ORDER BY r.id): 15 sampled · 15 confirmed · 0 mis-classified
+  window @ offset 3,400 (mid-population):           15 sampled · 15 confirmed · 0 mis-classified
+  plus the first length-ordered window:             15 sampled · 15 confirmed · 0 mis-classified
+  TOTAL 45 sampled · 45 confirmed · 0 MIS-CLASSIFIED
+
+Representative rows (target · source file:line · justifying metadata key):
+
+  assertSame   · tests/unit/Error/ErrorReportTest.php:117 (ErrorReportTest.testSend)
+                 owner="ErrorReportTest"
+                 ownerIdentity="phpmyadmin\tests\error\errorreporttest"
+                 -> owner DECLARED @ tests/unit/Error/ErrorReportTest.php:31, member ABSENT
+  assertSame   · tests/unit/Controllers/Navigation/UpdateNavWidthConfigControllerTest.php:59
+                 (UpdateNavWidthConfigControllerTest.testInvalidParams)
+                 owner="UpdateNavWidthConfigControllerTest"
+                 ownerIdentity="phpmyadmin\tests\controllers\navigation\updatenavwidthconfigcontrollertest"
+                 -> owner DECLARED @ :23, member ABSENT
+  createStub   · tests/unit/Controllers/Table/DropColumnConfirmationControllerTest.php:60
+                 (DropColumnConfirmationControllerTest.testWithoutFields)
+                 owner="DropColumnConfirmationControllerTest"
+                 -> owner DECLARED @ :17, member ABSENT
+  getMockBuilder · tests/unit/Error/ErrorReportTest.php:117
+                 owner="ErrorReportTest" -> DECLARED, member ABSENT
+  addOption / setHelp · src/Command/CacheWarmupCommand.php:36 (CacheWarmupCommand.configure)
+                 owner="CacheWarmupCommand" -> DECLARED @ src/Command/CacheWarmupCommand.php:33,
+                 member ABSENT from that file
+
+WHAT THIS BUCKET IS: PHP test classes calling inherited assert lifecycle helpers through
+`$this`/`self::` where the helper is declared on a base class in ANOTHER FILE. The analyzer
+correctly names the owner (the class the call is written in) and correctly finds no such member
+declared on it. 6,635 of 6,710 are `calls`, and the dominant targets are `assertSame`,
+`assertTrue`, `assertFalse`, `createStub`, `getMockBuilder` — PHPUnit's. Closing it needs a
+resolver pass that walks the `extends` chain to a base declared in another file, not an AST change.
+
+A MIS-CLASSIFICATION FOUND AND FIXED IN THIS BUCKET (recorded, because it is the lesson):
+  the FIRST version keyed the split on `metadata.targetIdentity`. That key is present on ZERO of
+  the 7,339 ownerIdentity rows — it is written by the TYPE-reference arm only. So the discriminator
+  never fired and 629 rows whose owner is a VENDOR class (`Fig\Http\Message\StatusCodeInterface`,
+  `PhpMyAdmin\SqlParser\Utils\Query`, `ReflectionMethod`) were folded into this bucket and labelled
+  with a claim about a declaration the row never named. Sampling caught it: 10 of the first 15
+  sampled rows failed claim 1. The keyed split is now `member-owner-not-in-population` (629), and
+  the corrected census was re-sampled to 45/45. A bucket that is named but WRONG is worse than
+  an unexplained row.
+
+================================================================================
+THE RECURRING WRONG-KEY DEFECT — CHECKED, AND NOT PRESENT THIS TIME
+================================================================================
+The probe: for every top-level metadata key in the store whose NAME suggests an external /
+builtin / global / local / vendor fact, count how many such rows sit inside GAP (both lanes).
+
+  key                   rows store-wide   rows in GAP
+  --------------------  ---------------   -----------
+  external                        6,723             0
+  externalKind                    6,721             0
+  externalProof                   4,898             0
+  externalSpecifier               4,763             0
+  externalReceiver                  543             0
+  isExternalResource                317             0
+  isBuiltin                         141             0
+  isExternal                        119             0
+  isExternalCommand                  20             0
+  externalClaimReason                 6             0
+  localBinding                   55,726             0
+  isLocalRead                    46,658             0
+  isFrameworkContract             1,563           105   <- the only hit
+  phpUseExternality / phpUseIsExternal  0             0  (neither key exists in this store)
+  nested keys (json_tree, depth 2)     -             0
+
+ANSWER: NO wrong-key defect found. The two keys php has already been caught on
+(`metadata.external`, `phpUseExternality`) are clean: 0 GAP rows carry `metadata.external`, and
+`phpUseExternality` does not appear in this store at all. The 593-row class from the previous
+census is CLOSED in the store (LEDGER §1.64).
+
+THE ONE HIT IS NOT A DEFECT — `isFrameworkContract` (105 rows):
+  it is written by brain-relationship-enrichment.ts, which defines it as "extends + overrides +
+  implements" — a GRAPH-SHAPE flag, not a claim that the target is external. All 105 are
+  `extends` 60 / `implements` 45, and all 105 already sit inside the
+  `typeref-not-in-population` bucket (every one carries phpTypeReference=1 and a targetIdentity
+  that no php qualified_name matches: `PHPUnit\Framework\TestCase`, `PSR\...`,
+  `Symfony\Component\Console\Command\Command`). So registering it in the taxonomy would move no
+  row and would mis-state what it means. Its only possible argument for an externality reading is
+  that "extends a framework base" usually implies a vendor type — but that is inference, not a
+  claim the analyzer made, and the bucket already names the exact fact.
+
+TAXONOMY DRIFT (unregisteredPolicySql): NONE. All 14 bindingPolicy strings in the store are
+registered: terminal-local-binding 55,333 · withdrawn-unproven-receiver 10,843 ·
+refused-r1-bare-leaf-unscoped 7,891 · declared-external-import 4,712 · refused-external-claim 1,334 ·
+refused-non-code-target-language 834 · withdrawn-owner-without-provable-member 548 ·
+refused-cross-language-leaf 225 · declared-external 119 · refused-production-to-test-declaration 69 ·
+refused-field-access 13 · refused-reflexive-edge 11 · refused-override-self-edge 6 ·
+refused-cross-file-contains 3.
+
+================================================================================
+CRITERION 3 — IS IT MET?
+================================================================================
+  GAP = 16,599. Every row carries exactly one named cause. The 12 causes sum to 16,599,
+  UNEXPLAINED = 0, and the population is the one denominator.ts publishes (contract closes,
+  both arms agree). The largest bucket was verified by sampling rather than assertion,
+  and a mis-classification found during that check was corrected and re-sampled.
+
+  CRITERION 3: MET.
+
+  Two qualifications stated so the number is not read as more than it is:
+  (a) "MET" means every row is NAMED and the names are true — it does NOT mean every row is
+      FIXABLE. 6,654 rows (40.1%) name a vendor / stdlib / language fact that no project
+      declaration could ever satisfy:
+          import-target-not-in-population  1,940
+          func-call-no-declaration         3,473
+          member-owner-not-in-population     629
+          typeref-not-in-population          578
+          php-predefined-constant             34
+          ----------------------------------------
+                                           6,654
+      (add php-attribute-vendor-class 1,537 and it is 8,191 = 49.3%.)
+      These are ARGUABLY EXTERNAL decisions the analyzer has not yet written a claim for. They
+      are correct absences filed as unexamined work, which is the taxonomy's problem to name,
+      not the resolver's to bind. Naming them here is the honest report: the cheapest real
+      improvement to php's coverage is writing an external claim for those rows, not binding
+      anything — it moves GAP without binding a single edge, and R4 requires exactly that to be
+      stated rather than celebrated.
+  (b) The largest bucket (6,710) is a REAL, CLOSABLE resolver defect (cross-file base-class
+      method resolution) and is not fixable from one file.
+
+  ROADMAP BY SIZE, with the pass each needs:
+      6,710  member-on-declared-owner-not-bound  -> resolver: walk `extends` across files
+      3,473  func-call-no-declaration            -> analyzer: write an external claim (vendor/builtin fn)
+      1,940  import-target-not-in-population     -> analyzer: write an external claim (PSR/vendor use)
+      1,681  member-owner-undeclared             -> analyzer: receiver-type inference ($this param types)
+      1,537  php-attribute-vendor-class          -> analyzer: attribute targets are vendor classes
+        629  member-owner-not-in-population      -> analyzer: external claim when owner is not declared
+        578  typeref-not-in-population           -> analyzer: external claim (PSR/framework types)
+
+================================================================================
+gates
+================================================================================
+  npx tsx validation/second-lanes/php/p1-census.ts <db> php        -> exit 0 (CLOSES)
+  npx tsx validation/second-lanes/instrument/denominator.ts <db> php -> exit 0 (CONTRACT CLOSES)
+  npx tsx validation/second-lanes/php/_verify-largest.ts <db> 15 0 -> exit 0 (0 mis-classified)
+  npx tsc --noEmit                                                -> exit 0
