@@ -183,6 +183,39 @@ export function dartLibraryReachability(rawDb: any, projectId: string): (src: st
  * identity, a combinator hiding one of two same-named declarations would move a row from
  * "refused" to "restored" only when the remaining declaration is the ONLY one — which is the
  * correct answer regardless of what was hidden.
+ *
+ * ## ⚠ IDEMPOTENCE IS CONDITIONAL — READ THIS BEFORE QUOTING A RE-RUN
+ *
+ * THIS PASS'S OUTPUT DEPENDS ON GRAPH STATE THAT LATER PHASES MUTATE. It is idempotent with
+ * respect to its own writes (the UPDATE is guarded on `target_symbol_id IS NULL`, so a second run
+ * cannot re-bind or double-count), but it is NOT idempotent with respect to the REST OF THE
+ * PIPELINE. Measured on the dart store, one clean `--post`:
+ *
+ *     first run   scanned 26,721   restored 12,236
+ *     re-run      scanned 14,485   restored      2      <- same store, same code
+ *
+ * 12,142 of the 12,166 rows this pass wrote re-derive EXACTLY under the guard (falsified by
+ * `falsify-scope-restore.ts` T2: 0 wrong identities). The other 26 are the finding: they
+ * qualified when the pass ran, they are STILL BOUND, and they no longer have a reachable
+ * declaration because **a later phase withdrew an `imports`/`exports` edge that the reachability
+ * walk reads**. Two other classes of later write do the same thing from the other direction —
+ * a pass that ADDS an edge can make a previously-refused name reachable, and a pass that resolves
+ * MORE import module symbols can grow the closure.
+ *
+ * CONSEQUENCES, both of which a reader will otherwise get wrong:
+ *
+ *   1. **A re-run restoring ~2 instead of ~12,166 is the expected, healthy result.** It means the
+ *      derive is settled and the remaining refusals are genuinely unprovable, NOT that the pass
+ *      broke. Do not read the smaller number as a regression.
+ *   2. **A re-run restoring a large number is the interesting case**, because it means the graph
+ *      changed underneath — something added reachability the previous run could not see. That is
+ *      worth investigating, not celebrating.
+ *
+ * The general rule this pass is an instance of: **a resolver whose verdict reads derived graph
+ * state cannot be validated by re-running it.** Re-running measures the pipeline's stability, not
+ * the resolver's correctness. Correctness is measured by re-deriving the guard independently from
+ * the declarations and the graph as they are NOW (`falsify-scope-restore.ts`), which is why that
+ * falsifier exists rather than a "run it twice and check the same number" test.
  */
 export function applyDartLibraryReachabilityRestore(
   rawDb: any,
