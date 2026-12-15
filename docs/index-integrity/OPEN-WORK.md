@@ -3870,3 +3870,74 @@ except here the guarantee was mine, given to twelve lanes, for ten days.
 
 Dart's `--post` re-run with `--max-old-space-size=4096`, watched to completion, with the constructor
 candidate set (2,525) as the acceptance number.
+
+---
+
+## 57. A BOUND ROW MAY NOT CARRY A WITHDRAWAL POLICY — AND NOTHING ENFORCES THAT (2026-12-14)
+
+### What was found
+
+After the typescript store was rebuilt by another lane, the fleet table jumped:
+
+```
+typescript  resolved 1,427,621 -> 1,591,582   (+163,961)
+            by_design 193,401 ->  37,566      (-155,835)
+```
+
+I treated that as suspicious rather than as a win, and the first query explained it:
+
+```
+rows carrying bindingPolicy = 'withdrawn-unproven-receiver'   308,457
+   ...of which target_symbol_id IS NOT NULL (BOUND)           294,494
+```
+
+**294,494 rows are bound and simultaneously carry a policy that says they were withdrawn.**
+
+### Why this is not a corruption, and why it is still a defect
+
+The bindings are real. Attribution of the 294,494 by `bindingBasis`:
+
+```
+r2-bare-name-same-file  150,974
+i13-ranked              114,307
+r2-bare-name             22,110
+r1-qualified-name         6,392
+```
+
+Every one is a legitimate resolution basis. So the store is coherent: the rows resolved, and the
+withdrawal marker is **stale residue** left by a pass that ran earlier or by a re-index that
+re-resolved rows without clearing the prior marker.
+
+**The defect is that nothing in the pipeline forbids the combination**, and the taxonomy now has no
+writer for `withdrawn-unproven-receiver` at all — `grep -rn` across `src/` returns zero. A policy
+string with no producer is still read by every consumer, so it classifies rows by a rule nobody
+maintains.
+
+### Why it matters for the contract
+
+The contract says `resolved = ok + wrong + unverifiable` and `by_design` is "a named policy declined to
+guess". A row that is BOTH bound and carrying a decline is neither. The fleet instrument buckets it as
+resolved (bound wins), which is the right precedence — the same external-before-by-design precedence
+the go lane had to fix in its own guard — but the row is in an impossible state that any future
+consumer could read the other way.
+
+**The rule this establishes: a withdrawal must clear the half it invalidates.** That rule already
+exists in this campaign for `bindingBasis` (a withdrawal drops the basis it described). It was never
+applied to `bindingPolicy` in the other direction — a REBIND must clear the withdrawal policy it
+overturns.
+
+### Owed
+
+1. Clear `bindingPolicy` on every row that is bound, as a store-side normalisation, and count what it
+   affects. It should move ZERO rows between buckets (bound wins already) and make the state honest.
+2. Add the invariant to the guard set: **`target_symbol_id IS NOT NULL AND bindingPolicy LIKE
+   'withdrawn-%'` must be zero**, checked every run.
+3. Either re-register a writer for `withdrawn-unproven-receiver` or retire the string from the
+   taxonomy — a policy with no producer should not be classifiable.
+
+### Also observed, and treated as unquotable for the same reason
+
+`dart` reports `status = 'partial'` and its row moved to 23,445 GAP / 549,177 resolved. A partial
+store's counts describe only the part that was written, so **dart's row is not quotable until its
+derived phases complete.** The fleet total (92,900 GAP) therefore contains at least one partial
+population and must be re-read after dart's post finishes.
