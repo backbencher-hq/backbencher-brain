@@ -7,7 +7,9 @@ EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_security/descriptor.ts, src
 -->
 # `bb_security`
 
-Lexical security lead generator over the indexed source-to-sink token pairs: SQL injection, XSS, command injection, path traversal, insecure deserialization, SSRF, open redirect and code execution. A lead is stored when a source expression reaches a dynamic sink argument in the same symbol, with the rule id, source/sink lines and the assignment reach path; parameterized/constant/comment-only/test-file cases are excluded. Reads are read-only against the index; an unindexed project is refused by name. Leads whose underlying file changed after indexing carry a staleness marker. This tool does NOT perform data-flow analysis or prove exploitability; leads require manual validation. Unsupported languages are reported as not scanned, never as a clean zero.
+Lexical security lead generator over the indexed source-to-sink token pairs: SQL injection, XSS, command injection, path traversal, insecure deserialization, SSRF, open redirect and code execution. A lead is stored when a source expression reaches a dynamic sink argument in the same symbol, with the rule id, source/sink lines and the assignment reach path; parameterized/constant/comment-only/test-file cases are excluded. Reads are read-only against the index; an unindexed project is refused by name.
+
+Leads whose underlying file changed after indexing carry a staleness marker. This tool does NOT perform data-flow analysis or prove exploitability; leads require manual validation. Unsupported languages are reported as not scanned, never as a clean zero.
 
 ## Contract
 
@@ -83,7 +85,9 @@ Lexical security lead generator over the indexed source-to-sink token pairs: SQL
 
 ## Performance
 
-A live answer reads the M72 store with `limit` (default 50, clamped to 200) and `offset`, and reports the pre-page total so a capped page is declared. `recordRun` reads the store's census (up to 50,000 leads) and persists that set, so history cannot auto-resolve a lead it never looked at. A history answer bounds runs by `limit` (default 20) and caps its persisted-lead page (the `findings` array, at most 200 rows) with the true total declared. Reads open the index read-only and never reindex a file.
+A live answer reads the M72 store with `limit` (default 50, clamped to 200) and `offset`, and reports the pre-page total so a capped page is declared. `recordRun` reads the store's census (up to 50,000 leads) and persists that set, so history cannot auto-resolve a lead it never looked at. A history answer bounds runs by `limit` (default 20) and caps its persisted-lead page (the `findings` array, at most 200 rows) with the true total declared.
+
+Reads open the index read-only and never reindex a file.
 
 ## Safety
 
@@ -103,6 +107,8 @@ For general code-quality patterns use `bb_patterns`; this tool produces lexical 
 
 ## Staleness
 
-Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-lead `[stale]` markers + counts footer naming the remediation; silent when all fresh. This tool does not auto-refresh and has no `refresh` option: a touched lead file is marked `[stale]` and the footer names the MANUAL repair — run: `bb index --changed` (or the `bb_index` tool with the project path — incremental, changed files only). Nothing is stale → silence (no remediation text). Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in `src/brain/freshness.ts`).
+Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-lead `[stale]` markers + counts footer naming the remediation; silent when all fresh. This tool does not auto-refresh and has no `refresh` option: a touched lead file is marked `[stale]` and the footer names the MANUAL repair — run: `bb index --changed` (or the `bb_index` tool with the project path — incremental, changed files only).
+
+Nothing is stale → silence (no remediation text). Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in `src/brain/freshness.ts`).
 
 This page is generated from the executable registry and curated documentation. Regenerate THIS page with `npx tsx script/verify-tool-docs.ts --only bb_security --write` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (`--write --all`); a bare `--write` refuses and names every artifact it would rewrite.

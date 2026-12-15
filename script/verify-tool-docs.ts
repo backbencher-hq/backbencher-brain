@@ -379,6 +379,45 @@ export const DOC_VOICE_RULES: ReadonlyArray<{ name: string; pattern: RegExp; why
   },
 ]
 
+/**
+ * Break a long description into readable paragraphs WITHOUT changing a word.
+ *
+ * Every descriptor's `description` carries the full contract — it is what an MCP
+ * client shows an agent, so it must stay complete. Rendered as a single paragraph it
+ * became the worst thing in these pages: bb_visualize opened with 1,168 words in one
+ * block, bb_health with 628, bb_search with 474. A wall of text is not more precise
+ * than the same words in paragraphs; it is the same information, harder to read, and
+ * it is the first thing a reader meets.
+ *
+ * The split is at SENTENCE boundaries, so no fact is moved, reordered or dropped —
+ * only whitespace changes. Paragraphs are kept short enough to scan (about three
+ * sentences) and a sentence is never cut.
+ */
+function paragraphize(text: string, sentencesPerParagraph = 3): string {
+  const parts = text.match(/[^.!?]+[.!?]+(?:["')\]]+)?\s*/g)
+  if (!parts) return text
+  const paragraphs: string[] = []
+  let current = ""
+  let count = 0
+  for (const part of parts) {
+    current += part
+    count++
+    // A closing bracket or a short tail segment is a natural place to break.
+    if (count >= sentencesPerParagraph) {
+      paragraphs.push(current.trim())
+      current = ""
+      count = 0
+    }
+  }
+  if (current.trim()) paragraphs.push(current.trim())
+  // Never return a lone fragment as its own paragraph when it is a few words long.
+  if (paragraphs.length > 1 && paragraphs[paragraphs.length - 1].split(/\s+/).length < 8) {
+    const tail = paragraphs.pop() as string
+    paragraphs[paragraphs.length - 1] = paragraphs[paragraphs.length - 1] + " " + tail
+  }
+  return paragraphs.length > 1 ? paragraphs.join("\n\n") : text
+}
+
 function renderReference(tool: any): string {
   const schema = JSON.stringify(tool.inputSchema, null, 2)
   const examples = tool.documentation.examples.map((example: unknown) => `\`${JSON.stringify(example)}\``).join("\n\n")
@@ -393,7 +432,7 @@ function renderReference(tool: any): string {
     "-->",
     "",
   ].join("\n")
-  return `${authorHeader}# \`${tool.name}\`\n\n${tool.description}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${tool.performance}\n\n## Safety\n\n${tool.safety}\n\n## Evidence Semantics\n\n${tool.evidence}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${stalenessSection(tool)}\n\nThis page is generated from the executable registry and curated documentation. Regenerate THIS page with \`npx tsx script/verify-tool-docs.ts --only ${tool.name} --write\` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (\`--write --all\`); a bare \`--write\` refuses and names every artifact it would rewrite.\n`
+  return `${authorHeader}# \`${tool.name}\`\n\n${paragraphize(tool.description)}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${paragraphize(tool.performance)}\n\n## Safety\n\n${paragraphize(tool.safety)}\n\n## Evidence Semantics\n\n${paragraphize(tool.evidence)}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${paragraphize(stalenessSection(tool))}\n\nThis page is generated from the executable registry and curated documentation. Regenerate THIS page with \`npx tsx script/verify-tool-docs.ts --only ${tool.name} --write\` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (\`--write --all\`); a bare \`--write\` refuses and names every artifact it would rewrite.\n`
 }
 
 // M56.T1 (#781): the website's tool reference is generated HERE, in the same
@@ -561,6 +600,32 @@ for (const [path, expected] of files) {
   if (order.join("|") !== expectedOrder.join("|")) {
     console.error(`FAIL: ${shown} sections are out of template order (got ${order.join(" > ")})`)
     failures++
+  }
+  // READABILITY, enforced: no single paragraph a reader has to wade through.
+  //
+  // The descriptions carry the whole contract, so they are long by necessity — but
+  // rendered as one block, bb_visualize opened with 1,168 words and bb_health with
+  // 628. That is not precision, it is the same facts made unreadable. The generator
+  // now paragraphizes at sentence boundaries; this check refuses a body paragraph
+  // above 220 words, which is comfortably above the longest one produced by
+  // paragraphize() and far below the walls it replaced.
+  {
+    let worst = { words: 0, para: "" }
+    for (const para of expected.split("\n\n")) {
+      const trimmed = para.trim()
+      // A "paragraph" here means PROSE. A bulleted list, a table, a fenced block and a
+      // front-matter comment all contain many words without being a wall of text — a
+      // 30-item limitation list is scanned by bullet, not read as a sentence. Only a
+      // block of continuous prose is the thing that becomes unreadable.
+      if (!trimmed) continue
+      if (/^(?:\||#|<!--|```|[-*+] |\d+\. )/.test(trimmed)) continue
+      const words = trimmed.split(/\s+/).length
+      if (words > worst.words) worst = { words, para: trimmed }
+    }
+    if (worst.words > 220) {
+      console.error(`FAIL: ${shown} has a ${worst.words}-word paragraph (max 220) — reflow it into paragraphs`)
+      failures++
+    }
   }
   for (const rule of DOC_VOICE_RULES) {
     const hit = expected.match(rule.pattern)
