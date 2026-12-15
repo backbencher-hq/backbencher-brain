@@ -90,6 +90,54 @@ export function clearStaleWithdrawalOnBoundRows(
 }
 
 /**
+ * ── A BOUND ROW MUST NOT CARRY A DISPOSITION POLICY EITHER ──────────────────────────────────────
+ *
+ * The sibling of the withdrawal rule above, and the broader one. `bindingPolicy` is the taxonomy's
+ * DISPOSITION channel — what a census counts for rows that could NOT be bound. A row that IS bound
+ * carrying any policy at all is a category error, whatever the string says.
+ *
+ * MEASURED (ruby lane, 2026-12-15), 7,596 rows across three stores:
+ *   contains-file-level-line-identified              dart 6,729 + ruby 5
+ *   bound-structural-referent                        dart   358
+ *   rebound-js-same-file-declaration                 dart   496
+ *   rebound-js-import-provable                       dart     3
+ *   bound-override-from-declaring-type-unique-ancestor dart   4
+ *   calls-in-command-substitution-to-variable        dart     1
+ *
+ * **Every one of those strings begins with `bound-`, `rebound-`, `contains-` or `calls-` — they are
+ * PROOF TAGS for a successful binding, written into the channel that records refusals.** They do not
+ * move a bucket (a bound row counts as resolved first), but they make `unregisteredPolicySql()` fail,
+ * which means the drift detector cannot distinguish a real unregistered disposition from a
+ * mis-filed success.
+ *
+ * THE RULE: `bindingPolicy` = a decision NOT to bind; `bindingBasis` = the evidence that bound it.
+ * This returns the rows that violate it so a guard set can assert zero, rather than discovering the
+ * next mis-filed writer by accident.
+ */
+export function boundRowWithPolicySql(projectId: string): string {
+  return `SELECT COUNT(*) AS c FROM brain_relationship r
+           WHERE r.project_id = '${projectId}' AND r.target_symbol_id IS NOT NULL
+             AND json_extract(COALESCE(r.metadata,'{}'), '$.bindingPolicy') IS NOT NULL`
+}
+
+/** Normalise: strip any disposition policy from rows that are bound. Returns the count cleared. */
+export function clearPolicyOnBoundRows(rawDb: any, projectId: string): { contradictory: number; cleared: number } {
+  const contradictory = Number(
+    (rawDb.prepare(boundRowWithPolicySql(projectId)).get() as any)?.c ?? 0,
+  )
+  if (contradictory === 0) return { contradictory: 0, cleared: 0 }
+  const ok = rawDb
+    .prepare(
+      `UPDATE brain_relationship
+          SET metadata = json_remove(COALESCE(metadata,'{}'), '$.bindingPolicy', '$.reasonCode')
+        WHERE project_id = ? AND target_symbol_id IS NOT NULL
+          AND json_extract(COALESCE(metadata,'{}'), '$.bindingPolicy') IS NOT NULL`,
+    )
+    .run(projectId)
+  return { contradictory, cleared: Number(ok?.changes ?? 0) }
+}
+
+/**
  * The invariant as SQL, for a guard set to assert alongside the contract check.
  *
  * A reader can run this against any store; a non-zero result is a defect, not a statistic.

@@ -126,13 +126,30 @@ export function applyFileLevelContainsBinding(
   const symbolsInFileByName = rawDb.prepare(
     `SELECT id, line_start FROM brain_symbol WHERE file_id = ? AND name = ?`,
   )
+  /**
+   * ── A SUCCESSFUL BINDING HAS A BASIS, NOT A POLICY ────────────────────────────────────────────
+   *
+   * MEASURED DEFECT (ruby lane, 2026-12-15): this statement wrote
+   * `bindingPolicy: 'contains-file-level-line-identified'` on a row it had just BOUND.
+   * `bindingPolicy` is the taxonomy's DISPOSITION channel — what a census counts for rows that could
+   * not be bound — so a settled row carrying one is a category error, and it made
+   * `unregisteredPolicySql()` fail with 5 ruby rows.
+   *
+   * The same mistake appears in five other writers across three stores, 7,596 rows total:
+   * `bound-structural-referent` 358, `rebound-js-same-file-declaration` 496,
+   * `bound-override-from-declaring-type-unique-ancestor` 4, `rebound-js-import-provable` 3,
+   * `calls-in-command-substitution-to-variable` 1.
+   *
+   * THE DISTINCTION: `bindingPolicy` = a decision NOT to bind; `bindingBasis` = the evidence that
+   * bound it. They are different questions and only one of them can be true at a time.
+   */
   const setTarget = rawDb.prepare(
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
             is_cross_file = 0,
             metadata = json_set(COALESCE(metadata, '{}'),
-                                '$.bindingPolicy', 'contains-file-level-line-identified',
-                                '$.bindingBasis', 'same-file+exact-line')
+                                '$.bindingBasis', 'same-file+exact-line+bound-structural-referent',
+                                '$.boundBy', 'file-level-contains-line-identified')
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
   )
 
