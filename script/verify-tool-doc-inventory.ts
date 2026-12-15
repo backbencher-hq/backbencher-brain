@@ -246,7 +246,52 @@ if (WRITE) {
   }
 }
 
-// 5. The classes must all be populated. An empty class means the classifier silently
+// 5. Every `bb_x` NAME a product doc uses must be a real tool, unless the same
+//    sentence says it is not one.
+//
+// The docs legitimately discuss tools that do not exist — "There is no
+// `bb_test_intel` tool", "`bb_select` was removed from the public surface",
+// "pre-0.3.0 spellings (`bb_write`, ...) are not registered tools". Those are DENIALS
+// and they are valuable: they stop a reader who remembers an old name from calling it.
+// What is not legitimate is asserting a capability under a name nobody can call. The
+// check therefore looks for the name and accepts it when the surrounding line marks
+// it as absent.
+{
+  const registry = new Set(PUBLIC_TOOL_DESCRIPTORS.map((t) => t.name))
+  // A DENIAL is any wording that marks the name as not-callable. Kept as one list
+  // because the pages phrase this several ways and a rule that only recognised one
+  // phrasing would report correct prose as a defect.
+  const DENIAL = /\b(?:not a tool|no `|does not exist|was removed|are not registered|not registered|retired|were retired|is not exposed|not exposed|unknown tool|never existed|not callable)\b/i
+  const findings: string[] = []
+  for (const entry of entries) {
+    if (entry.cls !== "shipped-reference" && entry.cls !== "product-map") continue
+    // CHANGELOG.md is a RECORD OF CHANGES: naming a tool that was removed is the
+    // whole point of an entry like "Removed compatibility aliases: bb_select, ...".
+    // A changelog that could not name a retired name would be unable to describe the
+    // retirement, so it is exempt by role rather than by wording.
+    if (entry.path === "CHANGELOG.md") continue
+    const body = readFileSync(path.join(ROOT, entry.path), "utf8")
+    for (const line of body.split("\n")) {
+      for (const m of line.matchAll(/`(bb_[a-z_]+)`/g)) {
+        const name = m[1]
+        if (registry.has(name)) continue
+        // A mode name of bb_edit (write/update/insert/delete/refactor) is written
+        // `bb_write` only in the sentence that denies it; anything else is a claim.
+        if (DENIAL.test(line)) continue
+        findings.push(`${entry.path}: \`${name}\` is not a registered tool and the line does not say so`)
+      }
+    }
+  }
+  for (const f of [...new Set(findings)].slice(0, 20)) fail(f)
+  if (findings.length > 20) fail(`... and ${findings.length - 20} more phantom tool reference(s)`)
+  if (findings.length === 0) {
+    // Non-vacuity: the scan must have looked at something with tool names in it.
+    const probed = entries.filter((e) => e.cls === "shipped-reference").length
+    if (probed === 0) fail("the phantom-tool scan compared an empty set of product docs")
+  }
+}
+
+// 6. The classes must all be populated. An empty class means the classifier silently
 //    stopped matching, which would read as "no problem here".
 for (const cls of ["shipped-reference", "product-map", "per-tool-evidence", "internal-record"] as const) {
   if ((counts[cls] ?? 0) === 0) fail(`no file was classified "${cls}" — the classifier is not matching, so an empty class is not a clean one`)

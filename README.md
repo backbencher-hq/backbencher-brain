@@ -462,7 +462,7 @@ generated claim table the documentation ships.
 
 Three request IDs ride an existing analyzer rather than adding a language: **TSX** is served by the
 TypeScript analyzer, **Sass** by the CSS analyzer, and **Terraform** by the HCL analyzer. The editor integration
-cannot exceed the analyzers — it is the same set, minus Objective-C: `bb_lsp` serves **49 languages** in
+cannot exceed the analyzers — it is the same set, minus Objective-C: the LSP server serves **49 languages** in
 the editor (Objective-C is excluded because `.m` is shared with MATLAB and cannot be disambiguated by
 extension), and **48** of those carry recorded in-editor evidence. MATLAB and Sass are sealed terminal
 dispositions and are never counted as verified. See
