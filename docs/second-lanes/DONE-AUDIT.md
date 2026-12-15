@@ -25,15 +25,18 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 
-**No lane is 7/7.** Seven lanes — protobuf, graphql, lua, php, clojure, erlang and objective-c — are
-6/7 with criterion 4 PARTIAL only (their measurements are real; the arm clause is the D12 gap; objective-c's
-oracle is header-only and covers one edge class). solidity, julia and scala are re-opened on
-lane-specific criteria as listed below. **0 of 10 meet all seven criteria.**
+**One lane is 7/7: protobuf** — its criterion 4 now carries a genuine D12 falsification triad (LEDGER D15:
+plant-target 699/699 caught, plant-text 946/946 stopped, control-open 946/946; lead re-run) and its
+criterion 5 regex (in a helper the census does not scan) was removed. **Six more lanes are 6/7 with
+criterion 4 PARTIAL only** — graphql, lua, php, clojure, erlang and objective-c (their measurements are
+real; the arm clause is the D12 gap; objective-c's oracle is header-only and covers one edge class).
+solidity, julia and scala are re-opened on lane-specific criteria as listed below. **1 of 10 meets all
+seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
