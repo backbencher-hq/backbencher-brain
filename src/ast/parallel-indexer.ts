@@ -11998,7 +11998,27 @@ export async function indexProjectParallel(
         // for a partial index is the exact failure a consumer cannot detect, so the
         // derived-phase outcome is part of the status claim rather than a fact only
         // the log knows.
-        stats.errorFiles - assetOnlyErrors > 0 ||
+        /**
+         * ── THE FINAL STATE DECIDES *WHETHER*; THE TALLY EXPLAINS *WHY* ────────────────────────
+         *
+         * MEASURED DEFECT (dart lane, 2026-12-15): a store completed all 15 phases, had every
+         * by-design family PRESENT against its reference, held 12,082 of 12,082 discovered files,
+         * `quick_check` ok, contract closing — **and still reported `partial`.** It had reported
+         * `partial` on every run for four attempts, so none of its numbers could be quoted.
+         *
+         * CAUSE: `stats.errorFiles - assetOnlyErrors > 0` is a STALE TALLY, not a final state. The
+         * recovery branch decrements `timeoutFiles` for a timeout but `errorFiles` for a non-timeout,
+         * while the failure branch increments `timeoutFiles` for a timeout and `errorFiles` for a
+         * crash — so a crash-dropped file can reach `errorFiles` without ever passing through the
+         * decrement. The recovery SUCCEEDED for all 37 recorded errors in that store (all 37 files
+         * are present in brain_file), and the counter never noticed.
+         *
+         * THE RULE: `missingAfterRecovery` measures the FINAL STATE from the store and is
+         * authoritative for completeness. `errorFiles` is retained for DIAGNOSIS — it is what tells a
+         * reader which files had trouble and why — but it must not overrule a store that is whole.
+         * A status that can never say `complete` after a successful recovery is worse than no status:
+         * it makes every subsequent measurement of that store unquotable.
+         */
         (stats.summary?.missingAfterRecovery ?? 0) > 0 ||
         (phases.postProcessingPhases?.some((p) => p.outcome === "failed") ?? false)
           ? "partial"
