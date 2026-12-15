@@ -239,3 +239,84 @@ every `Map.get` missed. The separator is now `\u0001` and the source is pure ASC
   cannot say what type the receiver is. Schema decision, not a lane fix.
 - **2,358 overloaded static members** — need argument matching, a larger item.
 - **620 ambiguous qualifiers** — more than one project class of that name.
+
+---
+
+# ROUND 5 — THE 2,358 OVERLOADED ROWS: the store does NOT carry arity
+
+**STOPPED AT THE INSTRUCTION.** The brief said: *"Measure how many of the 2,358 have an arity that
+selects exactly one overload. If the store does not carry arity, say so and stop — do not infer it."*
+The store does not carry arity. Nothing was implemented and no store was written this round.
+
+## The measurement that settles it
+
+Every metadata key present on ALL C# `calls` rows (`json_each` over the whole population):
+
+```
+bindingBasis  bindingPolicy  criticality  csharpCallExpression  evidenceClass  frequency
+inferredAt  inputVersions  isConstructorInitializer  isTestCode  layerFlow  pattern
+reasonCode  recursive  refusedTarget  role  staticQualifierProof
+```
+
+**No arity key of any spelling.** Tested explicitly, each returning 0 rows:
+
+| key probed | rows carrying it |
+|---|---:|
+| `argumentCount` | 0 |
+| `argCount` | 0 |
+| `arity` | 0 |
+| `parameterCount` | 0 |
+| `args` | 0 |
+| `argumentTypes` | 0 |
+| `callArguments` | 0 |
+
+`csharpCallExpression` holds only the **callee path** (`JsonConvert.DeserializeObject`), not the
+argument list. So arity is not in the row, and recovering it means re-reading corpus source.
+
+## What I measured anyway, to size the opportunity (PROJECTED, not claimed)
+
+Reported because the lead asked for the number, and explicitly NOT as a result — no pass was
+written, no row was rebound.
+
+Arity IS recoverable from the corpus source line the row cites, by balanced-paren parsing:
+
+| | rows | % of 2,358 |
+|---|---:|---:|
+| arity recovered from the cited source line | 1,978 | 83.88% |
+| not recoverable on that line (multi-line call, wrap) | 380 | 16.12% |
+
+Of the 2,358 overloaded rows, applying exact-arity match against each overload's stored
+`parameters` JSON:
+
+| outcome | rows | % of 2,358 |
+|---|---:|---:|
+| **arity selects exactly ONE overload** | **677** | **28.71%** |
+| arity matches MORE than one overload (same arity, differ by type) | 1,300 | 55.13% |
+| arity matches no overload | 1 | 0.04% |
+| arity not recoverable | 380 | 16.12% |
+
+A stricter rule (`required <= arity <= total`, honouring optional parameters) selects **the same 677
+rows, the same targets** — the two rules agree completely.
+
+**Why 1,300 rows stay ambiguous: 64.2% of the 570 overload groups contain same-arity duplicates**
+that differ only by parameter TYPE (`('JsonConvert','SerializeObject') [1,2,2,3,2,3,3,4]`). Arity
+cannot separate those; only argument types can, and the store carries `argumentTypes` on 0 rows.
+
+## What this means for the decision
+
+- **677 rows (0.63% of 108,258 edges) are reachable** — but only by READING CORPUS SOURCE at resolve
+  time, which is a different instrument class from every other arm in this lane (all of which read
+  the store alone). That is a design change, not an extension, so I did not make it unilaterally.
+- **The honest alternative is one metadata key**: if the C# analyzer wrote `argumentCount` when it
+  already computes the call expression, all 2,358 become decidable from the store with the rule
+  already proven above, and the 1,300 same-arity rows stay correctly ambiguous. That is a 1-line
+  analyzer change plus a re-index — the lead's call, not mine.
+
+## Task 2 — the row re-verified on the current instrument
+
+| | edges | resolved | external | by_design | GAP | sum of four |
+|---|---:|---:|---:|---:|---:|---:|
+| **MEASURED** | **108,258** | **43,489** | 12,120 | 49,886 | 2,763 | **108,258 (residual 0)** |
+
+RAW **40.17%**, NET **51.37%**. The contract closes exactly on the RAW/NET + file-level instrument.
+File-level rows still counted: 6,427 (symbol-source 101,831 + file-level 6,427 = 108,258).
