@@ -4687,3 +4687,82 @@ six-count disagreement          published rather than averaged
 
 **Javascript's GAP is a parse boundary behind a RULED grammar — not a corpus boundary and not a resolver
 boundary. That is a complete answer, and it is fenced.**
+
+---
+
+## 71. BOTH MY HYPOTHESES REFUTED, AND THE REFUTATIONS ARE BETTER THAN THE HYPOTHESES (2026-12-15)
+
+### Go: the 5,119 are the project's OWN packages, and declaring them external would be the exact error rejected earlier
+
+I proposed that `refused-go-import-names-a-package-with-no-entity` (5,119) might be a second
+external-qualifier win. **Measured over all of them, all 237 packages, module path read from `go.mod`:**
+
+```
+IN-MODULE (github.com/hashicorp/nomad)   5,119
+OUTSIDE the module path                      0
+all 5,119 are relationship_type = 'imports'  ·  every one of the 237 directories EXISTS with Go files
+```
+
+**Verified independently: 5,119 policy rows, all `imports`, ZERO not naming the project's own module.**
+
+**So they are the OPPOSITE shape from what I hypothesised.** They are honest statements that nomad
+imports `nomad/structs` while the store has no PACKAGE entity, so no symbol can be the target. Declaring
+them external would mark **project-internal dependencies external** — the exact error this campaign
+rejected the first time these rows were classified. **The lane re-derived it from the other direction and
+the original rejection was right.**
+
+The only honest path to moving them is a **package entity in the schema** — and the design alternative (a
+directory-owned symbol) was separately refuted by `cleanupOrphanedFkRows` at `schema-ddl.ts:1200`: a
+directory-owned symbol with a dangling `file_id` is silently destroyed on next open. **A campaign-level
+decision, not a lane fix.**
+
+### Go's alias hazard: zero WRONG rows, but 391 DO use an aliased qualifier
+
+I asked whether any rebound or external row depended on an aliased qualifier. The lane's first draft said
+**"zero rows depend on an aliased qualifier"** — and then it caught itself: **391 of the 5,962 DO use one**
+(`iradix` → go-immutable-radix/v2, `memdb` → go-memdb, `multierror` → go-multierror). The true statement
+is narrower and better: **zero rows are WRONG because of one**, because the pass reads the file's IMPORT
+EDGE rather than the qualifier's spelling.
+
+**That self-correction — from "none exist" to "none are wrong, and here is why" — is the difference
+between a reassuring sentence and a true one.**
+
+### The four ownership errors, named as one family by the lane
+
+```
+1. a shared first segment is not ownership        (go: structs.* — stdlib name, 117 project dirs)
+2. a namespace suffix is not ownership            (java: a prefix does not own targets under it)
+3. a same-file name is not ownership              (go inverse: a declaration in the file does not own
+                                                   a member reached through a base variable)
+4. an alias is not its natural name               (go: log -> hclog in 110 files vs real log in 6)
+```
+
+**All four: inferring ownership from a NAME instead of reading the evidence that records it.** That is
+the cleanest statement of this campaign's central defect family and it came from a lane that had just
+had two of its own hypotheses refuted.
+
+### Java: no analyzer gap, and the real reason is sharper than the one given first
+
+I asked whether the 9 `errorprone` rows were unclosable because the analyzer fails to extract imports
+from `package-info.java`. **No — all nine files are exactly 2 lines:**
+
+```java
+@com.google.errorprone.annotations.CheckReturnValue
+package com.google.common.collect.testing;
+```
+
+**The annotation is FULLY QUALIFIED, so the source legitimately needs no import.** The 0 `brain_import`
+rows is correct, not a defect.
+
+**And the possibility was refuted by a contrast case in the same corpus:** guava ships
+`package-info.java` files **with** imports (`guava-testlib/src/com/google/common/testing/package-info.java`,
+26 lines, imports at lines 25–26), `brain_import` holds **both** rows for it, and every one of its
+annotation rows is already claimed. **If extraction were broken, that file would be unclaimed too.**
+
+**The real reason is a KIND LIST, not missing evidence:** `java-external-declaration.ts` claims only when
+`metadata.relationshipType` is in `IMPORT_KINDS`, and `annotation` is not in it. **Admitting the kind would
+re-evaluate 57,301 annotation rows, not 9** — its own pass with its own falsification.
+
+**Java's 17 stands, with the reason now measured rather than assumed.** And java proved itself
+rewrite-proof: counting by `bindingBasis` vs `bindingPolicy` gives identical buckets, because its 302,072
+resolved rows carry a basis and **no policy at all**.
