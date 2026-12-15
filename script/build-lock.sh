@@ -71,9 +71,50 @@ case "${1:-}" in
     # holder is GONE — and "no visible process" is NOT that evidence, because a sandboxed `ps` cannot
     # see a holder in another namespace (the ruby lane established this and correctly refused to
     # guess). So the wait reports periodically and keeps waiting; a human can clear a dead lock.
+    # ── THE FLEET LOCK IS NOT ENOUGH: A LIVE RUN CAN LOSE IT AND KEEP WRITING ────────────────────
+    #
+    # MEASURED 2026-12-15 (ledger §58 + §66 combined). A 280-minute dart `--post` started at 05:01
+    # holding the fleet lock as `dart-clean`. At **05:33 the fleet lock was reassigned** to another
+    # lane; the dart process kept running and kept writing its own store — which is CORRECT behaviour
+    # (§66: the fleet lock is advisory between lanes, the per-store lock is bound to the data).
+    #
+    # At **08:14 `npm run build` ran**, found the fleet lock free (it WAS free), passed this guard
+    # cleanly, and `tsup clean:true` deleted `dist/brain-relationship-enrichment-*.js`,
+    # `dist/project-health-*.js`, `dist/brain-index-health-*.js` and `dist/content-search-*.js` from
+    # under the running process. At 09:41 four phases died with ERR_MODULE_NOT_FOUND and the store
+    # was marked `partial` — after 280 minutes of work.
+    #
+    # **So guarding only the fleet lock protects nothing once a run outlives its fleet lease.** The
+    # authoritative signal is the PER-STORE lock, which the run holds for its whole life precisely
+    # because it is bound to the data it is writing.
+    #
+    # This loop therefore waits on EITHER condition: the fleet lock held by someone else, OR any
+    # store lock present anywhere. The second check is what would have saved this run.
     waited=0
-    while [ -d "$INDEX_LOCK" ] && [ "${BB_INDEX_LOCK_HOLDER:-}" != "$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo '')" ]; do
+    stores_locked() {
+      for l in "$HERE"/.tmp-*/projects/*/.index.lock "$HERE"/.tmp-*/*/projects/*/.index.lock; do
+        [ -f "$l" ] && return 0
+      done
+      return 1
+    }
+    while { [ -d "$INDEX_LOCK" ] && [ "${BB_INDEX_LOCK_HOLDER:-}" != "$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo '')" ]; } || stores_locked; do
       holder_now="$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo unknown)"
+      # WHICH store, and how quiet — because "a store lock is held" is not actionable on its own.
+      # A 280-minute in-memory resolve legitimately writes nothing for 60+ minutes, so QUIET IS NOT
+      # DEATH; the point of naming the store and the duration is to let a human judge, not to guess.
+      if stores_locked; then
+        now_s0=$(date +%s)
+        for l in "$HERE"/.tmp-*/projects/*/.index.lock "$HERE"/*/*/projects/*/.index.lock; do
+          [ -f "$l" ] || continue
+          _sd="$(dirname "$l")"
+          _w="$_sd/brain.db-wal"
+          _q=0
+          [ -f "$_w" ] && _q=$(( (now_s0 - $(stat -c %Y "$_w" 2>/dev/null || echo "$now_s0")) / 60 ))
+          holder_now="STORE lock held: $(echo "$_sd" | sed "s|$HERE/||") — WAL quiet ${_q}m"
+          break
+        done
+        [ -d "$INDEX_LOCK" ] && holder_now="$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo unknown) + a store lock"
+      fi
       if [ "$waited" = 0 ]; then
         echo "  build guard: waiting for the in-flight index to release the fleet lock (holder: ${holder_now})…"
         echo "  This build will WAIT AS LONG AS THE INDEX IS LIVE — building now would delete chunks"
