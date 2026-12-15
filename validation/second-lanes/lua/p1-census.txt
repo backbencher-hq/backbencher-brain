@@ -1,0 +1,23 @@
+== lua P1 fault census
+  GAP population 1375 (symbol-scoped 354 + file-level 1021)
+  causes sum to 1375 -> CLOSES
+    contains-same-file-declared                699  50.8%
+      basis: file-level contains whose target name IS declared in the file the row names (verified per row against brain_symbol): the file-level contains branch never attaches a same-file declaration (S2-50)
+    call-indexed-receiver-unresolved           212  15.4%
+      basis: calls row carrying metadata.calleeIndexed: a method/field call x:y()/x.y() whose target is the leaf name; the receiver's type is not known statically and the leaf is not a corpus declaration
+    member-read-receiver-local-declared        156  11.3%
+      basis: lua_member_read whose receiver name IS declared in the row's own file: the receiver is a local/imported table and its fields are not published as symbols
+    member-read-receiver-undeclared            112  8.1%
+      basis: lua_member_read whose receiver name is NOT declared in the row's own file: the receiver is an out-of-file/unknown value and the member name is not a corpus declaration
+    member-read-self-field                      83  6.0%
+      basis: lua_member_read on `self`: the field is assigned on the instance/local table inside the file (e.g. self._sep = ...) and the analyzer publishes no symbol for such fields
+    imports-require-claim-file-exists-unbound    34  2.5%
+      basis: imports/lua_require row whose metadata.importProjectFile names a corpus file the store holds, yet target_symbol_id is NULL: the claim resolved to a file and nothing bound the row
+    name-read-not-declared                      31  2.3%
+      basis: uses/lua_name_read row whose name has no declaration in the corpus AND no terminal-local-binding stamp: an unstamped read of a local/parameter the frame did not capture
+    exports-module-return-field                 23  1.7%
+      basis: exports/lua_module_return row: the target name is a key of the table the module returns; the analyzer publishes functions/variables, not table fields, so no symbol can be its target
+    member-read-no-receiver                     13  0.9%
+      basis: references row with relationshipType=lua_member_read but no metadata.receiver key: no receiver name to resolve the member against
+    call-identifier-not-declared                12  0.9%
+      basis: calls row carrying metadata.calleeIdentifier: a bare-identifier callee whose name has no declaration in the corpus (a parameter or a language builtin)

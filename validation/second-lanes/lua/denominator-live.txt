@@ -1,0 +1,10 @@
+== lua
+  edges 8379 = resolved 5372 + external 1038 + by_design 594 + residual-policy 0 + gap 1375
+  coverage 64.1%  (RAW denominator 8379 = every emitted edge)  ·  73.2% net of external (denominator 7341, 1038 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (1375 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+
+store: {"status":"complete","totalFiles":122,"indexedFiles":122,"totalRelationships":8571,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 4072
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree

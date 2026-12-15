@@ -42,6 +42,31 @@ deterministic: two runs over a provably identical draw of all 3,252 corpus files
 disagree, and §5 names the 12 files responsible. Every total here is a
 single-run observation with its sibling run beside it.
 
+## Measurement state (2026-12-15) — the lane store
+
+The lane store is `.tmp-s2-lua/projects/5762de0255…/brain.db` over
+`<corpus-root>/bb_tests/repositories/plenary.nvim` (**113 `.lua` files indexed**, 122 files total,
+0 indexing errors). The canonical criterion-1/criterion-2 partition, re-run on the live store:
+
+```
+edges 8,379 = resolved 5,372 + external 1,038 + by_design 594 + residual-policy 0 + gap 1,375
+coverage 64.1% RAW (denominator 8,379 = every emitted edge) · 73.2% net of external (denominator 7,341)
+contract: closes   cross-check: agrees
+```
+
+Every external row carries an `externalReason` (1,038 of 1,038) and every `by_design` row carries a
+`bindingPolicy` (594 of 594). The GAP **1,375** decomposes by the lane's own census into ten named
+causes with **0 unexplained** (`validation/second-lanes/lua/p1-census.ts`, output `p1-census.txt`):
+contains-same-file-declared 699 · call-indexed-receiver-unresolved 212 ·
+member-read-receiver-local-declared 156 · member-read-receiver-undeclared 112 · member-read-self-field
+83 · imports-require-claim-file-exists-unbound 34 · name-read-not-declared 31 ·
+exports-module-return-field 23 · member-read-no-receiver 13 · call-identifier-not-declared 12.
+
+The certified wrong-rate is **963 decided · 41 wrong · 4.258%** over
+`<corpus-root>/bb_tests/repositories/plenary.nvim` (see the LUA-54 oracle table below); the lane's
+criterion-4 entry in `validation/second-lanes/lua/DONE-AUDIT.md` is **PARTIAL on the arm clause**
+(LEDGER D11/D12).
+
 ## Language
 
 - **Analyzer file:** `src/ast/real-lua-analyzer.ts` — one class, `RealLuaAnalyzer`, implementing
@@ -1385,7 +1410,9 @@ lane priced and refused on 2026-10-09 (**1,560 of 5,485 REFUTED**: `imports lapi
 `lapis`, and the project declares `lapis`). The candidate arithmetic is this lane's — dots become
 directory separators, `X.lua` before `X/init.lua`, and five bases: the project root (`./?.lua`), the
 requiring file's own directory (busted), the prefix ending at the file's first `lua/` segment (Neovim
-runtimepath / OpenResty), and `<fileDir>/lua/` — while the admitted-extension clause, the
+runtimepath / OpenResty), `<fileDir>/lua/`, and the project's own `<root>/lua/` (`projectLuaRoot`, base
+`lua/`) — the last added to `luaModuleBases` only when the requiring file has no `lua/` segment of its
+own, so it can never shadow `luaRoot` — while the admitted-extension clause, the
 inside-the-project clause, the size cap and the `statSync` stay inside the shared guard.
 
 **Priced before it was emitted**, and the price includes the refutation column: a labelled stride sample
