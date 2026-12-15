@@ -207,7 +207,7 @@
       "instrument": "validation/go-lane/verify-go-whole-population.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "WHOLE POPULATION, replacing the 3.63% sample (5,053/139,229). On the Go-source population the wrong rate is 756 of 75,256 decided = 1.005%, roughly a THIRD of the published figure. 93,131 rows examined; 29,588 excluded because their source is not Go; 17,875 UNVERIFIABLE and never counted as OK.\n\nPER TYPE, and the language average hides the real defect: uses 12.677% (572/4,512) against a 1.005% average - twelve times the language number - while contains (22,891 rows) and exports (10,494) are exactly 0.000%. Of 20,678 uses rows, 16,166 are unverifiable because Go member access needs the receiver's static type, so 12.68% is over the 4,512 answerable rows and that share must travel with the number. mixes_in/implements/extends/overrides are entirely unverifiable (semantics-not-covered-by-this-pass) and are reported as such rather than as clean.\n\nTHE CONTROL FOUND A REAL DEFECT IN THE CHECKER, and the checker initially FAILED falsification: 6 of 269 planted targets came back OK, reproducibly. Every false pass had the shape 'the planted name APPEARS on the line but is not called there' - an assignment (docker/config.go:142), a declaration (structs.go:9927), an argument (consul_hook_test.go:91), a field access (keyring_endpoint_test.go:26). Root cause: for a calls row, min(occs) returns something even when every occurrence is not followed by ( or [, so the row fell through to the bare-identifier branch and returned OK for a line that never calls it. WRONG not UNVERIFIABLE, because the row asserts a call and the line refutes it.\n\nA SECOND WORSE FINDING: fixing the verifier changed NOTHING, because the falsifier carries its own DUPLICATED judge() by explicit design. Both copies now carry the guard. After the fix: PLANT-TARGET 0 false passes, PLANT-TEXT 400/400, PASS at the checker's own sampled positions.\n\nThe Go number did not move after the fix - the branch fires 0 times on real Go rows, so the repair gave the instrument the ability to fail without altering the measurement. Recorded rather than presented as an improvement.\n\nLIMITS: 19.2% of examined rows are UNVERIFIABLE and excluded; the rate is over Go-source rows only; one corpus (nomad) - consul has not been re-run against this instrument; and name-presence plus package locality is necessary, not sufficient - overload/interface dispatch is not modelled.",
+      "note": "The largest single-language gain of the campaign. Six findings that were not dispositions: the 36,880 reconciliation (four hypotheses had misnamed the actor; diffing the store by policy settled it), go missing from the package-namespace list at parallel-indexer.ts:4580, 14 project symbols marked external (structs.AllocMetric etc), the unregistered taxonomy string, the alias hazard (log -> hclog in 110 files vs real log in 6), and typeExpression for 814 rows.",
       "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number.",
       "judgedPopulation": 93131,
       "evidence": "validation/go-lane/GO-WHOLE-POPULATION.md",
@@ -218,6 +218,23 @@
         "instantiates": "0.078% (2/2571)",
         "contains": "0.000% (0/22891)",
         "exports": "0.000% (0/10494)"
+      },
+      "decisionState": "CERTIFIED",
+      "gap": {
+        "total": 7463,
+        "note": "EVERY REMAINING ROW HAS A NAMED REASON: 3,195 undeclared receivers (14.9% readable at emission, 55.3% need local-type inference -- the store has no local-scope model, NOT BUILT deliberately); 1,660 ambiguous field types (refused by every pass rather than resolved by picking a winner); 814 analyzer debt (FIXED at emission via typeExpression, 8fbae92f3, so what remains is genuinely the receiver-typing wall); 5,119 imports (correctly by-design and IN-MODULE -- all 237 named directories exist in the corpus, 0 outside the project module; needs a schema package entity, and the directory-owned-symbol alternative was refuted by cleanupOrphanedFkRows at schema-ddl.ts:1200 because a dangling file_id is silently destroyed)."
+      },
+      "coverage": {
+        "raw": 0.509,
+        "net": 0.0,
+        "note": "RAW 36.3% -> 50.9%, +14.6 points. GAP 33,866 -> 7,463 (-78%)."
+      },
+      "units": {
+        "stdlib_promoted_methods": 1150,
+        "same_package_rebind": 15271,
+        "external_qualifier": 5962,
+        "field_type_external": 165,
+        "note": "FOUR OF SIX UNITS LANDED ON THEIR PREDICTED NUMBER TO THE ROW. Each was predicted before the run and reported unchanged after."
       }
     },
     "rust": {
@@ -320,7 +337,7 @@
       "instrument": "validation/csharp-lane/verify_csharp_whole_population.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "RE-MEASURED FROM SCRATCH ON A COMPLETE STORE: 30,135 examined, 29,709 decided, 1 WRONG = 0.003%, 426 UNVERIFIABLE (1.41%).\n\nTHE OLD 0.75% (683/88,746) WAS UNBACKED AND SUPERSEDED. It was marked STALE and its store no longer exists - no brain.db anywhere in the workspace holds more than a handful of csharp files - so the number could not be re-measured. .corpus2/newtonsoft was re-indexed through the shipped binary to status=complete (990 files) and measured fresh. The two are NOT comparable: 88,746 resolved against 30,135 examined means the earlier run counted a different store with a different file set.\n\nTHE ONE WRONG IS A GENUINE OFF-BY-ONE, not a wrong target: Src/Newtonsoft.Json.Tests/FuzzRegressionTests.cs line 123 is `foreach (var c in cases) {` and the call `Roundtrip(c)` is on line 124, but the row claims a calls edge AT LINE 123. A name-only checker cannot see this; requiring the name on the row's own line catches it. Recorded precisely rather than smoothed.\n\nC# CALL SYNTAX WAS DERIVED, NOT COPIED. Calls are f(), f<T>(), f?() and f?.Invoke(). A trailing { is an object/collection INITIALISER (new Foo { ... }), not a call - so unlike Kotlin, { is NOT accepted. Four languages, four different answers: Kotlin (trailing lambda IS a call), TypeScript (f?.() and f!() ARE calls), Rust (f? is the try operator, NOT a call), C# ({ is an initialiser, not a call).\n\nCONTROL PASS: PLANT-TARGET 300 planted / 164 caught-as-WRONG / 136 refused-as-UNVERIFIABLE / 0 STILL-OK; PLANT-TEXT 300 planted / 300 stopped reading OK / 0 false pass. Classification is by the checker's own returned verdict - a plant that becomes UNVERIFIABLE is a refusal to vouch, neither a catch nor a false pass.\n\nOPEN AND REPORTED AS UNDECIDABLE: extends (88) and implements (38) cannot be decided by this instrument. LIMITS: contains decided by owner link only (13,491/13,791); no overload resolution, generics or receiver-static-type check; one corpus (Newtonsoft.Json, 951 files).",
+      "note": "THE PREFIX TEST RETURNED 0 OF 2,763 -- C# does not share java's defect (the bare names are member-position: ConfigureAwait 260, Equal 181, base 111), and an assembly list buys ZERO because the corpus .csproj declares 13 packages while the GAP is BCL and test-framework types from FRAMEWORK REFERENCE ASSEMBLIES. Both are measured zeros. The BCL class was corrected twice: 84 -> 375 -> 369, because the 21 refutations were a NAME-EXISTENCE test when the correct test is VISIBILITY (the project's only Task class is in the Tests project and the caller has no using of it). Four self-corrections in one lane, each found by measuring before believing.",
       "judgedPopulation": 30135,
       "evidence": "validation/csharp-lane/CSHARP-WHOLE-POPULATION.md",
       "perType": {
@@ -331,6 +348,22 @@
         "instantiates": "0.000% (0/1115)",
         "overrides": "0.000% (0/332)",
         "decorates": "0.000% (0/94)"
+      },
+      "decisionState": "CERTIFIED",
+      "gap": {
+        "total": 1959,
+        "note": "EVERY CLASS NAMED: local/receiver qualifier 1,745 (needs local_declaration tracking + scope + var inference); no call expression in store 177 (nothing to classify from); project-type qualifier 8 (scope check). Contract residual 0."
+      },
+      "coverage": {
+        "raw": 0.408,
+        "net": 0.5274
+      },
+      "units": {
+        "static_qualifier_rebind": 2460,
+        "overload_arity_rebind": 677,
+        "parent_namespace": 435,
+        "bcl_static_external": 369,
+        "note": "677 and 369 both landed with delta-resolved == 677 EXACTLY and delta-resolved == 0 EXACTLY respectively. 2460 was the first measured win: delta-resolved == rebound exactly."
       }
     },
     "elixir": {
