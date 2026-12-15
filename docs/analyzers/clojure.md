@@ -23,7 +23,7 @@
 
 ## Language
 
-- Analyzer file: `src/ast/real-clojure-analyzer.ts` (**4,829** lines at this HEAD)
+- Analyzer file: `src/ast/real-clojure-analyzer.ts` (**5,131** lines at this HEAD, measured `wc -l` 2026-12-15)
 - Parser: `@yogthos/tree-sitter-clojure` 0.0.14 (WASM, via project pipeline `engine.ts resolveWasm`; `wasm/tree-sitter-clojure.wasm` + `~/.bb/wasm` cache)
 - Language detection: extensions `.clj` / `.cljc` / `.cljs` → `language-detection.ts`
 - Wired in: `engine.ts getAnalyzer` → `RealClojureAnalyzer`
@@ -206,7 +206,7 @@ references 37) and **1** (+383 rows the auditor cannot decide per file, reported
 | CLJ-D95 / D97 | a FOREIGN type in an override endpoint, and the **source** of a heritage edge, are CLASS identities | 45 + 4 rows |
 | CLJ-D96 | nine java.lang ERROR classes were missing from the closed list | 1 |
 | CLJ-D98 (2026-12-14) | **A containment must name a declaration this file makes.** CLJ-D93 withdrew the `nil` container because it names nothing; the same argument reaches every **foreign-type container**. `(extend-protocol p/Datafiable js/Error (datafy [x] …))` gives the method `ownerName: "js/Error"`, `(extend-type string Slashy (/ [_] …))` gives `"string"` — the type is a fact about the LANGUAGE, not about the file, so `contains js/Error -> datafy` asserted a parent that exists nowhere. Measured on the 296-file corpus: **132 of 7,144 containment rows across 46 distinct spellings**. The rule is exact declared-name identity; the LAST-SEGMENT fallback was tried and withdrawn (it rescued 8 rows that were every one a row it should have refused). The MEMBER still publishes, and `implements <type> -> <protocol>` + `overrides <type>/m -> <protocol>/m` carry the foreign type with a real endpoint on each side. Class in the census: **`contains-undeclared-container`** | 117 store rows (`contains` GAP 120 → **3**) |
-| CLJ-D99 (2026-12-14) | **CLJ-EX6 was true of `uses` and of nothing else.** A class half whose DOTTED identity came from this file's `(:import …)` is a JVM-classpath type, so no project declaration can be its target. That claim was written on `uses` rows only, because `uses` was the population it was measured on — the same fact proves it for `implements` (`(reify WriteHandler …)`) and `instantiates` (`(CompilerOptions.)`). **37 rows** of those kinds carried a dotted imported identity and no decision at all, with the proof on the row. The guard is inherited, not re-derived (`importedClassExternalMeta` refuses a class the file declares), and the BARE rows (`Proxy`, `Date`, `Promise/resolve`) are still NOT claimed — nothing in the file proves them external. Class in the census: **`imported-class-heritage`** | 37 store rows (`imported-class-heritage` 37 → 0 in a store built after the fix; `implements` GAP 25 → **0**, `instantiates` GAP 16 → **9**) |
+| CLJ-D99 (2026-12-14) | **CLJ-EX6 was true of `uses` and of nothing else.** A class half whose DOTTED identity came from this file's `(:import …)` is a JVM-classpath type, so no project declaration can be its target. That claim was written on `uses` rows only, because `uses` was the population it was measured on — the same fact proves it for `implements` (`(reify WriteHandler …)`) and `instantiates` (`(CompilerOptions.)`). **37 rows** of those kinds carried a dotted imported identity and no decision at all, with the proof on the row. The guard is inherited, not re-derived (`importedClassExternalMeta` refuses a class the file declares), and the BARE rows (`Proxy`, `Date`, `Promise/resolve`) are still NOT claimed — nothing in the file proves them external. Class in the census: **`imported-class-heritage`** | 37 store rows (`imported-class-heritage` 37 → 0 in a store built after the fix; `implements` GAP 25 → **0**, `instantiates` GAP 16 → **6** — the 6 are 4 BARE-class rows the ruling keeps in GAP on purpose plus 2 dotted rows this pre-fix store still carries; the committed `p1-census-after.txt` reads the same 6) |
 
 **The arm after CLJ-D98/D99.** On the same 382-file corpus the two fixes are worth **GAP 458 → 306** in a store,
 with the census still closing at zero unexplained (`resolver-miss-bare-call` 289 · `resolver-miss-bare-interop-member` 8 ·
@@ -327,22 +327,27 @@ spelling (CLJ-D73) a map seek rather than a scan. Measured over the census popul
 
 ## Regex inventory
 
-**Two regex literals remain in the file; one is pre-policy and ALLOWED, one was ADDED after the clean point.**
+**One regex literal remains in the file, it is pre-policy and ALLOWED, and ZERO were added after the clean
+point.** The one addition criterion 5 ever had against this lane (`/[\[\]\s]/`) was **REMOVED in `e495a6a06`**
+and replaced by the lane's own `isPublishableName` character scan — the guard and its replacement are recorded
+below, because a page that still described the old guard would be the exact staleness this lane has been burned
+by.
 
 `validation/m12/results/regex-census.json` carries no entry for `real-clojure-analyzer.ts`, but that file is
 **stale** (`generatedAt: 2026-12-10T02:38:17Z`, `describes: HEAD blobs`, `totalRegexUsages: 0`, 50 analyzers
 scanned). Its zero is NOT reachable at this HEAD through its own methodology (tree-sitter AST walk for regex
-literals): `real-clojure-analyzer.ts` currently carries **2** regex literals, and the file contains two NUL
+literals): `real-clojure-analyzer.ts` currently carries **1** regex literal, and the file contains two NUL
 bytes inside comment text — the fuzz case a parser can choke on. The instrument is not evidence here; the
-scan is stated directly, per criterion 5.
+scan is stated directly, per criterion 5 (re-measured 2026-12-15: the literal inventory is scanned line by line
+with strings, comments and character-array text masked out).
 
 | literal | site | added by | status |
 |---|---|---|---|
-| `/^[A-Z]/` | L3377, the CLJ-D71 alias-table class test | pre-dates the no-regex policy | **ALLOWED, not an addition** — present at the clean point `ba215f8ab` (the commit that removed the lane's five literals) |
-| `/[\[\]\s]/` | L1383, the CLJ-D87-C libspec shape guard | **`705d5d6dd`** (2026-12-13) | **ADDED after the clean point — the one finding against criterion 5.** Comment L1381-1382 already states the rule is the NAME SHAPE; `isPublishableName` is the lane's existing character-scan spelling of exactly that test, so it is removable. |
+| `/^[A-Z]/` | L3384, the CLJ-D71 alias-table class test | pre-dates the no-regex policy | **ALLOWED, not an addition** — present at the clean point `ba215f8ab` (the commit that removed the lane's five literals), re-verified there with `git show ba215f8ab:…` |
+| ~~`/[\[\]\s]/`~~ | was L1383, the CLJ-D87-C libspec shape guard | `705d5d6dd` (2026-12-13) | **REMOVED — `e495a6a06`.** The guard is now `if (!isPublishableName(libName) \|\| libName.includes(":")) return`, i.e. the lane's ONE existing character-scan definition of "a name may not contain these characters" (it rejects whitespace and every reader-terminating character, which includes `[` and `]`), plus a separate `:` test because `:` is not a reader-terminating character. Criterion 5 is therefore **MET: 0 regex constructs added after the clean point**. |
 
 Everything the earlier waves removed stays removed and the record is kept because the instrument is the point:
-the CLJ-D70 class table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once — the `/[A-Z]/` at L3377 is
+the CLJ-D70 class table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once — the `/[A-Z]/` at L3384 is
 the survivor, not a new one) and condition F of the completion gate fails on a single one. Their replacements
 are `lastSegmentOf` / `startsUppercase` character scans, and the equivalence is stated by population rather
 than by inspection — `clojure/class-import-census.ts` still reports exactly 470 class rows over 646 files
@@ -353,13 +358,15 @@ equivalence proofs live beside them.
 
 ## `uses` has zero resolved rows, and that is the correct answer (CLJ-EX6)
 
-`uses` on this lane is the **interop/member channel**: 2,466 of its 2,702 corpus rows carry `isFieldAccess`,
-`isStaticInterop`, `isStaticInteropClass` or `isDotForm`, because a member read is the only thing this lane
-emits a `uses` edge for (LEDGER §1.53, the measurement that ruling was made on). A member read names a member
-of a **type**, and a per-file analyzer does not know the receiver's type for `(.method obj)`, so there is
-nothing for the name model to bind. **Zero resolved is the true state**, not a resolver defect, and no
-name-strategy change can move it. The store has since read `uses` at **2,724 edges, 0 resolved** — the count
-moved with the corpus, the ruling did not.
+`uses` on this lane is the **interop/member channel**: on the current 382-file store **all 2,702 symbol-scoped
+rows** (of 2,724 total; 22 are file-level) carry `isFieldAccess`, `isStaticInterop`, `isStaticInteropClass` or
+`isDotForm` — `isFieldAccess` 2,580 · `isStaticInterop` 122 · `isStaticInteropClass` 122 · `isDotForm` 97, with
+overlaps — because a member read is the only thing this lane emits a `uses` edge for (LEDGER §1.53, the measurement
+that ruling was made on). A member read names a member of a **type**, and a per-file analyzer does not know the
+receiver's type for `(.method obj)`, so there is nothing for the name model to bind. **Zero resolved is the true
+state**, not a resolver defect, and no name-strategy change can move it. The store reads `uses` at **2,724 edges,
+0 resolved, 8 GAP** — the count moved with the corpus (2,702 → 2,724 → 3,257 → 2,724 across four stores), the
+ruling did not.
 
 **CLJ-D99 (2026-12-14) did NOT touch this.** That fix extended the *same* per-file proof to the other two
 kinds that name a class — `implements` and `instantiates` — precisely because CLJ-EX6 had been *measured on
@@ -454,7 +461,15 @@ declaration (never `MIN(id)` over several, which turns a coincidence into a dete
 answer); and an already-bound row is confirmed or left alone, never re-pointed. The false claim is
 retired only on rows the pass decided, so a genuine external target keeps its marker and its refusal.
 
-**Measured effect** (qualified `calls` bound, same store): **108 → 4,829 of 8,396 (1.29% → 57.5%)**.
+**Measured effect** (qualified `calls` bound): **108 → 4,829 of 8,396 (1.29% → 57.5%)**.
+Re-read against the restored store on 2026-12-15, that arm is **not visible**: the store carries 8,367
+slash-spelled `calls` rows and only **104** are bound, because the CLJ-EX2 block stamps `isExternalTarget: 1` on
+the whole dotted family *before* `resolveDottedTargets` runs and the dot is already collapsed by then (0 of 8,367
+slash-target rows survive to the pass; the 104 are non-dotted). **The 4,829 is an A/B result measured on store
+copies with the pass applied and the gates deferred** — `validation/second-lanes/clojure/PATCH-dotted-full-index.md`
+RUN B — and it is a claim about the *fix*, not a reading of the shipped store. A page that printed 57.5 % as the
+store's own coverage would be the stale-claim defect this lane keeps paying for, so both numbers are stated with
+the population each was measured on.
 
 **Falsifier:** `validation/second-lanes/clojure/verify-qualified-binding.ts` runs the real
 `resolveDottedTargets` **and** the real `applyP02BindingGates` over a copy of the store. ARM 1

@@ -109,3 +109,26 @@ ruling did not).
 
 **Criterion 5's fix is deliberately NOT made here** — write scope for this task is `docs/analyzers/clojure.md` and
 `validation/second-lanes/clojure/**`, and `src/` is excluded by instruction. The named construct is ready to remove.
+
+---
+
+## 4. Addendum 2026-12-15 — this audit was written BEFORE the re-index, and two of its readings are now stale
+
+The lead's standing rule is that a document is a claim with a timestamp. Re-measured against the current store
+(`.tmp-s2-clj-restore/projects/5dbb05e1…/brain.db`, 382 files, 44,603 relationships) at HEAD `e495a6a06`:
+
+- **Criterion 5 is now MET.** §1/§3 said NOT MET on the one added construct `/[\[\]\s]/.test(libName)` at
+  `real-clojure-analyzer.ts:1383`. Commit **`e495a6a06`** removed it and the guard now reads
+  `if (!isPublishableName(libName) || libName.includes(":")) return` — exactly the "removable via the lane's
+  existing `isPublishableName` scan" remedy this audit named. A full literal scan of the current file finds
+  **1** regex literal (`/^[A-Z]/`, L3384, present at the clean point `ba215f8ab`), i.e. **0 constructs added
+  after the clean point**.
+- **The live-store cross-check in §(c) is stale.** That line read GAP **593** over 44,603 edges with `uses`
+  3,257 and `contains` 7,991 — a pre-re-index store. The same store path now reads **GAP 306** over 44,603
+  edges (`calls` 289 · `uses` 8 · `instantiates` 6 · `contains` 3), i.e. `uses` 2,724 · `contains` 6,987, and
+  the P1 census closes at 306 with 0 unexplained. The 593 reading is superseded, not contradicted: it was a
+  store indexed before CLJ-D98/D99 were applied to it.
+
+Still true, re-verified: `uses` is 0-of-2,724 resolved and that is the CORRECT answer (LEDGER §1.53); the page
+documents CLJ-D98 / CLJ-D99 and their census keys; wrong-bound 485 · audited violations 1 (`wrongTotal` 485,
+`totalViolations` 1 in the committed artifacts).
