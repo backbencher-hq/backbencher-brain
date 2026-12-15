@@ -184,7 +184,42 @@ try {
   process.exit(2)
 }
 
+// ── THE ROUTING AXIS, AND WHY THE TWO ARMS EVER DISAGREED ────────────────────────────────────────
+//
+// `detectLanguageFromPath(path)` is FILENAME-ONLY. It is not the indexer's whole decision. For the
+// one ambiguous extension — `.h`, shared by C, C++ and Objective-C — the indexer calls it WITH the
+// file CONTENT (`language-detection.ts: if (ext === "h" && content)`) and sniffs
+// `@interface`/`@protocol`/`@implementation`. Called with a path and no content it falls through to
+// `EXTENSION_LANGUAGE` and answers **c**.
+//
+// That asymmetry was live in this file: ARM 1 routed symbol rows by the router and file-level rows
+// by the router, while ARM 2 filtered symbol rows by `f.language` — the STORED language, which is
+// the content-aware answer. On a store whose headers are Objective-C the two arms therefore counted
+// different populations of the same rows and DISAGREED by exactly the header rows:
+//
+//     objective-c  arm1 7,560  vs arm2 7,853   (+293 = symbol rows on .h files stored objective-c)
+//     c            arm1   546  vs arm2   253   (arm1 invented 293 C rows out of Objective-C headers)
+//
+// So the store's own `brain_file.language` is the FIRST authority — it is the indexer's verdict,
+// content included — and the router is the FALLBACK, for rows whose source file the store no longer
+// holds (a stale row whose path still routes). Both arms now call `languageOf`, so the arms stay
+// independent where independence matters (the classification predicates, which is what the
+// cross-check exists to test) and cannot drift on the routing axis.
+const storeLanguage = new Map<string, string>()
+for (const f of db.prepare(`SELECT relative_path p, language l FROM brain_file`).all() as Array<{
+  p: string
+  l: string
+}>) {
+  storeLanguage.set(f.p, f.l)
+}
+
+/** Stored language first (content-aware), router second (for paths the store no longer holds). */
+function languageOf(relativePath: string): string {
+  return storeLanguage.get(relativePath) ?? detectLanguageFromPath(relativePath) ?? "<unrouted>"
+}
+
 const arm1 = new Map<string, Bucket>()
+
 const arm1Kinds = new Map<string, Map<string, Bucket>>()
 const bump = (lang: string, kind: string, cls: ReturnType<typeof classify>) => {
   const b = arm1.get(lang) ?? empty()
@@ -211,7 +246,7 @@ const symRows = db
   )
   .all() as Array<{ kind: string; tgt: string | null; md: string | null; path: string }>
 for (const r of symRows) {
-  const lang = detectLanguageFromPath(r.path) ?? "<unrouted>"
+  const lang = languageOf(r.path)
   bump(lang, r.kind, classify(r.md, r.tgt != null))
 }
 
@@ -223,7 +258,7 @@ let unparsedFileLevel = 0
 for (const r of fileRows) {
   const p = pathFromFileLevelId(r.id)
   if (!p) { unparsedFileLevel++; continue }
-  const lang = detectLanguageFromPath(p) ?? "<unrouted>"
+  const lang = languageOf(p)
   bump(lang, r.kind, classify(r.md, r.tgt != null))
 }
 
@@ -251,7 +286,7 @@ const arm2 = (lang: string): Bucket => {
   // file-level population for this language: enumerated in JS from the ids (routing is JS-only)
   const fl = fileRows.filter((r) => {
     const p = pathFromFileLevelId(r.id)
-    return p && detectLanguageFromPath(p) === lang
+    return p && languageOf(p) === lang
   })
   const b = empty()
   const add = (n: number | null) => (n ?? 0)
@@ -282,19 +317,40 @@ const arm2 = (lang: string): Bucket => {
 }
 
 // ── store health, stated because a number from an unwell store is not quotable ───────────────────
-let unattributed = { rows: 0, note: "" }
+let unattributed = { rows: 0, note: "", populations: [] as Array<{ id: string; language: string; rows: number }> }
 try {
   // The taxonomy's own definition of "belongs to NO language line". Reported SEPARATELY and never
   // folded into a language, because folding it in inflates that language (34,562 rows in the go store).
   const u = db
     .prepare(`SELECT COUNT(*) n FROM brain_relationship r WHERE ${unattributedRowsSql("r.project_id")} AND r.source_symbol_id IS NULL`)
     .get() as any
+  // --- THIS COUNT WAS QUOTED AS A LANGUAGE CLAIM AND THE SQL IT COMES FROM MAKES NONE ------------
+  //
+  // `unattributedRowsSql` is `NOT EXISTS (SELECT 1 FROM brain_symbol _us WHERE _us.id = r.source_symbol_id)`,
+  // and for a NULL `source_symbol_id` the subquery matches nothing, so the predicate is TRUE. Conjoined
+  // with `r.source_symbol_id IS NULL` the whole thing reduces to `source_symbol_id IS NULL`: it counts
+  // EVERY file-level row, and says nothing about whether a language claims it. On the objective-c store
+  // that number was "826 unattributed rows — no source symbol AND no language claims them", and all 826
+  // were claimed: 807 by the header routing this file got wrong (see `languageOf`), 19 by swift, ruby,
+  // c and markdown. The line now enumerates the populations by the SAME `languageOf` the arms use, so
+  // the ones no language claims are named by id rather than assumed to be everything.
+  const unclaimed = fileRows.filter((r) => {
+    const p = pathFromFileLevelId(r.id)
+    return p == null || languageOf(p) === "<unrouted>"
+  })
+  const groups = new Map<string, number>()
+  for (const r of unclaimed) {
+    const p = pathFromFileLevelId(r.id)
+    const l = p == null ? "<unparsed-id>" : languageOf(p)
+    groups.set(l, (groups.get(l) ?? 0) + 1)
+  }
   unattributed = {
-    rows: u?.n ?? 0,
-    note: "file-level rows with no source symbol: attributed by routing the id's path, counted here for the ones no language claims",
+    rows: unclaimed.length,
+    note: "file-level rows (source_symbol_id IS NULL) that NO language claims under languageOf: an unparsable id, or a path the store does not hold and the router does not route. Claimed-by-a-language rows are counted in that language.",
+    populations: [...groups.entries()].map(([language, rows]) => ({ id: "unclaimed", language, rows })),
   }
 } catch (e) {
-  unattributed = { rows: -1, note: `could not measure: ${(e as Error).message}` }
+  unattributed = { rows: -1, note: `could not measure: ${(e as Error).message}`, populations: [] }
 }
 
 let storeHealth: Record<string, unknown> = {}

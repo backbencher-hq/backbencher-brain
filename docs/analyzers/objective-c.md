@@ -1,18 +1,29 @@
 # objective-c.md
 
-## Measurement state (2026-12-14)
+## Measurement state (2026-12-15)
 
-**This lane has NO STORE.** It is one of three lanes in the second-lanes workstream
-(erlang, julia, objective-c) that have never been indexed, so there is no stored
-population and **no coverage number is quotable for this lane**. Everything below that
-reports a count is either an oracle run over a corpus on the filesystem, or an edge
-audit over files the analyzer parsed directly — never a store query.
+**This lane now HAS A STORE** — `afnetworking` `d9f589c`, 120 files, 2,113 symbols, 9,211 relationships.
+Coverage is **still not quotable**, but no longer because the population is unmeasurable: the denominator's
+two attribution arms now agree and its contract closes, and what blocks the quote is a **2,821-row GAP
+population** carrying no `bindingPolicy`, no `isExternalTarget` and no `externalReason`.
+
+```
+edges 8,103 = resolved 2,366 + external 0 + by_design 2,916 + residual-policy 0 + gap 2,821
+coverage 29.2% RAW · 29.2% net of external      contract: closes   cross-check: agrees
+verdict: POPULATION-NOT-QUOTABLE                unattributed: 0
+```
+
+The first run of the denominator reported `cross-check: DISAGREES` and `826 unattributed rows`, and **both
+were instrument defects, not lane defects** — the router is filename-only and answers `c` for a `.h` the
+store stores as `objective-c` (the indexer sniffs the content), and the "unattributed" SQL reduced to
+`source_symbol_id IS NULL`, counting every file-level row. All 826 were claimed by a language, 807 by this
+one. See [`validation/second-lanes/objective-c/FINDING-826-unattributed.md`](../../validation/second-lanes/objective-c/FINDING-826-unattributed.md).
 
 | Criterion | State | Evidence |
 |---|---|---|
-| **1 — a store** | **UNMET — one command away.** No store exists yet; the exact run, its fresh `BB_DATA_DIR`, its predicted db path and its acceptance numbers are pre-verified in [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md). | Recommended corpus `afnetworking` `d9f589c`: 120 indexable files (75 objective-c / 25 json / 6 markdown / 5 c / 4 swift / 4 yaml / 1 ruby), predicted store `$BB_DATA_DIR/projects/51ea7a33…/brain.db`. The stores carrying `language='objective-c'` rows in this checkout belong to OTHER lanes (flutter) and are **not this lane's index** — foreign populations, used only to dry-run the census tool. |
-| **2 — corpus** | met | `sdwebimage` `c3ad5e1`, `afnetworking` `d9f589c`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*). First-store recommendation is **`afnetworking`** (0 unresolved oracle coverage, 0 symlinks, 3.5 MB). |
-| **3 — a GAP census** | **TOOL BUILT, CLOSES ON A FOREIGN STORE, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/objective-c/p1-census.ts` — see below |
+| **1 — a store** | **MET.** Store at `$BB_DATA_DIR/projects/51ea7a33…/brain.db`; run pre-verified in [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md). | Recommended corpus `afnetworking` `d9f589c`: 120 indexable files (75 objective-c / 25 json / 6 markdown / 5 c / 4 swift / 4 yaml / 1 ruby). |
+| **2 — corpus** | met | `sdwebimage` `c3ad5e1`, `afnetworking` `d9f589c`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*). First-store recommendation was **`afnetworking`** (0 unresolved oracle coverage, 0 symlinks, 3.5 MB). |
+| **3 — a GAP census** | **MEASURED ON THE LANE STORE — 2,821 GAP rows, so the population is not yet quotable.** | `validation/second-lanes/instrument/denominator.ts` — see the block above. |
 | **4 — an oracle with a decided denominator** | **MET** — see the oracle table | `script/second-lanes/objc-oracle.sh` |
 
 ### The oracle: clang is this lane's toolchain, and it is installed
