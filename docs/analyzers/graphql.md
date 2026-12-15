@@ -10,14 +10,16 @@ GAP 8 = 8 rows, every one inside `generate/testdata/` (2 `references` to `Bogus`
 deliberately-invalid schemas, 6 `uses` in `parsing/fragments*.graphql` and `parsing-errors/`)
 ```
 
-**Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%**, measured by
+**Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%** as a measurement, measured by
 `validation/second-lanes/graphql/oracle-schema.ts`, a source-reading oracle that shares no code with this
-analyzer:
+analyzer. Under LEDGER D11/D12 this measurement stands, but criterion 4 is **PARTIAL on the arm clause**:
+the PLAN's three control arms are the registry's falsification triad (plant-target / plant-text /
+control-open), which this oracle does not run; the three printed below are measurement strata:
 
 ```
 ARM 1 plant-target :  499 decided · 0 reference NOT bound
 ARM 2 plant-plant  : 4,995 decided · 0 declared field not a resolved child
-ARM 3 control-open :    2 decided · 0 WRONGLY bound
+ARM 3 control-open :    2 decided · 0 WRONGLY bound   <- thin: only 2 decided on this arm
 undecidable (excluded, not folded in): 29,096
 ```
 

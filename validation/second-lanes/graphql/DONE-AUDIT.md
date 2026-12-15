@@ -8,14 +8,14 @@ coverage 78.1% RAW (every emitted edge) · 97.3% net of external (denominator 14
 contract: closes    cross-check: agrees
 ```
 
-## Criteria - **7 of 7**
+## Criteria - **not 7 of 7** (criterion 4 PARTIAL on the arm clause; 1, 2, 3, 5, 6, 7 as recorded)
 
 | # | criterion | evidence |
 |---|---|---|
 | 1 | contract closes on a **lead** re-run | `denominator.ts graphql` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **both** ratios on one line; every external row carries `externalReason`, every `by_design` row carries `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **GAP 8** - 8 rows inside deliberately-invalid `testdata/` fixtures, each named by `file:line`. |
-| 4 | wrong-rate >=500 decided, 3 control arms | ARM 1 499 · ARM 2 4,995 · ARM 3 2 = **5,496 decided · 0 wrong · 0.000%** |
+| 4 | wrong-rate >=500 decided, 3 control arms | **PARTIAL** (measurement MET, arm clause NOT MET) | Measured: **5,496 decided · 0 wrong · 0.000%** — ARM 1 499 · ARM 2 4,995 · ARM 3 **2** (thin; disclosed). Under LEDGER D11 the measurement stands. Under D12 the PLAN's three control arms are the registry's *falsification* triad (plant-target repoint / plant-text blank evidence / control-open clean re-read), which `oracle-schema.ts` does not run — its three printed arms are measurement strata (plant-target / plant-plant / control-open). **Criterion 4 is PARTIAL on the arm clause**, not MET. |
 | 5 | no regex added | 0 regex constructs added by this lane's fixes |
 | 6 | mutant fails when the fix is reverted | falsifiers exit 0, each observed RED when reverted in its own commit |
 | 7 | docs match the code | the page carries the measured state, including the RAW denominator first |
