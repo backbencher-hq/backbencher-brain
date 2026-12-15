@@ -52,3 +52,25 @@ above 90.0%.
 The single ARM 1 miss is not a binding error: `julia/test/project/deps/Foo1/src/Foo.jl` is one of **15 corpus files
 never indexed** — the store holds **0** `*/deps/*` paths, because `deps/` is a default skip pattern. That is the
 declared 0.76% corpus shortfall, now with a concrete instance.
+
+---
+
+## Re-run after JD-C6 — UNCHANGED, and that is the correct result (lead, 2026-12-15)
+
+JD-C6 landed 4,887 `julia-builtin-intrinsic` claims and moved the GAP from 17,041 to 14,321. The store-binding
+oracle was re-run against the re-indexed store to check whether criterion 4 moved with it:
+
+```
+ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/11 · ARM 4 contradictions 0 · WITHDRAWN 0
+DECIDED 17,648 · WRONG 104 · 0.589%      — IDENTICAL to the pre-JD-C6 run
+```
+
+**It should be identical.** Those 4,887 rows moved from `GAP` to `external`, and this oracle scores **binding**
+among the rows that survived. A row correctly claimed external is not a binding question, so nothing it can score
+changed.
+
+This is erlang's lesson (§1.77) in the same shape, one round apart: **two instruments, two populations, one
+store.** In the same re-index the GAP fell 2,720, RAW coverage fell 1.9 points, net coverage rose 1.0 point, and
+criterion 4 did not move at all — because each number answers a different question about the same store.
+
+Recording it costs a paragraph and prevents someone later "fixing" the oracle so the numbers agree.
