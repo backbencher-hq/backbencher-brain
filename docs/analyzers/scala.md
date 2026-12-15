@@ -659,25 +659,34 @@ own attempts at the class-disjointness control were themselves the defect they w
    **A check that cannot fail is not evidence, and a population of 0 is how it hides.**
    It now reads **61,315 checked, 0 bad**, and the population size is printed for that reason.
 
-## ARM 3 control-open: 185 wrong bindings are RESOLVER-side (measured 2026-12-14)
+## ARM 3 control-open: 182 wrong bindings are RESOLVER-side (measured 2026-12-14, re-derived 2026-12-15)
 
-### ⚠ CRITERION 4 IS **NOT MET** — 14.345% wrong, and the ARM 4 contradiction (measured 2026-12-15)
+### ⚠ CRITERION 4 IS **NOT MET** — 14.338% wrong, and the ARM 4 contradiction (measured 2026-12-15)
 
 **This is the finding the page most needs and least wants, so it is stated before the mechanism that
 explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) measures, over
-**17,240 decided** rows:
+**17,255 decided** rows — **re-derived 2026-12-15 against the current store**, superseding the
+17,240 · 2,473 · 14.345% this page previously carried:
 
 ```
-DECIDED 17,240 · WRONG 2,473 · 14.345%
+DECIDED 17,255 · WRONG 2,474 · 14.338%
 ```
+
+> **Why the number moved, and why it moved the way it did.** The oracle's declaration regex rejected
+> SCOPED access modifiers (`private[scala]`), hiding 283 corpus declarations from three arms. The fix
+> (C12, `905955efc`) is a STRICT SUPERSET of the old pattern, so it can only move rows from "undeclared"
+> to "declared": ARM 3 fell **185 → 182** (three rows were a CORRECT bind the oracle could not see) while
+> ARM 4 stayed **888**. Decided rose 17,240 → 17,255 and wrong 2,473 → 2,474, so the rate moved
+> 14.345% → **14.338%** — slightly *better*, for a reason that is an instrument correction rather than an
+> indexer improvement. The verdict is unchanged: scala is **NOT MET** on criterion 4 either way.
 
 That is far above the ≥500-decided bar, and — unlike php (77.021%) and clojure (72.782%), which were
 certified because their entire wrong-rate was ONE named refusal class with a proven patch and **zero
-genuine mis-binds** — scala's 2,473 are **two distinct defect classes, and neither is a refusal**:
+genuine mis-binds** — scala's 2,474 are **two distinct defect classes, and neither is a refusal**:
 
 | class | rows | what it is |
 | --- | --- | --- |
-| **ARM 3 — WRONGLY bound** | **185** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it. |
+| **ARM 3 — WRONGLY bound** | **182** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it. |
 | **ARM 4 — bound AND stamped external** | **888** | each row's own binding refutes its own claim: `target_symbol_id IS NOT NULL` while the analyzer stamped `isExternalTarget: 1`. |
 
 **The ARM 4 contradiction is not an oracle artefact — it is in the store.** An independent store query
@@ -694,14 +703,15 @@ bound to a project symbol **by leaf name** — `java.io.InputStream` → the `In
 patch lands** — that is the correct verdict, not a scheduling excuse.
 
 **The JVM fix is real, and it made this number WORSE.** It moved `external 12,824 → 17,024` (+4,200,
-exactly the predicted reach) and `GAP 57,778 → 53,578`. Criterion 4 went **13.186% → 14.345%** in the
+exactly the predicted reach) and `GAP 57,778 → 53,578`. Criterion 4 went **13.186% → 14.338%** in the
 same run, because promoting rows to external does not resolve them: where those rows *also* bound, the
 contradiction counter rises. The number that improved and the number that worsened are measuring the
 **same 4,200 rows from two directions**, and this page says so rather than quoting the improvement
 alone.
 
 The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reports
-`ARM 3 control-open : 2157 decided · 185 WRONGLY bound to a project symbol`. **The analyzer is not
+`ARM 3 control-open : 2152 decided · 182 WRONGLY bound to a project symbol` (was 2157 / 185 before the
+C12 oracle fix at `905955efc`). **The analyzer is not
 at fault**, and no change in this lane's analyzer files can fix the arm.
 
 Measured on the 3 GB scala store: 811 platform-rooted rows are bound while carrying the analyzer's
