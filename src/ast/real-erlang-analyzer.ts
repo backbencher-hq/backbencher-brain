@@ -138,6 +138,45 @@ const TYPE_SCOPE_NODES = new Set([
   "pipe",
 ])
 
+/**
+ * ER-D51 — THE BUILTIN TYPE VOCABULARY, and the externality claim it licenses.
+ *
+ * `-spec f(t()) -> …` applies a type, and in Erlang the type namespace has a
+ * PRELUDE: these names are defined by the compiler for every module and can
+ * never be declared by a project. A reference to one is therefore an external
+ * target for exactly the reason `?MODULE` is an external target: no `-type`,
+ * `-opaque` or record declaration can ever exist to bind it, in this file, in
+ * an included header, or in any other file of the project. `integer()` is not
+ * a missing dependency — it is a dependency outside every Erlang project.
+ *
+ * MEASURED (`validation/second-lanes/erlang/p2-type-reference-probe.ts`, rebar3
+ * corpus, 266 files): of the 2,189 `type-reference-undeclared` GAP rows, **1,706
+ * (77.9%)** name a member of this set. They were GAP only because the analyzer
+ * never said what it already knew — the same silence `?MODULE` had before
+ * `erlang-preprocessor-builtin`.
+ *
+ * THE LIST IS THE PREDEFINED TYPES ONLY. Built the honest way, name by name:
+ * every member is one the Erlang/OTP reference manual defines as a predefined
+ * type (there is no `-type` for any of them anywhere in an OTP installation),
+ * and the list carries no stdlib module type (`file:name/0`, `filename`,
+ * `chardata`, `io_device`, `uri_string` — those 325 rows in the same census
+ * stay unclaimed, because `-type file:name() :: …` DOES exist and a project
+ * can legitimately `-type … orelse …` against it). A name is on this list only
+ * if it has no declaration site in the language at all. This is why the
+ * falsifier's CONTROL is not a courtesy: a project `-type string() :: …` is a
+ * legal shadow that MUST NOT be claimed external, and `ctx.declaredTypes` is
+ * what refuses it — the file's own declaration wins, exactly as
+ * `ctx.declaredMacros` decides the macro case.
+ */
+const BUILTIN_TYPES = new Set([
+  "any", "arity", "atom", "binary", "bitstring", "boolean", "byte", "char",
+  "cons", "float", "function", "identifier", "integer", "iodata", "iolist",
+  "list", "map", "maybe_improper_list", "mfa", "module", "neg_integer",
+  "nil", "no_return", "node", "none", "non_neg_integer", "nonempty_list",
+  "nonempty_maybe_improper_list", "nonempty_string", "number", "pid", "port",
+  "pos_integer", "reference", "string", "term", "timeout", "tuple",
+])
+
 // ER-D17 — decision points for the per-ARM complexity model (haskell's
 // per-symbol contract, elixir's per-stab_clause parity). Measured arm nodes:
 // cr_clause 10,968 (case + receive + try-of + `maybe … else`), if_clause 908,
@@ -259,6 +298,15 @@ interface ErlangContext {
    */
   declaredMacros: Set<string>
   /**
+   * EVERY type name this file declares — `-type`, `-opaque`, `-nominal`. The
+   * CONTROL for ER-D51's builtin-type externality claim, and the same shape as
+   * `declaredMacros`: a type the file itself declares is RESOLVABLE here and
+   * must never be published as external, even when it shadows a predefined name
+   * (`-type string() :: …` is legal Erlang and some projects do it). Read from
+   * the declaration nodes themselves, never from source text.
+   */
+  declaredTypes: Set<string>
+  /**
    * "name/arity" -> the LINE of the `-nifs` attribute that declared it.
    *
    * The line is kept because for an entry with no Erlang clause this attribute is
@@ -344,6 +392,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       specs: new Map(),
       macroAtoms: new Map(),
       declaredMacros: new Set(),
+      declaredTypes: new Set(),
       nifEntries: new Map(),
       onLoadEntries: new Map(),
       functionSymbolByKey: new Map(),
@@ -730,6 +779,18 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         break
       }
     }
+    for (const form of this.prePassForms(rootNode)) {
+      if (form.type !== "type_alias" && form.type !== "opaque" && form.type !== "nominal") continue
+      // ER-D51's control population. The name is the `type_name` child's atom —
+      // the SAME extraction `processTypeDeclaration` publishes from, so the
+      // claim-side and control-side lists cannot disagree about what this file
+      // declares. A file that declares `string/0` or `term/0` has its own
+      // declaration and the builtin claim is refused for it.
+      const tName = this.getChildByType(form, "type_name")
+      const tAtom = tName ? this.getChildByType(tName, "atom") : this.getChildByType(form, "atom")
+      if (tAtom?.text) ctx.declaredTypes.add(tAtom.text)
+    }
+
     for (const top of this.prePassForms(rootNode)) {
       if (top.type !== "module_attribute") continue
       const atom = this.getChildByType(top, "atom")
@@ -2350,13 +2411,43 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         const inDeclarationName =
           skipSpan !== undefined && nameNode !== undefined && this.spanContains(skipSpan, nameNode)
         if (name && !inDeclarationName) {
+          // ER-D51: a PREDEFINED type is a proven external target. The two
+          // conditions are BOTH required, and each one is load-bearing:
+          //
+          //   `BUILTIN_TYPES.has(name)` — the name is in the language prelude, so
+          //   no `-type`/`-opaque`/`-nominal` for it exists anywhere, in any
+          //   project. Unlike the stdlib module types (`file:name/0`,
+          //   `chardata/0`) which are real declarations in a ring we cannot see,
+          //   these have NO declaration site in the language at all — the same
+          //   two-valued fact that makes `?MODULE` external.
+          //
+          //   `!ctx.declaredTypes.has(name)` — THE CONTROL. Erlang lets a module
+          //   shadow a predefined type (`-type string() :: my_string()`), and on
+          //   that day this file's own declaration is plausibly the one meant.
+          //   Claiming externality there would be a false externality — the
+          //   error this programme refuses — so the file's declaration wins and
+          //   the row stays an ordinary, bindable reference. The test is the
+          //   pre-pass's declaration list, never a text grep.
+          const builtinType = BUILTIN_TYPES.has(name) && !ctx.declaredTypes.has(name)
           this.pushRel(
             ctx,
             declName,
             name,
             ASTEngine.RelationshipType.References,
             0.9,
-            { erlangSpecific: true, context: "type reference" },
+            builtinType
+              ? {
+                  erlangSpecific: true,
+                  context: "type reference",
+                  // The priced claim, in the token vocabulary ER-D51 shares with
+                  // the preprocessor lane, so a reader of either sees one fact.
+                  builtinType: name,
+                  languageNamespace: [...BUILTIN_TYPES],
+                  languageNamespacePolicy: "strict-absent",
+                  isExternalTarget: true,
+                  externalReason: "erlang-builtin-type",
+                }
+              : { erlangSpecific: true, context: "type reference" },
             (nameNode ?? node).startPosition.row + 1,
           )
         }

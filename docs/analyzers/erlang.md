@@ -1685,3 +1685,41 @@ fun values; record construction, reads, index reads and updates; comprehensions;
   declares `helper/1`).
 - **Inheritance.** Erlang has none.
 - **The abstract-format `-record #r{}`** the pinned grammar cannot parse.
+
+## Builtin type externality (ER-D51)
+
+A `-spec f(t()) -> …` APPLIES a type, and the Erlang type namespace has a prelude: the
+predefined types (`integer()`, `atom()`, `term()`, `list()`, `map()`, `binary()`, `string()`,
+…, 38 names) are supplied by the compiler to every module. No `-type`/`-opaque`/`-nominal`
+declaration for one can exist in any project, so a reference to one is a PROVEN external
+target — the same two-valued fact that makes `?MODULE` an external target (ER-D46).
+
+Before ER-D51 the analyzer emitted those rows with no claim at all. On the rebar3 corpus
+(266 files) they were the SECOND largest GAP class: **2,189 `type-reference-undeclared`
+rows (20.1% of the 10,916 GAP)**, of which **1,706 (77.9%)** name a predefined type. The
+analyzer knew the name was builtin and never said so — a WRONG-KEY-shaped silence, not a
+missing declaration. `-type`/`-opaque`/`-record` declarations WERE published throughout
+(`brain_symbol` holds 378 `type` rows), so the class was a resolution problem, not a
+publication defect.
+
+The stamp is `isExternalTarget: true` + `externalReason: "erlang-builtin-type"`, plus the
+priced `builtinType` / `languageNamespace` / `languageNamespacePolicy: "strict-absent"`
+claim in the preprocessor lane's vocabulary.
+
+**The stdlib module types are deliberately NOT claimed.** `file:name/0`, `filename`,
+`chardata`, `io_device`, `uri_string`, `proplist` name REAL declarations in a ring the
+analyzer cannot see, and a project may legitimately declare its own. 325 such rows in the
+same census stay unclaimed.
+
+**The control is load-bearing.** Erlang lets a module shadow a predefined name
+(`-type string() :: my_string().` is legal). The claim requires `!ctx.declaredTypes.has(name)`,
+filled in the pre-pass from the `type_alias`/`opaque`/`nominal` declaration nodes themselves —
+never a text grep. A local declaration wins and the row stays an ordinary bindable reference.
+
+Evidence: `validation/second-lanes/erlang/verify-builtin-types.ts`. Three checks — (a) the
+stamp is present, (b) the control, (c) non-vacuity — plus (b2) a synthetic shadow fixture,
+because the corpus never exercises the shadow case and the control would otherwise be vacuous
+on its hardest half. Final: 120 files, 1,085 builtin-type rows, all claimed external; 335
+control rows, 0 claimed. Both falsifier directions were run RED: reverting the stamp fails
+(a)+(b2); deleting the `ctx.declaredTypes` guard fails (b2) with
+`string()` claimed external.
