@@ -4838,3 +4838,61 @@ Javascript's lane, on why it refused to propose a build:
 
 **An unbounded payoff cannot justify an unbounded build.** That is an argument *against* building, and
 it is the disposition that ended the largest finding of the night without a speculative pass.
+
+---
+
+## 73. THREE PASSES THAT PRODUCED 127,869 ROWS WERE NEVER TRACKED — HEAD IMPORTED FILES IT DID NOT CONTAIN (2026-12-15)
+
+### Found while checking the dart lane's confession about untracked evidence
+
+The dart lane reported three of its own evidence files had never been tracked and committed them
+(`655b8e213`). Checking whether the same thing had happened elsewhere found something worse than
+evidence — **source**:
+
+```
+src/ast/typescript-alias-rebind.ts               291 lines, 6 exports
+src/ast/typescript-field-access-restore.ts       159 lines, 3 exports
+src/ast/typescript-lib-external-declaration.ts   316 lines
+```
+
+**Proven absent from HEAD, while tracked files import all three:**
+```
+git ls-tree HEAD -- src/ast/typescript-alias-rebind.ts            -> empty
+git ls-tree HEAD -- src/ast/typescript-field-access-restore.ts    -> empty
+git ls-tree HEAD -- src/ast/typescript-lib-external-declaration.ts -> empty
+
+src/ast/parallel-indexer.ts:18                imports typescript-lib-external-declaration
+src/ast/parallel-indexer.ts                   imports typescript-field-access-restore
+src/ast/file-level-field-access-restore.ts    imports typescript-field-access-restore
+script/apply-guards.ts:50-52                  imports all three
+```
+
+**A clean checkout resolved an import to a file that was not in the tree.** Everything these passes
+produced — the **+124,304 resolved-correction**, the **3,565 GAP reduction**, the **415 alias rebind** and
+the **3,150 lib externals** — was produced by code that existed only in this working tree.
+
+Fixed in `a7f6369c9`, and verified by checking out HEAD into a detached worktree and confirming all three
+files are present there.
+
+### Why the explicit-paths rule did not catch it
+
+**Every lane staged explicit paths, exactly as instructed.** That rule prevents you committing someone
+else's work. **It does not guarantee you commit your own**, and nothing verified that every imported
+module was tracked. Each lane believed its file was in what it staged; none was.
+
+### The rule this establishes — the missing half of the explicit-paths discipline
+
+> **Staging exact paths prevents committing someone else's work. It does not guarantee committing your
+> own. A lane must check that what it IMPORTS is tracked, not only that what it STAGES is deliberate.**
+
+The one-line detection that caught it, and would have caught it at any point tonight:
+
+```sh
+for f in $(git status --porcelain src/ | grep '^??' | awk '{print $2}'); do
+  b=$(basename "$f" .ts)
+  git grep -q "$b" HEAD -- src/ script/ && echo "UNTRACKED BUT IMPORTED: $f"
+done
+```
+
+**Run this before any final report.** An untracked evidence page is a lost record; an untracked module is
+a broken build, and the second is invisible to `tsc` because the file exists locally.
