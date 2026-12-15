@@ -3059,6 +3059,27 @@ export function resolveImportLane(
         }
       } catch { bump("resolved-write-failed") }
     }
+    // ── THE DOTTED PASS, CALLED WHERE EVERY FULL INDEX REACHES IT (defect 2) ──────────────────────
+    //
+    // `resolveDottedTargets` existed and was exported, and the FULL index never called it — only the
+    // bounded incremental path at parallel-indexer.ts:15214 did. Measured on the clojure store: 108 of
+    // 8,396 qualified `calls` bound before the call, and 4,829 after, on A/B store copies. Scala's
+    // ARM 1 has the same shape and the same cause: 1,375 rows whose target carries a dot or a colon,
+    // which the name deciders above cannot bind BY CONSTRUCTION (a dotted FQN is never a symbol
+    // `name`), and which only this pass reads.
+    //
+    // It runs HERE rather than in the indexer because `import-resolution.ts` is this lane's declared
+    // scope and `parallel-indexer.ts` is not; the effect is identical, since `resolveImportLane` is
+    // the function the full index calls at [8/10] before ANALYZE.
+    //
+    // SAFETY: the pass is idempotent (it selects `target_symbol_id IS NULL`), it drops its own temp
+    // tables on entry and exit, and a throw is contained so a store without the lane cannot fail an
+    // index run — the same discipline the catch below already applies.
+    try {
+      const dotted = resolveDottedTargets(db, projectId)
+      out.byReason["dotted-scanned"] = dotted.scanned
+      out.byReason["dotted-resolved"] = dotted.resolved
+    } catch { /* a dotted pass that throws must not fail the lane */ }
     return out
   } catch (e: any) {
     // A store without the import lane must not fail an index run over it.
