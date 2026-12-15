@@ -1504,3 +1504,39 @@ skips the post-resolution loop would separate "phase 1 is slow" from "the proces
 - **Defect 8 — criterion 2 read literally fails for every certified store with GAP > 0.** 0 GAP
   rows carry `metadata.bindingPolicy` in any of the eight stores (measured 2026-12-15). Recorded as
   an open reading decision; not silently rewritten.
+
+---
+
+## TEST-CLASS — THE ONE TEST-FILE CLASSIFIER MISSES REAL TEST DIRECTORIES (`Newtonsoft.Json.Tests`, `guava-tests`, `test_driver`, `integration_tests`) — MEASURED 2026-12-15
+
+`src/ast/test-classification.ts` (the ONE canonical predicate, M57.T1/T5) flags a code file as a test
+when a path segment is **exactly** one of `{test, tests, __tests__, spec, specs, e2e}`, or the filename
+matches `.test.`/`.spec.`/`test_`/`spec_`/`_test`/`_spec`/`Tests?`-stem. It compares segments by
+equality, so every directory whose name *contains* test vocabulary but is not one of those exact
+strings escapes the flag.
+
+Measured on the live stores 2026-12-15 (code files, `is_test_file=0`, per language):
+
+| language | `is_test_file=0` under a test-shaped dir | segments |
+|---|---:|---|
+| csharp | 574 | `Newtonsoft.Json.Tests` |
+| dart | 599 | `integration_tests` 449, `flutter_test` 37, `test_fixes` 36, `test_driver` 21, `integration_test` 21 |
+| java | 124 | `guava-tests` 118, `test-super` 6 |
+| kotlin | 4 | `exposed-*-tests` builds |
+| javascript | 2 | `test-utils` |
+| others | 0 | — |
+
+Consequence (measured): `production-to-test-rebind.ts` reads `COALESCE(f.is_test_file,0)=0`, and
+criterion 5 counts resolved production→test edges. C# has **2** resolved `decorates` rows from
+`Src/Newtonsoft.Json.Tests/Issues/Issue0198.cs` (which carries `[Test]` and attributes) to class
+`Test` — they are mislabelled sources, not cross-layer bindings. Dart 18, rust 28, go 22, python 4,
+javascript 3 prod→test resolved rows exist in the same scan; only C#'s 2 are directly attributable to
+this classifier blind spot (the other languages' prod→test rows come from files not in test-shaped
+dirs).
+
+**Not fixed here** because `test-classification.ts` is hashed into the M57 corpus-identity
+`classifierEpoch`: changing the classifier turns T1/T4/T5 evidence RED until a re-index and
+re-stamp (the M57 gate is designed to force exactly that). The fix shape is a directory predicate
+that catches `*Tests`, `*-tests`, `*_tests`, `*_test`, `test-*`, `test_*` (with an allowlist for
+genuinely non-test shapes like `test-utils`/`test_driver`) — to be done with a deliberate re-index,
+not as an incidental change.
