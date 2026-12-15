@@ -661,7 +661,13 @@ own attempts at the class-disjointness control were themselves the defect they w
 
 ## ARM 3 control-open: 182 wrong bindings are RESOLVER-side (measured 2026-12-14, re-derived 2026-12-15)
 
-### ⚠ CRITERION 4 IS **NOT MET** — 9.690% wrong after p5 (was 14.338%)
+### ⚠ CRITERION 4 IS **NOT MET** — 9.690% wrong after p5 (was 14.338%); also PARTIAL on the LEDGER D12 arm clause
+
+> **Arm clause (LEDGER D11/D12, 2026-12-15).** Criterion 4's "three control arms" in the PLAN are the
+> registry's *falsification* triad (plant-target repoint / plant-text blank evidence / control-open clean
+> re-read). `oracle-scala.ts` runs measurement strata (plant-target / plant-plant / control-open) plus
+> ARM 4 self-contradiction — none of which is that falsification. So criterion 4 fails on **both** counts:
+> the measurement (182 wrongly bound rows) and the arm clause.
 
 **This is the finding the page most needs and least wants, so it is stated before the mechanism that
 explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reads, against
@@ -694,7 +700,7 @@ genuine mis-binds** — scala's 2,474 are **two distinct defect classes, and nei
 | class | rows | what it is |
 | --- | --- | --- |
 | **ARM 3 — WRONGLY bound** | **182** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it. |
-| **ARM 4 — bound AND stamped external** | **888** | each row's own binding refutes its own claim: `target_symbol_id IS NOT NULL` while the analyzer stamped `isExternalTarget: 1`. |
+| **ARM 4 — bound AND stamped external** | **888 → 0** | CLOSED by p5 on the store of record: each row's own binding refuted its own claim (`target_symbol_id IS NOT NULL` while stamped `isExternalTarget: 1`). The 888 is the pre-p5 figure. |
 
 **The ARM 4 contradiction is not an oracle artefact — it is in the store.** An independent store query
 (`json_extract(metadata,'$.isExternalTarget') = 1 AND target_symbol_id IS NOT NULL`) returns **5,806

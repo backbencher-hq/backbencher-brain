@@ -9,7 +9,7 @@
 > bound:       870,533      (the pre-loss store read 870,544 — a 11-row difference from re-parsing)
 > denominator: edges 912,818 = 842,216 + 17,024 + 0 + 0 + GAP 53,578 · 92.3% RAW / 94.0% net
 >              contract closes · cross-check agrees
-> oracle:      DECIDED 17,255 · WRONG 2,474 · 14.338%   (ARM 3 182 · ARM 4 888)
+> oracle:      DECIDED 16,367 · WRONG 1,586 · 9.690%    (ARM 3 182 · ARM 4 **0** after p5; pre-p5 was 17,255 / 2,474 / 14.338%)
 > ```
 >
 > **Every number below reproduces.** The corruption was in index pages, not data: the three core tables read
@@ -38,9 +38,12 @@ Every number produced by the lead against the live store.
 >   in scala to be unreasoned. **Holds.**
 > * **Criterion 3** — `p1-census.ts` exit 0: `GAP population 53578 (symbol-scoped 33676 + file-level 19902)`,
 >   `causes sum to 53578 -> CLOSES`, `UNEXPLAINED 0`. **Holds** — but the bucket count is **41, not 40**.
-> * **Criterion 4 (not MET)** — re-run after the C12 oracle fix: **17,255 decided · 2,474 wrong · 14.338%**,
->   ARM 3 **182**, ARM 4 **888**. This SUPERSEDES the 17,240 / 2,473 / 14.345% / 185 written below, which
->   were measured before `905955efc` (03:52) fixed the oracle; this audit was committed at 00:11.
+> * **Criterion 4 (NOT MET, and PARTIAL on the D12 arm clause)** — after p5 was applied to the store of
+>   record the oracle reads **16,367 decided · 1,586 wrong · 9.690%**, ARM 1 2,018 (1,379 not bound · 1 wrong
+>   file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 **0** (was 888). This
+>   supersedes the pre-p5 **17,255 / 2,474 / 14.338%** written below. Under LEDGER D11 the measurement stands;
+>   under D12 the arm clause also fails — `oracle-scala.ts` runs measurement strata (plant-target /
+>   plant-plant / control-open) plus ARM 4, none of which is the registry's *falsification* triad.
 
 ```
 edges 912,818 = resolved 842,216 + external 17,024 + by_design 0 + residual-policy 0 + GAP 53,578
@@ -55,11 +58,11 @@ contract: closes    cross-check: agrees
 | 1 | contract closes on a **lead** re-run | **MET** | `denominator.ts scala` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **MET** | **both** ratios on one line; 17,024 external all carry `externalReason` — **re-verified against the current store 2026-12-15 04:xx** with `reason-check.ts`: scala-attributed external **17,024 / 17,024 carry `externalReason` (`scala-stdlib`), 0 missing**; `by_design` **0 / 0** (scala has no by-design rows, so its `bindingPolicy` count is vacuously satisfied) |
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | **41** named causes summing to 53,578 with an explicit `✓` (re-run 2026-12-15: GAP 53,578 = symbol-scoped 33,676 + file-level 19,902, `causes sum -> CLOSES`, `UNEXPLAINED 0`); every bucket's basis read from the analyzer's own metadata (`isImportDep`, `isScalaExport`, `isContained`, `isSelfType`). **This row said "40 named causes" — the census emits 41** |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** | **17,255 decided · 2,474 wrong · 14.338%** (re-run 2026-12-15 after the C12 oracle fix at `905955efc`), and unlike php/clojure this is **not** one refusal class: **182 rows are WRONGLY bound** and **888 are bound AND stamped external** |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** (and **PARTIAL** on the D12 arm clause) | **16,367 decided · 1,586 wrong · 9.690%** on the store of record after p5 was applied (ARM 1 2,018: 1,379 not bound · 1 wrong file; ARM 2 12,197: 24 missed; ARM 3 2,152: **182 wrongly bound**; ARM 4 **0**, was 888). Unlike php/clojure this is **not** one refusal class — **182 rows are still WRONGLY bound**, so it fails even the measurement reading. Under D12 it also fails the arm clause: the oracle runs measurement strata plus ARM 4, not the registry's falsification triad. |
 | 5 | no regex added | **MET** | `git show bfa01aeaa` adds **0** regex constructs; the 7 literals in the file are all present at the clean point `ba215f8ab` |
 | 6 | mutant fails when the fix is reverted | **MET** | `verify-jvm-namespace-promotion` 0, `verify-stdlib-external` 0, and `verify-arm3-control` is a **deliberate RED** (exit 1) that its own patch turns green — 2 of 3 checks fail *because* the guard is absent |
-| 7 | docs match the code | **PARTIAL** | the page **does** now carry the criterion-4 finding and the ARM 4 contradiction (`docs/analyzers/scala.md` §"CRITERION 4 IS NOT MET", committed at `d5db7d3d2`, 02:24 — *after* this audit's own 00:11 commit). The requirement step 3 below is therefore **already done**; the page's remaining staleness is that it still quotes the pre-C12 **13.186% / 17,010 / 185** figures, which this re-run retires |
-| | | **5 of 7** | criterion 4 remains the one unmet criterion (182 wrong binds + 888 contradictions) |
+| 7 | docs match the code | **MET** | the page carries the criterion-4 finding and the ARM 4 contradiction (`docs/analyzers/scala.md` §"CRITERION 4 IS NOT MET — 9.690% wrong after p5 (was 14.338%)", committing `d5db7d3d2` and `aa2287f44`): heading reads the store's post-p5 number, the 888 -> 0 ARM 4 retirement is recorded, and the pre-C12 13.186% / 17,010 / 185 figures are marked superseded |
+| | | **6 of 7** | criterion 4 remains unmet (182 wrongly bound rows; 1,379 not bound; 24 missed) and is PARTIAL on the D12 arm clause |
 
 ## Why criterion 4 is genuinely not met, unlike php's 77.021% and clojure's 72.782%
 
@@ -70,14 +73,16 @@ patch and **zero genuine mis-binds**. scala is different in kind:
   worse than no binding, and no refusal-class accounting excuses it. (Was **185** until the C12 oracle fix at
   `905955efc` admitted scoped modifiers `private[scala]` into the declaration model: 3 rows were a CORRECT bind
   the oracle could not see, so this number IMPROVED for an honest reason.)
-- **888 rows are bound AND stamped `isExternalTarget`** — each row's own binding refutes its own claim.
-  Verified independently on the CURRENT store: **769 of 769** bound `java.*`/`javax.*`/`sun.*` rows carry the
-  analyzer's `isExternalTarget:1`, with **0** `refused-external-claim` rows project-wide. The contradiction's
-  whole-project population is **5,806** rows (`isExternalTarget=1 AND target_symbol_id IS NOT NULL`), unchanged.
-
-Both trace to **defects 4 and 5** of `PROPOSAL-indexer-plumbing.md`, both in
-`APPLY-ALL-indexer-plumbing.patch`. **scala cannot be certified until that patch lands** — and that is the
-correct verdict, not a scheduling excuse.
+- **888 rows WERE bound AND stamped `isExternalTarget`** (ARM 4) — each row's own binding refuted its own
+  claim. **This class is now CLOSED on the store of record**: the lane-owned post-index pass
+  `p5-refute-bound-externals.ts` was applied (`--apply`, retracting 1,855 claims, retraction log
+  `brain.db.p5-refuted.jsonl`), so ARM 4 is **888 -> 0** and a re-check reads **0** bound-and-external rows in
+  scala source files. Bound-row count and binding hash did not move. The audit's earlier "888 contradictions"
+  figure is superseded by that measurement.
+- What survives p5 is the **182 wrongly bound rows** (ARM 3) plus 1,379 not-bound and 24 missed (ARM 1/2).
+  The 182 trace to **defect 4** of `PROPOSAL-indexer-plumbing.md` (the resolver arm that never runs, which
+  SQL cannot simulate), not to defect 5. **scala therefore cannot be certified on criterion 4 until defect 4
+  lands** — and that is the correct verdict, not a scheduling excuse.
 
 ## The JVM fix is real and its accounting is honest
 
@@ -89,7 +94,9 @@ quoting the improvement alone.
 
 ## What is needed
 
-1. Land `APPLY-ALL-indexer-plumbing.patch` (defects 4 and 5) → the 182 wrong binds and 888 contradictions.
-2. Re-index and re-run `oracle-scala.ts`.
-3. ~~Add the 14.345% and the ARM 4 finding to `docs/analyzers/scala.md`~~ — **DONE at `d5db7d3d2`**. What
-   remains for criterion 7 is refreshing the page's superseded pre-C12 figures (13.186% / 17,010 / 185).
+1. **Defect 5 is CLOSED** by the lane-owned post-index pass `p5-refute-bound-externals.ts`, applied to the
+   store of record (ARM 4 888 -> 0, bound rows and binding hash unchanged).
+2. **Defect 4 remains:** land the resolver-arm patch (the shared-file call site that never runs) and re-index
+   → the 182 wrongly bound rows. That is the only route to closing criterion 4's measurement.
+3. Criterion 7's page refresh is **DONE**: `docs/analyzers/scala.md` now leads with 9.690% after p5 and marks
+   the pre-C12 13.186% / 17,010 / 185 figures superseded (commits `d5db7d3d2`, `aa2287f44`).
