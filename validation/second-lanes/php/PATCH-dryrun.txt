@@ -1,0 +1,7 @@
+$ git status --porcelain src/ast/parallel-indexer.ts
+(empty — nothing applied)
+
+$ python3 - <<'PY'   # apply fqn-edge-binding.patch to a REPLICA tree (never src/)
+
+$ cd validation/second-lanes/php/.drytree && patch -p1 --dry-run < ../fqn-edge-binding.patch
+checking file src/ast/parallel-indexer.ts
