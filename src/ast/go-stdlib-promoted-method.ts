@@ -68,7 +68,35 @@ export interface GoStdlibPromotedResult {
  *
  * Reuses `GO_STDLIB_TOP_LEVEL` so the analyzer and this pass cannot disagree about what stdlib means.
  */
-function isStdlibType(declared: string | undefined): boolean {
+/**
+ * ── A SHARED FIRST SEGMENT IS NOT OWNERSHIP ────────────────────────────────────────────────────
+ *
+ * MEASURED DEFECT, found by the go lane: `GO_STDLIB_TOP_LEVEL` has 48 entries, and this project
+ * declares its OWN packages under FOUR of those names — `structs` (117 directories), `testing` (2),
+ * `errors` (2), `crypto` (1). So a project type spelled `structs.AllocMetric` answered "yes, stdlib"
+ * purely because nomad has a directory named `structs`.
+ *
+ * 14 of 1,164 claims were false on exactly that: `structs.AllocMetric` 6, `structs.CSIVolume` 6,
+ * `structs.Evaluation` 1, `structs.Allocation` 1 — **project symbols marked external.** Source-verified:
+ * `nomad/structs/alloc.go:966` declares `type AllocMetric struct`, and the Go stdlib's `structs`
+ * package contains only `HostLayout`.
+ *
+ * THE JAVA LANE FOUND THE SAME SHAPE AND THE SAME FIX: a namespace suffix is not ownership, and
+ * neither is a shared first segment. **Ownership is package AND type.**
+ *
+ * The lane also showed why the naive "is the type name declared anywhere" test is WRONG: that version
+ * refuted 42 claims including `*os.File -> File`, because nomad declares some type named `File`. The
+ * controls that hold: `testing.TB` (package yes, type no → sound), `sync.Mutex` (no package → sound),
+ * `net.Conn` and `os.File` (no package → sound, where the name-only test wrongly refuted them).
+ */
+interface StdlibOwnership {
+  /** Project packages, so a first segment can be checked for ownership. */
+  projectPackages: Set<string>
+  /** `package.type` pairs the project declares. */
+  projectPackageTypes: Set<string>
+}
+
+function isStdlibType(declared: string | undefined, own?: StdlibOwnership): boolean {
   if (!declared) return false
   let t = declared.trim()
   while (t.startsWith("*")) t = t.slice(1).trim()
@@ -80,7 +108,14 @@ function isStdlibType(declared: string | undefined): boolean {
   if (dot < 0) return false
   const first = t.slice(0, dot)
   if (first.includes("/")) return false
-  return GO_STDLIB_TOP_LEVEL.has(first)
+  if (!GO_STDLIB_TOP_LEVEL.has(first)) return false
+  // A SHARED FIRST SEGMENT IS NOT OWNERSHIP — see the StdlibOwnership note.
+  if (own) {
+    const rest = t.slice(dot + 1).trim()
+    const typeName = rest.split(/[.[\]]/)[0]
+    if (own.projectPackageTypes.has(`${first}.${typeName}`)) return false
+  }
+  return true
 }
 
 /**
@@ -136,6 +171,40 @@ export function applyGoStdlibPromotedMethods(
     let set = fieldTypes.get(n)
     if (!set) { set = new Set<string>(); fieldTypes.set(n, set) }
     set.add(String(r.t))
+  }
+
+  /**
+   * Project packages and `package.type` pairs, so a shared first segment cannot be mistaken for stdlib
+   * ownership. Derived from `brain_symbol` where the qualified name is `<pkg>.<Type>`.
+   */
+  /**
+   * PROJECT PACKAGES ARE DIRECTORIES IN GO, AND `qualified_name` IS BARE — so neither the symbol's
+   * name nor its qualified name can tell us a package. My first version read
+   * `qualified_name` and derived NOTHING (go stores `server`, not `structs.AllocMetric`), which is
+   * why the claim count did not move. Ownership must come from the FILE PATH: a Go type declared in
+   * `nomad/structs/alloc.go` belongs to package `structs` and to `structs.AllocMetric`.
+   *
+   * MEASURED on nomad: `structs` has 117 project directories, `testing` 2, `errors` 2, `crypto` 1 —
+   * all four share a spelling with a `GO_STDLIB_TOP_LEVEL` entry.
+   */
+  const own: StdlibOwnership = { projectPackages: new Set<string>(), projectPackageTypes: new Set<string>() }
+  for (const r of rawDb
+    .prepare(
+      `SELECT s.name AS n, f.relative_path AS p
+         FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND COALESCE(f.language,'') = 'go'
+          AND s.symbol_type IN ('class','type','struct','interface','enum')
+          AND f.relative_path IS NOT NULL`,
+    )
+    .all(projectId) as any[]) {
+    const path = String(r.p ?? "").replace(/\\/g, "/")
+    const slash = path.lastIndexOf("/")
+    if (slash <= 0) continue
+    const pkg = path.slice(0, slash).split("/").pop() ?? ""
+    const name = String(r.n ?? "")
+    if (!pkg || !name) continue
+    own.projectPackages.add(pkg)
+    own.projectPackageTypes.add(`${pkg}.${name}`)
   }
 
   const rows = rawDb
@@ -197,11 +266,11 @@ export function applyGoStdlibPromotedMethods(
      * one the receiver has, so the claim would be a guess dressed as a proof.
      */
     const declaredType =
-      candidates && candidates.size > 0 && [...candidates].every((t) => isStdlibType(t))
+      candidates && candidates.size > 0 && [...candidates].every((t) => isStdlibType(t, own))
         ? [...candidates][0]
         : undefined
     if (candidates && candidates.size > 0 && !declaredType) out.ambiguousType = (out.ambiguousType ?? 0) + 1
-    if (declaredType && isStdlibType(declaredType)) {
+    if (declaredType && isStdlibType(declaredType, own)) {
       const ok = declareExternal.run(
         declaredType,
         `the receiver's field '${receiverLastSeg}' is declared as '${declaredType}', a Go standard-library type, so '${String(r.leaf ?? "")}' is a method promoted from that type; the declaration lives in the standard library, which is outside this corpus by construction`,
