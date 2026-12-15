@@ -51,21 +51,102 @@ case "${1:-}" in
       fi
     fi
 
-    # Wait for any in-flight index to finish, up to a bounded time, then report rather than race.
+    # ── WAIT FOR ANY IN-FLIGHT INDEX. INDEFINITELY, IF IT IS STILL ALIVE. ───────────────────────
+    #
+    # MEASURED HOLE, 2026-12-14 (ledger §58): this loop used to give up after 1800s and REFUSE — but
+    # a refusal exits the shell, it does not stop the build, and the caller (`npm run prebuild`) then
+    # proceeded. So for any index longer than 30 minutes the guard flipped from "do not build into a
+    # live index" into "wait half an hour, then build into a live index anyway".
+    #
+    # Dart's --post ran 109 minutes. A rebuild at minute 94 deleted `dist/project-health-*.js`,
+    # `dist/brain-index-health-*.js` and `dist/content-search-*.js` from underneath the running
+    # process; four phases died with ERR_MODULE_NOT_FOUND and the store was left `partial`.
+    #
+    # The same accident is recorded in this file's own header at 06:54 on the same store, 35 minutes
+    # into a 39-minute run. The ceiling was added as the fix and it never fixed it — it only delays
+    # the same outcome until the run is longer than the ceiling.
+    #
+    # THE RULE NOW: never build while an index is live, HOWEVER long it has been live. A long run is
+    # exactly when its chunks matter most. The only thing that ends the wait early is evidence the
+    # holder is GONE — and "no visible process" is NOT that evidence, because a sandboxed `ps` cannot
+    # see a holder in another namespace (the ruby lane established this and correctly refused to
+    # guess). So the wait reports periodically and keeps waiting; a human can clear a dead lock.
     waited=0
     while [ -d "$INDEX_LOCK" ] && [ "${BB_INDEX_LOCK_HOLDER:-}" != "$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo '')" ]; do
-      if [ "$waited" -ge 1800 ]; then
-        echo "REFUSED: an index has held the fleet lock for over 30 minutes; not building into it." >&2
-        echo "  Holder: $(cat "$INDEX_LOCK/holder" 2>/dev/null || echo unknown)" >&2
-        echo "  A build now would delete the chunks that index is still importing (ledger §45)." >&2
-        exit 1
+      holder_now="$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo unknown)"
+      if [ "$waited" = 0 ]; then
+        echo "  build guard: waiting for the in-flight index to release the fleet lock (holder: ${holder_now})…"
+        echo "  This build will WAIT AS LONG AS THE INDEX IS LIVE — building now would delete chunks"
+        echo "  the index is still importing (ledger §45, §58)."
+      elif [ $((waited % 600)) = 0 ]; then
+        echo "  build guard: still waiting at ${waited}s (holder: ${holder_now}). A long index is a"
+        echo "  reason to keep waiting, not to proceed. If the holder is genuinely dead, clear"
+        echo "  .fleet-index.lock by hand after confirming the store is not being written."
       fi
-      [ "$waited" = 0 ] && echo "  waiting for the in-flight index to release the fleet lock…"
       sleep 10; waited=$((waited + 10))
+
+      # ── THE ONE LIVENESS SIGNAL THAT IS ACTUALLY OBSERVABLE ──────────────────────────────────
+      #
+      # Waiting forever is right while the index is working and wrong when the holder died — a lock
+      # nobody can clear would block every build indefinitely, which is the failure the build lock's
+      # own reclaim path exists to prevent.
+      #
+      # `ps` cannot answer this: a sandboxed shell cannot see a holder in another PID namespace, so
+      # "no visible process" is not evidence of death (the ruby lane established that and correctly
+      # refused to guess). But the STORE can answer it: an index that is working is writing its WAL.
+      # So after a generous quiet period with NO store WAL advancing anywhere, report the stale case
+      # loudly and let a human decide — do not silently build into a lock that might still be live.
+      if [ "$waited" -ge 1800 ] && [ $((waited % 1800)) = 0 ]; then
+        live=0
+        now_s=$(date +%s)
+        for w in "$HERE"/.tmp-*/projects/*/brain.db-wal "$HERE"/.tmp-*/*/projects/*/brain.db-wal; do
+          [ -f "$w" ] || continue
+          m=$(stat -c %Y "$w" 2>/dev/null || echo 0)
+          [ $((now_s - m)) -lt 900 ] && { live=1; break; }
+        done
+        if [ "$live" = 0 ]; then
+          echo "REFUSED: '${holder_now}' has held the fleet lock for ${waited}s and NO store has been" >&2
+          echo "  written in the last 15 minutes. The holder is very likely dead." >&2
+          echo "  Confirm with: script/index-lock.sh status" >&2
+          echo "  Then remove .fleet-index.lock by hand — after checking no store is mid-write." >&2
+          exit 1
+        fi
+      fi
     done
     if ! mkdir "$BUILD_LOCK" 2>/dev/null; then
-      echo "REFUSED: another build already holds .fleet-build.lock ($(cat "$BUILD_LOCK/holder" 2>/dev/null))" >&2
-      exit 1
+      # ── A HOLDER THAT DIED LEAVES A PERMANENT LOCK ────────────────────────
+      #
+      # Measured 2026-12-14: `.fleet-build.lock` was created by `build:26` at 13:27
+      # and the same holder id was REUSED by a later rebuild at 13:34; the process
+      # was gone and no build was running, but every subsequent `npm run build`
+      # was refused indefinitely. The index lock's own header documents exactly
+      # this failure mode ("a holder that dies without releasing leaves a stale
+      # lock"), and the build lock — which is the one that BLOCKS all build work —
+      # had no reclaim path at all. A lock nobody can clear is a lock that stops
+      # the repository.
+      #
+      # Reclaim is deliberately conservative and only fires when ALL of this holds:
+      #   * the holder file names a numeric pid,
+      #   * that pid is not alive (`kill -0` fails),
+      #   * the lock directory is older than BUILD_LOCK_STALE_SECS (default 600),
+      # so a build that is merely slow, or one whose pid was recycled to another
+      # live process, still keeps the lock. The reclaim is reported, never silent.
+      stale_holder="$(cat "$BUILD_LOCK/holder" 2>/dev/null || echo "")"
+      stale_pid="${stale_holder#build:}"
+      lock_age=$(( $(date +%s) - $(stat -c %Y "$BUILD_LOCK" 2>/dev/null || date +%s) ))
+      if [ -n "$stale_pid" ] && [ "$stale_pid" -eq "$stale_pid" ] 2>/dev/null && ! kill -0 "$stale_pid" 2>/dev/null \
+         && [ "$lock_age" -ge "${BUILD_LOCK_STALE_SECS:-600}" ]; then
+        echo "  build guard: reclaiming a STALE build lock from dead pid ${stale_pid} (age ${lock_age}s)"
+        rm -rf "$BUILD_LOCK" 2>/dev/null || true
+        if ! mkdir "$BUILD_LOCK" 2>/dev/null; then
+          echo "REFUSED: another build took .fleet-build.lock while the stale one was being reclaimed" >&2
+          exit 1
+        fi
+      else
+        echo "REFUSED: another build already holds .fleet-build.lock ($(cat "$BUILD_LOCK/holder" 2>/dev/null); age ${lock_age}s)" >&2
+        echo "  If that build is dead: rm -rf .fleet-build.lock  (or wait for the ${BUILD_LOCK_STALE_SECS:-600}s stale window)" >&2
+        exit 1
+      fi
     fi
     echo "build:$$" > "$BUILD_LOCK/holder"
     date '+%Y-%m-%d %H:%M:%S' > "$BUILD_LOCK/since"
