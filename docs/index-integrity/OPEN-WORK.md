@@ -4417,3 +4417,44 @@ It published a wrong retraction, the Lead verified it independently, and then it
 retraction with a better test. **The churn was real cost. But it ended with the right answer, and the
 thing that produced the right answer was: find a test where the two hypotheses predict DIFFERENT
 signs, not a test where both fit.**
+
+---
+
+## 66. THE FLEET LOCK IS ADVISORY AND A LONG RUN WILL LOSE IT — THE STORE LOCK IS WHAT PROTECTS THE DATA (2026-12-15)
+
+### What happened, twice in one night
+
+A 213-minute dart `--post` was started under `script/with-index-lock.sh` with token `dart-clean`. **At
+05:33 — 32 minutes in — the fleet lock changed hands to `julia-reindex2`**, while the dart process kept
+running and kept writing its own store.
+
+**No corruption, and the reason is specific:** `brain.db` carries its **own** `.index.lock`, which was
+still held by pid 20 and still named the dart token. The fleet lock is a *queue-management convention
+between lanes*; the per-store lock is the one **bound to the data**. Two indexers on two different
+stores is not a hazard — each is protected by its own store lock. The hazard is a THIRD lane opening a
+store one of them is using.
+
+### The rule
+
+**A long run must treat the fleet lock as advisory and its own store lock as authoritative.**
+- completion signal = the store's `.index.lock` disappearing, **not** the fleet lock
+- liveness signal = the store's `brain.db-wal` mtime advancing (a sandboxed `ps` cannot see the holder)
+- a run that loses the fleet lock mid-flight **does not stop and must not be killed** — it is still doing
+  its work and its store is still protected
+
+### Verified state when the fleet lock was taken
+
+```
+dart store .index.lock   PRESENT, pid 20, token dart-clean
+dart WAL                 advancing
+fleet lock               julia-reindex2
+dart log                 still [1/10] resolving cross-file relationships…
+```
+**The post is alive.** Nothing was lost, and nothing needed to be.
+
+### And the corollary for the queue owner
+
+If the fleet lock has to be honoured across a multi-hour run, then **`with-index-lock.sh` needs a
+heartbeat/lease that a long holder renews** — otherwise any advisory lock held past its holder's
+patience is silently reassigned and the only protection left is the per-store lock. That is adequate
+for safety but it means the fleet lock is currently NOT doing the queueing job it is documented to do.
