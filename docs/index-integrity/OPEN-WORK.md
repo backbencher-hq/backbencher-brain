@@ -4175,3 +4175,60 @@ structs.* claims remaining        0
 sync.*/testing.* claims kept    990
 FALSIFIED: claims whose pkg.type is ALSO project-declared   0
 ```
+
+---
+
+## 62. GO: THE PACKAGE GUARD WITHDREW ~8,400 BINDINGS THAT ARE GUARANTEED CORRECT (2026-12-15)
+
+### The number that made me look
+
+Go's post hit its acceptance exactly — **GAP 8,778 → 7,628, 1,150 stdlib claims, zero `structs.*`** — and
+I nearly recorded it as a clean win. The contract closed. Then the `resolved` column:
+
+```
+resolved 131,307 -> 93,131     (-38,176)
+by_design 120,302 -> 157,141   (+36,839)
+```
+
+**A pass that declares 1,150 rows external cannot remove 38,176 resolutions.** The relabel invariant
+(§53) exists for exactly this: a pass that is not meant to create bindings must not destroy them.
+
+### What the new guards do, and why it is wrong
+
+`withdrawn-go-qualified-wrong-package` (21,130) and `withdrawn-go-bare-name-other-package` (7,133)
+withdraw a row when the target lives in a **different package**. Sampled:
+
+```
+NewClient   src client/testing.go  ->  leaf declared in client/client.go
+Client      src/client/testing.go  ->  leaf declared in client/client.go
+```
+
+**`client/testing.go` and `client/client.go` are the SAME GO PACKAGE.** In Go, **a package is a
+DIRECTORY** — every file in a directory sees every declaration in that directory, with no import and
+no qualifier. That is the language's most basic scoping rule, so those bindings are
+**guaranteed-correct** and the guard withdrew them.
+
+**Measured over 3,000 sampled go withdrawals: 894 (29.8%) have source and target in the same
+directory.** Extrapolated across 28,263 withdrawn rows that is roughly **8,400 legitimate bindings**,
+which accounts for a large part of the 38,176 drop.
+
+### This is the FIFTH language with a guard whose premise is too coarse
+
+| language | rows wrongly withdrawn | the coarse premise |
+|---|---:|---|
+| dart | 68,561 | JS/Python import reachability |
+| kotlin | 17,366 | relative-specifier reachability |
+| swift | 9,193 | import reachability in a flat namespace |
+| **go** | **~8,400** | **a package is a directory, not a module** |
+| javascript | 2,568 | analyzer proved the receiver then withdrew it |
+
+**Every one is the same error: a guard written for one language's semantics applied to a language
+whose semantics differ.** The tell is identical each time — a large `by_design` rise that no
+resolution pass in that commit could explain.
+
+### Owed
+
+- Measure the whole withdrawn population, not a sample: how many share a package directory.
+- Never withdraw a same-package row; a Go package is a directory.
+- Re-run and report BOTH columns: GAP stays ~7,628 (or improves) **and** `resolved` recovers toward
+  131,307. If it does not recover, that is the finding.
