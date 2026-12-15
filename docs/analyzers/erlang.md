@@ -1756,12 +1756,22 @@ are in `OTP_BEHAVIOURS`), and the other 61 `implements` rows in the store are al
 a `-behaviour(X)` edge whose target is a declaration in another file — and only one of them
 carries the design claim.
 
-**Real finding, not fixed here: the store drops a symbol the parser emits.**
+**Real finding, not fixed here: the store drops a symbol the parser emits (ER-D54).**
 `apps/rebar/src/rebar_hex_repos.erl` is published with 20 symbols, but `ASTEngine.parseFile`
-returns 21 including `anon_repo_config` at line 62. That one missing function is the entire
-`local-call` class: its `-export` at :9, its `contains` at :62 and its local call at :72 are the
-three rows. A parser/store symbol-count divergence is a publication defect one layer below this
-lane's scope and is recorded here rather than patched blind.
+returns 21 including `anon_repo_config` at line 62 — which is the entire `local-call` class: its
+`-export` at :9, its `contains` at :62 and its local call at :72.
+
+CAUSE MEASURED, not a guess: the store-time name-artifact filter,
+`analysis-exclusions.ts:144` `^(anonymous|anon|unnamed)[_-]`, matched against
+`anon_repo_config` and `continue`d at `parallel-indexer.ts:7100-7103` before the INSERT. The
+analyzer is correct; `anon` here is the English word, not a generated placeholder. A second and
+larger cause was found in the same probe: `-record(state, {state, …})` emits a `struct` and a
+`property` on one line, both get the id `fileId:state:12`, and the field overwrites the record —
+the id disambiguation at `:6564-6582` is gated `if (fileLang === "php")`. Over 10 rebar3 files the
+drop is 2 of 311 symbols (0.64%), 0 unexplained. Exact patch sites, the falsifier and the evidence
+are in `validation/second-lanes/erlang/PATCH-dropped-symbols.md`; the probe is
+`validation/second-lanes/erlang/probe-er-d54-drop.ts`. Both causes are below this lane's write
+scope, so no analyzer file changed.
 
 **`record-shape-undeclared` (21 rows) splits 14/7, both by construction.**
 14 rows are fields of a HEADER-ONLY record (`public_key.hrl`, `OTP-PUB-KEY.hrl` —
