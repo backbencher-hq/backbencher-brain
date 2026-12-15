@@ -141,7 +141,6 @@ total += report("r1 scoping refusal", applyR1ScopingRefusal(db as any, pid))
 total += report("dart library reachability", applyDartLibraryReachabilityRestore(db as any, pid))
 total += report("swift module scope", applySwiftModuleScopeRestore(db as any, pid))
 total += report("cross-file contains", applyCrossFileContainsRefusal(db as any, pid))
-total += report("reflexive edges", applyReflexiveEdgeRefusal(db as any, pid))
 total += report("override self-edge", applyOverrideSelfEdgeRefusal(db as any, pid, langs))
 total += report("super self-binding", applySuperSelfBindingRefusal(db as any, pid, langs))
 total += report("multi-lang type refusals", applyMultiLangTypeRefusals(db as any, pid))
@@ -170,6 +169,23 @@ total += report("typescript lib externals", applyTypeScriptLibExternalDeclaratio
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
 total += report("elixir macro-generated callbacks", applyElixirMacroGeneratedCallback(db as any, pid))
+/**
+ * ── REFLEXIVE REFUSAL RUNS LAST, BECAUSE IT REFUSES BOUND ROWS ─────────────────────────────────
+ *
+ * MEASURED (typescript lane, 2026-12-15): `apply-guards.ts --apply` reported
+ * **`NOT IDEMPOTENT: rerun acted 65`** — implements 62, extends 2, contains 1. The script's own
+ * gate caught it; a lane reading only its own numbers would have missed it.
+ *
+ * The cause is ORDERING, not the pass. Reflexive refusal selects rows that are BOUND
+ * (`source_symbol_id = target_symbol_id`) and unbinds them — so any pass that runs AFTER it and
+ * re-binds one of those rows makes the refusal regress. On a rerun the same 65 rows were bound
+ * again by a later pass and refused again, so the script never converged.
+ *
+ * The rule is the same one the swift dispositions needed: **a pass whose eligibility is "this row
+ * is still in state X" must run after everything that can PUT it in state X.** For a refusal, that
+ * means last.
+ */
+total += report("reflexive edges", applyReflexiveEdgeRefusal(db as any, pid))
 // MUST RUN LAST: it normalises a state every other pass can create, and it must see their final word.
 total += report("stale withdrawal on bound rows", clearStaleWithdrawalOnBoundRows(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
