@@ -41,9 +41,12 @@ import { applyElixirQualifiedCallRebind } from "../src/ast/elixir-qualified-call
 import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module-external"
 import { applyLibraryWildcardDisposition } from "../src/ast/library-wildcard-disposition"
 import { clearStaleWithdrawalOnBoundRows } from "../src/ast/binding-state-invariant"
+import { applyElixirMacroGeneratedCallback } from "../src/ast/elixir-macro-generated-callback"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
+import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
+import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
 
 const dbPath = process.argv[2]
 const apply = process.argv.includes("--apply")
@@ -149,8 +152,24 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+// THE TYPESCRIPT ALIAS ARM. RUNS BEFORE THE LIB DECLARATION ARM, and the order is load-bearing.
+//
+// This arm BINDS: `import { basename as pathBasename }` makes a call to `pathBasename` the
+// declaration `basename`. The analyzer records `alias` on only 3,177 of 162,742 `imports` rows and
+// never on a named-list alias, so the spelling the source uses exists nowhere in the store. The lib
+// arm below only RE-LABELS rows no resolver could bind, so if it ran first it would claim these
+// external — a false claim about project code. It reads source text, and takes the corpus root from
+// the store itself (`deriveProjectRootFromStore`), so it needs no caller-supplied path.
+total += report("typescript alias rebind", applyTypeScriptAliasRebind(db as any, pid))
+// THE TYPESCRIPT DECLARATION ARM (typescript lane, 2026-12-14). Wired into the indexer at
+// commit d788e38da, and listed here for the reason this script exists: a `--post` on a large store
+// hangs or dies (ledger §37, three for three), so a guard that is only reachable from `--post` is a
+// guard a lane cannot apply. Its vocabulary is DERIVED from the shipped `lib.*.d.ts` files, so it
+// declines cleanly rather than guessing if the typescript package is not installed.
+total += report("typescript lib externals", applyTypeScriptLibExternalDeclaration(db as any, pid))
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
+total += report("elixir macro-generated callbacks", applyElixirMacroGeneratedCallback(db as any, pid))
 // MUST RUN LAST: it normalises a state every other pass can create, and it must see their final word.
 total += report("stale withdrawal on bound rows", clearStaleWithdrawalOnBoundRows(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
