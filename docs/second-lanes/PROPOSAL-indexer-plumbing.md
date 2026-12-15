@@ -187,7 +187,7 @@ rows that are genuinely mis-certified, which is the measurement worth having.
 
 ---
 
-## THE COUNT: four defects, one file, one week
+## THE COUNT: FIVE defects, one file, one week
 
 | # | defect | rows recoverable | proof |
 |---|---|---:|---|
@@ -195,6 +195,7 @@ rows that are genuinely mis-certified, which is the measurement worth having.
 | 2 | `resolveDottedTargets` never called on a full index | clojure: 108 → 4,829 | A/B on two store copies |
 | 3 | `applyStrictAbsentContradictionRestore` compares `s.name` not `s.qualified_name` | clojure: 170 calls | resolver + gate replay |
 | 4 | `applyR1ScopingRefusal` discards `r1` bindings for php | php: 1 → 7,660 | 5/5 with 2 controls |
+| 5 | the external-claim gate unbinds the ROW, not the CLAIM | scala: 5,806 contradictions | store count + ARM 4 |
 
 **Every one was found by a lane whose fix passed its own falsifier and then changed nothing in a store.** That
 is the meta-finding, and it is the reason this proposal exists as one document rather than four: the failure is
