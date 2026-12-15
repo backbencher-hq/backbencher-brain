@@ -4625,3 +4625,65 @@ than where I started quoting.
 
 **The rule: when two extractions of one population disagree, publish the disagreement, not a midpoint.**
 A midpoint is an invented number wearing the clothes of a measurement.
+
+---
+
+## 70. THE CONTRADICTION RESOLVED IN FAVOUR OF THE LOWER COUNT — AND THE REASON THE BUILD CANNOT BE JUSTIFIED (2026-12-15)
+
+### The subset test that settled it
+
+§69 recorded that the lane's EXPORTED count (2,374) exceeded my ANY-DECLARATION count (1,547), which is
+impossible if exported-only is a subset. **The lane tested the subset property set-theoretically instead
+of comparing totals** — and found **204 names in EXPORTED but NOT in ANY-DECLARATION.** Verified
+independently: **137 distinct brace-exported names are not declared in their own file** — `Fragment`,
+`Profiler`, `Suspense`, `PureComponent`, `cloneElement`, `__CLIENT_INTERNALS_…`.
+
+**They are `export {Fragment, Profiler, …} from './src/ReactClient'` — RE-EXPORTS.** The lane's brace
+rule matched the brace text; a declaration-only rule correctly does not.
+
+**So the higher count was inflated and the lower counts measure declarations correctly.** The
+contradiction resolves in favour of 584–1,547, and the lane said so against its own number: *"my 2,374 is
+inflated by 204, and your lower figures are measuring declarations correctly."*
+
+### The reachability rates, per base, and why they do not compare
+
+```
+base A: exported declarations    matched 2,149 · same-file 381 · cross-file 1,768 · rate 17.7%
+base B: top-level any decl       matched 4,625 · same-file 3,022 · cross-file 1,603 · rate 65.3%
+```
+
+**The rates differ STRUCTURALLY, not by measurement error.** Base B includes non-exported top-level
+names, which can only ever be same-file — so B's 65.3% is dominated by names that cannot help a
+cross-file import. **Base A is the importable population and only ~18% of its stranded uses are
+same-file reachable.**
+
+**And "reachable" here means ONLY same-file**, because those files failed to parse and therefore emit
+**no `brain_import` rows** — the import evidence does not exist for them. Cross-file reachability is
+**unknown, not negative.**
+
+### The epistemic result, which is the best sentence of the campaign
+
+> **"The measurement that would justify the build is only obtainable by doing the build."**
+
+The 82% cross-file share is exactly the population a type-stripping fallback would target, and its
+reachability cannot be bounded before the fallback exists. **An unbounded payoff cannot justify an
+unbounded build.** The lane declined to propose it and recorded the asymmetry instead.
+
+**And on the count itself:** *"six regexes gave six answers, which is a property of the instrument, not
+the corpus. Settling it needs a scope-aware parser, not a seventh regex."* **A seventh regex would have
+been a seventh answer.**
+
+### What javascript's night produced
+
+```
+contains measured               23,284 -> 23,542
+799 field-access restore        wired, rides the next post
+2,568 host-global               fix verified, needs re-parse (booked)
+318 same-file provable          funnel measured: 8,012 -> 2,621 -> 417 -> 4,651 -> 5 -> 318
+parse boundary                  275 files, 92.7% @flow, flagship ReactHooks.js
+                                (22 exported hooks on disk, 2 symbols stored, both `dispatcher`)
+six-count disagreement          published rather than averaged
+```
+
+**Javascript's GAP is a parse boundary behind a RULED grammar — not a corpus boundary and not a resolver
+boundary. That is a complete answer, and it is fenced.**
