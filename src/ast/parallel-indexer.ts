@@ -21,6 +21,7 @@ import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotati
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
 import { applyCSharpStaticQualifierRebind } from "./csharp-static-qualifier-rebind"
+import { applyCSharpOverloadArityRebind } from "./csharp-overload-arity-rebind"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -12857,6 +12858,41 @@ export async function runPostProcessing(
         }
       } catch (csSQErr: any) {
         log.warn("csharp static-qualifier rebind failed", { error: csSQErr?.message })
+      }
+      // ── C#: THE OVERLOADED STATIC MEMBERS, BY ARGUMENT COUNT READ FROM SOURCE ─────────────────
+      //
+      // MUST RUN AFTER `applyCSharpStaticQualifierRebind`. That pass takes calls where the class
+      // declares EXACTLY ONE member of the name (2,460); this one takes the rows it had to leave
+      // because the class declares MORE THAN ONE (2,358).
+      //
+      // === THE ONLY PASS IN THIS LANE THAT READS CORPUS SOURCE ===
+      // Every other C# arm decides from the store alone. This one does not, and it is isolated in
+      // its own module so that change is reviewable rather than blended in. The store records
+      // `csharpCallExpression` (the callee PATH) and `brain_symbol.parameters` (per overload) but NO
+      // argument count — probed explicitly, `argumentCount`/`argCount`/`arity`/`parameterCount`/
+      // `args`/`argumentTypes`/`callArguments` are all present on 0 rows.
+      //
+      // MEASURED on the 2,358: arity recoverable from the cited line on 1,978 (83.88%); it selects
+      // exactly one overload on 677 (28.71%), matches >1 on 1,300 (same arity, differ by TYPE) and
+      // matches none on 1. A stricter `required <= arity <= total` rule selects the SAME 677
+      // targets, which is why the discriminator is trusted.
+      //
+      // FALSIFIED: 677/677 cite the call expression on their own line, 677/677 point at a member
+      // whose owner IS the qualifier class, and a planted row repointed to a class with no such
+      // overload stays UNBOUND.
+      //
+      // THIS IS A REBIND, so `resolved` must rise by exactly `resolved` — assertable and asserted.
+      try {
+        const csAR = applyCSharpOverloadArityRebind(rawDb as any, projectId, projectPath)
+        if (csAR.resolved > 0) {
+          _log.log(
+            `        csharp overload arity rebind: resolved ${csAR.resolved} of ${csAR.scanned} ` +
+              `(ambiguous ${csAR.ambiguous}, arity unreadable ${csAR.arityUnreadable}, ` +
+              `no match ${csAR.noMatch})`,
+          )
+        }
+      } catch (csARErr: any) {
+        log.warn("csharp overload arity rebind failed", { error: csARErr?.message })
       }
       // ── SWIFT: THE SAME r1 PREMISE, ON A LANGUAGE WITH NO IMPORTS AT ALL ────────────────────────
       //

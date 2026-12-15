@@ -784,6 +784,44 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.73 JULIA's 56.3%: THE NUMBER REPRODUCES, THE LADDER IS NON-MONOTONIC, CRITERION 4 UNMET (2026-12-14)
+
+A second, independent verifier ran the genuinely-distinct windows the first one did not. This is the evidence
+that decides it, and it is better than my correction of §1.72:
+
+```
+julia corpus measured: 941 .jl files        (census @limit 5000: "files 941 parsed 941", 168,585 edges)
+
+@300   56.5%
+@600   59.2%
+@800   56.8%
+@941   56.3%
+
+600 -> 800 delta 2.4pt · 800 -> 941 delta 0.5pt · NOT MONOTONIC: it RISES then FALLS.
+```
+
+**The two windows I had been quoting — 1,200 and 2,400 — both exceed the 941-file corpus**, so `walk()` stopped
+at `cap` in both and produced the same 941 files. `saturation.ts:84` fires on `sameEdges`, and exhaustion
+**guarantees** `sameEdges`. The "delta 0.0pt" was a tautology, not a convergence.
+
+**The honest ladder is non-monotonic**, which is the opposite of saturation: a rate that rises 56.5 → 59.2 and
+then falls back to 56.3 is still moving with window size, and its value is a property of where you stopped
+looking. **Saturation requires the rate to stop moving; this one has not.**
+
+**And the criterion is the wrong KIND of number.** Criterion 4 asks for a wrong-rate on ≥500 **decided** rows
+with three control arms. julia has **0 decided rows and 0 arms**. protobuf, graphql, solidity, lua and php all
+earned criterion 4 from an oracle with plant-target / plant-plant / control-open arms. julia has none, so no
+store-free number can satisfy any clause of it.
+
+**The only safe form of the number**, and the one the page now carries:
+> *59.0% of 168,585 edges target a declaration in the 941-file corpus (56.3% excluding `contains`) — a lower
+> bound on a fixed corpus, not a coverage rate.*
+
+**This is the second time in two rounds that an instrument I trusted turned out to be measuring itself.** The
+pattern is the same both times: a decision rule whose trigger condition is guaranteed by the setup
+(`sameEdges` here; the withdrawal-RATIO threshold in §1.70). A guard that fires whenever its own input is
+exhausted is not a guard.
+
 ### 1.72 SCALA'S JVM FIX LANDED — GAP 57,778 → 53,578, and ARM 4 grew (2026-12-14)
 
 The `§1.61` JVM-namespace fix is now a store fact:

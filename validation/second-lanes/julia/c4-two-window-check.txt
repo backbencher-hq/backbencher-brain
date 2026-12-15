@@ -1,0 +1,41 @@
+# julia 56.3% / "corpus exhausted" — TWO-WINDOW INDEPENDENT CHECK
+# date: 2026-12-14  verifier: julia-sat (independent of the lane's own run)
+#
+# VERDICT: 56.3% REPRODUCES. The saturation inference is REFUTED.
+
+## 1. The number reproduces exactly
+$ npx tsx validation/second-lanes/instrument/saturation.ts julia \
+    <corpus-root>/bb_tests/repositories/julia 2 --windows=1000,2000
+  julia @1000 files · substantive 157990 · fixable 56.3%
+  julia @2000 files · substantive 157990 · fixable 56.3%
+  julia: SATURATED — 56.3% is quotable (corpus exhausted (identical population at both windows))
+  EXIT 0
+
+## 2. But those two windows are ONE measurement
+Measured corpus: `find ... -name '*.jl' -type f | wc -l` -> 941.
+Census at --limit 5000 confirms it: "files 941 parsed 941 · emitted edges 168585".
+`walk()` (resolution-census.ts:40-50) stops at `cap`, so any window > 941 returns the
+same 941 files. @1000 and @2000 are both the whole corpus: delta 0.0pt is a TAUTOLOGY,
+not evidence of a converged rate. `saturated = sameEdges || delta <= tol`
+(saturation.ts:83-84) fires on `sameEdges`, which an exhausted corpus guarantees.
+
+## 3. The rate DOES move across windows that are actually different
+  window   files   emitted edges   substantive   fixable
+     300     300          75,076        71,575     56.5%
+     600     600         126,196       119,343     59.2%
+     800     800         154,718       145,215     56.8%
+     941     941         168,585       157,990     56.3%
+  @600 -> @800 : 59.2% -> 56.8%   delta 2.4pt
+  @800 -> @941 : 56.8% -> 56.3%   delta 0.5pt
+  Full ladder 56.5 -> 59.2 -> 56.8 -> 56.3: NON-MONOTONIC (rises then falls).
+  Gate at --windows=600,941 exits 1 (UNSATURATED, 2.9pt vs 2.0pt bar).
+
+## 4. Criterion 4 is not this rate
+Criterion 4 = wrong-rate on >=500 DECIDED rows + 3 control arms. julia has 0 decided rows
+and 0 control arms. A store-free fixability lower bound adjudicates nothing.
+
+## 5. Ruling
+Criterion 4 for julia: UNMET and NO store-free number can make it quotable.
+Quotable only as: "59.0% of 168,585 edges target a declaration present in the 941-file
+corpus (56.3% excluding `contains`), a LOWER BOUND on reachable targets over a fixed
+disclosed corpus — not a coverage number, not saturation, not criterion 4."

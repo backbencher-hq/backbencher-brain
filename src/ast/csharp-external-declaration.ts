@@ -209,12 +209,51 @@ export function applyCSharpExternalDeclaration(
     if (n.length > 0) projectNamespaces.add(n)
   }
 
-  /** Is `ns` inside this project's namespace tree (equal to, under, or a parent of one)? */
-  const inProjectNamespaceTree = (ns: string): "exact" | "parent" | "no" => {
+  /** The project's TYPE names — a PREFIX that is a type can qualify a name (java's rule). */
+  const projectDeclNames = new Set<string>()
+  for (const d of rawDb
+    .prepare(
+      `SELECT DISTINCT s.name AS n
+         FROM brain_symbol s
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND COALESCE(f.language, '') = 'csharp'
+          AND s.symbol_type IN ('class','interface','struct','enum','delegate','record')`,
+    )
+    .all(projectId) as any[]) {
+    const n = String(d.n ?? "").trim()
+    if (n.length > 0) projectDeclNames.add(n)
+  }
+  // Alias: the guard reads the project TYPE-name set (a prefix that is a TYPE can qualify a name).
+  const projectTypeNames = projectDeclNames
+
+  // A NAMESPACE SUFFIX IS NOT OWNERSHIP — the java lane's defect, reproduced here and fixed.
+  //
+  // The first version refused a target whenever ANY declared namespace sat UNDER it, reasoning that
+  // the project "occupies part of the space". Measured, that refused 358 rows that are genuinely
+  // framework code: the project declares `System.Runtime.Serialization.Formatters` (a polyfill),
+  // `System.Diagnostics.CodeAnalysis` and `System.Runtime.CompilerServices`, so every
+  // `using System.Runtime.Serialization;` and `using System.Diagnostics;` was refused because a
+  // CHILD existed elsewhere in the tree.
+  //
+  // C# makes this wrong twice over:
+  //   1. A `using N;` directive does NOT import sub-namespaces. `using System.Runtime.Serialization;`
+  //      and `using System.Runtime.Serialization.Formatters;` are SEPARATE directives — the corpus
+  //      writes both, on different lines, in different files.
+  //   2. A namespace is not an artifact. `System.Runtime.Serialization` is a framework namespace;
+  //      the project polyfilling ONE type into `.Formatters` does not make the parent project code.
+  //
+  // THE CORRECTED TEST (java's rule): a target is project code iff its OWN namespace is declared,
+  // or a PREFIX of it is a project TYPE (a type can be the qualifier of a qualified name; a
+  // namespace cannot be inherited downwards). Verified against corpus source: the corpus declares
+  // `namespace System.Runtime.Serialization.Formatters` and declares NO exact
+  // `namespace System.Runtime.Serialization`.
+  const inProjectNamespaceTree = (ns: string): "exact" | "projectTypePrefix" | "no" => {
     if (projectNamespaces.has(ns)) return "exact"
-    for (const pn of projectNamespaces) {
-      // the project declares something UNDER `ns` -> the project occupies part of this space
-      if (pn.startsWith(ns + ".")) return "parent"
+    // A PREFIX that is a project TYPE means the target hangs off project code.
+    const parts = ns.split(".")
+    for (let i = parts.length - 1; i >= 1; i--) {
+      const prefix = parts.slice(0, i).join(".")
+      if (projectTypeNames.has(prefix)) return "projectTypePrefix"
     }
     return "no"
   }
@@ -294,7 +333,7 @@ export function applyCSharpExternalDeclaration(
     if (verdict === "exact") { out.refutedExact++; continue }
     // A project namespace UNDER this path means the project ships part of the space, and C#
     // resolves a `using` against the namespace tree. Ambiguous — leave it in the GAP.
-    if (verdict === "parent") { out.refutedParent++; continue }
+    if (verdict === "projectTypePrefix") { out.refutedParent++; continue }
 
     const ok = declare.run(
       ns,
@@ -342,19 +381,7 @@ export function applyCSharpExternalDeclaration(
 
   // The project's declaration NAMES refute a qualified claim too: if the source wrote
   // `Ns.Foo` and this project declares a `Foo`, the name may be a qualified reference to it.
-  const projectDeclNames = new Set<string>()
-  for (const d of rawDb
-    .prepare(
-      `SELECT DISTINCT s.name AS n
-         FROM brain_symbol s
-         JOIN brain_file f ON f.id = s.file_id
-        WHERE f.project_id = ? AND COALESCE(f.language, '') = 'csharp'
-          AND s.symbol_type IN ('class','interface','struct','enum','delegate','record')`,
-    )
-    .all(projectId) as any[]) {
-    const n = String(d.n ?? "").trim()
-    if (n.length > 0) projectDeclNames.add(n)
-  }
+
 
   // EVERY declaration of any kind, for arm 3. Arm 2 asks "does the project declare a TYPE by this
   // leaf", because a qualified name can only denote a type; arm 3 asks the wider question "does the

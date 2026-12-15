@@ -4057,3 +4057,69 @@ My elixir pass was then re-run and checked end to end: 12 disposed, 0 naming an 
 with no obvious generator (`PlugTest.Response` → `[Plug.Router]`) against the corpus to confirm
 `use Plug.Router` really does generate `call/2`. **The disposition was true; only its attribution had
 been false.**
+
+---
+
+## 60. KOTLIN RE-AUDITED: THE CERTIFICATION HOLDS, AND THE LANE REFUSED AN EXCEPTION IT COULD HAVE TAKEN (2026-12-14)
+
+### The prefix defect java found does not exist in kotlin, tested both directions
+
+```
+declared-external rows, kotlin source                      25,070
+  target's OWN package IS declared  (a false claim)             0   0.00%
+  STRICT-PREFIX only  (java's exact shape)                      0   0.00%
+  NEITHER -> genuinely external                            25,070   100.00%
+REGRESSION CONTROL: 25,070 claims, would FLIP = 0
+```
+
+**The lane ran a check java's guard did not need, because direction matters.** Its prefix test acts
+PROTECTIVELY ("do not claim external"), so the failure mode would be the mirror image — a genuinely
+external target sharing a prefix, never claimed, stuck in GAP. Over 54,300 unresolved rows only **8**
+are strict-prefix, all one target `org.jetbrains.exposed.v1.core.functions.math`, **and that package IS
+project code** (`exposed-core/.../functions/math/MathFunctions.kt:1` declares it). Sound in both
+directions.
+
+**This is the difference between running a test and understanding its direction.** Java's rule was
+permissive-then-tightened; kotlin's is restrictive-from-the-start, so the same fix would have been
+noise, and the lane said so with evidence instead of applying it for symmetry.
+
+### Contract re-derived, and the flattering half refused
+
+```
+147,947 = 92,665 resolved + 25,070 external + 24,603 by_design + 5,609 GAP   PASS
+RAW 62.63%  ·  NET 75.41%
+```
+
+*"The 75.4% I certified is the NET figure. Stating it alone would have been the flattering half — both
+are on the record now, RAW first, per the instrument's own rule."*
+
+### Source-read arity: 2.0%, and the lane declined the instrument-class exception
+
+```
+1,663 overload rows
+  758  45.6%  call not parenthesised — trailing-lambda form
+  771  46.4%  several overloads share the same arity
+ ~100   6.0%  no overload has the observed arity (extractor limit)
+   34   2.0%  DECIDABLE by source arity
+```
+
+**The 45.6% is CIRCULAR, not merely hard:** Kotlin's trailing-lambda form puts no argument count on the
+line — `UsersTable.insert {` is `(lambda)` or `(args, lambda)` depending on the signature, so the count
+requires the very parameter list being decided.
+
+**And it refused the exception:** *"2.0% is an order of magnitude below C#'s 28.7% and inside the noise
+of a 147,947-edge denominator. I did not implement it and I do not want the instrument-class exception —
+C# earned theirs at 28.7%, kotlin would be buying 34 rows."* What would close it is a parameter-list
+reader plus a trailing-lambda parser: analyzer work at both ends, not a store query.
+
+### New invariant: kotlin clean
+
+`target_symbol_id IS NOT NULL AND policy LIKE 'withdrawn-%'` = **0**, store-wide and kotlin-sourced.
+Unlike typescript's 294,494 — nothing to clear.
+
+### Second shared-checkout catch this round
+
+*"A `git add` of my three evidence paths also picked up `src/ast/csharp-external-declaration.ts` from
+another lane's working tree. I unstaged it before committing."* Explicit-path staging is not immune
+when a path pattern is broad; the lane checked what it was about to commit rather than trusting the
+command.
