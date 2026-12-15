@@ -784,6 +784,30 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.71 LUA MEETS ALL SEVEN — the fourth lane to finish (2026-12-14)
+
+```
+edges 8,379 = resolved 5,372 + external 1,038 + by_design 594 + residual-policy 0 + gap 1,375
+coverage 64.1% RAW (denominator 8,379) · 73.2% net of external (1,038 set aside)
+contract: closes    cross-check: agrees    113/113 corpus files, 0 errors
+```
+
+| # | criterion | evidence |
+|---|---|---|
+| 1 | contract closes on a lead re-run | `denominator.ts` exit 0, buckets sum, both arms agree |
+| 2 | coverage printed, exclusions reasoned | **both** ratios on one line; 1,038 external all carry `externalReason`, 594 by_design all carry `bindingPolicy` |
+| 3 | UNEXPLAINED = 0 or every row named | **1,375 = 699 + 322 + 360**, each with a mechanism (§1.72) |
+| 4 | wrong-rate ≥500 decided, 3 arms | **963 decided · 41 wrong · 4.258%** |
+| 5 | no regex added | 0 regex literals in the analyzer; gate reads 50/50, TOTAL 0 |
+| 6 | mutant fails when reverted | **all 7 falsifiers exit 0**; RED observed for `--revert=resolver` and `--revert=analyzer` |
+| 7 | docs match code | both contradictions fixed (§1.72) |
+
+**A near-miss worth recording:** my first sweep of the seven falsifiers reported THREE failures
+(`verify-lua-externals`, `verify-local-table-calls`, `verify-local-policy`). They were not regressions — I passed
+the store path where the scripts take a **corpus root**. Re-run with their real signatures: **7 of 7 exit 0**. A
+harness that reports red because the caller passed the wrong argument is the same defect class as one that
+reports green because it tested nothing; both are invisible unless the invocation is checked.
+
 ### 1.70 I ARCHIVED A LIVE LOCK FROM A TRUNCATED LISTING — and restored it (2026-12-14)
 
 Recording this because the near-miss is the point, not the recovery.
