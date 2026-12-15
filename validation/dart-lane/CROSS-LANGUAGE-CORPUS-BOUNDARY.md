@@ -24,7 +24,7 @@ Store paths are the fifteen in `script/m14/axis-b-type-coverage.ts` `STORES`, ve
 | go | 7,628 | 7,533 | 95 | 143,338 | 185,416 | 77.3% | corpus boundary |
 | rust | 3,245 | 3,150 | 95 | 31 | 7,001 | **0.4%** | **UNPROVEN — control inert** |
 | ruby | 1,764 | 1,187 | 577 | 1,493 | 7,438 | 20.1% | corpus boundary |
-| python | 1,064 | 1,064 | 0 | 2,943 | 6,137 | 48.0% | corpus boundary |
+| python | 1,064 | 1,064 | 0 | 2,943 | 6,137 | 48.0% | **receiver-typing** (see §A) |
 | c | 7,662 | 6,351 | 1,311 | 4,109 | 16,552 | 24.8% | corpus boundary |
 | cpp | 3,812 | 2,954 | 858 | 2,783 | 6,851 | 40.6% | corpus boundary |
 | csharp | 2,328 | 2,299 | 29 | 49,211 | 64,092 | 76.8% | corpus boundary |
@@ -188,3 +188,53 @@ language, the same question this lane answered for dart: *what is the exact corp
 many GAP rows would a correctly-widened corpus legitimately close?* Dart's answer was 48.7% of its
 29,811 — roughly half, because half the residue was instance members and enum values that no
 corpus widening resolves. Expect the same shape elsewhere; do not quote the ceiling as the closure.
+
+---
+
+## §A. CORRECTION — TWO VERDICTS IN THIS TABLE ARE MISLEADING, AND THE JOIN CANNOT TELL
+
+This table classifies by ONE test: does a GAP row's target leaf appear as a symbol name, against a
+control join over that language's unresolved rows. That test answers **"is this resolvable from names?"**
+It does **not** answer **"why not?"** — and two rows in the table have since been measured to have a
+different mechanism than the verdict implies.
+
+### python — measured 2026-12-15, verdict corrected from "corpus boundary" to "receiver-typing"
+
+The join is clean and its control is live (0 of 1,064 GAP present; 2,917 of 6,137 unresolved present,
+47.5%). But the target shapes say the mechanism is not the corpus:
+
+```
+bare member name (append, status_code, headers, keys)   1,018   95.7%
+pkg:name style                                             21
+flask:* style                                              16
+dotted                                                      2
+```
+
+`append` 101 · `status_code` 89 · `filters` 43 · `headers` 39 · `keys` 37 — **none is a package, module
+or symbol; every one is a MEMBER.** Verified at source: `app.py:1401 rv.status_code = status`,
+`app.py:1405 rv.headers.update(headers)`. And 0 of these names is declared in the store.
+
+**So python's GAP needs a receiver type, exactly like go's 3,195 undeclared receivers.** The join returns
+zero because a member name is not a declaration name — which is the SAME zero it would return for a
+genuine corpus boundary.
+
+### cpp — already documented, same failure mode the other way
+
+cpp's verdict of "corpus boundary" is likewise incomplete: 881 of its rows are **fmt's own template
+parameters** (`Char`, `OutputIt`, `FormatContext`), which are declared at a template head the store does
+not model at all. They are disposed as template parameters, not declared external.
+
+### The generalisation this table now needs
+
+**"Corpus boundary" from this join means: not resolvable from names, with a live control. It does NOT
+mean the fix is corpus indexing.** The three distinct mechanisms that all produce a zero:
+
+1. **true corpus boundary** — the declaration exists outside the tree (c's vendored `deps/`, elixir's
+   `R`/`MIME`, javascript's unparsed `@flow` files)
+2. **receiver typing** — the target is a MEMBER on an unmodelled variable (python 1,018, go 3,195)
+3. **unmodelled declaration form** — the target is declared in a form the store has no kind for
+   (cpp's template parameters, 881)
+
+**A language's mechanism must be established from its TARGET SHAPES, not from the join.** The join is
+necessary and not sufficient, and this table should be read as a map of *where rows sit*, never as a map
+of *what would fix them*.
