@@ -720,3 +720,105 @@ relay claim fires        ~2,077
 GAP 3,999 -> ~1,922      (-2,077)
 resolved 9,756 -> 9,756  (UNCHANGED - a relabel, never a rebind)
 ```
+
+---
+
+## 15. THE REINDEX LANDED — prediction verified, and one unregistered policy found
+
+Run: `ruby-c1-reindex`, `--force`, `--max-old-space-size=4096`, absolute corpus path, exit 0,
+204 files, 45.3s. Baseline for the prediction (as agreed): **resolved 9,756**.
+
+### Acceptance against the prediction
+
+| | predicted | measured | verdict |
+|---|---:|---:|---|
+| relay claim fires | ~2,077 | **2,041** (GAP→external) + **5** (GAP→resolved) = **2,046** | within 31 (1.5%) |
+| GAP | 3,999 → ~1,922 | 3,999 → **1,953** | **+31** |
+| resolved | 9,756 UNCHANGED | 9,756 → **9,761** | **+5 — investigated, see below** |
+
+**Transitions against the true pre-reindex store, complete and disjoint:**
+
+```
+2041  GAP -> external    (the relay + packageScope claims)
+   5  GAP -> resolved    (file-level `contains` line-identified bindings)
+   --  no row left or entered any other bucket
+3999 - 2041 - 5 = 1953   ✓ arithmetic closes
+```
+
+### The +5, investigated as the stop condition required
+
+All 5 are `contains` rows bound by `contains-file-level-line-identified`, and all 5 are **correct**:
+
+```
+test/contest.rb:28        class Minitest::Test      (range 28-91, target inside it)
+test/test_helper.rb:37    class Sinatra::Base       (range 55-145)
+test/test_helper.rb:47    class Sinatra::Builder
+test/test_helper.rb:55    class Sinatra::Test
+lib/sinatra/main.rb:54    class Sinatra::Builder
+```
+
+Verified at source: `test/contest.rb:28` is literally `class Minitest::Test`, so a `contains` edge
+to a symbol declared on that line is a line-identity fact, not a name coincidence. **Not a defect.**
+
+### Live-store falsifier: PASS (not a copy)
+
+```
+relay rows in LIVE store : 772
+  claim fired (rspec)    : 771
+  correctly refused      : 1  (no rspec in any governing manifest)
+  FALSE POSITIVE         : 0
+  FALSE NEGATIVE         : 0
+LIVE FALSIFICATION: PASS — fires only where rspec is declared
+```
+
+The 1 refusal is `to` in `lib/sinatra/base.rb` — not test code, no rspec. Correct.
+
+### Bound-with-withdrawn invariant: still ZERO
+
+`target_symbol_id IS NOT NULL AND bindingPolicy LIKE 'withdrawn-%'` → **0**. The rebuild did not
+create the state. Ruby remains clean of the typescript defect.
+
+### Ruby-scoped census (16,693 row of record)
+
+| | rows |
+|---|---:|
+| resolved | 8,969 |
+| external | 4,103 (24.58%) |
+| by_design | 1,668 |
+| **GAP** | **1,953** |
+| **RAW** | **53.73%** (8,969/16,693) |
+| **NET** | **71.24%** (8,969/12,590) |
+
+Net coverage moved 61.27% → **71.24%**. Note RAW barely moved (53.70% → 53.73%) because the relay
+rows moved GAP→external, not GAP→resolved: a relabel improves NET, not RAW. That is the shape of
+this fix, stated so neither number is read as the other.
+
+### FINDING — an UNREGISTERED POLICY, and it is fleet-wide not ruby-specific
+
+`unregisteredPolicySql()` on the post-reindex store:
+
+```
+UNREGISTERED POLICIES: FAIL (1 distinct)
+   contains-file-level-line-identified  5
+```
+
+`src/ast/file-level-contains-binding.ts:134` writes this string into **`bindingPolicy` on a row it
+BINDS** (`target_symbol_id` set). That conflates two different keys: `bindingPolicy` is the
+taxonomy's *disposition* channel (what a census counts), while a proof tag for a successful binding
+belongs in `bindingBasis`. Measured across stores:
+
+| store | unregistered strings | rows |
+|---|---|---:|
+| ruby (this) | `contains-file-level-line-identified` | 5 |
+| dart/flutter | the same string | **6,729** |
+| dart/flutter | `bound-structural-referent` | 358 |
+| dart/flutter | `rebound-js-import-provable` | 3 |
+| dart/flutter | `bound-override-from-declaring-type-unique-ancestor` | 4 |
+| dart/flutter | `calls-in-command-substitution-to-variable` | 1 |
+| dart/other | `rebound-js-same-file-declaration` | 496 |
+
+**Six distinct unregistered strings, 7,596 rows fleet-wide.** They are harmless to the ruby GAP
+number (they sit on BOUND rows, so no census bucket moves) but they are exactly the class the lead
+flagged: a policy string with no taxonomy entry, invisible to `unregisteredPolicySql`'s guarantee.
+**This is reported, not fixed** — the fix is a taxonomy decision (register them as binding-proof
+tags or move them to `bindingBasis`), it spans languages, and it is not mine to make unilaterally.
