@@ -784,6 +784,44 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.72 SCALA'S JVM FIX LANDED — GAP 57,778 → 53,578, and ARM 4 grew (2026-12-14)
+
+The `§1.61` JVM-namespace fix is now a store fact:
+
+```
+external 12,824 → 17,024   (+4,200 — exactly the predicted reach, no more)
+GAP      57,778 → 53,578   (−4,200)
+coverage 92.3% RAW · 94.0% net of external (denominator 895,794)
+contract closes · cross-check agrees
+```
+
+**The census now closes exactly**, produced by a tool a lane left behind when it died mid-task:
+40 named causes summing to **53,578** with an explicit `✓`. Every bucket carries a basis string read off the
+analyzer's own metadata (`isImportDep`, `isScalaExport`, `isContained`, `isSelfType`), not re-derived from text.
+
+**But criterion 4 got WORSE, and that is the honest headline.** Re-running the oracle against the fixed store:
+
+```
+ARM 1 plant-target       : 2,010 decided · 1,375 NOT bound · 1 into the WRONG file
+ARM 2 plant-plant        : 12,185 decided ·    24 extends not bound
+ARM 3 control-open       :  2,157 decided ·   185 WRONGLY bound
+ARM 4 self-contradiction :    888 decided ·   888 bound AND stamped external
+DECIDED 17,240 · WRONG 2,473 · 14.345%    (was 13.186% on the pre-fix store)
+```
+
+**ARM 4 rose 658 → 888** and the store now holds **5,806 rows that are bound AND stamped external**, 1,856 of
+them `scala-stdlib`. A row whose own binding refutes its own claim is a contradiction the lane manufactures by
+binding a `scala.*` target and marking it external in the same pass. The JVM fix moved 4,200 rows out of GAP
+by promoting them to external — and where those rows also BOUND, the contradiction counter rises.
+
+**That is `R4` in its purest form: a GAP reduction that is not a resolution.** The number that improved
+(53,578) and the number that worsened (14.345%) are measuring the same 4,200 rows from two directions.
+
+**scala stays at 4 of 7.** Criteria 1, 2, 5, 6 met. Criterion 3 closes (census sums). Criterion 4 is
+**measured, not met** — 185 wrong bindings and 888 self-contradictions are real defects with names, and two of
+them are analyzer-side. Criterion 7 needs the page to carry the 14.345% and the ARM 4 contradiction, not the
+JVM fix's reach alone.
+
 ### 1.71 LUA MEETS ALL SEVEN — the fourth lane to finish (2026-12-14)
 
 ```
