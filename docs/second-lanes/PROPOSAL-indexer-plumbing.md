@@ -138,6 +138,55 @@ needs its own falsifier — it is not part of the patch above.
 
 ---
 
+## Defect 5 — the external-claim gate UNBINDS the row instead of the claim (scala ARM 4)
+
+Found by scala's criterion-4 oracle, which has a fourth arm the others do not: **a row that is bound to a
+project symbol AND stamped `isExternalTarget` is a contradiction** — its own binding refutes its own claim.
+
+```
+scala store: 5,806 rows BOUND and stamped isExternalTarget=1   (1,856 of them externalReason="scala-stdlib")
+ARM 4 counts 888  (the subset whose bound symbol matches the imported leaf, i.e. provably the same entity)
+```
+
+**The mechanism is `parallel-indexer.ts:5191`.** The external-claim gate does:
+
+```sql
+UPDATE brain_relationship SET target_symbol_id = NULL, ...
+ WHERE project_id = '...' AND target_symbol_id IS NOT NULL
+   AND (json_extract(metadata,'$.isStdlib') = 1 OR json_extract(metadata,'$.isExternalTarget') = 1 OR ...)
+```
+
+It **unbinds the row and leaves the claim standing**. So the store keeps a row that says "this is external" and
+says nothing about where it points. For a row the analyzer correctly certified external, that is right: refusing
+to bind it is the L-1 protection. For a row the analyzer MIS-certified — a `scala.*` target the corpus actually
+declares — it destroys a correct binding and keeps a false claim.
+
+**Why scala escapes the gate entirely:** `certifyScalaStdlibExternals` runs **inside the analyzer**, at parse
+time, while the gate runs in the resolution phase. Any binding pass that runs AFTER the gate can bind a row the
+analyzer had already stamped external, and nothing re-checks the contradiction. That is why 5,806 rows survive
+both.
+
+**The analyzer cannot fix this**, and it is important to say why: guard 4 asks whether a symbol of the target's
+spelling is declared **in this file**, which is the most a one-file analyzer can know. Whether the CORPUS declares
+`scala.util.Try` is a corpus fact — the same limitation that forced protobuf's feature-import claim out of its
+analyzer and into a resolver pass. So the fix is a post-binding refutation:
+
+```sql
+-- a bound row's own binding refutes its external claim; retire the claim, keep the binding
+UPDATE brain_relationship
+   SET metadata = json_remove(metadata, '$.isExternalTarget', '$.externalReason')
+ WHERE project_id = '?' AND target_symbol_id IS NOT NULL
+   AND json_extract(metadata,'$.isExternalTarget') = 1
+```
+
+**That is one statement, it is language-agnostic, and it cannot lose a binding** — it only removes a claim the
+row itself contradicts. It would drive scala's ARM 4 (888) and the store's 5,806 contradictions to the number of
+rows that are genuinely mis-certified, which is the measurement worth having.
+
+**Not applied.** Recorded here with the same evidence standard as the other four.
+
+---
+
 ## THE COUNT: four defects, one file, one week
 
 | # | defect | rows recoverable | proof |
