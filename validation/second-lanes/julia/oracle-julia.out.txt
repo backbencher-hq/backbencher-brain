@@ -1,0 +1,48 @@
+julia source oracle (STORE-FREE) over <corpus-root>/bb_tests/repositories/julia
+  emissions: validation/second-lanes/julia/.probe/emissions.json — 941 .jl files
+  WINDOW: 941 of 941 corpus files scored (the WHOLE corpus — no sampling, no cap).
+  emissions carry 168585 relationships · source declares 14177 declarations
+  stdlib names DECLARED BY THIS CORPUS (so NOT controls): Base, Printf, Dates, Random, Test
+  stdlib names absent from this corpus (control arm):        Core, LinearAlgebra, Statistics, SparseArrays
+
+  ARM 1 plant-target : 298 decided · 0 include(s) to a corpus file with NO part_of edge
+    MISS: (none)
+  ARM 2 plant-plant  : 12541 decided · 86 source declaration(s) with no symbol in their own file
+    MISS Compiler/src/Compiler.jl:246 function #_internal_julia_parse — no symbol of that name in that file
+    MISS Compiler/src/abstractinterpretation.jl:3883 function abstract_eval_foreigncall — no symbol of that name in that file
+    MISS Compiler/src/optimize.jl:394 function stmt_effect_flags — no symbol of that name in that file
+    MISS Compiler/src/ssair/EscapeAnalysis.jl:1047 function escape_foreignglobal! — no symbol of that name in that file
+    MISS Compiler/src/ssair/EscapeAnalysis.jl:1064 function escape_foreigncall! — no symbol of that name in that file
+    MISS JuliaLowering/test/closures_ir.jl:772 function f_captured_typed_local — no symbol of that name in that file
+    MISS JuliaLowering/test/functions_ir.jl:1450 function f_kw_simple — no symbol of that name in that file
+    MISS JuliaLowering/test/functions_ir.jl:1677 function f_kw_slurp_simple — no symbol of that name in that file
+    MISS JuliaLowering/test/functions_ir.jl:2175 function f_partially_generated — no symbol of that name in that file
+    MISS JuliaSyntax/test/test_utils.jl:125 function exprs_roughly_equal — no symbol of that name in that file
+    MISS JuliaSyntax/test/test_utils.jl:242 function find_source_in_path — no symbol of that name in that file
+    MISS JuliaSyntax/test/test_utils.jl:254 function test_parse_all_in_path — no symbol of that name in that file
+    MISS base/broadcast.jl:1382 function broadcasted_kwsyntax — no symbol of that name in that file
+    MISS base/client.jl:596 function #_internal_julia_parse — no symbol of that name in that file
+    MISS base/docs/basedocs.jl:4137 function loop — no symbol of that name in that file
+    MISS base/docs/basedocs.jl:4169 function benchmark_loop — no symbol of that name in that file
+    MISS base/gmp.jl:805 function digits! — no symbol of that name in that file
+    MISS base/libc.jl:60 abstract WindowsRawSocket — no symbol of that name in that file
+    MISS base/libc.jl:343 function gethostname — no symbol of that name in that file
+    MISS base/show.jl:2641 function print_within_stacktrace — no symbol of that name in that file
+    MISS base/show.jl:2708 function type_limited_string_from_context — no symbol of that name in that file
+    MISS base/show.jl:2814 function print_type_bicolor — no symbol of that name in that file
+    MISS base/show.jl:2819 function print_type_bicolor — no symbol of that name in that file
+    MISS base/stream.jl:2052 function redirect_stdio — no symbol of that name in that file
+    MISS base/stream.jl:2110 function redirect_stdio — no symbol of that name in that file
+    MISS … 61 more (showing 25 of 86)
+  ARM 3 control-open : 74 decided · 0 WRONGLY bound to a project declaration
+    WRONG: (none)
+
+  undecidable (COUNTED, EXCLUDED — never folded in as pass or fail): 1822
+    arm1 178 × file declares its own `include` (shadowed, not the builtin)
+    arm1 8 × spec does not resolve to a corpus file
+    arm2 706 × module declaration (module-kind contract not established — disclosed, not scored)
+    arm2 466 × macro declaration (kind vocabulary not shared — disclosed, not scored)
+    arm2 464 × qualified declaration (method extension of another module)
+
+  DECIDED 12913 · WRONG 86 · wrong-rate 0.666%
+  VERDICT: criterion 4 QUOTABLE — 12913 decided rows clears the >=500 floor, three arms present.
