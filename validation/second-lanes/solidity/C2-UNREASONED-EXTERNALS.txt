@@ -1,0 +1,33 @@
+== solidity criterion 2 — external rows WITHOUT externalReason: 1141
+  classified 1141 of 1141 -> CLOSES
+    test-framework-call-outside-corpus             958  84.0%
+        e.g. assertTrue (calls) test/governance/Governor.t.sol:20
+        e.g. assume (calls) test/governance/Governor.t.sol:28
+        e.g. assertFalse (calls) test/governance/Governor.t.sol:30
+    udvt-wrap-unwrap-builtin                        54  4.7%
+        e.g. wrap (calls) contracts/crosschain/CrosschainRemoteExecutor.sol:88
+        e.g. wrap (calls) contracts/utils/Memory.sol:47
+        e.g. unwrap (calls) contracts/utils/Memory.sol:47
+    project-declared-target-refused-as-external     52  4.6%
+        e.g. IERC7786GatewaySource (calls) contracts/crosschain/CrosschainLinked.sol:71
+        e.g. IERC7786GatewaySource (calls) contracts/crosschain/CrosschainLinked.sol:93
+        e.g. IERC7786GatewaySource (calls) contracts/crosschain/CrosschainRemoteExecutor.sol:64
+    test-framework-base-outside-corpus              38  3.3%
+        e.g. Test (extends) test/governance/Governor.t.sol:9
+        e.g. Test (extends) test/utils/Base58.t.sol:8
+        e.g. Test (extends) test/utils/Base64.t.sol:8
+    address-builtin-member                          17  1.5%
+        e.g. call (calls) contracts/governance/TimelockController.sol:411
+        e.g. call (calls) contracts/governance/Governor.sol:448
+        e.g. call (calls) contracts/governance/Governor.sol:663
+    test-target-declared-in-project                 16  1.4%
+        e.g. TamperType (calls) test/metatx/ERC2771Forwarder.t.sol:277
+        e.g. ClonesTest (calls) test/proxy/Clones.t.sol:45
+        e.g. ClonesTest (calls) test/proxy/Clones.t.sol:46
+    fv-patched-outside-corpus                        4  0.4%
+        e.g. _getTargetAdminDelayFull (calls) fv/harnesses/AccessManagerHarness.sol:75
+        e.g. _getTargetAdminDelayFull (calls) fv/harnesses/AccessManagerHarness.sol:79
+        e.g. _getRoleGrantDelayFull (calls) fv/harnesses/AccessManagerHarness.sol:83
+    abi-namespace-builtin                            2  0.2%
+        e.g. encodeCall (calls) test/metatx/ERC2771Forwarder.t.sol:150
+        e.g. encodeCall (calls) test/metatx/ERC2771Forwarder.t.sol:184
