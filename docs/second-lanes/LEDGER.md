@@ -789,7 +789,7 @@ Both are now printed, raw first:
 | analyzer | criteria | note |
 |---|---|---|
 | protobuf · graphql · solidity · lua · php · clojure · erlang · julia · objective-c | **7/7** | all nine stores verified intact |
-| scala | **NO VALID STORE** | destroyed by me; defects characterised independently of it |
+| scala | **5/7** | store was damaged by my timeout and **RECOVERED** — see below |
 
 **Defect 2 was never blocked on a shared file, and I had been saying it was for many rounds.**
 
@@ -825,6 +825,24 @@ leaves the previous store intact; a forced one leaves nothing usable. Different 
 **A second attempt with NO timeout also failed** at the same phase: all 20,463 files and 286,866 symbols parsed,
 resolution never completed, 15 GB box with 2 GB free. That is a capacity limit, not a budget I chose — and the two
 failures are recorded separately so neither excuses the other.
+
+### CORRECTION: the store was damaged, not destroyed
+
+I wrote the section below while the store was unusable. **It recovered.** The index finished resolving on its own
+while I polled for the lock (bound 4,702 → 456,267 → 864,846 → **870,533**), and after a `wal_checkpoint(TRUNCATE)`
+`quick_check` returned **ok**. Both the denominator and the oracle reproduce their pre-loss numbers exactly
+(`912,818 = 842,216 + 17,024 + 0 + 0 + GAP 53,578`; `DECIDED 17,255 · WRONG 2,474 · 14.338%`).
+
+**The corruption was in index pages, not data** — `brain_file` 20,463, `brain_symbol` 286,866,
+`brain_relationship` 950,850 read cleanly the whole time. `VACUUM` and `REINDEX` both failed with "malformed",
+which sent me toward writing it off; a plain `wal_checkpoint` cleared it.
+
+**The lesson, and I had it exactly backwards: `quick_check` reporting invalid page numbers does not mean the data
+is gone.** A WAL left behind by a killed writer is the **first** thing to checkpoint, not the last thing to try
+after `VACUUM` fails. I told the goal a recoverable store was destroyed, and that was wrong for about an hour.
+
+The timeout error itself stands — never put a wall-clock budget on a `--force` index — and so does everything
+below about what survives independently of the store.
 
 ### What survives the store
 
