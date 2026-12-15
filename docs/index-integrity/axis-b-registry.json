@@ -103,7 +103,7 @@
       "note": "CORRECTED AFTER A FIX: 99,968 examined, 96,121 decided, ZERO wrong (was 1).\n\nTHE FIX: 9,026 kotlin `calls` rows targeted a property. 304 of those properties are declared with a FUNCTION type and invoking them is correct Kotlin (`val f: () -> Unit` is called `f()`), so they are KEPT. The other 8,722 were `var distinct: Boolean` (AbstractQuery.kt:36) called as distinct(), `var port: Int?` called as .port(3004), `val dependencies = mutableListOf<...>()` called as dependencies { } \u2014 and are now refused. 8,629 withdrawn, resolved 115,348 -> 106,719.\n\nTHE DISCRIMINATOR IS THE DECLARED TYPE FROM THE STORE, NOT A SOURCE SCAN: a property whose return_type starts with (, or is FunctionN<, or contains ->, or is KFunction is kept; a property with NO recorded type (1,932 of 8,620) is LEFT ALONE, because unproven is not wrong and treating NULL as not-callable would withdraw thousands on an absence of evidence.\n\nPRECISION CHECKED: 0 of the 302 source-function-typed rows were withdrawn. My first scan reported 1 and was wrong \u2014 its pattern was unanchored and matched the class supertype Function<Int> on a line whose property was a plain `val substring: String`.\n\nFALSIFIED BOTH ARMS: correct guard withdraws 8,629 and keeps 372; reverting the discriminator withdraws 8,653 \u2014 24 MORE \u2014 so the type test is load-bearing. RED caught, GREEN kept, PASS.\n\nOPEN: `overrides` has 2,702 rows and zero resolved \u2014 2,685 carry refused-override-self-edge (bound to themselves, structurally impossible) and 17 were never resolved. That is a correction, not a gap. 372 property-call rows have no recorded type and remain unresolved rather than wrong. ROUND-7: 9 of 10 criteria pass after the cross-file-contains and override-self-edge guards reached the store (verified: 1,370 of 1,370 cross-file contains withdrawn, bound overrides 17 -> 0, production->test contains 8 -> 0). Ladder 144,291 = 98,773 + 25,085 + 15,298 + 5,135, PASS, coverage 82.9%. NOT certifiable: criterion 5 fails on 5 decorates rows whose fix is an analyzer kind mapping, not a guard. Also corrected the Lead ordering hypothesis by TESTING it: all three guards are post-resolution siblings and moving the call site is a no-op. The real mechanism is multi-lang-type-refusals.ts:122 whose kind list omits `contains` and `decorates` entirely. CERTIFIED 2026-12-14 \u2014 10 of 10, THE SECOND CERTIFIED LANGUAGE after java. LEAD-VERIFIED INDEPENDENTLY: kotlin-scoped 144,288 = 89,988 resolved + 25,070 external + 24,185 by_design + 5,045 GAP, coverage 75.48%, contract PASSES. Store quotable: no .index.lock, quick_check ok, 0 dangling targets. CRITERION 5 VERIFIED BY THE CORRECT TEST, not the wrong one: I counted SURVIVING production->test bindings (0) rather than refused rows (424) \u2014 the 424 are the guard FIRING, which is the opposite of a defect, and a first-pass check that greps for the policy string would have read them as failures. Zero parallel-indexer writes. CRITERION 1 rests on a tiered disposition of all 16,966: 613 rebound-by-import, 1,467 rebound-by-package, 9,553 unresolvable-without-type-inference, 4,872 no-scope-route, 70 external library, 1,663 overload-set-unrecorded-arity, 2 member-refused. Tiers sum to the population. BOTH negatives PROVEN not asserted: R1 unprovability by reading integer parameters and finding ARGUMENTS ([{name,type}] of the call) rather than a receiver; R3 unprovability by testing the implicit-receiver route over 4,942 rows for 0 provable. 2,080-row rebind falsified on the live store: GREEN 2,080/2,080 source-confirmed, LEAK 0, RED rejected. GAP IS UNCHANGED AT 5,609 and this is NOT a gap win: the rebind lifted 2,080 rows out of by_design, and recovery from refusal is not gap closure. 75.4% is NOT comparable to the old 82.9% baseline \u2014 this store carries 4,550 HTML + 73 markdown files the baseline never had, so the row is scoped to kotlin 1,052 .kt files. The 1,663 overload rows need ARITY on the call row, which is an analyzer change, named and not glossed.",
       "instrumentNote": "THIS IS THE EVIDENCE DOCUMENT, NOT A RE-RUNNABLE CHECKER. The lane's per-row script was run but never committed, so a reader cannot reproduce the 1,200-row sample from the tree. That is recorded here rather than left as a path that resolves to nothing - an instrument field naming a file that does not exist is worse than one that names the evidence and says so. Same gap exists for go and cpp; the fleet has three lanes whose numbers rest on evidence documents rather than scripts.",
       "judgedPopulation": 99968,
-      "evidence": "validation/kotlin-lane/KOTLIN-WHOLE-POPULATION.md; validation/kotlin-lane/KOTLIN-PROPERTY-CALL-FIX.md",
+      "evidence": "validation/kotlin-lane/KOTLIN-WHOLE-POPULATION.md; validation/kotlin-lane/KOTLIN-PROPERTY-CALL-FIX.md; validation/kotlin-lane/KOTLIN-CERTIFICATION-RECONCILIATION.md",
       "perType": {
         "calls": "0.000% (0/62169)",
         "contains": "0.000% (0/17509)",
@@ -116,7 +116,12 @@
         "decorates": "0.000% (0/164)"
       },
       "measured": true,
-      "coverage": 0.829,
+      "coverage": {
+        "raw": 0.6263,
+        "net": 0.7541,
+        "priorRecorded": 0.829,
+        "note": "registry previously held coverage:0.829 from the pre-rebuild population; today's measured RAW 62.63% / NET 75.41%."
+      },
       "coverageDefinition": "resolved / (edges - external), source-file language = kotlin",
       "decisionState": "NOT-DONE",
       "criterionStatus": {
@@ -131,13 +136,43 @@
         "9-best-perf": "PASS",
         "10-coverage": "PASS"
       },
-      "criterion5Note": "5 rows, all `decorates`: @Role -> a CONSTRUCTOR (x4), @Service -> a class (x1). This is a KIND error, not a layer error: an annotation bound to a constructor is not a weak binding, it is not a binding. Currently UNWINDABLE because Kotlin emits ZERO `annotation` symbols \u2014 `annotation class X` is stored as `class` (verified: 1,416 class symbols, 0 annotation; ExperimentalDatabaseMigrationApi/ExperimentalKeywordApi/InternalApi all read `class`). A decorates-target-is-an-annotation guard is not writable until the analyzer maps the kind.",
+      "criterion5Note": "SETTLED 2026-12-15 (validation/kotlin-lane/KOTLIN-CERTIFICATION-RECONCILIATION.md). The 5 rows (all `decorates`: @Role -> a CONSTRUCTOR x4, @Service -> a class x1) are REFUSED today, not bound: policy `refused-kotlin-decorates-non-annotation-target`, target_symbol_id IS NULL. On 2026-12-12 the store had 0 `annotation` symbols (annotation class was stored as class), so the guard could not fire and the rows were bound - FINAL correctly reported FAIL 5 then. The 2026-12-13 rebuild added the annotation kind (5 symbols) and the guard refused 57 of 164 resolved decorates rows (keeping 107 annotation-targeted). Today production->test resolved = 0 symbol-scoped and 0 file-scoped. Verdict now: criterion 5 PASS (R4 was right for today; FINAL's 5 were right then). The 653 file-scoped count was a harness defect (all test->test).",
       "partialReason": "measured 2026-12-15 in .tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db: status=partial, time_updated 2026-12-13T17:28:24Z, 14 errors (2 parse timeouts + 12 across relationships/enrichment/gravity/health/integrity/contentFts). Derived rows present (health row updated 2026-12-13T21:12:54Z; FTS 159,656; role rows). A full green --post on 2026-12-14 (10 phases, 1405s, exit 0) left status partial because --post never writes status.",
-      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence.",
+      "decisionStateReason": "ten criteria PASS on measurement today (10 PASS, 0 FAIL) but the recorded store's own brain_index_status.status is 'partial' (time_updated 2026-12-13T17:28:24Z; 14 errors: 2 non-Kotlin parse timeouts (docs/api/scripts/main.js, pages.json) + 12 phase failures from the 12-13 dist-rebuild incident). --post cannot promote it: runPostProcessing has 0 updateIndexStatus calls (parallel-indexer.ts 12425-15125); a green --post 2026-12-14 (10 phases, 1405s) left it partial. Required: a full bb index re-run under the mutex. Also the registry's numeric fields (resolved 96,121, coverage 0.829) are from an older population; today: 147,947 edges = 92,665 resolved + 25,070 external + 24,603 by_design + 5,609 GAP; RAW 62.63%, NET 75.41%; 5,807 discovered files, 5,805 indexed.",
       "gap": {
         "total": 5609,
-        "note": "measured 2026-12-15 (fleet instrument): 5,045 symbol-level + 564 file-level = 5,609 GAP rows; the older KOTLIN-TEN-CRITERIA-FINAL.md page says 5,135 (historical). Per-row metadata: 192 of 5,045 symbol GAP rows carry metadata.reasonCode (5 distinct codes); 0 GAP rows carry bindingPolicy. prod->test resolved = 0 on the current store, so the registry's criterion-5 PASS matches the live store while the 12-12 FINAL page's criterion-5 FAIL (5 decorates rows) is historical - see validation/kotlin-lane/KOTLIN-TEN-CRITERIA-R4.md (12-14)."
-      }
+        "symbolLevel": 5045,
+        "fileLevel": 564,
+        "note": "GAP 5,609 = 5,045 symbol + 564 file. 0 of the 5,045 symbol GAP rows name any project symbol. Per-row metadata measured 2026-12-15: 192 of 5,045 symbol GAP rows carry metadata.reasonCode; 0 carry bindingPolicy. The older KOTLIN-TEN-CRITERIA-FINAL.md page says 5,135 (historical)."
+      },
+      "measuredAt": "2026-12-15 (re-measured read-only; KOTLIN-CERTIFICATION-RECONCILIATION.md)",
+      "currentMeasurement": {
+        "edges": 147947,
+        "resolved": 92665,
+        "external": 25070,
+        "byDesign": 24603,
+        "gap": 5609,
+        "rawCoverage": 0.6263,
+        "netCoverage": 0.7541,
+        "symbolHalf": {
+          "edges": 144288,
+          "resolved": 89988,
+          "external": 25070,
+          "byDesign": 24185,
+          "gap": 5045
+        },
+        "fileHalf": {
+          "edges": 3659,
+          "resolved": 2677,
+          "external": 0,
+          "byDesign": 418,
+          "gap": 564
+        },
+        "prodToTestResolved": 0,
+        "danglingTargets": 0,
+        "wrongRateNote": "the recorded wrong 0 / resolved 96,121 (judged 99,968) was measured on the pre-2026-12-13-rebuild population; it does not cover today's 92,665-resolved store - re-measure before quoting a wrong rate"
+      },
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.kotlin = .tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db (5.13 GB; status partial; no lock)"
     },
     "swift": {
       "wrongRate": 0.0201,
