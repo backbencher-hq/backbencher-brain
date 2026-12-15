@@ -188,6 +188,37 @@ const IMPLICIT_OR_CONSTANT: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * JD-C6 — THE BASE/CORE INTRINSIC VOCABULARY, and the externality claim it licenses.
+ *
+ * Same shape and same opportunity as erlang's ER-D51. `throw(x)` names a function that lives in
+ * `Base` — the module julia itself loads into every program before the first line of project code
+ * runs. It has no declaration site in any JULIA PROJECT: a project cannot declare `Base.throw`, it
+ * can only import it. So the row naming it can never bind in the project's own table, and saying so
+ * is a fact the analyzer already knows, not a guess.
+ *
+ * MEASURED BEFORE ADOPTING (validation/second-lanes/julia/oracle-julia-store.out.txt, the store
+ * oracle's GAP sample): the single biggest GAP class is `julia builtin / intrinsic / Core-fn`
+ * (`throw`, `isa`, `getfield`, `setfield!`, `Core._import`), followed by C-foreign `jl_*` symbols.
+ * The census's own summary of the lane says it directly: "Julia's GAP is a missing external claim,
+ * not a resolution failure."
+ *
+ * THE LIST IS DELIBERATELY SMALL AND SPELLED OUT, member by member, each one a name julia's own
+ * `Base`/`Core` defines and no project can define: the error-model functions, the reflective field
+ * and global accessors, and dynamic dispatch. It carries NO stdlib function (`norm`, `push!`,
+ * `read`) — those are real declarations in a package the store may well hold, so claiming them
+ * external would be the false-externality error this programme refuses.
+ */
+const BUILTIN_CALLABLES: ReadonlySet<string> = new Set([
+  "throw", "error", "rethrow", "isa", "typeof", "invokelatest", "applicable", "hasfield",
+  "getfield", "setfield!", "getglobal", "setglobal!", "eval", "Core._import",
+])
+
+/**
+ * THE REASON STRING, shared with the falsifier so both halves of the claim are read from one place.
+ */
+const BUILTIN_EXTERNAL_REASON = "julia-builtin-intrinsic"
+
+/**
  * The macros whose expansion evaluates its block in the scope the block is WRITTEN in.
  *
  * Julia decides whether a macro's arguments become declarations in the enclosing module, and for
@@ -596,6 +627,37 @@ export class RealJuliaAnalyzer {
           const nm = n.childForFieldName("name")
           const m = nm ? nm.text.trim() : ""
           if (m) declaredModules.add(m)
+        }
+        for (const c of this.namedChildren(n)) collect(c)
+      }
+      collect(rootNode)
+    }
+
+    /**
+     * THE DECLARED NAMES OF THIS FILE — JD-C6's CONTROL, and the reason the builtin claim is not a
+     * blanket rule. Julia lets a project shadow `Base`: `f() = …; throw(x) = f(x)` is legal, and on
+     * that day the call means THIS FILE's `throw`, not `Base.throw`. Claiming externality there
+     * would be a false externality — the error this programme refuses — so the file's own
+     * declaration wins and the row stays an ordinary, bindable call.
+     *
+     * A PRE-PASS, not the walk, for the same reason `declaredTypes` is: a shadow declared AFTER the
+     * call still shadows it, and a single walk would answer with whatever it had seen so far.
+     */
+    const declaredCallNames = new Set<string>()
+    {
+      const collect = (n: Node) => {
+        if (n.type === "function_definition" || n.type === "macro_definition") {
+          const sig = this.firstNamedChildOfType(n, "signature")
+          const nm = sig ? this.signatureName(sig) : ""
+          if (nm) declaredCallNames.add(nm)
+        } else if (n.type === "assignment") {
+          const lhs = this.pos(n, 0)
+          const u = lhs ? this.unwrapWhere(lhs) : null
+          const call = u && u.type === "typed_expression" ? this.pos(u, 0) : u
+          if (call && call.type === "call_expression") {
+            const nm = this.calleeName(call)
+            if (nm) declaredCallNames.add(nm)
+          }
         }
         for (const c of this.namedChildren(n)) collect(c)
       }
@@ -1481,13 +1543,35 @@ export class RealJuliaAnalyzer {
           // The other keys are KEPT: `foreignSymbol`/`foreignLibrary` name which C symbol and library,
           // which `ffi: 1` cannot express, and a consumer that wants the C name still has it.
           const foreign = callee === "ccall" ? this.ccallTarget(node) : null
+          // JD-C6: a Base/Core INTRINSIC is a PROVEN external target. Both conditions are
+          // load-bearing, exactly as ER-D51's are:
+          //
+          //   `BUILTIN_CALLABLES.has(callee)` — the name is in julia's own prelude, so no project
+          //   can declare it; it can only import it. There is no declaration site to bind.
+          //
+          //   `!declaredCallNames.has(callee)` — THE CONTROL. Julia permits a shadow, and the
+          //   file's own declaration must win when it does. A fix that stamped every builtin-shaped
+          //   name would file that shadow as external — the false-externality error.
+          const builtinCall = !isCtor && !foreign && BUILTIN_CALLABLES.has(callee) &&
+            !declaredCallNames.has(callee)
           const meta: any = isCtor
             ? { juliaSpecific: true, isTypeConstruction: true }
             : foreign
               ? { juliaSpecific: true, isForeignCall: true, ffi: 1, foreignSymbol: foreign.symbol, foreignLibrary: foreign.library, via: "ccall" }
               : this.foreignMarked.has(this.textKey(node, callee))
                 ? { juliaSpecific: true, isForeignCall: true, ffi: 1, via: "@ccall" }
-                : { juliaSpecific: true }
+                : builtinCall
+                  ? {
+                      juliaSpecific: true,
+                      // The priced claim, in the token vocabulary ER-D51 uses, so a reader of
+                      // either lane sees one fact: a prelude name, absent by construction.
+                      builtinCallable: callee,
+                      languageNamespace: [...BUILTIN_CALLABLES],
+                      languageNamespacePolicy: "strict-absent",
+                      isExternalTarget: true,
+                      externalReason: BUILTIN_EXTERNAL_REASON,
+                    }
+                  : { juliaSpecific: true }
           {
             relationships.push(this.rel(
               scope || GLOBAL_SCOPE,

@@ -4070,6 +4070,46 @@ reduced population.
 
 ---
 
+## JD-C6 — builtin/intrinsic externality, the fix that closes criterion 6
+
+**The defect.** Julia's GAP was a **missing external claim**, not a resolution failure. A call to a
+`Base`/`Core` intrinsic (`throw`, `isa`, `getfield`, `setfield!`, `Core._import`, …) names a function
+julia loads into every program before project code runs, so no project can DECLARE it — it can only
+import it. Those rows could never bind, and the analyzer never said so, so they read as unresolved.
+
+**The measurement.** `validation/second-lanes/julia/oracle-julia-store.out.txt` reports the GAP
+sample's largest class as exactly `julia builtin / intrinsic / Core-fn` (6 of 13 sampled rows:
+`throw`, `isa`, `getfield`, `setfield!`, `Core._import`), with C-foreign `jl_*` second at 4. The same
+shape and the same opportunity as erlang's ER-D51 (1,706 rows).
+
+**The fix**, in `src/ast/real-julia-analyzer.ts`: a closed `BUILTIN_CALLABLES` vocabulary, a
+`declaredCallNames` pre-pass, and a gated stamp writing `isExternalTarget: true` +
+`externalReason: "julia-builtin-intrinsic"` + `languageNamespacePolicy: "strict-absent"`. Two
+conditions, both load-bearing: the name is in julia's prelude, AND this file does not declare it.
+
+**The control**, and why the fix is not a blanket rule: Julia permits a legal shadow
+(`throw(x) = error("local")`), and on that day the file's own declaration must win. A fix that
+stamped every builtin-shaped name would file that shadow as external — the false-externality error
+this programme refuses.
+
+**Criterion-6 evidence** — `validation/second-lanes/julia/verify-builtin-claims.ts`, three checks:
+
+| run | what changed | exit |
+|---|---|---|
+| GREEN | fix in place | **0** |
+| RED | `builtinCall` stamp reverted | **1** ((a) 0 claimed · (c) sibling unclaimed) |
+| GREEN | fix restored | **0** |
+| RED | `!declaredCallNames.has(callee)` guard deleted | **1** ((b) `throw`/`isa` claimed despite local declaration) |
+
+Population on a 400-file window of the staged corpus: **778** builtin call rows, **729 claimed
+(93.7%)**. The 49 unclaimed are the control working (a file declares the name) plus
+`isForeignCall`/`isCtor` precedence.
+
+**Staleness, stated plainly.** The store at
+`.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db` was built BEFORE this fix.
+Nothing here re-indexed it — criterion 6 forbids that in this task. **The claim lands in the store on
+the next re-index**, and the GAP numbers above it will move only then.
+
 ## Evidence pointers
 
 Every path below was existence-checked (`test -e`) on 2026-12-02 before it was cited. A path that is
