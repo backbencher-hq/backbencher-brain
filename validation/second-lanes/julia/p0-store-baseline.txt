@@ -1,33 +1,90 @@
-# julia P0 store baseline — BLOCKED (no store built)
-# lane: julia-store2   generated: 2026-12-15T09:20:42Z
-# RESULT: BLOCKED — fleet lock never released; no index run attempted.
+== julia
+  edges 242181 = resolved 217958 + external 397 + by_design 6785 + residual-policy 0 + gap 17041
+  coverage 90.0%  (RAW denominator 242181 = every emitted edge)  ·  90.1% net of external (denominator 241784, 397 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (17041 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges  121875  resolved  112152  by_design   1659  residual    0  GAP   8064
+    references     edges   52084  resolved   44498  by_design   3260  residual    0  GAP   4326
+    uses           edges   37087  resolved   32378  by_design    938  residual    0  GAP   3771
+    contains       edges   15804  resolved   15799  by_design      0  residual    0  GAP      5
+    instantiates   edges    3458  resolved    3458  by_design      0  residual    0  GAP      0
+    imports        edges    3372  resolved    2006  by_design    871  residual    0  GAP     98
+    exports        edges    2795  resolved    2501  by_design     17  residual    0  GAP    277
+    extends        edges    2484  resolved    2125  by_design     40  residual    0  GAP    319
+    decorates      edges    2394  resolved    2213  by_design      0  residual    0  GAP    181
+    part_of        edges     825  resolved     825  by_design      0  residual    0  GAP      0
+    overrides      edges       3  resolved       3  by_design      0  residual    0  GAP      0
 
-## Lock
-HELD by 'go-post3' since 2026-12-15 04:04:29
-# Held continuously by 'go-post3' for the full 15-minute poll window
-# (first poll 04:05:58Z, last poll 09:20:04 local / 04:20:04Z, 30s cadence, ~30 polls).
-# Lock was NEVER acquired, NEVER archived, NEVER deleted. No index process was started.
+store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 47459
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree
+== julia P1 fault census
+  store: .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+  GAP population 17041 (symbol-scoped 13050 + file-level 3991) -> CLOSES
+  causes sum to 17041 -> CLOSES
+  excluded from this lane: 651 file-level rows whose path is another language,
+    0 dead-end rows with no path in the id, 0 whose path is in NO brain_file row
 
-## Preflight (done, no lock required)
-dist/cli/index.js        mtime 1797325452  (2026-12-15 04:04:12.357223721 -0500)
-src/ast/real-julia-analyzer.ts mtime 1796784155  (2026-12-08 21:42:35.864032384 -0500)
-# dist is NEWER than src -> npx tsup NOT required.
-# present: bin/bb, validation/second-lanes/instrument/denominator.ts, validation/second-lanes/julia/p1-census.ts
+  -- by relationship_type --
+    calls                            8064  47.3%
+    references                       4326  25.4%
+    uses                             3771  22.1%
+    extends                           319  1.9%
+    exports                           277  1.6%
+    decorates                         181  1.1%
+    imports                            98  0.6%
+    contains                            5  0.0%
 
-## Corpus reality check (discrepancy vs task brief)
-# tasks said ~1,985 .jl files across 14 repos.
-# actual <corpus-root>/bb_tests/repositories/julia/*.jl        = 950
-# actual top-level non-repo dirs under that path                  = 10 (base Compiler contrib doc etc stdlib test ... — a single repo, not 14)
-# actual .jl across ALL <corpus-root>/bb_tests/repositories/*/  = 2008 (199 repos)
-# -> the given path is ONE julia checkout with 950 .jl files; the ~1,985/14 figure does not match it.
+  -- by metadata discriminator --
+    <none>                                          10372
+    isFieldRead                                      3771
+    isForeignCall                                    1456
+    isImport,importForm                               490
+    isQualifiedReference                              446
+    isMacroCall                                       257
+    isExternal,importForm                              98
+    isWhereBound                                       81
+    isForeignCall,ffi                                  70
 
-## Measurements 1-5: NOT RUN
-# 1. brain.db path + pragma quick_check : N/A (no store)
-# 2. brain_file count + language breakdown : N/A
-# 3. denominator.ts coverage line : N/A
-# 4. p1-census.ts gap/exit code : N/A
-# 5. store-binding check (using X -> bound row) : N/A
-# No partial/fabricated numbers recorded: none of these can be measured without a store.
-
-## To unblock
-# release by go-post3, then re-dispatch this lane; index command is ready and preflighted.
+  -- by assigned cause --
+    unexplained                             10575  62.1%
+      basis: no resolver discriminator in metadata; needs a code read
+      e.g.  references -> AbstractString
+      e.g.  references -> AbstractString
+      e.g.  references -> AbstractString
+    member-of-receiver                       3771  22.1%
+      basis: metadata.isFieldRead/isOperatorMember=true: the target is a MEMBER read off a receiver (`x.field`, `x.:(==)`) — the member belongs to the receiver's type, which is decided by the receiver, not by the name
+      e.g.  uses -> _import
+      e.g.  uses -> memoryrefset!
+      e.g.  uses -> get_binding_type
+    foreign-c-symbol                         1526  8.9%
+      basis: metadata.isForeignCall/ffi=1: the target is the C symbol `jl_tag_newly_inferred_disable` at an `ccall`/`@ccall` boundary — no julia file can ever declare it, so it can never bind here
+      e.g.  calls -> jl_prepend_cwd
+      e.g.  calls -> jl_uv_flush
+      e.g.  calls -> jl_module_parent
+    module-qualified-reference                588  3.5%
+      basis: metadata.isImport/importForm: a `using`/`import` reference to a MODULE or a name selected from one. The module is not a symbol this lane indexes, and the selected name is qualified to a namespace the file does not guarantee
+      e.g.  imports -> .Core.Intrinsics
+      e.g.  imports -> Core.Intrinsics
+      e.g.  imports -> .Intrinsics
+    macro-call                                257  1.5%
+      basis: metadata.isMacroCall=true: the target is a MACRO (`@inline`, `@testset`, `Base.@kwdef`), which expands at parse time and is not a callable binding — a macro is not a symbol this graph can answer
+      e.g.  calls -> spawn
+      e.g.  calls -> spawn
+      e.g.  calls -> spawn
+    supertype-outside-project                 238  1.4%
+      basis: (by kind) an `extends` row whose supertype (`Real`, `AbstractArray`, `Number`, `Exception`) is declared in `Base`/`Core`/stdlib or outside the project: the name is exact and has no in-project declaration to bind
+      e.g.  extends -> DenseArray
+      e.g.  extends -> AbstractString
+      e.g.  extends -> AbstractSchedule
+    type-parameter                             81  0.5%
+      basis: metadata.isWhereBound=true (with isSubtype): the target is a TYPE VARIABLE introduced by `where T`/`{T<:X}`, a binding of the signature, not a declaration in the project
+      e.g.  extends -> AbstractString
+      e.g.  extends -> Any
+      e.g.  extends -> AbstractString
+    owner-member-key-unbound                    5  0.0%
+      basis: (by kind) a `contains` row's target is a qualified MEMBER key `owner.member`. Unbound, the member is a parametric-type member (`S{T}.f`) or a member of a type declared in another file — the target names a path the resolver cannot follow, not a missing declaration
+      e.g.  contains -> WorldWithRange.this
+      e.g.  contains -> Furlongs.//
+      e.g.  contains -> JSONReadStyle.null
