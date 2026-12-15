@@ -1,0 +1,108 @@
+# julia criterion 4 — RE-VERIFICATION OF THE 56.3% / "CORPUS EXHAUSTED" CLAIM
+# date: 2026-12-14   verifier: julia-c4 (independent of the lane's own run)
+#
+# VERDICT: the NUMBER reproduces exactly. The INFERENCE it was used to support does not.
+#   - 56.3% of 157,990 substantive edges: REPRODUCED (identical to the recorded run).
+#   - "CORPUS EXHAUSTED ... saturation therefore satisfied": REFUTED as a saturation argument.
+#   - "criterion 4 MET": REFUTED — criterion 4 is a wrong-rate, not a fixability rate.
+
+==================================================================================
+1. THE INSTRUMENT, AND WHAT IT ACTUALLY DECIDES
+==================================================================================
+  validation/second-lanes/instrument/saturation.ts
+    -> delegates each window to resolution-census.ts and parses two lines.
+    → saturated = sameEdges || delta <= tol          (saturation.ts:83-84)
+
+  The `sameEdges` disjunct is the load-bearing one in julia's claim. It fires whenever the two
+  windows produce an identical substantive population — which happens automatically once a window
+  exceeds the corpus size, because `walk()` (resolution-census.ts:40-50) stops at `cap`. A window
+  larger than the corpus is not a wider measurement; it is the SAME measurement requested twice.
+
+  MEASURED corpus size: 941 regular `.jl` files under bb_tests/repositories/julia.
+    find ... -name '*.jl' -type f | wc -l   ->  941
+  Therefore windows "1,200" and "2,400" are BOTH the whole corpus. The census's own WINDOW line
+  says so and was present in the recorded evidence:
+      "WINDOW: 941 files sampled of the corpus."
+  The claim of corpus exhaustion is TRUE. The inference that saturation follows from it is NOT:
+  exhaustion proves the window stopped growing, never that the RATE stopped moving.
+
+==================================================================================
+2. RE-RUN — THE CLAIMED NUMBER REPRODUCES
+==================================================================================
+$ npx tsx validation/second-lanes/instrument/saturation.ts julia <corpus> 2 --windows=1200,2400
+  julia @1200 files · substantive 157990 · fixable 56.3%
+  julia @2400 files · substantive 157990 · fixable 56.3%
+  julia: SATURATED — 56.3% is quotable (corpus exhausted (identical population at both windows))
+  EXIT 0
+
+  Both readings are the 941-file corpus. 157,990 / 168,585 edges. The recorded figure is exact:
+  no analyzer drift since 2026-12-13 changed this population.
+
+==================================================================================
+3. THE HONEST WINDOW LADDER — the rate is NOT saturated
+==================================================================================
+  Windows that are actually DIFFERENT measurements (each a prefix subset of the next, since walk()
+  appends in readdir order, so these are nested):
+
+  window   files   emitted edges   substantive   fixable
+     300     300          75,076        71,575     56.5%
+     600     600         126,196       119,343     59.2%
+     941     941         168,585       157,990     56.3%   <- full corpus
+
+  Reading the two widest HONEST windows:
+    @600 59.2%  ->  @941 56.3%     DELTA 2.9pt   (gate tolerance 2.0pt)
+    gate exit code: 1  — UNSATURATED
+
+  $ npx tsx .../saturation.ts julia <corpus> 2 --windows=600,941
+    julia: UNSATURATED — 59.2% @600 vs 56.3% @941 (2.9pt apart).
+    The rate moves with the sample size, so it describes the WINDOW, not the language.
+    Quote neither; widen the window until two readings agree.
+    EXIT 1
+
+==================================================================================
+4. WHY THE 2.9pt IS NOT NOISE — it is NON-MONOTONIC
+==================================================================================
+  The ladder is 56.5 -> 59.2 -> 56.3. It does not converge; it RISES then FALLS.
+  A saturating measurement approaches a limit monotonically (erlang, the lane's own positive
+  control: 69.6 -> 69.1 -> 70.8 across a population that more than doubled, 1.7pt spread).
+  julia's spread across comparable windows is 2.9pt with a DIRECTION REVERSAL. Sampling noise around
+  a converged value does not reverse direction as the sample grows; a rate that does is still
+  measuring its window.
+
+  The ledger (§1.42) explains the 600-read as "a small-N artifact". At 600 of 941 files the window
+  already holds 119,343 of the 157,990 final substantive edges — 75.5% of the population — and the
+  ABSENT-OR-EXTERNAL bucket still moved (11,783 @300 -> by full corpus 14,291). The 2.9pt is the
+  cross-file/absent reclassification still in progress, not noise.
+
+==================================================================================
+5. THE CATEGORY ERROR: criterion 4 IS NOT THIS RATE
+==================================================================================
+  PLAN.md §7, criterion 4:
+      "wrong-rate measured on >= 500 decided rows with all three control arms"
+  DONE-AUDIT.md header:
+      "4 | wrong-rate on >=500 DECIDED, 3 control arms"
+
+  A wrong-rate is an ADJUDICATED measurement: take decided rows, check each against an oracle, count
+  the WRONG ones. It requires (a) a store with decided rows and (b) an oracle. A store-free fixability
+  census has NEITHER: it counts how many edge targets could theoretically bind, and adjudicates nothing.
+
+  Sibling lanes agree — julia.md is the ONLY lane doc that equates criterion 4 with a saturation rate:
+      docs/analyzers/graphql.md:12    "Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%"
+      docs/analyzers/solidity.md:112  "Criterion 4 (wrong-rate) — 1,419 decided, 0 wrong, 0.000%"
+      docs/analyzers/protobuf.md:25   "Criterion 4 (wrong-rate) — 946 decided, 0 wrong, 0.000%"
+  julia has 0 decided rows and 0 control arms. Even at 56.3% saturated, it would satisfy no clause of
+  criterion 4.
+
+==================================================================================
+6. WHAT MAY BE QUOTED
+==================================================================================
+  QUOTABLE, store-free, with disclosure:
+    "julia emits 168,585 relationships over its 941-file corpus; 59.0% carry a target naming a
+     declaration the corpus contains (56.3% excluding the `contains` kind, which resolves by
+     construction). This is a LOWER BOUND on what a resolver could reach, NOT a coverage number."
+  MUST accompany it: 941 files = the whole corpus; the rate is window-sensitive (56.5/59.2/56.3 at
+  300/600/941), so it is a census over a FIXED disclosed corpus, never a sampling estimate.
+  MUST NOT: call it "saturated", and MUST NOT attach it to criterion 4.
+
+  Criterion 4 for julia: UNMET. It cannot be met without a store + an oracle, which is exactly the
+  lane's criterion-1 blocker. This lane cannot be DONE store-free.

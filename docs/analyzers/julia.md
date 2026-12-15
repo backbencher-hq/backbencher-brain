@@ -18,13 +18,29 @@ they appear; they are not measurements of julia's own index.
 | **1 — a store** | **UNMET.** No store exists for this lane. | `find . -maxdepth 7 -name brain.db` over this checkout yields **488** stores with a `brain_file` table; **one** holds any `julia` row, and it holds **2 julia files**, both repo fixtures (`script/m29/wave-fixtures/julia/main.jl`, `validation/m12/language-coverage/julia/Service.jl`). That is a foreign fixture population, not this lane's index — see [The GAP census tool](#the-gap-census-tool-built-not-run). |
 | **2 — corpus** | **MET.** | `bb_tests/repositories/julia`, 941 regular `.jl` files; the saturation instrument exhausts it at 1,200 files — see *Fixability*. |
 | **3 — a GAP census** | **TOOL BUILT, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/julia/p1-census.ts` — see [below](#the-gap-census-tool-built-not-run) |
-| **4 — saturation (a quotable fixability rate)** | **MET — 56.3%, corpus exhausted.** | *Fixability — SATURATED by CORPUS EXHAUSTION* below: identical 157,990-edge population at the 1,200 and 2,400-file windows. |
+| **4 — wrong-rate ≥500 decided, 3 control arms** | **UNMET.** A store-free census cannot decide rows or run a control arm. | Requires a store (criterion 1) and an oracle. julia has **0 decided rows and 0 control arms**, so no number from this lane can satisfy criterion 4. See `validation/second-lanes/julia/c4-reverification.txt`. |
 
-**Read criterion 4 honestly: a quotable saturation rate is not a store.** 56.3% is a store-free
-measurement — it says how much of julia's emitted-edge population a *hypothetical* resolver could
-reach without widening the corpus. It does not say how many rows an actual index would leave
-unresolved, because there is no actual index. The lane is exactly one `bb index` away from being
-able to answer that, and the tool that answers it is written and waiting.
+> **Correction (2026-12-14, independent re-verification).** This page previously recorded criterion 4
+> as **MET at 56.3%, "corpus exhausted"**. Both halves of that were wrong, in different ways:
+>
+> 1. **The number is real but the saturation argument is circular.** 56.3% of the 157,990-edge
+>    substantive population reproduces exactly. But the corpus is **941 files**, so the "1,200" and
+>    "2,400" windows are *both the entire corpus* — `walk()` caps at `cap`, so an oversized window is
+>    the same measurement requested twice, not a wider one. `saturation.ts` accepts that via its
+>    `sameEdges` disjunct. Run on windows that are actually distinct, the rate is **not** stable:
+>    56.5% @300 → 59.2% @600 → 56.3% @941, a 2.9pt span against a 2.0pt bar with a **direction
+>    reversal**, and the gate exits **1 (UNSATURATED)** at `--windows=600,941`.
+> 2. **Criterion 4 is a wrong-rate, not a fixability rate.** Per `PLAN.md` §7 and `DONE-AUDIT.md`:
+>    *"wrong-rate measured on ≥500 decided rows with all three control arms"*. That is an adjudicated
+>    count requiring a store and an oracle. A store-free census adjudicates nothing. Sibling lanes
+>    cite criterion 4 as decided/wrong — graphql 5,496/0, solidity 1,419/0, protobuf 946/0 — never as
+>    a saturation percentage. **julia is UNMET on criterion 4, and this lane cannot be DONE
+>    store-free.**
+>
+> What *is* quotable, with disclosure: julia emits 168,585 relationships over its 941-file corpus and
+> **59.0%** carry a target naming a declaration the corpus contains (**56.3%** excluding `contains`,
+> which resolves by construction). That is a **lower bound on reachability over a fixed, disclosed
+> corpus** — never a coverage number, never a sampling estimate, and never criterion 4.
 
 ### The GAP census tool (built, not run)
 
@@ -3745,27 +3761,44 @@ rather than print a whole-population table over a population it knows is short. 
 `emitted 9/10` on one run and `emitted 0/10` on the next with no line on screen saying which
 population either run measured.
 
-## Fixability — SATURATED by CORPUS EXHAUSTION, so this lane now has a quotable number
+## Fixability — CORPUS EXHAUSTED, rate NOT saturated (corrected 2026-12-14)
 
-Measured with `validation/second-lanes/instrument/saturation.ts` over `bb_tests/repositories/julia`, and
-**re-run by the lead** rather than accepted from a lane report:
+Measured with `validation/second-lanes/instrument/saturation.ts` over `bb_tests/repositories/julia`,
+re-run by the lead and **independently re-verified 2026-12-14** (`validation/second-lanes/julia/c4-reverification.txt`):
 
 ```
+julia @  300 files · substantive  71,575 · fixable 56.5%
 julia @  600 files · substantive 119,343 · fixable 59.2%
-julia @1,200 files · substantive 157,990 · fixable 56.3%
-julia @2,400 files · substantive 157,990 · fixable 56.3%
--> SATURATED: 56.3% is quotable (identical population at both windows)
+julia @  941 files · substantive 157,990 · fixable 56.3%   <- the WHOLE corpus
 ```
 
-**The population is IDENTICAL at 1,200 and 2,400 files**, which means the corpus is exhausted at 1,200 and
-the second window cannot add information. The gate accepts saturation on either condition — readings that
-agree, or a population that stops growing — and this lane satisfies the second.
+**The recorded "1,200" and "2,400" windows were both the entire corpus.** The corpus is **941** regular
+`.jl` files; `walk()` in `resolution-census.ts:40-50` stops at `cap`, so any window above 941 returns the
+same 941 files. The census has always printed this — its own trailing line reads *"WINDOW: 941 files
+sampled of the corpus"*. **Identical population at 1,200 and 2,400 is therefore arithmetic, not evidence**:
+asking for the whole corpus twice cannot produce two different populations. `saturation.ts:83-84` accepts
+that as saturation via its `sameEdges` disjunct, which makes the gate's pass here circular.
 
-**Earlier readings were 56.5% @300, 59.2% @600, 56.3% @1,200** and the gate REFUSED a number because the
-last two differed by 2.9pt against a 2pt bar. **The refusal was correct at the time and is superseded
-correctly now**: the 2.9pt span was a small-N artifact of the 600-file window, not a diverging measurement,
-and the 1,200 → 2,400 step is what proves it. A gate that refused this lane and then admitted it on
-evidence is the gate working, not the gate being beaten.
+Run on windows that are actually distinct, the rate is **not** stable, and the gate says so:
+
+```
+$ npx tsx validation/second-lanes/instrument/saturation.ts julia <corpus> 2 --windows=600,941
+julia: UNSATURATED — 59.2% @600 vs 56.3% @941 (2.9pt apart).
+  The rate moves with the sample size, so it describes the WINDOW, not the language.
+  Quote neither; widen the window until two readings agree.
+EXIT 1
+```
+
+The 2.9pt is **non-monotonic** (56.5 → 59.2 → 56.3), so it is not noise around a converged value; it is
+cross-file/absent reclassification still in progress (the ABSENT-OR-EXTERNAL bucket is still growing at
+941: 11,783 @300 → 14,291 at full corpus). Contrast the lane's own positive control, erlang: 69.6 → 69.1 →
+70.8 across a population that more than **doubled**, a 1.7pt spread. That is what saturating looks like.
+
+**What is quotable, with disclosure:** julia emits **168,585** relationships over its 941-file corpus;
+**59.0%** carry a target naming a declaration the corpus contains (**56.3%** excluding `contains`, which
+resolves by construction). This is a **lower bound on what a resolver could reach over a fixed, disclosed
+corpus** — not a coverage number, not a sampling estimate, and **not criterion 4** (see the measurement
+state table at the top of this page).
 
 ## Gates re-run on current shared machinery, 2026-10-05
 
