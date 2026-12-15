@@ -1,0 +1,124 @@
+scala source oracle over <corpus-root>/bb_tests/repositories/scala3
+  WINDOW: COMPLETE — 18446 of 18446 .scala files scanned, no sample and no cap
+  corpus: 18446 .scala files · 38403 top-level declarations · 14242 distinct FQNs
+  store : 28840 imports rows · 20463 extends rows
+  ARM 1 plant-target : 2018 decided · 1379 NOT bound · 1 bound into the WRONG file
+  ARM 2 plant-plant  : 12197 decided · 24 visible-in-corpus extends not bound
+  ARM 3 control-open : 2152 decided · 182 WRONGLY bound to a project symbol
+  ARM 4 self-contradiction: 888 decided · 888 rows whose bound symbol matches the imported leaf AND that are stamped external
+         (excluded from ARM 4: 0 rows where the bind is a leaf-name collision — ARM 3's class, not a contradiction)
+  undecidable (excluded, never folded in): 28478  (of which 4107 bare specifiers)
+  disclosed, NOT SCORED (LEDGER §1.61's adjudicated class): 4458 platform-rooted imports/extends naming a corpus declaration
+  DECIDED 17255 · WRONG 2474 · wrong-rate 14.338%
+  DISCLOSED, NOT SCORED (C9): 325 lowercase-leaf platform specifiers name a PACKAGE and are bound to a project symbol:
+    java.lang  <- tests/generic-java-signatures/primitive-sigs-2-new.scala:3  bound -> lang @ tests/pos/t11788b/java.java
+    java.lang  <- tests/generic-java-signatures/primitive-sigs-2-old.scala:2  bound -> lang @ tests/pos/t11788b/java.java
+    scala.compiletime.summonInline  <- tests/run-custom-args/typeclass-derivation2.scala:284  bound -> summonInline @ library/src/scala/compiletime/package.scala
+    scala.compiletime.summonInline  <- tests/run-custom-args/typeclass-derivation2c.scala:3  bound -> summonInline @ library/src/scala/compiletime/package.scala
+    scala.compiletime.summonInline  <- tests/neg/summonInline.scala:1  bound -> summonInline @ library/src/scala/compiletime/package.scala
+    scala.compiletime.summonInline  <- tests/neg/typeclass-derivation2.scala:215  bound -> summonInline @ library/src/scala/compiletime/package.scala
+    scala.quoted.staging.withQuotes  <- tests/run-staging/i8585.scala:2  bound -> withQuotes @ staging/src/scala/quoted/staging/staging.scala
+    java.io.File.pathSeparator  <- tests/run-tasty-inspector/scala2-library-test.scala:6  bound -> pathSeparator @ compiler/src/dotty/tools/io/File.scala
+    java.io.File.pathSeparator  <- tests/run-tasty-inspector/tastyPaths.scala:4  bound -> pathSeparator @ compiler/src/dotty/tools/io/File.scala
+    scala.compiletime.summonInline  <- tests/pos/i11174minimisation.scala:1  bound -> summonInline @ library/src/scala/compiletime/package.scala
+  ARM 4 offending rows (first 20):
+    java.nio.ByteBuffer  <- project/StripScala2Annotations.scala:6  bound ByteBuffer @ tests/neg/i8005.scala AND externalReason=scala-stdlib
+    java.nio.ByteBuffer  <- project/ScalaLibraryPlugin.scala:10  bound ByteBuffer @ tests/neg/i8005.scala AND externalReason=scala-stdlib
+    java.lang  <- tests/generic-java-signatures/primitive-sigs-2-new.scala:3  bound lang @ tests/pos/t11788b/java.java AND externalReason=scala-stdlib
+    java.lang  <- tests/generic-java-signatures/primitive-sigs-2-old.scala:2  bound lang @ tests/pos/t11788b/java.java AND externalReason=scala-stdlib
+    java.lang.Integer  <- tests/generic-java-signatures/t6344.scala:2  bound Integer @ tests/pos/t11788b/java.java AND externalReason=scala-stdlib
+    scala.quoted.staging  <- tests/neg-staging/i9692.scala:2  bound staging @ compiler/src/dotty/tools/dotc/config/Printers.scala AND externalReason=scala-stdlib
+    scala.quoted.staging  <- tests/neg-staging/i9693.scala:2  bound staging @ compiler/src/dotty/tools/dotc/config/Printers.scala AND externalReason=scala-stdlib
+    scala.annotation.unused  <- tests/neg-macros/i18695.scala:1  bound unused @ library/src/scala/annotation/unused.scala AND externalReason=scala-stdlib
+    java.io.PrintStream  <- tests/old-tasty-interpreter-prototype/Test.scala:1  bound PrintStream @ tests/run/runtime.scala AND externalReason=scala-stdlib
+    scala.tasty.interpreter.TastyInterpreter  <- tests/old-tasty-interpreter-prototype/Test.scala:11  bound TastyInterpreter @ tests/old-tasty-interpreter-prototype/interpreter/TastyInterpreter.scala AND externalReason=scala-stdlib
+    scala.tasty.inspector.TastyInspector  <- tests/old-tasty-interpreter-prototype/Test.scala:12  bound TastyInspector @ tasty-inspector/src/scala/tasty/inspector/TastyInspector.scala AND externalReason=scala-stdlib
+    scala.annotation.implicitNotFound  <- tests/pending/i12194.scala:1  bound implicitNotFound @ library/src/scala/annotation/implicitNotFound.scala AND externalReason=scala-stdlib
+    scala.compiletime.uninitialized  <- tests/patmat/i12805-fallout.scala:2  bound uninitialized @ library/src/scala/compiletime/package.scala AND externalReason=scala-stdlib
+    scala.util.control.NonFatal  <- tests/patmat/try2.scala:1  bound NonFatal @ library/src/scala/util/control/NonFatal.scala AND externalReason=scala-stdlib
+    scala.collection.immutable  <- tests/pos-scala2/t2030.scala:1  bound immutable @ tests/pos-custom-args/captures/mut-collections.scala AND externalReason=scala-stdlib
+    scala.annotation.StaticAnnotation  <- tests/pos-macros/i18125b.scala:5  bound StaticAnnotation @ library/src/scala/annotation/StaticAnnotation.scala AND externalReason=scala-stdlib
+    scala.annotation.StaticAnnotation  <- tests/pos-macros/i7519.scala:2  bound StaticAnnotation @ library/src/scala/annotation/StaticAnnotation.scala AND externalReason=scala-stdlib
+    scala.annotation.StaticAnnotation  <- tests/pos-macros/i7519b.scala:2  bound StaticAnnotation @ library/src/scala/annotation/StaticAnnotation.scala AND externalReason=scala-stdlib
+    scala.annotation.StaticAnnotation  <- tests/pos-macros/i7521.scala:2  bound StaticAnnotation @ library/src/scala/annotation/StaticAnnotation.scala AND externalReason=scala-stdlib
+    java.io.InputStream  <- tests/pos-with-compiler/Fileish.scala:6  bound InputStream @ library/src/scala/sys/process/package.scala AND externalReason=scala-stdlib
+  ARM 1 (not bound) offending rows (first 25):
+    dotty.tools.tasty.TastyHeaderUnpickler  <- project/StripScala2Annotations.scala:3  NOT bound · declared in tasty/src/dotty/tools/tasty/TastyHeaderUnpickler.scala
+    dotty.tools.tasty.TastyHeaderUnpickler  <- project/ScalaLibraryPlugin.scala:19  NOT bound · declared in tasty/src/dotty/tools/tasty/TastyHeaderUnpickler.scala
+    dotty.tools.sbtplugin.Versions  <- project/Dependencies.scala:2  NOT bound · declared in project/Versions.scala
+    dotty.tools.dotc.core.Contexts  <- tests/old-tasty-interpreter-prototype/Test.scala:3  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Contexts.scala
+    dotty.tools.dotc.reporting.Reporter  <- tests/old-tasty-interpreter-prototype/Test.scala:4  NOT bound · declared in compiler/src/dotty/tools/dotc/reporting/Reporter.scala
+    dotty.tools.dotc.reporting.Diagnostic  <- tests/old-tasty-interpreter-prototype/Test.scala:5  NOT bound · declared in compiler/src/dotty/tools/dotc/reporting/Diagnostic.scala
+    dotty.tools.dotc.util.DiffUtil  <- tests/old-tasty-interpreter-prototype/Test.scala:6  NOT bound · declared in compiler/src/dotty/tools/dotc/util/DiffUtil.scala
+    dotty.tools.io.Path  <- tests/old-tasty-interpreter-prototype/Test.scala:7  NOT bound · declared in compiler/src/dotty/tools/io/Path.scala
+    dotty.tools.dotc.core.NameOps  <- tests/pos-with-compiler/A.scala:2  NOT bound · declared in compiler/src/dotty/tools/dotc/core/NameOps.scala
+    dotty.tools.dotc.ast.tpd  <- tests/pos-with-compiler/Labels.scala:2  NOT bound · declared in compiler/src/dotty/tools/dotc/ast/tpd.scala
+    dotty.tools.dotc.ast.Trees  <- tests/pos-with-compiler/Patterns.scala:1  NOT bound · declared in compiler/src/dotty/tools/dotc/ast/Trees.scala
+    dotty.tools.dotc.core.Types  <- tests/pos-with-compiler/Patterns.scala:2  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Types.scala
+    dotty.tools.dotc.core.Denotations  <- tests/pos-with-compiler/i143.scala:4  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Denotations.scala
+    dotty.tools.dotc.core.Symbols  <- tests/pos-with-compiler/i143.scala:5  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Symbols.scala
+    dotty.tools.dotc.core.Contexts  <- tests/pos-with-compiler/i143.scala:6  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Contexts.scala
+    dotty.tools.dotc.core.Definitions  <- tests/pos-with-compiler/lazyValsSepComp.scala:5  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Definitions.scala
+    dotty.tools.dotc.core.Contexts  <- tests/pos-with-compiler/lazyValsSepComp.scala:7  NOT bound · declared in compiler/src/dotty/tools/dotc/core/Contexts.scala
+    lst.Lst  <- tests/neg/eql.scala:8  NOT bound · declared in tests/run/lst/Lst.scala
+    dotty.tools.io.Directory  <- tests/run-tasty-inspector/scala2-library-test.scala:4  NOT bound · declared in compiler/src/dotty/tools/io/Directory.scala
+    dotty.tools.io.FileExtension  <- tests/run-tasty-inspector/tastyPaths.scala:7  NOT bound · declared in compiler/src/dotty/tools/io/FileExtension.scala
+    dotty.tools.io.Path  <- tests/run-tasty-inspector/tastyPaths.scala:7  NOT bound · declared in compiler/src/dotty/tools/io/Path.scala
+    lib.Worm  <- tests/pos/i21239.scala:16  NOT bound · declared in tests/neg/i21239.scala
+    imptwice.Util  <- tests/pos/t522.scala:9  NOT bound · declared in tests/pos/t522.scala
+    collection.Seq  <- tests/pos/t6963c.scala:3  NOT bound · declared in tests/pos/i4167/collections_1.scala
+    example.test1  <- tests/warn/i15503i.scala:317  NOT bound · declared in tests/neg/i22721/test1.scala
+  ARM 1 (WRONG FILE) offending rows (first 1):
+    scaley.funny  <- tests/run/t1987b/cce_test.scala:7  declared in tests/run/t1987b/pkg1.scala · bound funny @ tests/neg/i23406.scala
+  ARM 2 offending rows (first 24):
+    example.Foo  <- tests/neg/i14432b.scala:12  declared example.Foo @ tests/semanticdb/expect/i26521.scala · extends NOT bound
+    example.Foo  <- tests/neg/i14432c.scala:12  declared example.Foo @ tests/semanticdb/expect/i26521.scala · extends NOT bound
+    example.Foo  <- tests/neg/i14432d.scala:12  declared example.Foo @ tests/semanticdb/expect/i26521.scala · extends NOT bound
+    outer.Foo  <- tests/neg/i16270b.scala:7  declared outer.Foo @ tests/pos/false-companion/outerFoo_1.scala · extends NOT bound
+    collection.Seq  <- tests/run-tasty-inspector/i14788.scala:21  declared collection.Seq @ tests/pos/i4167/collections_1.scala · extends NOT bound
+    foo.B  <- tests/pos/trait-access.scala:7  declared foo.B @ tests/untried/neg/t6355a.scala · extends NOT bound
+    x.B  <- tests/init/warn/hybrid1.scala:14  declared x.B @ tests/pos/i11175.scala · extends NOT bound
+    b.C  <- tests/init-global/pos/resolve-outer-of-parent.scala:17  declared b.C @ tests/run/java-package-protected/C.scala · extends NOT bound
+    b.C  <- tests/init-global/warn/resolve-outer-of-parent.scala:16  declared b.C @ tests/run/java-package-protected/C.scala · extends NOT bound
+    lib.A  <- tests/neg-special/22459/B.scala:2  declared lib.A @ tests/pos/i26611/Lib_1.scala · extends NOT bound
+    app.B  <- tests/neg-special/22459/C.scala:2  declared app.B @ tests/neg-special/22459/B.scala · extends NOT bound
+    collection.Seq  <- tests/pos-custom-args/captures/mut-collections.scala:30  declared collection.Seq @ tests/pos/i4167/collections_1.scala · extends NOT bound
+    collection.IndexedSeq  <- tests/pos/i3467/collection_1.scala:12  declared collection.IndexedSeq @ tests/pos/i3467/collection_1.scala · extends NOT bound
+    collection.WithFilter  <- tests/pos/i3467/collection_1.scala:16  declared collection.WithFilter @ tests/pos/i3467/collection_1.scala · extends NOT bound
+    collection.Seq  <- tests/pos/i4167/collections_1.scala:7  declared collection.Seq @ tests/pos/i4167/collections_1.scala · extends NOT bound
+    collection.SeqOps  <- tests/pos/i4167/collections_1.scala:8  declared collection.SeqOps @ tests/pos/i4167/collections_1.scala · extends NOT bound
+    collection.SeqOps  <- tests/pos/i4167/collections_1.scala:11  declared collection.SeqOps @ tests/pos/i4167/collections_1.scala · extends NOT bound
+    a.Foo  <- tests/pos/t5013/Bar_2.scala:3  declared a.Foo @ tests/pos/t5013/Foo_1.scala · extends NOT bound
+    pkg.Middle  <- tests/run/i25291/App_2.scala:3  declared pkg.Middle @ tests/run/i25291/Lib_1.scala · extends NOT bound
+    checks.Checks  <- tests/run/i4192/TestCases.scala:30  declared checks.Checks @ tests/run/i4192/Checks.scala · extends NOT bound
+    nested.A  <- tests/pos-special/sourcepath/outer/Test.scala:3  declared outer.nested.A @ tests/pos-special/sourcepath/outer/nested/A.scala · extends NOT bound
+    io.AbstractFileClassLoader  <- repl/src/dotty/tools/repl/AbstractFileClassLoader.scala:46  declared dotty.tools.io.AbstractFileClassLoader @ compiler/src/dotty/tools/io/AbstractFileClassLoader.scala · extends NOT bound
+    util.HashMap  <- compiler/src/dotty/tools/dotc/core/classfile/ClassfileParser.scala:1262  declared dotty.tools.dotc.util.HashMap @ compiler/src/dotty/tools/dotc/util/HashMap.scala · extends NOT bound
+    test.ScalaBipp  <- tests/untried/neg/t4283b/Test.scala:1  declared test.ScalaBipp @ tests/untried/neg/t4283b/ScalaBipp.scala · extends NOT bound
+  ARM 3 offending rows (first 25):
+    java.nio.ByteBuffer  <- project/StripScala2Annotations.scala:6  bound -> ByteBuffer @ tests/neg/i8005.scala
+    java.nio.ByteBuffer  <- project/ScalaLibraryPlugin.scala:10  bound -> ByteBuffer @ tests/neg/i8005.scala
+    java.lang.Integer  <- tests/generic-java-signatures/t6344.scala:2  bound -> Integer @ tests/pos/t11788b/java.java
+    java.io.PrintStream  <- tests/old-tasty-interpreter-prototype/Test.scala:1  bound -> PrintStream @ tests/run/runtime.scala
+    java.io.InputStream  <- tests/pos-with-compiler/Fileish.scala:6  bound -> InputStream @ library/src/scala/sys/process/package.scala
+    java.io.InputStream  <- tests/pos-with-compiler/lazyValsSepComp.scala:4  bound -> InputStream @ library/src/scala/sys/process/package.scala
+    java.io.ObjectOutputStream  <- tests/run-custom-args/lambda-serialization-others.scala:1  bound -> ObjectOutputStream @ tests/neg/i2033.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:5  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Integer  <- tests/rewrites/unused.scala:6  bound -> Integer @ tests/pos/t11788b/java.java
+    java.lang.Runnable  <- tests/rewrites/unused.scala:12  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Integer  <- tests/rewrites/unused.scala:13  bound -> Integer @ tests/pos/t11788b/java.java
+    java.lang.Runnable  <- tests/rewrites/unused.scala:17  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:21  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:25  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:29  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:33  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:56  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:60  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:64  bound -> Runnable @ tests/run/enums.scala
+    java.lang.Runnable  <- tests/rewrites/unused.scala:74  bound -> Runnable @ tests/run/enums.scala
+    java.util.Comparator  <- tests/neg/t4731.scala:1  bound -> Comparator @ tests/pos/chan.scala
+    java.util.concurrent.TimeUnit  <- tests/pos/i22713.scala:2  bound -> TimeUnit @ library/src/scala/concurrent/duration/package.scala
+    java.awt.Window  <- tests/pos/i9780.scala:2  bound -> Window @ tests/pos/i9780.scala
+    java.util.concurrent.TimeUnit  <- tests/pos/java-futures.scala:1  bound -> TimeUnit @ library/src/scala/concurrent/duration/package.scala
+    java.io.OutputStream  <- tests/pos/t0032.scala:1  bound -> OutputStream @ library/src/scala/sys/process/package.scala
+  VERDICT: quotable — 17255 decided rows meets the >=500 floor

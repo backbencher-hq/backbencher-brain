@@ -734,3 +734,25 @@ This is the mirror of the clojure fix at `src/ast/import-resolution.ts:1810-1826
 same lesson from the other side: a claim has to be a **precondition of binding**, not a marker
 applied afterwards. Patch: `validation/second-lanes/scala/PATCH-arm3-leaf-collision.md`; falsifier:
 `validation/second-lanes/scala/verify-arm3-control.ts` (RED while the guard is absent).
+
+### Defect 5 recovered as a lane-owned post-index pass (2026-12-15)
+
+The paragraph above establishes the defect: a resolution arm re-binds a row that already carries the
+analyzer's `isExternalTarget` claim, and **the claim survives the binding that refutes it** — the row
+is then simultaneously resolved and declared absent. The production fix (making the claim a
+precondition of binding) lives in `src/ast/parallel-indexer.ts`, a shared file this lane may not edit.
+The solidity lane's answer to the same wall is a lane-owned POST-INDEX pass that runs after `bb index`
+and mutates the finished store; scala now has one:
+
+`validation/second-lanes/scala/p5-refute-bound-externals.ts` — dry-run by default, `--apply` to write,
+and it asserts the bound-row count **and** a SHA-256 over all 870,544 bound rows are unmoved or it
+fails the run. Measured on a copy of the scala store: **1,855 claims retracted, 0 bindings changed,
+ARM 4 888 → 0, wrong-rate 14.338 % → 9.690 %**, ARMs 1–3 bit-identical, second run a no-op.
+
+Two things a reader must not take from that. First, the pass is scoped by **file path derived from the
+row id**, not by a language join: all 888 ARM 4 rows are file-level (`source_symbol_id IS NULL`), so a
+join-based language filter selects none of them — 196 rows and 0 ARM 4 in the first draft. That is the
+oracle's own C1 defect, and it is why the pass mirrors `oracle-scala.ts:rowFile`. Second, **9.690 % is
+not 0 %**: the pass removes a self-contradiction class and does not resolve anything, leaving ARM 1's
+1,379 not-bound + 1 wrong-file, ARM 2's 24 missed, and ARM 3's 182 wrong binds untouched. Criterion 4
+stays open behind those. Evidence: `validation/second-lanes/scala/P5-POSTINDEX.md`.
