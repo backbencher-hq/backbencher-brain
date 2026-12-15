@@ -1966,3 +1966,72 @@ re-ran this post and refused 60 rows it had not refused before.
 
 **The second one is how the 36,880 was solved**, and it is the more transferable of the two: it converts
 an unexplained delta from a mystery into a *location*.
+
+---
+
+## ROUND 24 — C# COMPLETE AT GAP 1,959, AND TWO LANES CORRECTED THEIR OWN ACCEPTANCE LINES
+
+### C#, verified on the instrument
+
+```
+csharp  108,258 = 44,166 resolved + 12,924 external + 49,209 by_design + 1,959 GAP   PASS
+Δexternal +369 EXACT · Δresolved 0 EXACT · RAW 40.80% UNCHANGED
+```
+
+**My own scoped query first read `101,831 = 40,010 + 10,839 + ...`, which disagreed with the lane by
+6,427 rows.** The lane was right — my query omitted the **file-level** population, the same scoping split
+that produced ruby's 297 Rakefile rows and swift's 445 file-level rows. **The instrument agrees with the
+lane exactly**, and I checked before reporting a contradiction.
+
+### And the lane corrected an acceptance line that was its own
+
+I gave it `GAP 2,328 unchanged` and `by_design −369`. **Measured: GAP 1,959 (−369) and by_design
+unchanged.** The lane's reading:
+
+> *"The pass filters `bindingPolicy IS NULL`, **which is the GAP predicate**. So it draws its 369 rows
+> from the GAP by construction... That came from my own R15 projection where I wrote `by_design 49,209 −
+> 369 = 48,840`. That was wrong: those rows were never in by_design. **You accepted the projection on my
+> say-so, so the faulty line is mine.**"*
+
+**GAP −369 is correct and my acceptance line was wrong** — it propagated from a projection rather than
+from the predicate. **The two criteria that establish soundness both passed, and RAW did not move, which
+is the proof this was a relabel and not a hidden bind.**
+
+**And go did the same thing in the same hour:** acceptance said `resolved` should not move, it moved −61,
+and the lane **diffed by policy, found `applyMultiLangTypeRefusals` at 3 → 63, and reported the number
+that did not fit** instead of the headline that did.
+
+### C# final, every class named
+
+```
+local/receiver qualifier   1,745   needs local_declaration tracking + scope + var inference
+no call expression in store  177   nothing to classify from
+project-type qualifier         8   scope check
+```
+
+**RAW 40.80% · NET 52.74% · GAP 1,959, zero residual on the contract.**
+
+### Seven languages now at a named remainder
+
+| language | GAP | how it got there |
+|---|---:|---|
+| swift | 0 | every row disposed, 4,587 tagged as a mislabelled gap |
+| java | 17 | prefix-as-ownership; refused to fabricate the last 8 |
+| elixir | 79 | 12 macros + 77 absent modules |
+| csharp | 1,959 | prefix 0/2,763, arity 677, BCL 369 — all measured |
+| r | 2,406 | 0 name a project declaration, control 1,988 of 7,182 |
+| typescript | 3,382 | fully attributed with a recorded self-edge caveat |
+| **go** | **7,463** | **33,866 → 7,463 (−78%), four units exact** |
+
+### And the campaign's two transferable rules, now stated by the lanes rather than by me
+
+> **Inferring ownership from a NAME instead of reading the evidence that records it** — four instances:
+> shared first segment · namespace suffix · same-file name · import alias.
+
+> **A number that does not reconcile against the actor you assumed is telling you the actor is wrong.**
+
+Go's closing note on the second one is the part worth keeping:
+
+> *"The thing that made them work together was cheap and unglamorous: I stopped reasoning about which
+> code did the damage and started diffing the store before and after. **That decomposition had no
+> opinion, which is exactly why it named the actor four hypotheses had missed.**"*
