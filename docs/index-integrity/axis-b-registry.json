@@ -463,9 +463,9 @@
       }
     },
     "c": {
-      "wrongRate": 0.00066,
-      "wrong": 62,
-      "resolved": 93871,
+      "wrongRate": 0.00064,
+      "wrong": 60,
+      "resolved": 93796,
       "corpus": "redis",
       "instrument": "validation/c-lane/verify_c_wrong_rate.py",
       "storeStatus": "complete",
@@ -476,13 +476,14 @@
       "evidence": "validation/c-lane/C-WHOLE-POPULATION.md",
       "verifier": "validation/c-lane/run.sh",
       "control": "65/65 planted wrong bindings detected (33 obscure + 32 plausible shapes)",
-      "measuredAt": "2026-12-10",
-      "judgedPopulation": 93871,
+      "measuredAt": "2026-12-15 (re-run read-only by Lead on the current store; C-WHOLE-POPULATION.md RE-RUN section)",
+      "judgedPopulation": 93796,
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.c = .tmp-c-family/bb-c-redis/projects/470941055146f515793874e600742b444f8b956f/brain.db (status complete; one indexing error: a Python parse timeout at .corpus2/redis/modules/vector-sets/tests/filter_expr.py, not a C file)",
       "currentMeasurement": {
-        "edges": 106271,
-        "resolved": 91212,
-        "gapSymbol": 6351,
+        "edges": 139968,
+        "resolved": 120063,
+        "population": 93796,
+        "coverageOfResolved": 0.7812,
         "fleet16": {
           "edges": 110346,
           "resolved": 93794,
@@ -490,10 +491,45 @@
           "byDesign": 4109,
           "gap": 7662
         },
-        "note": "registry resolved 93,871 is the 2026-12-10 figure; fleet16 (12-15) reads resolved 93,794 / GAP 7,662; the C-scoped symbol-joined store read gives 106,271 edges / 91,212 resolved / 6,351 symbol GAP. The C page says the store was re-posted after the 12-10 measurement, so the 62/93,871 rate is historical and the verifier is re-runnable but was not re-run. C is NOT certified (no decisionState); its GAP is a named corpus boundary."
+        "cLanguageScoped": {
+          "edges": 106271,
+          "resolved": 91212,
+          "gapSymbol": 6351
+        },
+        "reRun": {
+          "wrong": 60,
+          "decided": 93796,
+          "wrongRate": 0.00064,
+          "byKind": {
+            "calls": 0,
+            "uses": 7,
+            "references": 42,
+            "contains": 11,
+            "part_of": 0,
+            "exports": 0
+          },
+          "control": "67/67 = 100.00%",
+          "unverifiable": 0
+        }
       },
       "decisionState": "NOT-DONE",
-      "decisionStateReason": "no fresh whole-population accuracy re-run: the 62/93,871 figure is the 2026-12-10 measurement (verifier present, re-runnable, not re-run); GAP 7,662 includes 1,203 REFUSED as VENDORED, 3,246 outside the closed vocabulary, 1,902 declared external; the store has one indexing_errors entry, a Python parse timeout under .corpus2/redis/modules/vector-sets/tests/filter_expr.py (not a C file)."
+      "decisionStateReason": "re-run 2026-12-15: accuracy is clean (60 WRONG of 93,796 = 0.064%; control 67/67 = 100%; verifier re-runnable). Still NOT-DONE: GAP 7,662 has no per-row bindingPolicy (the campaign criterion-2 strict reading fails; it is a named corpus boundary: 1,902 external + 1,203 vendored + 3,246 outside the closed vocabulary), and there is no criterionStatus row yet. Criterion 8 has 1 live regex in the store's analyzer? - check real-c-analyzer.ts and record before claiming; 0 dangling; prod->test 0.",
+      "decided": 93796,
+      "ok": 93736,
+      "unverifiable": 0,
+      "populationNote": "population 93,796 = resolved C-target rows (26,267 non-C targets excluded); the fleet language-scoped C row is edges 110,346 / resolved 93,794 / external 4,781 / by_design 4,109 / GAP 7,662 (2-row difference from the verifier population is contains/part_of scope).",
+      "criterionStatus": {
+        "1-no-unknown": "PASS class-level: GAP 7,662 itemised (1,902 declared external + 1,203 vendored + 3,246 outside closed vocabulary); 0 name a project symbol",
+        "2-no-unexplained": "FAIL strict per-row (0 of 7,662 GAP rows carry bindingPolicy) / PASS class-level",
+        "3-no-ambiguous": "PASS - C-language-scoped ambiguous-name-only = 0 (the 19 ambiguous-name-only rows in the store are non-C, per language scope of their source file).",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "PASS (prod->test resolved 0)",
+        "6-all-kinds": "PASS (6 kinds stored; all resolved or GAP-named)",
+        "7-resolved-correctly": "PASS measured 2026-12-15: 60 WRONG of 93,796 decided = 0.064%; control 67/67 = 100%",
+        "8-no-regex": "PASS - 0 regex literals / .test / .match / .exec / new RegExp in real-c-analyzer.ts (grep, 2026-12-15); the M12 regex census (50 analyzers, 6 usages) names only real-ruby, real-php, real-r; the C helper modules (c-family-linkage-refusal, c-library-external, c-vendored-library-declarations) carry none.",
+        "9-best-perf": "recorded (276.4s post, 0 errors)",
+        "10-coverage": "STATED (RAW 93,796/139,968 = 67%; coverage of resolved 78.12%; fleet C-scoped RAW 86.3% as printed)"
+      }
     },
     "cpp": {
       "wrongRate": 0.0014,

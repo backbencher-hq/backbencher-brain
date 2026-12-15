@@ -76,3 +76,33 @@ version got **1,137 of 2,619 rows wrong**, which is why it is derived now.
   2026-12-10 measurement; the verifier is present and re-runnable but was not re-run.
 - **C is NOT certified.** It has no `decisionState` in the registry, and this page does not claim one.
   Its GAP is a named corpus boundary; its accuracy is a historical measurement with a live verifier.
+
+---
+
+## RE-RUN 2026-12-15 — the verifier was re-run by the Lead on the current store (read-only)
+
+`validation/c-lane/verify_c_whole_population.py <store> .corpus2/redis --show 6` and `--control 100`
+were run read-only against the current store (`complete`, `time_updated 2026-12-10 02:34:49 UTC`,
+corpus `.corpus2/redis` @ `58954a2c900ad7456b1e65365e450a059faee9e4`). Exit 0 both.
+
+```
+store            : .tmp-c-family/bb-c-redis/projects/470941055146f515793874e600742b444f8b956f/brain.db
+edges            : 139,968        resolved : 120,063
+excluded_non_c_target 26,267  ->  population 93,796 (coverage 78.12% of resolved)
+CHECKED 93,796 rows
+  calls      48,872 rows  WRONG 0
+  uses       26,076 rows  WRONG 7 (linkage)
+  references 14,274 rows  WRONG 42
+  contains    4,380 rows  WRONG 11
+  part_of       180 rows  WRONG 0
+  exports        14 rows  WRONG 0
+  TOTAL      93,796 rows  WRONG 60  = 0.064%   (53 name/span + 7 linkage; UNVERIFIABLE 0)
+control: 67/67 planted wrong bindings detected = 100.00% (34 obscure + 33 plausible)
+```
+
+So the 2026-12-10 figure (62/93,871 = 0.066%) is superseded by **60/93,796 = 0.064%** on the
+current store — same witness, re-run, not copied. A 300-row stratified sample checker
+(`verify_c_wrong_rate.py <store> .corpus2/redis 300`) independently returned 291 decided / 0 WRONG
+(9 NOT-C excluded). The C GAP is unchanged at 7,662 (fleet16 C language-scoped row: edges 110,346 /
+resolved 93,794 / external 4,781 / by_design 4,109 / GAP 7,662) and remains a named corpus
+boundary (1,902 declared external; 1,203 vendored; 3,246 outside the closed vocabulary).
