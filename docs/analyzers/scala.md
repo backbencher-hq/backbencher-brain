@@ -623,3 +623,30 @@ own attempts at the class-disjointness control were themselves the defect they w
    not exist, so it silently verified nothing.
    **A check that cannot fail is not evidence, and a population of 0 is how it hides.**
    It now reads **61,315 checked, 0 bad**, and the population size is printed for that reason.
+
+## ARM 3 control-open: 185 wrong bindings are RESOLVER-side (measured 2026-12-14)
+
+The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reports
+`ARM 3 control-open : 2157 decided · 185 WRONGLY bound to a project symbol`. **The analyzer is not
+at fault**, and no change in this lane's analyzer files can fix the arm.
+
+Measured on the 3 GB scala store: 811 platform-rooted rows are bound while carrying the analyzer's
+own `isExternalTarget: 1` claim (**811 / 811**), **769 / 769 (100%)** of those bound symbols bear the
+imported FQN's leaf and no more — `java.io.InputStream` → `InputStream` declared in
+`library/src/scala/sys/process/package.scala`, `java.lang.Runnable` → `Runnable` in
+`tests/run/enums.scala` — and **0** of them carry any `bindingPolicy` refusal tag.
+
+The analyzer publishes both halves of the truth: the FQN as `target` and the disposition as
+`isExternalTarget` / `externalReason: "scala-stdlib"` (`certifyScalaStdlibExternals`,
+`src/ast/real-scala-analyzer.ts:3266`). It emits **no** `targetSymbolId` — the identifier is decided
+downstream. `applyP02BindingGates` would refuse these rows (its gate 1 matches 5,806 of them right
+now), but **no resolution arm tests the claim**: `r1-qualified-name`
+(`src/ast/parallel-indexer.ts:9086`), `r3-suffix-global` (`:9193`) and the `_dt_*` stages
+(`src/ast/import-resolution.ts:1379-1689`) all select on `target_symbol_id IS NULL` alone, so a
+refused row is re-bound on the next pass by leaf name. `bindingBasis` on the bound population
+confirms it: 159 `r3-suffix-global`, 181 `r1-qualified-name`, the rest insert-path leaf ranking.
+
+This is the mirror of the clojure fix at `src/ast/import-resolution.ts:1810-1826`, which records the
+same lesson from the other side: a claim has to be a **precondition of binding**, not a marker
+applied afterwards. Patch: `validation/second-lanes/scala/PATCH-arm3-leaf-collision.md`; falsifier:
+`validation/second-lanes/scala/verify-arm3-control.ts` (RED while the guard is absent).

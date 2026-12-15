@@ -1380,7 +1380,14 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // The guard is on the SHAPE of the name, not on the reader conditional: a namespace may not
         // contain `[`, `]`, whitespace, or a `:` (the reader conditional's own marker). A string
         // libspec (the CLJS `["dayjs" :as d]` form) is read above and never reaches this test.
-        if (/[\[\]\s]/.test(libName) || libName.includes(":")) return
+        // CRITERION 5: NO REGEX. This guard was written as `/[\[\]\s]/.test(libName)`, and the lane's
+        // own criterion forbids regex in this analyzer — it already has five literals removed for the
+        // same reason (ba215f8ab). `isPublishableName` performs EXACTLY this test as a character scan:
+        // it rejects whitespace and every reader-terminating character (which includes `[` and `]`),
+        // and it is the function this lane trusts everywhere else a name's shape is in question. Reusing
+        // it keeps ONE definition of "a name may not contain these characters" instead of two that can
+        // drift. `:` is not a reader-terminating character, so it is checked separately.
+        if (!isPublishableName(libName) || libName.includes(":")) return
         let alias = ""
         let referNames: string[] = []
         const subNames: string[] = []

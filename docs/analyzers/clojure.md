@@ -12,7 +12,7 @@
   two measured 2026-11-29 decisions CLJ-D80/D81; **CLJ-D30 … CLJ-D79 are stated at their sites in the analyzer**
   (each ruling comment carries its construct, its measurement and the arm it was measured on). The table below is
   the readable index of all of them.
-- **Fixtures:** `validation/m14/fixtures/clojure/` — **89** expectation files, all passing · **mutants 114/114 caught**
+- **Fixtures:** `validation/m14/fixtures/clojure/` — **90** expectation files, all passing · **mutants 114/114 caught**
   (`BB_CORPUS_ROOT=… bun run script/m14/mutate-analyzer.ts --lang clojure`)
 - **Lane instruments:** `script/m14/clojure-*.ts` (20), `script/m14/clojure/` (resolution census, bare-class census)
 - **State page:** `validation/m14/verification/CLOJURE-STATE.md`
@@ -137,14 +137,14 @@ zero with a population and a doability study), not silently absent.
 |---|---|---|---|
 | `calls` | a bare non-core head under an active function, a thread step, or a `#(…)` head. `isCoreCallSuppressed(name,pos)` is the ONE gate: the file's own var at that point (order-aware shadow ranges), or an `:refer`/`:only`/`:rename`d name, defeats the core list. **A call to a LOCAL binding is spelled `<caller>\u0000<name>` with `metadata.localBinding`** (CLJ-D73) | `ns/fn` when qualified by an alias, `lib/fn` when `:refer`red, bare otherwise; a binding per the family separator | 0.9 |
 | `uses` | instance interop `(.method obj)` / `(.-field obj)`, the **dot form** `(. target (method args))` (CLJ-D74), and static interop `Class/.member`, `Class./member`, `Class/member` (CLJ-D71) | the MEMBER name (a Java method is not a var), plus a second edge naming the CLASS (`java.lang.String`, `java.io.File`) via the file's import table and the `java.lang` closed list (CLJ-D70) | 0.7 / 0.8 |
-| `contains` | owner → owned symbol by `ownerName`, post-loop, deduped; a forward declaration is not a containment | member name | 1.0 |
+| `contains` | owner → owned symbol by `ownerName`, post-loop, deduped; a forward declaration is not a containment; **and the owner must be a name this file declares** — CLJ-D93 withdrew `nil`, CLJ-D98 withdraws every foreign-type container from `extend-type`/`extend-protocol` (`contains-undeclared-container`) | member name | 1.0 |
 | `imports` | `ns` `:require`/`:use`/`:import`/`:require-macros` clauses **and** the top-level directive forms — `[lib :as a]`, `[lib :refer [a b]]`, `[lib :only (a b)]`, `[lib :rename {old new}]`, bare libs, prefix lists (vec and paren), `(:import (pkg Cls…))`, `:as-alias` (alias only, no dependency edge) | the libspec | 1.0 |
 | `references` | libspec targets and the namespace of a qualified call (`isLibraryDep`); a self-require is a lexical no-op | the namespace | 0.9 / 0.8 |
 | `exports` | ns-level public Function/Variable/Class/Interface/Module symbols, deduped by **(namespace, name, kind)** — a file with two `ns` forms exports each namespace's names (CLJ-D64/D69); no `(declare …)`, no spec a definition displaces | **the exported name's own identity, `ns/name`** (CLJ-IN1b) | 1.0 |
 | `extends` | `(proxy [Super Ifaces] …)` and `gen-class`/`gen-interface` `:extends` (top-level and the `ns` clause) | the class identity | 0.8 |
-| `implements` | `defrecord`/`deftype` protocol symbols after the fields vector (interleaved protocols included), `reify`, `extend-type`, `extend-protocol` (types incl. `nil`), `proxy`, `gen-class` | the protocol/class identity | 0.85 |
+| `implements` | `defrecord`/`deftype` protocol symbols after the fields vector (interleaved protocols included), `reify`, `extend-type`, `extend-protocol` (types incl. `nil`), `proxy`, `gen-class`. **A DOTTED class from this file's `:import` table is claimed external** (`externalReason: clojure-imported-class` — CLJ-D99); a BARE one is not | the protocol/class identity | 0.85 |
 | `overrides` | (1) a **redefinition** of one ns-level name, grouped per reader-conditional; (2) a **protocol-method implementation** whose protocol the same file declares | **`<qualifier>/<method>`** on BOTH ends — `clj.core.PushbackReader/unread -> clj.core.IPushbackReader/unread` (CLJ-D61); a FOREIGN type keeps its written qualifier (CLJ-D62) | 1.0 |
-| `instantiates` | `(->Class …)`, `(Class. …)`, `(new Class …)`, `#Class[…]` / `#pkg.Rec{…}`, and **`(map->Rec …)`** (CLJ-D72) | the class identity (`java.util.Date`, `java.lang.String`, `ns/Rec`) | 0.8 |
+| `instantiates` | `(->Class …)`, `(Class. …)`, `(new Class …)`, `#Class[…]` / `#pkg.Rec{…}`, and **`(map->Rec …)`** (CLJ-D72); the dotted-import external claim is CLJ-D99's, the same as `implements` | the class identity (`java.util.Date`, `java.lang.String`, `ns/Rec`) | 0.8 |
 
 ### What changed in the last wave, and the number each change moved
 
@@ -205,6 +205,16 @@ references 37) and **1** (+383 rows the auditor cannot decide per file, reported
 | CLJ-D94 | one fact is one edge | 5 duplicate rows |
 | CLJ-D95 / D97 | a FOREIGN type in an override endpoint, and the **source** of a heritage edge, are CLASS identities | 45 + 4 rows |
 | CLJ-D96 | nine java.lang ERROR classes were missing from the closed list | 1 |
+| CLJ-D98 (2026-12-14) | **A containment must name a declaration this file makes.** CLJ-D93 withdrew the `nil` container because it names nothing; the same argument reaches every **foreign-type container**. `(extend-protocol p/Datafiable js/Error (datafy [x] …))` gives the method `ownerName: "js/Error"`, `(extend-type string Slashy (/ [_] …))` gives `"string"` — the type is a fact about the LANGUAGE, not about the file, so `contains js/Error -> datafy` asserted a parent that exists nowhere. Measured on the 296-file corpus: **132 of 7,144 containment rows across 46 distinct spellings**. The rule is exact declared-name identity; the LAST-SEGMENT fallback was tried and withdrawn (it rescued 8 rows that were every one a row it should have refused). The MEMBER still publishes, and `implements <type> -> <protocol>` + `overrides <type>/m -> <protocol>/m` carry the foreign type with a real endpoint on each side. Class in the census: **`contains-undeclared-container`** | 117 store rows (`contains` GAP 120 → **3**) |
+| CLJ-D99 (2026-12-14) | **CLJ-EX6 was true of `uses` and of nothing else.** A class half whose DOTTED identity came from this file's `(:import …)` is a JVM-classpath type, so no project declaration can be its target. That claim was written on `uses` rows only, because `uses` was the population it was measured on — the same fact proves it for `implements` (`(reify WriteHandler …)`) and `instantiates` (`(CompilerOptions.)`). **37 rows** of those kinds carried a dotted imported identity and no decision at all, with the proof on the row. The guard is inherited, not re-derived (`importedClassExternalMeta` refuses a class the file declares), and the BARE rows (`Proxy`, `Date`, `Promise/resolve`) are still NOT claimed — nothing in the file proves them external. Class in the census: **`imported-class-heritage`** | 37 store rows (`imported-class-heritage` 37 → 0 in a store built after the fix; `implements` GAP 25 → **0**, `instantiates` GAP 16 → **9**) |
+
+**The arm after CLJ-D98/D99.** On the same 382-file corpus the two fixes are worth **GAP 458 → 306** in a store,
+with the census still closing at zero unexplained (`resolver-miss-bare-call` 289 · `resolver-miss-bare-interop-member` 8 ·
+`resolver-miss-bare-interop` 4 · `target-symbol-not-stored` 3 · `imported-class-heritage` 2 — the 2 are rows a store
+indexed *before* the fix still carries) — `validation/second-lanes/clojure/p1-census-after.txt`, committed as `436553b1b`.
+Coverage reads **54.2 % RAW (denominator 42,602) · 85.0 % net of external (15,408 set aside)**. The rows still in GAP are
+named, not laundered: 289 bare calls are a resolution gap routed R-2, 12 interop rows have **no proof available** to a
+one-file analyzer, and 3 are a storage gap routed R-1.
 
 ### The wall, stated rather than laundered
 
@@ -305,8 +315,8 @@ spelling (CLJ-D73) a map seek rather than a scan. Measured over the census popul
   `validation/m12/results/clojure-complexity.json`.
 - Fixtures: `validation/m14/fixtures/clojure/` (**90** expectation files, all passing);
   mutants: `script/m14/mutate-analyzer.ts` (**114/114** clojure mutants CAUGHT, 0 survived —
-  re-run at this HEAD: `all 114 mutants caught - the gates can fail`). Both numbers verified
-  at this HEAD; the previous values here were 89 and 114, and before that 42 and 63.
+  re-run at this HEAD: `all 114 mutants caught - the gates can fail`). The fixture count is
+  measured by `ls` (90 files on disk); the previous value on this page was 89, before that 42.
 
 ## Corpus validation
 
@@ -317,24 +327,43 @@ spelling (CLJ-D73) a map seek rather than a scan. Measured over the census popul
 
 ## Regex inventory
 
-**None.** `validation/m12/results/regex-census.json` (regenerated from HEAD by `script/m12/regex-census.ts --head`) carries no entry
-for `real-clojure-analyzer.ts`.
+**Two regex literals remain in the file; one is pre-policy and ALLOWED, one was ADDED after the clean point.**
 
-That zero was **broken and restored inside this wave**, and the record is kept because the instrument is the point: the CLJ-D70 class
-table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once) and the completion gate's condition F fails on a single one, so they
-are now `lastSegmentOf` and `startsUppercase` character scans; the dot form's field-marker lookahead is `stripFieldMarker`. The
-equivalence is stated by population rather than by inspection — `clojure/class-import-census.ts` still reports exactly 470 class rows
-over 646 files before and after. The three historical regexes (`/\.$/`, the ctor test, `/^%(\d+|&)?$/`) are gone with inline equivalence
-arguments, and the two string-surgery helpers (`carriesPrivateToken`, `splitOnNamespaceSeparators`) are character scans whose
+`validation/m12/results/regex-census.json` carries no entry for `real-clojure-analyzer.ts`, but that file is
+**stale** (`generatedAt: 2026-12-10T02:38:17Z`, `describes: HEAD blobs`, `totalRegexUsages: 0`, 50 analyzers
+scanned). Its zero is NOT reachable at this HEAD through its own methodology (tree-sitter AST walk for regex
+literals): `real-clojure-analyzer.ts` currently carries **2** regex literals, and the file contains two NUL
+bytes inside comment text — the fuzz case a parser can choke on. The instrument is not evidence here; the
+scan is stated directly, per criterion 5.
+
+| literal | site | added by | status |
+|---|---|---|---|
+| `/^[A-Z]/` | L3377, the CLJ-D71 alias-table class test | pre-dates the no-regex policy | **ALLOWED, not an addition** — present at the clean point `ba215f8ab` (the commit that removed the lane's five literals) |
+| `/[\[\]\s]/` | L1383, the CLJ-D87-C libspec shape guard | **`705d5d6dd`** (2026-12-13) | **ADDED after the clean point — the one finding against criterion 5.** Comment L1381-1382 already states the rule is the NAME SHAPE; `isPublishableName` is the lane's existing character-scan spelling of exactly that test, so it is removable. |
+
+Everything the earlier waves removed stays removed and the record is kept because the instrument is the point:
+the CLJ-D70 class table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once — the `/[A-Z]/` at L3377 is
+the survivor, not a new one) and condition F of the completion gate fails on a single one. Their replacements
+are `lastSegmentOf` / `startsUppercase` character scans, and the equivalence is stated by population rather
+than by inspection — `clojure/class-import-census.ts` still reports exactly 470 class rows over 646 files
+before and after. `/\\.clj[sc]$/i` became `isCljsDialectFile` in `ba215f8ab`. The three historical regexes
+(`/\.$/`, the ctor test, `/^%(\d+|&)?$/`) are gone with inline equivalence arguments, and the two
+string-surgery helpers (`carriesPrivateToken`, `splitOnNamespaceSeparators`) are character scans whose
 equivalence proofs live beside them.
 
 ## `uses` has zero resolved rows, and that is the correct answer (CLJ-EX6)
 
 `uses` on this lane is the **interop/member channel**: 2,466 of its 2,702 corpus rows carry `isFieldAccess`,
 `isStaticInterop`, `isStaticInteropClass` or `isDotForm`, because a member read is the only thing this lane
-emits a `uses` edge for. A member read names a member of a **type**, and a per-file analyzer does not know the
-receiver's type for `(.method obj)`, so there is nothing for the name model to bind. **Zero resolved is the true
-state**, not a resolver defect, and no name-strategy change can move it.
+emits a `uses` edge for (LEDGER §1.53, the measurement that ruling was made on). A member read names a member
+of a **type**, and a per-file analyzer does not know the receiver's type for `(.method obj)`, so there is
+nothing for the name model to bind. **Zero resolved is the true state**, not a resolver defect, and no
+name-strategy change can move it. The store has since read `uses` at **2,724 edges, 0 resolved** — the count
+moved with the corpus, the ruling did not.
+
+**CLJ-D99 (2026-12-14) did NOT touch this.** That fix extended the *same* per-file proof to the other two
+kinds that name a class — `implements` and `instantiates` — precisely because CLJ-EX6 had been *measured on
+`uses`* and written only there. `uses` keeps its ruling and its zero.
 
 What was wrong is narrower: 50 rows carried **no decision at all** (no `bindingPolicy`, no `isExternalTarget`,
 no `externalReason`), so they counted as GAP — an undone job — when the analyzer either knew the answer or
@@ -373,7 +402,7 @@ Run against the fixed analyzer it exits **0** (42 claimed); with the fix reverte
 | extended-value construct census | `validation/m14/measurements/clojure-extended-types-census.json` |
 | grammar binding + node inventory | `validation/m14/measurements/clojure-grammar-binding.json`, `…/clojure-grammar-nodes.json` |
 | the declaration the completion gate reads | `validation/m14/instruments/clojure/incoming-declaration.json` |
-| fixtures / mutants | `validation/m14/fixtures/clojure/` (89) · `script/m14/mutate-analyzer.ts` (114/114) |
+| fixtures / mutants | `validation/m14/fixtures/clojure/` (90) · `script/m14/mutate-analyzer.ts` (114/114) |
 | wrong-bound rows / audited violations | `validation/m14/measurements/clojure-false-resolution-census.json`, `…/clojure-edge-truth-audit.json` (485 · 1) |
 | the correctness gate | `script/m14/clojure/correctness-ratchet.ts` (+ `…/clojure-correctness-thresholds.json`) |
 | parity, per label | `script/m14/clojure/parity.ts` (replaces the F5 harness that stopped finishing) |
