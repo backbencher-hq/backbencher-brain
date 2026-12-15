@@ -1500,6 +1500,23 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
           const qualified = t.type === "qualified_type" ? t.text : undefined
           const dot = qualified ? qualified.lastIndexOf(".") : -1
           const target = qualified && dot > 0 ? qualified.slice(dot + 1) : t.text
+          // ── EVERY TYPE REFERENCE CARRIES ITS OWN SHAPE, NOT ONLY THE QUALIFIED ONES ────────────
+          //
+          // `qualifiedType` above is written only when the use is spelled `pkg.Type`. An UNQUALIFIED
+          // use (`AllocMetric`, `*TaskState`, `[]string`) recorded NO expression field at all, so a
+          // downstream reader could not tell "the analyzer did not record a shape" from "there is no
+          // shape to record" — and the stdlib-promoted receiver pass counted those rows as analyzer
+          // debt they are not.
+          //
+          // MEASURED on the nomad store: 814 rows carry none of callExpression / selectorText /
+          // qualifiedType, and 920 more carried only qualifiedType. Of the 814, this emission is the
+          // single fix for every construct that reaches here — the text is already on the node
+          // (`t.text`), it was simply never published.
+          //
+          // The key is `typeExpression`, deliberately NOT `qualifiedType`: reusing that name would
+          // make an unqualified use look qualified to every existing reader that tests it, and the
+          // R10 separator contract is measured on exactly those readers.
+          const typeExpression = String(t.text ?? "")
           const key = `${source}|${target}|${relType}`
           if (emitted.has(key)) continue
           emitted.add(key)
@@ -1526,6 +1543,7 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
             metadata: {
               relationshipType: relType,
               ...(qualified ? { qualifiedType: qualified } : {}),
+              ...(typeExpression.length > 0 ? { typeExpression } : {}),
               ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
               // The same proof in the key the STORE reads. `qualified` is the written
               // `pkg.Type` text and `stdlibModule` is that package's stdlib path, so the
@@ -4947,6 +4965,14 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
             relationshipType: construct,
             ...extra,
             ...(raw !== leaf ? { qualifiedType: raw } : {}),
+            // THE SAME FIX AS THE DECLARATION-POSITION EMIT ABOVE, for this second emission path.
+            // `qualifiedType` is written only when the use is spelled `pkg.Type`; an UNQUALIFIED use
+            // (`K`, `S`, `ServerError`, `*ObjectList`) recorded no shape at all, so a downstream
+            // reader could not distinguish "no shape recorded" from "no shape exists". MEASURED:
+            // 17 of 72 type-reference rows on three corpus files carried no expression field, and
+            // every one of them is this path (go_type_argument, go_type_assertion,
+            // go_type_switch_case, go_builtin_type_argument).
+            ...(raw.length > 0 ? { typeExpression: raw } : {}),
             reasonCode: "type_named_in_expression_position_read_as_a_leaf",
             bindReason: "type_named_in_expression_position_read_as_a_leaf",
           },
@@ -5140,6 +5166,11 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
           const names: string[] = []
           collect(args, names)
           const src = this.resolveGoWorkSource(node)
+          // The type-argument LIST's own text is the shape: `Box[string]` -> `[string]`. Recorded
+          // once per list rather than per leaf, because every leaf in this list was written as part
+          // of the same expression — the third emission path needing the fix (17 rows measured on
+          // three corpus files, all of them this or the assertion/switch path).
+          const argListText = String(args.text ?? "")
           for (const leaf of names) {
             const key = `${src}|${leaf}|arg`
             if (seen.has(key)) continue
@@ -5153,6 +5184,7 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
               ...(at ? { line_number: at } : {}),
               metadata: {
                 relationshipType: "go_type_argument",
+                ...(argListText.length > 0 ? { typeExpression: argListText } : {}),
                 reasonCode: "type_argument_of_an_instantiation_read_as_a_leaf",
                 bindReason: "type_argument_of_an_instantiation_read_as_a_leaf",
               },
