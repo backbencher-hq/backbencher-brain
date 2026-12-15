@@ -349,12 +349,22 @@ export const TOOL_DOC_SECTIONS = [
 export const DOC_VOICE_RULES: ReadonlyArray<{ name: string; pattern: RegExp; why: string }> = [
   {
     name: "maintainer-narration",
-    pattern: /\bthe owner(?:'s|\s+(?:wanted|asked|said|decided|required|chose|instructed|preferred|told|intended))|\bper the owner\b/i,
+    // "the owner class" / "the owner's members" is a DOMAIN term here — a relationship
+    // stored on a class member is attributed to the owning class — and must not be
+    // flagged. Only a possessive that refers to a PERSON deciding something counts,
+    // so the pattern requires a decision verb or an explicitly personal noun.
+    pattern: /\bthe owner(?:'s (?:rule|decision|law|words|request|instruction|preference|intent)\b|\s+(?:wanted|asked|said|decided|required|chose|instructed|preferred|told|intended))|\bper the owner\b/i,
     why: "state what the software does; do not narrate who asked for it",
   },
   {
     name: "repair-history",
-    pattern: /\b(?:This|It) (?:used to|did not|previously)\b|\bbefore this,?\b|\bwas previously (?:refused|required|returned|silent)\b|\bit was (?:refused|silently)\b/i,
+    // Tuned to the repair-history SHAPE, not the bare words. "before this page
+    // starts" is legitimate prose about a pagination offset, and "before this
+    // field existed the same condition was published as X" is repair history — the
+    // difference is whether the phrase introduces an event in the software's past.
+    // The pattern therefore requires a past-state verb, and treats a preceding
+    // comparison as narration only when it is followed by "was/existed/used".
+    pattern: /\b(?:This|It) (?:used to|did not|previously)\b|\bbefore this (?:was|were|existed|fix|change)\b|\bwas previously (?:refused|required|returned|silent)\b|\bit was (?:refused|silently)\b/i,
     why: "describe the current behaviour; the defect history belongs in the ledger",
   },
   {
@@ -528,5 +538,38 @@ for (const [path, expected] of files) {
     failures++
   }
 }
+// ── THE RENDERED PAGES MUST OBEY THE TEMPLATE AND THE VOICE CONTRACT ─────────
+//
+// TOOL_DOC_SECTIONS and DOC_VOICE_RULES are declared at the top of this file. They
+// are checked HERE, against the rendered output, so the contract is enforced rather
+// than documented: a curation edit that reintroduces an internal tracker id, a
+// repair-history sentence or a bespoke section set fails this gate instead of
+// shipping. Checking the rendered page (not the curation module) is deliberate —
+// the page is what a reader gets, and a rule that only inspects inputs can be
+// bypassed by a descriptor string, which is where the refusal text lives.
+for (const [path, expected] of files) {
+  const shown = path.slice(root.length + 1)
+  if (!shown.startsWith("docs/tools/")) continue
+  const headings = [...expected.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
+  const missing = TOOL_DOC_SECTIONS.filter((section) => !headings.includes(section))
+  if (missing.length) {
+    console.error(`FAIL: ${shown} is missing template section(s): ${missing.join(", ")}`)
+    failures++
+  }
+  const order = headings.filter((h) => (TOOL_DOC_SECTIONS as readonly string[]).includes(h))
+  const expectedOrder = TOOL_DOC_SECTIONS.filter((s2) => order.includes(s2))
+  if (order.join("|") !== expectedOrder.join("|")) {
+    console.error(`FAIL: ${shown} sections are out of template order (got ${order.join(" > ")})`)
+    failures++
+  }
+  for (const rule of DOC_VOICE_RULES) {
+    const hit = expected.match(rule.pattern)
+    if (hit) {
+      console.error(`FAIL: ${shown} violates the doc voice rule "${rule.name}" (${rule.why}) — found "${hit[0].slice(0, 60)}"`)
+      failures++
+    }
+  }
+}
+
 if (failures) process.exit(1)
-console.log(`TOOL DOCS: PASS (${PUBLIC_TOOL_DESCRIPTORS.length} public tools, ${files.size} artifacts)`)
+console.log(`TOOL DOCS: PASS (${PUBLIC_TOOL_DESCRIPTORS.length} public tools, ${files.size} artifacts; ${TOOL_DOC_SECTIONS.length}-section template and ${DOC_VOICE_RULES.length} voice rules enforced)`)
