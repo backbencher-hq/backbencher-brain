@@ -1825,3 +1825,86 @@ measured, refused tonight.
 
 **Java also proved itself rewrite-proof:** counting by `bindingBasis` vs `bindingPolicy` gives identical
 buckets, because its 302,072 resolved rows carry a basis and **no policy at all**.
+
+---
+
+## ROUND 22 — THE CAMPAIGN'S MAP: FIFTEEN STORES, ONE QUERY, ONE MANDATORY CONTROL
+
+### The table
+
+| language | GAP | symbol-scoped | ctrl-present | ctrl-n | ctrl % | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| typescript | 3,205 | 2,678 | 253,536 | 287,932 | 88.1% | corpus boundary |
+| javascript | 17,354 | 3,153 | 167,451 | 246,375 | 68.0% | corpus boundary |
+| java | 16 | 7 | 225,897 | 480,461 | 47.0% | corpus boundary |
+| kotlin | 5,609 | 5,045 | 23,388 | 55,282 | 42.3% | corpus boundary |
+| swift | **0** | 0 | 4,861 | 8,269 | 58.8% | **clean** |
+| go | 7,628 | 7,533 | 143,338 | 185,416 | 77.3% | corpus boundary |
+| **rust** | 3,245 | 3,150 | **31** | 7,001 | **0.4%** | **UNPROVEN — control inert** |
+| ruby | 1,764 | 1,187 | 1,493 | 7,438 | 20.1% | corpus boundary |
+| python | 1,064 | 1,064 | 2,943 | 6,137 | 48.0% | corpus boundary |
+| c | 7,662 | 6,351 | 4,109 | 16,552 | 24.8% | corpus boundary |
+| cpp | 3,812 | 2,954 | 2,783 | 6,851 | 40.6% | corpus boundary |
+| csharp | 2,328 | 2,299 | 49,211 | 64,092 | 76.8% | corpus boundary |
+| **elixir** | 81 | 79 | **12** | 1,177 | **1.0%** | **UNPROVEN — control inert** |
+| dart | 23,445 | 23,432 | 176,599 | 272,529 | 64.8% | corpus boundary |
+| r | 2,398 | 2,344 | 2,238 | 7,423 | 30.1% | corpus boundary |
+| **FLEET** | **79,611** | **61,276** | **1,057,890** | **1,652,935** | **64.0%** | 13 boundary · 1 clean · 2 unproven |
+
+**Zero of 61,276 symbol-scoped GAP rows — in any of the fifteen stores — names a declaration that store
+holds.**
+
+### The control caught two languages that would have been falsely certified clean
+
+**rust control = 31/7,001 (0.4%) and elixir 12/1,177 (1.0%).** I verified rust independently:
+
+```
+rust distinct symbol names                 2,736   (for 156 files)
+rust unresolved rows                       6,889
+leaf present                                  17   (0.2%)
+verdict: CONTROL INERT — the join cannot discriminate
+```
+
+**Their symbol tables are too sparse for a bare-name join to bite** (rust's leaves are `collect`/`iter`/
+`PathBuf`; elixir's include non-declaration "names" like `v1.13.4 (2022-03-10)`). **Their zero is
+CONSISTENT WITH a corpus boundary but UNPROVEN** — marked so, not counted as clean.
+
+**This is the failure mode I warned about all night, caught by the instrument the warning asked for.**
+A join that returns zero on everything proves nothing, and two of fifteen nearly were.
+
+### And the same class of defect caught in the instrument's own first pass
+
+**339 file-level GAP rows "appear present" and every one is a name collision:** cpp `#include <string>`
+matching a symbol named `string`, `#define` macro tokens (`FMT_HAS_INCLUDE`, `WIN32_LEAN_AND_MEAN`),
+ruby bare `it`, rust `#[cfg(feature=...)]` path segments. **Verdict taken on symbol-scoped rows only.**
+The lane caught its own first version doing the same thing (joining 3,153 rows while quoting a 17,354
+GAP) and reconciled all fifteen populations before reporting.
+
+### Control validated against the lanes' published numbers
+
+**c 3,937/15,059 and cpp 2,329/5,824 reproduce exactly.** *"That is the evidence the query is the same
+one, not a lookalike."* R's control reads 2,238 over the fuller population against the lane's published
+1,988 of 7,182 — a scope difference, not a disagreement.
+
+### The generalisation my dart diagnosis predicted, now proven rather than assumed
+
+**The seven guard defects (~277,427 rows) and this GAP (79,611) are categorically disjoint, and the store
+proves it:** the guard behind dart's 68,561 operates on rows with
+`bindingPolicy='refused-r1-bare-leaf-unscoped'` — a **by_design** row. In the wide dart store that
+population is **40,765 rows and 0 still have `target_symbol_id IS NULL`**; every one got bound. **A GAP
+row is `target_symbol_id IS NULL` AND all policy keys NULL, so a guard row cannot be a GAP row.**
+
+**So the uniqueness test's inverse-proportionality is not a dart bug** — it is the signature of a
+resolver tuned against an incomplete corpus, and every language's guard carries the same latent
+instability.
+
+### Where the work actually is
+
+**dart 23,445 (29.4%) + javascript 17,354 (21.8%) = 51.2% of fleet GAP in two stores, both corpus
+boundary.** Resolver work aimed at "the GAP" is aimed at two corpora. **java is 16 rows from finished and
+swift is at 0.**
+
+**And the caveat cuts in our favour:** seven stores are `partial`, which biases the join toward
+present=0. The eight `complete` stores cover 8 of 15 verdicts and carry no such bias. **The lane refuses
+to quote the ceiling as closure** — dart's own answer was 48.7% of its GAP, not 100%, because half the
+residue was instance members and enum values no corpus widening resolves.
