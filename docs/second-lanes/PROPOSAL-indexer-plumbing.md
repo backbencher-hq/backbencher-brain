@@ -156,6 +156,31 @@ A cheap version of that invariant would have caught all four before any oracle e
 phase, assert that the count of bound rows is non-decreasing across the refusal passes, and fail loudly with
 the pass name when it is not.
 
+### The invariant, built and measured — and my first version of it was wrong
+
+`validation/second-lanes/instrument/stage-invariant.ts` reads a COMPLETED store and reports every refusal
+class the pipeline withdrew, with its size. It needs no corpus, no oracle and no model of any language.
+
+**My first threshold was the withdrawal RATE, and it was useless.** php measured **11.67%** withdrawn against
+78,603 bound rows — a comfortable PASS — while the largest single class in that store,
+`refused-r1-bare-leaf-unscoped` at **7,891 rows**, is precisely the defect the php patch exists to fix. **A
+ratio is diluted by every other row in the store; the ratio hid the thing it was written to find.**
+
+**The check that works is per-class and absolute:** any single refusal class holding more than 5% of the
+store's bound rows is named loudly, with the note that *named is not the same as justified*. On php it prints:
+
+```
+WARN  a single refusal class holds more than 5% of this store's bound rows:
+          7891  refused-r1-bare-leaf-unscoped  (10.04% of bound)
+```
+
+That is the correct shape of the instrument: it does not decide whether the withdrawal is a bug — it makes the
+largest unexplained decision in the store impossible to miss, which is what none of the four lanes had.
+
+Measured across the lanes: php 11.67% withdrawn, largest class 10.04% of bound (the known defect) · lua
+12.49% withdrawn, largest class 41 rows (correctly small). **Both behaviours are right**, and the instrument
+distinguishes them without knowing a single thing about either language.
+
 ## What the owner has to decide
 
 1. **Apply defect 2 first.** It is one call, it is the cheapest, and it unlocks a lane that is otherwise
