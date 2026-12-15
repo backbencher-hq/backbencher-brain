@@ -1,0 +1,29 @@
+{
+ "baseline": {
+  "wrong": 0,
+  "decided": 5496,
+  "rate": 0
+ },
+ "plantTarget": {
+  "n": 5494,
+  "caught": 5494,
+  "refused": 0,
+  "falsePasses": 0,
+  "skipped": 2,
+  "skippedByReason": {
+   "unbound (no target_symbol_id to repoint)": 2
+  }
+ },
+ "plantText": {
+  "n": 5496,
+  "stopped": 5496,
+  "falsePasses": 0,
+  "skipped": 0
+ },
+ "controlOpen": {
+  "matched": 5496,
+  "of": 5496
+ },
+ "originalsUnchanged": true,
+ "pass": true
+}

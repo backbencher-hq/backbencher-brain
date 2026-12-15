@@ -16,13 +16,21 @@
 //
 // Undecidable rows are counted and EXCLUDED, never folded in as pass or fail (R2).
 //
-//   npx tsx validation/second-lanes/graphql/oracle-schema.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/graphql/oracle-schema.ts <brain.db> <corpus root> [--verdicts <out.json>]
+//
+// `--verdicts <out.json>` writes ONE verdict per decided row ({rowId: "ok"|"wrong"|"unverifiable"}) and
+// does NOT change the printed aggregates. The falsifier (falsify-schema.ts) re-runs this oracle on
+// copies of the store and corpus with a planted target or a blanked source line; for either plant to
+// be observable, verdict mode checks the row's cited source line and the bound symbol's identity.
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
 const dbPath = process.argv[2]!
 const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/gql-genqlient"
+const verdictIdx = process.argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined
+if (verdictIdx >= 0 && !verdictsPath) throw new Error("--verdicts requires an output path")
 const db = new Database(dbPath, { readonly: true })
 
 // ── corpus scan: the SCHEMA, read independently of the store ───────────────────────────────────────
@@ -130,11 +138,36 @@ const GRAPHQL_SCALARS = new Set(["String", "Int", "Boolean", "ID", "Float"])
  *  what distinguishes `Bogus` (declared nowhere) from `UnknownScalar` (declared in its own file). */
 const declaredAnywhere = new Set(types.map((t) => t.name))
 
+// ── per-row evidence/identity helpers (verdict mode) ──────────────────────────────────────────────
+// The falsifier plants a wrong target in the store (plant-target) and blanks a source line in the
+// corpus (plant-text). For either plant to be visible the oracle must look at the row's OWN cited
+// source line and at the target symbol's identity — not just `target_symbol_id IS NOT NULL`.
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const wordRe = (word: string): RegExp => new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(word)}(?![A-Za-z0-9_])`)
+const lineCache = new Map<string, string[] | null>()
+function sourceLine(rel: string, ln: number | null): string | null {
+  if (!rel || !ln) return null
+  if (!lineCache.has(rel)) {
+    try {
+      lineCache.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n"))
+    } catch {
+      lineCache.set(rel, null)
+    }
+  }
+  const ls = lineCache.get(rel)
+  if (!ls || ln < 1 || ln > ls.length) return null
+  return ls[ln - 1]!
+}
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+
 // ── store side ────────────────────────────────────────────────────────────────────────────────────
 const rels = db
   .prepare(
     `SELECT r.id, r.relationship_type t, r.target_external te, r.target_symbol_id tsid,
             json_extract(r.metadata,'$.bindingPolicy') bp, r.source_symbol_id,
+            r.line_number ln, r.source_external se,
             (SELECT sf.relative_path FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
               WHERE ss.id = r.source_symbol_id) AS srcfile
        FROM brain_relationship r
@@ -145,13 +178,19 @@ const rels = db
 
 let arm1 = 0, arm1Miss = 0, arm1Un = 0
 let arm2 = 0, arm2Miss = 0, arm2Un = 0
-let arm3 = 0, arm3Wrong = 0
+let arm3 = 0, arm3Wrong = 0, arm3Un = 0
 const arm3Rows: string[] = []
 
 // ARM 2 needs the set of (type, field) pairs the STORE holds as resolved children.
 const storeChildren = new Set<string>()
 const symName = new Map<string, string>()
 for (const s of db.prepare(`SELECT id, name FROM brain_symbol`).all() as any[]) symName.set(s.id, s.name)
+const symInfo = new Map<string, { name: string; qname: string; type: string; owner: string | null; file: string }>()
+for (const s of db
+  .prepare(`SELECT s.id, s.name, s.qualified_name q, s.symbol_type st, s.owner_symbol_id o, f.relative_path p
+              FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id`)
+  .all() as any[])
+  symInfo.set(s.id, { name: s.name, qname: s.q ?? "", type: s.st, owner: s.o ?? null, file: s.p })
 // --- ARM 2'S KEY WAS BUILT FROM THE WRONG COLUMN, AND IT SAW OTHER LANGUAGES -------------------
 //
 // The first version keyed a resolved child as `${target_external}|${childName}` — but on a RESOLVED row
@@ -172,12 +211,35 @@ for (const r of rels) {
   if (childName && srcName) storeChildren.add(`${srcName}|${childName}`)
 }
 
+// Per-row verdict for an ARM 2 field: the `contains` row whose target_external is `Type.field` and
+// whose source symbol is the type declaration. Baseline ARM 2 is keyed on storeChildren from symbol
+// names; this map only attaches a row id and evidence to the field being scored.
+const arm2RowsByTe = new Map<string, any[]>()
+for (const r of rels) {
+  if (r.t !== "contains") continue
+  const sf = typeof r.srcfile === "string" ? r.srcfile : ""
+  if (!isGraphqlPath(sf)) continue
+  const te = typeof r.te === "string" ? r.te : ""
+  if (!te) continue
+  const a = arm2RowsByTe.get(te) ?? []
+  a.push(r)
+  arm2RowsByTe.set(te, a)
+}
+function arm2RowFor(type: string, field: string): any | null {
+  const cands = arm2RowsByTe.get(`${type}.${field}`) ?? []
+  const match = cands.filter((r) => symName.get(r.source_symbol_id) === type)
+  return match.length === 1 ? match[0] : null
+}
+
 for (const r of rels) {
   const target = String(r.te ?? "")
   if (target === "") { arm1Un++; continue }
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
   const sf = typeof r.srcfile === "string" ? r.srcfile : ""
   if (sf === "") { arm1Un++; continue }
+  const srcRel = typeof r.srcfile === "string" && r.srcfile.length > 0
+    ? r.srcfile
+    : typeof r.se === "string" && r.se.length > 0 ? r.se : ""
   // --- THE ROW MUST COME FROM A GRAPHQL DOCUMENT --------------------------------------------
   //
   // This corpus is a Go project with `.graphql` fixtures beside generated Go. The store holds rows from
@@ -232,8 +294,14 @@ for (const r of rels) {
     //
     // The scan above registers every declaration in the corpus, so the check is: is this name declared
     // ANYWHERE the scanner saw? If yes, it is not a dependent type and this arm has no opinion.
-    if (isFixture && bareTypeName && !isIntrospection && !declaredAnywhere.has(target)) { arm3++; if (bound) { arm3Wrong++; arm3Rows.push(`${r.t}:${target}:${sf}`) } }
-    else arm1Un++
+    if (isFixture && bareTypeName && !isIntrospection && !declaredAnywhere.has(target)) {
+      const line = sourceLine(srcRel, r.ln)
+      if (line === null || line.trim() === "") { arm3Un++; decide(r.id, "unverifiable"); continue }
+      if (!wordRe(target).test(line)) { arm3Un++; decide(r.id, "unverifiable"); continue }
+      arm3++
+      if (bound) { arm3Wrong++; arm3Rows.push(`${r.t}:${target}:${sf}`); decide(r.id, "wrong"); continue }
+      decide(r.id, "ok")
+    } else arm1Un++
     continue
   }
   if (isFixture) { arm1Un++; continue }
@@ -250,8 +318,34 @@ for (const r of rels) {
   const typeBearing = r.t === "implements" || r.t === "overrides" || r.t === "contains"
   const declaredAsType = declaredTypes.has(target)
   if (!declaredAsType || typeBearing) {
+    if (!bound) {
+      // Baseline miss, kept: an unbound type reference is a wrong decision. Evidence is still read so
+      // a blanked line becomes a refusal rather than a false catch.
+      const line = sourceLine(srcRel, r.ln)
+      if (line === null || line.trim() === "" || !wordRe(target).test(line)) {
+        arm1Un++
+        decide(r.id, "unverifiable")
+        continue
+      }
+      arm1++
+      arm1Miss++
+      decide(r.id, "wrong")
+      continue
+    }
+    const line = sourceLine(srcRel, r.ln)
+    if (line === null || line.trim() === "") { arm1Un++; decide(r.id, "unverifiable"); continue }
+    if (!wordRe(target).test(line)) { arm1++; arm1Miss++; decide(r.id, "wrong"); continue }
+    const sym = symInfo.get(r.tsid)
+    if (!sym) { arm1Un++; decide(r.id, "unverifiable"); continue }
+    // Identity: the bound symbol must be a declaration of THAT type name in a corpus document.
+    const declaredInSymFile = (typeByName.get(target) ?? []).some((t) => t.file === sym.file)
+    const typeLike =
+      sym.type === "interface" || sym.type === "class" || sym.type === "type" || sym.type === "input" ||
+      sym.type === "enum" || sym.type === "union" || sym.type === "scalar"
+    const ok = sym.name === target && typeLike && isGraphqlPath(sym.file) && declaredInSymFile
     arm1++
-    if (!bound) arm1Miss++
+    if (!ok) { arm1Miss++; decide(r.id, "wrong"); continue }
+    decide(r.id, "ok")
   } else {
     // a declared type named from a field position: the analyzer may legitimately not bind it
     arm1Un++
@@ -276,8 +370,35 @@ for (const t of types) {
   if (t.kind === "union" || t.kind === "scalar" || t.kind === "enum") continue
   if ((declCount.get(t.name) ?? 0) > 1) { arm2Un += t.fields.length; continue }
   for (const field of t.fields) {
+    const hit = storeChildren.has(`${t.name}|${field}`)
+    const row = arm2RowFor(t.name, field)
+    if (!row) {
+      arm2++
+      if (!hit) arm2Miss++
+      continue
+    }
+    const srcRel = typeof row.srcfile === "string" && row.srcfile.length > 0
+      ? row.srcfile
+      : typeof row.se === "string" && row.se.length > 0 ? row.se : ""
+    const line = sourceLine(srcRel, row.ln)
+    if (line === null || line.trim() === "") { arm2Un++; decide(row.id, "unverifiable"); continue }
+    if (!wordRe(field).test(line)) { arm2++; arm2Miss++; decide(row.id, "wrong"); continue }
+    if (!hit) { arm2++; arm2Miss++; decide(row.id, "wrong"); continue }
+    const sym = symInfo.get(row.tsid)
+    if (!sym) { arm2Un++; decide(row.id, "unverifiable"); continue }
+    const owner = symInfo.get(row.source_symbol_id)
+    // Evidence: the row's cited line names the field. Identity: the bound child is that field,
+    // owned by that type's declaration symbol, in the same corpus document.
+    const ok =
+      sym.name === field &&
+      sym.owner === row.source_symbol_id &&
+      sym.file === t.file &&
+      isGraphqlPath(sym.file) &&
+      owner?.name === t.name &&
+      owner?.file === t.file
     arm2++
-    if (!storeChildren.has(`${t.name}|${field}`)) arm2Miss++
+    if (!ok) { arm2Miss++; decide(row.id, "wrong"); continue }
+    decide(row.id, "ok")
   }
 }
 
@@ -297,12 +418,13 @@ console.log(`  corpus: ${files.length} documents · ${types.length} type declara
 console.log(`  ARM 1 plant-target : ${arm1} decided · ${arm1Miss} reference(s) NOT bound`)
 console.log(`  ARM 2 plant-plant  : ${arm2} decided · ${arm2Miss} declared field(s) not a resolved child`)
 console.log(`  ARM 3 control-open : ${arm3} decided · ${arm3Wrong} WRONGLY bound`)
-console.log(`  undecidable (excluded): ${arm1Un + arm2Un}`)
+console.log(`  undecidable (excluded): ${arm1Un + arm2Un + arm3Un}`)
 console.log(`  DECIDED ${decided} · WRONG ${wrong} · wrong-rate ${Number.isNaN(rate) ? "n/a" : rate.toFixed(3) + "%"}`)
 console.log(
   decided >= 500
     ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 db.close()
 process.exit(0)
