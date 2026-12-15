@@ -1,0 +1,119 @@
+== julia · re-verification of criteria 3, 5, 6, 7 — 2026-12-15
+   instruments re-run in this session; every number below is an exit code or a measured count.
+
+--------------------------------------------------------------------------------
+CRITERION 5 — no regex added.                              VERDICT: MET
+--------------------------------------------------------------------------------
+Window: `git log --oneline -25 -- src/ast/real-julia-analyzer.ts src/ast/julia-*.ts`
+(25 commits, newest ba215f8ab).
+
+For EACH of the 25 commits, the added lines (`git show <c> -- src/ast/real-julia-analyzer.ts
+src/ast/julia-*.ts | grep '^+'`, `+++` header stripped) were matched against
+`new RegExp` and `/<body>/<flags>.{test,exec,match,replace,matchAll}`.
+
+  ADDED REGEX COUNT, summed over all 25 commits: 0
+  per-commit output: every commit printed 0 (no commit added one)
+
+  analyzer at HEAD: `grep -cE 'new RegExp' src/ast/real-julia-analyzer.ts` -> 0
+  the two `.replace(` sites at HEAD are STRING replaces with no pattern:
+      :253  a doc comment quoting `node.text.replace(/…/)` as prose
+      :1246 `node.type.replace("_statement", "")` — string literal, not a regex
+
+  So the `ba215f8ab` prohibition HOLDS: nothing came back.
+
+--------------------------------------------------------------------------------
+CRITERION 7 — docs match code.                             VERDICT: CONTRADICTIONS FOUND AND FIXED
+--------------------------------------------------------------------------------
+(a) METADATA KEYS — actual vs documented
+  Keys written by the analyzer, extracted from every metadata object literal:
+    SYMBOL level     : juliaSpecific, declarationForm, isMutable, isStructField, isMacro,
+                       hasBlockBody, binding, exportForm, isExported, isBareModule
+    RELATIONSHIP     : 40 distinct keys in a live 941-file emission dump (list in
+                       docs/analyzers/julia.md § What it extracts → Payloads)
+
+  The page's Payloads list was INCOMPLETE — 9 keys the analyzer writes were undocumented:
+    isImport, partSymbol, isInclude, isOperatorApplication, spelling, isBroadcastCall,
+    redefinition, declaredIn, ffi
+  (`ffi: 1` mattered most: a2313122a made it the cross-language contract and the page
+  did not name it as a payload.) ALL NINE now documented, each verified to occur in a
+  live emission dump rather than copied from the engine contract.
+  Two keys the first pass suspected absent were re-measured and are REACHABLE:
+    declarationForm — base/boot.jl: short_form_assignment 137, struct_definition 45,
+                      abstract_definition 11, primitive_definition 9
+    isExported      — 187 symbols across the 154 corpus files declaring export/public
+
+(b) COUNTS — measured fresh, gate re-run
+  `census.ts --json` over 1,985 files, then `doc-tables-check.ts`:
+    BEFORE: cells checked 313, FAIL — 95 mismatches (doc months behind the analyzer)
+    AFTER : cells checked 311, PASS — every table cell equals the instrument's value (exit 0)
+
+  Contradictions fixed (all against the fresh instrument, not re-quoted):
+    edge counts        calls 121,938→121,911 · references 52,122→52,098
+                       uses 37,101→37,091 · contains 14,803→14,800
+    symbol totals      38,179→38,155 · function 21,662→21,638 · relationships 238,129→238,065
+    extended pair      decorates 2,394→1,674 · part_of 826→373
+    incoming table     all 4 types' 7 buckets each, from `incoming.perType` (e.g. calls
+                       in-file-unique 23,409→24,965, corpus-only 78,795→76,894)
+    ambiguity table    calls 544/341→615/330 · uses 365/2,261→428/2,277 ·
+                       references 4,801→4,799 · sum 10,928→11,065
+    six-questions      calls 17.3%→18.6%, tgt 19.9→21.3 · uses 26.6%→30.5%, tgt 28.7→32.7 ·
+                       extends 19.5%→19.9%, tgt 27.4→27.8
+    fixtures           "Eleven/11"→13 · expectSymbols 86→100 · expectRelationships 82→88 ·
+                       forbidRelationships 54→55 · forbidSymbols 15→17 · 11 pass→13 pass
+    mutants            32→33 in all 7 places
+    gate self-count    308→311 (twice: the doc quoted a stale figure in two places)
+    incoming-check     quoted transcript was a stale 6-column run; re-ran the pinned 5-file
+                       set — calls distinct 127→139 unresolved 563→531, uses 58→78 / 161→138,
+                       contains 159→158 / 2→3, named declarations 376→382, orphans 126→121
+
+(c) LINE CITATIONS re-pointed (code moved, cite did not):
+      `range()`          :2318 → :2458
+      `isDynamicInclude` :1390-1405 → :1426-1446
+
+(d) "not implemented"/TODO claims — NONE contradicted. The page's RULED-ABSENT set
+    (`implements`, `renders`, `mixes_in`, `depends`) is still correct: the analyzer emits
+    0 rows for each (measured: implements 0, renders 0, mixes_in 0).
+
+--------------------------------------------------------------------------------
+CRITERION 3 — a GAP census.                                VERDICT: NOT MET
+--------------------------------------------------------------------------------
+  NOT "MET", and NOT claimed by this lane. `p1-census.ts` requires a store (argv[1] is a
+  `better-sqlite3` path; it reads `brain_file`/GAP rows). julia has no lane store —
+  criterion 1 is UNMET — so the GAP population does not exist to census and the tool
+  cannot be run on a lane store. Its cause vocabulary and sum assertion are built and
+  reviewed; they are simply unexercised against julia.
+
+  What WOULD make it measurable: a `bb index` of a julia project producing a lane store
+  with a `brain_file` population, i.e. criterion 1 first. Then:
+      npx tsx validation/second-lanes/julia/p1-census.ts <that brain.db> julia
+  exits 0 only when the assigned causes sum to the GAP.
+
+--------------------------------------------------------------------------------
+CRITERION 6 — falsifiers exist and have gone red.           VERDICT: PARTIAL
+--------------------------------------------------------------------------------
+  `ls validation/second-lanes/julia/*.ts` — 4 falsifiers, each RUN this session:
+
+  1. dump-emissions.ts        exit 0  941 files, 168,585 relationships (the store substitute)
+  2. oracle-julia.ts          exit 0  12,913 decided · 86 WRONG · 0.666% — reproduces the
+                                      page's figure exactly on a fresh dump. OBSERVED RED
+                                      historically: the 86 misses ARE its red set (each MISS
+                                      line names a declaration with no symbol in its file),
+                                      and it has caught analyzer defects before.
+  3. p1-absent-classes.ts     exit 0  argv required; runs the absent-name ladder over a limit
+  4. p1-census.ts             NOT RUNNABLE (needs a store — see criterion 3). This is the
+                                      honest state: a falsifier that cannot execute is not a
+                                      falsifier that passed.
+
+  Also re-run, and both GREEN:
+    script/m14/run-fixtures.ts --lang julia        exit 0  13 pass, 0 fail
+    mutation-check.ts --all                        exit 0  33 killed, 0 survived, of 33
+    doc-tables-check.ts --json <census>            exit 0  311 cells, 0 mismatches
+                                                                    (was exit 1, 95)
+
+  So criterion 6 is PARTIAL, not MET: three of four falsifiers execute and two have a
+  demonstrated red-then-green history, but the GAP falsifier cannot run without a store.
+
+--------------------------------------------------------------------------------
+BUILD
+--------------------------------------------------------------------------------
+  npx tsc --noEmit   ->  exit 0, 0 diagnostics

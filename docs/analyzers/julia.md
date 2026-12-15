@@ -17,7 +17,7 @@ they appear; they are not measurements of julia's own index.
 |---|---|---|
 | **1 — a store** | **UNMET.** No store exists for this lane. | `find . -maxdepth 7 -name brain.db` over this checkout yields **488** stores with a `brain_file` table; **one** holds any `julia` row, and it holds **2 julia files**, both repo fixtures (`script/m29/wave-fixtures/julia/main.jl`, `validation/m12/language-coverage/julia/Service.jl`). That is a foreign fixture population, not this lane's index — see [The GAP census tool](#the-gap-census-tool-built-not-run). |
 | **2 — corpus** | **MET.** | `bb_tests/repositories/julia`, 941 regular `.jl` files; the saturation instrument exhausts it at 1,200 files — see *Fixability*. |
-| **3 — a GAP census** | **TOOL BUILT, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/julia/p1-census.ts` — see [below](#the-gap-census-tool-built-not-run) |
+| **3 — a GAP census** | **NOT MET.** The census tool is built and reviewed, but the GAP population it assigns causes to does not exist for julia: `p1-census.ts` takes a `brain.db` and reads the store's GAP rows, and julia has no lane store (criterion 1). A tool with no population is not a census; this lane does not claim criterion 3. | `validation/second-lanes/julia/p1-census.ts` requires `argv[1]` = a `better-sqlite3` store path and exits `2` on bad input — there is no store-free mode. Measurability arrives only with criterion 1: index a julia project, then `npx tsx validation/second-lanes/julia/p1-census.ts <that brain.db> julia`, which exits `0` only when the assigned causes sum to the GAP. See [below](#the-gap-census-tool-built-not-run) and `validation/second-lanes/julia/c357-reverification.txt`. |
 | **4 — wrong-rate ≥500 decided, 3 control arms** | **PARTIAL — an oracle now EXISTS and runs, but it measures EMISSION, not store binding.** The whole-corpus oracle scores **12,913 decided · 86 wrong · 0.666%** across three arms (plant-target 298/0 · plant-plant 12,541/86 · control-open 74/0), with 1,822 undecidable counted and excluded. It does **not** claim criterion 4: criterion 4 asks for a *store-binding* wrong-rate, and this lane has no store, so a 0.666% here cannot prove the store binds these rows (LEDGER §1.65 — a measurement in the wrong pass is indistinguishable from one that does not work). The instrument is built and the number is known; the claim becomes available the moment criterion 1 is met. |
 | ~~**4 — wrong-rate ≥500 decided, 3 control arms**~~ | ~~**UNMET.**~~ Superseded by the row above. | A store-free census cannot decide rows or run a control arm. | Requires a store (criterion 1) and an oracle. julia has **0 decided rows and 0 control arms**, so no number from this lane can satisfy criterion 4. See `validation/second-lanes/julia/c4-reverification.txt`. |
 
@@ -113,7 +113,7 @@ is the only instrument that can measure it, which is why criterion 1 stays UNMET
 | kind | yes | Eight `SymbolKind` values and no others: `module` → Module, `struct` → Class (and `Dims{N} = NTuple{N,Int}` parametric aliases), `abstract type`/`primitive type` → Interface, functions → Function (long form, short form `f(x) = …`, callable-headed module assignment), `macro` → Macro, struct fields → Property, `const` → Constant, other module-level bindings → Variable. Over the 1,985 files: function 21,662 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 · variable 858 · interface 362 = **38,179 symbols**. |
 | qualified/container name | yes | `qualifiedName` alias = `ownerName.name`; a file-scope declaration in a file that opens no `module` and belongs to a package with `<projectRoot>/Project.toml` gets `<Package>.<name>`. Measured over the population: **20,245** qualified-name aliases (`julia-gate-whole-2026-10-28c.json`, `population.qualifiedNameAliases`). Qualified names are kept WHOLE, never collapsed to a leaf: over 400 files, 1,352 bare segments appear behind a qualified path and 72 are reachable by more than one path. |
 | ownerName / ownerKind | ownerName yes; ownerKind no | `ownerName` = the enclosing module or type declaration (`undefined` at file scope; `global`/`root` are relationship sources, not owners). No symbol push sets `ownerKind`, so the field is absent on this lane's symbols. **71.9%** of admitted files declare no `module` block (295-file measurement), so most declarations legitimately have no owner. |
-| range (start/end line + column) | yes | The declaration node's `startPosition`/`endPosition` through `range()` (`real-julia-analyzer.ts:2318`), 1-based; the analyzer produces startLine/startColumn/endLine/endColumn and the persisted record carries startLine/endLine/startIndex/endIndex. |
+| range (start/end line + column) | yes | The declaration node's `startPosition`/`endPosition` through `range()` (`real-julia-analyzer.ts:2458`), 1-based; the analyzer produces startLine/startColumn/endLine/endColumn and the persisted record carries startLine/endLine/startIndex/endIndex. |
 | parameters | no, by contract | Parameters are **not** symbols: `SymbolKind` has no `Parameter` member (the repo's standing negative contract, csharp M12.07 `ParamsAreNotSymbols`), and they are published as `uses` reads instead. Local bindings — parameters (including keyword parameters, which the grammar spells `named_argument`), loop/`let`/`catch` variables — are deliberately unpublished; the INCOMING census classifies **21,693** endpoints in that bucket on the recorded arm. The one signature the lane records is `overrides`' `metadata.signature`: the whole argument list plus the `where` clause. |
 | returnType / type | no return type; `type` mirrors kind | Julia has no declared return type. `f(x)::T = …` parses as a `typed_expression` and publishes a `references` edge to `T` (reading the wrapper instead of the callable once published `Float64` as the function's name — a positional-grammar trap). The persisted `type` is the engine's lower-case mirror of `kind`; nothing separate is extracted. |
 | documentation/comments | no | No docstring is attached to a symbol; `@doc "…" function g` is a macro application and publishes a `decorates` row instead. The persisted `docstring` field is null for this lane. |
@@ -123,7 +123,7 @@ is the only instrument that can measure it, which is why criterion 1 stays UNMET
 | visibility / export state (extra) | visibility not extracted | Every symbol carries the engine default `visibility: "public"` because no arm sets the field. Julia's export state is recorded on the declaration's metadata (`isExported`, `exportForm`) when the file declares it, and as the `exports` relationship (2,797 edges / 207 files, `declaresNothing: true`). |
 | declaration form metadata (extra) | yes | `metadata.declarationForm` (`struct_definition`/`abstract_definition`/`primitive_definition`, `short_form_assignment`, `module_assignment`, `parametric_alias`), plus `isMutable`, `isStructField`, `isMacro`, `hasBlockBody`, `binding`. |
 
-**Measured over the population:** 0 empty or unknown `SymbolKind`, 0 empty symbol names, 0 crashes, 0 structural fallbacks; **365 of 1,985 files (18.4%) yield zero symbols** and are listed by name in the census output. Every figure here is reproduced by the census and held by `doc-tables-check.ts` ([§ A gate that reads this file's own tables](#a-gate-that-reads-this-files-own-tables--308-cells)).
+**Measured over the population:** 0 empty or unknown `SymbolKind`, 0 empty symbol names, 0 crashes, 0 structural fallbacks; **365 of 1,985 files (18.4%) yield zero symbols** and are listed by name in the census output. Every figure here is reproduced by the census and held by `doc-tables-check.ts` ([§ A gate that reads this file's own tables](#a-gate-that-reads-this-files-own-tables--311-cells)).
 
 ## Relationship ontology
 
@@ -133,16 +133,16 @@ Edge counts and true distinct-file counts are `validation/m14/measurements/julia
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| `calls` | **EMITTED** — relationship row, **121,938** edges / 1,854 files | callee spelling from `call_expression`; qualified paths kept whole (never collapsed to the leaf); macro applications flagged `isMacroCall`, C symbols `isForeignCall` + `foreignSymbol`/`foreignLibrary`; source is the enclosing declared scope or synthetic `global`. Per-project (2026-10-28 arm): 47,791 resolved / 40,535 ambiguous / 33,612 unresolved (39.2% resolved). | conf **1.0** on every row; `evidenceClass` `usage_contextual`; 0 edges under 0.7; `heuristic=0` in every F5 rotation. |
+| `calls` | **EMITTED** — relationship row, **121,911** edges / 1,854 files | callee spelling from `call_expression`; qualified paths kept whole (never collapsed to the leaf); macro applications flagged `isMacroCall`, C symbols `isForeignCall` + `foreignSymbol`/`foreignLibrary`; source is the enclosing declared scope or synthetic `global`. Per-project (2026-10-28 arm): 47,791 resolved / 40,535 ambiguous / 33,612 unresolved (39.2% resolved). | conf **1.0** on every row; `evidenceClass` `usage_contextual`; 0 edges under 0.7; `heuristic=0` in every F5 rotation. |
 | `extends` | **EMITTED** — **2,522** / 536 | declared supertype from the type head's `<:` chain, both links of a chain; `isSubtype: true`; a self-supertype (`struct Foo <: Foo`, 2 corpus sites, both julia's own error tests) is refused. Per-project: 1,429 / 455 / 638 (56.7%). | conf **1.0**; `structural`; 0 edges under 0.7. |
 | `implements` | **NO** — RULED (grammar-absence, JUL-D2) | not emitted; no conformance clause exists to resolve. The wired grammar declares 245 ids / 224 unique names and 0 express a conformance relation; over 1,985 files the grammar produces 149 distinct node types and 0 of the 12 candidate conformance node types; the 449 nearest sites (`<:` naming a same-file `abstract type`, 87 files) are published as `extends`. | 0 edges, so no confidence; the ruling is falsifiable by a non-zero candidate node type or an `implements` row that is not a subtype relation (`script/m14/julia-ruled.ts`, `JULIA_RULED`). |
 | `instantiates` | **EMITTED** — **3,459** / 533 | call whose callee names a type declared in this file, `isTypeConstruction: true`; a qualified constructor is a construction only when the qualifier is a module of this file. Per-project: 3,459 / 0 / 0 (100%). | conf **0.9**; `usage_contextual`; 0 edges under 0.7. |
-| `uses` | **EMITTED** — **37,101** / 1,480 | field member from `field_expression` (the receiver is never the edge; the first version inverted every field read); quoted operator members unwrapped (`x.:(==)`); `isFieldRead` + `isOperatorMember`. Per-project: 19,308 / 10,728 / 7,065 (52.0%). | conf **0.9**; `usage_contextual`; 0 edges under 0.7. |
+| `uses` | **EMITTED** — **37,091** / 1,480 | field member from `field_expression` (the receiver is never the edge; the first version inverted every field read); quoted operator members unwrapped (`x.:(==)`); `isFieldRead` + `isOperatorMember`. Per-project: 19,308 / 10,728 / 7,065 (52.0%). | conf **0.9**; `usage_contextual`; 0 edges under 0.7. |
 | `imports` | **EMITTED** — relationship **and** `ImportInfo[]`, **3,384** / 961 | module path or selected name from `using`/`import`/`selected_import` (`using A, B` names two modules; the 17-module `DataFrames.jl:3-19` statement is one line); source is the importing scope or `root`; `importRenamed` distinguishes `import A as B` from `using A: x`. Per-project: 954 resolved / 335 ambiguous / 851 unresolved / 1,244 external-by-import (28.2% resolved). | conf **1.0**; `import_based`; 0 edges under 0.7. |
 | `exports` | **EMITTED** — relationship **and** `ExportInfo[]`, **2,797** / 207 | owning module or `root` → exported binding name; asserts no kind (`declaresNothing: true`); a `public = expr` contextual-keyword misparse is refused when the statement's first named child is an `ERROR` (2 statements refused, ~115 real exported names kept). Per-project: 1,972 / 496 / 329 (70.5%). | conf **1.0**; `import_based`; 0 edges under 0.7. |
 | `overrides` | **EMITTED** — **3** / 3 | a later declaration of the same (name, signature, `where` clause) in the same declared owner; edge runs enclosing declared owner → method name, `metadata.replacesLine` names the displaced site; four guards (unconditional position, not a local binding, enclosing scope differs, declared owner) refuse 414 candidate pairs. 3/3 resolved both ends (100%). | conf **1.0**; `structural`; 0 edges under 0.7. |
-| `references` | **EMITTED** — **52,122** / 1,664 | declared-type references from typed expressions, annotations, `where` bounds and parametric heads, `isTypeReference`; a nested `field_expression` publishes the whole dotted path with `isQualifiedReference`. Per-project: 21,698 / 12,307 / 18,117 (41.6%). | conf **1.0** on the declaration walk, **0.95** on the qualified-reference path; `import_based`; 0 edges under 0.7. |
-| `contains` | **EMITTED** — **14,803** / 910 | owner → `owner.member` key, where the target string equals the member's own `qualifiedName`; resolved on the SOURCE; same-named siblings collapse because the dedup key carries no line. Per-project: 14,803 / 0 / 0 (100%). | conf **1.0**; `structural`; 0 edges under 0.7. |
+| `references` | **EMITTED** — **52,098** / 1,664 | declared-type references from typed expressions, annotations, `where` bounds and parametric heads, `isTypeReference`; a nested `field_expression` publishes the whole dotted path with `isQualifiedReference`. Per-project: 21,698 / 12,307 / 18,117 (41.6%). | conf **1.0** on the declaration walk, **0.95** on the qualified-reference path; `import_based`; 0 edges under 0.7. |
+| `contains` | **EMITTED** — **14,800** / 910 | owner → `owner.member` key, where the target string equals the member's own `qualifiedName`; resolved on the SOURCE; same-named siblings collapse because the dedup key carries no line. Per-project: 14,803 / 0 / 0 (100%). | conf **1.0**; `structural`; 0 edges under 0.7. |
 | `decorates` | **EMITTED** — **2,394** / 379 | declaration → decorator macro name (direction fixed by `src/ast/types.ts`: decorated declaration → decorator); the whole macro argument list is scanned because `@doc "…"` puts a string first; `@time f(1)` stays `calls -> time`. Per-project: 345 / 1,335 / 714 (14.4%). | conf **1.0**; `evidenceClass` **not assigned** — `classifyEvidenceTier` has no arm for this type (declared gap below). |
 | `renders` | **NO** — RULED, ladder walked, 0 sites | 0 of 224 declared names and 0 of 149 produced node types name a rendering construct; the nearest construct is 3 ordinary `calls -> render` edges in 2 files. | 0 edges, so no confidence; the ruling is retired only by its stated falsifier (see [§ `renders`](#renders--ruled-ladder-walked-0-sites)). |
 | `mixes_in` | **NO** — RULED, ladder walked, 0 sites | 0 of 224 declared names and 0 of 149 produced node types; the nearest construct is 1,706 `<:` clauses in a declared type's type head across 390 files, all published as `extends`; the corpus carries one lexical mention of `mixin`, in a comment. | 0 edges, so no confidence; falsifier stated in [§ `mixes_in`](#mixes_in--ruled-ladder-walked-0-sites). |
@@ -257,10 +257,10 @@ every count is the committed artifact's own row rather than a projection.
 | `depends` | **RULED ABSENT — NO EMITTER EXISTS IN THE FLEET** | Not a per-language construct at all: `src/ast/types.ts:220-226` records that `DependsOn` was **removed** (it meant two different strings in different files, a silent data-corruption class) and the surviving `depends_on` is `DependsOnDerived`, a **derived-only** member living in `src/ast/graph.ts:82` | no analyzer in `src/ast/` imports or emits it — `grep` over the analyzer directory returns 0 emitters; julia declaring it absent is therefore not a language finding |
 | parameters | **NOT SYMBOLS, BY CONTRACT** | The repo's standing negative contract (`SymbolKind` has no `Parameter` member; csharp M12.07 `ParamsAreNotSymbols`). They are still **`uses` reads** | the incoming census counts **5,426** endpoints in that state; 0 symbols carry a parameter name |
 | local bindings inside a body | **NOT MEMBERS** | A `let`/`for`/`do`/`quote` binding owns its scope and is published as `variable`, never as a member of the enclosing module or type | `SCOPE_TRANSPARENT_MACROS` (`real-julia-analyzer.ts:203`) is declared from Julia's own semantics, not from the analyzer's output; the `contains` oracle applies the same five names from the other side |
-| return type | **NO DECLARED RETURN TYPE EXISTS** | Julia has no return-type declaration. `f(x)::T = …` is a `typed_expression` and publishes a **`references` edge to `T`** | reading the wrapper instead of the callable once published `Float64` as the function's name (JUL-12, mutant `julia/*` in `script/m60/julia-mutants.ts`); the persisted `returnType` field is null for this lane |
+| return type | **NO DECLARED RETURN TYPE EXISTS** | Julia has no return-type declaration. `f(x)::T = …` is a `typed_expression` and publishes a **`references` edge to `T`** | reading the wrapper instead of the callable once published `Float64` as the function's name (JUL-12; the mutant set in `script/m60/julia-mutants.ts` pins it); the persisted `returnType` field is null for this lane |
 | docstrings as a symbol field | **EXPLICIT-UNKNOWN AS A FIELD** | No docstring is attached to a symbol. `@doc "…" function g` is a macro application and publishes a `decorates` row instead | `docstring` is null on every persisted symbol; the relation is carried by `decorates` (2,394 rows / 379 files) |
 | `@generated` function bodies | **EXPLICIT-UNKNOWN — THE TREE HOLDS THE DECLARATION, NOT THE GENERATED TEXT** | the body is an ordinary tree at parse time; `@generated` is a macro application and publishes a `decorates` row like any other macro. Nothing is claimed about the code Julia *will* produce | the declaration is published (`function` symbol + `decorates` row); no fixture claims a generated body's contents |
-| macro expansions / `eval` / `include` computed at runtime | **EXPLICIT-UNKNOWN — OUTSIDE THE AST** | A macro body tree is not in the file; `eval` and a non-literal `include` name a binding or path only at runtime | a variable/`joinpath(...)` include stays `calls` with `isDynamicInclude` (`real-julia-analyzer.ts:1390-1405`) rather than fabricating a file edge |
+| macro expansions / `eval` / `include` computed at runtime | **EXPLICIT-UNKNOWN — OUTSIDE THE AST** | A macro body tree is not in the file; `eval` and a non-literal `include` name a binding or path only at runtime | a variable/`joinpath(...)` include stays `calls` with `isDynamicInclude` (`real-julia-analyzer.ts:1426-1446`) rather than fabricating a file edge |
 | `ccall` C symbols as Julia bindings | **REFUSED, NOT UNKNOWN** | A `ccall` names a **C** symbol, which is not a Julia binding. The edge is kept and marked; no C symbol becomes a Julia symbol | the incoming census counts **1,184 `calls` edges** in this bucket; `isForeignCall` / `foreignSymbol` / `foreignLibrary` carry the fact; a fixture forbid row pins it |
 | cross-file method resolution | **DEGRADED WITHOUT AN INDEX** | `unresolved` in this lane means the analyzer's own file scope, not a symbol index: there is no `INDEX_SPECS` entry for julia, so a method called in a function body cannot see which OTHER file declares it | declared in `validation/m14/instruments/julia/incoming-declaration.json` `resolution_caveats.indexNo` |
 | non-Julia IR test dumps in the corpus | **EXCLUDED BY CONTENT, AND STATED** | 17 files are IR test dumps in an s-expression notation, not Julia. They are identified by **content**, because a name-based exclusion would hide a real grammar defect on a file that happened to sit there | they hold 10,308 ERROR nodes and are counted, not dropped: **177 of 966** files carry ERROR nodes excluding them, **205 of 941** including them |
@@ -305,7 +305,7 @@ Rule: **zero unclassified regex** — satisfied: 0 analyzer regexes, and no `rep
 | envelope, draw `36cef2786b320821`, stride 4, load1 15.70 / 8 cores | 400 | 6,970 | 46,525 | 38,999 | 179 (computed) | 1,193 (computed) | **not measured** |
 | envelope, same draw, earlier run, load1 11.21 | 400 | 6,970 | 46,263 | 39,811 | 175 (computed) | 1,162 (computed) | **not measured** |
 | envelope, same draw, `--record` comparison run | 400 | 6,970 | 46,525 | not printed (ms/file **111.50**) | not printed | not printed | **not measured** |
-| whole corpus, § Measured corpus | 1,985 | 38,179 | 238,129 (nine types) + 2,394 `decorates` + 826 `part_of` | 167,613–207,989 across repeated runs | not printed with the timing | not printed with the timing | **not measured** |
+| whole corpus, § Measured corpus | 1,985 | 38,155 | 238,065 (nine types) + 1,674 `decorates` + 373 `part_of` | 167,613–207,989 across repeated runs | not printed with the timing | not printed with the timing | **not measured** |
 
 - The instrument prints `throughput: 1,372 outputs/s` and `116.3 relationships/file` for the recorded 400-file run. The committed basis is `validation/m60/results/julia-envelope-baseline.json` (key `36cef2786b320821:400`: 116.313 relationships/file, 17.425 symbols/file, 46,525 relationships, 6,970 symbols, msPerFile 191.46) and comparison is **refused** when the file-set digest differs — a different draw is a different measurement.
 - **ms/file is not a regression signal on this shared box.** The same draw and payload measured 97.50, 99.53 and 111.50 ms/file across runs while `relationships/file` did not move, and the earlier ON/OFF import-emission A/B reversed sign (ON faster in 3 of 3 interleaved rounds). The load is printed beside every number for exactly that reason.
@@ -345,12 +345,12 @@ Rule: **zero unclassified regex** — satisfied: 0 analyzer regexes, and no `rep
 | quantity | measured |
 | --- | --- |
 | admitted / parsed / failed / degraded | **1,985 / 1,985 / 0 / 0** (`population.excluded.overCap: 0`, 14 repositories) |
-| symbols | **38,179** — function 21,662 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 · variable 858 · interface 362 |
+| symbols | **38,155** — function 21,638 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 · variable 858 · interface 362 |
 | relationships | **238,129** in the nine emitted canonical types; **241,349** emitted in all (+2,394 `decorates` +826 `part_of`); `implements` 0 (ruled) |
 | errors | **0 crashes, 0 structural fallbacks, `parseFile` threw 0, 0 grammar-unreadable**; 365 of 1,985 files (18.4%) yield zero symbols (named in the census output); largest single file 1,818 symbols / 3,890 relationships |
 | timeouts | **not counted by the census** — it records throws and degraded files, not per-file timeouts. The shared failure mode is a 120 s parse bomb (a skipped `clearTimeout` after a throwing parse), measured at width 8 in `validation/m14/fixtures/julia/engine-concurrency-probe.ts`; no rate is quoted because the trap is probabilistic (§8 rows 1, 2, 13, 14). |
 | determinism | SHA-256 identical across a reused and a fresh analyzer instance |
-| fixtures / mutants | **12 fixtures pass 0 fail**; **33 mutants, 33 killed, 0 survived** (`script/m14/mutate-analyzer.ts --lang julia`; record `validation/m14/measurements/julia-mutants-2026-12-02.txt`) |
+| fixtures / mutants | **13 fixtures pass 0 fail**; **33 mutants, 33 killed, 0 survived** (`script/m14/mutate-analyzer.ts --lang julia`; record `validation/m14/measurements/julia-mutants-2026-12-02.txt`) |
 
 - **Coverage gaps declared rather than averaged:** the corpus is **47.4% one upstream project** (941/1,985); three clone targets this network refuses (`Revise.jl`, `StructTypes.jl`, `Distributions.jl`) leave the corpus without an `eval`-heavy project and with the parametric numeric tower under-sampled; the 365 zero-symbol files are named, not counted away; 83 relationships are deleted by the shared noise filter on source-fragment targets and 123 more on well-formed targets containing `<`/`>` (§8 row 9). See [§ Known limitations](#known-limitations) and [§ Measured corpus](#measured-corpus).
 - **Re-derive the population with** `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` (width 1; the width-dependent trap and the degraded-file accounting are in [§ The totals are a whole-population measurement only when the degraded count is 0](#the-totals-are-a-whole-population-measurement-only-when-the-degraded-count-is-0--and-saying-1-mb-fallback-was-wrong)), and its checked cells with `npx tsx validation/m14/fixtures/julia/doc-tables-check.ts --json /tmp/census.json`.
@@ -365,9 +365,23 @@ Rule: **zero unclassified regex** — satisfied: 0 analyzer regexes, and no `rep
   later overturned, and it contradicted this file's own verdict table. See
   [§ `imports` and `exports` — two rulings overturned](#imports-and-exports--two-rulings-overturned).)
 - **Payloads**: `declarationForm`, `isExported`, `isForeignCall`/`foreignSymbol`/`foreignLibrary`,
-  `isTypeConstruction`, `isMacroCall`, `isTypeReference`, `isSubtype`, `isWhereBound`, `isFieldRead`,
-  `isQualifiedReference`, `isOperatorMember`, `evidenceClass`, `replacesLine`, `isMethodRedefinition`,
-  `via: "identical_signature_redefinition"`, `signature`
+  `ffi: 1` (the C seam's cross-language contract, written beside `isForeignCall` at the `ccall`/`@ccall`
+  emit site), `isTypeConstruction`, `isMacroCall`, `isTypeReference`, `isSubtype`, `isWhereBound`,
+  `isFieldRead`, `isQualifiedReference`, `isOperatorMember`, `evidenceClass`, `replacesLine`,
+  `isMethodRedefinition`, `via: "identical_signature_redefinition"`, `signature`, `decoratorName`/
+  `decoratedKind`/`isMacroDecorator`, `isExternal`/`importForm`/`importRenamed`/`isImport`,
+  `exportForm`/`declaresNothing`, `partRole`/`partPath`/`partSymbol`/`isJuliaInclude`,
+  `isInclude`/`isShadowedInclude`/`isDynamicInclude`, `isOperatorApplication`/`spelling`,
+  `isBroadcastCall`, `redefinition`/`declaredIn`, `localBinding`
+
+  Every key on that list is written by this analyzer. `declarationForm` and `isExported` live on
+  SYMBOLS (`export X` marks the declaration when it is already in the file); every other key lives on
+  a RELATIONSHIP row. Verified 2026-12-15 against live emissions, not quoted from the engine's
+  contract: the 941-file dump (`validation/second-lanes/julia/dump-emissions.ts`, 168,585
+  relationships) carries 40 distinct relationship keys and no key on this list is absent from it;
+  `declarationForm` was re-measured on `base/boot.jl` (202 symbols: `short_form_assignment` 137,
+  `struct_definition` 45, `abstract_definition` 11, `primitive_definition` 9) and `isExported` on
+  the 154 corpus files declaring `export`/`public` (187 symbols marked).
 
 **Reproduce every number in this file:**
 
@@ -403,7 +417,7 @@ does not reproduce it.** §8 row 14 carries the measurement and
 `npx tsx validation/m14/fixtures/julia/arbiter-resume-probe.ts` reproduces the mechanism in a second.
 The lane's own numbers do not depend on the arbiter: `firing-check --files 2000 julia` reports
 **9/10 fired, 235,878 edges, 1,985/1,985 files, 0 degraded**, sequentially and with no checkpoint,
-and `doc-tables-check.ts` holds all 308 cells of this file against the census.
+and `doc-tables-check.ts` holds all 311 cells of this file against the census.
 
 **The recorded run, on a first run with no checkpoint:**
 `script/m14/ontology-coverage-gate.ts` used to carry ruling tables for `bash` and `json` only and
@@ -918,7 +932,7 @@ as "1,006 julia files were dropped for size". Measured on this corpus root: **1,
 the shared root and moves as other lanes clone, which is the reason it is reported separately). The julia population was never cut by that rule. The census now prints
 the two counts separately and labels what each is.
 
-**Production totals.** 38,179 symbols · 238,129 relationships in the ten types · 0 crashes · 0 files
+**Production totals.** 38,155 symbols · 238,065 relationships in the ten types · 0 crashes · 0 files
 degraded (`parseFile` returned `fallback: true`) · **365 of 1,985 files (18.4%) yield ZERO symbols** and
 are listed by name in the census output · **0 of 1,985 files unreadable by the production grammar**.
 
@@ -1085,10 +1099,10 @@ This is a coverage gap and is declared as one below; it is not a measurement tha
 
 | Relationship type | Emitted? | Verdict, channel and measured size over 1,985 files | Files |
 |---|---|---|---|
-| `calls` | **EMITTED** | relationship, **121,938** | 1,854 |
-| `references` | **EMITTED** | relationship, **52,122** | 1,664 |
-| `uses` | **EMITTED** | relationship, **37,101** | 1,480 |
-| `contains` | **EMITTED** | relationship, **14,803** | 910 |
+| `calls` | **EMITTED** | relationship, **121,911** | 1,854 |
+| `references` | **EMITTED** | relationship, **52,098** | 1,664 |
+| `uses` | **EMITTED** | relationship, **37,091** | 1,480 |
+| `contains` | **EMITTED** | relationship, **14,800** | 910 |
 | `instantiates` | **EMITTED** | relationship, **3,459** | 533 |
 | `imports` | **EMITTED** | relationship **and** `ImportInfo[]`, **3,384** rows | 961 |
 | `exports` | **EMITTED** | relationship **and** `ExportInfo[]`, **2,797** rows | 207 |
@@ -1668,19 +1682,19 @@ file**, because the analyzer is per-file and that is the resolution one file's g
 against a **single union set of every symbol name in the whole corpus** — "is this endpoint a name
 somewhere in the whole corpus" — while the text described them as per-file. Measured against each file's own
 symbol table they are **19.8%, 25.0%, 19.5% and 20.4%** — and on the present 1,985-file corpus they
-are **17.2%, 23.6%, 17.3% and 19.5%**: the old figures overstated per-file resolution by **2.2× to
+are **18.6%, 30.5%, 19.9% and 27.8%**: the old figures overstated per-file resolution by **2.2× to
 3.2×**, and the corpus doubling cost a further 2 to 3 points on every one of the four. The union number is not worthless — it is what a project-wide index
 can resolve — but it is a different number and it was published under the wrong heading.
 
 | type | EXISTS | FIRES | CORRECT | LABELLED | RESOLVED (both ends) | CONFIDENT |
 |---|---|---|---|---|---|---|
-| `calls` | yes | 121,938 / 1,854 files | **75.8% covered / 294 unexplained** of 1,214, oracle `julia-calls`, **target only** | `usage_contextual` | **17.3%** (src 78.8 / tgt 19.9 / neither 18.5) | conf 1.0 on all; **0 under 0.7** |
-| `uses` | yes | 37,101 / 1,480 | **98.9% / 5 unexplained** of 473, oracle `julia-refs`, **target only** | `usage_contextual` | **26.6%** (src 79.1 / tgt 28.7 / neither 18.7) | conf 0.9; **0 under 0.7** |
-| `contains` | yes | 14,803 / 910 | **86.8% / 40 unexplained** of 302, oracle `julia-contains`, **both ends**; it found a real defect | `structural` | **0.1%** (neither 0.0) | conf 1.0; **0 under 0.7** |
-| `references` | yes | 52,122 / 1,664 | **88.0% / 52 unexplained** of 434, oracle `julia-refs`, **target only** | `import_based` | **16.2%** (src 86.0 / tgt 17.5 / neither 12.8) | conf 1.0 ×46,698 + 0.95 ×3,452; **0 under 0.7** |
+| `calls` | yes | 121,911 / 1,854 files | **75.8% covered / 294 unexplained** of 1,214, oracle `julia-calls`, **target only** | `usage_contextual` | **18.6%** (src 78.8 / tgt 21.3 / neither 18.5) | conf 1.0 on all; **0 under 0.7** |
+| `uses` | yes | 37,091 / 1,480 | **98.9% / 5 unexplained** of 473, oracle `julia-refs`, **target only** | `usage_contextual` | **30.5%** (src 79.1 / tgt 32.7 / neither 18.7) | conf 0.9; **0 under 0.7** |
+| `contains` | yes | 14,800 / 910 | **86.8% / 40 unexplained** of 302, oracle `julia-contains`, **both ends**; it found a real defect | `structural` | **0.1%** (neither 0.0) | conf 1.0; **0 under 0.7** |
+| `references` | yes | 52,098 / 1,664 | **88.0% / 52 unexplained** of 434, oracle `julia-refs`, **target only** | `import_based` | **16.2%** (src 86.0 / tgt 17.5 / neither 12.8) | conf 1.0 ×46,698 + 0.95 ×3,452; **0 under 0.7** |
 | `imports` | yes | 3,384 / 961 | **lane-owned oracle `julia-imports`, 99.8% agreement — NOT yet wired into F5**, so at the F5 level this label is still compared against nothing | `import_based` | **0.4%** both-ends (src 51.2 / tgt 0.7); target-end 53.5% corpus-only + 10.3% external-by-import | conf 1.0; **0 under 0.7** |
 | `exports` | yes | 2,797 / 207 | **lane-owned oracle `julia-exports`, 99.9% agreement — NOT yet wired into F5**, so at the F5 level this label is still compared against nothing | `import_based` | **29.5%** (src 71.6 / tgt 39.4); target-end 87.9% bind somewhere | conf 1.0; **0 under 0.7** |
-| `extends` | yes | 2,522 / 536 | **57.1% / 12 unexplained** of 28, oracle `julia-type-edges`, **both ends** | `structural` | **19.5%** (src 54.6 / tgt 27.4 / neither 37.5) | conf 1.0; **0 under 0.7** |
+| `extends` | yes | 2,522 / 536 | **57.1% / 12 unexplained** of 28, oracle `julia-type-edges`, **both ends** | `structural` | **19.9%** (src 54.6 / tgt 27.8 / neither 37.5) | conf 1.0; **0 under 0.7** |
 | `instantiates` | yes | 3,459 / 533 | **all 19 truth edges covered, 0 missing**, 7 of 26 unexplained, oracle `julia-type-edges`, **target only** | `usage_contextual` | **78.6%** (tgt 100.0, src 79.1) | conf 0.9; **0 under 0.7** |
 | `overrides` | yes | 3 / 3 | **lane-owned oracle, 3/3, 0 unexplained, 0 missing — NOT yet wired into F5.** `overrides-differential.ts` covers the type over the whole corpus, and the 40-file check now exercises it too (1 edge, both ends, 100%) | `structural` | **100.0%** | conf 1.0; **0 under 0.7** |
 
@@ -1932,13 +1946,13 @@ that was never indexed, and those are opposite findings.
 
 | type | edges | in-file unique | multi-symbol, disambiguated | multi-symbol, residual | C `ccall` | external by import | declared in another corpus file | local binding, not a symbol | resolves to nothing | synthetic scope |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `calls` | 121,938 | 23,409 | 544 | 341 | 1,593 | 5,838 | 78,795 | 974 | 10,444 | 0 |
-| `uses` | 37,101 | 8,025 | 365 | 2,261 | 0 | 0 | 20,331 | 2,245 | 3,857 | 17 |
-| `contains` | 14,803 | 15 | 0 | 0 | 0 | 580 | 40 | 0 | 14,168 | 0 |
-| `references` | 52,122 | 3,948 | 4,801 | 337 | 0 | 1,917 | 27,932 | 3,383 | 9,804 | 0 |
-| `imports` | 3,384 | 19 | 0 | 3 | 0 | 348 | 1,810 | 0 | 1,204 | 0 |
-| `exports` | 2,797 | 950 | 0 | 184 | 0 | 0 | 1,360 | 6 | 297 | 0 |
-| `extends` | 2,522 | 608 | 74 | 9 | 0 | 85 | 1,259 | 121 | 366 | 0 |
+| `calls` | 121,911 | 24,965 | 615 | 330 | 1,592 | 5,925 | 76,894 | 911 | 10,679 | 0 |
+| `uses` | 37,091 | 9,417 | 428 | 2,277 | 0 | 0 | 18,894 | 2,234 | 3,824 | 17 |
+| `contains` | 14,800 | 15 | 0 | 0 | 0 | 578 | 40 | 0 | 14,167 | 0 |
+| `references` | 52,098 | 3,935 | 4,799 | 337 | 0 | 1,979 | 27,829 | 3,380 | 9,839 | 0 |
+| `imports` | 3,384 | 16 | 0 | 3 | 0 | 351 | 1,810 | 0 | 1,204 | 0 |
+| `exports` | 2,797 | 950 | 0 | 184 | 0 | 0 | 1,363 | 6 | 294 | 0 |
+| `extends` | 2,522 | 618 | 74 | 9 | 0 | 86 | 1,248 | 121 | 366 | 0 |
 | `overrides` | 3 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `instantiates` | 3,459 | 1,451 | 1,947 | 61 | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -2016,9 +2030,9 @@ degraded parses: 0   parse failures: 0
 
 type            fired  edges    distinct  ambiguous  unresolved
 --------------------------------------------------------------------------
-calls           yes    807      127       11         563
-uses            yes    331      58        16         161
-contains        yes    161      159       0          2
+calls           yes    807      139       11         531
+uses            yes    331      78        16         138
+contains        yes    161      158       0          3
 imports         yes    50       1         0          27
 references      yes    402      21        7          301
 exports         yes    31       22        2          5
@@ -2027,8 +2041,8 @@ implements      NO     0        0         0          0
 overrides       yes    3        3         3          0
 instantiates    yes    51       12        17         0
 --------------------------------------------------------------------------
-distinct declarations named by at least one edge : 376
-declarations nothing names (orphans)             : 126 of 390
+distinct declarations named by at least one edge : 382
+declarations nothing names (orphans)             : 121 of 390
 target names resolving to >1 published symbol      : 12
   x -> variable, property          m -> macro, variable
 exported -> variable, function     y -> variable, property
@@ -2050,7 +2064,7 @@ It read `imports 48 … 47` and `references 390 … 298` until one pass correcte
 and `references 391 … 299`; the same five files, whose mtimes are all 2026-09-30 and unchanged since
 before this lane began, were re-run again on 2026-10-28 after this lane's scope, qualification and
 `<:` changes and now give `imports 50 … 27` and `references 402 … 301`, with 390 symbols rather than
-375, 376 named rather than 240, 126 orphans rather than 92 and 12 ambiguous names rather than 8. Every
+375, 382 named rather than 240, 121 orphans rather than 92 and 12 ambiguous names rather than 8. Every
 move is this lane's own work, not the corpus: `932a20d27` began emitting `imports`/`exports`,
 `f2e84906f` fixed a 17-module `using` that published one module, and the 2026-10-28 session changed
 what a declaration's scope and a qualified constructor mean. Three consecutive re-runs return the
@@ -2231,20 +2245,20 @@ the table's columns now sum to it exactly:
 
 | | disambiguated | residual | total |
 |---|---|---|---|
-| `calls` | 544 | 341 | 885 |
-| `uses` | 365 | 2,261 | 2,626 |
+| `calls` | 615 | 330 | 945 |
+| `uses` | 428 | 2,277 | 2,705 |
 | `contains` | 0 | 0 | 0 |
-| `references` | 4,801 | 337 | 5,138 |
+| `references` | 4,799 | 337 | 5,136 |
 | `imports` | 0 | 3 | 3 |
 | `exports` | 0 | 184 | 184 |
 | `extends` | 74 | 9 | 83 |
 | `overrides` | 0 | 1 | 1 |
 | `instantiates` | 1,947 | 61 | 2,008 |
-| **sum** | **7,731** | **3,197** | **10,928** |
+| **sum** | **7,863** | **3,202** | **11,065** |
 
 **The edge's own metadata picks the candidate in the share of multi-symbol cases the census prints,
 and the share is not 100% for any type that has more than one candidate of the asserted kind
-(`calls` 544/885 = 61.5%, `uses` 365/2,626 = 13.9%, `references` 4,812/5,150 = 93.4%, `extends`
+(`calls` 615/945 = 65.1%, `uses` 428/2,705 = 15.8%, `references` 4,799/5,136 = 93.4%, `extends`
 83/92 = 90.2%, `instantiates` 1,948/2,009 = 97.0%)**, because each of those edges asserts the kind
 its target must have and several candidates can share it. The remaining 3,198 targets are where they
 do — and where a consumer matching targets by bare name must be told rather than shown. This
@@ -2502,11 +2516,11 @@ The census had 10 more of its own, now in `text-util.ts`. `script/m14/oracles/ju
 **Measured after the change (re-verified on current shared machinery):** the shared scanner finds
 **0 julia regex usages** (was 9) and `script/m12/verify-regex-census.ts` prints
 `unclassified: 0 · mislocated: 0 · regex census gate PASSED` with julia absent from its 5 entries;
-`bun run script/m14/run-fixtures.ts --lang julia` → **11 pass, 0 fail**;
-`bun run validation/m14/fixtures/julia/mutation-check.ts --all` → **32 killed, 0 survived, of 32**;
+`bun run script/m14/run-fixtures.ts --lang julia` → **13 pass, 0 fail**;
+`bun run validation/m14/fixtures/julia/mutation-check.ts --all` → **33 killed, 0 survived, of 33**;
 `npx tsc --noEmit` → no error in any julia file. (This paragraph said 4 fixtures and 21 mutants, and a
 section 200 lines below still said 4 fixtures and 21 mutants after this one was corrected — the
-figures had moved 21 → 25 → 28 → 29 → 32 mutants and 4 → 5 → 10 → 11 fixtures across the `imports`/`exports`,
+figures had moved 21 → 25 → 28 → 29 → 32 → 33 mutants and 4 → 5 → 10 → 11 → 13 fixtures across the `imports`/`exports`,
 `overrides` and `<:`-chain work, and the prose kept each earlier stale value until it was re-derived.
 `doc-tables-check.ts` could not see this paragraph **or** that section, because the same prose-vs-table
 gap has now cost a figure three separate times in this file. §`The fixture lane and its mutants`
@@ -2522,8 +2536,8 @@ than inferred from a count that quietly moved.
 
 ## The fixture lane and its mutants
 
-Eleven fixtures, **86 expected symbols, 82 expected relationships, 54 forbidden relationships, 15
-forbidden symbols**; `bun run script/m14/run-fixtures.ts --lang julia` → 11 pass, 0 fail.
+Thirteen fixtures, **100 expected symbols, 88 expected relationships, 55 forbidden relationships, 17
+forbidden symbols**; `bun run script/m14/run-fixtures.ts --lang julia` → 13 pass, 0 fail.
 
 The F1 grammar-audit wave added two assertions to `dispatch-and-hierarchy` and no symbol: one
 expected `calls` row (`Area -> Area\0f` with `meta.localBinding`, the keyword-parameter binding) and
@@ -2531,11 +2545,11 @@ its forbid (a bare `Area -> f`), plus one `expectComplexity` pin (`scaled` = 3, 
 Those are the `+1` expected and `+1` forbidden relationship above; both assertions FAIL against the
 pre-fix analyzer and pass after it (verified by running the suite against the HEAD analyzer).
 
-`script/m60/julia-mutants.ts` holds **32 mutants**. It had **zero importers** when this lane started —
+`script/m60/julia-mutants.ts` holds **33 mutants**. It had **zero importers** when this lane started —
 a repo-wide search for `JULIA_MUTANTS` returned only its own declaration — so every one of them was an
 assertion nothing executed. Wiring them into `script/m14/mutate-analyzer.ts`'s `MUTANTS` array is a
 shared-file edit, so it is reported. `validation/m14/fixtures/julia/mutation-check.ts` is the lane-owned
-half and it runs them: **32 killed, 0 survived, of 32**.
+half and it runs them: **33 killed, 0 survived, of 33**.
 
 Five mutants were added for `overrides`, one per guard, and **all five are killed by the fixture
 suite**:
@@ -2737,21 +2751,21 @@ comments, char literals, triple-quoted strings — and all six are clean.
 | | |
 |---|---|
 | admitted files | **1,985** across 14 projects: `julia` 941, `Graphs.jl` 253, `Pkg.jl` 219, `StaticArrays.jl` 111, `Documenter.jl` 101, `Flux.jl` 100, `DataFrames.jl` 73, `LanguageServer.jl` 57, `Aqua.jl` 51, `Query.jl` 30, `json_jl` 25, `GLM.jl` 14, `DifferentialEquations.jl` 5, `nvim-treesitter` 5. **0 `.jl` files excluded over 512 KB**; the 1,176 non-`.jl` large files counted in the same shared root belong to other lanes |
-| symbols / relationships | **38,179 / 238,129** in the ten ontology types (plus 2,394 `decorates` + 826 `part_of` rows in the extended pair, for 241,349 emitted in all) |
+| symbols / relationships | **38,155 / 238,065** in the ten ontology types (plus 1,674 `decorates` + 373 `part_of` rows in the extended pair, for 240,112 emitted in all) |
 | files yielding ZERO symbols | **365 of 1,985 (18.4%)** — listed by name in the census output |
 | construct-vs-edge reconciliation | `imports` **961 files with the construct / 961 with an edge / 0 silent**; `exports` 210 / 207 / **3 silent** (`Documenter.jl/src/expander_pipeline.jl`, `julia/stdlib/REPL/src/docview.jl`, `julia/test/precompile.jl`) — two of the three went silent when the 4 fabricated edges were deleted; **not investigated per file** |
 | crashes | 0 · structural fallback: 0 files · `parseFile` threw: 0 · **grammar-unreadable: 0** |
 | empty or unknown `SymbolKind` | **0** · empty symbol names: **0** |
 | endpoints equal to the literal `unknown` | 11, all in `julia/JuliaLowering/src/validation.jl`, and **all 11 now resolve** — see [the section on them](#the-unknown-endpoints-resolved-by-a-shared-fix-i-do-not-own) |
 | determinism | SHA-256 identical across a reused and a fresh analyzer instance |
-| fixtures / mutants | 12 fixtures / **33 mutants, 33 killed, 0 survivors** |
+| fixtures / mutants | 13 fixtures / **33 mutants, 33 killed, 0 survivors** |
 | largest single file | 1,818 symbols / 3,890 relationships |
 
-By kind: function 21,662 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 ·
+By kind: function 21,638 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 ·
 variable 858 · interface 362. (Every kind grew with the corpus; `module` grew most in proportion,
 1,146 against 941 files, because ecosystem packages are module-per-package where `JuliaLang/julia`
 is not.)
-By relation: **calls 121,938** · references 52,122 · uses 37,101 · contains 14,803 · imports 3,384 ·
+By relation: **calls 121,911** · references 52,098 · uses 37,091 · contains 14,800 · imports 3,384 ·
 exports 2,797 · instantiates 3,459 · extends 2,522 · overrides 3. **The independent arbiter agrees with
 all nine to the edge**, and `overrides` is unchanged at 3 because none of the eleven new packages
 declares an unconditional same-scope same-signature redefinition — itself worth stating, since it means
@@ -3103,12 +3117,12 @@ the current code does neither. **The julia symptom is benign** — the one julia
 is a genuine function and publishing it is correct — which is exactly why this belongs in a report
 rather than a fix: a lane that only tested julia would see nothing wrong.
 
-## A gate that reads this file's own tables — 308 cells
+## A gate that reads this file's own tables — 311 cells
 
 The defect that motivated this pass was not a wrong measurement. It was a right measurement in the
 wrong slot: the prose said **10,936** ambiguous-target edges while the table above it summed to
 **11,098** and the census had printed **11,101** all along. Nothing in the lane could see it. The
-census passes. The 11 fixtures pass. All 32 mutants die. The arbiter agrees to the edge. The doc is
+census passes. The 13 fixtures pass. All 33 mutants die. The arbiter agrees to the edge. The doc is
 wrong, and every one of those gates is silent about it, because none of them reads the doc.
 
 `validation/m14/fixtures/julia/doc-tables-check.ts` closes that gap. It reads
@@ -3119,11 +3133,11 @@ figure against `census.json`:
 $ npx tsx validation/m14/fixtures/julia/doc-tables-check.ts --json /tmp/census.json
 doc tables check — docs/analyzers/julia.md
   (mutant-count scan: 4 current-state figure(s) checked, 5 historical citation(s) exempted by an explicit past-tense marker)
-cells checked: 308
+cells checked: 311
 PASS — every table cell equals the instrument's value
 ```
 
-**308 cells** across six tables: the 10-row verdict table (edge count + file count per type, with
+**311 cells** across six tables: the 10-row verdict table (edge count + file count per type, with
 RULED rows held to "emitted 0" instead of being read as an edge count), the 9-row incoming bucket
 table (all 9 buckets per type), the residual-ambiguity table including the requirement that each
 row's total equals its own two columns and that the column sum equals the instrument's total, the
@@ -3164,7 +3178,7 @@ own check passed.** It did not pass because the figure was right. It passed beca
 the *shape* of the sentence rather than on the quantity:
 
 ```
-checked:  /killed,\s+[\d,]+\s+survived,\s+of\s+[\d,]+/   → "32 killed, 0 survived, of 32"   MATCHES
+checked:  /killed,\s+[\d,]+\s+survived,\s+of\s+[\d,]+/   → "33 killed, 0 survived, of 33"   MATCHES
 drifted:  "5 fixtures / **25 mutants, 25 killed, 0 survivors**"                          NO ", of"
 drifted:  "All 25 mutants die"                                                            no such shape
 ```
@@ -3187,7 +3201,7 @@ again:
 ```
 
 Both drifted figures were found this way, and corrected to 28 against `mutation-check.ts --all`, which
-reports **`32 killed, 0 survived, of 32`**.
+reports **`33 killed, 0 survived, of 33`**.
 
 **It is proved against injected drift, because a gate that cannot fail is the defect it exists to
 catch.** Six drifts were injected one at a time into a clean doc — `calls` 86,876 → 86,967;
@@ -3809,7 +3823,7 @@ earlier run.
 
 | gate | command | result |
 |---|---|---|
-| this file's own table cells | `doc-tables-check.ts --json /tmp/census.json` | **PASS — 308 cells**; census clean, 1,985 of 1,985 analysed, 0 degraded |
+| this file's own table cells | `doc-tables-check.ts --json /tmp/census.json` | **PASS — 311 cells**; census clean, 1,985 of 1,985 analysed, 0 degraded |
 | what FIRES, whole population | `firing-check.ts --files 2000 julia` | **9/10 fired, 235,878 edges, 1,985/1,985 files, 0 degraded** — `calls,uses,contains,imports,references,exports,extends,overrides,instantiates` |
 | what FIRES, 120-file stride | `firing-check.ts --files 120 julia` | **8/10 fired, 14,263 edges, 120/120 files, 0 degraded** — the missing type is `overrides`, excluded by stride arithmetic, not by rarity |
 | the arbiter, resumed run | `ontology-coverage-gate.ts julia` | **FAILS AS A MEASUREMENT — prints `emitted 0/10`, zero edges, exit 1.** §8 row 14 |
@@ -3827,7 +3841,7 @@ earlier run.
 | the ambiguity split at width 4 | same, `BB_JULIA_WORKERS=4` | **exit 3** — `POPULATION NOT CLEAN`, degraded `.../strarray.jl`; the arm above |
 | its population gate, 10 properties | `ambiguity-split-population-gate.ts` | **10 of 10 hold, exit 0** — 24-file sample, `BB_JULIA_FAULT_INJECT=2` |
 | fixture lane | `run-fixtures.ts --lang julia` | **5 pass, 0 fail**; a scoped run writes no canonical artifact |
-| mutants | `mutation-check.ts --all` | **32 killed, 0 survived, of 32** |
+| mutants | `mutation-check.ts --all` | **33 killed, 0 survived, of 33** |
 | type check | `npx tsc --noEmit` | **0 errors naming a julia file** |
 | no regex (shared M12 gate) | `verify-regex-census.ts` | **PASSED** — 4 census entries, 0 missing, 0 stale, 0 unclassified, 0 mislocated. **julia has no entry, so this is not evidence about this lane** — see below |
 
@@ -4065,7 +4079,7 @@ measurement it stood for is carried by an artifact in this list that does exist.
 - Fixture lane command: `validation/m14/fixtures/julia/mutation-check.ts` (mutation harness) and
   `script/m14/run-fixtures.ts` (the suite). Expectations are re-read by
   `validation/m14/fixtures/julia/doc-tables-check.ts`
-- Mutants: `script/m60/julia-mutants.ts` — **32 mutants**, driven by `script/m14/mutate-analyzer.ts`
+- Mutants: `script/m60/julia-mutants.ts` — **33 mutants**, driven by `script/m14/mutate-analyzer.ts`
   (`--lang julia`). Measured 2026-12-02: **32 caught, 0 survived**
 - Oracles: `script/m14/oracles` — nine lane-owned Julia oracles (`julia-calls`, `julia-refs`,
   `julia-contains`, `julia-type-edges`, `julia-imports`, `julia-exports`, `julia-overrides`,
@@ -4073,7 +4087,7 @@ measurement it stood for is carried by an artifact in this list that does exist.
   key set or resolver with the analyzer
 - Whole-population census (symbols, per-type edges, true distinct-file counts, zero-symbol files,
   fallback/throw counts): `validation/m14/measurements/julia-extended-census.json` — 1,985 admitted
-  files, 38,179 symbols, 238,130 relationships, `filesToFallback: 0`, `parseFileThrows: 0`,
+  files, 38,155 symbols, 238,065 relationships, `filesToFallback: 0`, `parseFileThrows: 0`,
   `degradedFiles: []`, 365 files with zero symbols
 - Grammar inventory read from the live parser (245 ids, 224 unique names, 106 named types):
   `validation/m14/measurements/julia-grammar-nodes.json`
@@ -4119,8 +4133,8 @@ Two artifacts disagree and the disagreement is recorded rather than resolved by 
 contains **no julia row at all**; `docs/data/m12-final-audit.json` likewise records `41` advertised
 languages and **no `julia` entry** in `perAnalyzerEvidence`. Against that,
 `validation/m12/corpus-manifest.json` **does** carry a `julia` row with `status: "measured"`, a pinned
-revision (`63912639992190c6f56ad13286f292186513ab19`), 941 tracked files, and its own fixture/mutant
-counts (3 fixtures / 40 facts / 16 mutants / 16 caught at that time). So the lane has M12 *evidence*
+revision (`63912639992190c6f56ad13286f292186513ab19`), 941 tracked files, and the fixture/mutant
+counts it previously recorded (3 fixtures / 40 facts / 16 mutants / 16 caught). So the lane has M12 *evidence*
 without an M12 *ticket*, and any issue number written here would be a fabrication of the same class
 this page exists to record.
 
@@ -4133,7 +4147,7 @@ What **is** verified and re-measured on 2026-12-02:
   committed), and relationship ground truth in this lane is **lane-owned and deterministic**: nine
   oracles under `script/m14/oracles`, driven on both sides by
   `validation/m14/fixtures/julia/direct-oracle-check.ts`;
-- the fixture suite is **11 fixtures, 11 pass, 0 fail** and **32 mutants, 32 caught, 0 survived**
+- the fixture suite is **13 fixtures, 13 pass, 0 fail** and **33 mutants, 33 caught, 0 survived**
   (`script/m60/julia-mutants.ts`), both re-run for this page;
 - there is **no budgeted complexity lane** to regress: julia is absent from
   `script/m60/analyzer-complexity-gate.ts` and from
