@@ -1,0 +1,42 @@
+objective-c P0 STORE BASELINE — BLOCKED (no store built this round)
+=====================================================================
+Date: 2026-12-15 02:54 (America/New_York)
+Agent: objc-store2
+
+RESULT: BLOCKED — the fleet index lock was never released.
+
+Fleet lock timeline
+  Checked every 30s from 02:42:50 to 02:54:20 (exactly 12 minutes of polling).
+  HELD by 'go-post2' since 2026-12-15 02:40:30 for the entire window.
+  Status line at cutoff: "HELD by 'go-post2' since 2026-12-15 02:40:30"
+  Lock directory .fleet-index.lock/ contains holder=go-post2, since=2026-12-15 02:40:30.
+
+  The lock was NOT acquired, NOT archived, NOT deleted. Held duration at cutoff was
+  ~14.3 minutes. This is a live holder from another lane, so the wait is the correct
+  response, not a stale-lock removal.
+
+Pre-flight verification that DID pass
+  dist freshness: stat -c %Y dist/cli/index.js = 1797320413
+                  stat -c %Y src/ast/real-objective-c-analyzer.ts = 1797153805
+  dist is NEWER than the analyzer source by 166,608s (~1.9 days), so no `npx tsup`
+  rebuild was required before indexing.
+
+  Tooling present: bin/bb, sqlite3, npx tsx; node v24.24.0; 8 cores; ~2 GB available RAM.
+
+What was NOT run (and therefore no numbers should be quoted for any of it)
+  1. No `./bin/bb index <corpus-root>/bb_tests/repositories/afnetworking`
+     => no $BB_DATA_DIR=<corpus-root>/bb_tests/.bb-objc store was created.
+  2. No brain.db path to report (find "$BB_DATA_DIR" -name brain.db returns nothing).
+  3. Acceptance numbers (brain_file ~120 with 75-80 objective-c, brain_symbol>0,
+     brain_relationship>0, PRAGMA quick_check) are UNMEASURED. Do not carry forward
+     the 120/75 figures from STORE-RUNBOOK.md as if they were observed this round.
+  4. denominator.ts coverage line (both ratios) — UNMEASURED, contract closure unknown.
+  5. p1-census.ts — UNMEASURED, GAP closure unknown. GAP 13,147 remains an expectation
+     from the runbook, not a measurement of this store.
+
+State of the .bb-objc directory at cutoff: never created (mkdir -p is part of the
+gated block that only runs under the lock).
+
+To resume: wait for 'go-post2' to release, re-verify dist freshness, acquire
+  script/index-lock.sh acquire objc-store
+then run the exact gated block from the brief and fill in the five numbers above.
