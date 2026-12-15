@@ -1,68 +1,68 @@
 == objective-c
-  edges 7560 = resolved 2071 + external 0 + by_design 2903 + residual-policy 0 + gap 2586
-  coverage 27.4%  (RAW denominator 7560 = every emitted edge)  ·  27.4% net of external (denominator 7560, 0 external set aside)
-  contract: closes   cross-check: DISAGREES
-  verdict: INVALID  (the two attribution arms disagree)
-    calls          edges    3072  resolved     541  by_design    585  residual    0  GAP   1946
+  edges 8103 = resolved 2366 + external 186 + by_design 2938 + residual-policy 0 + gap 2613
+  coverage 29.2%  (RAW denominator 8103 = every emitted edge)  ·  29.9% net of external (denominator 7917, 186 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (2613 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges    3076  resolved     541  by_design    607  residual    0  GAP   1928
     uses           edges    2631  resolved     637  by_design   1807  residual    0  GAP    187
-    contains       edges     793  resolved     793  by_design      0  residual    0  GAP      0
-    overrides      edges     316  resolved       2  by_design    291  residual    0  GAP     23
-    imports        edges     152  resolved       5  by_design      0  residual    0  GAP    147
-    references     edges     152  resolved       5  by_design      0  residual    0  GAP    147
-    part_of        edges     147  resolved       1  by_design     87  residual    0  GAP     59
+    contains       edges    1007  resolved    1007  by_design      0  residual    0  GAP      0
+    overrides      edges     337  resolved       5  by_design    294  residual    0  GAP     38
+    imports        edges     214  resolved       6  by_design      0  residual    0  GAP    146
+    references     edges     214  resolved       6  by_design      0  residual    0  GAP    146
+    part_of        edges     208  resolved       1  by_design     94  residual    0  GAP     51
+    exports        edges     171  resolved     115  by_design     56  residual    0  GAP      0
     instantiates   edges     145  resolved      36  by_design     52  residual    0  GAP     57
-    exports        edges     106  resolved      51  by_design     55  residual    0  GAP      0
-    extends        edges      36  resolved       0  by_design     25  residual    0  GAP     11
-    implements     edges      10  resolved       0  by_design      1  residual    0  GAP      9
+    extends        edges      72  resolved       9  by_design     27  residual    0  GAP     36
+    implements     edges      28  resolved       3  by_design      1  residual    0  GAP     24
 
-store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+store: {"status":"complete","totalFiles":120,"indexedFiles":120,"totalRelationships":9211,"indexingErrors":"[]","quickCheck":"ok"}
 file-level rows that could not be parsed: 0 of 826
-unattributed (no source symbol, no language claims them): 826
-CONTRACT FAILED — no number above is quotable
+unattributed (no source symbol, no language claims them): 0
+CONTRACT CLOSES — buckets sum, both arms agree
 == objective-c P1 fault census
   store: .tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db
-  GAP population 2821 (symbol-scoped 2292 + file-level 529) -> CLOSES
-  causes sum to 2821 -> CLOSES
+  GAP population 2613 (symbol-scoped 2270 + file-level 343) -> CLOSES
+  causes sum to 2613 -> CLOSES
 
   -- by relationship_type --
-    calls                            1950  69.1%
-    imports                           208  7.4%
-    references                        208  7.4%
-    uses                              187  6.6%
-    part_of                           113  4.0%
-    instantiates                       57  2.0%
-    overrides                          38  1.3%
-    extends                            36  1.3%
+    calls                            1928  73.8%
+    uses                              187  7.2%
+    imports                           146  5.6%
+    references                        146  5.6%
+    instantiates                       57  2.2%
+    part_of                            51  2.0%
+    overrides                          38  1.5%
+    extends                            36  1.4%
     implements                         24  0.9%
 
   -- by metadata discriminator --
     reasonCode,isMessageExpression                   1247
-    reasonCode,isCFunctionCall                        689
-    reasonCode                                        433
-    isSystem                                          321
+    reasonCode,isCFunctionCall                        667
+    reasonCode                                        371
+    isSystem                                          197
     reasonCode,isObjCAlloc                             57
     <none>                                             53
     reasonCode,isFieldInvocation                       14
     isProtocolInheritance                               7
 
   -- by assigned cause --
-    message-send-dynamic-dispatch            1247  44.2%
+    message-send-dynamic-dispatch            1247  47.7%
       basis: metadata.isMessageExpression=true: the selector is exact but which class implements it is decided at runtime — a refusal by design, not a resolver miss
-    c-callee-not-in-unit                      689  24.4%
+    c-callee-not-in-unit                      667  25.5%
       basis: metadata.isCFunctionCall=true: the identifier is exact but the callee is defined outside this translation unit, and the grammar cannot tell a function from a macro
-    include-target-not-in-project             208  7.4%
-      basis: reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)
-    system-include-not-flagged-external       200  7.1%
-      basis: metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`
-    value-read-scope-inference                187  6.6%
+    value-read-scope-inference                187  7.2%
       basis: reasonCode=value-read-by-scope-inference: the read is exact, but which binding the name denotes is inferred from scope (and the row carries no localBinding proof)
-    quoted-include-unbound                    121  4.3%
+    include-target-not-in-project             146  5.6%
+      basis: reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)
+    quoted-include-unbound                    121  4.6%
       basis: metadata.isSystem=false: a QUOTED include the analyzer resolved as project-local but did not bind to any symbol — the one part of the include family a resolver could actually move
-    superclass-or-protocol-outside-project     60  2.1%
+    system-include-not-flagged-external        76  2.9%
+      basis: metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`
+    superclass-or-protocol-outside-project     60  2.3%
       basis: an `extends`/`implements` row whose superclass or adopted protocol is declared in another file of another language or outside the project (NSObject, XCTestCase, UIViewController, Flutter* plugin protocols): the name is exact and simply has no in-project declaration to bind
-    allocator-receiver-unchecked               57  2.0%
+    allocator-receiver-unchecked               57  2.2%
       basis: reasonCode=allocator-receiver-not-cross-file-checked: the alloc/new receiver is exact but is not checked across files to denote an allocatable class
-    override-first-parent-guess                38  1.4%
+    override-first-parent-guess                38  1.5%
       basis: reasonCode=first-parent-guess: a deterministic below-threshold guess at the first parent, which is a refusal to claim rather than a miss
     field-invocation-kind-unknown              14  0.5%
       basis: metadata.isFieldInvocation=true: the field name is exact but whether it holds a block, a function pointer or a C++ member is not determined
