@@ -144,8 +144,24 @@ function strip(src: string): string {
   return out
 }
 
+// ── C12: A SCOPED-ACCESS MODIFIER IS A MODIFIER (found by measuring ARM 3's own residue) ────────
+//
+// The modifier list above accepted `private ` / `protected ` as bare keywords and NOT their SCOPED
+// spellings `private[scala] ` / `protected[this] `. Scala uses the scoped form for exactly the
+// declarations an in-corpus library makes private-to-its-own-package, so the scanner silently failed
+// to see them. Measured on scala3: `library/src/scala/runtime/PStatics.scala:19` is
+// `private[scala] object PStatics`, so `scala.runtime.PStatics` was recorded as DECLARED-BY-NOBODY
+// and the three genuine `import scala.runtime.PStatics.VM_MaxArraySize` rows were scored as ARM 3
+// wrong bindings. **283 corpus declarations use a scoped modifier**, so this was not a one-file
+// rounding error: every one of them was invisible to the declaration model that decides ARM 1's
+// uniqueness, ARM 3's absence test and C8's prefix test.
+//
+// The fix admits an optional `[...]` qualifier after any access modifier. It is a STRICT SUPERSET of
+// the old pattern (every line the old one matched, the new one matches), so it can only move rows
+// from "undeclared" to "declared" — never the reverse — and the net effect on the wrong-rate is
+// measured, not assumed.
 const DECL_RE =
-  /^(?:final\s+|sealed\s+|abstract\s+|private\s+|protected\s+|open\s+|case\s+|implicit\s+|inline\s+|transparent\s+|erased\s+|lazy\s+)*(class|trait|object|enum|type)\s+([A-Za-z_$][A-Za-z0-9_$]*)/
+  /^(?:(?:final|sealed|abstract|private|protected|open|case|implicit|inline|transparent|erased|lazy)(?:\s*\[[^\]]*\])?\s+)*(class|trait|object|enum|type)\s+([A-Za-z_$][A-Za-z0-9_$]*)/
 
 const byPath = new Map<string, FileRec>()
 const declFiles = new Map<string, Set<string>>() // fqn -> set of declaring files
