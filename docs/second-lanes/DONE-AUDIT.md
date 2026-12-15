@@ -25,18 +25,18 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 
-**Four lanes are 7/7: protobuf, lua, graphql and clojure** — each carries a genuine D12 falsification triad
-(LEDGER D15–D18: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
-5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; all lead re-run).
-**Three more lanes are 6/7 with criterion 4 PARTIAL only** — php, erlang and objective-c (their measurements
-are real; the arm clause is the D12 gap; objective-c's oracle is header-only and covers one edge class).
-solidity, julia and scala are re-opened on lane-specific criteria as listed below. **4 of 10 meet all seven
-criteria.**
+**Five lanes are 7/7: protobuf, lua, graphql, clojure and php** — each carries a genuine D12 falsification
+triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
+5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
+2,115/2,115 + 9,204/9,204; all lead re-run). **Two more lanes are 6/7 with criterion 4 PARTIAL only** —
+erlang and objective-c (measurements real; the arm clause is the D12 gap; objective-c's oracle is header-only
+and covers one edge class). solidity, julia and scala are re-opened on lane-specific criteria as listed
+below. **5 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
@@ -129,7 +129,7 @@ PARTIAL rather than MET.
 1. **Give each oracle a falsification triad (D12)** — plant-target / plant-text / control-open on a copy
    of store+corpus, per `validation/solidity-lane/falsify_solidity_checker.py`. That is the only way
    criterion 4's arm clause closes; a measurement alone is not the PLAN's criterion. **protobuf (D15),
-   lua (D16), graphql (D17) and clojure (D18) now have it; php, erlang and objective-c do not yet.**
+   lua (D16), graphql (D17), clojure (D18) and php (D19) now have it; erlang and objective-c do not yet.**
 2. **solidity criterion 2** — stamp a truthful class-level `externalReason` on the 1,141 unreasoned
    external rows (or record criterion 2 NOT MET with the exact count), plus 136 non-solidity rows found by
    the earlier sweep.
