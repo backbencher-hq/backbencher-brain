@@ -2172,3 +2172,74 @@ Two **foreign** store locks block a clean build (`.tmp-julia` 244 min, `.tmp-sma
 **I am not clearing another lane's lock** — that is the hazard this campaign spent all night refusing.
 Dart's **relationship numbers are measured and defensible**; only `status` is blocked, and the lane's own
 finding says a re-run would change the census by roughly nothing. **It waits for a quiet window.**
+
+---
+
+## ROUND 27 — PYTHON EXAMINED FOR THE FIRST TIME: A RECEIVER-TYPING BOUNDARY, PROVEN WITH ITS CONTROL
+
+Python had no owner all campaign. Its GAP is 1,064 — small, but nobody had established *what kind* of
+gap it is. Now measured, whole population.
+
+### The decisive join, with the control that makes it meaningful
+
+```
+python GAP with a name      1,064    leaf PRESENT 0 (0.0%)   ABSENT 1,064
+CONTROL all python unresolved 6,137   leaf PRESENT 2,917 (47.5%)
+                                                        -> CONTROL LIVE
+```
+
+**The join is demonstrably not inert** — it finds declarations for 47.5% of unresolved python rows
+generally, and for **zero** of the GAP. So nothing the project declares answers any GAP row.
+
+### But "corpus boundary" is the wrong verdict here, and the target shapes say so
+
+```
+bare member name (append, status_code, headers, keys)   1,018   95.7%
+pkg:name style                                             21
+flask:* style (module wildcard)                            16
+dotted (a.b)                                                2
+```
+
+**Top targets and what they actually are:**
+```
+append 101 · status_code 89 · filters 43 · headers 39 · keys 37 · ft 31 · value 25
+output 25 · t.overload 18 · lower 16 · setenv 15 · flask:* 15
+```
+
+**None is a package, a module, or a symbol name — every one is a MEMBER.** Verified at source:
+`app.py:1401 rv.status_code = status`, `app.py:1405 rv.headers.update(headers)`. And **0 of them are
+declared in the store**:
+
+```
+SELECT COUNT(*) FROM brain_symbol WHERE name IN ('append','status_code','headers','keys','lower')  ->  0
+```
+
+**So python's GAP is a RECEIVER-TYPING boundary, the same shape as go's 3,195 undeclared receivers** —
+the row's meaning depends on the type of a variable the store does not model. **It is not a corpus
+boundary, even though the leaf-absent join returns zero, because leaf-absence and receiver-typing are
+indistinguishable to that join.**
+
+### Why this matters beyond python
+
+**A zero from the leaf join is necessary and not sufficient.** Thirteen languages were classified
+"corpus boundary" on that join plus a live control — and for python the join returns the same zero while
+the *mechanism* is entirely different and would need an entirely different fix. **The join tells you the
+rows are not resolvable from names; it does not tell you why.**
+
+CPP already showed the mirror case (its absent leaves are fmt's own template parameters, disposed rather
+than declared external). Python is the second language where "absent" was read correctly as
+unresolvable-from-names and *incorrectly* would have been read as "names something external".
+
+### Python's honest position
+
+```
+9,227 edges · 3,090 resolved · 2,947 external · 2,126 by_design · GAP 1,064
+RAW 33.5% · NET 49.2%
+1,018  receiver-typing (member names on unmodelled variables) -- not buildable from this store
+   21  pkg:name style
+   16  flask:* module wildcards
+    2  dotted
+```
+
+**NOT CERTIFIED.** The GAP is now *attributed* rather than merely counted, and the attribution is the
+opposite of the verdict the join alone would have given.
