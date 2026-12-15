@@ -134,7 +134,7 @@ the confidence and `evidenceClass` it carries, and its whole-population edge cou
 | `lua_redefinition` | yes — the label ON the same-chunk redefinition `overrides` edge | same resolution as `overrides` shape 1 | inherits: 1.0 `structural` |
 | `lua_inherited_member` | yes — the label ON the inherited-member `overrides` edge (LUA-52) | same resolution as `overrides` shape 2 | inherits: 0.95 `usage_contextual` |
 | `lua_decorator_application` | yes — the label ON the `decorates` edge | same resolution as `decorates` | inherits: 0.95 `usage_contextual` |
-| `externalClaim` | yes — an ADDITIVE claim on a `calls` or `references` edge whose target is a field of one of the eight documented Lua 5.4 tables (`lua54-stdlib`, with `externalReceiver`) or a bare documented global (`lua54-global`), only when this file declares no symbol under that name at or before the edge's line (LUA-54) | the arbiter verifies it against the corpus; a claim is never folded into `resolved` (LUA-54's 3,525 marked edges: 1,081 verified, 0 refuted, 0 unverifiable) | inherits the carrier edge's confidence; the claim is `metadata.external: true` beside `evidenceClass` |
+| `externalClaim` | yes — an ADDITIVE claim on a `calls` or `references` edge whose target is a field of one of the eight documented Lua 5.4 tables (`lua54-stdlib`, with `externalReceiver`) or a bare documented global (`lua54-global`), only when this file declares no symbol under that name at or before the edge's line (LUA-54). The store publishes FOUR `externalKind` values — `lua54-global` 455, `neovim-api` 299, `lua54-stdlib` 282, `luajit-api` 2 — the last two coming from the host-API receivers this page documents in its HOST-API section (`vim.*`, `vim.loop.*`, `vim.api.*` → `neovim-api`; `jit.*` → `luajit-api`) | the arbiter verifies it against the corpus; a claim is never folded into `resolved` (LUA-54's 3,525 marked edges: 1,081 verified, 0 refuted, 0 unverifiable) | inherits the carrier edge's confidence; the claim is `metadata.external: true` beside `evidenceClass` |
 
 ## Supported constructs
 
@@ -1383,7 +1383,7 @@ the shared guard confirms one on disk. It is **not** the `metadata.moduleTarget`
 (an exclusion says *do not look* and cannot be refuted), and it is **not** the `isExternal` marker this
 lane priced and refused on 2026-10-09 (**1,560 of 5,485 REFUTED**: `imports lapis.application` has owner
 `lapis`, and the project declares `lapis`). The candidate arithmetic is this lane's — dots become
-directory separators, `X.lua` before `X/init.lua`, and four bases: the project root (`./?.lua`), the
+directory separators, `X.lua` before `X/init.lua`, and five bases: the project root (`./?.lua`), the
 requiring file's own directory (busted), the prefix ending at the file's first `lua/` segment (Neovim
 runtimepath / OpenResty), and `<fileDir>/lua/` — while the admitted-extension clause, the
 inside-the-project clause, the size cap and the `statSync` stay inside the shared guard.
