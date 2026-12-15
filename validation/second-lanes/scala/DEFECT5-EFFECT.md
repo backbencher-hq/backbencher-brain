@@ -120,3 +120,33 @@ npx tsx validation/second-lanes/scala/oracle-scala.ts .tmp-d5/brain.db \
 ```
 
 Scratch artefacts (`.tmp-d5/`, 4.4 GB) are disposable; the original store is unmodified.
+
+---
+
+## 7. Defect 4 does NOT apply to scala — measured, not assumed (lead, 2026-12-15)
+
+The patch bundle pairs defect 4 (the `applyR1ScopingRefusal` separator asymmetry) with defect 5. Their scala
+effect is not comparable, and the difference matters for what remains outstanding:
+
+```
+scala rows tagged refused-r1-bare-leaf-unscoped   0
+scala withdrawal classes (stage-invariant.ts)      (none) — 870,544 bound, 0.00% withheld
+```
+
+**The scala store contains no refusals at all.** So defect 4 — a fix to a withdrawal pass — is a strict **no-op**
+for this lane. It recovers 7,629 rows on php and 5,475 on erlang because those stores are full of withdrawn rows;
+scala has none to recover.
+
+That re-attributes scala's remaining criterion-4 gap precisely:
+
+| arm | rows | cause |
+|---|---:|---|
+| ARM 1 not bound | 1,375 | **defect 2 only** — `resolveDottedTargets` never runs on a full index (all 1,375 confirmed resolver-side, 0 analyzer-side) |
+| ARM 2 misses | 24 | same |
+| ARM 3 wrongly bound | 185 | defect 4 is NOT the cause; these need separate analysis |
+| ARM 4 contradictions | 888 | **defect 5** — now measured, 888 → 0, zero bindings changed |
+
+**So the patch's scala story is one defect, not two.** Defect 5 takes the wrong-rate 14.345% → 9.693%; defect 2
+(running a resolver, which cannot be simulated in SQL) is what the remaining 1,375 + 24 rows need; and the 185
+wrong bindings are a third, still-uncharacterised issue. Defect 4 is irrelevant here and should not be quoted as
+a scala benefit.
