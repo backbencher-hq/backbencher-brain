@@ -3,6 +3,11 @@
 Store: `.tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db`
 Corpus: `<corpus-root>/bb_tests/repositories/afnetworking` (`d9f589c`)
 
+**Verdict: 6 of 7 MET.** Criterion 2 is **PARTIAL** and the reason is structural, not a defect: this lane's
+`external` arm is **0**, so "net of external" and RAW are the same number and there is nothing set aside to
+reason about. The 2,821 GAP rows that carry no `bindingPolicy` are criterion 3's population — named and
+closed — not criterion 2's, which governs what is EXCLUDED. Reporting it MET would be easy and wrong.
+
 Every number below was re-run against the live store for this audit. Nothing is copied from
 the lane brief. The store's own row counts were queried directly rather than inferred:
 
