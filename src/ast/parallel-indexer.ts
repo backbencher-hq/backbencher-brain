@@ -17,6 +17,7 @@ import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
+import { applyCLibraryExternal } from "./c-library-external"
 import { applyElixirMacroGeneratedCallback } from "./elixir-macro-generated-callback"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
@@ -12737,6 +12738,37 @@ export async function runPostProcessing(
         }
       } catch (elxErr: any) {
         log.warn("elixir macro-generated callback disposition failed", { error: elxErr?.message })
+      }
+      /**
+       * ── C: THE GAP IS OUTSIDE THE CORPUS, AND THE VENDORED LIBRARIES ARE NOT OUTSIDE IT ──────
+       *
+       * MEASURED: C's 6,351 symbol-scoped GAP rows name NOTHING the store declares (control: the same
+       * join over all 15,059 unresolved C rows finds 3,937, so it is not inert), and ZERO of them are
+       * one of the project's own 2,859 macros/constants.
+       *
+       * THREE GUARDS, because absence alone is not externality:
+       *   1. the leaf is declared NOWHERE in the store (a resolver miss, never external)
+       *   2. the leaf is not one of the project's own macros/constants
+       *   3. the leaf is not DECLARED in a library the corpus VENDORS under `deps/`
+       *
+       * Guard 3 is what my first version lacked and it declared 1,137 wrong rows: `freeReplyObject`
+       * lives in `deps/hiredis/hiredis.h`, `lua_pushstring` in `deps/lua/src/lua.h` — the corpus holds
+       * 560 C/H files under `deps/` and the store holds zero of them. Claiming externality asserted a
+       * dependency the project does not have. The vendored set is GENERATED from the corpus tree
+       * (`c-vendored-library-declarations.ts`) because those headers are never indexed and the fact
+       * exists nowhere else.
+       */
+      try {
+        const cLib = applyCLibraryExternal(rawDb as any, projectId)
+        if (cLib.declared > 0) {
+          _log.log(
+            `        c library externals: declared ${cLib.declared} of ${cLib.scanned} ` +
+              `(vendored ${cLib.refusedVendoredLibrary}, project-declared ${cLib.refusedDeclaredInStore}, ` +
+              `outside-vocabulary ${cLib.notInVocabulary})`,
+          )
+        }
+      } catch (cLibErr: any) {
+        log.warn("c library external declaration failed", { error: cLibErr?.message })
       }
       // ── A DECLARATION CANNOT CONTAIN, IMPLEMENT OR EXTEND ITSELF ──────────────────────────────
       //

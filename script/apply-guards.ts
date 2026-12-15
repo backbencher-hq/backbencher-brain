@@ -42,6 +42,7 @@ import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module
 import { applyLibraryWildcardDisposition } from "../src/ast/library-wildcard-disposition"
 import { clearStaleWithdrawalOnBoundRows, clearPolicyOnBoundRows } from "../src/ast/binding-state-invariant"
 import { applyElixirMacroGeneratedCallback } from "../src/ast/elixir-macro-generated-callback"
+import { applyCLibraryExternal } from "../src/ast/c-library-external"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
@@ -170,6 +171,7 @@ total += report("typescript lib externals", applyTypeScriptLibExternalDeclaratio
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
 total += report("elixir macro-generated callbacks", applyElixirMacroGeneratedCallback(db as any, pid))
+total += report("c library externals", applyCLibraryExternal(db as any, pid))
 /**
  * ── REFLEXIVE REFUSAL RUNS LAST, BECAUSE IT REFUSES BOUND ROWS ─────────────────────────────────
  *
