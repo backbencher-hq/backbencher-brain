@@ -1540,3 +1540,64 @@ Third instance tonight of *primary state correct, side field contradicting it*: 
 withdrawal), §63 (proof tag in the disposition channel), §65 (resolved asserting refused).
 **The rule: the guard belongs at the WRITER — the pass that binds must clear the policy.**
 `clearPolicyOnBoundRows` is now wired into `apply-guards.ts` (`deffdaac2`) so existing rows normalise.
+
+---
+
+## ROUND 17 — C GETS AN OWNER, AND ITS FIRST PASS WAS WRONG IN A WAY ONLY THE CORPUS COULD REVEAL
+
+### The join, with the control that makes it mean something
+
+```
+C symbol-scoped GAP                                  6,351
+  target leaf declared ANYWHERE in the store             0
+(control) all C unresolved 15,059 -> leaf declared   3,937
+```
+**Nothing the project declares answers any GAP row.** Top targets: `strcasecmp` 1,136 ·
+`freeReplyObject` 106 · `redisReply` 91 · `lua_State` 83 · `lua_pop` 61 · `lua_pushstring` 57 ·
+`unixtime` 51 · `RedisModule_Log` 49 · `sigaction` 43.
+
+**Second guard:** of the 6,351, the number whose target is one of the project's own **2,859
+macros/constants** is **0**. A clean boundary, not a resolver failure wearing an external label.
+
+### The defect in my own first version, and why only the corpus could show it
+
+My hand-written vendor prefix list declared **2,619 rows external. 1,137 were wrong.**
+
+```
+freeReplyObject       declared in deps/hiredis/hiredis.h
+lua_pushstring        declared in deps/lua/src/lua.h
+roaring64_bitmap_t    declared in deps/croaring/include/roaring/roaring64.h
+
+.corpus2/redis/deps/        560 C/H files, 9 vendored libraries
+brain_file WHERE relative_path LIKE 'deps/%'      0
+```
+
+**Declaring them external asserts a dependency the project does not have — it VENDORS them.** And a
+hand-written list could not see this, because **the vendored headers are never indexed**, so their
+declarations are invisible to every store-side query. The fact exists only in the corpus tree.
+
+### The fix is a generated set, and the generator is the evidence
+
+`c-vendored-library-declarations.ts` — **2,705 names, derived** by scanning all 253 vendored headers
+for C declaration forms, including the parenthesised macro-wrapped form a naive regex misses:
+
+```
+LUA_API void  (lua_pushstring) (lua_State *L, const char *s);
+```
+
+Deliberately broad: **a false entry leaves a row in GAP (safe); a missing entry manufactures an external
+claim (unsafe).**
+
+Measured on a copy: `6,351 scanned − 1,902 declared − 1,203 refused vendored − 3,246 not in vocabulary`,
+edges and resolved unchanged.
+
+**FALSIFIED: of the 64 distinct declared names, the number DECLARED in a vendored header is 0.**
+My first falsifier used token presence and reported 28 — then I read them: `UINT64_C` and
+`gettimeofday` appear in those headers as **USES, not declarations.** *The falsifier was wrong, not the
+pass.* That is the fourth time this night a measurement answered a neighbouring question.
+
+### C's honest position
+
+**1,902 of 7,662 declared external with three store-side guards; 1,203 refused because the corpus
+vendors them; 3,246 outside the vocabulary and left in GAP, named.** C is a corpus boundary, and the
+remainder wants the vendored headers indexed — a corpus decision, not a resolver one.
