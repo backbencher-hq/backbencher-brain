@@ -1,0 +1,53 @@
+--- a/src/ast/parallel-indexer.ts
++++ b/src/ast/parallel-indexer.ts
+@@ -4623,13 +4623,49 @@
+     .all(projectId) as any[]) {
+     fileByRel.set(String(f.p), String(f.id))
+   }
++  // ── THE BARE-LEAF REFUSAL MUST NOT OUTRANK THE ROW'S OWN IMPORT EVIDENCE ──────────────────
++  //
++  // The loop above proves "no import of the source file reaches the target FILE" by normalising
++  // a specifier to a path. That premise has no mapping for a NAMESPACE language: a php
++  // `use PhpMyAdmin\Container\ContainerBuilder;` is not a path (PSR-4 resolves it through
++  // composer.json, which this pass does not read), so the package-namespace branch above builds
++  // `src.Container.ContainerBuilder` out of the TARGET's directory and the row's own specifier
++  // never matches it. MEASURED on `.tmp-s2-php` (1,232 php files): strategy 1 binds 7,660
++  // file-level php `imports` rows, this statement unbinds 7,656 of them and the store reads 438
++  // bound of 13,693 imports. The bindings were never missing — they were withdrawn.
++  //
++  // The refusal is still right for the population it was written for (a bare leaf matched
++  // against a project-wide table). What it must not do is discard a row that states its own
++  // evidence: the row's SOURCE FILE records this exact string in `brain_import`; the target is a
++  // NAMESPACE spelling (backslash), not a path, so the path test is inapplicable rather than
++  // merely unmatched; and the target IS an exact `brain_symbol.qualified_name`, so the answer is
++  // not a guess.
++  //
++  // Rows failing these are unbound exactly as before: 2,565 of the 10,194 scanned rows are still
++  // withdrawn on this store, and both controls in
++  // `validation/second-lanes/php/verify-fqn-edge-binding.ts` (a target naming nothing; a real
++  // qualified name the source file never imports) stay refused.
+   const unbind = rawDb.prepare(
+     `UPDATE brain_relationship
+         SET target_symbol_id = NULL, is_cross_file = 0,
+             metadata = json_set(COALESCE(metadata, '{}'),
+               '$.bindingPolicy', 'refused-r1-bare-leaf-unscoped',
+               '$.reasonCode', 'a-bare-spelling-was-matched-against-the-project-wide-qualified-name-table-and-no-import-of-the-source-file-reaches-the-target-file')
+-      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
++      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL
++        AND NOT (
++          instr(target_external, char(92)) > 0
++          AND EXISTS (
++            SELECT 1 FROM brain_symbol qs
++             WHERE qs.project_id = brain_relationship.project_id
++               AND qs.qualified_name = brain_relationship.target_external
++          )
++          AND EXISTS (
++            SELECT 1 FROM brain_import bi JOIN brain_file bf ON bf.id = bi.file_id
++             WHERE bf.project_id = brain_relationship.project_id
++               AND bf.relative_path = brain_relationship.source_external
++               AND bi.import_path = brain_relationship.target_external
++          )
++        )`,
+   )
+   for (const r of rows) {
+     out.scanned++
