@@ -41,3 +41,40 @@ So scala must be re-indexed from the corpus, and this time:
 
 **Until that completes, scala has no valid store and its 5-of-7 status is a claim about the OLD store, not the
 current one.**
+
+---
+
+## Second attempt also failed — and this one was NOT a timeout (2026-12-15)
+
+The rebuild was restarted with **no timeout wrapper at all** (a managed background job). It died anyway:
+
+```
+07:10:21  acquired the lock as `scala-rebuild`
+07:11     started; no timeout, managed job
+07:16     first attempt — wipe failed (stale -shm/-wal from the killed run); cleared them, restarted
+07:22     files streaming
+08:03     files COMPLETE at 20,463; phase [1/10] cross-file resolution, "elapsed 40m 50s"
+08:13     process GONE, log frozen at 193,113 bytes, store mtime frozen
+```
+
+**The store is left at 4,702 bound of 950,850 — files complete, relationships NOT resolved.** Box state at failure:
+15 GB total, **9 GB used, 2 GB free, 5 GB available**.
+
+So there are two independent facts and they must not be conflated:
+
+1. **My timeout killed the first run** — that is my error and it is recorded above.
+2. **The second run died with no timeout**, in the same phase, with the same signature. That is a
+   **capacity/lifetime limit on the resolution phase for this 3 GB store**, not a budget I chose. Earlier in this
+   campaign the same store's `--post` phase failed once on `SQLITE_BUSY` and elsewhere took **1,128 s**; the full
+   `--force` index's resolution phase is far more expensive than that.
+
+**What this means for scala's status: it has NO valid store.** Its 5-of-7 verdict describes a store that no longer
+exists, and every scala figure in this workstream must be read against this note. `.tmp-sc-fresh` holds an older
+**4,461-bound** store; nothing holds the 870,544-bound one.
+
+**What it does NOT mean:** the defect-2 fix is not implicated. It is a single call at the end of
+`resolveImportLane`, the A/B on a copied store proved it binds 784 rows and takes the clojure counter 108 → 5,213,
+and the phase that dies is the one that runs *before* it.
+
+**Next step for whoever picks this up:** the resolution phase needs either a larger box or chunked invocation
+(this campaign's §6 last-resort recipe), and no wall-clock timeout should be placed on it while diagnosing.
