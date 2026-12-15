@@ -784,6 +784,39 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.69 PHP: THE EXTERNALITY FIX LANDED, AND THE GAP DID NOT MOVE — the binder is the missing layer (2026-12-14)
+
+The analyzer fix is real and measured in the store: **7,758 in-corpus `PhpMyAdmin\…` imports now carry
+`is_external = 0`** (they were 0 of 13,030 before). `dist` was rebuilt and verified to contain both the
+analyzer change and the r1 gate change before the index ran.
+
+**And php's GAP is byte-identical: 16,599. Import EDGES bound: 438 of 13,693.**
+
+**Why, and this is the useful part:** php import edges are **file-level** — `source_symbol_id IS NULL` on
+**13,615 of 13,693**. A query joining `brain_symbol` sees **ZERO** php import edges and would report "nothing
+to bind", which is the same INNER-JOIN blindness this campaign has now hit in five lanes. The real population
+is 13,615 rows whose source file is recoverable only from the row id (`<proj>:rel:file:<path>:<target>:imports:<line>`).
+
+The target sides are all present and exact: `PhpMyAdmin\Container\ContainerBuilder` and
+`PhpMyAdmin\Http\Factory\ResponseFactory` both resolve to a symbol whose `qualified_name` equals the edge's
+`target_external` character for character. So this is not a missing declaration — **nothing in the pipeline
+binds a FILE-LEVEL `imports` edge by qualified name.**
+
+The r1 gate change I made is still correct and still necessary (it stops rows being *withdrawn*), but it was
+never going to bind anything: withdrawal and binding are different passes, and the binding pass does not run
+for this row shape. That is `§1.65`'s lesson again — **a fix in the wrong pass is indistinguishable from a fix
+that does not work**, and this is the fourth time.
+
+**Routed, not fixed:** the binder for file-level `imports` edges lives in `parallel-indexer.ts`'s ladder
+(`_res_qname`, 13,615-row population), a shared file. The proposal is one clause away from what
+`PROPOSAL-indexer-plumbing.md` already asks for, and I am not going to apply a fifth speculative change to a
+shared file on the strength of a guess.
+
+**Three of my own errors this round, all worth recording:** I rebuilt `dist` while another agent's index was
+running (the exact error I had just diagnosed); I twice ran `bb index` while holding the lock I had acquired
+for `tsup`, deadlocking the build behind its own prebuild guard; and I invented a `--no-embeddings` flag that
+does not exist. Each cost a full index cycle.
+
 ### 1.67 PHP'S `is_external` IS ONE FALL-THROUGH, AND I FOUND IT BY TRACING THE READER (2026-12-14)
 
 Adding `php` to `isPackageNamespaceLanguage` was necessary and **insufficient** — a full re-index left every
