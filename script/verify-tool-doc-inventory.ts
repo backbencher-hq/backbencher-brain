@@ -1,0 +1,232 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Author: Muhammad Ishaq Khan
+//
+// WHAT THIS FILE IS — the tool-documentation inventory. It answers one question
+//   with evidence instead of memory: which files document the 16 bb tools, what
+//   class of file each one is, and whether it is currently in a state a reader can
+//   rely on.
+//
+// WHY IT EXISTS — the tool documentation had become scattered enough that "where do
+//   we describe bb_graph?" could only be answered by grepping, and a grep cannot tell
+//   a shipped reference page from a milestone audit from an archived plan. Sixteen
+//   tools over 442 markdown files is the situation this file makes legible: every
+//   file that names a tool is classified once, and the classification is committed
+//   so a diff shows what changed rather than a transcript.
+//
+// THE FOUR CLASSES, and why these four:
+//
+//   shipped-reference   Packaged in the npm `files` list and read by a CALLER of the
+//                       tool — the 16 generated pages, the hand guides they link to,
+//                       the indexing guides, the man page, README/EMBEDDINGS. This is
+//                       the only class a user is expected to open, so it is the only
+//                       class whose every claim must be verified against the runtime.
+//   product-map         NOT packaged but product-facing: the repository's map of its
+//                       own docs (docs/README.md) and the agent guidance (AGENTS.md).
+//                       A reader arriving from the repo root reads these, so their tool
+//                       statements must also be true, but they are allowed to summarise.
+//   per-tool-evidence   validation/tools/<tool>/** — how each tool was proven. Written
+//                       by gates and reviews; carries measurements, not contracts. Not
+//                       held to the voice contract (it is engineering record), but its
+//                       tool names and mode names must still match the registry.
+//   internal-record     docs/m*/, docs/*-campaign/, archive/, benchmarks/, and any other
+//                       milestone or lane record. Bookkeeping vocabulary (issue ids,
+//                       campaign names) is correct HERE and wrong in the shipped classes.
+//
+// WHAT THIS GATE DOES NOT DO — it does not decide whether a sentence is TRUE. Claim
+//   verification lives in the gates that can execute the tools (verify-tool-docs,
+//   verify-bb-docs-truth, verify-tool-page-claims, verify-tool-docs-deep). What this
+//   gate guarantees is that no tool-documenting file is UNCLASSIFIED and that none is
+//   silently missing from the inventory — which is what makes the audit finite.
+//
+// USAGE
+//   npx tsx script/verify-tool-doc-inventory.ts            # gate
+//   npx tsx script/verify-tool-doc-inventory.ts --write    # refresh the committed list
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import { PUBLIC_TOOL_DESCRIPTORS } from "../src/mcp/tool-registry"
+
+// ROOT from import.meta.url, NOT import.meta.dirname: under `npx tsx` dirname is
+// undefined, so the fallback silently resolved to `<cwd>/..` and the gate threw
+// ENOENT on a package.json two directories away. Same defect this repository has
+// already recorded twice; the URL form has no undefined case.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const OUT = path.join(ROOT, "docs/data/tool-doc-inventory.json")
+const WRITE = process.argv.includes("--write")
+
+const TOOL_RE = /\bbb_(?:search|ask|health|patterns|security|visualize|migrate|analyze|doc|edit|index|graph|impact|cross_language|annotate|annotations)\b/
+
+type DocClass = "shipped-reference" | "product-map" | "per-tool-evidence" | "internal-record"
+
+interface Entry {
+  path: string
+  cls: DocClass
+  reason: string
+}
+
+/** Directories that never contribute documentation, whatever they contain. */
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", ".agents", "tmp", "coverage"])
+
+/** Prefixes that make a file internal campaign record regardless of its content. */
+const INTERNAL_PREFIXES = [
+  "docs/archive/",
+  "docs/bb-bettercap-fix/",
+  "docs/bb-bettercap-triage/",
+  "docs/benchmarks/",
+  "docs/tools-campaign/",
+  "docs/tools-future/",
+  "docs/index-integrity/",
+  "docs/analyzers/",
+  "docs/m",
+  "docs/lanes/",
+  "benchmarks/",
+]
+
+/** The npm `files` list is the definition of "shipped". Read it, never restate it. */
+function shippedPrefixes(): string[] {
+  const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { files?: string[] }
+  return (pkg.files ?? []).map((f) => f.replace(/\/$/, ""))
+}
+
+function classify(rel: string): Entry {
+  const shipped = shippedPrefixes()
+  const inShipped = shipped.some((p) =>
+    p.includes("*") ? rel.startsWith(p.split("*")[0]) : rel === p || rel.startsWith(p + "/"),
+  )
+  if (inShipped) return { path: rel, cls: "shipped-reference", reason: "listed in package.json files (ships with the package)" }
+  if (rel === "README.md" || rel === "AGENTS.md" || rel === "docs/README.md") {
+    return { path: rel, cls: "product-map", reason: "repository/agent entry point that maps the docs" }
+  }
+  if (rel.startsWith("validation/tools/")) {
+    return { path: rel, cls: "per-tool-evidence", reason: "proves one tool; measurements, not contracts" }
+  }
+  if (INTERNAL_PREFIXES.some((p) => rel.startsWith(p))) {
+    return { path: rel, cls: "internal-record", reason: "milestone/lane bookkeeping" }
+  }
+  // Anything else that names a tool is still documentation a person may read. It is
+  // classified as internal-record because it is not shipped and not an evidence page,
+  // and the reason says so rather than pretending it was categorised more precisely.
+  return { path: rel, cls: "internal-record", reason: "unshipped repository documentation" }
+}
+
+function walk(dir: string, out: string[]): void {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name) || name.startsWith(".")) continue
+    const abs = path.join(dir, name)
+    let stat: ReturnType<typeof statSync>
+    try {
+      stat = statSync(abs)
+    } catch {
+      continue
+    }
+    if (stat.isDirectory()) walk(abs, out)
+    else if (name.endsWith(".md")) out.push(path.relative(ROOT, abs))
+  }
+}
+
+const mdFiles: string[] = []
+walk(ROOT, mdFiles)
+
+const entries: Entry[] = []
+for (const rel of mdFiles.sort()) {
+  let body: string
+  try {
+    body = readFileSync(path.join(ROOT, rel), "utf8")
+  } catch {
+    continue
+  }
+  if (!TOOL_RE.test(body)) continue
+  entries.push(classify(rel))
+}
+
+// Per-tool rollup: for each of the 16 tools, where is it documented and how many
+// places name it. This is the part that makes the scatter visible at a glance.
+const perTool = PUBLIC_TOOL_DESCRIPTORS.map((tool) => {
+  const re = new RegExp(`\\b${tool.name}\\b`)
+  const naming = entries.filter((entry) => {
+    try {
+      return re.test(readFileSync(path.join(ROOT, entry.path), "utf8"))
+    } catch {
+      return false
+    }
+  })
+  return {
+    tool: tool.name,
+    referencePage: `docs/tools/${tool.name}.md`,
+    handGuides: entries.filter((e) => e.cls !== "internal-record" && e.path.startsWith("docs/BB_") && re.test(readFileSync(path.join(ROOT, e.path), "utf8"))).map((e) => e.path),
+    evidenceDir: `validation/tools/${tool.name}`,
+    evidenceDirExists: existsSync(path.join(ROOT, "validation/tools", tool.name)),
+    filesNaming: naming.length,
+  }
+})
+
+const counts = entries.reduce<Record<string, number>>((acc, e) => {
+  acc[e.cls] = (acc[e.cls] ?? 0) + 1
+  return acc
+}, {})
+
+const doc = {
+  schemaVersion: 1,
+  generatedBy: "script/verify-tool-doc-inventory.ts",
+  note: "One row per markdown file that names a bb tool. A file that documents a tool and is absent here is a defect: run --write after adding one.",
+  counts,
+  total: entries.length,
+  entries,
+  perTool,
+}
+
+// ── the checks ───────────────────────────────────────────────────────────────
+let failures = 0
+const fail = (message: string): void => {
+  console.error(`FAIL: ${message}`)
+  failures++
+}
+
+// 1. Every tool must have its generated reference page, and that page must be shipped.
+const referenceFailures = PUBLIC_TOOL_DESCRIPTORS.filter((tool) => {
+  const rel = `docs/tools/${tool.name}.md`
+  return !entries.some((e) => e.path === rel && e.cls === "shipped-reference")
+})
+for (const tool of referenceFailures) fail(`${tool.name} has no shipped reference page in docs/tools/${tool.name}.md`)
+
+// 2. Every tool must have an evidence directory. A tool nobody proved is a tool with
+//    no answer to "how do you know it works".
+for (const tool of perTool) {
+  if (!tool.evidenceDirExists) fail(`${tool.tool} has no evidence directory (${tool.evidenceDir})`)
+}
+
+// 3. The committed inventory must match what the tree actually contains. This is the
+//    check that stops the list rotting: adding a page that names a tool and not
+//    re-running --write fails here rather than going unnoticed.
+const expected = JSON.stringify(doc, null, 2) + "\n"
+let actual = ""
+try {
+  actual = readFileSync(OUT, "utf8")
+} catch {
+  actual = ""
+}
+if (WRITE) {
+  writeFileSync(OUT, expected)
+  console.log(`tool-doc inventory written: ${entries.length} files, ${Object.keys(counts).length} classes`)
+} else if (actual !== expected) {
+  fail("docs/data/tool-doc-inventory.json is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write")
+}
+
+// 4. The classes must all be populated. An empty class means the classifier silently
+//    stopped matching, which would read as "no problem here".
+for (const cls of ["shipped-reference", "product-map", "per-tool-evidence", "internal-record"] as const) {
+  if ((counts[cls] ?? 0) === 0) fail(`no file was classified "${cls}" — the classifier is not matching, so an empty class is not a clean one`)
+}
+
+if (failures) {
+  console.error(`\nTOOL DOC INVENTORY: FAIL (${failures} problem(s))`)
+  process.exit(1)
+}
+console.log(
+  `TOOL DOC INVENTORY: PASS (${entries.length} files naming a tool; ` +
+    `shipped=${counts["shipped-reference"] ?? 0} map=${counts["product-map"] ?? 0} ` +
+    `evidence=${counts["per-tool-evidence"] ?? 0} internal=${counts["internal-record"] ?? 0}; ` +
+    `${PUBLIC_TOOL_DESCRIPTORS.length} tools each with a reference page and an evidence dir)`,
+)

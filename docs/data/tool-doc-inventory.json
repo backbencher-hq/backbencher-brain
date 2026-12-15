@@ -1,0 +1,1929 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "script/verify-tool-doc-inventory.ts",
+  "note": "One row per markdown file that names a bb tool. A file that documents a tool and is absent here is a defect: run --write after adding one.",
+  "counts": {
+    "product-map": 2,
+    "shipped-reference": 25,
+    "internal-record": 257,
+    "per-tool-evidence": 73
+  },
+  "total": 357,
+  "entries": [
+    {
+      "path": "AGENTS.md",
+      "cls": "product-map",
+      "reason": "repository/agent entry point that maps the docs"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "EMBEDDINGS.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "README.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "SECURITY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "benchmarks/README.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/results/CAPABILITY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/results/README.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/results/TOOL-QUALITY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/spec/ARMS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/spec/PREREGISTRATION-W1-draft.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/spec/manual-block.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "benchmarks/typescript/README.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_ANALYSIS_HISTORY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_ANALYZE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_ANNOTATE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_ANNOTATIONS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_ASK.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_CROSS_LANGUAGE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_DOC.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_DOC_EXAMPLES.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_DOC_REFERENCE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_EDIT.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_GRAPH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_HEALTH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_IMPACT.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_MIGRATE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_PATTERNS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_SEARCH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_SECURITY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_TEST_INTEL.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_TEST_QUALITY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/BB_VISUALIZE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/EMBEDDINGS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/GRAPH_ENGINE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/IDE-LAUNCH-TEST-PLAN.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/IDE-LSP-REMEDIATION-PLAN.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/IDE-LSP-VERIFIED-REVIEW.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/LANGUAGE-TOOL-MATRIX.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-ANALYSIS-GOVERNANCE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-BENCHMARKS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-CONTRACT-BASELINE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-DELETION-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-DISPOSITION-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M10-INTELLIGENCE-OWNERSHIP.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M13-TOOL-SEARCH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/M14-COMPLETENESS-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/MCP_CLI_INDEXER_GUIDE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/README.md",
+      "cls": "product-map",
+      "reason": "repository/agent entry point that maps the docs"
+    },
+    {
+      "path": "docs/TOOL-REGISTRY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/TOOLS-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/TOOLS-REVIEW-2026-12-08.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/TOOLS_OVERVIEW.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/TROUBLESHOOTING.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/analyzers/ONTOLOGY-WORKSTREAM.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/bash.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/c.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/cpp.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/css.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/dart.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/elixir.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/erlang.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/fsharp.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/go.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/hcl.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/history/markdown-lane-notes.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/history/typescript-lane-notes.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/java.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/julia.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/kotlin.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/lua.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/markdown.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/nim.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/perl.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/php.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/powershell.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/protobuf.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/python.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/scss.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/sql.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/swift.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/toml.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/typescript-ambiguity-sweep.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/typescript.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/vb.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/xml.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/yaml.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/analyzers/zig.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/FIXED-REAUDIT.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/RESOLUTION-REVIEW-2026-12-05.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE-2-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE-STATE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE1-NEW-DEFECTS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE1-REVIEW-DOCS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE1-VERIFICATION.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE3-NEW-DEFECTS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE4-DOCS-DEADCODE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE4-HEALTH-INSTRUMENTS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE4-QUERY-TOOLS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE4-TEST-GATES.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE5-DOCS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE5-ENGINE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE5-GATES.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/WAVE5-INDEXER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/root-reports/ANALYZER-LAUNCH-REVIEW.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/FINAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/FIX-CHARTER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/OPS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/REVIEW.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/STATUS-WAVE1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/VERIFICATION-CP1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/VERIFICATION-FINAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/cross-lang.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/edit-safety.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/embeddings-health.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/final/FINAL-BUILD-VERIFY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/final/FULL-INDEX-REINDEX.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/final/REVERIFY-residual-closure.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/retrieval/R1-engine-fileid/README.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/verifier/cp1/10-ownership-audit.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/verifier/cp1/14-positive-control-audit.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/verifier/cp1/50-legacy-gate-regressions.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/evidence/verifier/cp1/red-replay-summary.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/findings/RETRIEVAL-R1-engine-fileid.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/go-testintel.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/payload-honesty.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/retrieval.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-fix/verifier.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/CHARTER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/GENERALITY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/LEDGER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-01-unsafe-refactor.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-02-false-cross-language-edges.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-03-go-dependency-graph.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-04-orphan-false-positives.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-05-test-mapping.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-06-test-quality.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-07-doc-wrong-symbol.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-08-search-symbol-mode.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-09-embedding-provider-coverage.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-10-impact-graph-payload-bounds.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-11-index-health-caveats.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/ISSUE-12-output-contradictions.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/LEAD-FINDINGS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/LEAD-VERIFICATION.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-bettercap-triage/findings/UNLOCKED.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/bb-doc-edit-latency/DIAGNOSIS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/benchmarks/CAMPAIGN-VALIDITY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/DESIGN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/EMBEDDINGS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/HARNESS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/OBSERVED-ENVIRONMENT.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/PRIOR-WORK.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/benchmarks/PROTOCOL-VS-EXECUTION.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/BOARD.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/DEFECT-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/OPEN-WORK.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/WAVE-2-TABLES.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/WAVES-1-3-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/WAVES-4-5-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/measurements/before.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/LEAD-FINDINGS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/MASTER-REVIEW.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/REGISTER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/VERIFICATION-PASS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/crosslang.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/enrich.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/gates.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/schema.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/sem-embed.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-04/xl-honesty.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/review-2026-12-10/REVIEW-ADVERSARIAL-A.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/index-integrity/verify-2026-12-05/VERIFY-A.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/indexing/DEAD-ASSETS.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/indexing/INDEXER-REVIEW.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/indexing/discovery-matrix.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/indexing/embeddings.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/indexing/environment-variables.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/indexing/troubleshooting.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/m15/M15-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m16/M16-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m17/M17-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m18/M18-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m19/SCALE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m20/M20-CLOSURE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m20/M20-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m20/PERFORMANCE-DIAGNOSTIC.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m22/M22-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m28/M28-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m28/MCP-SURFACE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m30/M30-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m31/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m35/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m40/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m41/TRUTH-INVENTORY.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m43/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m48/COORDINATION.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m48/P2-AUDIT.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m48/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m48/SECURITY-PRECISION-PROPOSAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m50/A2-residual-comment.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m50/A5-issue.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m50/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m51/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m52/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m54/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m57/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m57/issues/t1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m57/issues/t2.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m57/issues/t3.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m57/receipts/791.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m59/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m62/LINE-ADDRESS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m62/M62-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m63/CL1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m63/CL2.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m63/CL3.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m63/CL4.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m63/CL5.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m65-cpp/C++-ANALYZER-AUDIT.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m65-cpp/NEXT-WORK.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m72-security-rebuild/PHASE-0.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m72-security-rebuild/PHASE-2.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m72-security-rebuild/PHASE-2B.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m72-security-rebuild/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/m72-security-rebuild/STATUS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/skills/INVENTORY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/tools-campaign/CHARTER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/tools-campaign/LEAD-FINDINGS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/tools-campaign/RESUME-STATE.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/tools-future/RESEARCH-FINAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/tools-future/RESEARCH.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/tools/bb_analyze.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_annotate.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_annotations.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_ask.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_cross_language.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_doc.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_edit.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_graph.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_health.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_impact.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_index.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_migrate.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_patterns.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_search.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_security.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/tools/bb_visualize.md",
+      "cls": "shipped-reference",
+      "reason": "listed in package.json files (ships with the package)"
+    },
+    {
+      "path": "docs/website/HOMEPAGE-PLAN.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/website/MASTER-REVIEW-2026-11-08.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "docs/website/TOOLS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "reviews/m60-sql-grammar-remedy-r2-inherits.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "script/incoming-rust/results/FIRING-CHECK-V2-R7_AUDIT_FLEET.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "script/incoming-rust/results/R7-RIPGREP-BEFORE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "script/m14/svelte-ontology-verdicts.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "script/m28/U2-DOC-ENGINE-PATCH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "script/profile/REPORT.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/ab/EMBEDDING-COMPLETE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/ab/EMBEDDING-CURE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/ab/EMBEDDING-FIX-VERIFICATION.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/ab/EMBEDDING-SCALE-RESEARCH.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/ab/embed-policy-verification.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/go-lane/GO-PACKAGE-ENTITY-DESIGN.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/index-integrity/WAVE-2-EMBEDDING-RESTORE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/js-lane/JS-CLEAN-REBUILD-MEASURED.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m13/results/viz-redesign-final/README.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m13/results/viz-redesign-src/README.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/UNION-DISPOSITION-M48-M25.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/UNION-DISPOSITION-SCRIPT-M13.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/analyzer-launch-review.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/audit-follow-up.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/verification/JAVA-FINAL-2026-11-17.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/verification/JAVA-STATE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m14/verification/SVELTE-REVIEW-2026-12-02.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m42/results/SPOT-CHECK-PACK.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/m62/results/SPOT-CHECK-PACK.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/markdown/ANCHOR-ORDINAL-FIX-AND-ONTOLOGY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/release/GATE-CLASSIFICATION.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/release/README.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/release/RELEASE-STATUS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/second-lanes/scala/RECOVERY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/tools-future/LATENCY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/tools/_inflight/anns1-sec216.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_inflight/sec010-GREEN-BB_SECURITY.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_sys/SYS-015-EVIDENCE.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_sys/SYS-022-EVIDENCE.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_sys/work/bb_annotate.pre-drift.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_sys/work/ledger.before-sys022.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/_sys/work/ledger.pre-changelog.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_analyze/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_analyze/work/behaviour/README.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_annotations/AUDIT-PHASE-A.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_annotations/PHASE-B.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/AUDIT-PHASE-A.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/PHASE-B-REPORT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/REVIEW-FINDINGS.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-010-wordless.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-013-015-018-ask-lead-r1.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-013-bettercap-measurement.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-014-ruling-lead.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-015-scan-window.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/ASK-016-four-config.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/COVERAGE-PLAN.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/DONE-CRITERIA.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/QUALITY-REMEASURED.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_ask/work/QUALITY.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_cross_language/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_doc/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_edit/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_edit/external-repo/README.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_graph/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_graph/DEEP-MATRIX.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_graph/SWEEP-2026-12-11.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_health/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_health/HLTH-DEEP-EVIDENCE.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_health/PHASE-B.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_health/evidence/HLTH-001-MEASUREMENT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_impact/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_index/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_index/evidence/LEDGER-ROWS-IDX-021-022.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_migrate/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_migrate/PHASE-B.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/AUDIT-PHASE-A.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/COMPOUND-SEMANTICS.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PATT-001-FLOOR-2026-12-11.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PATT-001-LOWLOAD-2026-12-11.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PATT-001-MEASUREMENT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PATT-019-PRODUCT-RANK.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PATT-020-LATENCY.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PHASE-B.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/PRECISION-AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/external-repo/RE-VERIFICATION.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/external-repo/README.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/external-repo/REVIEW-PLAN.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/COMPOUND-SEMANTICS.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/DIAGNOSIS.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-001-FLOOR.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-018-LEDGER-ROW.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-019-LEDGER-ROW.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-020-LEDGER-ROW.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-021-LEDGER-ROW.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/PATT-021-RECONCILED.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/owner-patt-state/DIAGNOSIS.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_patterns/work/patt021/PATT-021-GREP-COMPARISON.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_search/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/AUDIT-PHASE-A.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/FINAL-VERIFICATION.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/PHASE-B.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/PRECISION-AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/PRECISION-MEASURED-2026-12-11.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/README.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_security/work/fixture-real/MANIFEST.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_visualize/AUDIT.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_visualize/GATE_TABLE.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/tools/bb_visualize/evidence/VIZ011-sweep-report.md",
+      "cls": "per-tool-evidence",
+      "reason": "proves one tool; measurements, not contracts"
+    }
+  ],
+  "perTool": [
+    {
+      "tool": "bb_search",
+      "referencePage": "docs/tools/bb_search.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_search",
+      "evidenceDirExists": true,
+      "filesNaming": 102
+    },
+    {
+      "tool": "bb_ask",
+      "referencePage": "docs/tools/bb_ask.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_ask",
+      "evidenceDirExists": true,
+      "filesNaming": 99
+    },
+    {
+      "tool": "bb_health",
+      "referencePage": "docs/tools/bb_health.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_health",
+      "evidenceDirExists": true,
+      "filesNaming": 95
+    },
+    {
+      "tool": "bb_patterns",
+      "referencePage": "docs/tools/bb_patterns.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_patterns",
+      "evidenceDirExists": true,
+      "filesNaming": 102
+    },
+    {
+      "tool": "bb_security",
+      "referencePage": "docs/tools/bb_security.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_security",
+      "evidenceDirExists": true,
+      "filesNaming": 82
+    },
+    {
+      "tool": "bb_visualize",
+      "referencePage": "docs/tools/bb_visualize.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_visualize",
+      "evidenceDirExists": true,
+      "filesNaming": 71
+    },
+    {
+      "tool": "bb_migrate",
+      "referencePage": "docs/tools/bb_migrate.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_migrate",
+      "evidenceDirExists": true,
+      "filesNaming": 48
+    },
+    {
+      "tool": "bb_analyze",
+      "referencePage": "docs/tools/bb_analyze.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_analyze",
+      "evidenceDirExists": true,
+      "filesNaming": 92
+    },
+    {
+      "tool": "bb_doc",
+      "referencePage": "docs/tools/bb_doc.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_doc",
+      "evidenceDirExists": true,
+      "filesNaming": 75
+    },
+    {
+      "tool": "bb_edit",
+      "referencePage": "docs/tools/bb_edit.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_edit",
+      "evidenceDirExists": true,
+      "filesNaming": 73
+    },
+    {
+      "tool": "bb_index",
+      "referencePage": "docs/tools/bb_index.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_index",
+      "evidenceDirExists": true,
+      "filesNaming": 71
+    },
+    {
+      "tool": "bb_graph",
+      "referencePage": "docs/tools/bb_graph.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_graph",
+      "evidenceDirExists": true,
+      "filesNaming": 148
+    },
+    {
+      "tool": "bb_impact",
+      "referencePage": "docs/tools/bb_impact.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_impact",
+      "evidenceDirExists": true,
+      "filesNaming": 110
+    },
+    {
+      "tool": "bb_cross_language",
+      "referencePage": "docs/tools/bb_cross_language.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_cross_language",
+      "evidenceDirExists": true,
+      "filesNaming": 55
+    },
+    {
+      "tool": "bb_annotate",
+      "referencePage": "docs/tools/bb_annotate.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_annotate",
+      "evidenceDirExists": true,
+      "filesNaming": 42
+    },
+    {
+      "tool": "bb_annotations",
+      "referencePage": "docs/tools/bb_annotations.md",
+      "handGuides": [],
+      "evidenceDir": "validation/tools/bb_annotations",
+      "evidenceDirExists": true,
+      "filesNaming": 39
+    }
+  ]
+}
