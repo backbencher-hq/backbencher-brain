@@ -397,6 +397,48 @@ import table proved nothing.
 Falsifier: `validation/second-lanes/clojure/verify-uses-fix.ts` — 3 checks, all denominators asserted non-zero.
 Run against the fixed analyzer it exits **0** (42 claimed); with the fix reverted it exits **1** (0 claimed).
 
+## Criterion 4 — the source oracle, and the D12 falsification triad (PASS, 2026-12-15)
+
+`validation/second-lanes/clojure/oracle-clojure.ts` is a clojure source reader that shares **no code with this
+analyzer**. It scans `.clj`/`.cljc`/`.cljs` for `(ns ...)` namespaces, `(:require ...)` clauses and
+`defn`/`def`/`defrecord` declarations, then adjudicates three measurement strata against the store over
+`.corpus3/clojure-clojurescript` (296 clj/cljc/cljs files · 264 namespaces; 299/299 store clojure files resolve):
+
+```
+ARM 1 plant-target :  504 decided ·   26 wrong  (5.159%)
+ARM 2 plant-plant  : 2,872 decided · 2,771 wrong (96.483%)
+ARM 3 control-open :   467 decided ·    0 wrong  (0.000%)
+DECIDED 3,843 · WRONG 2,797 · wrong-rate 72.782%
+```
+
+**The measurement stands (LEDGER D11), and the caveat stands with it: 72.782% is NOT "clojure binding is 73%
+wrong."** ARM 2 is a *bare-name* arm whose decided population includes lexical/local references that no namespace
+can be attributed to (**18,547** disclosed rows), namespaces absent from the corpus (2,692, which is ARM 3's
+question), multi-declared namespaces (2,268), host-surface (203), cross-platform (192), var-not-declared (154) —
+all counted as undecidable and excluded. What it does measure is one real channel flat spot: cross-namespace var
+calls bind **104 of 8,392 (1.24%)** while `imports` bind **521 of 1,175 (44.34%)** on the same store. ARM 3's
+zero is the control: not one namespace the corpus declares nowhere was bound to a project symbol.
+
+**The D12 falsification triad (criterion 4's arm clause) — PASS, all three arms fired.** The three printed arms
+above are measurement strata, not the triad. `validation/second-lanes/clojure/falsify-clojure-oracle.ts` re-runs
+the real `oracle-clojure.ts` via `--verdicts` on copies of the store (better-sqlite3 `.backup`) and corpus, and
+plants:
+
+| arm | what is planted | result |
+|---|---|---|
+| plant-target | 579 OK bound rows repointed at a different-named declaration (whose name does not occur on the row's cited source line) in a store copy | **579/579 caught as WRONG** · 0 refused · **0 false passes** |
+| plant-text | the cited source line blanked in a corpus copy for all 1,046 OK rows | **1,046/1,046 stopped reading OK** (all 1,046 read unverifiable) · **0 false passes** |
+| control-open | unplanted re-read on the copies | **3,843/3,843 baseline verdicts identical** |
+
+The 467 ARM 3 OK rows are correctly **unbound** (no `target_symbol_id`), so plant-target cannot repoint them;
+they are plant-text-only and excluded from the repointable denominator — disclosed, not a fake pass. Verdict
+mode checks the bound symbol's identity (module `qualified_name` + declaring file; qualified var `ns/var`) and
+the cited line (`brain_relationship.line_number` in the corpus file), and leaves the printed aggregates and arm
+counts byte-identical to `oracle-clojure.out.txt`. Originals untouched: store sha256
+`5de1747643a8c97248a766b6f068cb92dbd46e614703ea4f14441c25965bf129` and corpus tree sha256
+`b228dc8dc8d7e595f5fc744ab8f794db4e46c072d7079d59b3cff79442bb9a68` unchanged before/after. Artifact:
+`validation/second-lanes/clojure/FALSIFICATION.json` (`pass: true`). **Criterion 4 is MET.**
+
 ## Evidence map
 
 | what | where |
@@ -414,6 +456,9 @@ Run against the fixed analyzer it exits **0** (42 claimed); with the fix reverte
 | the correctness gate | `script/m14/clojure/correctness-ratchet.ts` (+ `…/clojure-correctness-thresholds.json`) |
 | parity, per label | `script/m14/clojure/parity.ts` (replaces the F5 harness that stopped finishing) |
 | lane state, decisions, remaining work | `validation/m14/verification/CLOJURE-STATE.md` |
+| criterion-4 source oracle, verdict mode | `validation/second-lanes/clojure/oracle-clojure.ts` (`--verdicts`), output `oracle-clojure.out.txt` |
+| D12 falsification triad (plant-target / plant-text / control-open) | `validation/second-lanes/clojure/falsify-clojure-oracle.ts`, artifact `FALSIFICATION.json` |
+| criterion-4 seven-criterion audit | `validation/second-lanes/clojure/DONE-AUDIT.md` |
 
 ## Qualified references: `ns/name` binds to the declaration whose `qualified_name` equals it
 
