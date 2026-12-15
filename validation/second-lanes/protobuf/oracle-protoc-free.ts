@@ -22,13 +22,24 @@
 // (`plant-*`) plus the control arm's negative cases (`control-open`). Undecidable cases are counted and
 // excluded, never folded in as either pass or fail (R2: UNKNOWN is not 0).
 //
-//   npx tsx validation/second-lanes/protobuf/oracle-protoc-free.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/protobuf/oracle-protoc-free.ts <brain.db> <corpus root> [--verdicts <out.json>]
+//
+// --verdicts writes ONE verdict per decided row ({rowId: "ok"|"wrong"|"unverifiable"}) and does not
+// change the printed aggregates or the exit code. The falsifier (falsify-protoc-free.ts) reads it.
+//
+// VERDICT MODE ALSO VERIFIES IDENTITY AND THE CITED LINE. A row is `ok` only when the bound symbol IS
+// the declaration the corpus names (file/package for ARM 1, leaf/FQN/file for ARM 2) AND the row's own
+// source line carries the import/reference. That is what makes a repointed target (plant-target) or a
+// blanked line (plant-text) observable; a `target_symbol_id IS NOT NULL` check alone is blind to both.
+// The baseline aggregates are unchanged (946 decided / 0 wrong / 0.000%).
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
 const dbPath = process.argv[2]!
 const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/pb-reference"
+const verdictIdx = process.argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined
 const db = new Database(dbPath, { readonly: true })
 
 // ── corpus scan: what does the CORPUS say, independently of the store? ─────────────────────────────
@@ -49,6 +60,7 @@ walk(corpus)
 
 // A small scanner. This is NOT the analyzer and shares none of its code: it walks lines and tracks the
 // block nesting depth of the three declaration forms that matter. Comments and options are skipped.
+const pkgByFile = new Map<string, string>()
 for (const f of protoFiles) {
   let text: string
   try { text = fs.readFileSync(f, "utf8") } catch { continue }
@@ -85,6 +97,7 @@ for (const f of protoFiles) {
     while (stack.length > Math.max(depth, 0)) stack.pop()
   }
   importsByFile.set(rel, imps)
+  pkgByFile.set(rel, pkg)
 }
 
 // THE INCLUDE ROOT IS NOT THE CORPUS ROOT. A `.proto` writes `import "google/protobuf/any.proto"`,
@@ -105,12 +118,17 @@ const corpusPaths = new Set<string>()
 /** Basenames AND every path suffix — a corpus with nested include roots (`compiler/ruby/x.proto`) is
  *  imported as `compiler/ruby/x.proto`, not as a path relative to the corpus root. */
 const corpusSuffixes = new Set<string>()
+/** Every spelling an import may use -> the corpus-relative file it resolves to (one unit per file). */
+const unitBySpec = new Map<string, string>()
 for (const p of protoFiles) {
   const rel = path.relative(corpus, p).split(path.sep).join("/")
   corpusPaths.add(rel)
   if (rel.startsWith("src/")) corpusPaths.add(rel.slice(4))
   const segs = rel.split("/")
   for (let i = 0; i < segs.length; i++) corpusSuffixes.add(segs.slice(i).join("/"))
+  const spel = new Set<string>([rel, rel.replace(/^src\//, "")])
+  for (let i = 0; i < segs.length; i++) spel.add(segs.slice(i).join("/"))
+  for (const s of spel) if (!unitBySpec.has(s)) unitBySpec.set(s, rel)
 }
 const inCorpus = (spec: string): boolean =>
   corpusPaths.has(spec) || corpusSuffixes.has(spec) || corpusSuffixes.has(spec.replace(/^\.\//, ""))
@@ -139,6 +157,7 @@ const rows = db
             json_extract(r.metadata,'$.isExternalTarget') ext,
             json_extract(r.metadata,'$.bindingPolicy') bp,
             json_extract(r.metadata,'$.isGeneratedCode') gen,
+            r.line_number ln, r.source_external se,
             (SELECT sf.relative_path FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
               WHERE ss.id = r.source_symbol_id) AS srcfile
        FROM brain_relationship r
@@ -154,6 +173,37 @@ for (const s of db
   if (!symbolByFile.has(s.p)) symbolByFile.set(s.p, s.id)
 }
 
+// ── per-row evidence/identity helpers (verdicts mode) ──────────────────────────────────────────────
+// The falsifier plants a wrong target in the store (plant-target) and blanks a source line in the
+// corpus (plant-text). For either plant to be visible the oracle must look at the row's OWN source
+// line and at the target symbol's identity — not just `target_symbol_id IS NOT NULL`.
+type SymInfo = { name: string; qname: string; type: string; file: string }
+const symById = new Map<string, SymInfo>()
+for (const s of db
+  .prepare(`SELECT s.id, s.name, s.qualified_name q, s.symbol_type st, f.relative_path p
+              FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id`)
+  .all() as any[]) {
+  symById.set(s.id, { name: s.name, qname: s.q ?? "", type: s.st, file: s.p })
+}
+const lineCache = new Map<string, string[] | null>()
+function sourceLine(rel: string, ln: number | null): string | null {
+  if (!rel || !ln) return null
+  if (!lineCache.has(rel)) {
+    try {
+      lineCache.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n"))
+    } catch {
+      lineCache.set(rel, null)
+    }
+  }
+  const ls = lineCache.get(rel)
+  if (!ls || ln < 1 || ln > ls.length) return null
+  return ls[ln - 1]!
+}
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+
 let arm1 = 0, arm1Miss = 0, arm1Un = 0
 let arm2 = 0, arm2Miss = 0, arm2Un = 0
 let arm3 = 0, arm3Wrong = 0
@@ -162,33 +212,57 @@ for (const r of rows) {
   const target = String(r.te ?? r.mp ?? "")
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
   const isImport = r.t === "imports"
+  // File-level rows have no source_symbol_id; their row id carries the file (`:rel:file:<path>:...`)
+  // and source_external holds the same corpus-relative path. Either resolves the source line.
+  const srcRel =
+    typeof r.srcfile === "string" && r.srcfile.length > 0
+      ? r.srcfile
+      : typeof r.se === "string" && r.se.length > 0
+        ? r.se
+        : ""
+  const line = sourceLine(srcRel, r.ln)
+  const blankOrMissing = line === null || line.trim() === ""
 
   // --- A WITHDRAWN CLAIM IS A REFUSAL, NOT A MISS (and it is the system working) -------------
   //
   // The store's `refused-external-claim` policy means a lane tried to declare this row external and a
   // gate REFUTED it — precisely the case where the target IS in the corpus. So these rows are already
-  // adjudicated correctly and are excluded from ARM 1 rather than scored as misses. Before this, ARM 1
-  // read "9 NOT bound" for rows the gate itself had withdrawn, which made the oracle blame the analyzer
-  // for its own correct behaviour.
+  // adjudicated correctly and are excluded from ARM 1 rather than scored as misses.
   const withdrawn = typeof r.bp === "string" && r.bp.startsWith("refused-")
   if (isImport && inCorpus(target)) {
     if (withdrawn) { arm1Un++; continue }
-    // ARM 1 — the corpus HAS this file; the row must bind.
+    // ARM 1 — the corpus HAS this file; the row must bind to the package/module declaration of THAT
+    // file, and the source line must be the import that names it.
+    if (blankOrMissing) { arm1Un++; decide(r.id, "unverifiable"); continue }
+    const im = /^\s*import\s+(?:(?:public|weak|option)\s+)?"([^"]+)"/.exec(line!)
+    if (!im || im[1] !== target) { arm1++; arm1Miss++; decide(r.id, "wrong"); continue }
+    if (!bound) { arm1++; arm1Miss++; decide(r.id, "wrong"); continue }
+    const sym = symById.get(r.tsid)
+    if (!sym) { arm1Un++; decide(r.id, "unverifiable"); continue }
+    const rel = unitBySpec.get(target) ?? unitBySpec.get(target.replace(/^\.\//, ""))
+    const pkg = rel ? pkgByFile.get(rel) ?? "" : ""
+    const fileOk = !!rel && sym.file === rel
+    const nameOk = pkg ? sym.name === pkg && sym.type === "namespace" : true
     arm1++
-    if (!bound) arm1Miss++
+    if (!fileOk || !nameOk) { arm1Miss++; decide(r.id, "wrong"); continue }
+    decide(r.id, "ok")
     continue
   }
   if (isImport && !inCorpus(target)) {
     // A SCALAR TYPE IS NOT A FILE. `imports -> "string"` rows exist in this store and they name a
     // protobuf scalar, not a corpus file — they are a different construct and the file oracle cannot
     // adjudicate them. Counted as undecidable rather than wrong (R2).
-    // A SCALAR TYPE IS NOT A FILE — checked BEFORE the control arm can score it. The first placement was
-    // after the "is it a .proto?" test, so `imports -> "string"` fell through to ARM 3 and was counted as
-    // a WRONG BINDING. It is neither: the row names a protobuf scalar and says nothing about a file.
     if (!target.includes("/") && !target.includes(".proto")) { arm1Un++; continue }
     // ARM 3 — the corpus does NOT have it. Binding it to a project symbol would be a wrong binding.
+    // The line must name the target (full path, or leaf for Python `from pkg import leaf`).
+    const leaf = target.split(/[\/:]/).pop() ?? target
+    if (blankOrMissing) { arm1Un++; decide(r.id, "unverifiable"); continue }
+    if (!bound && !line!.includes(target) && !(leaf.length > 0 && line!.includes(leaf))) {
+      arm1Un++; decide(r.id, "unverifiable"); continue
+    }
     arm3++
-    if (bound) arm3Wrong++
+    if (bound) { arm3Wrong++; decide(r.id, "wrong"); continue }
+    decide(r.id, "ok")
     continue
   }
   // ARM 2 — a type reference whose leaf the corpus declares UNIQUELY.
@@ -230,8 +304,21 @@ for (const r of rows) {
   if (!cands || cands.length === 0) { arm2Un++; continue }
   if (cands.length > 1) { arm2Un++; continue } // ambiguous leaf: the oracle cannot adjudicate
   // the corpus declares it in a file that is NOT the row's own file -> the row should bind
+  // Evidence: the reference line must name the leaf; identity: the bound symbol must be THAT declaration.
+  if (blankOrMissing) { arm2Un++; decide(r.id, "unverifiable"); continue }
+  const leafRe = new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(leaf)}(?![A-Za-z0-9_])`)
+  if (!leafRe.test(line!)) { arm2++; arm2Miss++; decide(r.id, "wrong"); continue }
+  if (!bound) { arm2++; arm2Miss++; decide(r.id, "wrong"); continue }
+  const sym = symById.get(r.tsid)
+  if (!sym) { arm2Un++; decide(r.id, "unverifiable"); continue }
+  const decl = cands[0]!
   arm2++
-  if (!bound) arm2Miss++
+  if (sym.name !== leaf || sym.qname !== decl.fqn || sym.file !== decl.file) {
+    arm2Miss++
+    decide(r.id, "wrong")
+    continue
+  }
+  decide(r.id, "ok")
 }
 
 const decided = arm1 + arm2 + arm3
@@ -250,5 +337,8 @@ console.log(
     ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) {
+  fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
+}
 db.close()
 process.exit(0)
