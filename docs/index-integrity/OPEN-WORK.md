@@ -4008,3 +4008,52 @@ Two things must change together:
 - Re-run dart's `--post` with no build in flight, and hold the result to the constructor-candidate
   ceiling of **2,525**.
 - Dart remains `partial` and **its row is not quotable** until then; the fleet total carries that.
+
+---
+
+## 59. A DISPOSITION CAN BE RIGHT WHILE ITS ATTRIBUTION IS FALSE (2026-12-14)
+
+### The pattern, found three times this round in three different lanes
+
+A pass decides correctly what a row IS, and then writes a metadata field naming WHICH thing makes it
+so — and that second field is wrong. The bucket is right and the evidence is a lie, which is worse
+than an honest gap because it cannot be checked.
+
+### The three instances
+
+**1. My elixir macro disposition (caught by dumping what it wrote).**
+`Plug.TelemetryTest.MyPlug.call/2 <- use ExUnit.Case`. That module's imports are
+`['ExUnit.Case','Plug.Test','Plug.Builder','Plug.Builder','Plug.Builder']` — my `specs.find(s => s !==
+module)` picked the FIRST, and **`ExUnit.Case` does not generate `call/2`; `Plug.Builder` does.**
+Fixed by replacing the claimed generator with `generatorCandidates`: the imports the file actually
+has. A reader can check a list; they could not check a confidently wrong name.
+
+**2. My go stdlib disposition (caught by the go lane).** 920 of the 1,734 rows I called "unresolved,
+no shape recorded" **carry `qualifiedType`** — they are type REFERENCES, a different shape. The
+disposition "no evidence" was false for half the bucket.
+
+**3. The go lane's own guard, on my taxonomy fix.** It saw external fall 36,495 → 34,909 and by_design
+rise by exactly 1,586, and its first reading was that I had broken the bucketing. The truth was the
+reverse: every consumer checks external BEFORE by-design, so the rows landed correctly — **and the
+defect was in the lane's own guard, which had the precedence backwards.** Its buckets were right; its
+claim about which rule decided was wrong.
+
+### The rule
+
+**A metadata field that names its own proof must be checkable against the store, or it must not name
+a specific thing.** `generatingModule: "ExUnit.Case"` is a claim a reader can falsify only by reading
+the corpus. `generatorCandidates: [list]` is a claim they can verify against `brain_import` in one
+query. Where the store cannot single out the mechanism, the honest field is a set plus a stated
+policy — not a confident singular that happens to sort first.
+
+This is the same shape as ledger §57 (a bound row carrying a withdrawal policy): the row's PRIMARY
+state was correct and its SIDE field contradicted it. **Both were found by reading what the pass
+wrote rather than by trusting that it ran.**
+
+### Verified, not assumed, in all three cases
+
+My elixir pass was then re-run and checked end to end: 12 disposed, 0 naming an undeclared module,
+0 rows claiming a single generator, edges and resolved unchanged. I also read the one candidate list
+with no obvious generator (`PlugTest.Response` → `[Plug.Router]`) against the corpus to confirm
+`use Plug.Router` really does generate `call/2`. **The disposition was true; only its attribution had
+been false.**
