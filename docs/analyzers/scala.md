@@ -57,7 +57,7 @@ grammar) and loads through the engine's real `getParser` path.
 | depends | ❌ **NEVER EMITTED — and this row claimed ✅ until 2026-11-29** | The old text read "imports → References", naming an alias `types.ts` REMOVED (`DependsOn = "references"` was deleted 2026-10-17 as the one member name that meant `references` in one enum and `depends_on` in another). SCALA EMITS NO `depends` EDGE — `grep -c "RelationshipType.Depends"` returns **0 across the whole fleet**, so this is a FLEET-LEVEL absence rather than a scala gap: the value is declared in the vocabulary and implemented by no analyzer. The row is corrected rather than deleted because a reader who greps for `depends` should find the verdict with the reason, not an absence they have to re-derive | — |
 | field_access | ❌ (not emitted) | property accesses covered at call level; not materialized as separate edges in M12.05 | — || decorates | ✅ **WAS A MISSING EMITTER — FIXED 2026-11-29 (SDJ-20)** | The instrument read `0 edges` for a construct the analyzer had been READING for years: `collectAnnotations` puts `@tailrec`/`@deprecated`/`@Benchmark` on `symbol.decorators` and `metadata.annotations`, so **the payload carried the data while no edge did**. Three measurements prove it was the missing-emitter case rather than an absence: the grammar HAS the `annotation` node type (`validation/m14/measurements/scala-grammar-inventory.json`, 189 named of 455); the payload already carried them; and the construct is common — **359 declarations carry at least one annotation on cats-effect alone** (`@Benchmark` 83, `@tailrec` 56, `@deprecated` 51, `@static` 42, `@inline` 39, `@Param` 26 — `validation/m14/measurements/scala-decorates-census-2026-11-29.txt`). Emitted as the FLEET's direction (`types.ts`: source = the DECORATED declaration, target = the DECORATOR), matching python `:6991` and javascript `:2953`. The target is the SHORT name so the edge and the `decorators` payload cannot disagree about one annotation. Arm: **0 → 416 edges**. Fixture `validation/m14/fixtures/scala/decorates.*`; mutant `scala/decorates-emitter-drop` CAUGHT. **The 343 unresolved targets are external annotation vocabulary (`Benchmark`, `tailrec`, `deprecated`, `static`, `inline`, `Param`, `State`) and are NOT claimed — that needs its own census and falsifier** | 1.0 — an annotation is a grammar field, so "this declaration carries this annotation" is a token fact |
 | platform-name claim (SDJ-19) | ✅ **EMITTED, `strict-absent` — 3,023 rows certified, both invariants held** | The 16 BARE primitive spellings (`Unit`, `Int`, `Long`, `Throwable`, `Boolean`, `String`, `Any`, `Nothing`, `Byte`, `AnyRef`, `Double`, `Short`, `Float`, `Char`, `AnyVal`, `Null`) are certified external through a CLOSED list, not a pattern. **Census: 2,865 non-resolved `references` rows name one of them on cats-effect and the project declares NONE of them.** This is a DIFFERENT mechanism from the `scala` ROOT (refused, see below): a bare `Int` cannot be a project declaration, whereas scala3 declares `package scala.*` in 1,001 files. The `strict-absent` marker is the safety — `incoming-rule.ts:2145` honours the claim ONLY where the run declares nothing, so **it can only replace an unresolved row with a verified external one and has no direction in which it can displace a resolution**. MEASURED after the change (cats-effect): edges 17,772 **invariant**, resolved 7,365 **invariant**, extOK 0 → **3,023**, extFAIL **0**, unresolved 7,979 → 4,956. Fixture each way; mutant proves the list cannot swallow a declared name |
-| stdlib external disposition (SDJ-21) | ✅ **EMITTED 2026-12-13 — `isExternalTarget` on the RELATIONSHIP, 204 rows change class on the scala store** | The scala store (`.tmp-small-langs/bb-data-scala`, 281 files, `complete`) holds **4,962 GAP rows** — NULL target, no `bindingPolicy`, no `isExternalTarget`, no `externalReason` — and the lane's own P1 census attributes 96% of them to the standard library. **The decision was measured and the DISPOSITION was never published**: `target_basis` is a generated column testing exactly `$.isExternalTarget` (`schema-ddl.ts:139`), so a known external and a broken edge were the same row. The two existing claim passes (`certifyJvmPlatformTargets`, `certifyScalaPlatformBareTypes`) publish `metadata.languageNamespace`, which that column never reads — measured, **0 of the 4,962 GAP rows carry it**: the mechanism existed and reached none of the rows it was built for. `certifyScalaStdlibExternals` now stamps `isExternalTarget: true` + `externalReason: "scala-stdlib"` + `externalProof` at the emission site. **The rule is an FQN PREFIX TEST, not “looks standard”, and the difference is measured**: the brief allowed a bare name on the Predef/AnyVal surface, but of this store's 4,384 bare GAP targets the uppercase-initial population is dominated by THIRD-PARTY names — `Matchers`/`Specification`/`AnyWordSpec` (ScalaTest), `JValue`/`JField`/`JObject` (json4s), `ServerConnector`/`CloseableHttpClient` (Jetty/Apache HC), `CacheBuilder` (Guava) — so that arm would relabel real unresolved dependencies as proven externals. The bare arm stays with the closed audited SDJ-19 list. Arm taken: dotted + root in `scala`/`java`/`javax`/`sun`. **Measured reach: 204 of 4,962 rows (4.1%)** — 97 `references`, 106 `imports`, 1 `instantiates`; guards 3 (own module under the root) and 4 (file declares the target) refuse **0** rows, i.e. the arm is clean on this store. **Residual risk stated, not hidden**: SDJ-16 refused `scala` as a *namespace* claim because scala3 declares `package scala.*`; this writes a different channel that excludes a row from later resolution arms. Bounded by: this store declares 0 symbols under `scala.*`/`java.*`/`javax.*`; guards 3+4 refuse the self-declaring file; `externalReason` makes the class countable. Verification: `validation/second-lanes/scala/verify-stdlib-external.ts`, 3 checks each with a positive control — exit 1 on revert, exit 0 restored | 1.0 — the target's own spelling carries the namespace root, and no project declaration bears the qualified spelling (measured 0) |
+| stdlib external disposition (SDJ-21) | ✅ **EMITTED 2026-12-13 — `isExternalTarget` on the RELATIONSHIP, 204 rows change class on the scala store** | The scala store (`.tmp-small-langs/bb-data-scala`, 281 files, `complete`) holds **4,962 GAP rows** — NULL target, no `bindingPolicy`, no `isExternalTarget`, no `externalReason` — and the lane's own P1 census attributes 96% of them to the standard library. **The decision was measured and the DISPOSITION was never published**: `target_basis` is a generated column testing exactly `$.isExternalTarget` (`schema-ddl.ts:139`), so a known external and a broken edge were the same row. The two existing claim passes (`certifyJvmPlatformTargets`, `certifyScalaPlatformBareTypes`) publish `metadata.languageNamespace`, which that column never reads — measured, **0 of the 4,962 GAP rows carry it**: the mechanism existed and reached none of the rows it was built for. `certifyScalaStdlibExternals` now stamps `isExternalTarget: true` + `externalReason: "scala-stdlib"` + `externalProof` at the emission site. **The rule is an FQN PREFIX TEST, not “looks standard”, and the difference is measured**: the brief allowed a bare name on the Predef/AnyVal surface, but of this store's 4,384 bare GAP targets the uppercase-initial population is dominated by THIRD-PARTY names — `Matchers`/`Specification`/`AnyWordSpec` (ScalaTest), `JValue`/`JField`/`JObject` (json4s), `ServerConnector`/`CloseableHttpClient` (Jetty/Apache HC), `CacheBuilder` (Guava) — so that arm would relabel real unresolved dependencies as proven externals. The bare arm stays with the closed audited SDJ-19 list. Arm taken: dotted + root in `scala`/`java`/`javax`/`sun`. **Measured reach: 204 of 4,962 rows (4.1%)** — 97 `references`, 106 `imports`, 1 `instantiates`; guards 3 (own module under the root) and 4 (file declares the target) refuse **0** rows, i.e. the arm is clean on this store. **Residual risk stated, not hidden**: SDJ-16 refused `scala` as a *namespace* claim because scala3 declares `package scala.*`; this writes a different channel that excludes a row from later resolution arms. Bounded by: this store declares 0 symbols under `scala.*`/`java.*`/`javax.*`; guards 3+4 refuse the self-declaring file; `externalReason` makes the class countable. Verification: `validation/second-lanes/scala/verify-stdlib-external.ts`, 3 checks each with a positive control — exit 1 on revert, exit 0 restored ⚠ **PROVENANCE OF THIS ROW'S NUMBERS (corrected 2026-12-15): every count here is a **281-file** store reading, NOT a rate on the population denominator.** The store of record now holds **912,818 edges over 18,503 scala-family files**, and on THAT population the same pass's own disposition is measured in the ARM 3/ARM 4 section below: **5,806 rows carry a bound target while stamped `isExternalTarget`** — the exact contradiction this pass was built to prevent, still live because the binding arms do not test the claim. The 204-row / 4.1% reach is a 281-file figure and must never be quoted as the pass's population reach. | 1.0 — the target's own spelling carries the namespace root, and no project declaration bears the qualified spelling (measured 0) |
 | JVM-namespace promotion (SDJ-22) | ✅ **FIXED 2026-12-14 — guard 5 was suppressing the lane's OWN predecessor claim; 4,200 GAP rows become visible** | **A wrong-key defect produced by ORDERING, not by a misnamed key — and it is the seventh instance of this campaign's recurring class.** `certifyJvmPlatformTargets` certifies a dotted target rooted at `java`/`javax`/`sun` and publishes the decision as `metadata.languageNamespace`. `certifyScalaStdlibExternals` is the pass that publishes the spelling the store actually scores (`target_basis` tests exactly `$.isExternalTarget`, `schema-ddl.ts:136-144`) — and it runs AFTER the JVM pass, while its guard 5 skips any edge carrying a key in `SCALA_CLAIM_KEYS_ON_EDGE`. `languageNamespace` is one of those keys, so **the JVM pass's own claim suppressed the pass that would have made it readable**: the lane certified `java.util.Date` external and then left it in the GAP. Measured on the large scala store (18,503 scala files, 912,818 edges): **2,190 GAP `references` rows carry `languageNamespace` with a `java`/`javax`/`sun` root** (2,166 `java`, 19 `javax`, 5 `sun`). **Fix**: guard 5 no longer counts the JVM pass's own FQN-platform claim as foreign (`isJvmPlatformNamespaceClaim`) — narrow by construction: the `languageNamespacePolicy` marker is absent (the bare pass always writes it), the value is an array, the target's own root is a platform root, and the claim names a platform root. A claim from ANY other spelling stays foreign (`localBinding`, `importProjectFile`, `importOutsideProject`, bare-type `languageNamespace`), and a `scala.*` claim is NOT adopted because the JVM pass never writes one. **Measured reach, simulated on the store: 4,200 rows** — 2,190 `references`, 1,620 `imports`, 273 `instantiates`, 110 `extends`, 6 `mixes_in`, 1 `exports`. **Laundering risk measured at ZERO**: of the 440 distinct promotable targets, **0** name a qualified spelling the corpus declares, and the corpus declares `java`/`javax`/`sun` symbols only in `tests/pos/t8367.scala` (`package java.lang` + `class Throwable`), which guards 3/4 refuse. Verification: `validation/second-lanes/scala/verify-jvm-namespace-promotion.ts`, 4 checks each with a positive control, **including the required CONTROL that a project-declared name (`class Date`) is NOT swept in** — exit 1 on revert (4 failures, each naming a row that carries `languageNamespace:["java","javax","sun"]` while the store reads `unresolved`), exit 0 restored. SDJ-21's lane re-run GREEN. `npx tsc --noEmit` exit 0 | 1.0 — the JVM pass already proved the FQN root; this pass only re-publishes that same decision in the spelling the store reads, and every guard of the original pass still runs |
 | renders | ❌ **NO EMITTER EXISTS — and `REAL ABSENCE` was the wrong name for it (corrected 2026-12-04)** | The fleet has 8 `renders` emitters (kotlin, swift, javascript, rust, dart, elixir, csharp, go) and scala has none, so this was the missing-emitter question — and the answer is that the corpus barely exercises the construct. MEASURED over the whole 19,182-file corpus: `Laminar` 0, `scala.js.react` 0, `play.twirl` 0, `twirl` 0, `scalatags` **1** (a dependency-resolver case in `scala3/repl/src/dotty/tools/repl/DependencyResolver.scala`, not rendering code), `scalajs.dom` **13 files** and `org.scalajs` **35**. The `scaladoc-js` module is where it is real: **22 `.scala` files** holding **4 `def toHTML`/`toHTMLError` declarations, ALL FOUR IN ONE FILE** (`searchbar/SearchbarComponent.scala:25,59,85,203`), and each one builds DOM elements (`createElement`/`appendChild`/`innerHTML`) rather than naming another component — so the `renders` shape the vocabulary defines (*source = the rendering symbol, target = the RENDERED COMPONENT*) has **no referent here**: there is no component-to-component edge to publish, in a population of 19,182 files. **An emitter that cannot fire on the corpus is an emitter nobody can verify, so none is built.** A future corpus with Laminar or scalatags code would need one; this one does not. ⚠ **BUT NONE OF THAT MAKES IT INEXPRESSIBLE, and the ruling was corrected on 2026-12-04**: scala's own grammar carries `xml_element`, `template_body` and 8 more candidate nodes, so clause 6's refuter REFUTES a `notExpressible` claim here, and `grep -c 'RelationshipType.Renders' src/ast/real-scala-analyzer.ts` returns 0 — **the emitter is missing, not the construct.** The ruled verdict is `produced`, measured zero (see § Where the lane actually stands) | — |
 | part_of | ❌ **NO EMITTER EXISTS — a MAPPING decision, NOT inexpressibility (corrected 2026-12-04)** | **⚠ THE `part_of` ZERO IS A MAPPING DECISION, NOT AN ABSENCE IN THE LANGUAGE, AND THE DIFFERENCE WAS CONFLATED UNTIL 2026-12-04.** Scala is a language with packages, so a zero here is the one on this lane most worth doubting, and the doubt is right: the grammar carries 12 candidate nodes (`package_clause`, `package_identifier`, `package_object`, `namespace_selectors`, …), so `notExpressible` is REFUTED, and no `RelationshipType.PartOf` site exists in the analyzer. The **reason the mapping is still correct** is the fleet's own precedent, not the grammar: `PartOf` names ANOTHER UNIT AS A PART with a mandatory `metadata.partRole` (`types.ts:162-190`, measured on Dart's `part`/`part of`), and the rust ruling `L-2026-10-21-06` put module composition in **ownership**. A `package` clause is ownership. NOT generic containment, and mapping scala's companion objects / inner classes / package objects onto it would put a Dart label on a scala concept. `types.ts:162-190` defines it precisely: *"A library unit INCLUDES a part file. Measured on **Dart** (`part 'x.dart'` / `part of`), published as `imports{isPart:true}` … SO EVERY ROW CARRIES `metadata.partRole`: `"part"` for a `part_of_directive` … `"library"` for a `part_directive`"*. Scala has no `part`/`part of` grammar construct, so there is nothing to emit and **nothing to remap**. Scala's containment story is `contains` (194,234 edges, the lane's largest type) and it is the right label for it. The fleet emitters (rust 1, dart 2, c 1, cpp 1, elixir 1, php 2) are languages that have the concept; elixir's `part_of` is elixir's own, not precedent for scala | — |
@@ -188,6 +188,16 @@ confirms zero regex literal or `RegExp` nodes in the source (`scala
 entries: NONE`). The rewritten analyzer uses pure char-code checks for
 PascalCase detection (`first >= 65 && first <= 90`) and AST node/field
 access throughout.
+
+**Re-measured 2026-12-15, and the sentence now means something narrower and true.** The clean point is
+the campaign commit `ba215f8ab` ("no-regex: remove the five regex literals from …"). **Zero regex
+constructs have been ADDED since it** — 171 added lines across `ba215f8ab..HEAD`, of which **0** contain
+`new RegExp`, a regex literal, or a `.test(`/`.exec(` call — and of the **5** `/…/` literal FORMS that
+still match a naive grep in this file, **all 5 were already present at `ba215f8ab`** and every one is
+**inside a comment** (the zero-regex string helpers' own equivalence proofs, e.g.
+`≡ /identifier|type_identifier|_parameter$/.test(t)` documenting the `includes`
+that replaced it). So the honest statement is: **0 executable regex sites; 5 commented ones, all
+baseline, all carrying their char-scan equivalence proof.** `new RegExp` count: **0**.
 
 Rule: **zero unclassified regex** — trivially satisfied (no regex remains).
 
@@ -497,12 +507,33 @@ Sibling live flags for contrast, same census: `opaque_modifier` 458/323 ->
 `transparent_modifier` 663/361); `export_declaration` 277/158 -> `Exports (Scala 3)`
 158. Flag count and construct file count agree, which is what a live branch looks like.
 
-## Where the lane actually stands — measured 2026-12-04
+## Where the lane actually stands — measured 2026-12-04, numbers refreshed 2026-12-15
 
 **The word "closed" was used about this lane on 2026-11-29 and it was never true.** The commit that
 carried it (`7a67642`, "scala: BOOM — the lane is closed") changed only documentation. This section
 is the state a fresh reader can re-derive from tracked files, and it is different from that commit's
 claim in a way that matters.
+
+### THE CURRENT DENOMINATOR — the number a reader should quote (measured 2026-12-15)
+
+```
+edges 912,818 = resolved 842,216 + external 17,024 + by_design 0 + residual-policy 0 + GAP 53,578
+coverage 92.3% RAW (denominator 912,818) · 94.0% net of external (17,024 set aside)
+contract: closes    cross-check: agrees
+```
+
+**Every older total on this page is a reading of a DIFFERENT population, not a competing claim, and
+the three that a reader is most likely to quote are named here so they cannot be confused:**
+
+| reading | when | edges | resolved | role |
+| --- | --- | --- | --- | --- |
+| **this section** | **2026-12-15** | **912,818** | **842,216 (92.3% raw / 94.0% net)** | **THE store of record (20,463 files indexed, 18,503 scala-family)** |
+| per-type instrument table (below) | 2026-10-23 | 1,039,857 | 513,138 (49.35%) | whole-population instrument, **pre-fix** — see its reconciliation table |
+| six-conditions table (below) | 2026-12-04 | 1,096,088 | 618,520 (56.4%) | 19,345-file ruling population |
+
+The population GREW between readings (18,503 scala-family files are indexed now), so the resolved
+COUNT rising from 513,138 to 842,216 is not by itself a quality claim — but the resolved RATE rising
+from 49.35% to 92.3% is, and it is the number this page stands on.
 
 ### The population moved
 
@@ -517,9 +548,13 @@ a ruling quoting 19347 would be refused by name. Every number below is the 19,34
 
 ### The six conditions
 
+**Conditions 3 and 4 below are still read over the 2026-12-04 ruling population (1,096,088 edges) — they are
+RULING-COVERAGE statements and are only meaningful on the population the rulings were made over. Conditions 1
+and the coverage figures are refreshed to the 2026-12-15 store of record (912,818) in the row itself.**
+
 | # | condition | state |
 |---|---|---|
-| 1 | every edge resolves, or carries a claim the project verifies | **FAIL** — 456,914 ambiguous/unresolved of 1,096,088 edges (618,520 resolved, 56.4%) |
+| 1 | every edge resolves, or carries a claim the project verifies | **FAIL — but the gap has CLOSED to a measured residue.** This row used to read "456,914 ambiguous/unresolved of 1,096,088 edges (618,520 resolved, 56.4%)" over the 19,345-file ruling population. Current reading (2026-12-15, store of record): **53,578 GAP of 912,818 edges, 842,216 resolved — 92.3% raw / 94.0% net of the 17,024 certified external rows.** The residue is named row-by-row (criterion 3), so the FAIL is now a priced 53,578 rather than an unpriced 456,914 |
 | 2 | no covered claim is REFUTED | **ok** — `extFAIL` 0 · `bindFAIL` 0 · `causeFAIL` 0 |
 | 3 | every ambiguous/unresolved edge ruled over the same population | **ok** — 13 rulings cover **456,914 of 456,914** |
 | 4 | `extFAIL`/`bindFAIL`/`causeFAIL` = 0 | **ok** |
@@ -625,6 +660,45 @@ own attempts at the class-disjointness control were themselves the defect they w
    It now reads **61,315 checked, 0 bad**, and the population size is printed for that reason.
 
 ## ARM 3 control-open: 185 wrong bindings are RESOLVER-side (measured 2026-12-14)
+
+### ⚠ CRITERION 4 IS **NOT MET** — 14.345% wrong, and the ARM 4 contradiction (measured 2026-12-15)
+
+**This is the finding the page most needs and least wants, so it is stated before the mechanism that
+explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) measures, over
+**17,240 decided** rows:
+
+```
+DECIDED 17,240 · WRONG 2,473 · 14.345%
+```
+
+That is far above the ≥500-decided bar, and — unlike php (77.021%) and clojure (72.782%), which were
+certified because their entire wrong-rate was ONE named refusal class with a proven patch and **zero
+genuine mis-binds** — scala's 2,473 are **two distinct defect classes, and neither is a refusal**:
+
+| class | rows | what it is |
+| --- | --- | --- |
+| **ARM 3 — WRONGLY bound** | **185** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it. |
+| **ARM 4 — bound AND stamped external** | **888** | each row's own binding refutes its own claim: `target_symbol_id IS NOT NULL` while the analyzer stamped `isExternalTarget: 1`. |
+
+**The ARM 4 contradiction is not an oracle artefact — it is in the store.** An independent store query
+(`json_extract(metadata,'$.isExternalTarget') = 1 AND target_symbol_id IS NOT NULL`) returns **5,806
+rows in this project**, of which the oracle's decided sample reaches **888**. Both numbers are the same
+defect at two depths: rows the analyzer itself certified as an external platform spelling were then
+bound to a project symbol **by leaf name** — `java.io.InputStream` → the `InputStream` declared in
+`library/src/scala/sys/process/package.scala`, `java.lang.Runnable` → the `Runnable` in
+`tests/run/enums.scala`.
+
+**Both classes trace to defects 4 and 5 of `PROPOSAL-indexer-plumbing.md`**, both carried by
+`APPLY-ALL-indexer-plumbing.patch`, and both in **shared files this lane does not own**
+(`src/ast/import-resolution.ts`, `src/ast/parallel-indexer.ts`). **scala cannot be certified until that
+patch lands** — that is the correct verdict, not a scheduling excuse.
+
+**The JVM fix is real, and it made this number WORSE.** It moved `external 12,824 → 17,024` (+4,200,
+exactly the predicted reach) and `GAP 57,778 → 53,578`. Criterion 4 went **13.186% → 14.345%** in the
+same run, because promoting rows to external does not resolve them: where those rows *also* bound, the
+contradiction counter rises. The number that improved and the number that worsened are measuring the
+**same 4,200 rows from two directions**, and this page says so rather than quoting the improvement
+alone.
 
 The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reports
 `ARM 3 control-open : 2157 decided · 185 WRONGLY bound to a project symbol`. **The analyzer is not
