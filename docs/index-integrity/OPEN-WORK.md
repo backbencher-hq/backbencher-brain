@@ -4499,3 +4499,71 @@ not been invoked."*
 
 **Reporting the thing that will be misread, before it is read, is worth more than a clean-looking
 report.**
+
+---
+
+## 68. JAVASCRIPT'S GAP IS PARSE LOSS IN @flow FILES — BUT THE PROJECTED RECOVERY IS 1,547, NOT 8,068 (2026-12-15)
+
+### The finding, which is real and important
+
+The javascript lane pushed past the name-presence test and found that a large share of its 18,207 absent
+GAP names are **declarations stranded in files that failed to parse**:
+
+```
+js GAP 19,300 rows: leaf PRESENT 1,093 (5.7%) · ABSENT 18,207 (94.3%)
+CONTROL all 252,950 unresolved:  leaf PRESENT 110,539 (43.7%)   <- join proven live
+has_syntax_errors = 1 files: 284
+  of which @flow: 255  (89.8%)
+symbols: 275 syntax-error files -> 4,389 (15.9 each) vs 3,628 clean -> 26,300 (7.2 each)
+```
+
+**The flagship case verified independently:** `packages/react/src/ReactHooks.js` has **22 exported
+functions on disk and 2 symbols stored, both named `dispatcher`.** Every `useState`/`useEffect`/
+`useContext` reference in the corpus resolves against a file whose symbols were never extracted.
+
+**So javascript is NOT a corpus boundary and NOT primarily a resolver problem — it is a
+parse-completeness problem.** That reframing is the lane's finding and it is correct.
+
+### Where my measurement disagrees with the lane's, and why
+
+The lane projected **8,068 rows (44.3% of the GAP)** recoverable. My independent count, extracting
+`function|const|let|var|class` declarations from the 284 syntax-error files:
+
+```
+declarations stranded in syntax-error files                5,519
+absent GAP rows whose leaf is one of those declarations    1,547
+```
+
+**1,547, not 8,068 — a 5.2× difference.** The lane's own note says 8,068 "appear as a
+function/const/class DECLARATION", which should have produced a number closer to mine. The gap is
+material and I am not choosing between them: **the honest position is that the recoverable population is
+somewhere between 1,547 and 8,068 and neither figure is established.** 1,547 is a floor computed by
+matching declarations exactly; the lane's higher number may be counting token presence in those files
+rather than declarations.
+
+### And the lane's framing was wrong on its own premise
+
+The lane wrote that ***"@flow is NOT the explanation either, contrary to my own earlier framing"*** —
+because only 4.2% (763) of absent names are Flow *type declarations*. **But 255 of the 284
+syntax-error files (89.8%) carry `@flow`.** The parse loss is overwhelmingly IN @flow files; what the
+lane measured was that the *targets* are mostly runtime functions rather than type names. **Both facts
+are true and they point the same way:** Flow-annotated files fail to parse, so the functions inside them
+are lost, and the callers of those functions land in GAP.
+
+**That distinction — "the targets are not Flow types" vs "the FILES are Flow-annotated" — is the
+sixth time tonight a measurement answered a neighbouring question.**
+
+### What must be measured next, and it is read-only
+
+1. **Dump the parser's error reason for the 284 files** and find the dominant construct. If one
+   annotation form accounts for most failures, this is a grammar/fallback fix worth thousands of rows.
+2. **Reconcile 1,547 vs 8,068** by running both extractions side by side on the same 284 files.
+3. **Do not build a restore until (1) and (2) are answered** — a restore pass built on an unverified
+   5.2× range would either under-deliver badly or claim rows that do not exist.
+
+### The control that made this possible
+
+**43.7% of all unresolved js rows have a present leaf, against 5.7% of GAP rows.** That contrast is what
+proves the join discriminates and that the GAP is a genuinely different population — and it is the only
+reason a parse-loss hypothesis was even testable. Every language that reported a clean zero tonight used
+the same control.
