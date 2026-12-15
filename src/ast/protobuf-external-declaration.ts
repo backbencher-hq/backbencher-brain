@@ -70,7 +70,12 @@ export function applyProtobufFeatureImports(db: RawDatabase, projectId: string):
   let refuted = 0
   const tx = db.transaction(() => {
     for (const r of rows) {
-      const spec = String(r.target ?? "").replace(/^\.\//, "")
+      // Slicing, not a regex: R1 forbids a regex deciding a target, and the only thing asked here
+      // is whether the written specifier carries the `./` prefix. This file is a lane helper the
+      // `no-regex-gate.sh` census does not scan (it globs `real-*-analyzer.ts`), which is exactly
+      // why the literal that used to sit here went unseen.
+      const raw = String(r.target ?? "")
+      const spec = raw.startsWith("./") ? raw.slice(2) : raw
       if (spec === "") continue
       const tail = spec.slice(spec.lastIndexOf("/") + 1)
       if (exists.get(projectId, spec, `src/${spec}`, `%/${spec}`) || exists.get(projectId, spec, `src/${spec}`, `%${tail}`)) {

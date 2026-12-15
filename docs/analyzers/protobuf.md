@@ -287,7 +287,10 @@ MessageSet `any { … }` form — see "One ruled construct" above (9 ERROR nodes
 ## Regex inventory
 
 The analyzer is **regex-free**: `src/ast/real-protobuf-analyzer.ts` contains no regular
-expression, and the repository's regex census carries **0 rows** for this lane.
+expression, and the repository's regex census carries **0 rows** for this lane. The census only
+globs `real-*-analyzer.ts`, so it does not see the lane's helper files: `src/ast/protobuf-external-declaration.ts`
+carried one literal (`.replace(/^\\.\\//, "")`) added in `d02cc46cf`, and it was replaced with a string
+slice on 2026-12-15 — no protobuf helper carries a regex now.
 
 | Line | Regex | Receiver category | Classification | Justification |
 | --- | --- | --- | --- | --- |
