@@ -65,13 +65,28 @@
 //  RED HERRINGS I DUMPED ON PURPOSE and did not "fix": the 78 symbol-level vs 13,615 file-level
 //  import rows are already handled (source comes from `source_external` first), and no php row
 //  carries a leading-backslash `extends` spelling, so the ARM 2 key needs no normalisation.
-//   npx tsx validation/second-lanes/php/oracle-php.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/php/oracle-php.ts <brain.db> <corpus root> [--verdicts <out.json>]
+//
+// `--verdicts <out.json>` writes ONE verdict per DECIDED row ({rowId: "ok"|"wrong"|"unverifiable"}) and
+// does NOT change the printed aggregates (9,204 / 7,089 / 77.021%). The falsifier (falsify-php-oracle.ts)
+// re-runs this oracle on copies of the store and corpus with a planted target or a blanked source line.
+// For either plant to be observable, verdict mode reads the row's OWN cited source line (corpus file +
+// line_number) and, for a BOUND row, the bound symbol's identity:
+//   EVIDENCE  the cited source line must name the target evidence (`use <FQN>` for ARM 1, `extends <written>`
+//             for ARM 2, the absent FQN for ARM 3) — a blank/missing line is "unverifiable";
+//   IDENTITY  a BOUND row reads "ok" only if the bound symbol is the expected declaration for ARM 1/2, or
+//             for ARM 3 the bound symbol's own name occurs on the cited line.
+// A withdrawn r1 refusal (row carries refused-*) is NOT ok: it was refused by the gate, so it stays
+// "wrong" in verdict mode (it is a refusal, not a pass), and a planted/blanked row never reads ok.
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
 const dbPath = process.argv[2]!
 const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/phpmyadmin"
+const verdictIdx = process.argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined
+if (verdictIdx >= 0 && !verdictsPath) throw new Error("--verdicts requires an output path")
 const db = new Database(dbPath, { readonly: true })
 
 /** php INTERNAL classes. A `use`/`extends` naming one of these is not a statement about the corpus —
@@ -288,7 +303,7 @@ for (const u of useSites) {
 // ── store side ─────────────────────────────────────────────────────────────────────────────────────
 // php imports are FILE-LEVEL: only 78 of 13,693 `imports` rows carry a source_symbol_id, so an INNER JOIN
 // on it silently deletes 13,615 rows of exactly the population ARM 1/3 score. Keyed on source_external.
-type ImpRow = { file: string; target: string; bound: boolean; tsid: string | null; policy: string | null }
+type ImpRow = { id: string; file: string; target: string; bound: boolean; tsid: string | null; policy: string | null }
 const allPhpFiles = new Set(
   (
     db.prepare(`SELECT relative_path p FROM brain_file WHERE language='php'`).all() as Array<{ p: string }>
@@ -320,6 +335,7 @@ for (const r of impRows) {
   if (target === "") continue
   const arr = importsByFileStore.get(src) ?? []
   arr.push({
+    id: r.id,
     file: src,
     target,
     bound: typeof r.tsid === "string" && r.tsid.length > 0,
@@ -371,6 +387,46 @@ for (const r of extRows) {
  *  reading it as one made ARM 2 report 603 of 603 unbound against a store that had 592 of them bound.
  *  This is the ledger-1.52 #1 class (a key read off a column that does not carry it), caught in-house. */
 const isBound = (r: any): boolean => typeof r.tsid === "string" && r.tsid.length > 0
+
+// ── per-row verdict mode (`--verdicts <file.json>`) ─────────────────────────────────────────────
+// A DECIDED row reads `ok` only when its cited source line names the target evidence and, for a BOUND
+// row, the bound symbol's identity matches. A blank or missing cited line reads `unverifiable`.
+// A withdrawn r1 refusal (row carries refused-*) is NOT ok — it was refused by the gate — so a planted
+// or blanked row can never read ok. The printed aggregates/counters are NOT touched by this block.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const wordOccurs = (line: string, name: string): boolean =>
+  new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(name)}(?![A-Za-z0-9_])`).test(line)
+const lineCache = new Map<string, string[] | null>()
+function sourceLine(rel: string, ln: number | null): string | null {
+  if (!rel || !ln) return null
+  if (!lineCache.has(rel)) {
+    try {
+      lineCache.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n"))
+    } catch {
+      lineCache.set(rel, null)
+    }
+  }
+  const ls = lineCache.get(rel)
+  if (!ls || ln < 1 || ln > ls.length) return null
+  return ls[ln - 1]!
+}
+/** the row's cited source line: source_external for file-level import rows, the row-id path, else the
+ *  source symbol's file (extends rows are symbol-level). */
+function rowLine(r: any, fallbackRel: string, fallbackLn: number | null): string | null {
+  const rel =
+    typeof r.se === "string" && r.se.length > 0
+      ? r.se
+      : typeof r.id === "string" && /:rel:file:([^:]+):/.test(r.id)
+        ? /:rel:file:([^:]+):/.exec(r.id)![1]!
+        : typeof r.srcfile === "string" && r.srcfile.length > 0
+          ? r.srcfile
+          : fallbackRel
+  return sourceLine(rel || fallbackRel, fallbackLn)
+}
+const isWithdrawn = (policy: any): boolean => typeof policy === "string" && policy.startsWith("refused-")
 
 // ── adjudication ───────────────────────────────────────────────────────────────────────────────────
 const misses: string[] = []
@@ -472,12 +528,23 @@ for (const [file, rows] of importsByFileStore) {
         if (typeof r.policy === "string" && r.policy.startsWith("refused-")) wrongGateWithdrawn++
         else wrongUnbound++
         pushIfRoom(misses, `ARM1 ${file}:${u.line} use ${u.fqn} -> NOT bound (declared in ${decl.file})`)
+        // verdict: a WITHDRAWN refusal is NOT ok; a blanked/missing cited line is unverifiable.
+        const raw = rowLine(r, file, u.line)
+        decide(r.id, raw === null || raw.trim() === "" ? "unverifiable" : "wrong")
         continue
       }
       const leafCands = declByLeaf.get(leaf) ?? []
       const ambiguousLeaf = leafCands.length > 1
       const got = r.tsid ? symInfo.get(r.tsid) : undefined
-      if (got && got.fqn === u.fqn) { arm1++; continue }
+      if (got && got.fqn === u.fqn) {
+        arm1++
+        const raw = rowLine(r, file, u.line)
+        if (raw === null || raw.trim() === "") decide(r.id, "unverifiable")
+        else if (isWithdrawn(r.policy)) decide(r.id, "wrong")
+        else if (!wordOccurs(raw, leaf)) decide(r.id, "wrong")
+        else decide(r.id, "ok")
+        continue
+      }
       // --- THE `Export` RULE (the brief's explicit warning) ---------------------------------
       // The corpus declares TWO classes named `Export`. If the store bound a DIFFERENT declaration that
       // still carries this leaf, the oracle cannot say the bind is wrong — the leaf is ambiguous and a
@@ -491,6 +558,8 @@ for (const [file, rows] of importsByFileStore) {
         misses,
         `ARM1 ${file}:${u.line} use ${u.fqn} -> bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid} (expected ${decl.file})`,
       )
+      const rawMis = rowLine(r, file, u.line)
+      decide(r.id, rawMis === null || rawMis.trim() === "" ? "unverifiable" : "wrong")
       continue
     }
     // ARM 3 — the corpus does NOT declare this FQN. Binding it to a project symbol is a WRONG BINDING.
@@ -508,6 +577,14 @@ for (const [file, rows] of importsByFileStore) {
         arm3Wrong++
         const got = r.tsid ? symInfo.get(r.tsid) : undefined
         pushIfRoom(wrongBinds, `ARM3 ${file}:${u.line} use ${u.fqn} (ABSENT from corpus) -> WRONGLY bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid}`)
+        const raw3 = rowLine(r, file, u.line)
+        decide(r.id, raw3 === null || raw3.trim() === "" ? "unverifiable" : "wrong")
+      } else {
+        // ARM 3 clean row: the cited line must name the absent FQN it is about.
+        const raw3 = rowLine(r, file, u.line)
+        if (raw3 === null || raw3.trim() === "") decide(r.id, "unverifiable")
+        else if (!wordOccurs(raw3, leaf)) decide(r.id, "wrong")
+        else decide(r.id, "ok")
       }
     }
   }
@@ -553,15 +630,27 @@ for (const site of extSites) {
     if (typeof pol2 === "string" && pol2.startsWith("refused-")) wrongGateWithdrawn++
     else wrongUnbound++
     pushIfRoom(misses, `ARM2 ${site.file}:${site.line} ${site.cls} extends ${site.written} -> NOT bound (declared ${target.fqn} in ${target.file})`)
+    const raw2 = rowLine(r, site.file, site.line)
+    decide(r.id, raw2 === null || raw2.trim() === "" ? "unverifiable" : "wrong")
     continue
   }
   const got = symInfo.get(r.tsid)
-  if (got && got.fqn === target.fqn) { arm2++; continue }
+  if (got && got.fqn === target.fqn) {
+    arm2++
+    const raw2 = rowLine(r, site.file, site.line)
+    if (raw2 === null || raw2.trim() === "") decide(r.id, "unverifiable")
+    else if (isWithdrawn((() => { try { return JSON.parse(r.md ?? "{}").bindingPolicy } catch { return null } })())) decide(r.id, "wrong")
+    else if (!wordOccurs(raw2, leaf)) decide(r.id, "wrong")
+    else decide(r.id, "ok")
+    continue
+  }
   // the leaf is declared in more than one file -> name-keyed ambiguity is undecidable, not wrong
   if ((declByLeaf.get(leaf) ?? []).length > 1) { arm2Un++; continue }
   arm2++
   arm2Miss++
   pushIfRoom(misses, `ARM2 ${site.file}:${site.line} ${site.cls} extends ${site.written} -> bound to ${got ? got.fqn + " (" + got.file + ")" : r.tsid} (expected ${target.file})`)
+  const raw2m = rowLine(r, site.file, site.line)
+  decide(r.id, raw2m === null || raw2m.trim() === "" ? "unverifiable" : "wrong")
 }
 
 const decided = arm1 + arm2 + arm3
@@ -605,5 +694,6 @@ console.log(
     ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 db.close()
 process.exit(0)
