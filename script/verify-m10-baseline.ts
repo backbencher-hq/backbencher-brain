@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, existsSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../src/mcp/tool-registry"
@@ -68,7 +68,21 @@ for (const name of baseline.libraryExports) {
   }
   check(`library export ${name} remains declared`, (exportPatterns[name] ?? [`export { ${name}`]).some((pattern) => indexSource.includes(pattern)))
 }
-for (const name of baseline.runtimeMcp.toolNames) check(`handler ${name} remains present`, handlersSource.includes(`${name}: async`))
+// A handler is present when the ASSEMBLER binds it to its own module.
+//
+// This asserted the literal `${name}: async`, which was the shape of the old
+// monolithic tool-handlers.ts. When the handlers were split into
+// src/mcp/tools/<tool>/handler.ts the assembler became a list of imports
+// (`import { handler as bb_search_handler } from "./tools/bb_search/handler"`),
+// so the substring stopped existing and all 16 checks failed against a correct
+// tree. The property worth freezing is "this tool name still has a handler bound
+// to it", not one spelling of that binding — so the assertion reads the import
+// the assembler actually uses, and falls back to the file's own existence.
+for (const name of baseline.runtimeMcp.toolNames) {
+  const bound = handlersSource.includes(`./tools/${name}/handler`)
+  const moduleExists = existsSync(resolve(root, `src/mcp/tools/${name}/handler.ts`))
+  check(`handler ${name} remains present`, bound && moduleExists, bound ? "" : "not bound in tool-handlers.ts")
+}
 // M10.06 removed dead legacy namespaces. Detection is structurally precise:
 // only namespace-declaration tokens in shipped source paths qualify as
 // evidence-of-presence. Comments documenting removal are intentionally
