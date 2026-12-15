@@ -380,16 +380,18 @@
         "extends": "0.000% (0/18)",
         "imports": "0/0 (11 rows all UNVERIFIABLE)"
       },
-      "note": "MEASURED 2026-12-13 ON THE REBUILT STORE WITH THE FILE-LEVEL GUARD FIX APPLIED: 8 WRONG of 1,433 decided = 0.558%, over 4,157 examined. Down from 1.241% (18/1,451). The production->test class - which was 10 of the 18 WRONG - is COMPLETELY GONE: zero file-level production->test rows survive.\n\nTHE GUARD FIX WAS VERIFIED IN BOTH DIRECTIONS BY THIS LANE, not taken on report: applying applyMultiLangTypeRefusals to the store withdrew 23 rows (scanned 1,550; instantiationOfValue 0), taking the guard's own policy count 391 -> 414. File-level production->test survivors: 0. File-level TEST->TEST rows still bound: 1,151 - correctly untouched, which is the direction arm that proves the fix did not over-refuse. My independent count was 21 by `R/` prefix and 23 once `icons/icons.R` is counted; the 2-row difference is my prefix test vs the module's own isTestFileCandidate, and the module's answer is the right one for consistency with the 391 rows it already refuses.\n\nSCOPE RECONCILIATION (exact, and the two must not be mixed). The contract instrument scopes to SYMBOLIC rows (JOIN brain_symbol on the source): 7,294 edges = 834 resolved + 2,124 external + 1,992 by_design + 2,344 GAP, unchanged by the guard because the 23 withdrawn rows were FILE-LEVEL. The verifier scopes to symbolic + file-level: 4,180 examined before, 4,157 after - a drop of exactly 23. Rate: 18/1,451 = 1.241% -> 8/1,433 = 0.558%, a 0.683-point drop.\n\nREMAINING 8 WRONG ARE A SEPARATE, REAL RESOLUTION CLASS: 7 target-name-absent-from-line (qualified calls such as `stats::complete.cases(df$lat, df$long)` at R/fortify-map.R:49) and 1 export-line-does-not-declare-target (`[[.ggproto` bound to `$.ggproto` at R/ggproto.R:204). These are the next round's work, not this one's.\n\nUNVERIFIABLE 2,724 (65.53%) remains a SCOPE ARTIFACT: 2,612 of the 2,665 contains rows are file-level, and the owner-link verdict test needs a source symbol they do not have. The decided population is 1,433 of 4,157 and any coverage claim must say so. Coverage: 16.13% by resolved/(edges-external); 26.24% by resolved/(resolved+GAP). Both recorded; they must not be mixed.\n\nTOOLING DEFECT FOUND: script/apply-guards.ts - the published way to apply guards without an index run - DOES NOT RUN. It imports ../src/ast/r1-scoping-refusal, which does not exist (applyR1ScopingRefusal lives in parallel-indexer.ts), so it fails at import with ERR_MODULE_NOT_FOUND. It is untracked (not in HEAD), so it is in-flight work rather than a regression, but it means the documented recovery path is currently unusable. I wrote a scoped driver (validation/r-lane/apply-r-guard.ts) for the one guard this lane needs and did NOT touch the other lane's file.",
+      "note": "R REACTIVATED 2026-12-15 \u2014 the decisive join returns ZERO. 2,406 GAP rows, 0 present in brain_symbol under the bare or namespace-stripped spelling. Positive control: the same join over ALL 7,182 unresolved rows finds 1,988 present, so the test is not inert. Whole-population disposition (every row attributed, zero left over): 359 namespaced pkg::fn + 312 proven-package-by-qualified-usage + 171 member-access fields + 1,564 absent base-R/external = 2,406. ZERO rows name a top-level corpus declaration, so there is NO resolver work in R's gap \u2014 it is a corpus boundary, the same shape go/swift/java/elixir reached. Classifier validated both ways (finds coord_munch/ggplot/fortify/coord_fixed; rejects alpha/x_aes/inherits/mapproject).\n\nCONTRACT CLOSES EXACTLY on the whole R population: 11,289 edges = 4,107 resolved + 2,739 external + 2,037 by_design + 2,406 GAP. NET coverage 48.0% (4,107/8,550), RAW 36.4% (4,107/11,289). Scope note: 102 file-level rows carry non-R paths (icons/ 31, misc 71); including them reproduces the fleet's 11,391.\n\nINVARIANTS: bound-with-withdrawn 0 (typescript has 294,494; R matches ruby/kotlin/go at 0), dangling targets 0, contract closes. THE packageScope QUESTION: R does NOT publish packageScope \u2014 it publishes languageNamespace (3,360 rows), and the 514 not-yet-external all carry a refusal policy (294 production-to-test / 171 r1-bare-leaf / 49 non-code-target). ZERO languageNamespace rows sit in GAP with no policy and no external claim, so R has NO unclaimed fifth-key rows and there is nothing for the 924ce06a3 promotion to close here. That is a clean negative, verified rather than assumed.\n\nACCURACY unchanged and re-verified this round: 8 WRONG of 1,433 decided = 0.558%, over 4,157 examined, UNVERIFIABLE 2,724 (65.53% \u2014 still a scope artifact from 2,612 file-level contains rows).",
       "coverage": {
-        "edgesScoped": 7294,
-        "resolved": 834,
-        "external": 2124,
-        "byDesign": 1992,
-        "gap": 2344,
-        "internalCoverage": 0.1613,
-        "coverageBasis": "resolved/(edges-scoped - external) = 834/5,170",
-        "alternativeBasis": "resolved/(resolved+GAP) = 834/3,178 = 26.24% \u2014 both defensible, must not be mixed"
+        "edgesScoped": 11289,
+        "resolved": 4107,
+        "external": 2739,
+        "byDesign": 2037,
+        "gap": 2406,
+        "netCoverage": 0.48,
+        "rawCoverage": 0.364,
+        "netBasis": "resolved/(edges-external) = 4107/8,550 = 48.0%",
+        "rawBasis": "resolved/edges = 4107/11,289 = 36.4%",
+        "scope": "symbolic R-source rows PLUS file-level rows whose id path is R/ or tests/. The 102 file-level rows with other paths (icons/ 31, misc) are excluded; including them gives the fleet's 11,391."
       },
       "doneDecision": "validation/r-lane/R-DONE-DECISION.md",
       "decisionState": "NOT-DONE",
@@ -447,6 +449,22 @@
       "instrumentChanges": {
         "fileLevelRows": "The verifier's source scope was an INNER JOIN on brain_symbol, which silently restricted it to symbolic rows and made every file-level row invisible. R has 667 exports + 17 imports as file-level rows. Fixed: both row shapes now read (file-level attributed via the path embedded in the row id, prefixes tried longest-first). This is a RE-BASELINE - the per-kind table must not be compared to round-4 numbers.",
         "gapSql": "gapSql() defines GAP positively (bindingPolicy IS NULL AND isExternalTarget IS NULL AND externalReason IS NULL). The Python bucketing used COALESCE over the same keys and is safe by construction; the rebuilt store will additionally assert Python GAP == gapSql GAP so the two cannot drift."
+      },
+      "gapDispositions": {
+        "total": 2406,
+        "A_namespaced_package_fn": 359,
+        "B_top_level_corpus_declaration": 0,
+        "C_proven_package_by_qualified_usage": 312,
+        "D_member_access_field": 171,
+        "E_absent_base_r_or_external": 1564,
+        "verdict": "CORPUS BOUNDARY \u2014 zero resolver work. The decisive join returns 0 of 2,406 present in brain_symbol; the positive control on all 7,182 unresolved rows returns 1,988 present, so the join demonstrably can say yes.",
+        "classification": "A namespaced pkg::fn 359 (calls) \u00b7 C proven package 312 (calls 287, uses 21, implements 4) \u00b7 D member access $ 171 (calls) \u00b7 E absent/base-R 1,564 (calls 1150, uses 371, implements 42, contains 1). Zero fall in class B."
+      },
+      "invariants": {
+        "boundWithdrawn": "0 (target_symbol_id IS NOT NULL AND bindingPolicy LIKE 'withdrawn-%')",
+        "danglingTargets": "0",
+        "contractCloses": "11,289 = 4,107 + 2,739 + 2,037 + 2,406 (exact)",
+        "packageScopeUnclaimed": "R does NOT publish packageScope. It publishes languageNamespace (3,360 rows): 57 resolved, 2,789 claimed external, and the remaining 514 ALL carry a refusal policy (refused-production-to-test 294 / r1-bare-leaf 171 / non-code-target 49). ZERO languageNamespace rows sit in GAP with no policy and no external claim, so there is nothing unclaimed to promote \u2014 unlike ruby's 1,653."
       }
     }
   },
