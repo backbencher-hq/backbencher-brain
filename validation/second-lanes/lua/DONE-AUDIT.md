@@ -30,7 +30,11 @@ control-open) now run and pass in `falsify-lua-oracle.ts`, artifact `FALSIFICATI
 
 ---
 
-## 2. Criterion 7 — the two contradictions, precisely
+## 2. Criterion 7 — the two contradictions, precisely (the pre-fix record; both are FIXED in the page)
+
+> **These two contradictions were the pre-fix state and are now fixed in `docs/analyzers/lua.md`** (2026-12-15):
+> the module-base sentence names the fifth base `projectLuaRoot` (base `lua/`), and the `externalClaim` row lists
+> all four `externalKind` values. The text below is kept as the record of what was found and why.
 
 ### (a) The module-base list is stale: the page says FOUR bases, the code has FIVE
 `docs/analyzers/lua.md:1386` states the candidate arithmetic uses "**four bases**: the project root
