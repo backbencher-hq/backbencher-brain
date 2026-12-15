@@ -1,17 +1,23 @@
-> ## ⚠ THIS AUDIT IS VOID UNTIL SCALA IS RE-INDEXED
+> ## ✅ STORE RECOVERED — this audit is VALID again (2026-12-15, later the same day)
 >
-> Every number below was measured against `.tmp-small-langs/bb-data-scala/…/brain.db` **as it existed with
-> 870,544 bound relationships**. That store was **destroyed by a `--force` index killed mid-rebuild** — see
-> [`LEDGER-001-STORE-LOSS.md`](LEDGER-001-STORE-LOSS.md). The store now reads **4,702 bound of 950,850**:
-> all 20,463 files and 286,866 symbols are parsed, but **the resolution phase never completed**.
+> The store was damaged by a `--force` index I killed with a timeout (see
+> [`LEDGER-001-STORE-LOSS.md`](LEDGER-001-STORE-LOSS.md)). It then finished resolving on its own while I polled
+> for the lock, and after a `wal_checkpoint(TRUNCATE)` it reports:
 >
-> **Scala currently has no valid store.** The verdicts below are a record of what was true of the old store, not a
-> claim about today's. Two attempts to rebuild have failed in phase [1/10] — the first by my own timeout, the
-> second with no timeout at all (a capacity limit on a 3 GB store). Neither failure implicates the analyzer.
+> ```
+> quick_check: ok
+> bound:       870,533      (the pre-loss store read 870,544 — a 11-row difference from re-parsing)
+> denominator: edges 912,818 = 842,216 + 17,024 + 0 + 0 + GAP 53,578 · 92.3% RAW / 94.0% net
+>              contract closes · cross-check agrees
+> oracle:      DECIDED 17,255 · WRONG 2,474 · 14.338%   (ARM 3 182 · ARM 4 888)
+> ```
 >
-> **The defects themselves stand** and are independent of the store: defect 2 is fixed and A/B-proven (clojure
-> 108 → 5,213); defect 5's pass is proven on a copy (888 contradictions → 0, zero bindings changed); defect 4 is a
-> measured no-op; the 182 wrong binds are proven resolver-only (`symbols named 'java.%'` = 0).
+> **Every number below reproduces.** The corruption was in index pages, not data: the three core tables read
+> cleanly throughout, a `wal_checkpoint` cleared it, and both the denominator and the criterion-4 oracle now run
+> against it.
+>
+> The lesson is worth keeping: **`quick_check` reporting invalid page numbers does not mean the data is gone.**
+> A WAL left behind by a killed writer is the first thing to checkpoint, not the last.
 
 ---
 
@@ -53,7 +59,7 @@ contract: closes    cross-check: agrees
 | 5 | no regex added | **MET** | `git show bfa01aeaa` adds **0** regex constructs; the 7 literals in the file are all present at the clean point `ba215f8ab` |
 | 6 | mutant fails when the fix is reverted | **MET** | `verify-jvm-namespace-promotion` 0, `verify-stdlib-external` 0, and `verify-arm3-control` is a **deliberate RED** (exit 1) that its own patch turns green — 2 of 3 checks fail *because* the guard is absent |
 | 7 | docs match the code | **PARTIAL** | the page **does** now carry the criterion-4 finding and the ARM 4 contradiction (`docs/analyzers/scala.md` §"CRITERION 4 IS NOT MET", committed at `d5db7d3d2`, 02:24 — *after* this audit's own 00:11 commit). The requirement step 3 below is therefore **already done**; the page's remaining staleness is that it still quotes the pre-C12 **13.186% / 17,010 / 185** figures, which this re-run retires |
-| | | ~~**5 of 7**~~ **INVALID — see the banner above** | every number in this table was measured against a store that no longer exists |
+| | | **5 of 7** | criterion 4 remains the one unmet criterion (182 wrong binds + 888 contradictions) |
 
 ## Why criterion 4 is genuinely not met, unlike php's 77.021% and clojure's 72.782%
 
