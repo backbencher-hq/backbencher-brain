@@ -1,0 +1,51 @@
+== objective-c P1 fault census
+  store: .tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db
+  GAP population 13147 (symbol-scoped 8794 + file-level 4353) -> CLOSES
+  causes sum to 13147 -> CLOSES
+
+  -- by relationship_type --
+    calls                            6955  52.9%
+    imports                          2022  15.4%
+    references                       2022  15.4%
+    uses                             1145  8.7%
+    part_of                           410  3.1%
+    instantiates                      230  1.7%
+    overrides                         209  1.6%
+    extends                            99  0.8%
+    implements                         55  0.4%
+
+  -- by metadata discriminator --
+    reasonCode,isCFunctionCall                       3735
+    reasonCode                                       3376
+    reasonCode,isMessageExpression                   2802
+    isSystem                                         2432
+    reasonCode,isFieldInvocation                      418
+    reasonCode,isObjCAlloc                            230
+    <none>                                            150
+    isProtocolInheritance                               4
+
+  -- by assigned cause --
+    c-callee-not-in-unit                     3735  28.4%
+      basis: metadata.isCFunctionCall=true: the identifier is exact but the callee is defined outside this translation unit, and the grammar cannot tell a function from a macro
+    message-send-dynamic-dispatch            2802  21.3%
+      basis: metadata.isMessageExpression=true: the selector is exact but which class implements it is decided at runtime — a refusal by design, not a resolver miss
+    include-target-not-in-project            2016  15.3%
+      basis: reasonCode=include-target-not-resolved: the directive is exact; whether the header resolves in this repository is not (a system framework's never can)
+    quoted-include-unbound                   1619  12.3%
+      basis: metadata.isSystem=false: a QUOTED include the analyzer resolved as project-local but did not bind to any symbol — the one part of the include family a resolver could actually move
+    value-read-scope-inference               1145  8.7%
+      basis: reasonCode=value-read-by-scope-inference: the read is exact, but which binding the name denotes is inferred from scope (and the row carries no localBinding proof)
+    system-include-not-flagged-external       813  6.2%
+      basis: metadata.isSystem=true: the analyzer already knows the target is a framework/system header (or a clang module) and no project symbol can name it — a declared-external class carrying no `isExternalTarget`
+    field-invocation-kind-unknown             418  3.2%
+      basis: metadata.isFieldInvocation=true: the field name is exact but whether it holds a block, a function pointer or a C++ member is not determined
+    allocator-receiver-unchecked              230  1.8%
+      basis: reasonCode=allocator-receiver-not-cross-file-checked: the alloc/new receiver is exact but is not checked across files to denote an allocatable class
+    override-first-parent-guess               208  1.6%
+      basis: reasonCode=first-parent-guess: a deterministic below-threshold guess at the first parent, which is a refusal to claim rather than a miss
+    superclass-or-protocol-outside-project    154  1.2%
+      basis: an `extends`/`implements` row whose superclass or adopted protocol is declared in another file of another language or outside the project (NSObject, XCTestCase, UIViewController, Flutter* plugin protocols): the name is exact and simply has no in-project declaration to bind
+    clang-module-not-resolved                   6  0.1%
+      basis: reasonCode=clang-module-name-not-resolved (@import / module spelling)
+    override-base-declared-in-file              1  0.0%
+      basis: reasonCode=verified-base-declared-in-file: the base IS declared in this file, so this row is a resolver miss the verification could not bind

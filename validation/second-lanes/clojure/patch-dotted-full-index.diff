@@ -1,0 +1,55 @@
+--- a/src/ast/parallel-indexer.ts
++++ b/src/ast/parallel-indexer.ts
+@@ -9851,6 +9851,52 @@
+     `)
+     rawDb.run(`DROP TABLE IF EXISTS temp._i13_src`)
+     rawDb.run(`DROP TABLE IF EXISTS temp._i13_pick`)
++    // ── THE DOTTED / QUALIFIED DECIDER, WIRED INTO THE FULL PASS ────────────────────────────────
++    //
++    // `resolveDottedTargets` is the shared decider for a target the name arms cannot bind: a
++    // DOTTED spelling (`ASTEngine.LanguageAnalyzer`, stored as `t0128_engine.ASTEngine.LanguageAnalyzer`)
++    // and Clojure's QUALIFIED VAR reference (`cljs.env/with-compiler-env`). Two of its stages are the
++    // ones this function already performs inline at strategies 3/3b/3c — but the inline copy has ONLY
++    // those stages, and the arm it does not have is the one that matters for a slash-spelled target.
++    //
++    // MEASURED, and this is why the call is not redundant with the inline block above:
++    //   `calls` rows spelled `ns/name` (a slash)                8,396
++    //     of those carrying a DOT                               8,076  <- reachable by strategy 3
++    //     of those carrying NO dot and NO colon                   320  <- INVISIBLE to strategy 3,
++    //                                                                     3b and 3c, and invisible to
++    //                                                                     `_dt_src` as well
++    //   bound before this change                                  108  (every one a dotted spelling)
++    //   bound after this call                                   4,829
++    //
++    // But the 320 slash-only rows are not the whole story: `resolveDottedTargets` also carries the
++    // clojure `ns/name` arm (`applyClojureQualifiedExactBindings`, see `clojure-qualified-binding.ts`),
++    // which BINDS and RETIRES the analyzer's false `strict-absent` claim in one decision. That arm has
++    // exactly ONE call site in the repository today — `:14898`, the bounded incremental path — so a
++    // `--force` run never executes it. MEASURED on a store copy, the full sequence is NET ZERO for
++    // this population: the name arms lift it 108 -> 842 and the deferred `applyP02BindingGates` puts
++    // all 842 back. Called on its own the arm reports scanned 11,373 / bound 7,521 and moves the
++    // population 108 -> 4,829, and a second run scans 3,852 and writes 0 (it is idempotent).
++    //
++    // POSITION — after the name strategies and the ranked plan, before the owner-channel claim, for
++    // the reason `claimOwnerCarryingTargets` states for itself: every name-based decider must have run
++    // before it, so that it and the cross-language pass below see the final target. The dotted stages
++    // all carry `target_symbol_id IS NULL`, so they can only ADD a binding and cannot re-point a row
++    // decided above — which makes this position equivalent, for the rows this call owns, to the
++    // bounded path's `name -> dotted -> import -> ranked` order. MEASURED: both positions end on
++    // 4,829 rows, 4,829 of them exact `qualified_name` matches, with 0 target disagreements.
++    //
++    // UNSCOPED, like every sibling decider here (`resolveImportTargets(rawDb, projectId)` above): the
++    // full pass reads the complete tables and has no `sourceFileIds` to narrow by.
++    {
++      const dotted = resolveDottedTargets(rawDb as any, projectId)
++      if (dotted.resolved > 0) {
++        log.debug("dotted/qualified target resolution", {
++          scanned: dotted.scanned,
++          resolved: dotted.resolved,
++          ...dotted.byStage,
++        })
++      }
++    }
+ 
+     // The OWNER CHANNEL's claim over the rows that state their own receiver, for the
+     // same reason and in the same position as the call in `storeResults`: after every

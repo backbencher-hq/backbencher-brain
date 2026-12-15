@@ -10,9 +10,9 @@ audit over files the analyzer parsed directly — never a store query.
 
 | Criterion | State | Evidence |
 |---|---|---|
-| **1 — a store** | **UNMET.** No store exists for this lane. | `find . -name brain.db` yields no objective-c store. The only stores carrying `language='objective-c'` rows in this checkout belong to OTHER lanes' projects (flutter 540 files) and are **not this lane's index** — they are a foreign population, used here only to dry-run the census tool. |
-| **2 — corpus** | met | `sdwebimage` `c3ad5e1a`, `afnetworking` `d9f589cc`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*) |
-| **3 — a GAP census** | **TOOL BUILT, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/objective-c/p1-census.ts` — see below |
+| **1 — a store** | **UNMET — one command away.** No store exists yet; the exact run, its fresh `BB_DATA_DIR`, its predicted db path and its acceptance numbers are pre-verified in [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md). | Recommended corpus `afnetworking` `d9f589c`: 120 indexable files (75 objective-c / 25 json / 6 markdown / 5 c / 4 swift / 4 yaml / 1 ruby), predicted store `$BB_DATA_DIR/projects/51ea7a33…/brain.db`. The stores carrying `language='objective-c'` rows in this checkout belong to OTHER lanes (flutter) and are **not this lane's index** — foreign populations, used only to dry-run the census tool. |
+| **2 — corpus** | met | `sdwebimage` `c3ad5e1`, `afnetworking` `d9f589c`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*). First-store recommendation is **`afnetworking`** (0 unresolved oracle coverage, 0 symlinks, 3.5 MB). |
+| **3 — a GAP census** | **TOOL BUILT, CLOSES ON A FOREIGN STORE, NOT YET RUN ON A LANE STORE.** | `validation/second-lanes/objective-c/p1-census.ts` — see below |
 | **4 — an oracle with a decided denominator** | **MET** — see the oracle table | `script/second-lanes/objc-oracle.sh` |
 
 ### The oracle: clang is this lane's toolchain, and it is installed
@@ -125,6 +125,15 @@ objective-c population carried a discriminator the analyzer itself wrote. That i
 property of this analyzer's metadata discipline, and the first real lane store should
 reproduce it — if it does not, the residue is the finding.
 
+**The 25,035 above is a superseded snapshot, not the lane's number.** Re-derived
+2026-12-14 19:17 against the same flutter store path, the population had moved to
+**13,147** (symbol-scoped 8,794 + file-level 4,353), causes summing to 13,147 and exit 0;
+two consecutive runs agreed. The store had been rewritten under the tool (5.25 GB db plus
+a 1.7 GB WAL, sha256 window changed from `453f8dae…` to `fdb11d9d…`). The closure property
+held at **both** populations — which is what the tool asserts — but the count belongs to
+the flutter lane, and borrowing it is precisely why this lane needs its own store. The
+re-derived run is recorded in `validation/second-lanes/objective-c/p1-census-rederived.txt`.
+
 The dry run also separates two classes the single word "includes" would have merged, and
 the separation is the analyzers' own `isSystem` verdict: `quoted-include-unbound`
 (`isSystem=false` — project-local, the only part of the family a resolver could move)
@@ -168,6 +177,27 @@ page must not be read as reporting a coverage number for objective-c.**
 - Language detection: `.m`/`.mm` → `objective-c`; `.h` headers disambiguated
   by content markers (`@interface`/`@protocol`/`@implementation` → ObjC,
   C++ markers → cpp, else C) in `language-detection.ts`
+- **Headers are routed WITH content, and that was verified end-to-end on 2026-12-14.**
+  `pool-worker.parseFile` computes a content-less `language` locally, but it dispatches
+  through `ASTEngine.parseFile(filePath, content)` → `detectLanguage(filePath, content)`,
+  and takes `parsed.language || language`, so the content-aware verdict wins. Measured
+  through the engine on the corpus: `AFURLRequestSerialization.h` → `objective-c`
+  (44 symbols, 4 declared/#imported → 4 emitted), `AFSecurityPolicy.h` (2 → 2),
+  `AFURLSessionManager.h` (6 → 6). A production store agrees (flutter: `.h` →
+  `objective-c` 189, `cpp` 1268, `c` 182).
+- **KNOWN LIMITATION — declaration-free `#import`-only headers lose their edges.** A `.h`
+  with no `@interface`/`@protocol`/`@implementation` and no C++ marker routes to `c`, and
+  under the shared C-family path **`#include` emits but `#import` does not**. Isolated
+  reproduction: `#include <stdio.h>` + `#include "local.h"` → `imports:1`; the same file
+  with `#import` → `imports:0, rels:{}`. On `afnetworking` this is 5 umbrella/macro headers
+  (declared `#import`/`#include` counts 0 + 9 + 19 + 10 + 1 = **39**) whose edges are absent
+  from a store, e.g. `AFNetworking/AFNetworking.h`: 9 declared → 0 emitted. Forcing the same
+  bytes through the objective-c grammar recovers them (`imports:9`), so the analyzer can
+  claim these edges and it is the router's `c` verdict that drops them. The 39 are **absent
+  claims, not unresolved ones**, so the oracle's denominator is unaffected; but a store will
+  hold ~39 fewer `imports` rows than the corpus declares, and anyone differencing declared
+  against stored must expect that. Pre-existing router behaviour, not introduced by this
+  lane's store — recorded here so the first store's counts are not read as complete.
 - **Sampling universe: the ROUTER's, not an extension list.** The lane reads `.m`
   plus the headers `language-detection.ts` hands to objective-c (`ext: "m,h"` behind a
   content guard in `script/m14/differential.ts`). Before the M60 wave it was `"m"`, so
@@ -406,7 +436,9 @@ subclass file *because* it is an override), and path targets
 - Config headers (`.h` without class-declaration markers): routed to the
   shared C-family path (same as C++ `shape_config.h` precedent) — constants,
   enums + members, typedefs, static variables, function prototypes extracted
-  by the C analyzer; the differential encodes exactly what the pipeline emits
+  by the C analyzer; the differential encodes exactly what the pipeline emits.
+  **See the known limitation above: on this path `#include` emits but `#import`
+  does not**, so a `#import`-only umbrella header contributes no imports edges.
 
 ## Noise rules (negative contract)
 
