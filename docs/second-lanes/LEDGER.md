@@ -784,6 +784,51 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.77 THE PATCH'S SCALA STORY IS ONE DEFECT, NOT TWO — and a caveat closed by two timestamps (2026-12-15)
+
+The consolidated patch pairs six defects and a reader would reasonably assume they all help every lane. For scala
+only **one** of them does, and the measurement is unambiguous.
+
+**Defect 5 was proven on a 3.1 GB store copy**, not merely applied:
+
+```
+isExternalTarget contradictions   5,806 -> 0
+ARM 4                              888  -> 0
+wrong-rate                      14.345% -> 9.693%
+```
+
+and it was proven **safe** three ways: bound-row count identical (870,544), a **metadata-independent SHA-256 over
+all 870,544 bound rows** identical before and after, and all 5,806 changed blobs diffed — deleting exactly
+`isExternalTarget` + `externalReason` reproduces the after-state **5,806/5,806**. ARM 1, 2 and 3 bit-identical.
+
+**Defect 4 is a strict NO-OP on scala.** The store contains **zero** rows tagged `refused-r1-bare-leaf-unscoped`
+(stage-invariant: 870,544 bound, **0.00% withheld**). Defect 4 repairs a *withdrawal* pass; scala has nothing
+withdrawn. It is worth 7,629 rows on php and 5,475 on erlang precisely because those stores are full of refusals.
+
+**So scala's remaining gap re-attributes cleanly:** ARM 1's 1,375 not-bound and ARM 2's 24 are **defect 2 only**
+(running a resolver — not simulable in SQL); the 185 wrong bindings are a **third, still-uncharacterised** issue
+nothing in the bundle addresses; and ARM 4's 888 are defect 5's, solved. **Defect 4 should not be quoted as a scala
+benefit anywhere.**
+
+### The caveat that almost invalidated it, closed with two timestamps
+
+The lane flagged the one thing that could have undone the conclusion: *"zero refusals despite 342,120 candidates
+means either scala's package-namespace branch admitted them all, **or** this store predates the pass — the store
+cannot distinguish these."* That is exactly the right question.
+
+```
+applyR1ScopingRefusal first landed   2026-12-07 22:13   (9e5b96e3a)
+scala store built                    2026-12-14 17:45   — SEVEN DAYS LATER
+```
+
+The store postdates the pass by a week, so it **ran** — and the store shows it working: **405,209 rows carry
+`bindingBasis='r1-qualified-name'`**, so the arm bound a large population and the refusal then walked it with
+`rebound: 0, withdrawn: 0`. The first reading is true and defect 4 is a no-op for a **substantive** reason, not
+because the store is stale.
+
+**Neither the store nor the oracle could answer that.** Two facts that cost one command did: when the code landed,
+and when the store was written.
+
 ### 1.76 ERLANG MEETS ALL SEVEN — and criterion 4 changed from a REFUSED claim to a QUOTABLE one (2026-12-15)
 
 **Seven of ten lanes now meet all seven criteria.** The interesting part is not the seventh lane; it is that
