@@ -23,6 +23,8 @@
  * head is.
  */
 import type { Node } from "web-tree-sitter"
+import { statSync } from "node:fs"
+import * as path from "node:path"
 import { ASTEngine } from "./engine"
 // OC-E BINDING SPELLING. The separator is the FAMILY constant (`src/ast/types.ts:190`), imported
 // rather than re-spelled: the store's leaf extractor (`pool-worker.ts:812-833`), the gate's binding
@@ -228,8 +230,101 @@ const OBJC_EXPORT_MARKERS: ReadonlySet<string> = new Set([
   "extern",
 ])
 
+// OC-SYS-1 — THE SYSTEM-FRAMEWORK EXTERNAL CLAIM. The closed vocabulary of framework PREFIXES
+// that are shipped by the platform (Apple's SDK) and can never be declared by a project.
+//
+// THE DEFECT THIS PRICES, measured on this lane's store (`.tmp-objc`, 200 rows): every
+// `#import <Foundation/Foundation.h>` emitted `imports` + `part_of` + `references` rows carrying
+// `isSystem: true` and NOT ONE `isExternalTarget`. The lane's own census names the class:
+// `system-include-not-flagged-external`, 200 rows — "the analyzer already knows the target is a
+// framework/system header and no project symbol can name it". The store's `external` arm for
+// objective-c was therefore 0 (the 368 stamped rows are markdown/Swift/yaml files), and the
+// include family was GAP for a reason that is not a resolution shortfall: a system header's
+// declaration site is OUTSIDE the repository by construction.
+//
+// A CLOSED LIST, SPELLED OUT, and each member is the umbrella of a framework no source tree
+// declares: `Foundation/` (the base library every Objective-C program links), `UIKit/`, `AppKit/`,
+// `Cocoa/` (application frameworks), `CoreGraphics/`, `QuartzCore/`, `CoreServices/`,
+// `CoreData/`, `AVFoundation/`, `SystemConfiguration/`, `Security/`, `MobileCoreServices/`,
+// `WebKit/`, `WatchKit/`, `NotificationCenter/` and `XCTest/`. Matched on the segment BEFORE the
+// first `/`, exactly — never a substring — so `AFNetworking/` is NOT a member: it is this
+// corpus's own library, and the whole point of the guard below is that the PROJECT decides.
+const OBJC_SYSTEM_FRAMEWORK_PREFIXES: ReadonlySet<string> = new Set([
+  "Foundation", "UIKit", "AppKit", "Cocoa", "CoreGraphics", "QuartzCore", "CoreServices",
+  "CoreData", "AVFoundation", "SystemConfiguration", "Security", "MobileCoreServices",
+  "WebKit", "WatchKit", "NotificationCenter", "XCTest",
+])
+
+/** Shared with the falsifier so both halves of the claim are read from one place (JD-C6's shape). */
+const OBJC_SYSTEM_EXTERNAL_REASON = "objc-system-framework"
+
+/**
+ * The extensions this lane's own router can admit for a HEADER target. Used ONLY to decide
+ * whether a project file holding a name exists — never to claim anything. The guard's answer is a
+ * refusal, so a wrong extension costs a claim, never manufactures one.
+ */
+const OBJC_HEADER_SPELLINGS: readonly string[] = ["h", ".h", ".m", ".mm", ".hh", ".hpp"]
+
+/**
+ * THE ONE PREDICATE, read by the include branch and by nothing else.
+ *
+ *   `candidates` — the spellings `<...>` can be resolved to beside the importing file. The
+ *   importing file's own directory first (an angle include is searched on the -I paths, which for
+ *   a framework target lands at the project root), then the project root. This mirrors
+ *   `src/ast/file-claim.ts`'s arithmetic, which is the shared rule for a project-relative header.
+ *
+ *   THE GUARD IS THE WHOLE POINT. `#import <AFNetworking/AFURLRequestSerialization.h>` in
+ *   `Framework/AFNetworking.h` names a header THIS CORPUS HOLDS (measured: the store carries 14
+ *   `AFNetworking/*.h` rows and the file exists at the repo root). Stamping it would be the
+ *   false-externality error this programme refuses — a real project declaration filed as external
+ *   because its spelling looked like a framework's. So a header the project holds is NEVER claimed,
+ *   whatever its prefix: the prefix vocabulary only says "a framework of this NAME exists", and the
+ *   filesystem says whether THIS project is that framework.
+ *
+ *   A refused claim is cheap; a false one is not. Hence the asymmetry: `statSync` failing, the
+ *   root being absent, an extension outside the list, or a non-framework prefix all answer
+ *   "not external" — and only a target in the closed vocabulary that NO project file holds is
+ *   claimed.
+ */
+function objcSystemFrameworkClaim(
+  written: string,
+  filePath: string,
+  projectRoot: string | undefined,
+): boolean {
+  const target = written.trim()
+  if (target.length === 0) return false
+  const prefix = target.includes("/") ? target.slice(0, target.indexOf("/")) : target
+  if (!OBJC_SYSTEM_FRAMEWORK_PREFIXES.has(prefix)) return false
+  if (typeof projectRoot !== "string" || projectRoot.length === 0) return false
+  let root: string
+  try {
+    root = path.resolve(projectRoot)
+    const fileRel = path.relative(root, filePath).split(path.sep).join("/")
+    const fileDir = fileRel.includes("/") ? fileRel.slice(0, fileRel.lastIndexOf("/")) : ""
+    for (const base of [fileDir, ""]) {
+      const cand = base.length > 0 ? `${base}/${target}` : target
+      if (cand === ".." || cand.startsWith("../")) continue
+      // Outside this lane's admitted header spellings: cannot be a project header, so it cannot
+      // be the control. `.hh`/`.hpp` are included because the router admits them as C-family.
+      const dot = cand.lastIndexOf(".")
+      if (dot <= 0 || !OBJC_HEADER_SPELLINGS.includes(cand.slice(dot).toLowerCase())) continue
+      try {
+        if (statSync(path.join(root, cand)).isFile()) return false
+      } catch { continue }
+    }
+  } catch {
+    return false
+  }
+  return true
+}
+
 export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
-  analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
+  analyze(
+    rootNode: Node,
+    content: string,
+    filePath: string,
+    context?: ASTEngine.AnalyzeContext,
+  ): ASTEngine.ParseResult {
     const symbols: ASTEngine.UniversalSymbol[] = []
     const relationships: ASTEngine.UniversalRelationship[] = []
     const imports: ASTEngine.ImportInfo[] = []
@@ -409,6 +504,24 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (modName.includes("Foundation")) frameworks.add("Foundation")
           if (modName.includes("AppKit")) frameworks.add("AppKit")
           if (modName.includes("Cocoa")) frameworks.add("Cocoa")
+          // OC-SYS-1: the priced claim. ONE predicate, THREE rows — the `imports` edge, its
+          // `part_of` inclusion twin and the `references` twin all carry it, because all three
+          // name the SAME target and a reader that counts externality by kind must not see one
+          // row claim and the other two stay GAP. The census classifies on `metadata.isSystem`
+          // for every kind in the include family (`p1-census.ts:193`), so a flag on only one row
+          // would leave the class it named still open.
+          //
+          // THE GUARD IS `filePath`, not the vocabulary: `projectRoot` arrives on the analyzer
+          // context (`AnalyzeContext.projectRoot`, threaded by `pool-worker.ts`'s `contextFor`
+          // and by `parallel-indexer.ts:1656`), and `objcSystemFrameworkClaim` refuses the claim
+          // when the project holds the header. A caller that passes no context claims nothing —
+          // the honest answer, since without a root the analyzer cannot tell a framework from
+          // the corpus's own library.
+          const projectSystem = isSystem &&
+            objcSystemFrameworkClaim(modName, filePath, context?.projectRoot)
+          const externalClaim = projectSystem
+            ? { isExternalTarget: true, externalReason: OBJC_SYSTEM_EXTERNAL_REASON }
+            : {}
           imports.push({
             module: modName, items: [], importType: "include",
             lineNumber: node.startPosition.row + 1,
@@ -445,6 +558,7 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
               isObjCModuleImport: false,
               isImport: true,
               isSystem,
+              ...externalClaim,
               module: modName,
               fileLevel: true,
             },
@@ -490,6 +604,7 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
               isObjCImport: true,
               isObjCModuleImport: false,
               isSystem,
+              ...externalClaim,
               fileLevel: true,
               evidenceClass: "import_based",
             },
@@ -506,7 +621,7 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
             type: ASTEngine.RelationshipType.References,
             confidence: 0.9,
             line_number: this.nodeLine(modNode ?? node),
-            metadata: { isObjCImport: true, isObjCModuleImport: false, reasonCode: "include-target-not-resolved" },
+            metadata: { isObjCImport: true, isObjCModuleImport: false, reasonCode: "include-target-not-resolved", ...externalClaim },
           })
         }
       }

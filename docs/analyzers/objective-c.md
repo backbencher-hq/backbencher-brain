@@ -161,6 +161,39 @@ the separation is the analyzers' own `isSystem` verdict: `quoted-include-unbound
 versus `system-include-not-flagged-external` (`isSystem=true` — a framework or clang
 module no project symbol can ever name, i.e. a declared-external class never declared).
 
+#### OC-SYS-1 — the system-framework external claim (the second class is now priced)
+
+The `system-include-not-flagged-external` class was the lane's last open criterion: on this
+lane's store it held **200 rows**, all carrying `metadata.isSystem: true` and none carrying
+`isExternalTarget`, which is why objective-c's `external` arm read **0**. The analyzer now
+prices those rows. `OBJC_SYSTEM_FRAMEWORK_PREFIXES` is a closed, spelled-out vocabulary of
+sixteen platform framework prefixes (`Foundation/`, `UIKit/`, `AppKit/`, `Cocoa/`,
+`CoreGraphics/`, `QuartzCore/`, `CoreServices/`, `CoreData/`, `AVFoundation/`,
+`SystemConfiguration/`, `Security/`, `MobileCoreServices/`, `WebKit/`, `WatchKit/`,
+`NotificationCenter/`, `XCTest/`), matched on the segment before the first `/` — exactly,
+never a substring, so `AFNetworking/` is not a member.
+
+**The guard is the whole point, and it is a filesystem question, not a vocabulary one.**
+`objcSystemFrameworkClaim` receives `AnalyzeContext.projectRoot` (threaded by
+`pool-worker.ts`'s `contextFor` and `parallel-indexer.ts:1656`) and refuses the claim when
+the project holds the header: this corpus IS a framework, so
+`#import <AFNetworking/AFURLRequestSerialization.h>` names a file the tree declares and a
+fix keyed on the vocabulary alone would file a real project declaration as external. A
+project that holds `<UIKit/UIKit.h>` is likewise not claimed. Only an angle include
+(`isSystem: true`) whose prefix is in the vocabulary AND whose header no project file holds
+is stamped. A caller passing no `projectRoot` claims nothing — the honest answer, since
+without a root the analyzer cannot tell a framework from the corpus's own library.
+
+All three rows of the include family (`imports`, its `part_of` inclusion twin and the
+`references` twin) carry `isExternalTarget: true` + `externalReason: "objc-system-framework"`,
+because the census classifies on `metadata.isSystem` for every kind and a stamp on one row
+would leave the named class open. Falsifier:
+`validation/second-lanes/objective-c/verify-system-framework.ts` (124 rows claimed on the
+afnetworking corpus; control `<UIKit/UIKit.h>` and `<AFNetworking/…>` held by the project are
+NOT claimed, sibling `<Foundation/Foundation.h>` IS; reverting the stamp → exit 1, deleting
+the guard → exit 1). **The store predates this fix**: no re-index ran, so those 200 rows stay
+GAP until one does.
+
 ### Criterion 1 is now CLOSED — the store exists
 
 The `bb index` run over the pinned `afnetworking` corpus happened; the store records
