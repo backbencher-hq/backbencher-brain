@@ -7,11 +7,13 @@ EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_index/descriptor.ts, src/mc
 -->
 # `bb_index`
 
-Reindex a file or directory so the index reflects edits immediately (agent-fresh). Accepts a path (file or dir); a file reindexes only that file, a dir runs an incremental index of that dir (changed files only). mode=post re-runs the heavy derived-data phases (relationships/enrichment/gravity/taints/health) WITHOUT re-parsing — the remediation after edits on incremental paths.
+Reindex a file or directory so the index reflects edits immediately (agent-fresh). Accepts a path (file or dir); a file reindexes only that file, a dir runs an incremental index of that dir (changed files only).
 
-mode=post does NOT create embeddings: it has no embedding phase, and its `vectorBlobs` phase only fills the blob form of vectors that already exist, so a coverage gap is closed by a plain `bb index` run, never by post. Every mode requires `path`, and it MUST resolve inside this project: an absolute path elsewhere, a `../` traversal, a foreign directory and a symlink inside the project pointing out of it are all REFUSED, because an out-of-tree file would be stored with a `relative_path` that is not relative to anything and every scoped query, file name and freshness check for it would then be wrong.
+`mode: "post"` re-runs the heavy derived-data phases (relationships/enrichment/gravity/taints/health) WITHOUT re-parsing — the remediation after edits on incremental paths. mode=post does NOT create embeddings: it has no embedding phase, and its `vectorBlobs` phase only fills the blob form of vectors that already exist, so a coverage gap is closed by a plain `bb index` run, never by post.
 
-For mode=post the path must additionally NOT be a file: the phases are project-wide, so pass the project root (or a directory inside it). The report says what happened rather than only how much: `outcome` is `indexed`, `partial` or `no-op`; for mode=post the answer also carries `repairedEdges` (how many stored edges this run actually bound, counted from the store across the relationships phase) and `unresolvedAfterResolve` (how many remain unbound), so a post that REPAIRED the derived surface is distinguishable from one that had nothing to do — without them the two answers differed only by a millisecond of timing noise; a no-op carries a `reason` that distinguishes "nothing changed: the file already matches the index (mtime, size and sha256 agree)" from "this file holds nothing the indexer extracts", and `unchanged`/`declined`/`skipped` say how many files fell into each case. When errors occurred, `errorDetail` names the file and the message beside the `errors` count, and `walCheckpointed` says whether the write WAL was reclaimed after the run.
+Every mode requires `path`, and it MUST resolve inside this project: an absolute path elsewhere, a `../` traversal, a foreign directory and a symlink inside the project pointing out of it are all REFUSED, because an out-of-tree file would be stored with a `relative_path` that is not relative to anything and every scoped query, file name and freshness check for it would then be wrong. For mode=post the path must additionally NOT be a file: the phases are project-wide, so pass the project root (or a directory inside it).
+
+The report says what happened rather than only how much: `outcome` is `indexed`, `partial` or `no-op`; for mode=post the answer also carries `repairedEdges` (how many stored edges this run actually bound, counted from the store across the relationships phase) and `unresolvedAfterResolve` (how many remain unbound), so a post that REPAIRED the derived surface is distinguishable from one that had nothing to do — without them the two answers differed only by a millisecond of timing noise; a no-op carries a `reason` that distinguishes "nothing changed: the file already matches the index (mtime, size and sha256 agree)" from "this file holds nothing the indexer extracts", and `unchanged`/`declined`/`skipped` say how many files fell into each case. When errors occurred, `errorDetail` names the file and the message beside the `errors` count, and `walCheckpointed` says whether the write WAL was reclaimed after the run.
 
 Paths in the report are PROJECT-RELATIVE, so the same request returns the same bytes on any machine. The counts are stable between identical calls; the `ms` fields are measured wall-clock and are expected to vary.
 
@@ -89,13 +91,15 @@ Paths in the report are PROJECT-RELATIVE, so the same request returns the same b
 
 ## Performance
 
-A single-file reindex is bounded by that file's parse cost plus the incremental post-pass; dir mode is bounded by the changed-file set and reports how many candidates it found against how many it processed. A no-op refresh (unchanged file or settled directory) performs no parse at all. Measured on an isolated tiny fixture, a warm file-mode call was 11.
+A single-file reindex is bounded by that file's parse cost plus the incremental post-pass; dir mode is bounded by the changed-file set and reports how many candidates it found against how many it processed. A no-op refresh (unchanged file or settled directory) performs no parse at all.
 
-8 s when it always re-parsed and 0.0 s–0.1 s as a no-op; the parse path is dominated by worker-pool startup, not the file.
+Measured on an isolated tiny fixture, a warm file-mode call was 11.8 s when it always re-parsed and 0.0 s–0.1 s as a no-op; the parse path is dominated by worker-pool startup, not the file.
 
 ## Safety
 
-Write-capable against INDEX data only — it never modifies source files, and it never deletes an index row for a file that still exists on disk. It will only index paths inside this project: both sides are resolved through realpath, so a symlink inside the project pointing out of it is refused and a symlink to a file inside it is allowed. Concurrent index runs are refused by the project index lock rather than interleaved.
+Write-capable against INDEX data only — it never modifies source files, and it never deletes an index row for a file that still exists on disk. It will only index paths inside this project: both sides are resolved through realpath, so a symlink inside the project pointing out of it is refused and a symlink to a file inside it is allowed.
+
+Concurrent index runs are refused by the project index lock rather than interleaved.
 
 ## Evidence Semantics
 

@@ -393,29 +393,60 @@ export const DOC_VOICE_RULES: ReadonlyArray<{ name: string; pattern: RegExp; why
  * only whitespace changes. Paragraphs are kept short enough to scan (about three
  * sentences) and a sentence is never cut.
  */
-function paragraphize(text: string, sentencesPerParagraph = 3): string {
-  const parts = text.match(/[^.!?]+[.!?]+(?:["')\]]+)?\s*/g)
-  if (!parts) return text
+function paragraphize(text: string, sentencesPerParagraph = 2): string {
+  // SPLIT ONLY AT A REAL SENTENCE BOUNDARY, and never inside a code span.
+  //
+  // Two earlier attempts produced fragments rather than paragraphs, both worth
+  // recording because each looked correct:
+  //   · splitting on any `.` broke `considered.overlays` and `mode=post` into
+  //     mid-token paragraph starts;
+  //   · requiring only "punctuation followed by whitespace" still split at a period
+  //     inside a backticked span when a newline followed it.
+  // A boundary here is: a terminator, then whitespace, then an uppercase letter, a
+  // digit, or a backtick — and the terminator must sit OUTSIDE a code span (an even
+  // number of backticks before it). Anything else is part of the same sentence.
+  // A sentence may begin with a LOWERCASE code span — "…in any format. `offset`
+  // walks…" — so a backtick after the space is a boundary whether the identifier
+  // inside it is `offset` or `Rendered`. Requiring a capital there left the longest
+  // blocks unsplit, which is why bb_visualize still carried 301 words in one
+  // paragraph after the parity fix.
+  // What may follow a boundary: a capital, a digit, an opening quote/bracket, a code
+  // span, or a LOWERCASE OPTION NAME ("…symbol count. integrity=true runs…"). The
+  // whitespace requirement is what makes this safe — a dotted identifier such as
+  // `considered.overlays` has NO space after its period, so it is never a boundary,
+  // and common abbreviations are excluded by name.
+  const boundary = /[.!?]["') \]]*\s+(?!(?:e\.g|i\.e|etc|vs|cf)\.)(?=["'(\[]?[A-Za-z0-9`])/g
+  const cuts: number[] = []
+  let m: RegExpExecArray | null
+  while ((m = boundary.exec(text)) !== null) {
+    const at = m.index + m[0].length
+    // Count the backticks IN THE SAME SENTENCE-SIZED WINDOW rather than in the
+    // whole prefix. A block with 14 backticks total is even, but an odd count inside
+    // one region made every later boundary look "inside a span" and the block was
+    // never split at all — which is how bb_visualize kept a 301-word paragraph.
+    const before = text.slice(Math.max(0, at - 400), at)
+    const ticks = (before.match(/`/g) ?? []).length
+    if (ticks % 2 !== 0) continue // inside a code span — not a sentence end
+    cuts.push(at)
+  }
+  if (cuts.length === 0) return text
+  const sentences: string[] = []
+  let prev = 0
+  for (const cut of cuts) {
+    sentences.push(text.slice(prev, cut))
+    prev = cut
+  }
+  sentences.push(text.slice(prev))
   const paragraphs: string[] = []
-  let current = ""
-  let count = 0
-  for (const part of parts) {
-    current += part
-    count++
-    // A closing bracket or a short tail segment is a natural place to break.
-    if (count >= sentencesPerParagraph) {
-      paragraphs.push(current.trim())
-      current = ""
-      count = 0
-    }
+  for (let i = 0; i < sentences.length; i += sentencesPerParagraph) {
+    paragraphs.push(sentences.slice(i, i + sentencesPerParagraph).join("").trim())
   }
-  if (current.trim()) paragraphs.push(current.trim())
-  // Never return a lone fragment as its own paragraph when it is a few words long.
-  if (paragraphs.length > 1 && paragraphs[paragraphs.length - 1].split(/\s+/).length < 8) {
+  // A trailing paragraph of a few words reads as a typo; fold it into the previous.
+  if (paragraphs.length > 1 && (paragraphs[paragraphs.length - 1].split(/\s+/).length < 8)) {
     const tail = paragraphs.pop() as string
-    paragraphs[paragraphs.length - 1] = paragraphs[paragraphs.length - 1] + " " + tail
+    paragraphs[paragraphs.length - 1] = `${paragraphs[paragraphs.length - 1]} ${tail}`
   }
-  return paragraphs.length > 1 ? paragraphs.join("\n\n") : text
+  return paragraphs.filter(Boolean).join("\n\n")
 }
 
 function renderReference(tool: any): string {

@@ -7,11 +7,9 @@ EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_patterns/descriptor.ts, src
 -->
 # `bb_patterns`
 
-Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters. Orphan confidence is derived from evidence (0.
+Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters.
 
-30-0.70); anti-pattern confidence is 0.60-0.
-
-90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census; `timeBudgetMs` bounds the SCAN itself (default 60000, 0 = no clock bound), and a scan that hits it declares itself PARTIAL and says which phases did not run rather than returning a short list that reads as complete.
+Orphan confidence is derived from evidence (0.30-0.70); anti-pattern confidence is 0.60-0.90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census; `timeBudgetMs` bounds the SCAN itself (default 60000, 0 = no clock bound), and a scan that hits it declares itself PARTIAL and says which phases did not run rather than returning a short list that reads as complete.
 
 Architecture and code-quality analysis are planned, not yet executable.
 
@@ -128,11 +126,9 @@ Architecture and code-quality analysis are planned, not yet executable.
 
 ## Performance
 
-Warm in-process measurements (one excluded warm-up, five runs, wall clock and process CPU recorded): T0 (5 files / 13 symbols) p50 18.6 ms default-all and 11.2 ms orphaned; T1 (97 files / 3,512 symbols) p50 632 ms default-all and 773 ms orphaned at 404-607 ms process CPU.
+Warm in-process measurements (one excluded warm-up, five runs, wall clock and process CPU recorded): T0 (5 files / 13 symbols) p50 18.6 ms default-all and 11.2 ms orphaned; T1 (97 files / 3,512 symbols) p50 632 ms default-all and 773 ms orphaned at 404-607 ms process CPU. T2 (6,452 files / 310,423 symbols / 820,040 relationships): **OVER the 5,000 ms budget — measured 33.7 s process CPU**, recorded in validation/tools/bb_patterns/LATENCY.json `tiers.T2`.
 
-T2 (6,452 files / 310,423 symbols / 820,040 relationships): **OVER the 5,000 ms budget — measured 33.7 s process CPU**, recorded in validation/tools/bb_patterns/LATENCY.json `tiers.
-
-T2`. The cost is dominated by full scans of the relationship rows that read each row's evidence metadata (json_extract over `metadata`, confidence, source/target) plus a file-level GROUP BY join; the repair needs covering/expression indexes on the relationship table (a schema decision, not a query rewrite). This page previously quoted an older campaign baseline as a pass, which the artifact contradicts — the measured failure is the truth.
+The cost is dominated by full scans of the relationship rows that read each row's evidence metadata (json_extract over `metadata`, confidence, source/target) plus a file-level GROUP BY join; the repair needs covering/expression indexes on the relationship table (a schema decision, not a query rewrite). This page previously quoted an older campaign baseline as a pass, which the artifact contradicts — the measured failure is the truth.
 
 T0 and T1 remain inside budget: T1 p50 632 ms default-all / 773 ms orphaned at 404-607 ms process CPU. The migration that builds the extended covering index and brain_symbol_type_cover_idx costs 28.8 s once per database.
 
@@ -140,7 +136,9 @@ limit bounds the displayed page only; the census in the header is the full candi
 
 ## Safety
 
-The read path is byte-read-only: db and WAL are unchanged by a call (the -shm read marks may move). A read never creates an index or a schema. recordRun is the one write and it is opt-in: it persists analysis-history records (never source), records the whole census up to a declared 50,000-finding cap rather than the displayed page, and reports the recorded count and any cap on the answer.
+The read path is byte-read-only: db and WAL are unchanged by a call (the -shm read marks may move). A read never creates an index or a schema.
+
+recordRun is the one write and it is opt-in: it persists analysis-history records (never source), records the whole census up to a declared 50,000-finding cap rather than the displayed page, and reports the recorded count and any cap on the answer.
 
 ## Evidence Semantics
 
@@ -156,8 +154,10 @@ For lexical security leads (source/sink token pairs; a lead generator, not a vul
 
 ## Staleness
 
-Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-finding `[stale]` markers + counts footer naming the remediation; silent when all fresh. This tool does NOT auto-refresh: the per-finding flags DESCRIBE the index as it stands, nothing is reindexed to make them stale or fresh, and there is no `refresh` option to opt out with.
+Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-finding `[stale]` markers + counts footer naming the remediation; silent when all fresh.
 
-When findings name stale or missing files, repair them with the manual interface: run: `bb index --changed` (or the `bb_index` tool with the project path — incremental, changed files only). Nothing is stale → silence (no remediation text). Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in `src/brain/freshness. ts`).
+This tool does NOT auto-refresh: the per-finding flags DESCRIBE the index as it stands, nothing is reindexed to make them stale or fresh, and there is no `refresh` option to opt out with. When findings name stale or missing files, repair them with the manual interface: run: `bb index --changed` (or the `bb_index` tool with the project path — incremental, changed files only).
+
+Nothing is stale → silence (no remediation text). Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in `src/brain/freshness.ts`).
 
 This page is generated from the executable registry and curated documentation. Regenerate THIS page with `npx tsx script/verify-tool-docs.ts --only bb_patterns --write` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (`--write --all`); a bare `--write` refuses and names every artifact it would rewrite.
