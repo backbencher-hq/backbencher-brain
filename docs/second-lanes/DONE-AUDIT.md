@@ -24,9 +24,9 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ⚠️ 53 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
+| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
 | 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
-| 5 | no regex added (R1) | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 5 | no regex added (R1) | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 
@@ -35,8 +35,8 @@ triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
 2,115/2,115 + 9,204/9,204; all lead re-run). **Two more lanes are 6/7 with criterion 4 PARTIAL only** —
 erlang and objective-c (measurements real; the arm clause is the D12 gap; objective-c's oracle is header-only
-and covers one edge class). solidity, julia and scala are re-opened on lane-specific criteria as listed
-below. **5 of 10 meet all seven criteria.**
+and covers one edge class). solidity (4 of 7 met · 1 partial · 2 not met), julia and scala are re-opened on
+lane-specific criteria as listed below. **5 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
@@ -75,12 +75,17 @@ PARTIAL rather than MET.
 
 ## The lane-specific re-openings (lead-measured)
 
-- **solidity — criteria 2, 3 and 5.** Criterion 2: of 1,285 solidity external rows only **144** carry
-  `externalReason`; 1,141 are unreasoned (1,033 with no policy, 108 with a policy but no reason); a prior
-  lead note also found 136 non-solidity rows and store-wide `isExternalTarget=1` 12,736 vs
-  `externalReason` 11,519. Criterion 3: GAP 53 = 51 with `metadata.isTestCode=1` + 2 unmarked, the live
-  census reporting `unexplained 53 100%` because its classifier does not read `isTestCode`. Criterion 5: a
-  stale Dec 10 regex census reported `totalRegexUsages 0`; the live census is being regenerated.
+- **solidity — 4 of 7 met, criterion 2 and 5 NOT MET, criterion 4 PARTIAL (refreshed 2026-12-15).**
+  Criterion 2: of 1,285 solidity external rows only **144** carry `externalReason`; 1,141 are unreasoned
+  (classified by evidence — 958 test-framework calls, 38 test-framework bases, 54 UDVT wrap/unwrap, 17
+  address built-ins, 2 ABI, 4 fv-harness — and **68 of the 1,141 name a declaration the project itself
+  declares**, so a blanket `externalReason` would paper over a publishing defect; no stamp written).
+  Criterion 3 is **MET**: the live census closes GAP 53 = **51 `test-code`** (`metadata.isTestCode=1`) +
+  **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0`. Criterion 5 is **NOT MET**:
+  the lane's helper files carry 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in
+  `src/ast/solidity-remappings.ts` (`:80` ×2, `:94` matchAll, `:96`, `:125` split — `9eb58894b`) and 1 in
+  `src/ast/solidity-external-declaration.ts:113` (`023881c9c`); the analyzer file itself is 0. Criterion 4:
+  measurement 1,419 / 0 / 0.000%, arm clause PARTIAL (D12).
 - **julia — criterion 3 (7,855 unexplained = 54.9% of GAP 14,321) and criterion 7.** Re-running
   `julia/p1-census.ts` prints `GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES` and
   `unexplained 7855`. The page's headline still says "This lane has never been indexed. There is no lane
@@ -119,10 +124,13 @@ PARTIAL rather than MET.
 - **Criterion 5** (no regex added) holds in nine lanes; solidity's regex census is being regenerated on
   HEAD before its verdict is restated.
 - **Criterion 3** closes to 0 unexplained in protobuf (0), graphql (8 named fixture rows), lua (own
-  committed census, 10 classes), php (12 causes), clojure (5 causes), scala (41 causes), objective-c
-  (live causes sum 2,613); open in julia (7,855) and partially in solidity (53).
+  committed census, 10 classes), php (12 causes), clojure (5 causes), solidity (live census 53 = 51
+  test-code + 2 address-built-in), scala (41 causes), objective-c (live causes sum 2,613); open in julia
+  (7,855).
 - **Criterion 2** holds in nine lanes (every external row reasoned, every by_design row carries a policy)
-  and fails in solidity.
+  and fails in solidity (1,141 of 1,285 external unreasoned).
+- **Criterion 5** holds in nine lanes (solidity's lane helpers carry 6 regex literals the two censuses
+  cannot see; php's regression was fixed this round).
 
 ## What would move the table
 
@@ -130,11 +138,15 @@ PARTIAL rather than MET.
    of store+corpus, per `validation/solidity-lane/falsify_solidity_checker.py`. That is the only way
    criterion 4's arm clause closes; a measurement alone is not the PLAN's criterion. **protobuf (D15),
    lua (D16), graphql (D17), clojure (D18) and php (D19) now have it; erlang and objective-c do not yet.**
-2. **solidity criterion 2** — stamp a truthful class-level `externalReason` on the 1,141 unreasoned
-   external rows (or record criterion 2 NOT MET with the exact count), plus 136 non-solidity rows found by
-   the earlier sweep.
-3. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
+2. **solidity criterion 2** — the 1,141 unreasoned external rows are classified by evidence, but **68 of
+   them name a declaration the project itself declares**; that is a refusal/publishing defect, so no
+   blanket `externalReason` was stamped. Closing it needs a scoped fix or an owner decision on the
+   class-level stamp.
+3. **solidity criterion 5** — the 6 regex literals in `src/ast/solidity-remappings.ts` and
+   `src/ast/solidity-external-declaration.ts` must be replaced with character scans (or the census's
+   scope extended to helper files so it covers them); the analyzer file itself is 0.
+4. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
    record criterion 3 NOT MET; rewrite the page (it says "never indexed" while the store exists).
-4. **erlang and objective-c page/audit refreshes** — to live 17,677/2,243/7,450/9,190 and
-   2,660/186/2,644/2,613 respectively.
-5. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows.
+5. **erlang and objective-c criterion 4** — no D12 falsification triad yet; erlang's ARM 1 is
+   population-ABSENT (D14) and objective-c's oracle is the clang header-dependency check (one edge class).
+6. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows.
