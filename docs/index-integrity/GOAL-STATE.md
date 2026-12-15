@@ -1345,3 +1345,75 @@ guard pass it had been told to run — not by looking for defects.**
 - **A proof tag was written into the disposition channel** — 7,596 rows across three stores.
 
 **Both were invisible on the first run and exposed only by running twice.**
+
+---
+
+## ROUND 14 — STATE OF THE CAMPAIGN, WRITTEN TO DISK SO IT DOES NOT DEPEND ON A TRANSCRIPT
+
+### Certified / near-certified (GAP = rows nobody has looked at)
+
+| language | GAP | NET | status |
+|---|---:|---:|---|
+| **swift** | **0** | 64.8% | 10/10, with 4,542 by_design rows explicitly named as a MISLABELLED GAP |
+| **java** | **17** | 57.7% | 10/10, every row named to a cause and a reason it cannot close |
+| **elixir** | **79** | 96.3% | 12 macro dispositions applied live; 77 are a corpus boundary (R, MIME) |
+| **ruby** | **1,764** | 72.4% | relay fix landed, prediction held to 1.5%, 217 ambiguous-name rows remain |
+| **kotlin** | **5,609** | 75.4% | 10/10, all 16,966 attributed across seven tiers; R1 is 96.4% locals |
+| **r** | **2,406** | 48.3% | 9/10, gap closed by attribution; criterion 3 (217 ambiguous) is the one failure |
+
+### The fleet, contract verified
+
+```
+4,521,140 edges = 2,450,525 resolved + 620,609 external + 1,367,825 by_design + 82,181 GAP
+RAW 54.2%  NET-of-external 62.8%  contract PASSES
+```
+Campaign GAP: **174,986 → 82,181 (−53%)**.
+
+**Caveat that must travel with it: dart's 23,432 is mid-recompute and typescript's `resolved` is
+being corrected downward by a gate fix, not a coverage loss.** Re-read after both settle.
+
+### In flight at the time of writing
+
+- **dart** `--post` with the scope-aware uniqueness restore (`94642a59e`) — expected to restore
+  **12,142** on a GAP of 23,432, i.e. roughly half of dart's gap. In phase 1, ~45 min in.
+- **go** `--post` with the same-package rebind (`6633f315f`) — expected **+15,271 resolved**,
+  GAP unchanged. Plus a 5,962-row external-qualifier disposition queued behind it.
+- **typescript** — the field-access gate is fixed (`10455b516`) but its 152,159 damaged rows need a
+  re-derive, not a re-run; the lane measured **125,619 provable / 26,497 ambiguous** and is building
+  the restore.
+- **javascript** — `contains` landed (23,542); **799** field-access restore wired (`7e1e3cc22`) and
+  rides the next post; **2,568** host-global fix is correct but needs `--force`; **318** provable.
+
+### What the night produced, measured
+
+| fix | rows | landed? |
+|---|---:|---|
+| dart scope-aware uniqueness | 12,142 | in flight |
+| go same-package rebind | 15,271 | in flight |
+| typescript field-access repair | 125,619 | building |
+| **typescript lib externals + alias** | **3,565** | **MEASURED, GAP 6,947 → 3,382** |
+| javascript contains | 258 | **MEASURED, 23,284 → 23,542** |
+| go stdlib-promoted ownership | 1,150 | **MEASURED, GAP 8,778 → 7,628** |
+| go same-package reachability | 19,187 | **MEASURED, resolved 94,426 → 113,613** |
+| ruby relay (B1+B2) | 2,046 | **MEASURED, GAP 3,999 → 1,953** |
+| elixir macro dispositions | 12 | **MEASURED, GAP 93 → 79** |
+| swift dispositions | 1,416 | **MEASURED, GAP 1,399 → 0** |
+| java prefix-as-ownership | 2,547 | **MEASURED, GAP 2,564 → 17** |
+| csharp static-qualifier rebind | 2,460 | **MEASURED, resolved 41,029 → 43,489** |
+
+### The seven guard defects, one shape
+
+Every one is a premise sound for one language applied where that language's semantics differ:
+
+| guard | rows | the premise that was too coarse |
+|---|---:|---|
+| typescript field-access | 152,152 | "a property read carries no declaration identity" — false same-file |
+| dart library reachability | 68,561 | JS/Python import reachability |
+| go same-package | ~19,187 | a package is a directory, not an import edge |
+| kotlin r1 scoping | 17,366 | relative-specifier reachability |
+| go package locality | ~8,400 | different package ≠ unreachable |
+| swift r1 scoping | 9,193 | import reachability in a flat namespace |
+| javascript host-global | 2,568 | analyzer proved the receiver, then withdrew it |
+
+**Not one was found by looking for defects. Every one was found by a lane auditing a number it had
+been asked to report.**
