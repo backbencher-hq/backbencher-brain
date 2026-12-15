@@ -1267,14 +1267,58 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
               })
             }
           } else {
-            relationships.push({
-              source: activeScope,
-              target: funcNode.text,
-              type: ASTEngine.RelationshipType.Calls,
-              confidence: 0.95,
-              line_number: this.nodeLine(funcNode),
-              metadata: { isCFunctionCall: true }
-            })
+            // OC-CALLEE-KIND: `success(task)` IS NOT A TRANSLATION-UNIT MISS.
+            //
+            // The C branch publishes a bare identifier callee with `isCFunctionCall: true`
+            // and NOTHING else. The post-pass at :1613 then stamps EVERY such row
+            // `callee-not-resolved-in-unit` unless the name is a file-scope FUNCTION of this
+            // file — so a call through a BLOCK PARAMETER, a function-pointer parameter or a
+            // block-valued local is labelled "the callee is defined outside this translation
+            // unit". That is false, and the analyzer has already PROVED it false: `isBoundValue`
+            // binds method/block parameters into the value frame (`:1069`), and the BARE-READ
+            // producer emits the `uses` row for the very same token at the very same line with
+            // `localBinding: true`. Two rows, one source token, contradicting each other.
+            //
+            // Measured on the afnetworking store (`validation/second-lanes/objective-c/`): the
+            // objective-c-idiomatic `if (success) { success(task); }` shape writes 7 such rows
+            // and, more importantly, the class as a whole is the ONLY part of the 689-row
+            // `c-callee-not-in-unit` bucket whose disposition is provable from the analysis
+            // already done. A name bound in a local scope can never name a project declaration,
+            // so the NULL target is the CORRECT answer and must carry the family's own claim —
+            // `metadata.localBinding`, exactly as the bare-read pass (:1669) writes it, so
+            // `parallel-indexer.ts` statement 2c-bis labels it `terminal-local-binding` and no
+            // census counts it as an unexplained gap. This writes a LABEL, never a target.
+            //
+            // Deliberately NOT narrowed to "the name parses before a call_expression like a
+            // function": the value frame is the analyzer's own binding proof (`isBoundValue`),
+            // and re-deriving locality from call-site text would be a second, weaker analyzer
+            // disagreeing with the first.
+            const calleeText = funcNode.text.trim()
+            // The walker RECORDS the binding fact here; the POST-PASS decides the final
+            // disposition, because only the post-pass knows which names this file declares as
+            // file-scope FUNCTIONS (`fileFunctions`, :1673). A file-scope function is in
+            // `globals`, so it is `isBoundValue`-true, and treating that as a local binding
+            // would strip a legitimately in-unit callee of its (already correct) silence.
+            const calleeIsLocalValue = calleeText.length > 0 && isBoundValue(calleeText, owner)
+            if (calleeIsLocalValue) {
+              relationships.push({
+                source: activeScope,
+                target: calleeText,
+                type: ASTEngine.RelationshipType.Calls,
+                confidence: 0.95,
+                line_number: this.nodeLine(funcNode),
+                metadata: { isCFunctionCall: true, isLocalValueCallee: true }
+              })
+            } else {
+              relationships.push({
+                source: activeScope,
+                target: calleeText,
+                type: ASTEngine.RelationshipType.Calls,
+                confidence: 0.95,
+                line_number: this.nodeLine(funcNode),
+                metadata: { isCFunctionCall: true }
+              })
+            }
           }
         }
       }
@@ -1608,7 +1652,18 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (r.type !== ASTEngine.RelationshipType.Calls) continue
       const md: any = r.metadata ?? {}
       if (!md.isCFunctionCall || md.reasonCode) continue
-      if (!fileFunctions.has(String(r.target))) md.reasonCode = "callee-not-resolved-in-unit"
+      const name = String(r.target ?? "")
+      // OC-CALLEE-KIND: a callee bound in a LOCAL scope (a block parameter, a function-pointer
+      // parameter, a block-valued local) is NOT a translation-unit miss — the name denotes a
+      // value, and no project declaration can ever be its target. The walker proved the binding
+      // (`isBoundValue`) and the bare-read pass writes the same `localBinding` marker on the
+      // `uses` row for the SAME token; stamping `callee-not-resolved-in-unit` here made the two
+      // rows contradict each other. `parallel-indexer.ts` statement 2c-bis turns this marker
+      // into the `terminal-local-binding` policy, which is the family's spelling for "NULL is
+      // the correct answer". A file-scope FUNCTION is excluded even though it is also in
+      // `globals`: that callee IS a unit-local declaration and simply needs no code.
+      if (md.isLocalValueCallee && !fileFunctions.has(name)) { md.localBinding = true; continue }
+      if (!fileFunctions.has(name)) md.reasonCode = "callee-not-resolved-in-unit"
     }
 
     // --- OC-E BINDING SPELLING: a unit-local read is a BINDING, not a declaration -------------
