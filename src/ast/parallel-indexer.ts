@@ -18,6 +18,7 @@ import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-rest
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
+import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
 import { applyElixirMacroGeneratedCallback } from "./elixir-macro-generated-callback"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
@@ -12769,6 +12770,35 @@ export async function runPostProcessing(
         }
       } catch (cLibErr: any) {
         log.warn("c library external declaration failed", { error: cLibErr?.message })
+      }
+      /**
+       * ── CPP: A TEMPLATE PARAMETER IS NOT AN EXTERNAL SYMBOL ────────────────────────────────────
+       *
+       * cpp's GAP passes the same decisive join as C (0 of 2,954 present, control 2,329 of 5,824) but
+       * its top targets are `Char`, `OutputIt` and `FormatContext` — **fmt's own template
+       * parameters**, not external symbols. `template <typename Char>` appears in 29 chrono.h heads,
+       * 21 compile.h, 7 color.h; `brain_symbol` has no `template_parameter` kind at all, so the store
+       * has no model for one.
+       *
+       * A C-style "absent ⇒ external" vocabulary would have claimed all 881 and been wrong — the same
+       * class as the 1,203 vendored rows the C pass got wrong first time. **Absence is evidence of
+       * nothing on its own.**
+       *
+       * MEASURED on a copy: 2,954 scanned, **881 disposed**, 2,073 left in GAP, edges and resolved
+       * UNCHANGED (a named disposition, never a binding). The remaining 2,073 are stdlib / POSIX /
+       * `<type_traits>` intrinsics and deliberately untouched — they need their own vocabulary and
+       * their own ruling.
+       */
+      try {
+        const cppTp = applyCppTemplateParameterDisposition(rawDb as any, projectId)
+        if (cppTp.disposed > 0) {
+          _log.log(
+            `        cpp template parameters: disposed ${cppTp.disposed} of ${cppTp.scanned} scanned ` +
+              `(${cppTp.notTemplateParameter} left: stdlib/other)`,
+          )
+        }
+      } catch (cppTpErr: any) {
+        log.warn("cpp template parameter disposition failed", { error: cppTpErr?.message })
       }
       // ── A DECLARATION CANNOT CONTAIN, IMPLEMENT OR EXTEND ITSELF ──────────────────────────────
       //
