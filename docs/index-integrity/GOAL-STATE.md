@@ -1695,3 +1695,55 @@ number unreadable — `duration`, `FILE`, `tm`, `back_inserter`, `true_type`, `f
 Six guard defects this campaign were a premise from one language applied where another's semantics
 differ. **This is the first time the same principle prevented a defect BEFORE it was shipped**, because
 the C pass's failure was fresh and I checked cpp against it rather than reusing the code.
+
+---
+
+## ROUND 20 — C# LANDS EXACTLY, AND A MEASUREMENT LESSON FROM ITS OWN NEAR-MISS
+
+### C#: `Δresolved == 677` exactly, `Δexternal == 435` exactly
+
+```
+edges       108,258 -> 108,258     UNCHANGED
+resolved     43,489 ->  44,166     +677   (the acceptance criterion, exact)
+external     12,120 ->  12,555     +435
+by_design    49,886 ->  49,209     -677
+GAP           2,763 ->   2,328     -435   (-15.7%)
+RAW 40.17% -> 40.80%   NET 51.37% -> 52.39%
+```
+
+**Both are real gains — they set `target_symbol_id`, unlike arm 3's relabel.** Falsified on the measured
+store rather than a copy: **677/677** cite the call expression on their own line, **677/677** point at a
+member whose owner IS the qualifier class, external **179/179** on-line with negative control **0**, and
+the checker reads **1 WRONG of 39,429 = 0.003%** — **the 677 new bindings added zero wrong rows.**
+
+### AND A FLEET-WIDE INSTRUMENT LESSON FROM ITS NEAR-MISS
+
+Right after the run, `bindingPolicy = 'resolved-csharp-overload-by-argument-count'` returned **0 rows**
+while the log said 677 — **exactly the "count that does not move" tell.**
+
+The rows were there. **The indexer's metadata normalisation rewrites `bindingPolicy` after the early
+passes, so a rebind must be counted by `bindingBasis`, not by `bindingPolicy`.**
+
+**That is the same normalisation I wired tonight (`95cf745ef`) doing its job** — it strips the policy
+from bound rows, which is correct, and it silently broke the lane's own counting query. A store-state
+repair changes what downstream queries see, and the lane caught it because it had a number it expected.
+
+### C#'s BCL class: 354, not 84, and 21 rows refuted
+
+```
+qualified GAP rows                                  1,952
+  qualifier is a BCL static type (wide 26-name list)   375
+  ...REFUTED: project declares a TYPE of that name      21
+  provable by closed vocabulary                        354
+```
+
+**The lane's R14 figure of 84 came from a 12-name list; the wider list finds 375 and refutes 21.** So
+**"BCL name ⇒ external" is NOT sound as stated** — the per-row refutation must be carried. **354 is
+PROJECTED, no pass written.** The 21-row refutation is the same shape as R14's `value` trap:
+**a name is not a type.**
+
+### Dart still unquotable
+
+`dart-clean` at 86 minutes, phase `[1/10]`, store lock held by its own pid, WAL buffering as prior
+cycles did before their first flush. **One prior cycle ran 213 minutes, so this is inside range and
+nothing is wrong.** Its numbers will be reported when it lands, and NOT before.
