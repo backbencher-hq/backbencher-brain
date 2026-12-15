@@ -19,6 +19,7 @@ import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
+import { clearPolicyOnBoundRows, clearStaleWithdrawalOnBoundRows } from "./binding-state-invariant"
 import { applyElixirMacroGeneratedCallback } from "./elixir-macro-generated-callback"
 import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
@@ -14098,6 +14099,40 @@ export async function runPostProcessing(
         }
       } catch (flcErr: any) {
         log.warn("file-level contains binding failed", { error: flcErr?.message })
+      }
+      /**
+       * ── THE LAST NORMALISATION OF THE RELATIONSHIPS PHASE: NO SETTLED ROW MAY CARRY A DISPOSITION ──
+       *
+       * MEASURED (ledger §65): **62,444 dart rows were RESOLVED while still carrying a `refused-%`
+       * policy**, because the pass that binds does not clear the policy it left behind. Attributed by
+       * who bound them: r1-qualified-name 45,258 · i13-ranked 8,466 · r2-bare-name 1,038. It broke a
+       * census by double-counting them in `resolved` AND `by_design`, producing **GAP = −39,012** — a
+       * negative count — while the contract still closed, because the double-count sat on both sides.
+       *
+       * THESE TWO CALLS WERE WIRED ONLY INTO `script/apply-guards.ts`, WHICH IS A STANDALONE SCRIPT
+       * THAT `bb index` NEVER INVOKES. The dart lane caught it against my own commit message: that
+       * message claimed this ran "as the last normalisation" and the indexer was not in the call-site
+       * list at all. **A guard that exists only in a script nobody runs does not guard anything** —
+       * the same defect this campaign found four times in `storeResults` vs `runPostProcessing`.
+       *
+       * ORDER: `clearPolicyOnBoundRows` first (the broad repair, every policy shape), then
+       * `clearStaleWithdrawalOnBoundRows` (the narrow one). Both move no bucket — a bound row counts
+       * as resolved before its policy is read — and both are idempotent.
+       */
+      try {
+        const polOnBound = clearPolicyOnBoundRows(rawDb as any, projectId)
+        if (polOnBound.cleared > 0) {
+          _log.log(
+            `        disposition policy on bound rows: cleared ${polOnBound.cleared} of ` +
+              `${polOnBound.contradictory} (a settled row may not assert it was refused)`,
+          )
+        }
+        const wdOnBound = clearStaleWithdrawalOnBoundRows(rawDb as any, projectId)
+        if (wdOnBound.cleared > 0) {
+          _log.log(`        stale withdrawal on bound rows: cleared ${wdOnBound.cleared}`)
+        }
+      } catch (normErr: any) {
+        log.warn("bound-row policy normalisation failed", { error: normErr?.message })
       }
       recordPhase("relationships", Date.now() - _t, "ok")
       // IDX-023: publish what the phase repaired, as ONE number derived from the store.
