@@ -3749,8 +3749,29 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // (both dump reason columns `-`), and a row that says nothing about why it failed
                     // cannot be dispositioned by anyone.
                     const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) ? stripped.text : ""
+                    // ── A DECIDED ROW MUST NOT CARRY THE UNDECIDED MARKER (fixed 2026-12-15) ────────
+                    //
+                    // THIS BRANCH USED TO RETURN `javascriptUnresolvedReceiver: true` UNCONDITIONALLY,
+                    // including when `hostName` was non-empty — i.e. when the line above had JUST
+                    // PROVEN the receiver is a language-provided global. The two statements contradict
+                    // each other, and the contradiction was not cosmetic: the withdrawal pass in
+                    // `member-owner-resolution.ts` selects on that marker ALONE, so it NULLED a row
+                    // whose disposition had already been decided.
+                    //
+                    // MEASURED on the React store (2026-12-15), the whole population:
+                    //   2,568 `withdrawn-unproven-receiver` rows carry `bindReason: host-global-receiver`
+                    //   — every one names a PROVEN host global (`document` 2,067, `process` 137,
+                    //   `window` 123, `require` 105, `Buffer` 58, `console` 50, …). A representative
+                    //   row: `Buffer.concat`, metadata `hostGlobal: "Buffer"`, and still withdrawn.
+                    // They were then counted as by-design-withdrawn instead of decided-external.
+                    //
+                    // The marker now tracks what the branch actually established: emitted only when
+                    // the receiver was NOT proven a host global. A host-global row keeps its named
+                    // reason and is left for the external-claim path, which is where a decided row
+                    // belongs. Nothing is bound that was not bound before — this only stops a proven
+                    // row from being withdrawn as unproven.
                     return {
-                      javascriptUnresolvedReceiver: true,
+                      ...(hostName ? {} : { javascriptUnresolvedReceiver: true }),
                       bindReason: hostName ? "host-global-receiver" : "receiver-type-unknown",
                       ...(hostName ? { hostGlobal: hostName } : {}),
                     }
