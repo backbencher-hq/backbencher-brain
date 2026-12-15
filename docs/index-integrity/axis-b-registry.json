@@ -144,11 +144,55 @@
       "decisionState": "CERTIFIED",
       "gap": {
         "total": 0,
-        "note": "GAP is ZERO and every remaining row carries a named disposition: 11,515 resolved, 2,009 external, 1,399 declined-target-not-in-corpus, 17 refused-attribute-is-not-a-declaration."
+        "dispositions": {
+          "resolved": 11515,
+          "declared-external": 2009,
+          "declined-target-not-in-corpus": 1399,
+          "refused-field-access": 87,
+          "refused-cross-language-leaf": 70,
+          "refused-non-code-target-language": 36,
+          "refused-production-to-test-declaration": 30,
+          "refused-override-self-edge": 29,
+          "refused-attribute-is-not-a-declaration": 17,
+          "refused-reflexive-edge": 5,
+          "refused-r1-bare-leaf-unscoped": 4587
+        },
+        "arithmetic": "11515+2009+1399+87+70+36+30+29+17+5+4587 = 19784 -> PASS",
+        "statement": "GAP ZERO IS A COMPLETENESS CLAIM, NOT A COVERAGE CLAIM. It says every row carries a named disposition; it does NOT say every disposition is CORRECT - 4,587 of them are wrong (see mislabelledGap). NET is unaffected by that split because NET = resolved/(edges-external) = 11515/17775 = 64.8%, which is mathematically independent of the by_design/GAP partition."
       },
       "mislabelledGap": {
-        "rows": 4542,
-        "note": "UNDER CRITERION 1 THIS IS NOT A PASS. 4,542 unresolved INTERICAL rows a JS-premised r1 guard withdrew sit in by_design: the label is honest about the ACT and false about the EPISTEMIC STATUS. Not recovered: 0 of 4,542 have a same-file declaration and the 57 single-declaration candidates were all Foundation-type EXTENSIONS whose binding fabricates an edge."
+        "rows": 4587,
+        "rowsSymbolSourced": 4542,
+        "rowsFileLevel": 45,
+        "measuredAt": "2026-12-15",
+        "statement": "SWIFT'S BY_DESIGN COLUMN CONTAINS WORK THAT IS NOT BY DESIGN AT ALL. UNDER CRITERION 1 THIS IS NOT A PASS - IT IS A MISLABELLED GAP.",
+        "mechanism": {
+          "guard": "applyR1ScopingRefusal",
+          "file": "src/ast/parallel-indexer.ts:4528",
+          "policy": "refused-r1-bare-leaf-unscoped",
+          "premise": "a source file must IMPORT what it reaches, so a bare-leaf binding whose target file has no import edge from the source is withdrawn",
+          "whyPremiseFailsForSwift": "a Swift module is ONE FLAT NAMESPACE: every file sees every internal/public declaration with no import statement. Measured: the complete import vocabulary of all 102 corpus files is platform modules plus the module's own name, and NOT ONE names a sibling file.",
+          "labelIsHonestAbout": "the ACT - the guard did run and did write a policy",
+          "labelIsFalseAbout": "the EPISTEMIC STATUS - nothing was established about these rows"
+        },
+        "whyNotRecovered": [
+          "MEASURED: 0 of 4,542 symbol-sourced rows have a declaration of the target in the SAME FILE. Same-file is the only provable member-access case without receiver type inference (import reachability proves which FILE a name came from, never which OBJECT a call is on).",
+          "MEASURED: the 1,297 rows whose target has a single declaring file narrow to 755 with a module-scoped declaration, of which 698 are decorates attributes (must be excluded) and the remaining 57 are ALL 'extension' symbols of Foundation/platform types. Falsified: planting UUID() against its sole candidate 'extension UUID' in Tests/RequestInterceptorTests.swift proves the binding would assert that a Foundation call CONSTRUCTS THE PROJECT'S EXTENSION OF THE TYPE - a fabricated edge, not a resolution."
+        ],
+        "quotableByField": {
+          "key": "metadata.premiseMismatch",
+          "value": "r1-import-reachability",
+          "sql": "SELECT count(*) FROM brain_relationship WHERE json_extract(metadata,'$.premiseMismatch')='r1-import-reachability'",
+          "measured": 4587,
+          "writer": "src/ast/r1-premise-mismatch.ts"
+        },
+        "honestClassificationAvailable": {
+          "answer": "NO existing policy name states this. Names beginning refused-/declined-/withdrawn-/suppressed- ALL classify as by_design (BY_DESIGN_POLICY_PREFIXES), so no renaming inside those families can move the rows.",
+          "proposedName": "internal-unresolved-premise-inapplicable",
+          "proposedNameVerifiedOutsideByDesign": true,
+          "measuredCostIfApplied": "GAP 0 -> 4,587 and by_design 6,260 -> 1,673, with NET UNCHANGED at 64.8% because NET = resolved/(edges-external) is mathematically independent of the by_design/GAP split",
+          "blockingReason": "the current policy string is a RESTORE CHANNEL that four other lanes select on (dart-library-reachability.ts:221, go-same-package-rebind.ts:40, csharp-r1-namespace-reachability.ts:112, csharp-static-qualifier-rebind.ts:59, js-same-file-preference.ts:254). Renaming it would silently disable every one of those repairs to improve one label. Not done unilaterally."
+        }
       },
       "coverage": {
         "raw": 0.582,
