@@ -1,0 +1,37 @@
+== erlang P1 bucket audit: macro-undeclared-not-predefined (786 rows, 7.2%) ==
+store: .tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db
+corpus: <corpus-root>/bb_tests/repositories/rebar3  (266 erlang files indexed, 8 .hrl)
+
+TRIPWIRE erlang-preprocessor-builtin-macro = 0
+  census p0-store-baseline.txt emits NO line for this cause  -> 0
+  SQL disjunct 1 (isExternalTarget=1 AND externalReason='erlang-preprocessor-builtin' AND target NULL) = 198
+      ...but those 198 are EXCLUDED by gapSql, so 0 remain in the GAP population                -> 0
+  SQL disjunct 2 (predefinedMacro set, externalReason NULL, inside GAP population)             -> 0
+  CONTROL: preprocessor-builtin rows that ARE gap-shaped (no external claim)                    -> 0
+  verdict: store predicate and analyzer claim AGREE. No defect.
+
+SAMPLED 20 of 786 (every 39th row, ordered by path,line)
+  -define'd in another header that this file -includes : 0 / 20
+  -define'd ANYWHERE in the corpus                      : 0 / 20
+  all 20 sit in files that -include_lib an OTP SYSTEM header (39x eunit/include/eunit.hrl,
+  2x stdlib/include/assert.hrl across the 41 affected files)
+
+MAX RECOVERABLE
+  macro bucket: 12 of 12 distinct target_external names are NOT -define'd anywhere in corpus
+  full GAP population: 722 distinct target_external (macro bucket contributes 12 of them)
+  => 0 of 12 distinct macros recoverable by any include-graph walk over this corpus.
+
+WHY NOT RECOVERABLE (not an analyzer opportunity)
+  The 12 names ARE declared - in OTP library headers that are NOT in the population:
+    assertEqual _assertEqual assert assertMatch assertNot assertNotEqual
+    assertException _assertMatch assertError assertThrow _assertThrow assertNotMatch
+  brain_file rows matching eunit.hrl / assert.hrl = 0; those headers live in the OTP
+  installation, resolvable only through the code path (ER-D20 already marks -include_lib
+  isExternal=true). The analyzer DOES hold the include graph (178 part_of rows naming
+  eunit/include/eunit.hrl), but the graph's terminus is outside the corpus, so traversing it
+  proves the header is external, never that the macro is declared there.
+  Claiming these external would require a hardcoded OTP-macro vocabulary - the same invented
+  namespace the census's own basis string and the PREDEFINED_MACROS comment refuse.
+  VERDICT: honest GAP, correctly stated. NO FIX.
+
+tsc --noEmit exit 0.
