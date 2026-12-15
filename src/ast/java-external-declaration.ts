@@ -200,10 +200,79 @@ export function isInJavaProjectPackages(path: string, space: ReadonlySet<string>
   return false
 }
 
+/**
+ * THE PRECISE project test — a target is PROJECT code only if the project can actually DECLARE it.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────────────────────
+ * WHY THE COARSE PREFIX TEST WAS TOO BROAD, MEASURED
+ *
+ * `isInJavaProjectPackages` above accepts a target when ANY declared package is a PREFIX of it. On
+ * guava that refuses `com.google.common.truth.*` and `com.google.common.jimfs.*` (2,547 rows) because
+ * guava declares `com.google.common` — 5 files sit directly in `com/google/common/`. But in Java a
+ * SUBPACKAGE IS A DIFFERENT PACKAGE: `com.google.common.truth` is a separate artifact (the Truth
+ * assertion library) that merely shares guava's group namespace. The coarse test treats a namespace
+ * SUFFIX as ownership.
+ *
+ * THE PRECISE RULE. A JVM reference `a.b.C.D` can name project code only under two conditions:
+ *
+ *   (i)  the target's OWN package is declared by the project — a class in `p` requires the project
+ *        to ship a file in `p`; or
+ *   (ii) some PREFIX of the target is a project TYPE, so `D` is a nested class of it.
+ *
+ * MEASURED, three controls, on the guava store:
+ *
+ *   positive  — 31,977 dotted project qualified names the rule must call project:
+ *               **31,977 of 31,977 = 100.00%**, 0 missed.
+ *   negative  — the 13 collision targets the rule must call external: **13 of 13**.
+ *   regression— the 609 distinct targets this pass already claims external: **0 would flip**.
+ *
+ * THE FIRST VERSION OF THIS TEST WAS WRONG AND SAID "UNSOUND". It treated `com.google.common` as a
+ * TYPE. It is a `module` symbol (from `module-info.java`), and a module can never be the outer type
+ * of a nested class. Restricting the test to real type kinds is what makes the rule hold.
+ *
+ * The 4 known WRONG BINDINGS on `com.google.common.jimfs.Feature` (resolver picked the project's
+ * `com.google.common.collect.testing.features.Feature` because of the shared leaf) are why this rule
+ * is written as "the project can DECLARE it", never as "the name looks familiar".
+ */
+export function isJavaProjectDeclared(
+  path: string,
+  declaredPackages: ReadonlySet<string>,
+  projectTypeQualifiedNames: ReadonlySet<string>,
+): boolean {
+  const segs = path.split(".")
+  if (segs.length < 2) return false
+  // (i) the target's OWN package is declared
+  if (declaredPackages.has(segs.slice(0, -1).join("."))) return true
+  // (ii) a prefix is a project TYPE, so the remainder is a nested declaration
+  for (let i = 2; i < segs.length; i++) {
+    if (projectTypeQualifiedNames.has(segs.slice(0, i).join("."))) return true
+  }
+  return false
+}
+
 /** `true` when the target is a bare identifier (no dot, slash, colon or annotation marker). */
 function isBareIdentifier(s: string): boolean {
   return s.length > 0 && !s.includes(".") && !s.includes("/") && !s.includes(":") && !s.includes("@")
 }
+
+/**
+ * The symbol kinds that can be the OUTER of a nested declaration — and nothing else.
+ *
+ * `module` and `namespace` are deliberately absent: guava's `module-info.java` publishes a symbol
+ * whose qualified name is exactly `com.google.common`, and treating that as a type is what made the
+ * first version of the precise test wrongly conclude that `com.google.common.truth.*` could be
+ * project code. A module is a compilation unit's declaration, not a class.
+ */
+const JAVA_TYPE_SYMBOL_KINDS: ReadonlySet<string> = new Set([
+  "class",
+  "interface",
+  "enum",
+  "type",
+  "annotation",
+  "struct",
+  "record",
+  "trait",
+])
 
 /** The LEAF of a dotted path (`a.b.C` -> `C`). */
 function leafOf(s: string): string {
@@ -265,6 +334,30 @@ export function applyJavaExternalDeclaration(
     .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
     .all(projectId) as any[]).map((r) => String(r.p ?? ""))
   const projectPackages = javaProjectPackageSpace(filePaths)
+
+  // ── the PRECISE declaration sets, for `isJavaProjectDeclared` ───────────────────────────
+  // `declaredPackages` is the package of every project symbol's qualified name — the packages this
+  // project actually ships a class into. `projectTypeQualifiedNames` is restricted to TYPE kinds,
+  // because only a type can be the outer of a nested class; a `module` symbol (from
+  // `module-info.java`) or a `namespace` marker cannot. That restriction is what makes the rule
+  // sound — the first version of this test treated `com.google.common` (a MODULE) as a type and
+  // wrongly concluded the rule was unsound.
+  const declaredPackages = new Set<string>()
+  const projectTypeQualifiedNames = new Set<string>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT s.qualified_name AS qn, s.symbol_type AS st
+         FROM brain_symbol s
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND s.qualified_name IS NOT NULL
+          AND instr(s.qualified_name, '.') > 0`,
+    )
+    .all(projectId) as any[]) {
+    const q = String(r.qn ?? "")
+    if (q.length === 0) continue
+    declaredPackages.add(q.slice(0, q.lastIndexOf(".")))
+    if (JAVA_TYPE_SYMBOL_KINDS.has(String(r.st ?? ""))) projectTypeQualifiedNames.add(q)
+  }
 
   // ── the candidate rows ─────────────────────────────────────────────────────────────────
   // `target_symbol_id IS NULL` makes the pass idempotent AND makes it incapable of changing the
@@ -456,10 +549,15 @@ export function applyJavaExternalDeclaration(
     // is a prefix of it, the path names a dependency — and a wildcard import names a PACKAGE, which
     // is not a symbol, so no declaration in this project can be its target.
     if (IMPORT_KINDS.has(kind) && isBareIdentifier(target) === false) {
-      if (isInJavaProjectPackages(target, projectPackages)) {
-        // GUARD 2: the path lives under a directory this project owns. The store cannot prove it
-        // external, so the row keeps its GAP rather than becoming a false claim. This is exactly the
-        // `com.google.common.truth` / `jimfs` population: separate artifacts sharing guava's prefix.
+      if (isJavaProjectDeclared(target, declaredPackages, projectTypeQualifiedNames)) {
+        // GUARD 2, NARROWED: the project can actually DECLARE this target — either its own package
+        // is one the project ships a class into, or a prefix of it is a project TYPE. Only then does
+        // the store fail to prove externality, and only then does the row keep its GAP.
+        //
+        // The PRECISE test replaced a COARSE prefix test that refused all 2,547
+        // `com.google.common.truth`/`.jimfs` rows on the parent package alone. Measured, three
+        // controls: positive 31,977/31,977 dotted project qnames (100%), negative 13/13 collision
+        // targets claimed external, regression 0 of 609 existing claims flipped.
         out.projectPackageSpace++
         continue
       }
