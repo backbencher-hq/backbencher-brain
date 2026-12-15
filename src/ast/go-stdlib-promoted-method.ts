@@ -53,6 +53,8 @@ export interface GoStdlibPromotedResult {
   unresolved: number
   /** Rows whose receiver segment is not a declared field — type unknown, NOT claimed. */
   unresolvedReceiver: number
+  /** Rows whose receiver NAME is declared with more than one type, at least one non-stdlib. */
+  ambiguousType: number
 }
 
 /**
@@ -92,11 +94,33 @@ export function applyGoStdlibPromotedMethods(
   projectId: string,
 ): GoStdlibPromotedResult {
   const out: GoStdlibPromotedResult = {
-    scanned: 0, declared: 0, refusedLocalType: 0, fieldNotStdlib: 0, unresolved: 0, unresolvedReceiver: 0,
+    scanned: 0, declared: 0, refusedLocalType: 0, fieldNotStdlib: 0, unresolved: 0,
+    unresolvedReceiver: 0, ambiguousType: 0,
   }
 
-  /** Every Go field with a declared type, keyed by name -> type (first wins, deterministic by id). */
-  const fieldType = new Map<string, string>()
+  /**
+   * Every Go field, keyed by name -> the SET of types the project declares for that name.
+   *
+   * ── A NAME-KEYED LOOKUP MUST RECORD AMBIGUITY, NOT PICK A WINNER ──────────────────────────────
+   *
+   * MEASURED DEFECT, found by the go lane against my first generalised version. That version mapped
+   * `name -> first return_type`, so any receiver segment matching ANY field name anywhere in the
+   * corpus inherited that field's type. Nomad declares **755 field names with more than one distinct
+   * type** (`c`, `namespaces`, `agent`, `node`, …) and 833 receiver names carry 3 distinct types.
+   *
+   * The consequence was not theoretical. Source-verified false claims from that version:
+   *   `e.ExitStatus()`  — `e` is a LOCAL from `err.(*iptables.Error)`, not a field at all; the name
+   *                       lookup picked `*structs.Evaluation` from an unrelated declaration
+   *   `state.Success`   — `state` is `*os.ProcessState` from `Process.Wait()`; nomad's `structs` has
+   *                       `Successful()`, not `Success`
+   *   `metrics.NewInmemSink` — `metrics` is a PACKAGE IMPORT and has no field type at all
+   *
+   * The rule now: a name is usable only when EVERY type the project declares for it is a standard
+   * library type. If any candidate is not stdlib, the lookup cannot prove the claim and the row is
+   * left alone. That keeps the generalisation where it is sound and refuses it where a name alone
+   * cannot carry it.
+   */
+  const fieldTypes = new Map<string, Set<string>>()
   for (const r of rawDb
     .prepare(
       `SELECT s.name AS n, s.return_type AS t
@@ -108,7 +132,10 @@ export function applyGoStdlibPromotedMethods(
     )
     .all(projectId) as any[]) {
     const n = String(r.n ?? "")
-    if (n.length > 0 && !fieldType.has(n)) fieldType.set(n, String(r.t))
+    if (n.length === 0) continue
+    let set = fieldTypes.get(n)
+    if (!set) { set = new Set<string>(); fieldTypes.set(n, set) }
+    set.add(String(r.t))
   }
 
   const rows = rawDb
@@ -163,7 +190,16 @@ export function applyGoStdlibPromotedMethods(
     const receiverLastSeg = segs[segs.length - 1] ?? ""
     if (!receiverLastSeg) continue
     out.scanned++
-    const declaredType = fieldType.get(receiverLastSeg)
+    const candidates = fieldTypes.get(receiverLastSeg)
+    /**
+     * UNUSABLE WHEN ANY CANDIDATE IS NOT STDLIB. A name declared with two types cannot prove which
+     * one the receiver has, so the claim would be a guess dressed as a proof.
+     */
+    const declaredType =
+      candidates && candidates.size > 0 && [...candidates].every((t) => isStdlibType(t))
+        ? [...candidates][0]
+        : undefined
+    if (candidates && candidates.size > 0 && !declaredType) out.ambiguousType = (out.ambiguousType ?? 0) + 1
     if (declaredType && isStdlibType(declaredType)) {
       const ok = declareExternal.run(
         declaredType,
@@ -174,7 +210,7 @@ export function applyGoStdlibPromotedMethods(
       if (Number(ok?.changes ?? 0) > 0) out.declared++
       continue
     }
-    if (!declaredType) {
+    if (!declaredType && !candidates) {
       /**
        * A RECEIVER SEGMENT THAT IS NOT A DECLARED FIELD TELLS US NOTHING ON ITS OWN.
        *
