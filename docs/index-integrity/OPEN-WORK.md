@@ -4567,3 +4567,61 @@ sixth time tonight a measurement answered a neighbouring question.**
 proves the join discriminates and that the GAP is a genuinely different population — and it is the only
 reason a parse-loss hypothesis was even testable. Every language that reported a clean zero tonight used
 the same control.
+
+---
+
+## 69. FOUR INDEPENDENT COUNTS OF ONE POPULATION, ALL DIFFERENT — AND THAT IS THE RESULT (2026-12-15)
+
+### The population
+
+Javascript's 18,207 absent GAP names, and how many of them name a **declaration stranded in a file that
+failed to parse**. Four extractions, four answers:
+
+| extraction | stranded names | absent GAP rows matched |
+|---|---:|---:|
+| lane, ANYWHERE in file | 5,529 | **8,068** |
+| lane, TOP-LEVEL only | 2,411 | **4,625** |
+| lane, EXPORTED only | 1,059 | **2,374** |
+| lead, `function\|const\|let\|var\|class` anywhere | — | **1,547** |
+| lead, broad `export` incl. `export {}` lists | 1,060 | **644** |
+| lead, strict `^export function\|const\|class` | 930 | **584** |
+
+**Every one is a defensible reading of the same sentence, and the answers span 14×.**
+
+The lane's own refutation of its first number is the correct part and stands:
+**3,118 names exist only in the ANYWHERE set and they are NESTED LOCALS** — `const descriptor = …` inside
+a function body, `maybeIterator`, `ObjectPrototype`. **A local is not a module symbol and can never be an
+import target.** That refutation is measured and I accept it.
+
+### But the four remaining counts do not converge, and that is the honest state
+
+**The lane's EXPORTED count (2,374) EXCEEDS my ANY-DECLARATION count (1,547).** That is not a
+disagreement about strictness — an exported-only set is a SUBSET of an any-declaration set by
+construction, so the two orderings are contradictory. One of us is extracting differently in a way
+neither has identified.
+
+**I am not choosing a number.** The defensible claim, which all four counts support, is only:
+
+> **A meaningful share of javascript's GAP sits behind files that failed to parse, and the share is
+> between ~30% and ~1%depending on the extraction — so it is not yet known.**
+
+### What IS established, and does not depend on the count
+
+1. **92.7% of the 275 syntax-error files carry `@flow`, and the other 20 are `flow-typed/` definition
+   files** — so **100% are Flow**. The lane verified this by reading the parser's error position in the
+   source, with examples: `let captureOwnerStack: ?() => null | string;`,
+   `import typeof * as FlightClientAPI from …`, `export type ElementType = React$ElementType;`.
+2. **The flagship is real and independent of any count:** `ReactHooks.js` has **22 exported hooks on
+   disk and 2 symbols stored, both `dispatcher`.**
+3. **`@flow` is a RULED boundary** — no usable wasm grammar; the npm `tree-sitter-flow` is the
+   orchestration language, not the Flow grammar; the real grammar ships `parser.c` only.
+
+### The lesson, which is the fourth instance tonight
+
+**A population defined by a regex has as many sizes as there are regexes.** The agreement between my
+1,547 and the lane's 2,374 was never established, and I had already written "the honest position is
+somewhere between 1,547 and 8,068" — which was correct and should have been where I STOPPED rather
+than where I started quoting.
+
+**The rule: when two extractions of one population disagree, publish the disagreement, not a midpoint.**
+A midpoint is an invented number wearing the clothes of a measurement.
