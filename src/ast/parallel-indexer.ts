@@ -40,6 +40,7 @@ import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
 import { applySwiftModuleScopeRestore } from "./swift-module-scope"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
+import { applyGoSamePackageRebind } from "./go-same-package-rebind"
 import {
   applyGoQualifierExternalDeclaration,
   applyGoImportExternalDeclaration,
@@ -13733,6 +13734,33 @@ export async function runPostProcessing(
         }
       } catch (ncrErr: any) {
         log.warn("non-code-target rebind failed", { error: ncrErr?.message })
+      }
+      // ── GO SAME-PACKAGE REBIND — the completion of the Go width guards and the r1 gauge ──────
+      //
+      // A Go package is a DIRECTORY: two files in one directory share a scope, and Go has no import
+      // statement between them at all. `nomad/client/acl.go` and `nomad/client/client.go` are both
+      // `package client`, neither imports the other, and acl.go uses `Client` from client.go freely.
+      //
+      // The Go guards therefore withdraw correctly when the analyzer bound a bare name to ANOTHER
+      // package's declaration, but they discard the correct same-package answer sitting beside it.
+      // MEASURED on the nomad store after the r1 gauge fix: 81,509 repairable unbound Go rows, of
+      // which **15,271 have exactly one declaration in the caller's own directory** — zero
+      // ambiguity, so restoring them is not a guess. The other 66,238 split into 10,188 with several
+      // candidates (ambiguity is never resolved by picking a winner) and 56,050 with none.
+      //
+      // Runs AFTER the guards and AFTER the r1 gauge, because it repairs rows they unbound; running
+      // earlier would have nothing to repair. Idempotent by construction — a restored row loses its
+      // withdrawal policy, so a second pass selects nothing.
+      try {
+        const gsr = applyGoSamePackageRebind(rawDb as any, projectId)
+        if (gsr.rebound > 0) {
+          _log.log(
+            `        go same-package rebind: recovered ${gsr.rebound} of ${gsr.scanned} ` +
+              `(kept ambiguous ${gsr.ambiguous}, no same-package candidate ${gsr.noSamePackageCandidate})`,
+          )
+        }
+      } catch (gsrErr: any) {
+        log.warn("go same-package rebind failed", { error: gsrErr?.message })
       }
       // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
       // legal only if the source file can REACH the target's module - by importing it, by
