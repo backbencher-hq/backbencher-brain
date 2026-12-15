@@ -1,0 +1,254 @@
+════════════════════════════════════════════════════════════════════════════════════════════════════
+clojure lane — CRITERION 3 CLOSURE CENSUS  (2026-12-14)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+VERDICT: criterion 3 is MET. UNEXPLAINED = 0. Every one of the 458 GAP rows carries a NAMED cause.
+
+Store: .tmp-s2-clj-restore/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f/brain.db
+Corpus: .corpus3/clojure-clojurescript (296 admitted files)
+Reproduce (read-only, never `bb index`):
+  npx tsx validation/second-lanes/instrument/denominator.ts <db> clojure --kinds
+  npx tsx validation/second-lanes/clojure/p1-census.ts <db> clojure
+  npx tsx validation/second-lanes/clojure/falsify-c3-closure.ts
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. BUCKET TABLE — the canonical instrument (`denominator.ts`), contract CLOSES, cross-check AGREES
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  edges 42727 = resolved 23113 + external 15373 + by_design 3783 + residual-policy 0 + gap 458
+
+  coverage 54.1% raw (denominator 42,727 = every emitted edge)
+           84.5% net of external (denominator 27,354, 15,373 external set aside)
+  store status: complete · 382/382 files indexed · 0 indexing errors · quickCheck ok
+  file-level rows: 0 of 737 unparsable · 737 unattributed (no source symbol, no language claims them)
+
+  per kind (edges / resolved / by_design / GAP):
+    calls         21149   11460   1284    289
+    contains       7112    6981     11    120
+    references     6006    3154      0      0
+    uses           2724       0   2488      8
+    exports        1592     182      0      0
+    imports        1175     521      0      0
+    instantiates   1088     528      0     16
+    implements     1015     258      0     25
+    overrides       863      28      0      0
+    extends           2       0      0      0
+    renders           1       1      0      0
+    ── GAP by kind sums to 289+120+8+16+25 = 458 ✔
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. CAUSE TABLE — causes SUM TO 458 (the census closes, it does not merely enumerate)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  GAP population 458 (symbol-scoped 335 + file-level 123)
+  causes sum to 458 -> CLOSES
+
+   CAUSE                            ROWS    %     FIXABLE?
+   resolver-miss-bare-call           289  63.1%   resolution gap  (routed)
+   contains-undeclared-container     117  25.5%   ANALYZER GAP    (FIXED, CLJ-D98)
+   imported-class-heritage            37   8.1%   ANALYZER GAP    (FIXED, CLJ-D99)
+   resolver-miss-bare-interop-member   8   1.7%   no proof exists (named, stays)
+   resolver-miss-bare-interop          4   0.9%   no proof exists (named, stays)
+   target-symbol-not-stored            3   0.7%   storage gap     (routed)
+   ──────────────────────────────────────────────────────
+   UNEXPLAINED                         0   0.0%   ← criterion 3 MET
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. EVERY UNEXPLAINED ROW CLASSIFIED (the 169 the previous census could not name)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+The previous census reported `unexplained` 169 (it also mis-parsed 119 file-level `contains` rows as
+GAP; the corrected population is 458 and the corrected unexplained set is 169 — both re-derived here
+with the row id parsed `<path>:<target>:<kind>:<line>`).
+
+  (a) 117 rows — `contains` STORED FILE-LEVEL  -> cause contains-undeclared-container
+      All 119 file-level `contains` rows were inspected; in 117 the container is a FOREIGN TYPE the
+      file does not declare. Recovered from the ROW ID (the rows have NULL source_symbol_id, so a
+      join on brain_symbol loses them):
+        src/main/cljs/clojure/datafy.cljs:45   container js/Error      target datafy
+        src/main/cljs/clojure/datafy.cljs:48   container ExceptionInfo target datafy
+        src/main/cljs/clojure/datafy.cljs:51   container Var           target datafy
+        src/main/cljs/clojure/datafy.cljs:60   container Volatile      target datafy
+        src/main/cljs/clojure/data.cljs:88     container nil           target equality-partition
+        ... 132 of 7,144 containments corpus-wide, 46 distinct owner spellings
+            (string 21, String 12, default 7, clojure.lang.IPersistentMap 7, number 5, ...)
+      THE PATTERN IS THE `extend-type`/`extend-protocol` METHOD GROUP. `s.ownerName` is the TYPE the
+      group was written under; for a foreign type that type is a fact about the LANGUAGE, not about
+      the file. The edge asserts "this declaration has this member" about a declaration that is not
+      there — the exact defect CLJ-D93 found one instance of (`nil`), reached by the same argument.
+      FIXED AT THE ANALYZER (CLJ-D98): the container must be a declaration of its own file.
+
+  (b) 37 rows — `implements`/`instantiates` on an IMPORTED class -> cause imported-class-heritage
+      CLJ-EX6 proved a DOTTED class half drawn from the file's `(:import …)` clause is a JVM-classpath
+      type, and wrote that claim on `uses` ONLY. The other two kinds that name a class carried no
+      decision at all. Measured: 37 rows, every one with the proof already on the row.
+        src/main/clojure/cljs/vendor/cognitect/transit.clj:62  implements com.cognitect.transit.WriteHandler
+        src/main/clojure/cljs/closure.clj:334                  instantiates com.google.javascript.jscomp.CompilerOptions
+      None names a project declaration (a same-leaf declaration exists in the store, but a DIFFERENT
+      identity — the project's own `WriteHandler`).
+      FIXED AT THE ANALYZER (CLJ-D99): the CLJ-EX6 claim now reaches `implements`/`instantiates`.
+
+  (c) 8 rows — `uses` on a BARE JS global -> cause resolver-miss-bare-interop-member
+        src/test/cljs/cljs/async_await_test.cljs:181  uses Promise/resolve
+        src/test/cljs/cljs/async_await_test.cljs:185  uses Promise/resolve   (x4)
+      `Promise` is imported NOWHERE and carries no package, so no per-file fact proves it external.
+      Claiming it would be a guess. NAMED, and deliberately left unresolved by the CLJ-EX6 ruling.
+
+  (d) 4 rows — `implements`/`instantiates` on a BARE class -> cause resolver-miss-bare-interop
+        src/main/cljs/cljs/proxy.cljs:26              instantiates Proxy
+        src/test/cljs/cljs/async_await_test.cljs:181  instantiates Date
+      Same ruling as (c). NAMED, left unresolved.
+
+  (e) 3 rows — `contains` into a target the store has no symbol for -> cause target-symbol-not-stored
+        src/main/clojure/cljs/core.cljc:9   contains cljs.core -> /
+        src/main/cljs/cljs/core.cljs:2759   contains cljs.core -> /
+        src/test/cljs/cljs/extend_to_native_test.cljs:139  contains Slashy -> /
+      `(core/defmacro ^::ana/numeric / …)` is a real definition of the var `/`, and the analyzer
+      PUBLISHES it as a symbol (verified by running the analyzer directly: `symbol / @1326`). The
+      STORE holds no symbol named `/` (measured: 0 rows). So the declaration exists on both sides and
+      the edge still cannot bind. A storage gap, NOT an analyzer gap — routed, not patched here.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+4. THE RECURRING-PATTERN QUESTION — ANSWERED, AND THE ANSWER WAS TWO KEYS WIDE
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Q: does the analyzer write a fact under a key the taxonomy does not read?
+
+YES, TWICE, and both were found by dumping the metadata key set of the unexplained rows:
+
+  · `contains` rows carried ONLY `{"evidenceClass":"structural"}`. No key could have been written:
+    the fact "the container is not a declaration here" was never COMPUTED. The row's LEVEL was the
+    evidence, and nothing read it. -> CLJ-D98 computes the container test and refuses the row.
+  · `implements`/`instantiates` rows carried `isReify`/`isJavaInterop`/`isFrameworkContract` — all
+    REAL keys — but no `isExternalTarget`, because CLJ-EX6's claim was written on a `uses`-only
+    loop. The proof existed in `importedClassIdentities` and reached exactly one kind of row.
+    -> CLJ-D99 extends the same guarded claim to the two other class-naming kinds.
+
+  NOT a key-mismatch, checked and rejected: `isStaticInterop` DOES reach its rows (8 of them, on
+  `Promise/resolve`) — those rows are not mislabelled, they are genuinely unresolvable.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+5. THE DOTTED-RESOLVER CLAIM — VERIFIED, NOT ASSUMED
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Brief: "4,721 qualified rows are still unbound — COUNTED IN by_design, not GAP; VERIFY that."
+
+VERIFIED TRUE. Partitioning every unbound DOTTED target by the canonical columns:
+
+   has-policy + external     8,732   <- by_design / external, NOT GAP
+   no-policy  + external     5,843   <- external, NOT GAP
+   no-policy  + not-external    78   <- the ONLY dotted rows in GAP
+   has-policy + not-external     4   <- by_design, NOT GAP
+   ─────────────────────────
+   total unbound dotted      14,657  (of which 14,579 are outside GAP)
+
+The 78 dotted GAP rows are NOT a residue of the dotted resolver: all 78 name an identity that exists
+NOWHERE in the store (measured: 0 of 78 have a symbol of that name), and every one is one of the
+imported-class / bare-global shapes classified in §3(a)(b)(c). So the dotted-resolver fix cannot move
+a single one of them, which is exactly the brief's claim. Nothing in the GAP population is a dotted-
+resolver artefact.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+6. FIXES SHIPPED (src/ast/real-clojure-analyzer.ts) — each with a RED-when-reverted falsifier
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  CLJ-D98  `contains` requires the container to be a declaration of its own file.
+           Measured: 132 -> 0 undeclared containers across the 296-file corpus (7,144 -> 7,012
+           containment rows; the 132 withheld rows each asserted a parent that does not exist).
+           Guards kept: `nil` (CLJ-D93), forward declarations (A4), non-publishable names (A3).
+           The MEMBER still publishes; `implements`/`overrides` keep every true fact about the type.
+
+  CLJ-D99  the CLJ-EX6 imported-class external claim reaches `implements` and `instantiates`.
+           Measured: 35 rows newly claimed corpus-wide. Guard inherited, not re-derived: a class the
+           file DECLARES is refused (558 rows refused). BARE class halves are still never claimed
+           (1,074 bare rows, 0 claimed) — that control is what keeps the arm honest.
+
+  FALSIFIER: validation/second-lanes/clojure/falsify-c3-closure.ts
+    RED proof — both fixes reverted, arms go RED:
+      ARM 1 undeclared container 132 (must be 0)  -> RED
+      ARM 2 imported + claimed   0   (must be >=20) -> RED
+    GREEN — fixes applied:
+      ARM 1 contains rows 7012 · undeclared container 0        -> GREEN
+      ARM 2 heritage rows 2113 · imported+claimed 35
+            bare class rows 1074 · bare+claimed 0              -> GREEN
+      ALL ARMS GREEN  (exit 0)
+    Non-vacuous by construction: every denominator is asserted > 0, so an EMPTY population FAILS
+    instead of passing silently.
+
+  `npx tsc --noEmit` -> exit 0.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+7. ROUTED DEFECTS — NOT fixed here (outside this task's write scope, recorded with the exact patch)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  R-1  target-symbol-not-stored (3 rows). The analyzer publishes `/` as a symbol; brain_symbol does
+       not store it. Patch lands in the SYMBOL-STORAGE filter, not in parallel-indexer.ts:
+         the store-level name gate must accept a name made entirely of symbol characters
+         (`/`, and the other `core/defmacro` punctuation vars). No analyzer change is correct here —
+         the analyzer is already right, and "fixing" it in the analyzer would delete a real definition.
+       Owner: whoever owns the symbol-write gate. NOT a criterion-3 blocker: the cause is named.
+
+  R-2  resolver-miss-bare-call (289 rows, 63.1% of GAP). `metadata.isGeneralCall=true` — a plain
+       function-position call the name model did not bind. This is the lane's KNOWN sold work item,
+       not an unexplained residue, and it is a RESOLUTION gap (parallel-indexer's name model), so it
+       is out of this task's write scope by the brief's own rule. No patch drafted: it is a design
+       item, not a three-line fix, and a speculative patch would be worse than the named cause.
+
+  R-3  resolver-miss-bare-interop*/ 12 rows. NOT a defect. `Promise`, `Date`, `Proxy` are JS globals
+       in no import clause; the CLJ-EX6 ruling already decided that claiming them would be a guess.
+       Named so the census closes; correctly unresolved.
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+CRITERION 3: MET — UNEXPLAINED = 0, all 458 GAP rows named, causes sum to 458.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+APPENDIX A — RAW INSTRUMENT OUTPUT (reproducible)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+$ npx tsx validation/second-lanes/instrument/denominator.ts <db> clojure --kinds
+== clojure
+  edges 42727 = resolved 23113 + external 15373 + by_design 3783 + residual-policy 0 + gap 458
+  coverage 54.1%  (RAW denominator 42727 = every emitted edge)  ·  84.5% net of external (denominator 27354, 15373 external set aside)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (458 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges   21149  resolved   11460  by_design   1284  residual    0  GAP    289
+    contains       edges    7112  resolved    6981  by_design     11  residual    0  GAP    120
+    references     edges    6006  resolved    3154  by_design      0  residual    0  GAP      0
+    uses           edges    2724  resolved       0  by_design   2488  residual    0  GAP      8
+    exports        edges    1592  resolved     182  by_design      0  residual    0  GAP      0
+    imports        edges    1175  resolved     521  by_design      0  residual    0  GAP      0
+    instantiates   edges    1088  resolved     528  by_design      0  residual    0  GAP     16
+    implements     edges    1015  resolved     258  by_design      0  residual    0  GAP     25
+    overrides      edges     863  resolved      28  by_design      0  residual    0  GAP      0
+    extends        edges       2  resolved       0  by_design      0  residual    0  GAP      0
+    renders        edges       1  resolved       1  by_design      0  residual    0  GAP      0
+
+store: {"status":"complete","totalFiles":382,"indexedFiles":382,"totalRelationships":44728,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 737
+unattributed (no source symbol, no language claims them): 737
+CONTRACT CLOSES — buckets sum, both arms agree
+
+$ npx tsx validation/second-lanes/clojure/p1-census.ts <db> clojure
+== clojure P1 fault census
+  GAP population 458 (symbol-scoped 335 + file-level 123)
+  causes sum to 458 -> CLOSES
+    resolver-miss-bare-call          289  63.1%
+      basis: metadata.isGeneralCall=true: a plain function-position call the name model did not bind
+    contains-undeclared-container    117  25.5%
+      basis: a containment stored FILE-LEVEL: its container is a type the file does not declare (`js/Error`, `string`, `String`) so nothing could be attached. CLJ-D98 refuses it at the analyzer; present only in a store indexed before that fix
+    imported-class-heritage           37  8.1%
+      basis: implements/instantiates naming a DOTTED class from this file's `:import` table — a JVM-classpath type no project declaration can be. CLJ-D99 claims it external at the analyzer; present only in a store indexed before that fix
+    resolver-miss-bare-interop-member     8  1.7%
+      basis: a `uses` member read whose class half is a BARE JS global (`Promise`) in no import clause, so no per-file fact proves it external — the CLJ-EX6 ruling keeps it unresolved rather than guessing a package
+    resolver-miss-bare-interop         4  0.9%
+      basis: implements/instantiates on a BARE class (`Proxy`, `Date`, `Promise/resolve`) that no import clause names, so no per-file evidence proves it external — left in GAP by the CLJ-EX6 ruling rather than guessed
+    target-symbol-not-stored           3  0.7%
+      basis: the analyzer publishes this name as a symbol but brain_symbol holds no such row (`/` = 0), so the edge cannot bind — a resolution/storage gap, NOT an analyzer gap
+
+$ npx tsx validation/second-lanes/clojure/falsify-c3-closure.ts
+== falsify-c3-closure (clojure)
+  files                 296
+  ARM 1 container-is-declared
+    contains rows       7012   (control, must be > 1000)
+    undeclared container 0   (must be 0)
+    -> GREEN
+  ARM 2 imported-class-claim-reaches-heritage
+    heritage rows       2113   (control, must be > 100)
+    imported + claimed  35   (must be >= 20)
+    bare class rows     1074   (control, must be > 100)
+    bare + claimed      0   (must be 0)
+    -> GREEN
+  ALL ARMS GREEN

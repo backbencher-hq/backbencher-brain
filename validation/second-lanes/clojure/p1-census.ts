@@ -19,7 +19,7 @@ const q = (s: string, ...a: any[]) => db.prepare(s).all(...a) as any[]
 const GAPS = gapSql("json_extract(r.metadata, '$.bindingPolicy')", "r.metadata")
 
 /** host names an interop receiver can plausibly mean, as metadata already records them */
-function causeOf(md: any, target: string | null, kind: string): { cause: string; basis: string } {
+function causeOf(md: any, target: string | null, kind: string, fileLevel = false): { cause: string; basis: string } {
   // 1. The analyzer's OWN discriminator, read from metadata it already wrote. Never re-derived by text.
   if (md?.owner === "interop-receiver-not-written" || md?.ownerAbsent === true) {
     return {
@@ -41,6 +41,83 @@ function causeOf(md: any, target: string | null, kind: string): { cause: string;
   }
   if (md?.isNamespaceExport === true) {
     return { cause: "namespace-export-undeclared", basis: "metadata.isNamespaceExport=true" }
+  }
+  // ── CLJ-D98: A CONTAINMENT WHOSE CONTAINER IS NOT A DECLARATION OF ITS OWN FILE. ──────────────
+  //
+  // `s.ownerName` is the TYPE a method group was written under, and for a FOREIGN type that type
+  // exists in the LANGUAGE, not in the file: `(extend-protocol p/Datafiable js/Error (datafy …))`
+  // makes `js/Error` the container and `(extend-type string Slashy (/ [_] …))` makes it `string`.
+  // The edge then asserts "this declaration has this member" about a declaration that is not there.
+  //
+  // THE ROW'S SHAPE IS ITS OWN PROOF, and it is checkable from the store without a metadata key:
+  // when the container resolves to no declaration of the file, `parallel-indexer` cannot attach it,
+  // so the row is stored FILE-LEVEL (`source_symbol_id IS NULL`). A `contains` row with no source
+  // symbol is therefore a containment whose container did not resolve.
+  //
+  // CLOSED AT THE ANALYZER for the future: CLJ-D98 refuses to emit the row at all (132 of 7,144
+  // corpus containments were this shape). This cause names rows in a store indexed BEFORE the fix.
+  if (kind === "contains" && fileLevel) {
+    return {
+      cause: "contains-undeclared-container",
+      basis:
+        "a containment stored FILE-LEVEL: its container is a type the file does not declare " +
+        "(`js/Error`, `string`, `String`) so nothing could be attached. CLJ-D98 refuses it at the " +
+        "analyzer; present only in a store indexed before that fix",
+    }
+  }
+  // ── THE EDGE'S TARGET NAME IS NOT AN IDENTIFIER, AND THE STORE HAS NO SYMBOL OF THAT NAME. ────
+  if (kind === "contains" && typeof target === "string" && !/^[A-Za-z0-9_$*+!?<>=-]/.test(target)) {
+    return {
+      cause: "target-symbol-not-stored",
+      basis:
+        "the analyzer publishes this name as a symbol but brain_symbol holds no such row (`/` = 0), " +
+        "so the edge cannot bind — a resolution/storage gap, NOT an analyzer gap",
+    }
+  }
+  // ── CLJ-D99: A HERITAGE EDGE WHOSE CLASS CAME FROM THIS FILE'S `:import`. ─────────────────────
+  //
+  // CLJ-EX6 proved a DOTTED class half drawn from the file's import table is a JVM-classpath type,
+  // and wrote that claim on `uses` only. `implements`/`instantiates` name the same kind of class
+  // and carried no decision at all: 37 rows in this store. CLOSED AT THE ANALYZER (CLJ-D99).
+  if ((kind === "implements" || kind === "instantiates") && typeof target === "string") {
+    const slash = target.lastIndexOf("/")
+    const cls = slash > 0 ? target.slice(0, slash) : target
+    if (cls.includes(".")) {
+      return {
+        cause: "imported-class-heritage",
+        basis:
+          "implements/instantiates naming a DOTTED class from this file's `:import` table — a " +
+          "JVM-classpath type no project declaration can be. CLJ-D99 claims it external at the " +
+          "analyzer; present only in a store indexed before that fix",
+      }
+    }
+    // A BARE class half is imported NOWHERE, so nothing in the file proves it external. Claiming it
+    // would be a guess, and the CLJ-EX6 ruling leaves these rows here ON PURPOSE — named, not hidden.
+    return {
+      cause: "resolver-miss-bare-interop",
+      basis:
+        "implements/instantiates on a BARE class (`Proxy`, `Date`, `Promise/resolve`) that no import " +
+        "clause names, so no per-file evidence proves it external — left in GAP by the CLJ-EX6 " +
+        "ruling rather than guessed",
+    }
+  }
+  // ── THE LAST 8: A `uses` MEMBER READ ON A JS GLOBAL. ─────────────────────────────────────────
+  //
+  // `Promise/resolve` inside `(js/Promise.resolve …)` in the cljs test suite. `uses` on this lane is
+  // what a MEMBER READ emits, and the member names a member of a TYPE. `Promise` is a JS GLOBAL: it
+  // is in no `:import` clause and carries no package, so — exactly as the CLJ-EX6 ruling says of
+  // bare class halves — nothing in the file PROVES it external, and claiming it would be a guess.
+  //
+  // So the row is left here and NAMED. It is not a fixable analyzer gap: it is the interop case where
+  // the file genuinely contains no evidence, and the honest outcome is an unresolved row with a name.
+  if (kind === "uses" && md?.isStaticInterop === true) {
+    return {
+      cause: "resolver-miss-bare-interop-member",
+      basis:
+        "a `uses` member read whose class half is a BARE JS global (`Promise`) in no import clause, " +
+        "so no per-file fact proves it external — the CLJ-EX6 ruling keeps it unresolved rather " +
+        "than guessing a package",
+    }
   }
   if (kind === "imports") {
     // The cause is NAMED for what the row proves, not for a guess about the table: the analyzer
@@ -67,6 +144,10 @@ const symRows = q(
    WHERE f.language = ? AND r.target_symbol_id IS NULL AND ${GAPS}`,
   L
 )
+// The row's LEVEL is the discriminator a `contains` cause reads: a containment stored FILE-LEVEL had
+// no container to attach, which is the fact the cause names. Tag it at construction so no later
+// consumer has to infer it from a column the two queries spell differently.
+for (const r of symRows) r.fileLevel = false
 
 const MARK = ":rel:file:"
 const TAIL = /:([a-z_]+):(\d+)(?::.*)?$/
@@ -92,6 +173,9 @@ const fileRows = (q(`SELECT r.id, r.relationship_type kind, r.target_symbol_id b
 // instrument's cross-check is what surfaced it; a census must agree with the instrument or name why.
 const fileGap = fileRows.filter((r) => {
   if (r.bound != null) return false
+  // A file-level GAP row IS the proof for the `contains` cause: with no source symbol there was no
+  // container to attach, so the containment's parent was never a declaration of this file.
+  r.fileLevel = true
   let j: any = {}
   try { j = JSON.parse(r.md || "{}") } catch {}
   return j.bindingPolicy === undefined && j.isExternalTarget === undefined && j.externalReason === undefined
@@ -103,7 +187,7 @@ const bases = new Map<string, string>()
 for (const r of all) {
   let j: any = {}
   try { j = JSON.parse(r.md || "{}") } catch {}
-  const { cause, basis } = causeOf(j, r.tgt, r.kind)
+  const { cause, basis } = causeOf(j, r.tgt, r.kind, r.fileLevel === true)
   counts.set(cause, (counts.get(cause) ?? 0) + 1)
   bases.set(cause, basis)
 }

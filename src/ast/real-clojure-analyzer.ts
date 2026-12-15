@@ -3919,6 +3919,50 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // Otherwise the earliest declaration line wins.
       if (s.range.startLine < prev.range.startLine) containsPick.set(key, s)
     }
+    // ── CLJ-D98 (2026-12-14): THE CONTAINER MUST BE A DECLARATION THIS FILE MAKES. ──────────────
+    //
+    // CLJ-D93 withdrew the `nil` container because `contains nil -> m` names a parent that exists
+    // nowhere. That is the SYMPTOM of a wider class. `s.ownerName` is the TYPE a method group was
+    // written under, and for a FOREIGN type that type is a fact about the language, not about this
+    // file: `(extend-protocol p/Datafiable js/Error (datafy [x] …))` gives the method
+    // `ownerName: "js/Error"`, and `(extend-type string Slashy (/ [_] …))` gives it
+    // `ownerName: "string"`. MEASURED on the whole 296-file corpus: **132 of 7,144 containment rows
+    // name a container that no symbol in the file declares**, across 46 distinct spellings
+    // (`string` 21, `String` 12, `default` 7, `clojure.lang.IPersistentMap` 7, `number` 5, …).
+    //
+    // A containment edge says "this declaration has this member". A foreign type has no declaration
+    // in this file to be the container, so the edge asserts a parent that does not exist — precisely
+    // the defect CLJ-D93 found one instance of, reached by the same argument.
+    //
+    // WHAT SURVIVES, and why this deletes no true structure. The MEMBER still publishes, and every
+    // fact about the foreign type stays on the edges that can express it without inventing a parent:
+    // `implements <type> -> <protocol>` (the type supplies the protocol) and
+    // `overrides <type>/m -> <protocol>/m`. Both have a real endpoint on each side. Only the
+    // CONTAINMENT is withheld, by the SAME rule CLJ-D93 applied to `nil`, generalised from "the
+    // literal nil" to "any name this file does not declare".
+    //
+    // NOT an empty population: a file that DECLARES the name it extends (`(defrecord Box …)` beside
+    // `(extend-type Box …)`) keeps its containment, because there the container IS a declaration and
+    // the edge is true.
+    const declaredContainerNames = new Set<string>()
+    for (const s2 of symbols) {
+      if (typeof s2.name !== "string" || s2.name.length === 0) continue
+      declaredContainerNames.add(s2.name)
+      if (typeof s2.qualifiedName === "string" && s2.qualifiedName.length > 0) {
+        declaredContainerNames.add(s2.qualifiedName)
+        const seg = lastSegmentOf(s2.qualifiedName)
+        if (seg) declaredContainerNames.add(seg)
+      }
+    }
+    // STRICT, AND THE STRICTNESS IS MEASURED. The first version also accepted any container whose
+    // LAST SEGMENT the file declares, to survive a resolved identity whose spelling differs from the
+    // declaration. That fallback is a name-collision generator: `(extend-type java.io.PushbackReader
+    // …)` in a file that also declares its own `PushbackReader` would be "contained" by it, and the
+    // two types are unrelated. On the corpus the fallback matched exactly the 8 rows whose container
+    // is `java.io.*` / `cljs.vendor.…Reader` — i.e. every row the fallback rescued was a row it
+    // should have refused. Container identity is the IDENTITY THE WALK RESOLVED, so the test is
+    // exact: the file must declare this name, or a qualified name whose identity IS this name.
+    const isDeclaredContainer = (owner: string): boolean => declaredContainerNames.has(owner)
     for (const s of containsPick.values()) {
       // A4 (2026-10-20): `(declare …)` interns a var with NO definition (CLJ-D23), so it
       // is not a containment of the namespace. The export and override passes already
@@ -3940,6 +3984,8 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `overrides nil/m -> P/m` (nil supplies the method). Only the CONTAINMENT is withdrawn, because
       // containment is a namespace/member relation and `nil` is neither.
       if (String(s.ownerName) === "nil") continue
+      // CLJ-D98: and neither is any other container this file does not declare.
+      if (!isDeclaredContainer(String(s.ownerName))) continue
       // A3: a name carrying string/reader syntax is not an identifier — the reader-
       // conditional and string-literal name positions must publish NOTHING rather than
       // the node's text.
@@ -4763,6 +4809,49 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         const clsIdentity = slash > 0 ? tgt.slice(0, slash) : tgt
         if (!importedClassIdentities.has(clsIdentity)) continue
         const patch = importedClassExternalMeta(clsIdentity, declaredNames)
+        if (Object.keys(patch).length === 0) continue
+        Object.assign(md, patch)
+      }
+    }
+    // ── CLJ-D99 (2026-12-14): CLJ-EX6 WAS TRUE OF `uses` AND OF NOTHING ELSE. ────────────────────
+    //
+    // CLJ-EX6 proved a per-file fact: a class half whose DOTTED identity came from this file's
+    // `(:import …)` clause is a JVM-classpath type, so no project declaration can be its target.
+    // It wrote that claim only on `uses` rows, because `uses` was the population it was measured on.
+    // The SAME fact proves the same thing about the other two kinds that name a class:
+    //
+    //   implements   `(reify WriteHandler …)` / `(extend-protocol P com.cognitect.transit.X …)`
+    //   instantiates `(com.google.javascript.jscomp.CompilerOptions.)`
+    //
+    // MEASURED on the store: 37 rows of those two kinds carry a DOTTED class identity that is IN
+    // this file's import table and carry no decision at all — they sat in the GAP with the proof on
+    // the row. None of the 37 names a project declaration (checked: a declaration of the same leaf
+    // exists in the store, but a different identity, e.g. the project's own `WriteHandler`).
+    //
+    // THE GUARD IS INHERITED, NOT RE-DERIVED: `importedClassExternalMeta` refuses a class the file
+    // DECLARES, so `(deftype Copy …)` beside `(implements Copy …)` keeps its name-model answer.
+    //
+    // THE BARE ROWS ARE NOT CLAIMED, still. `Proxy`, `Date` and `Promise/resolve` are JS globals
+    // imported nowhere, so nothing in the file proves them external — the CLJ-EX6 ruling that
+    // claiming them would be a guess is unchanged, and the census names them instead.
+    {
+      const guardedNames = new Set<string>()
+      for (const s2 of symbols) if (typeof s2.name === "string" && s2.name.length > 0) guardedNames.add(s2.name)
+      for (const r of relationships) {
+        // NOT `uses`: CLJ-EX6 owns that kind and has already decided every row it can prove.
+        if (r.type !== "implements" && r.type !== "instantiates") continue
+        const md = r.metadata as Record<string, any> | undefined
+        if (!md) continue
+        if (md.bindingPolicy !== undefined || md.isExternalTarget !== undefined || md.externalReason != null) continue
+        const tgt = typeof r.target === "string" ? r.target : ""
+        if (tgt.length === 0) continue
+        const slash = tgt.lastIndexOf("/")
+        const clsIdentity = slash > 0 ? tgt.slice(0, slash) : tgt
+        // Only the IMPORT TABLE can prove this, and only for a DOTTED identity — a bare name keeps
+        // its written spelling and minting a package for it is the fabrication CLJ-D90 warns about.
+        if (!clsIdentity.includes(".")) continue
+        if (!importedClassIdentities.has(clsIdentity)) continue
+        const patch = importedClassExternalMeta(clsIdentity, guardedNames)
         if (Object.keys(patch).length === 0) continue
         Object.assign(md, patch)
       }
