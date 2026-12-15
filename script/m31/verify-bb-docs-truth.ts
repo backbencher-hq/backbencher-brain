@@ -13,10 +13,14 @@
 //
 // BB_M31_ROOT: test seam (gate self-test) redirecting the docs/ directory.
 
-import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, statSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
 import Ajv from "ajv"
+
+const statSyncSafe = (p: string): ReturnType<typeof statSync> | null => {
+  try { return statSync(p) } catch { return null }
+}
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const GOV_ROOT = process.env.BB_M31_ROOT ?? ROOT
@@ -313,6 +317,43 @@ for (const file of bbFiles) {
     const hit = body.match(rule.pattern)
     check(`${file}: obeys the doc voice rule "${rule.name}"`, !hit, hit ? `found "${hit[0].slice(0, 40)}"` : "")
   }
+}
+
+// ── cross-document agreement on facts that cannot be checked per-file ───────
+//
+// A claim can be locally well-formed and still wrong when another page states the
+// opposite. The two facts below were both wrong in exactly one file while every
+// other page was right, which no per-file rule can catch: it needs the pages
+// compared to each other and to the runtime.
+{
+  // bb_search is LEXICAL. It has no semantic/vector mode, and the pages that state
+  // this are explicit ("Semantic mode: NONE", "does not use embeddings at all").
+  // README.md claimed embeddings power "bb_search semantic ranking" — a capability
+  // the tool does not have, in the first file a new user reads.
+  const shipped = ["../README.md", "BB_SEARCH.md"].map((f) => path.join(ROOT, "docs", f))
+  const readme = readFileSync(path.join(ROOT, "README.md"), "utf8")
+  const claimsSearchSemantic = /bb_search[^.\n]{0,60}(?:semantic|embedding|vector)\s+ranking/i.test(readme)
+  check("README does not claim bb_search has semantic ranking", !claimsSearchSemantic, "bb_search has no semantic mode")
+
+  // Every documented BB_* environment variable must exist in the source. A variable
+  // a user is told to set that the code never reads is a silent no-op.
+  const envDoc = readFileSync(path.join(ROOT, "docs/indexing/environment-variables.md"), "utf8")
+  const documented = [...new Set([...envDoc.matchAll(/`(BB_[A-Z_]+)`/g)].map((m) => m[1]))]
+  const srcFiles: string[] = []
+  const walkSrc = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const abs = path.join(dir, name)
+      const st = statSyncSafe(abs)
+      if (!st) continue
+      if (st.isDirectory()) walkSrc(abs)
+      else if (name.endsWith(".ts")) srcFiles.push(abs)
+    }
+  }
+  walkSrc(path.join(ROOT, "src"))
+  const srcText = srcFiles.map((f) => readFileSync(f, "utf8")).join("\n")
+  const phantom = documented.filter((v) => !srcText.includes(v))
+  check("every documented BB_* variable is read by the source", phantom.length === 0, phantom.join(", "))
+  check("the env-var check has a non-empty population", documented.length >= 30, `documented=${documented.length}`)
 }
 
 check("no executed claim failed", failedExecuted.length === 0, failedExecuted.map((c) => `${c.file}:${c.claim}`).join(" | ").slice(0, 300))

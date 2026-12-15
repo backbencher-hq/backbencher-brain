@@ -402,7 +402,7 @@ names retired before the first public release are documented in
 
 ## Embedding providers (optional)
 
-`bb` indexes without any provider; embeddings only power `bb_ask` / `bb_search` semantic ranking.
+`bb` indexes without any provider; embeddings power `bb_ask`'s semantic ranking and nothing else. `bb_search` is lexical by design — it has no semantic mode, and no documentation should claim one.
 When you want them:
 
 - **`bb setup`** opens an interactive wizard: it validates the key against the provider, then writes
