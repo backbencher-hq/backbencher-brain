@@ -256,8 +256,8 @@
         "field_type_external": 165,
         "note": "FOUR OF SIX UNITS LANDED ON THEIR PREDICTED NUMBER TO THE ROW. Each was predicted before the run and reported unchanged after."
       },
-      "decisionStateReason": "go-same-package-scope rebind rows are wrong bindings. Measured 2026-12-15: 15,210 rows carry metadata.bindingBasis='go-same-package-scope'; of those, 2,674 carry a dotted metadata.qualifiedType whose qualifier package differs from the target file's Go package, 7,129 target a method or property (neither is a package-scope name in Go), and 21 are production->test (awaiting: 2 test->test are not counted). The provable union (overlap counted once: dotted-mismatch 2,674 + method/property 7,129 + prod->test 21, minus 1,665 dotted that are also method/property) is 8,138 of 15,210 = 53.5%. The recorded wrong-rate 1.005% (validation/go-lane/GO-WHOLE-POPULATION.md, mtime 2026-12-15 08:58) predates the rebinds written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC). Source-verified: client/allocrunner/interfaces/runner.go:37 '*state.State' -> field 'State map[string]string' at task_lifecycle.go:86; client/agent_endpoint.go:81 monitor -> method 'Read' at client/meta_endpoint.go:90; client/rpc.go:50 'structs.StreamingRpcHandler' -> method of the same name at client/rpc.go:50; client/allocrunner/interfaces/task_lifecycle.go:124 'drivers.DriverNetwork' -> its own field; api/error_unexpected_response_test.go:217 'http.ResponseWriter' -> a test-file property. Repair in flight in src/ast/go-same-package-rebind.ts (package-scope kinds only; never a dotted-qualified row; never prod->test). Then re-measure the wrong rate over the current store.",
-      "quotationBlock": "recorded wrong rate was measured before the same-package rebind rows written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC); it does not cover the current store population (15,210 rebind rows; provable wrong-candidate union 8,138 = 53.5%). Re-measure after the repair.",
+      "decisionStateReason": "go-same-package-scope rebind rows are wrong bindings. Measured 2026-12-15: 15,210 rows carry metadata.bindingBasis='go-same-package-scope'; of those, 2,674 carry a dotted metadata.qualifiedType whose qualifier package differs from the target file's Go package, 7,129 target a method or property (neither is a package-scope name in Go), and 21 are production->test (awaiting: 2 test->test are not counted). The provable union (overlap counted once: dotted-mismatch 2,674 + method/property 7,129 + prod->test 21, minus 1,665 dotted that are also method/property) is 8,138 of 15,210 = 53.5%. The recorded wrong-rate 1.005% is from validation/go-lane/GO-WHOLE-POPULATION.md, committed 2026-12-10 (d61e672ad), and predates the rebinds written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC) \u2014 GO-FINAL.md (mtime 12-15 13:58:47Z) only repeats that 12-10 rate, it did not re-measure it. PROVABLE WRONG CLASSES BEYOND THE SAME-PACKAGE REBIND: 122 `structural-declared-both-ends` + 34 `r1-qualified-name` rows with a dotted qualifiedType (e.g. `multierror.Error` -> method `Error` at nomad/structs/structs.go; `hcl.EvalContext` -> method `EvalContext` at jobspec2/types.config.go) = 156 more. Source-verified: client/allocrunner/interfaces/runner.go:37 '*state.State' -> field 'State map[string]string' at task_lifecycle.go:86; client/agent_endpoint.go:81 monitor -> method 'Read' at client/meta_endpoint.go:90; client/rpc.go:50 'structs.StreamingRpcHandler' -> method of the same name at client/rpc.go:50; client/allocrunner/interfaces/task_lifecycle.go:124 'drivers.DriverNetwork' -> its own field; api/error_unexpected_response_test.go:217 'http.ResponseWriter' -> a test-file property. Repair in flight in src/ast/go-same-package-rebind.ts (package-scope kinds only; never a dotted-qualified row; never prod->test). Then re-measure the wrong rate over the current store.",
+      "quotationBlock": "recorded wrong rate (1.005%, GO-WHOLE-POPULATION.md, measured 2026-12-10) predates the same-package rebind rows written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC); it does not cover the current store population (15,210 rebind rows; provable wrong-candidate union 8,138 = 53.5%; plus 156 dotted-type-to-method rows in other bases). Re-measure after the repair.",
       "rebindDefect": {
         "rows": 15210,
         "dottedQualifiedOtherPackage": 2674,
@@ -271,9 +271,15 @@
           "2026-12-15T09:24:27Z",
           "2026-12-15T13:38:48Z"
         ],
-        "status": "repair in flight; wrong rate must be re-measured on the repaired store"
+        "status": "repair in flight; wrong rate must be re-measured on the repaired store",
+        "otherBasesDottedToNonType": {
+          "structural-declared-both-ends": 122,
+          "r1-qualified-name": 34,
+          "note": "dotted qualifiedType naming a type bound to a same-named method; e.g. multierror.Error, hcl.EvalContext; provable wrong, separate from the 8,138 rebind union"
+        }
       },
-      "storePath": "script/m14/axis-b-type-coverage.ts STORES.go = .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db (status complete, 0 errors, time_updated 2026-12-10T08:48:56Z)"
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.go = .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db (status complete, 0 errors, time_updated 2026-12-10T08:48:56Z)",
+      "measuredAt": "2026-12-10 (GO-WHOLE-POPULATION.md, commit d61e672ad; the 1.005% wrong rate is over that 12-10 store population)"
     },
     "rust": {
       "wrongRate": 0.0002,

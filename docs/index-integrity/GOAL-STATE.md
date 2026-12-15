@@ -2294,8 +2294,10 @@ registry or an unreadable store. It now prints **7 of 15 QUOTABLE** and names th
 
 - seven partial stores: `storeStatus` → `"partial"`, `state` → `"RECORDED-NOT-QUOTABLE"`, each with a
   `partialReason` naming the measured cause and derived-data state.
-- go: `state` → `"RECORDED-NOT-QUOTABLE"` — its recorded wrong-rate (1.005%, `GO-FINAL.md` mtime
-  12-15 08:58) predates same-package rebind rows written at 09:24:27Z and 13:38:48Z UTC (see below).
+- go: `state` → `"RECORDED-NOT-QUOTABLE"` — its recorded wrong-rate (1.005%,
+  `GO-WHOLE-POPULATION.md`, committed 12-10) predates same-package rebind rows written at
+  09:24:27Z and 13:38:48Z UTC on 12-15 (see below); 156 go `structural`/`r1-qualified-name`
+  dotted-to-method rows are also provable wrong (156).
 - R: stale `criterionStatus` lines corrected (criterion 2: 77 of 2,406 GAP rows lack a reasonCode =
   17 empty-string symbol rows + 60 file-level rows; criterion 3: 546 rows with
   `bindingBasis='ambiguous-name-only'`, 0 bound). 25 external rows lack `bindingPolicy`.
@@ -2330,8 +2332,16 @@ Source-verified examples:
   own field;
 - `api/error_unexpected_response_test.go:217` `http.ResponseWriter` → a test-file property.
 
-The recorded wrong-rate does not cover these rows: `GO-WHOLE-POPULATION.md` mtime is 2026-12-15
-08:58, the rebinds were written at 09:24:27Z and 13:38:48Z UTC. **GO IS NOT CERTIFIED** until the
+The recorded wrong-rate does not cover these rows: the 1.005% comes from
+`validation/go-lane/GO-WHOLE-POPULATION.md`, committed 2026-12-10 (`d61e672ad`); `GO-FINAL.md`
+(mtime 12-15 13:58:47Z) only repeats it. The rebinds were written at 09:24:27Z and 13:38:48Z UTC
+on 2026-12-15.
+
+The defect is NOT confined to the same-package rebind: across all bound go rows with a dotted
+`qualifiedType` (a package-qualified type), **122 `structural-declared-both-ends` + 34
+`r1-qualified-name` rows** target a same-named `method` or `property` (e.g. `multierror.Error` →
+method `Error` at `nomad/structs/structs.go`; `hcl.EvalContext` → method `EvalContext` at
+`jobspec2/types.config.go`), 156 more provably wrong rows. **GO IS NOT CERTIFIED** until the
 rebind is repaired (package-scope kinds only; dotted-qualified rows never rebound; non-test source
 never bound to a test declaration) and the wrong rate is re-measured over the repaired store. Fix
 in flight (go-owner).
