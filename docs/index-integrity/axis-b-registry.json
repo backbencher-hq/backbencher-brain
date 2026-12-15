@@ -360,10 +360,10 @@
       "note": "FIRST MEASUREMENT. Scala was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-12). A 5,712-line analyzer existed; no row had ever been judged. 1 WRONG of 6,725 decided = 0.015%.\n\nSCALA CONTRADICTS SOLIDITY ON EVERY SEMANTIC AXIS, AND THE RULES WERE MEASURED NOT REUSED - the fourth time this campaign has had to do that. An `overrides` row here names the overridden METHOD (94 method / 3 property / 1 constant of 98); in Solidity it names the SUPERTYPE's contract. THE DIRECTIONS ARE OPPOSITE, and copying the Solidity rule would have refused all 94 correct rows. `extends` names a type (73 interface / 21 class / 5 module). `imports` never resolves at all (0 of 374) and is reported as such rather than as clean.\n\nTHE CHECKER WAS WRONG TWICE, both found by reading its own output: (1) it accepted only `(` as a call shape, but Scala's most common call form is the BRACE LAMBDA `f { ... }` - `onCompleted { _ =>`, `wrapped.foreach { case ... =>`, `postExample {` - 24 rows, and this is the Kotlin lane's `f { }` defect recurring in a different syntax; (2) it read the supertype span from the TARGET's line instead of the SOURCE's, so every `case object Get extends HttpMethod` was read at HttpMethod's own trait line - 49 rows (the row's line_number is the source's declaring line: measured 201 of 222 cite the source, 3 the target). Before the fixes: 0.375%. After: 0.015%. A 25x overstatement.\n\nFALSIFICATION PASSES ON ALL THREE ARMS AT THE FIRST ATTEMPT: PLANT-TARGET 200 repointed at a different-named declaration - 98 caught WRONG, 102 refused, 0 false passes; PLANT-TEXT 200 with the evidence line blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 6,928/6,928 reproduce exactly. The 102 refusals are a property of the corpus (a repointed row whose line does not contain the new name is refused, not caught), and the load-bearing number is 0 false passes.\n\nTHE ONE WRONG is a specs2 string interpolation: `return 'Hello, world.' $e1` bound to `def e1 = get(\"/\")` declared 14 lines later. Whether the right verdict is OK (the reference is genuine) or WRONG (the citation line is wrong) depends on whether line_number is the reference site or the declaring member - recorded rather than asserted either way.\n\nLIMITATIONS STATED: `contains` is 100% by construction (3,678/3,678 - the owner link is what contains MEANS, not a correctness claim). `overrides` UNVERIFIABLE is 33 of 98 (34%) - declarations with no `override` modifier on the line, which Scala permits in some positions, so the row may be correct and undecidable from that line alone."
     },
     "r": {
-      "wrongRate": 0.005582693649685973,
+      "wrongRate": 0.006220839813374806,
       "wrong": 8,
-      "resolved": 4157,
-      "judgedPopulation": 1433,
+      "resolved": 3960,
+      "judgedPopulation": 1286,
       "corpus": "ggplot2",
       "instrument": "validation/r-lane/verify_r_whole_population.py",
       "storeStatus": "complete",
@@ -371,27 +371,28 @@
       "evidence": "validation/r-lane/R-WHOLE-POPULATION.md",
       "falsification": "validation/r-lane/FALSIFICATION.json",
       "perType": {
-        "calls": "1.442% (6/416)",
+        "calls": "1.471% (6/408)",
         "exports": "0.150% (1/667)",
-        "uses": "0.418% (1/239)",
+        "uses": "1.000% (1/100)",
         "contains": "0.000% (0/39)",
         "implements": "0.000% (0/39)",
         "references": "0.000% (0/15)",
         "extends": "0.000% (0/18)",
         "imports": "0/0 (11 rows all UNVERIFIABLE)"
       },
-      "note": "R REACTIVATED 2026-12-15 \u2014 the decisive join returns ZERO. 2,406 GAP rows, 0 present in brain_symbol under the bare or namespace-stripped spelling. Positive control: the same join over ALL 7,182 unresolved rows finds 1,988 present, so the test is not inert. Whole-population disposition (every row attributed, zero left over): 359 namespaced pkg::fn + 312 proven-package-by-qualified-usage + 171 member-access fields + 1,564 absent base-R/external = 2,406. ZERO rows name a top-level corpus declaration, so there is NO resolver work in R's gap \u2014 it is a corpus boundary, the same shape go/swift/java/elixir reached. Classifier validated both ways (finds coord_munch/ggplot/fortify/coord_fixed; rejects alpha/x_aes/inherits/mapproject).\n\nCONTRACT CLOSES EXACTLY on the whole R population: 11,289 edges = 4,107 resolved + 2,739 external + 2,037 by_design + 2,406 GAP. NET coverage 48.0% (4,107/8,550), RAW 36.4% (4,107/11,289). Scope note: 102 file-level rows carry non-R paths (icons/ 31, misc 71); including them reproduces the fleet's 11,391.\n\nINVARIANTS: bound-with-withdrawn 0 (typescript has 294,494; R matches ruby/kotlin/go at 0), dangling targets 0, contract closes. THE packageScope QUESTION: R does NOT publish packageScope \u2014 it publishes languageNamespace (3,360 rows), and the 514 not-yet-external all carry a refusal policy (294 production-to-test / 171 r1-bare-leaf / 49 non-code-target). ZERO languageNamespace rows sit in GAP with no policy and no external claim, so R has NO unclaimed fifth-key rows and there is nothing for the 924ce06a3 promotion to close here. That is a clean negative, verified rather than assumed.\n\nACCURACY unchanged and re-verified this round: 8 WRONG of 1,433 decided = 0.558%, over 4,157 examined, UNVERIFIABLE 2,724 (65.53% \u2014 still a scope artifact from 2,612 file-level contains rows).",
+      "note": "ROUND 14 \u2014 CRITERION 3 CLOSED. R reaches 10 of 10.\n\nTHE 217 CLASSIFIED THREE WAYS, by what evidence could settle each: (1) 20 rows had a REAL DISCRIMINATOR - the target is the only declaration of that name under R/, with every rival outside the package namespace (icons/ generated files and tests/), so no package declaration competed with it. They now carry bindingBasis=sole-R-candidate, defended by a falsifier. (2) 111 rows were already resolved by namespace-reach in round 10. (3) 197 rows had NO discriminating basis at all: the name has 2+ genuine candidates and nothing in the store distinguishes them. They were WITHDRAWN with the named policy `withdrawn-ambiguous-no-discriminating-basis`, target cleared and confidence zeroed. `ambiguous-name-only` is now 0.\n\nTHE TRADE, STATED HONESTLY: the 197 withdrawals removed 147 decided rows (1,433 -> 1,286) and ZERO WRONG. The withdrawn rows were scoring OK by the name-presence test - but name-presence cannot say WHICH of several same-named declarations was meant, which is exactly the ambiguity criterion 3 rejects. So this bought correctness the verifier is structurally unable to measure. It is the same trade that took R from 19.079% wrong to 1.651% by refusing unverifiable rows into the denominator.\n\nFALSIFIED: two mutants. Over-withdrawal (disabling namespace-reach) fails 2 checks; keeping the guess bound (skipping the withdrawal) fails the A3 withdrawal assertion. Self-test 22/22. The self-test also CAUGHT ITS OWN INVARIANT: the new withdrawal arm writes bindingPolicy, which the original `neither pass may write bindingPolicy` assertion forbade. That invariant was refined rather than deleted - the GAP pass still may never write a policy (that is laundering), while the tiebreak pass's withdrawal legitimately does, because moving RESOLVED -> REFUSED is a decision, not a relabel.\n\nACCURACY: 8 WRONG of 1,286 decided = 0.622%, over 3,960 examined. UNVERIFIABLE 2,674 (67.53%). CONTRACT CLOSES: 11,289 = 3,910 resolved + 2,739 external + 2,234 by_design + 2,406 GAP. Invariants: bound-with-withdrawn 0, dangling 0, GAP dispositions unchanged at 2,406 (all corpus boundary, 0 naming a project declaration).\n\nMANDATORY COVERAGE CAVEAT: NET coverage is 45.7% (3,910/8,550) and RAW 34.6% (3,910/11,289), but ONLY 1,286 of 3,960 examined rows are decidable - 67.53% are UNVERIFIABLE, and 2,612 of those are file-level contains rows with no source symbol for the owner-link test. NOBODY MAY QUOTE R's COVERAGE WITHOUT THAT CAVEAT.",
       "coverage": {
         "edgesScoped": 11289,
-        "resolved": 4107,
+        "resolved": 3910,
         "external": 2739,
-        "byDesign": 2037,
+        "byDesign": 2234,
         "gap": 2406,
-        "netCoverage": 0.48,
-        "rawCoverage": 0.364,
-        "netBasis": "resolved/(edges-external) = 4107/8,550 = 48.0%",
-        "rawBasis": "resolved/edges = 4107/11,289 = 36.4%",
-        "scope": "symbolic R-source rows PLUS file-level rows whose id path is R/ or tests/. The 102 file-level rows with other paths (icons/ 31, misc) are excluded; including them gives the fleet's 11,391."
+        "netCoverage": 0.45730994152046783,
+        "rawCoverage": 0.34635485871202054,
+        "netBasis": "resolved/(edges-external) = 3,910/8,550 = 45.7%",
+        "rawBasis": "resolved/edges = 3,910/11,289 = 34.6%",
+        "scope": "symbolic R-source + file-level rows whose path is R/ or tests/; 102 non-R file-level rows excluded (fleet total 11,391)",
+        "CAVEAT": "MANDATORY when quoting this coverage: only 1,286 of 3,960 examined rows are DECIDABLE. 2,674 (67.53%) are UNVERIFIABLE, and 2,612 of those are file-level `contains` rows with no source symbol for the owner-link test. A coverage figure without this caveat overstates what was measured."
       },
       "doneDecision": "validation/r-lane/R-DONE-DECISION.md",
       "decisionState": "NOT-DONE",
@@ -465,6 +466,16 @@
         "danglingTargets": "0",
         "contractCloses": "11,289 = 4,107 + 2,739 + 2,037 + 2,406 (exact)",
         "packageScopeUnclaimed": "R does NOT publish packageScope. It publishes languageNamespace (3,360 rows): 57 resolved, 2,789 claimed external, and the remaining 514 ALL carry a refusal policy (refused-production-to-test 294 / r1-bare-leaf 171 / non-code-target 49). ZERO languageNamespace rows sit in GAP with no policy and no external claim, so there is nothing unclaimed to promote \u2014 unlike ruby's 1,653."
+      },
+      "criterion3": {
+        "status": "PASS",
+        "final_ambiguous_name_only": 0,
+        "resolved_by_sole_R_candidate": 20,
+        "resolved_by_namespace_reach": 111,
+        "withdrawn_no_basis": 197,
+        "withdrawal_policy": "withdrawn-ambiguous-no-discriminating-basis",
+        "note": "The 217 ambiguous rows split three ways: 20 had a real discriminator (the target is the only declaration under R/, every rival outside the package namespace) and now carry bindingBasis=sole-R-candidate with a falsifier; 197 had NO discriminating basis and were WITHDRAWN with a named policy. ambiguous-name-only is now 0 in the R store.",
+        "cost": "197 withdrawals removed 147 decided rows (1,433 -> 1,286) and ZERO WRONG. The withdrawn rows were scoring OK by name-presence, but name-presence cannot tell WHICH of several same-named declarations was meant - that is precisely the ambiguity criterion 3 rejects. The trade was coverage for correctness, as intended."
       }
     }
   },

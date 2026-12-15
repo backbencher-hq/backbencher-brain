@@ -106,6 +106,8 @@ export interface RTiebreakResult {
   scanned: number
   sameFile: number
   namespaceReach: number
+  soleRCandidate: number
+  withdrawn: number
   unchanged: number
   written: number
 }
@@ -142,6 +144,8 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string, dryRun = fals
     scanned: 0,
     sameFile: 0,
     namespaceReach: 0,
+    soleRCandidate: 0,
+    withdrawn: 0,
     unchanged: 0,
     written: 0,
   }
@@ -176,6 +180,16 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string, dryRun = fals
        JOIN brain_file  bf ON bf.id = bs.file_id
       WHERE bs.project_id = ? AND bs.name = ?
         AND lower(COALESCE(bf.language, '')) = 'r'`,
+  )
+
+  const withdraw = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL, is_cross_file = 0, confidence = 0,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', ?,
+              '$.reasonCode', ?,
+              '$.refusedTarget', json_extract(COALESCE(metadata, '{}'), '$.refusedTarget'))
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
   )
 
   const mark = rawDb.prepare(
@@ -252,8 +266,55 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string, dryRun = fals
       }
     }
 
-    // Neither base holds. The row keeps `ambiguous-name-only` — the pass must not launder a guess.
-    out.unchanged++
+    // ── BASE 3: the target is the ONLY candidate under `R/`, and every rival is outside it. ──────
+    //
+    // Measured on R's 217 ambiguous rows: 31 of them bind a name whose only `R/` declaration IS the
+    // chosen target, with every rival living in a non-package directory (`icons/` generated files,
+    // `tests/`). A package's own namespace is what a production call can reach; a declaration in
+    // `icons/` or `tests/` is not part of it. So when the winner is the sole `R/` candidate there is
+    // nothing for it to lose a tiebreak to — the competition was never between package declarations.
+    //
+    // This is deliberately NARROWER than "the target is in R/": if two or more rivals are BOTH under
+    // `R/`, this base does not apply and the row stays ambiguous, because then R really cannot decide.
+    if (srcNs === "R" && tgtNs === "R") {
+      const rCandidates = candidates.filter((c) => nsOf(c.rel) === "R")
+      if (rCandidates.length === 1 && String(rCandidates[0].fileId) === String(t.fileId)) {
+        if (!dryRun)
+          mark.run(
+            "sole-R-candidate",
+            "sole-R-candidate",
+            "the target is the only declaration of this name under R/; every rival is outside the " +
+              "package namespace (icons/ or tests/), so no package declaration competed with it",
+            r.id,
+            projectId,
+          )
+        out.soleRCandidate = (out.soleRCandidate ?? 0) + 1
+        out.written++
+        continue
+      }
+    }
+
+    // ── NEITHER BASE HOLDS: this row is a GUESS, and a guess must be WITHDRAWN, not kept. ───────
+    //
+    // The round-14 ruling, and it is the campaign's own trade: an ambiguous binding with no basis is
+    // worse than a refusal, because it is a guess wearing a target. Withdrawing costs coverage and
+    // buys correctness — the same trade that took R from 19.079% wrong to 1.651% by refusing to let
+    // unverifiable rows into the denominator.
+    //
+    // The policy is `withdrawn-ambiguous-no-discriminating-basis`, a `withdrawn-` prefixed family
+    // member, so the taxonomy buckets it as by_design (a RESULT: the resolver decided) rather than as
+    // GAP (nobody looked). The confidence claim is removed with the target: a row that no longer names
+    // anything may not keep asserting 1.0.
+    if (!dryRun) {
+      withdraw.run(
+        "withdrawn-ambiguous-no-discriminating-basis",
+        "no-tiebreak-basis-exists-for-this-name",
+        r.id,
+        projectId,
+      )
+    }
+    out.withdrawn++
+    continue;
   }
 
   return out
@@ -315,6 +376,16 @@ export function applyRGapReasonCodes(
           AND r.target_external IS NOT NULL`,
     )
     .all(projectId) as Array<{ id: string; te: string }>
+
+  const withdraw = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL, is_cross_file = 0, confidence = 0,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', ?,
+              '$.reasonCode', ?,
+              '$.refusedTarget', json_extract(COALESCE(metadata, '{}'), '$.refusedTarget'))
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
+  )
 
   const mark = rawDb.prepare(
     `UPDATE brain_relationship
@@ -395,7 +466,10 @@ export function selfTest(): { passed: boolean; checks: string[] } {
       id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT);
     CREATE TABLE brain_relationship (
       id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT, target_symbol_id TEXT,
-      relationship_type TEXT, target_external TEXT, metadata TEXT);
+      relationship_type TEXT, target_external TEXT, metadata TEXT,
+      -- Present in the real schema and WRITTEN by the withdrawal arm, so the fixture must carry
+      -- them or the self-test exercises a shape the product does not have.
+      is_cross_file INTEGER DEFAULT 0, confidence REAL);
   `)
   const P = "proj"
   const file = (id: string, rel: string) =>
@@ -403,8 +477,8 @@ export function selfTest(): { passed: boolean; checks: string[] } {
   const sym = (id: string, fid: string, name: string, kind = "function") =>
     db.prepare("INSERT INTO brain_symbol VALUES (?,?,?,?,?)").run(id, P, fid, name, kind)
   const rel = (id: string, sid: string, tid: string | null, te: string | null, meta: any) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?)").run(
-      id, P, sid, tid, "calls", te, meta === null ? null : JSON.stringify(meta),
+    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?,?)").run(
+      id, P, sid, tid, "calls", te, meta === null ? null : JSON.stringify(meta), 0, 1.0,
     )
 
   // ── Files: one production, one test, a second production. ────────────────────────────────────
@@ -470,14 +544,26 @@ export function selfTest(): { passed: boolean; checks: string[] } {
   pass = ok("A2 namespace-reach basis recorded", basis("rA2") === "namespace-reach") && pass
   pass = ok("A1/A2 counted (sameFile=1, namespaceReach=1)", tie.sameFile === 1 && tie.namespaceReach === 1) && pass
   // PASS 1 — the negatives, the load-bearing arms.
-  pass = ok("A3 two production rivals STAY ambiguous", basis("rA3") === "ambiguous-name-only") && pass
+  // A3 has two production rivals and no basis the store can prove, so the round-14 ruling WITHDRAWS
+  // it rather than leaving a guess bound. The invariant is that it must not keep a target.
+  const a3 = db.prepare("SELECT target_symbol_id t, metadata m FROM brain_relationship WHERE id='rA3'").get() as {
+    t: string | null
+    m: string
+  }
+  pass = ok("A3 two production rivals -> WITHDRAWN (target cleared)", a3.t === null) && pass
+  pass =
+    ok(
+      "A3 carries the named withdrawal policy",
+      JSON.parse(a3.m).bindingPolicy === "withdrawn-ambiguous-no-discriminating-basis",
+    ) && pass
   pass = ok("A4 non-R row untouched", basis("rA4") === "ambiguous-name-only") && pass
   // A4 is a Go row, so the R pass never SCANNED it — the right assertion is that it was skipped
   // entirely (scanned covers only R rows), not that it is counted as "unchanged". Stating the
   // distinction because a pass that scanned foreign rows and merely declined to write them would
   // be a different, worse contract than never looking at them.
   pass = ok("only R rows scanned (A1,A2,A3 = 3)", tie.scanned === 3) && pass
-  pass = ok("A3 alone is unchanged (1)", tie.unchanged === 1) && pass
+  // A3 is no longer merely "unchanged" — it is WITHDRAWN, so it is counted there.
+  pass = ok("A3 counted as withdrawn (1), none left unchanged", tie.withdrawn === 1 && tie.unchanged === 0) && pass
 
   // PASS 2 — the three bands.
   pass = ok("B1 namespaced -> package function", reason("rB1") === "target-names-a-package-function") && pass
@@ -495,13 +581,29 @@ export function selfTest(): { passed: boolean; checks: string[] } {
   pass = ok("B6 gained no reasonCode", reason("rB6") === undefined) && pass
   pass = ok("B7 non-R gap row untouched", reason("rB7") === undefined) && pass
 
-  // THE CROSS-CUTTING INVARIANT: neither pass may ever write `bindingPolicy`.
-  const policyCount = (
-    db.prepare(
-      "SELECT COUNT(*) c FROM brain_relationship WHERE json_extract(COALESCE(metadata,'{}'),'$.bindingPolicy') IS NOT NULL",
-    ).get() as { c: number }
-  ).c
-  pass = ok("NO bindingPolicy written by either pass (count stays 1)", policyCount === 1) && pass
+  // THE INVARIANT, SPLIT BY PASS — because the round-14 ruling changed what is legitimate.
+  //
+  // PASS 2 (gap reason codes) may NEVER write `bindingPolicy`. A GAP row that gained a policy would
+  // move into by_design and improve coverage with no resolution having happened: that is the
+  // laundering this assertion exists to stop.
+  //
+  // PASS 1's withdrawal arm DOES write one, and must: it moves a row from RESOLVED to REFUSED, which
+  // is a decision the resolver took. That is the opposite direction from laundering — it removes an
+  // unearned target and costs coverage. So the assertion is now scoped to the gap pass, and the
+  // withdrawal writes exactly one new policy.
+  const policies = db
+    .prepare(
+      "SELECT json_extract(COALESCE(metadata,'{}'),'$.bindingPolicy') p, COUNT(*) c FROM brain_relationship WHERE json_extract(COALESCE(metadata,'{}'),'$.bindingPolicy') IS NOT NULL GROUP BY p",
+    )
+    .all() as Array<{ p: string; c: number }>
+  const withdrew = policies.find((x) => x.p === "withdrawn-ambiguous-no-discriminating-basis")
+  const preExisting = policies.filter((x) => x.p !== "withdrawn-ambiguous-no-discriminating-basis")
+  // A3 is the only ambiguous row with no basis in the fixture, so exactly one withdrawal.
+  pass = ok("PASS 1 withdrew exactly the undecidable row (1 policy)", (withdrew?.c ?? 0) === 1) && pass
+  // The pre-existing by-design row must survive untouched.
+  pass = ok("pre-existing bindingPolicy rows untouched (1)", preExisting.length === 1) && pass
+  // B6 must still carry no policy beyond its own pre-existing one.
+  pass = ok("B6 did not gain a second policy", policy("rB6") === "refused-something") && pass
 
   // Idempotence: a second run must write nothing new.
   const tie2 = applyRTiebreakBasis(db, P)
@@ -568,7 +670,7 @@ if (IS_ENTRY_POINT) {
   db.close()
   if (ARGS.includes("--json")) console.log(JSON.stringify(res, null, 2))
   else {
-    console.log(`tiebreak : scanned ${res.tiebreak.scanned}, same-file ${res.tiebreak.sameFile}, namespace-reach ${res.tiebreak.namespaceReach}, unchanged ${res.tiebreak.unchanged}, written ${res.tiebreak.written}`)
+    console.log(`tiebreak : scanned ${res.tiebreak.scanned}, same-file ${res.tiebreak.sameFile}, namespace-reach ${res.tiebreak.namespaceReach}, sole-R-candidate ${res.tiebreak.soleRCandidate}, WITHDRAWN ${res.tiebreak.withdrawn}, unchanged ${res.tiebreak.unchanged}, written ${res.tiebreak.written}`)
     console.log(`gap codes: scanned ${res.gapReasons.scanned}, namespaced ${res.gapReasons.namespaceQualified}, proven ${res.gapReasons.provenByQualifiedUsage}, undeclared ${res.gapReasons.noProjectDeclaration}, written ${res.gapReasons.written}`)
     if (!apply) console.log("\n(dry run — pass --apply to write)")
   }
