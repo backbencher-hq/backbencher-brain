@@ -3941,3 +3941,70 @@ overturns.
 store's counts describe only the part that was written, so **dart's row is not quotable until its
 derived phases complete.** The fleet total (92,900 GAP) therefore contains at least one partial
 population and must be re-read after dart's post finishes.
+
+---
+
+## 58. THE BUILD GUARD'S 30-MINUTE CEILING IS A HOLE, AND DART FELL THROUGH IT (2026-12-14)
+
+### What happened
+
+Dart's `--post` ran **18:40 → 20:30 (109 minutes)** and completed 15 phases. Then:
+
+```
+✗ 4 post-processing phase(s) failed (enrichment,health,integrity,contentFts)
+  Cannot find module 'dist/project-health-O3UZWVEW.js'
+  Cannot find module 'dist/brain-index-health-YGIU5DRQ.js'
+  Cannot find module 'dist/content-search-GXQKVSFF.js'
+```
+
+`ERR_MODULE_NOT_FOUND` for `dist` chunks **while the process was running**. Cause verified:
+
+```
+dart post started   18:40
+dist/ rebuilt       20:14:32      <-- 94 minutes in
+```
+
+Somebody rebuilt `dist/` underneath a live index, `tsup`'s `clean: true` deleted the chunks the running
+process was still importing, and four phases died. The store survived (`quick_check ok`, 884,002
+edges, the 2,031 named constructors intact) but is marked `partial`.
+
+### The guard was there and it failed for a reason it documents itself
+
+`script/build-lock.sh` waits for an in-flight index **for up to 30 minutes**, then refuses:
+
+```
+REFUSED: an index has held the fleet lock for over 30 minutes; not building into it.
+```
+
+That ceiling is right for the 6-minute posts it was written against. It is **wrong for a 109-minute
+one** — and the difference matters because the refusal is the guard's *only* defence after 30 minutes.
+Once `waited` exceeds 1800 the loop exits and the build proceeds. So for any run longer than 30 minutes
+the guard converts from "do not build into a live index" into "wait half an hour, then build into a
+live index anyway".
+
+`build-lock.sh`'s own header records this exact accident happening before, at 06:54 on the same dart
+store, 35 minutes into a 39-minute run. **The ceiling was added as the fix, and it does not fix it** —
+it only delays the same outcome until the run is longer than the ceiling.
+
+### The correct rule
+
+**A build guard must never build while an index is live, regardless of how long it has been live.** The
+30-minute wait is the useful part (it lets a normal post finish without refusing); the *refusal* is
+not a substitute for *waiting*. After the ceiling the right action is to keep waiting and report, not
+to proceed — a long-running index is exactly when the chunks matter most.
+
+Two things must change together:
+
+1. **Remove the timeout-then-proceed path.** Replace with: wait indefinitely while the index lock is
+   held by a live holder, and refuse loudly only when the holder is *provably dead*. `index-lock.sh`
+   already has liveness machinery; the build guard does not consult it.
+2. **The liveness question is the same one the ruby lane had to answer and correctly refused to
+   guess**: a sandboxed `ps` cannot see the holder, so "no visible process" is not evidence of death.
+   The only honest signals are the lock's own `startedAt` and whether the store's WAL is advancing.
+
+### Owed
+
+- Patch `build-lock.sh` to wait rather than proceed past 1800s.
+- Re-run dart's `--post` with no build in flight, and hold the result to the constructor-candidate
+  ceiling of **2,525**.
+- Dart remains `partial` and **its row is not quotable** until then; the fleet total carries that.
