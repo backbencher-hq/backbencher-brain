@@ -99,3 +99,67 @@ by_design 49,209 − 369 = 48,840 · GAP 2,328 (UNCHANGED)
 ```
 RAW stays **40.80%** (a relabel cannot move it — that is the assertion).
 NET **52.39% → 53.04%**.
+
+---
+
+# MEASURED — the post ran. 369 exact, resolved unmoved. And one acceptance line was wrong.
+
+Run: fleet lock acquired cleanly (`free` → `csharp-bcl-post`, token released after), backup at
+`.tmp-csharp-lane/backup/pre-bcl-post.db`, `--max-old-space-size=4096`,
+`BB_EMBEDDING_DISABLED=1`, EXIT **0**, all 11 phases `✓`, `PRAGMA quick_check` = **ok**.
+
+```
+csharp bcl static external: declared 369 of 375 (visible-type refuted 0, shadow refuted 6)
+```
+
+## The acceptance, criterion by criterion
+
+| criterion | required | **MEASURED** | verdict |
+|---|---:|---:|---|
+| Δexternal | **369 exactly** | **+369** | **PASS** |
+| Δresolved | **0 exactly** | **0** | **PASS** |
+| GAP | 2,328 unchanged | **1,959 (−369)** | **DID NOT HOLD** |
+| by_design | 49,209 → 48,840 | **49,209 (0)** | **DID NOT HOLD** |
+| RAW | 40.80% unchanged | **40.80%** | **PASS** |
+| NET | 52.39% → 53.04% | **52.39% → 52.74%** | **DID NOT HOLD** |
+
+Full measured row:
+
+| edges | resolved | external | by_design | GAP | residual |
+|---:|---:|---:|---:|---:|---:|
+| 108,258 | 44,166 | **12,924** | 49,209 | **1,959** | **0** |
+
+## Why GAP moved and by_design did not — and it is MY error, not the pass's
+
+The BCL pass filters `json_extract(metadata,'$.bindingPolicy') IS NULL`. **That predicate defines the
+GAP**, so the pass draws its 369 rows out of the GAP by construction. The candidates were *always* GAP
+rows — R15 measured them as "GAP rows carrying a dotted call expression: 1,952".
+
+**So GAP −369 is the correct behaviour.** The acceptance line said GAP unchanged and by_design −369,
+and that line came from **my own R15 projection**, where I wrote
+`by_design 49,209 − 369 = 48,840`. That projection was wrong: the 369 were never in by_design.
+
+The lead accepted that projection on my say-so, so the faulty line is mine. The two criteria that
+matter for soundness — `Δexternal == 369` exactly and `Δresolved == 0` exactly — both passed, and
+RAW did not move, which is the proof this is a relabel.
+
+## Falsification on the MEASURED store
+
+| arm | result |
+|---|---|
+| claimed rows citing the call expression on their own line | **369 / 369 = 100.00%**, 0 off |
+| claimed rows that are RESOLVED (must be 0 — relabel) | **0** |
+| negative control: type visible to the caller | **0** |
+| negative control: shadowed in the caller's own file | **0** |
+| whole-population checker | **1 WRONG of 39,429 = 0.003%** — no new wrong rows |
+
+## Final GAP composition — every class named
+
+| class | rows | blocker |
+|---|---:|---|
+| qualifier is a **local/receiver** | 1,745 | needs `local_declaration` tracking + scope + `var` inference |
+| **no call expression** in the store | 177 | nothing to classify from |
+| qualifier is a project TYPE | 8 | needs scope check (locals shadow type names) |
+| **GAP total** | **1,959** | |
+
+RAW 40.80% · NET **52.74%**.
