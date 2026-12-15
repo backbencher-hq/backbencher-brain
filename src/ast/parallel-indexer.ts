@@ -4642,7 +4642,32 @@ export function applyR1ScopingRefusal(
     if (!srcFileId) { continue }
     const srcDir = dirOf(srcPath)
     let reachable = false
-    for (const spec of importsByFile.get(srcFileId) ?? []) {
+    // ── A GO PACKAGE IS A DIRECTORY, AND FILES IN ONE PACKAGE NEVER IMPORT EACH OTHER ───────────────
+    //
+    // The path branch below establishes reachability from IMPORT EDGES. That is correct for every
+    // path-based language and WRONG for Go, because Go has no import statement between two files of
+    // the same package — the package clause is the whole of the relationship. Measured at source:
+    // `nomad/client/acl.go` and `nomad/client/client.go` are both `package client` and neither
+    // mentions the other in an import block, yet `acl.go` uses `Client` from `client.go` freely.
+    //
+    // So every same-package bare-name binding in Go was refused by this gauge, no matter how correct,
+    // because no import edge could ever be found to justify it. MEASURED on the nomad store: this
+    // arm alone accounts for the whole `resolved` regression between two posts —
+    //     refused-r1-bare-leaf-unscoped  32,761 -> 69,688  (+36,927)
+    // while `withdrawn-go-*` was IDENTICAL before and after (31,011 both runs). The withdrawal
+    // guards did not move a row; this gauge did.
+    //
+    // The test is the BOUND TARGET's own directory, not a search for some same-named declaration:
+    // the row is admitted only when the declaration the analyzer actually chose lives in the same
+    // package as the caller. A binding to a DIFFERENT package's declaration stays refused — which is
+    // what this guard is for. This does not widen the gate; it stops the gate from rejecting the one
+    // shape Go guarantees.
+    if (String(r.slang ?? "") === "go") {
+      const trp = String(r.trp ?? "")
+      const tdirGo = trp.includes("/") ? trp.slice(0, trp.lastIndexOf("/")) : ""
+      if (tdirGo === srcDir) reachable = true
+    }
+    for (const spec of reachable ? [] : importsByFile.get(srcFileId) ?? []) {
       let base: string | null = null
       // A PACKAGE-NAMESPACE LANGUAGE NEEDS ITS OWN REACHABILITY RULE — see the helper's header.
       // Guarded here rather than by changing the path conversion, because that conversion is correct
@@ -5202,11 +5227,37 @@ export function applyP02BindingGates(
     // under `refused-external-claim`, which asserts something about the target's ORIGIN that
     // `isFieldAccess` says nothing about. Refusing a field read and refusing an external claim are
     // two different findings about two different rows, and only one of them is about externality.
+    /**
+     * ── A FIELD DECLARED IN THE CALLING FILE IS THE ONE CASE THAT IS PROVABLE ─────────────────
+     *
+     * MEASURED DEFECT (typescript lane, 2026-12-15): this statement withdrew **152,152 rows that
+     * were already BOUND**, and **152,152 of them were SAME-FILE bindings** — 152,116 with the name
+     * declared in that very file. Independent verification on an 800-row sample: **800 of 800** have
+     * the leaf declared in the source file. Zero cross-file.
+     *
+     * The comment above was right that a property read "carries no declaration identity" *in
+     * general*, and wrong as a universal: when the field is declared in the CALLING file, the
+     * binding is the same-file case, which is the ONLY provable case for a member-access row under
+     * this campaign's own rule. Withdrawing those does not protect anything — it discards the one
+     * class the evidence actually settles.
+     *
+     * `amdX.ts:37-38` declares `private readonly _defineCalls` and `private _state`; the withdrawn
+     * rows were `uses` edges on those fields from `amdX.ts` itself.
+     *
+     * NARROWED TO CROSS-FILE ONLY: a row is withdrawn only when `is_cross_file = 1` OR when the
+     * target's declaring file is not the source's. A same-file field access keeps its binding.
+     */
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-field-access")}
      WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
-       AND json_extract(metadata, '$.isFieldAccess') = 1`,
+       AND json_extract(metadata, '$.isFieldAccess') = 1
+       AND NOT EXISTS (
+             SELECT 1 FROM brain_symbol ss
+               JOIN brain_symbol ts ON ts.id = brain_relationship.target_symbol_id
+              WHERE ss.id = brain_relationship.source_symbol_id
+                AND ss.file_id = ts.file_id
+           )`,
     // 2b. FIX 2 — A PROVEN EXTERNAL DEPENDENCY IS DECLARED, NOT LEFT LOOKING BROKEN.
     //
     // Gate 2 above refuses a row whose analyzer already PROVED it refers to something outside the
