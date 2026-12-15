@@ -45,6 +45,14 @@ S = """FROM brain_relationship r
       WHERE r.project_id=? AND lower(COALESCE(f.language,''))='dart'"""
 D = "AND json_extract(r.metadata,'$.isExternalTarget') IS NOT 1"
 
+# ── A RESOLVED ROW IS NEVER BY-DESIGN. THE GUARD IS NOT OPTIONAL ─────────────────────────────
+# This CASE had no `target_symbol_id IS NULL` guard on its by-design branch, so a row that a later
+# pass RE-RESOLVED while leaving a stale `refused-` policy in metadata was counted as BOTH resolved
+# and by-design. Measured on the dart store: 62,444 resolved rows carried a stale refused- policy
+# (refused-r1-bare-leaf-unscoped 26,658, refused-cross-language-leaf 18,866,
+# refused-non-code-target-language 7,918, ...). The census then reported a NEGATIVE GAP of -39,012,
+# which is arithmetically impossible and is the only reason the bug was caught: the contract still
+# "closed" because the double-count sat on both sides of it.
 rows = db.execute(f"""SELECT r.relationship_type, COUNT(*),
         SUM(r.target_symbol_id IS NOT NULL),
         SUM(CASE WHEN r.target_symbol_id IS NULL
@@ -55,7 +63,7 @@ rows = db.execute(f"""SELECT r.relationship_type, COUNT(*),
                   AND json_extract(r.metadata,'$.bindingPolicy')='declared-external' THEN 0
                  WHEN r.target_symbol_id IS NULL
                   AND json_extract(r.metadata,'$.isExternalTarget')=1 THEN 0
-                 WHEN {byd} THEN 1 ELSE 0 END)
+                 WHEN r.target_symbol_id IS NULL AND ({byd}) THEN 1 ELSE 0 END)
    {S} GROUP BY 1 ORDER BY 2 DESC""", (pid,)).fetchall()
 
 def pct(a, b): return f"{a/b*100:5.1f}" if b else "  0.0"

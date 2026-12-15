@@ -14,6 +14,14 @@ db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True); db.execute("PRAGMA query_o
 proj = db.execute("SELECT project_id FROM brain_index_status WHERE project_id<>'__schema__' LIMIT 1").fetchone()[0]
 st = db.execute("SELECT status,total_files,indexed_files,total_symbols,total_relationships FROM brain_index_status WHERE project_id=?", (proj,)).fetchone()
 
+# ── A RESOLVED ROW IS NEVER BY-DESIGN. THE GUARD IS NOT OPTIONAL ─────────────────────────────
+# This CASE had no `target_symbol_id IS NULL` guard on its by-design branch, so a row that a later
+# pass RE-RESOLVED while leaving a stale `refused-` policy in metadata was counted as BOTH resolved
+# and by-design. Measured on the dart store: 62,444 resolved rows carried a stale refused- policy
+# (refused-r1-bare-leaf-unscoped 26,658, refused-cross-language-leaf 18,866,
+# refused-non-code-target-language 7,918, ...). The census then reported a NEGATIVE GAP of -39,012,
+# which is arithmetically impossible and is the only reason the bug was caught: the contract still
+# "closed" because the double-count sat on both sides of it.
 rows = db.execute(f"""
  SELECT r.relationship_type,
         COUNT(*),
@@ -26,7 +34,7 @@ rows = db.execute(f"""
                   AND json_extract(r.metadata,'$.bindingPolicy')='declared-external' THEN 0
                  WHEN r.target_symbol_id IS NULL
                   AND json_extract(r.metadata,'$.isExternalTarget')=1 THEN 0
-                 WHEN {pred} THEN 1 ELSE 0 END)
+                 WHEN r.target_symbol_id IS NULL AND ({pred}) THEN 1 ELSE 0 END)
    FROM brain_relationship r
    JOIN brain_symbol ss ON ss.id=r.source_symbol_id
    JOIN brain_file f ON f.id=ss.file_id
