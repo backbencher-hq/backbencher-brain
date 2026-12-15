@@ -810,3 +810,92 @@ RAW 61.2%  NET-of-external 69.8%  contract PASSES
 ```
 
 **GAP: 174,986 → 94,090. Down 46% across the campaign.**
+
+---
+
+## ROUND 6 — SIX LANES REACTIVATED, SIX DEFECTS FOUND, THREE OF THEM MINE
+
+### Fleet (contains one partial population — see caveat)
+
+```
+4,521,140 edges = 2,937,836 resolved + 523,403 external + 967,001 by_design + 92,900 GAP
+RAW 65.0%  NET-of-external 73.5%  contract PASSES
+```
+
+GAP across the campaign: **174,986 → 92,900 (−47%).** Resolved 1,557,768 → 2,937,836.
+
+**CAVEAT THAT MUST TRAVEL WITH THAT TOTAL:** dart reports `status='partial'` and its row moved to
+GAP 23,445 / resolved 549,177. A partial store's counts describe only the part that was written, so
+dart is not quotable and the fleet total contains at least one partial population. Re-read after
+dart's post finishes.
+
+### Certified: still 2 of 15 (java, kotlin)
+
+### The three defects in MY code, all found by lanes
+
+1. **File-level `contains` was wired into `storeResults`, which `--post` never runs** — so it was
+   correct as a function and a NO-OP in the product. The JS lane measured it three ways (0 policy
+   markers, 258 rows still unbound after an 1802s post, and the same module binding 258/258 when
+   called directly). **This file had already warned about that exact trap twice** — r1 scoping and the
+   java guards both carry comments saying they shipped there and were inert. I read them and repeated
+   the mistake because I anchored by proximity to a related pass instead of asking which entry point
+   reaches it. I then audited all four passes I wired: only this one was wrong.
+
+2. **My go generalisation keyed the type lookup by field NAME, not by the receiver's actual type.**
+   Nomad declares **755 field names with more than one distinct type**, so any receiver matching ANY
+   field inherited that field's type. Source-verified false claims: `e.ExitStatus` (`e` is a local from
+   a type assertion), `state.Success` (really on `*os.ProcessState`), and `metrics.NewInmemSink` — a
+   PACKAGE IMPORT inheriting a same-named field's type, landing on nomad's own `*structs.*` and
+   marking project code external. Fixed: a name is usable only when EVERY declared type for it is
+   stdlib. **1,892 → 1,163**, exactly the lane's independently predicted sound number.
+
+3. **My "unresolved" bucket conflated an absent shape with a different one.** 920 of 1,734 rows carry
+   `qualifiedType` and are type REFERENCES, not gaps — bucketing them together would send a lane
+   hunting 920 emission fixes that are not needed. Fixed: **1,734 → 814**, matching the lane's true-debt
+   count.
+
+### The three defects lanes found in their own code
+
+- **ruby**: `rubyDeclaredGemsForFile` assumed a RELATIVE path; `pool-worker` passes an ABSOLUTE one, so
+  the walk fell through to the root manifest — reintroducing the exact bug the change existed to fix.
+  Its fixtures passed relative paths; the pipeline passes absolute. **"I tested the interface I had in
+  my head, not the one the pipeline calls."**
+- **ruby again, on its own prediction**: it predicted against a store indexed 2026-12-08 while calling
+  it a 2026-12-14 measurement. *"My two independent routes agreed because both read the same stale
+  store — agreement between two methods sharing one input is not independent corroboration."*
+- **go**: its own guard evaluated by-design before external and reported my taxonomy fix as a
+  regression. The defect was its guard's ORDERING, not the store.
+
+### A defect found in the STORE that nothing prevented
+
+**294,494 rows were bound while carrying `bindingPolicy='withdrawn-unproven-receiver'`**, and the
+taxonomy has no writer for that string at all. The bindings were real; the marker was stale residue.
+Every consumer checks `target_symbol_id` first so the buckets are right today — but the count of
+"withdrawn" rows overstated the real withdrawal population by 294,494, and a future consumer could
+read the row the other way.
+
+**Rule established: a withdrawal must clear the half it invalidates.** It already existed for
+`bindingBasis`; it was never applied in the reverse — a REBIND must clear the withdrawal policy it
+overturns. `clearStaleWithdrawalOnBoundRows` now enforces it and runs LAST in the guard set.
+
+### Receiver typing: the fleet-wide answer is NO, measured five times
+
+| lane | GAP-leaf present | verdict |
+|---|---:|---|
+| go | 0 of 8,682 | nothing to find |
+| swift | 0 of 1,399 | nothing to find |
+| java | 0 of 2,564 | nothing to find |
+| js | 1,351 of 19,558 (6.9%) | not justified |
+| csharp | 50,436 present / 0 absent | **real, and harvested: 2,460 rebound** |
+
+The java lane also proved C#'s original 50,436 was **all-unresolved, not GAP** — C# has only 2,555 GAP
+rows, so a GAP join could not have returned 50,436 (it exceeds its own denominator 20×). 62,403 of
+C#'s unresolved rows carry a policy, i.e. they are **deliberate decisions being counted as missing
+bindings.** That correction killed the schema proposal for four of five languages.
+
+### Blocked, honestly
+
+Both JS and go are waiting on `s2-php-r1b`'s lock (held since 19:36). Dart is actively writing its
+WAL, so the lock is **live and correct** — not orphaned. Both lanes correctly refused to build against
+it (`dist` is stale for the newest commits) and correctly refused to run a `--post` that would
+reproduce a known no-op.
