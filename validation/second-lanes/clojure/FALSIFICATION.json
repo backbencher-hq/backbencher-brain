@@ -1,0 +1,43 @@
+{
+ "baseline": {
+  "wrong": 2797,
+  "decided": 3843,
+  "rate": 0.7278168097840229,
+  "arms": {
+   "arm1": "504/26",
+   "arm2": "2872/2771",
+   "arm3": "467/0"
+  }
+ },
+ "plantTarget": {
+  "n": 579,
+  "caught": 579,
+  "refused": 0,
+  "falsePasses": 0,
+  "unboundOkRowsNotRepointable": 467,
+  "skipped": 0
+ },
+ "plantText": {
+  "n": 1046,
+  "stopped": 1046,
+  "stoppedBreakdown": {
+   "unverifiable": 1046,
+   "wrong": 0,
+   "noLongerDecided": 0
+  },
+  "falsePasses": 0,
+  "skipped": 0
+ },
+ "controlOpen": {
+  "matched": 3843,
+  "of": 3843,
+  "extra": 0
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=579, caught=579, refused=0)",
+  "plant-text (n=1046, stopped=1046)",
+  "control-open (matched=3843/3843)"
+ ],
+ "pass": true
+}

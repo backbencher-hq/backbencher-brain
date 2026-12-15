@@ -31,13 +31,15 @@
 // the wrong root (LEDGER 1.51 #1, the `src/`-prefixed path that produced a false 88.889%). The oracle
 // therefore REFUSES TO RUN when the corpus does not resolve the store's own files.
 //
-//   npx tsx validation/second-lanes/clojure/oracle-clojure.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/clojure/oracle-clojure.ts <brain.db> <corpus root> [--verdicts <out.json>]
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
 const dbPath = process.argv[2]!
 const corpus = process.argv[3] ?? "<corpus-root>/mcp/backbencher-brain/.corpus3/clojure-clojurescript"
+const verdictIdx = process.argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined
 const db = new Database(dbPath, { readonly: true })
 const q = (s: string, ...a: any[]) => db.prepare(s).all(...a) as any[]
 
@@ -162,6 +164,82 @@ const rows = q(
     WHERE r.relationship_type IN ('imports','calls','references','uses')
       AND JSON_VALID(r.metadata)`,
 ) as any[]
+/** Cited source line per row id, read separately so the baseline SELECT and its row order are
+ *  byte-identical to the pre-verdict oracle. */
+const rowLine = new Map<string, number | null>()
+for (const l of q(`SELECT r.id rid, r.line_number ln FROM brain_relationship r
+                    WHERE r.relationship_type IN ('imports','calls','references','uses')`)) {
+  rowLine.set(String(l.rid), l.ln === null || l.ln === undefined ? null : Number(l.ln))
+}
+const citedLineOf = (r: any): string | null => citedLine(String(r.src ?? ""), rowLine.get(String(r.rid)) ?? 0)
+
+// ── PER-ROW VERDICT MODE (`--verdicts <file.json>`) ───────────────────────────────────────────────
+//
+// The printed aggregates and their arm counts are UNCHANGED by this mode. What it adds is one verdict
+// per DECIDED store row (`ok` | `wrong` | `unverifiable`) in {rowId: verdict} form. For a DECIDED row
+// to read `ok` in verdict mode the oracle also checks two things the baseline strata count does not:
+//   EVIDENCE  the row's cited source line (corpus file + brain_relationship.line_number) names the
+//             target evidence — the required namespace, the qualified var `ns/var`, the require alias
+//             `alias/var` declared for that ns, a `:refer`red var, or the ns name for a control row.
+//             A missing or blank line is UNVERIFIABLE, never OK.
+//   IDENTITY  a BOUND row's target symbol must be the declaration the evidence names: the module
+//             symbol's qualified_name and file for an import, the qualified var `ns/var` for a
+//             qualified call. Repointing the bound symbol at a differently-named declaration must
+//             therefore be observable as WRONG.
+// This is what makes the D12 falsification triad observable: plant-target repoints a bound symbol and
+// must be caught as WRONG/UNVERIFIABLE; plant-text blanks the cited line and must stop reading OK.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const cljTokenOccurs = (line: string, name: string): boolean =>
+  name.length > 0 && new RegExp(`(?<![A-Za-z0-9_.?!*+<>=/\\-])${escapeRegExp(name)}(?![A-Za-z0-9_.?!*+<>=/\\-])`).test(line)
+const rawLinesByFile = new Map<string, string[] | null>()
+/** The RAW text of one line of one corpus file (comments/strings intact), or null when unreadable. */
+function rawLineAt(file: string, line: number): string | null {
+  if (!Number.isFinite(line) || line < 1) return null
+  if (!rawLinesByFile.has(file)) {
+    try { rawLinesByFile.set(file, fs.readFileSync(path.join(corpus, file), "utf8").split("\n")) }
+    catch { rawLinesByFile.set(file, null) }
+  }
+  const ls = rawLinesByFile.get(file)
+  if (!ls || line > ls.length) return null
+  return ls[line - 1]!
+}
+/** The cited line when it is present and non-blank, else null (missing/blank -> UNVERIFIABLE). */
+const citedLine = (src: string, line: number): string | null => {
+  const raw = rawLineAt(src, line)
+  return raw === null || raw.trim() === "" ? null : raw
+}
+type SymInfo = { name: string; qn: string; file: string; type: string }
+const symCache = new Map<string, SymInfo | null>()
+function symInfo(id: string): SymInfo | null {
+  if (symCache.has(id)) return symCache.get(id)!
+  const r = q(`SELECT s.name n, s.qualified_name qn, s.symbol_type st, f.relative_path p
+                 FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.id=?`, id)[0]
+  const info = r ? { name: String(r.n), qn: String(r.qn), file: String(r.p), type: String(r.st) } : null
+  symCache.set(id, info)
+  return info
+}
+/** Does the cited line name a qualified reference `ns/var` in a form the checker can see: the full
+ *  `ns/var`, a `:as` alias `alias/var` declared in the file's require clause for `ns`, or a bare `var`
+ *  when the require clause `:refer`s it? Strings/comments are stripped from the clause scan only. */
+function qualifiedLineNames(line: string, src: string, target: string): boolean {
+  const slash = target.indexOf("/")
+  if (slash < 0) return false
+  const ns = target.slice(0, slash)
+  const v = target.slice(slash + 1)
+  if (cljTokenOccurs(line, target)) return true
+  const text = fileText.get(src) ?? ""
+  const nsEsc = escapeRegExp(ns)
+  for (const m of text.matchAll(new RegExp(`\\[\\s*${nsEsc}\\s+:as\\s+([A-Za-z][A-Za-z0-9_.\\-?!*+<>=]*)`, "g"))) {
+    if (cljTokenOccurs(line, `${m[1]}/${v}`)) return true
+  }
+  for (const m of text.matchAll(new RegExp(`\\[\\s*${nsEsc}\\s+:refer(?:-macros)?\\s+\\[([^\\]]*)\\]`, "g"))) {
+    if (m[1]!.split(/\s+/).includes(v) && cljTokenOccurs(line, v)) return true
+  }
+  return false
+}
 
 /** Module symbols by qualified_name -> declaring file paths. */
 const modSym = new Map<string, string[]>()
@@ -222,6 +300,20 @@ for (const r of rows) {
       if (syms.length > 1) { bump("ARM1 >1 module symbol for the ns — ambiguous target"); continue }
       if (!platformOk(src, declFile)) { bump("ARM1 cross-platform require (JVM .clj -> .cljs impl of the same ns name)"); continue }
       arm1++
+      // Verdict mode (helpers at the top): the baseline branch decides OK vs WRONG and the counters
+      // are untouched; the verdict additionally requires the cited line to name the required
+      // namespace and a bound target to be the module symbol of that namespace IN ITS DECLARING FILE.
+      const arm1Ok = bound && syms[0] === declFile
+      const arm1Raw = citedLineOf(r)
+      if (arm1Raw === null) decide(String(r.rid), "unverifiable")
+      else if (!arm1Ok) decide(String(r.rid), "wrong")
+      else if (!cljTokenOccurs(arm1Raw, target)) decide(String(r.rid), "wrong")
+      else {
+        const tgt = symInfo(String(r.tsid))
+        if (!tgt) decide(String(r.rid), "unverifiable")
+        else if (tgt.qn !== target || tgt.file !== declFile) decide(String(r.rid), "wrong")
+        else decide(String(r.rid), "ok")
+      }
       if (!bound) { arm1Miss++; bad.push({ arm: "1 plant-target", detail: `${src} -> ${target}  ·  module symbol exists in ${declFile} but the row is UNBOUND` }); continue }
       if (syms[0] !== declFile) { arm1Miss++; bad.push({ arm: "1 plant-target", detail: `${src} -> ${target}  ·  bound to ${syms[0]}, corpus declares the ns in ${declFile}` }) }
       continue
@@ -234,6 +326,13 @@ for (const r of rows) {
     // thing it is testing (LEDGER 1.51 #4).
     if (ns.length <= 1) { bump("ARM3 single-character ns — not judgeable"); continue }
     arm3++
+    // Verdict mode: a control row is OK only when its cited line names the required namespace and it
+    // claimed no project symbol; a bound row is the WRONG BINDING this arm exists to catch.
+    const arm3Raw = citedLineOf(r)
+    if (arm3Raw === null) decide(String(r.rid), "unverifiable")
+    else if (bound) decide(String(r.rid), "wrong")
+    else if (!cljTokenOccurs(arm3Raw, target)) decide(String(r.rid), "wrong")
+    else decide(String(r.rid), "ok")
     if (bound) {
       arm3Wrong++
       const tgt = q(`SELECT ts.qualified_name qn, tf.relative_path tf FROM brain_symbol ts
@@ -262,6 +361,19 @@ for (const r of rows) {
   const varFiles = varDecl.get(v) ?? []
   if (varFiles.length === 0) { bump("ARM2 var symbol absent from the store entirely — nothing to bind to"); continue }
   arm2++
+  // Verdict mode: the cited line must name the qualified reference in a form the checker can see
+  // (full `ns/var`, a `:as` alias `alias/var`, or a `:refer`red bare var), and a bound target must be
+  // the var symbol the reference names (`ns/var`).
+  const arm2Raw = citedLineOf(r)
+  if (arm2Raw === null) decide(String(r.rid), "unverifiable")
+  else if (!bound) decide(String(r.rid), "wrong")
+  else if (!qualifiedLineNames(arm2Raw, src, target)) decide(String(r.rid), "wrong")
+  else {
+    const tgt = symInfo(String(r.tsid))
+    if (!tgt) decide(String(r.rid), "unverifiable")
+    else if (tgt.qn !== target || tgt.name !== v) decide(String(r.rid), "wrong")
+    else decide(String(r.rid), "ok")
+  }
   if (!bound) { arm2Miss++; bad.push({ arm: "2 plant-plant", detail: `${src} -> ${target}  ·  required by the file and declared once in ${declFile}, but UNBOUND` }) }
 }
 
@@ -304,5 +416,6 @@ console.log(
     ? `\n  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `\n  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 db.close()
 process.exit(0)
