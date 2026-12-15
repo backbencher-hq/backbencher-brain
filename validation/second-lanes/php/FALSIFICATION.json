@@ -1,0 +1,46 @@
+{
+ "baseline": {
+  "wrong": 7089,
+  "decided": 9204,
+  "rate": 0.7702086049543677,
+  "arms": {
+   "arm1": "7078/7078",
+   "arm2": "603/11",
+   "arm3": "1523/0"
+  },
+  "verdicts": {
+   "ok": 2115,
+   "wrong": 7089
+  }
+ },
+ "plantTarget": {
+  "n": 592,
+  "caught": 592,
+  "refused": 0,
+  "falsePasses": 0,
+  "skipped": 0,
+  "note": "OK bound rows only: 7,089 of 9,204 decided rows are r1-withdrawn refusals (not ok), so the OK population is 2,115 of which 592 are bound"
+ },
+ "plantText": {
+  "n": 2115,
+  "stopped": 2115,
+  "stoppedBreakdown": {
+   "unverifiable": 0,
+   "wrong": 0,
+   "noLongerDecided": 2115
+  },
+  "falsePasses": 0,
+  "skipped": 0
+ },
+ "controlOpen": {
+  "matched": 9204,
+  "of": 9204
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=592, caught=592, refused=0)",
+  "plant-text (n=2115, stopped=2115)",
+  "control-open (matched=9204/9204)"
+ ],
+ "pass": true
+}
