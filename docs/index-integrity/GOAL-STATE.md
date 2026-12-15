@@ -1222,3 +1222,68 @@ retained for diagnosis and no longer overrules a whole store.
 
 **NET 96.30% — the highest coverage of all 15.** Elixir's remaining 79 is a **corpus decision**, not a
 resolver one: vendoring `R` and `MIME` would move 77 rows and nothing in `src/` would change.
+
+---
+
+## ROUND 12 — RUBY PREDICTION HELD TO 1.5%, AND IT FOUND A FLEET-WIDE CHANNEL ERROR
+
+### The prediction, verified
+
+| | predicted | measured |
+|---|---:|---:|
+| relay fires | ~2,077 | **2,046** |
+| GAP | ~1,922 | **1,953** |
+| resolved | 9,756 unchanged | **9,761 (+5, investigated)** |
+
+`3,999 − 2,041 − 5 = 1,953` — transitions complete and disjoint. Relay fired **771 of 772**.
+**Ruby-scoped: 8,969 resolved · 4,103 external · 1,668 by_design · GAP 1,953 · RAW 53.73% · NET 71.24%**
+
+**But the lane's own caveat is the most important line:**
+> *"RAW barely moved (53.70→53.73) while NET moved 61.27→71.24, because these rows moved GAP→external,
+> not GAP→resolved. A relabel improves NET, not RAW. Neither number is the other."*
+
+And the +5 was investigated rather than accepted: all five are `contains` rows bound by
+`contains-file-level-line-identified`, each a class declaration whose own line is the row's line —
+`test/contest.rb:28` IS `class Minitest::Test`. Verified at source. Correct bindings.
+
+### FINDING: a successful binding was writing into the DISPOSITION channel — 7,596 rows
+
+`unregisteredPolicySql()` failed on `contains-file-level-line-identified`, and the cause is a category
+error in a writer I own: `file-level-contains-binding.ts` wrote **`bindingPolicy`** on a row it had just
+**BOUND**. `bindingPolicy` is the taxonomy's channel for rows that could NOT be bound.
+
+Fleet-wide, measured across three stores:
+
+```
+contains-file-level-line-identified                  dart 6,729 + ruby 5
+bound-structural-referent                            dart   358
+rebound-js-same-file-declaration                     dart   496
+rebound-js-import-provable                           dart     3
+bound-override-from-declaring-type-unique-ancestor   dart     4
+calls-in-command-substitution-to-variable            dart     1
+                                                     ------
+                                                     7,596
+```
+
+**Every one begins with `bound-`, `rebound-`, `contains-` or `calls-`** — they are proof tags for a
+successful binding written into the channel that records refusals. They move no bucket (a bound row
+counts as resolved first), but they make the drift detector unable to distinguish a real unregistered
+disposition from a mis-filed success.
+
+**Fixed in `6c250fb29`:** the writer now uses `bindingBasis` + `boundBy`. And the class is **guarded
+rather than remembered** — `boundRowWithPolicySql` / `clearPolicyOnBoundRows` let a guard set assert
+zero instead of discovering the next mis-filed writer by accident.
+
+**THE DISTINCTION: `bindingPolicy` = a decision NOT to bind; `bindingBasis` = the evidence that bound
+it.** Only one can be true at a time.
+
+### Ruby's same-file defect: measured at 48, not 287
+
+`CLASS_LIKE = ["class","interface","trait","enum"]` — **`module` is absent.** Ruby's `Helpers`,
+`ContentFor`, `Delegator`, `RouteAddedTest` are `symbol_type='module'`, so `byName.get(owner)` misses
+them and the row is withdrawn as `ownerNotInPopulation`. **45 of the 49 candidates have module owners.**
+
+**And the lane measured size before proposing:** *"~48, not 287. Of 287 unbound module-owned rows, 48
+would resolve under 'single module + exactly one member'; 181 stay declined because several modules
+share the owner spelling. Quoting 287 would overstate it 6×."* It did **not** widen the shared
+`CLASS_LIKE` constant without re-pricing php/ts/js/java/python, which is the recorded defect shape.
