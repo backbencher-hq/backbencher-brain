@@ -784,6 +784,44 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
+### 1.75 FIVE OF SEVEN LANES ARE NOW AT 6/7 OR 7/7 — and two of the three gains came from an overclaim check (2026-12-15)
+
+| lane | criteria | note |
+|---|---|---|
+| protobuf · graphql · solidity · lua · php · clojure | **7/7** | audited, regression-checked, zero numbers moved |
+| **erlang** | **6/7** | from NO STORE to 6/7 in one round |
+| **julia** | **3/7 + 2 PARTIAL** | 95 doc contradictions fixed by a gate |
+| **scala** | **5/7** | criterion 4 genuinely unmet: 185 wrong binds + 888 contradictions |
+| objective-c | — | criteria 5 and 7 closed; store still one command away |
+
+**Erlang's jump from nothing to 6/7 is the round's real result**, and the way it happened is the point: a store
+was produced, then its GAP was attacked class by class, and three classes reached three DIFFERENT conclusions —
+one real fix (1,706 builtin types), one proven null (0 of 12 macros recoverable), and one 99.7%-correct class
+whose actual loss (5,475 rows) sat in a population the census had never named.
+
+**The two most valuable findings of the round were both DEFECTS IN DOCUMENTATION, found by checking rather than
+by writing.**
+
+1. **julia's page had 95 contradictions**, fixed by an EXISTING m14 checker rather than by eye — including nine
+   undocumented payload keys, one of which (`ffi`, the cross-language contract since `a2313122a`) the page had
+   never named. A key the page does not admit exists is a key no reader can rely on.
+
+2. **erlang's page was stale AND overclaiming at once.** It carried none of the store's real numbers — edges,
+   resolved, by_design, both coverage ratios, the file/symbol/relationship counts and the whole class table all
+   had ZERO occurrences — and it described ER-D51 and ER-D53 as landed when I verified **0 rows of each claim
+   exist in the store**. Both fixes are real and proven on a fresh parse; the page simply said a thing the store
+   contradicts. It now says NOT LANDED IN THE STORE, store stale, re-index outstanding.
+
+**A lesson about honest instruments, again.** The julia doc gate reports `PASS (partial) — the 94
+census-independent cells match, but sections 1-6 were SKIPPED. This is NOT a green run of the doc gate.` That
+self-limitation is the correct behaviour and it is why the number can be trusted. Contrast `saturation.ts`,
+which fired on `sameEdges` — a condition exhaustion guarantees — and produced a circular "saturated" verdict that
+stood for several rounds.
+
+**And a correction to my own instruction:** erlang's acceptance harness needs `--expect-files 303` (261 `.erl` +
+8 `.hrl` + 34 assets), not 269. Passing 269 produces a FALSE `FILE_COUNT_MISMATCH`. The lane caught it; I had
+been passing `--root` and getting the right answer for the wrong reason.
+
 ### 1.74 ERLANG HAS A STORE — and its first three GAP classes were each resolved differently (2026-12-15)
 
 A lane that has never had a store now has one, and the classes its census named have been worked to three
