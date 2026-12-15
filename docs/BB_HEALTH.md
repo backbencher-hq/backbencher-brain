@@ -133,7 +133,7 @@ this call: total=211ms (freshness=18ms aggregates=58ms)
 measured: 2026-12-12 01:30:39Z — the index it describes was last written 0s earlier. Quote this moment with any figure taken from this report.
 ```
 
-### Two populations that must never be silently reconciled (IDX-013)
+### Two populations that must never be silently reconciled
 
 The `files=` count line is a census of the rows the index **`HOLDS`**. The `index:`
 line is a statement about the last run's **record**. Those are different
