@@ -138,6 +138,40 @@ needs its own falsifier — it is not part of the patch above.
 
 ---
 
+## Defect 4b — the same refusal pass, caught in a SECOND language (erlang, 5,475 rows)
+
+Defect 4 was found from php. erlang then produced an independent instance of the identical predicate, which is
+what turns a per-language exemption into a rule:
+
+```
+erlang store: 7,480 rows carry refused-r1-bare-leaf-unscoped
+              6,126 of them are colon-spelled remote calls (module:function)
+  5,475 are corpus-exported functions the pipeline had already bound:
+        rebar_compiler_dag:prune/5 · rebar_completion:prelude/1 · rebar_app_info:name/1 · rebar_utils:to_list/1
+```
+
+**The guard is asymmetric between sibling passes, and that is the whole bug.** `applyR1ScopingRefusal`'s query
+(`parallel-indexer.ts:4619`) tests
+
+```sql
+AND instr(r.target_external, '.') = 0          -- "is this a bare leaf?"
+```
+
+while the passes next door already test BOTH separators (`:5282`, `:9237`):
+
+```sql
+AND (instr(target_external, '.') > 0 OR instr(target_external, ':') > 0)
+```
+
+An erlang remote call `module:function` is not a bare leaf, and a php namespace `A\B\C` is not one either.
+The refusal pass applies a "__ contains no dot, therefore it is a bare name" premise to languages whose
+qualified spelling uses a different separator.
+
+**Measured effect of the one-line fix: +5,475 bound, coverage 49.1% → ~64.1%, GAP 10,916 → ~5,441.**
+
+So defect 4 should be written as a RULE, not a php exemption: **a refusal pass may not withdraw a row whose
+target spelling is qualified in this language's own separator.** Two lanes, two separators, one predicate.
+
 ## Defect 5 — the external-claim gate UNBINDS the row instead of the claim (scala ARM 4)
 
 Found by scala's criterion-4 oracle, which has a fourth arm the others do not: **a row that is bound to a
