@@ -664,3 +664,59 @@ different corpus. The relay work is measured against the store that exists.
 `dist/` is newer than `src/` and carries all three fixes (absolute-path normalisation, directory-keyed
 memo, relay vocabulary). The `--force` reindex is **blocked**: fleet lock held by `dart-post6` since
 20:42:22, which the lead stated is alive — the wrapper will refuse correctly and I will not clear it.
+
+---
+
+## 14. THE 297 SETTLED, AND THE PREDICTION RE-VERIFIED UNDER THE PIPELINE'S OWN INTERFACE
+
+### The 297, reproduced independently
+
+The lead's decomposition is arithmetic and it checks exactly:
+
+```
+ruby symbol-scoped (source_symbol.language='ruby')                    10,867
+file-level rows, id path ends .rb / .rake / .gemspec                   5,529   -> lead total 16,396
+file-level rows, id path has NO EXTENSION                                297
+file-level rows, id path ends .md                                          1
+                                                                        ------
+ruby-sourced total                                                     16,693
+```
+
+`10,867 + 5,529 = 16,396`. `+297 = 16,693`. **No store reads 16,396 because 297 rows are real ruby
+files whose path simply has no suffix** — and I verified every one of them exists on disk as ruby:
+
+| path | rows |
+|---|---:|
+| `Rakefile` | 138 |
+| `sinatra-contrib/Rakefile` | 47 |
+| `rack-protection/Rakefile` | 47 |
+| `Gemfile` | 43 |
+| `sinatra-contrib/Gemfile` | 16 |
+| `rack-protection/Gemfile` | 6 |
+| **total** | **297** |
+
+All six files exist and all six begin `# frozen_string_literal: true`. **Excluding them would be an
+extraction artifact, not a property of the language** — a `Rakefile` is ruby the interpreter runs.
+**16,693 is the row of record.**
+
+### The prediction re-verified under the interface the pipeline actually uses
+
+The absolute/relative bug (§12) means a prediction must be checked in the shape the pipeline calls,
+not the shape that happens to work in a probe. Re-run both ways against the live pre-reindex store:
+
+| projectRoot | filePath | WOULD FIRE | still GAP |
+|---|---|---:|---:|
+| relative | relative | **2,077** | 1,573 |
+| absolute | absolute (the pipeline: `projectRoot: projectPath`, `filePath` absolute) | **2,077** | 1,573 |
+
+Identical. That is the check §12 was missing: the earlier probe passed relative paths and agreed with
+a prediction that the pipeline could not reproduce. **Agreement between two runs that share the wrong
+interface is still one measurement.**
+
+**Predicted post-reindex, against the corrected baseline `resolved 9,756`:**
+
+```
+relay claim fires        ~2,077
+GAP 3,999 -> ~1,922      (-2,077)
+resolved 9,756 -> 9,756  (UNCHANGED - a relabel, never a rebind)
+```
