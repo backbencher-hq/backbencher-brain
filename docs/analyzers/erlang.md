@@ -1723,3 +1723,53 @@ on its hardest half. Final: 120 files, 1,085 builtin-type rows, all claimed exte
 control rows, 0 claimed. Both falsifier directions were run RED: reverting the stamp fails
 (a)+(b2); deleting the `ctx.declaredTypes` guard fails (b2) with
 `string()` claimed external.
+
+## Bare-name and record-shape GAP classes (ER-D52)
+
+The P0 baseline carried two classes whose basis text was an ADMITTED UNKNOWN, not a cause:
+`bare-name-undeclared` (319 rows, 2.9%) and `record-shape-undeclared` (21 rows, 0.2%).
+`validation/second-lanes/erlang/p3-bare-name-classify.ts` opens them and reads every class off the
+row's OWN metadata keys; the partition sums to 319 and the probe refuses to run against a store
+whose GAP predicate disagrees with it.
+
+**`bare-name-undeclared` is NOT BIF-dominated — no BIF claim was added.** The BIF share is
+**4/319 = 1.25%**, an order of magnitude under the 30% threshold, so the ER-D51 wrong-key pattern
+was NOT licensed here and no analyzer code was changed. The measured partition:
+
+| class | rows | share | construct |
+|---|---|---|---|
+| header-include-path | 281 | 88.1% | `-include`/`-include_lib` — a PATH, marked `isFileInclusion:1` on all 281 |
+| otp-behaviour-known | 20 | 6.3% | `-behaviour(gen_server\|supervisor\|application\|gen_event)` |
+| remote-fun-value | 10 | 3.1% | `fun module:function/arity` — external by construction |
+| bif | 4 | 1.3% | bare `atom_to_list` in vendored protobuf code |
+| local-call binder defect | 3 | 0.9% | `anon_repo_config` in `rebar_hex_repos.erl` |
+| behaviour-unknown | 1 | 0.3% | `-behaviour(eunit_listener)` |
+
+The 281 header rows are not a defect but a MIS-CLASSIFICATION: the analyzer stamps
+`isFileInclusion: true` on every one of them, and the census's predicate does not read that key,
+so a path target is counted as a name miss. ER-D46 already documents that these are file
+inclusions; the census owes them a bucket, not the analyzer a fix.
+
+The 21 `implements` rows split the same way: 20 name an OTP behaviour (all but `eunit_listener`
+are in `OTP_BEHAVIOURS`), and the other 61 `implements` rows in the store are already claimed
+`by_design` as `refused-r1-bare-leaf-unscoped`. The two populations are the same construct —
+a `-behaviour(X)` edge whose target is a declaration in another file — and only one of them
+carries the design claim.
+
+**Real finding, not fixed here: the store drops a symbol the parser emits.**
+`apps/rebar/src/rebar_hex_repos.erl` is published with 20 symbols, but `ASTEngine.parseFile`
+returns 21 including `anon_repo_config` at line 62. That one missing function is the entire
+`local-call` class: its `-export` at :9, its `contains` at :62 and its local call at :72 are the
+three rows. A parser/store symbol-count divergence is a publication defect one layer below this
+lane's scope and is recorded here rather than patched blind.
+
+**`record-shape-undeclared` (21 rows) splits 14/7, both by construction.**
+14 rows are fields of a HEADER-ONLY record (`public_key.hrl`, `OTP-PUB-KEY.hrl` —
+`tbsCertificate`, `subjectPublicKeyInfo`, `major_device`) whose declaration is outside the
+population, so no target symbol can exist. 7 rows are fields of `-record(?MODULE, …)` at
+`vendor/bbmustache/src/bbmustache.erl:99` (`indents`, `context_stack`); a `-record(state, …)` in
+the same file DOES publish `struct:state` plus its properties (lines 116-122), so the miss is
+specific to a MACRO-NAMED record declaration: `?MODULE` is not expanded on the record-declaration
+side, and `-record(?MODULE, …)` publishes no struct and no fields at all.
+
+`npx tsc --noEmit` exits 0; no analyzer file was modified by ER-D52.

@@ -1187,13 +1187,32 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!beNode?.text) return
     // ER-D6: a behaviour is a cross-module contract — the Implements edge only,
     // never a standalone symbol (there is no interface declaration to own).
+    //
+    // ER-D53: A KNOWN OTP BEHAVIOUR IS EXTERNAL BY CONSTRUCTION, and it must say so ON THE EDGE.
+    //
+    // MEASURED on the erlang store: 82 `implements` rows, of which 61 already carried a
+    // `bindingPolicy` and 21 did not — the SAME construct with the claim on some rows and not others.
+    // The cause is ordering inside this function: the edge is pushed BEFORE `OTP_BEHAVIOURS` is
+    // consulted, so the knowledge that `gen_server` is an OTP behaviour was used to set a pattern flag
+    // and never reached the row. A behaviour callback target (`gen_server`, `gen_statem`,
+    // `supervisor`, `application`, `gen_event`) names an OTP module the corpus does not declare, so it
+    // can never bind; a project-side behaviour (`-behaviour(my_own)` is legal) is NOT in the set and
+    // stays unclaimed, which is the control.
+    const isOtpBehaviour = OTP_BEHAVIOURS.has(beNode.text)
     this.pushRel(
       ctx,
       ctx.moduleName ?? filePath,
       beNode.text,
       ASTEngine.RelationshipType.Implements,
       1.0,
-      { erlangSpecific: true, behaviour: beNode.text, context: "OTP behaviour callback implementation" },
+      {
+        erlangSpecific: true,
+        behaviour: beNode.text,
+        context: "OTP behaviour callback implementation",
+        ...(isOtpBehaviour
+          ? { isExternalTarget: true, externalReason: "erlang-otp-behaviour", otpBehaviour: beNode.text }
+          : {}),
+      },
       beNode.startPosition.row + 1,
     )
     if (OTP_BEHAVIOURS.has(beNode.text)) {

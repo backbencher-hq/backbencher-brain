@@ -1,0 +1,59 @@
+== erlang P3 (ER-D52) — bare-name-undeclared / record-shape-undeclared classify
+store: .tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db
+corpus: <corpus-root>/bb_tests/repositories/rebar3
+
+bare-name-undeclared rows: 319  (gate: must equal the P0 bucket)
+  header-include-path         281  88.1%
+  otp-behaviour-known          20  6.3%
+  remote-fun-value             10  3.1%
+  bif                           4  1.3%
+  LOCAL-CALL-BINDER-DEFECT      3  0.9%
+  behaviour-unknown             1  0.3%
+
+── 20-row sample (deterministic, ordered by row id) ──
+  header-include-path      rebar.hrl                                  apps/rebar/src/r3.erl:6
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar3.erl:50
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_agent.erl:10
+  header-include-path      providers/include/providers.hrl            apps/rebar/src/rebar_api.erl:5
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_api.erl:4
+  header-include-path      providers/include/providers.hrl            apps/rebar/src/rebar_app_discover.erl:15
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_app_discover.erl:14
+  header-include-path      providers/include/providers.hrl            apps/rebar/src/rebar_app_info.erl:81
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_app_info.erl:80
+  header-include-path      providers/include/providers.hrl            apps/rebar/src/rebar_app_utils.erl:44
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_app_utils.erl:43
+  remote-fun-value         dict:is_key/2                              apps/rebar/src/rebar_base_compiler.erl:246
+  remote-fun-value         lists:member/2                             apps/rebar/src/rebar_base_compiler.erl:245
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_base_compiler.erl:29
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_compiler.erl:18
+  remote-fun-value         erlang:apply/2                             apps/rebar/src/rebar_compiler_dag.erl:172
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_compiler_dag.erl:8
+  otp-behaviour-known      gen_server                                 apps/rebar/src/rebar_compiler_epp.erl:13
+  header-include-path      kernel/include/file.hrl                    apps/rebar/src/rebar_compiler_epp.erl:15
+  header-include-path      rebar.hrl                                  apps/rebar/src/rebar_compiler_epp.erl:17
+
+BIF share: 4/319 = 1.25%
+VERDICT: NOT BIF-dominated -> no BIF claim; report the real constructs
+
+== record-shape-undeclared (21 rows, kind=uses): split ==
+header-only record (public_key.hrl / OTP-PUB-KEY.hrl) — absent from population | 14
+local -record(?MODULE) field — declared IN file, struct never published | 7
+
+== implements GAP rows: 20 of 21 name an OTP_BEHAVIOURS member; the 61 already-claimed ones are by_design ==
+provider | 41
+supervisor | 9
+application | 9
+rebar_resource_v2 | 5
+ec_dictionary | 5
+rebar_compiler | 4
+rebar_completion | 2
+r3_hex_http | 2
+rebar_resource | 1
+gen_server | 1
+gen_event | 1
+eunit_listener | 1
+ec_vsn | 1
+
+== CONTROL: parser emits anon_repo_config, store does not ==
+store symbol count | 20
+store has anon_repo_config | 0
