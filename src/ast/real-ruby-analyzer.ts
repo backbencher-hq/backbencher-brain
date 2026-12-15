@@ -711,7 +711,22 @@ export function rubyDeclaredGemsForFile(
   if (projectRoot === undefined || projectRoot.length === 0) {
     return { gems: empty, manifestDir: undefined }
   }
-  const rel = String(relativeFilePath ?? "").replace(/\\/g, "/").replace(/^\.\//, "")
+  // THE CALLER MAY PASS AN ABSOLUTE PATH, AND THE PIPELINE DOES.
+  //
+  // MEASURED, AND THIS WAS A REAL BUG IN THE FIRST VERSION: `pool-worker.parseFile` hands the
+  // analyzer the absolute file path (`ASTEngine.parseFile(filePath, …)` at pool-worker.ts:1692),
+  // while this walk assumed a project-relative one. An absolute path fell through every candidate
+  // directory and silently answered "the root manifest", so the sinatra-contrib specs were still
+  // gated by the root Gemfile and the fix emitted NOTHING (0 relay rows in a full --force reindex,
+  // where the direct-call probe had shown 154). Normalise against the project root FIRST.
+  let rel = String(relativeFilePath ?? "").replace(/\\/g, "/").replace(/^\.\//, "")
+  {
+    const rootNorm = String(projectRoot).replace(/\\/g, "/").replace(/\/+$/, "")
+    if (rootNorm.length > 0 && rel.startsWith(rootNorm + "/")) rel = rel.slice(rootNorm.length + 1)
+    // A path that is still absolute after the root strip belongs to another tree; the root's own
+    // manifest is the only honest answer for it.
+    if (rel.startsWith("/")) rel = ""
+  }
   if (rel.length === 0) return { gems: rubyDeclaredGems(projectRoot), manifestDir: "" }
 
   // THE WALK IS CACHED PER DIRECTORY, NOT PER FILE.

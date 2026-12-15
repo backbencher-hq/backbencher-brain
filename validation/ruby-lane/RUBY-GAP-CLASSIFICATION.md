@@ -535,3 +535,81 @@ was refactored after the 17:41 build, so `dist/real-ruby-analyzer-ZCN7XKPH.js` c
 pre-refactor file-keyed cache (`grep -c dirOfFile` → 0). It is **functionally correct** (both the
 manifest walk and the relay names are present) but slower. The rebuild must happen before the
 reindex, or the index runs the slower code.
+
+---
+
+## 12. FIRST REINDEX (18:39) — the prediction FAILED, and the failure is the finding
+
+I predicted `GAP 5,732 → ~3,655`, `resolved` unchanged 9,271. **Both halves were wrong**, for two
+different reasons, and one of them was a real bug in my own change.
+
+### What the run actually produced
+
+| bucket | before | after | delta |
+|---|---:|---:|---:|
+| resolved | 9,271 | **9,756** | **+485** |
+| external | 801 | 2,454 | +1,653 |
+| by_design | 2,073 | 1,668 | −405 |
+| GAP | 5,732 | **3,999** | −1,733 |
+| rows | 17,877 | 17,877 | 0 |
+
+`resolved` moved +485 — the stop condition. I investigated before reporting.
+
+### Cause 1 — MY BUG: the manifest walk did not normalise an ABSOLUTE path
+
+The relay claim fired **0 times**. The direct-call probe on the same file emitted 154 rows with
+`packageScope={package:"rspec"}`, so the analyzer was right and the pipeline was not. The difference:
+
+```
+pool-worker.parseFile(filePath, ...)  ->  ASTEngine.parseFile(filePath, ...)   // ABSOLUTE
+rubyDeclaredGemsForFile(projectRoot, relativeFilePath)                         // assumed RELATIVE
+```
+
+An absolute path matched no candidate directory, the walk fell through, and it silently answered
+"the root manifest" — the exact behaviour the change was written to fix. **My falsification never
+caught it because both fixtures and both probes passed relative paths.** That is the limit of a
+falsifier written by the same person who wrote the bug: I tested the interface I had in my head, not
+the one the pipeline calls.
+
+Fixed by normalising against `projectRoot` first (`src/ast/real-ruby-analyzer.ts`), with a test
+asserting absolute and relative agree for four real files.
+
+### Cause 2 — NOT MY CHANGE: 485 rows newly resolved by the reindex itself
+
+Attribution, row by row, exact and complete:
+
+| | rows |
+|---|---:|
+| newly resolved | **485** |
+| newly unresolved | **0** |
+| rows added / removed | **0 / 0** |
+
+Bucket transitions across the whole store — every row accounted for:
+
+```
+1653  GAP       -> external     (the 924ce06a3 packageScope promotion, working)
+ 406  by_design -> resolved     (reindex)
+  79  GAP       -> resolved     (reindex)
+   1  GAP       -> by_design
+```
+
+The 485 split as calls 300 · exports 104 · imports 79 · contains 1 · uses 1. Verified at source, e.g.
+`test/route_added_hook_test.rb:3` `module RouteAddedTest` now exports itself (correct), and
+`lib/sinatra.rb:3 require 'sinatra/main'` now binds to `lib/sinatra/main.rb::Sinatra` (correct).
+
+**So `resolved` moving is NOT a name-coincidence bind.** It is +485 correct bindings that the fresh
+index produces and the 8-day-old store did not, plus zero losses. The stored baseline was stale, not
+wrong — and my prediction inherited the stale number.
+
+### The honest lesson on the prediction
+
+I predicted against a store indexed **2026-12-08** while claiming a 2026-12-14 measurement. A
+`--force` reindex necessarily re-derives every bucket, so "resolved unchanged" was never achievable:
+it compared a fresh index to an old one. The prediction should have been stated against a reindex
+baseline, not against the stale store. Recorded rather than quietly restated.
+
+### Status
+
+The 18:39 run used a `dist/` built at 18:38, i.e. **before** the absolute-path fix at 18:50. The
+rebuild is required and is blocked on the fleet lock (`js-contains`). `unregisteredPolicySql()` on
+the current store: **ZERO unregistered policies — PASS** (`package-scope-promoted` is registered).
