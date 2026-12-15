@@ -1116,3 +1116,67 @@ callback, correct disposition.
 **Indexing the dependency modules.** `R` (test helper) and `MIME` are outside the corpus by
 construction; a project that vendors them would move 77 rows. That is a corpus decision, not a
 resolver one — the same shape as dart's 85.5% leaf-absent population.
+
+---
+
+## ROUND 10 — FOUR MORE LANGUAGES JOIN THE FULLY-ATTRIBUTED SET, AND TWO LANES REFUSED WORK THEY COULD HAVE BILLED FOR
+
+### R: GAP 0 of 2,406 present — corpus boundary, and the join is proven not inert
+
+```
+GAP rows 2,406 · leaf present in brain_symbol  0
+```
+**The same join over all 7,182 unresolved rows returns 1,988 present**, so it demonstrably finds symbols
+when they exist. That control is what makes the zero meaningful — a join that returns zero on
+everything proves nothing.
+
+**Every row named:** A namespaced `pkg::fn` 359 · B names a top-level corpus declaration **0** ·
+C proven package fn 312 · D member-access fields 171 · E absent base-R/unimported 1,564. Classifier
+validated both directions (finds `coord_munch`/`ggplot`/`fortify`; rejects `alpha`/`x_aes`/`inherits`).
+
+**Strict verdict 9 of 10.** The single failure is criterion 3: **217 rows rest on ambiguous-name-only
+with no tie-break**, 111 of 328 resolved by `namespace-reach`. *"R's gap is closed and its accuracy is
+defensible — the ambiguity is the remaining work."*
+
+**And R's carrier caveat is load-bearing:** UNVERIFIABLE is 2,724 (65.53%) because 2,612 file-level
+`contains` rows have no source symbol for the owner-link test — **only 1,433 of 4,157 is decidable, and
+any coverage claim must say so.**
+
+**R publishes `languageNamespace` (3,360 rows), NOT `packageScope`.** All 514 remaining already carry a
+refusal policy, so `924ce06a3` has nothing to close in R — a verified negative, unlike ruby's 1,653.
+
+### Kotlin: R1 is 96.4% LOCALS — the strong version of the claim
+
+```
+(a) LOCAL / parameter  8,484  96.4%
+(b) FIELD                226   2.6%   every one has a usable return_type
+(c) CALL-RESULT           95   1.1%   every one has an UNKNOWN callee type
+DECIDABLE (type declares the member exactly once)  12 of 8,805 = 0.14%
+```
+
+**This upgrades the disposition from "unresolvable without type inference" to a checkable claim:**
+*"8,484 are parameters and locals, which are not in `brain_symbol` at all, so no column this store holds
+could name them."* That is materially better than the sentence kotlin certified with.
+
+**The 95 call-result rows get nothing from go's route, for a structural reason:** they are casts and
+index expressions (`(comments as MutableMap).remove`, `dialects[vendor.lowercase()].invoke`), so there
+is no callee whose `return_type` could be read. **Go's column does not apply to a single one.**
+
+**And the lane refused 12 rows at 0.14%,** on the same principle it used to refuse 34: *"C# earned
+theirs at 28.7%."*
+
+**The 81 "type does not declare it" rows are reachable only through a supertype walk, which needs the
+receiver TYPE first — the same circularity that keeps R1 open.**
+
+### Count reconciliation, done without being asked
+
+Three numbers were in circulation for R1: 10,386 · 8,805 · 9,553. The lane resolved it: **9,553 was
+measured against the PRE-rebind store**; the rebind bound 2,080 rows, 748 inside the R1 predicate, so
+**R1 is 8,805 today**; and **10,386 is the same measurement without first removing the named-import
+lane** — not a second defect. Recording the right number matters because three plausible ones were
+circulating.
+
+### Both invariants still clean
+
+`target_symbol_id IS NOT NULL AND policy LIKE 'withdrawn-%'`: **kotlin 0 · R 0 · store-wide 0** for
+those two, typescript 294,494 the outstanding outlier.
