@@ -1074,3 +1074,45 @@ explained is a stronger claim than a GAP of 9 reached through an unverifiable po
 **And the pattern across all three: each was caught by a lane checking a number it expected against a
 second source.** The go lane's line — *"I nearly reported it as a regression; I checked instead"* — is
 the whole method.
+
+---
+
+## ROUND 9 — ELIXIR'S 93 ARE FULLY ATTRIBUTED: 12 MACROS, 77 ABSENT MODULES, 2 RESOLVABLE
+
+Measured on a copy, whole population, after applying `applyElixirMacroGeneratedCallback`:
+
+```
+12  macro-generated callbacks  -> disposed-callback-generated-by-a-macro  (call 11, init 1)
+79  GAP rows carrying a name
+     77  module ABSENT from the store
+      2  module present AND leaf present  (the only genuinely resolvable rows)
+      0  module present, leaf absent
+```
+
+**Elixir is a CORPUS BOUNDARY, not a resolver gap** — 77 of 79 name a module the store does not hold
+(`R.split/1` ×8 is a test-helper module; `MIME.from_path/1` is a dependency). The remaining names are
+non-declarations: `module` ×11 (Elixir's builtin), `__struct__`, and map/config keys (`key_opts`,
+`store_config`, `serializer`, `signing_salt`, `encryption_salt`, `universal_time`) which are keyword
+list entries, not call targets.
+
+**That is the same answer go, swift and java reached, and elixir reached it with the smallest
+population in the fleet — 5,137 edges, NET 96.3%, the highest coverage of all 15.**
+
+### The disposition itself, verified twice
+
+```
+12 scanned · 12 disposed · 0 kept
+elixir edges 5,129 UNCHANGED · resolved 3,959 UNCHANGED    (a disposition, never a binding)
+12 disposed rows, 0 naming an undeclared module
+0 rows claiming a single generator
+```
+
+And the one candidate list without an obvious generator was read against the corpus:
+`PlugTest.Response` → `use Plug.Router`, and `Plug.Router` does generate `call/2`. Real plug, real
+callback, correct disposition.
+
+### What elixir needs to close
+
+**Indexing the dependency modules.** `R` (test helper) and `MIME` are outside the corpus by
+construction; a project that vendors them would move 77 rows. That is a corpus decision, not a
+resolver one — the same shape as dart's 85.5% leaf-absent population.
