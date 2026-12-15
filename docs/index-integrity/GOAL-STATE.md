@@ -970,3 +970,59 @@ RAW 64.3%  NET-of-external 72.7%  contract PASSES
 ```
 
 GAP **174,986 → 90,353**. Still contains dart's partial population.
+
+---
+
+## ROUND 8 — SWIFT REACHES GAP 0, AND THE LANE REFUSED TO CALL IT PERFECTION
+
+### Verified independently, both scopes
+
+```
+symbol-scoped  19,339 = 11,515 resolved + 1,621 external + 6,203 by_design + 0 GAP   PASS
+file-level       445
+TOTAL          19,784 = 11,515 + 2,009 + 6,260 + 0 GAP                                PASS
+NET 64.99%
+```
+
+`resolved` matches the lane's figure exactly at 11,515; the 445 file-level rows reconcile 19,339 to
+19,784 the same way ruby's 297 did. **GAP is genuinely zero.**
+
+### The lane's own refusal to treat that as done
+
+> **"GAP 0 is NOT a perfection claim: 4,542 rows sit in a decided column carrying no decision, and
+> that number is the honest measure of what remains in this lane."**
+
+And in the words it was asked to use: **"SWIFT'S by_design COLUMN CONTAINS WORK THAT IS NOT BY DESIGN
+AT ALL; UNDER CRITERION 1 THAT IS NOT A PASS, IT IS A MISLABELLED GAP."** They are unresolved INTERNAL
+rows a JS-premised guard withdrew — *"the label is honest about the ACT and false about the
+EPISTEMIC STATUS."* Not recovered, because round 8 measured **0 of 4,542** with a same-file declaration
+and the 57 single-declaration candidates were all Foundation-type **extensions** whose binding
+fabricates an edge.
+
+**The full attribution, which is the real deliverable:**
+```
+11,515 resolved | 2,009 external | 1,399 declined-absent | 17 refused-attribute | 4,542 MISLABELLED GAP
+```
+
+### Both java defects tested and found structurally absent — with reasons, not luck
+
+**Prefix-as-ownership: NOT APPLICABLE.** The test requires a namespace separator to exist. All **2,009
+swift external targets are BARE** (0 dotted, 0 slashed, 0 coloned), and all carry
+`externalReason=claimed-key-promoted` — a store-side promotion that reads a **KEY, never a prefix**.
+Both java defects concern namespaces; swift has a flat module system and leaf names.
+
+**Bare `qualified_name`: CONFIRMED AND INERT.** 4,234 of 4,234 swift symbols have a dot-free
+`qualified_name` equal to their own name. But the defect cannot bite: **0 swift relationships carry a
+dotted target** and 0 symbols contain a dot, so the set is empty because **the population is**, not
+because the key is wrong. *"The 'empty set refuses nothing' tell does not apply."* Of the 42 `src/ast`
+files reading `qualified_name`, exactly one references swift (`parallel-indexer.ts`) and the three
+swift modules this lane owns read it **zero** times.
+
+**That distinction — an empty set from a wrong key versus an empty set from an empty population — is
+the correct reading of my own rule, and the lane made it better than I stated it.**
+
+### One stale claim, corrected
+
+The lane reported `swift-store-dispositions.ts` as still unwired. **It is wired at
+`parallel-indexer.ts:13828`**, last in the relationships phase, committed in `2622cb1e9`. The store is
+already correct either way; the lane's check predated the commit.
