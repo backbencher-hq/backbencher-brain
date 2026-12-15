@@ -16,7 +16,7 @@
  * LANG_CONFIG row.
  */
 import type { Node } from "web-tree-sitter"
-import { statSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import * as path from "node:path"
 import { ASTEngine } from "./engine"
 import { fileClaimForTarget } from "./file-claim"
@@ -602,6 +602,10 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
   private declaredParentDisplays = new Map<number, string>()
   /** Class -> declared property type (leaf text), for `$this->prop->m()` receivers. */
   private propertyTypesByClass = new Map<string, Map<string, string>>()
+  /** composer.json autoload prefixes per project root (`null` = no readable composer.json). */
+  private autoloadRootsByRoot = new Map<string, readonly string[] | null>()
+  /** The project this file belongs to, for `use`-clause externality (see `phpUseIsExternal`). */
+  private activeProjectRoot: string | null = null
 
   analyze(
     rootNode: Node,
@@ -614,6 +618,10 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     /** The project this file belongs to, when the caller said — the scope an include path is
      *  resolved and claimed against, and the only thing that makes a file claim computable. */
     const projectRoot = typeof context?.projectRoot === "string" && context.projectRoot.length > 0 ? context.projectRoot : null
+    // The `use`-clause externality question is asked per clause and belongs to the same project
+    // every other project-relative fact here does. Cached on the instance so `emitUseClause` (a
+    // deep walk call) does not have to thread a parameter through five call sites for one fact.
+    this.activeProjectRoot = projectRoot
     // Per-file resolution state: `new parent()` maps to the base declared in
     // THIS file. Cross-file inheritance is not resolved (honest no-edge).
     this.baseByClass = new Map()
@@ -3322,12 +3330,29 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       classAliases.set((alias ?? leaf).toLowerCase(), phpStripLeadingBackslashes(fqn))
     }
     if (kind === "function") functionAliases.set((alias ?? leaf).toLowerCase(), phpStripLeadingBackslashes(fqn))
+    // THE EXTERNALITY OF THIS CLAUSE — published only when this lane can PROVE it (see
+    // `phpUseIsExternal`). `undefined` is deliberate and load-bearing: the projection in
+    // `pool-worker.ts` falls through to its shape rule for an undeclared import, so a php row it
+    // cannot classify keeps the historical `is_external = 1` instead of being guessed internal.
+    const useExternal = classImport ? this.phpUseIsExternal(fqn, this.activeProjectRoot) : null
     imports.push({
       module: fqn,
       items: [alias || leaf],
       isDefaultImport: true,
       range: this.nodeToRange(child),
-      metadata: { phpSpecific: true, aliased: !!alias, grouped: !!prefix },
+      ...(useExternal === null ? {} : { isExternal: useExternal }),
+      metadata: {
+        phpSpecific: true,
+        aliased: !!alias,
+        grouped: !!prefix,
+        // THE FLAG GOES ON `metadata` AS WELL AS THE RECORD, and that is not redundancy:
+        // `pool-worker.ts`'s projection reads a declaration as
+        // `declared.isExternal === true || declared.isExternal === false` (metadata) and only
+        // `i.isExternal === true` (record) — a RECORD-level `false` is not in its internal
+        // branch and falls through to the js/ts shape rule, which is the very rule that made
+        // every php row external. Publishing on `metadata` is the spelling that branch reads.
+        ...(useExternal === null ? {} : { isExternal: useExternal, phpUseExternality: useExternal ? "no-project-evidence" : "project-declares-it" }),
+      },
     })
     // M12.PHP-IMPORTS: a `use` clause is a MODULE DEPENDENCY, and the file-level
     // reader keys on it — src/lsp/graph_request.ts:256 is `relationship_type IN
@@ -4102,6 +4127,111 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (text.includes("Drupal\\")) detectedFrameworks.add("Drupal")
     if (text.includes("PHPUnit\\Framework") || text === "TestCase") detectedFrameworks.add("PHPUnit")
     if (text.includes("Doctrine\\ORM")) detectedFrameworks.add("Doctrine")
+  }
+
+  /**
+   * IS A `use A\B\C;` CLAUSE'S TARGET OUTSIDE THIS PROJECT? — THE ONE PLACE THE LANE ANSWERS IT.
+   *
+   * `brain_import.is_external` for php used to be answered by NOBODY in this file: `ImportInfo`
+   * carried no `isExternal`, so `pool-worker.ts`'s projection fell through to its bare-specifier
+   * shape rule (`!module.startsWith(".") && !module.startsWith("/")`) — a js/ts idiom in which
+   * `foo` is a package and `./foo` is a file. A PHP use-clause is a NAMESPACE PATH, so it never
+   * starts with `.` or `/` and EVERY php import row was written `is_external = 1`. Measured on the
+   * live store: 13,030 of 13,030. The r1 reachability gate reads `brain_import` rows with
+   * `WHERE is_external = 0` and therefore saw an EMPTY import list for every php file.
+   *
+   * THE EVIDENCE, in order, and every step answers `null` (= "this lane does not know", which
+   * keeps the historical `is_external = 1`) unless it can say otherwise:
+   *
+   *   1  composer.json  `autoload`/`autoload-dev` `psr-4`/`psr-0` prefixes are the project's OWN
+   *                    namespace roots. A `use` under one of them names a declaration this corpus
+   *                    can hold -> FALSE (internal). READ-ONCE per project root, then cached.
+   *   2  PSR-4 FALLBACK for a root `src/`   PSR-4 maps a namespace to a DIRECTORY, and `src/` for
+   *                    the root namespace is the reference project layout. The mapped path
+   *                    `src/<A>/<B>/<C>.php` must be a REAL FILE on disk. Shape alone never
+   *                    decides it — a `use` whose mapped path does not exist stays unknown, and
+   *                    unknown keeps the historical `is_external = 1`.
+   *
+   * A VENDOR NAMESPACE STAYS EXTERNAL BY CONSTRUCTION: nothing in this project's autoload roots or
+   * its `src/` tree names it, so no row is flipped by guesswork. The rejected alternative is worth
+   * stating so it is not retried: a shape rule (`fqn.startsWith("App\\")`) is a fixture convention,
+   * not a corpus fact — the sample corpus uses `App\Features\Models\Content` over
+   * `src/Features/Models/Content.php`, where the doubled prefix would answer EXTERNAL for exactly
+   * the rows the r1 gate needs.
+   */
+  private phpUseIsExternal(
+    fqn: string,
+    projectRoot: string | null,
+  ): boolean | null {
+    if (projectRoot === null || projectRoot.length === 0) return null
+    const fqnClean = phpStripLeadingBackslashes(fqn)
+    if (fqnClean.length === 0) return null
+    const parts = fqnClean.split("\\").filter(Boolean)
+    if (parts.length === 0) return null
+
+    // (1) the project's own autoload roots — the STRONGEST evidence, and it costs one read.
+    const roots = this.phpAutoloadRoots(projectRoot)
+    if (roots !== null) {
+      const sorted = [...roots].sort((a, b) => b.length - a.length)
+      const under = sorted.some((r) => {
+        // A composer PSR-4 prefix is written WITH its trailing separator (`"Project\\": "src/"`),
+        // so BOTH ends are stripped before the comparison — leaving the trailing backslash in
+        // made the prefix `Project\\` and no `use` ever matched it.
+        const norm = phpStripLeadingBackslashes(r).replace(/\\+$/, "")
+        return norm.length > 0 && fqnClean.toLowerCase().startsWith(norm.toLowerCase() + "\\")
+      })
+      if (under) return false
+    }
+
+    // (2) PSR-4 fallback: the namespace must map onto `src/` AND onto a real FILE. The file
+    //     existing at the namespace-mapped path IS the evidence that this corpus declares it.
+    const srcDir = path.join(projectRoot, "src")
+    let srcIsDir = false
+    try {
+      srcIsDir = statSync(srcDir).isDirectory()
+    } catch {
+      srcIsDir = false
+    }
+    if (!srcIsDir) return null
+    const candidates = [
+      path.join(srcDir, ...parts.slice(0, -1), `${parts[parts.length - 1]}.php`),
+      path.join(srcDir, ...parts),
+    ]
+    for (const candidate of candidates) {
+      try {
+        if (statSync(candidate).isFile()) return false
+      } catch {
+        // absent candidate: try the next spelling
+      }
+    }
+    return null
+  }
+
+  /** composer.json's own `psr-4`/`psr-0` prefixes, cached per project root. `null` = unreadable. */
+  private phpAutoloadRoots(projectRoot: string): readonly string[] | null {
+    const cached = this.autoloadRootsByRoot.get(projectRoot)
+    if (cached !== undefined) return cached
+    let roots: readonly string[] | null = null
+    try {
+      const raw = JSON.parse(readFileSync(path.join(projectRoot, "composer.json"), "utf8")) as Record<string, unknown>
+      const out = new Set<string>()
+      for (const section of ["autoload", "autoload-dev"]) {
+        const block = raw?.[section]
+        if (block === null || typeof block !== "object") continue
+        for (const key of ["psr-4", "psr-0"]) {
+          const map = (block as Record<string, unknown>)[key]
+          if (map === null || typeof map !== "object") continue
+          for (const prefix of Object.keys(map as Record<string, unknown>)) {
+            if (prefix.trim().length > 0) out.add(prefix.trim())
+          }
+        }
+      }
+      roots = [...out]
+    } catch {
+      roots = null
+    }
+    this.autoloadRootsByRoot.set(projectRoot, roots)
+    return roots
   }
 
   private result(
