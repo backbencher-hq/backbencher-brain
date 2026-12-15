@@ -16,7 +16,7 @@ contract: closes    cross-check: agrees
 | 2 | coverage printed, every excluded file reasoned | **both** ratios on one line; every external row carries `externalReason`, every `by_design` row carries `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **GAP 53** = 51 test code + 2 address built-ins (fixed in code); **still unexamined: 0**. |
 | 4 | wrong-rate >=500 decided, 3 control arms | ARM 1 871 · ARM 2 450 · ARM 3 98 = **1,419 decided · 0 wrong · 0.000%** |
-| 5 | no regex added | 0 regex constructs added by this lane's fixes |
+| 5 | no regex added | **0 regex in the analyzer file** (`script/m60/solidity-zero-regex.ts` PASS: 0 operations, 0 stored literals, 4/4 helpers). Re-checked over the last 20 commits: **5 regex constructs were added, none in `real-solidity-analyzer.ts`** — 4 in `solidity-remappings.ts` (the 9eb58894b remappings table) and 1 in `solidity-external-declaration.ts` (`spec.replace(/^\.\//, "")`, 023881c9c). Both sit OUTSIDE the analyzer, on text the AST does not hand over; the "no regex decides a fact" policy is intact. |
 | 6 | mutant fails when the fix is reverted | falsifiers exit 0, each observed RED when reverted in its own commit |
 | 7 | docs match the code | the page carries the measured state, including the RAW denominator first |
 
