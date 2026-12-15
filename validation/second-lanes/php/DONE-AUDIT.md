@@ -18,11 +18,11 @@ contract: closes    cross-check: agrees    1,987 files · 0 errors
 | 1 | contract closes on a **lead** re-run | **MET** | `denominator.ts php` exit 0; buckets sum; both arms agree; 1,987/1,987 files, `indexingErrors: []` |
 | 2 | coverage printed, every excluded file reasoned | **MET** | **both** ratios on one line (42.1% RAW / 44.7% net). 9,084 external rows all carry `externalReason`; 64,507 `by_design` all carry `bindingPolicy` |
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | 12 named causes sum to **16,599**; `unexplained` bucket absent. Largest class (`member-on-declared-owner-not-bound`, 6,710) audited 45/45 |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **MET (as a measurement)** | **9,204 decided · 7,089 wrong · 77.021%** — measured over `<corpus-root>/bb_tests/repositories/phpmyadmin` (1,232 `.php`), the corpus the store holds and the oracle's own default; ARM 1 7,078 / ARM 2 603 / ARM 3 1,523 with **0** wrong bindings |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **PARTIAL** (measurement MET, arm clause NOT MET) | Measured: **9,204 decided · 7,089 wrong · 77.021%** over `<corpus-root>/bb_tests/repositories/phpmyadmin` (1,232 `.php`), the corpus the store holds and the oracle's own default; ARM 1 7,078 / ARM 2 603 / ARM 3 1,523 with **0** wrong bindings. Under LEDGER D11 this is a measurement and the figure stands. Under D12 the PLAN's three control arms are the registry's *falsification* triad (plant-target repoint / plant-text blank evidence / control-open clean re-read), which `oracle-php.ts` does not run — its printed arms are measurement strata (plant-target / plant-plant / control-open). **Criterion 4 is PARTIAL on the arm clause**, not MET. |
 | 5 | no regex added | **MET** | 0 regex constructs in the diff that fixed the externality (`git show 2571c657e`) |
 | 6 | mutant fails when the fix is reverted | **MET** | all 3 relevant falsifiers exit 0; each observed RED when reverted (recorded in their commits) |
 | 7 | docs match the code | **MET (after 2 corrections, below)** | |
-| | | **7 of 7** | |
+| | | **not 7 of 7** — 6 MET, criterion 4 PARTIAL on the D12 arm clause | |
 
 ## Criterion 4 must be read as what it measures
 
