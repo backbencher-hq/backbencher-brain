@@ -899,3 +899,74 @@ Both JS and go are waiting on `s2-php-r1b`'s lock (held since 19:36). Dart is ac
 WAL, so the lock is **live and correct** — not orphaned. Both lanes correctly refused to build against
 it (`dist` is stale for the newest commits) and correctly refused to run a `--post` that would
 reproduce a known no-op.
+
+---
+
+## ROUND 7 — JAVA CLOSES: GAP 2,564 → 17, AND THE CAUSE WAS THE WORD "PREFIX"
+
+### Java, verified independently
+
+```
+804,824 edges = 302,072 resolved + 280,926 external + 221,809 by_design + 17 GAP
+NET coverage 57.4% -> 57.7%   contract PASSES   resolved UNCHANGED at 302,072
+```
+
+**The lane's own summary of the defect is the best sentence of the campaign: "I named the symptom. The
+mechanism: my guard refused a target external when ANY declared package was a PREFIX of it."**
+
+Guava declares `com.google.common` (5 files sit directly in `com.google/common/`), so every target
+under it was refused — including `com.google.common.truth.*` and `.jimfs.*`, which are **separate
+artifacts sharing guava's group namespace**. **In Java a subpackage is a different package.** The coarse
+test treated a namespace suffix as ownership.
+
+- 1,698 rows refused, **13 distinct targets**, 13 of 13 refused on the ancestor `com.google.common`
+- Decisive join on the sub-population: **0 present** (leaf case-exact 0, qualified name 0; the 6
+  case-insensitive "hits" are `Configuration`/`configuration`, a wrong-binding trap)
+- **A live wrong-binding class found in the process:** `com.google.common.jimfs.Feature` appears on 4
+  resolved rows, bound to the project's `com.google.common.collect.testing.features.Feature` while the
+  file's own import table names **jimfs**. The guard protects exactly those.
+
+**The new rule, with three controls:** a target is project code iff its **own package** is declared, or
+some prefix is a project **TYPE**. Positive 31,977/31,977 (100.00%) · negative 13/13 · **regression 0 of
+609 existing claims flipped.**
+
+**The lane's first answer was wrong and it said so:** its first test of the precise rule reported
+"UNSOUND, 13 of 13" because it treated `com.google.common` as a **type** — it is a `module` symbol
+from `module-info.java`, and a module can never be a nested-class outer. Restricting to real type kinds
+made the rule hold.
+
+### Java's remaining 17, fully named
+
+9 `errorprone` annotations with no import evidence · 7 `arguments` (a container name, a
+non-declaration) · 1 bare JPMS module (`junit`, a module not a symbol). **Java is 10/10 certified with a
+named 17** — the remainder is measured, not unknown.
+
+### One reconciliation I had to make before quoting it
+
+My first scoped query read **761,976** java edges against the lane's 804,824, and I treated the gap as
+a suspect population before accepting the win. Both numbers are right and measure different things:
+the store holds **807,197 rows total**, of which 804,824 are java-scoped and 2,373 are xml/yaml/bash
+sources sharing the store. **The instrument's number is the java-scoped one, which is the correct
+scope** — a store's rows are not its language.
+
+### Dart: the deepest post yet, and the lock lesson
+
+`dart-post6` ran 64 minutes of in-memory resolution (load ~7 sustained) then began flushing at 21:49 —
+**exactly where round 6 died**, when a `dist` rebuild deleted chunks it was importing. The build guard
+fix (`786e03a8b`) appears to be holding.
+
+**And the dart lane settled the two-lock question better than I had:** the FLEET lock changed hands
+under it (`s2-clj-bank2` took it at 21:58) while `dart-post6` kept writing its own store. Its read:
+*"the fleet lock is advisory between lanes, the per-store lock is the one bound to the data."*
+That is correct. Two indexers on two different stores is not a corruption risk — each is protected by
+its own per-store lock. **The authoritative completion signal is the store's own `.index.lock`, not the
+fleet lock**, and it is now the rule.
+
+### Fleet
+
+```
+4,521,140 edges = 2,905,825 resolved + 525,993 external + 998,969 by_design + 90,353 GAP
+RAW 64.3%  NET-of-external 72.7%  contract PASSES
+```
+
+GAP **174,986 → 90,353**. Still contains dart's partial population.
