@@ -40,6 +40,7 @@ import { applyKotlinExternalDeclaration } from "../src/ast/kotlin-external-decla
 import { applyElixirQualifiedCallRebind } from "../src/ast/elixir-qualified-call-rebind"
 import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module-external"
 import { applyLibraryWildcardDisposition } from "../src/ast/library-wildcard-disposition"
+import { clearStaleWithdrawalOnBoundRows } from "../src/ast/binding-state-invariant"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
@@ -150,6 +151,8 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
+// MUST RUN LAST: it normalises a state every other pass can create, and it must see their final word.
+total += report("stale withdrawal on bound rows", clearStaleWithdrawalOnBoundRows(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
 // THE BINDING-GATE PASS WAS MISSING FROM THIS SCRIPT ENTIRELY (ruby lane, 2026-12-14).
 //

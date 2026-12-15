@@ -142,7 +142,8 @@ export function applyGoStdlibPromotedMethods(
     .prepare(
       `SELECT r.id AS id, r.target_external AS leaf,
               COALESCE(json_extract(r.metadata,'$.callExpression'),
-                       json_extract(r.metadata,'$.selectorText')) AS expr
+                       json_extract(r.metadata,'$.selectorText'),
+                       json_extract(r.metadata,'$.qualifiedType')) AS expr
          FROM brain_relationship r
         WHERE r.project_id = ?
           AND r.target_symbol_id IS NULL
