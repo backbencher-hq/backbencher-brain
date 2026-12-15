@@ -1,0 +1,32 @@
+erlang STORE-FREE oracle over <corpus-root>/bb_tests/repositories/rebar3
+  WINDOW: whole corpus — 261 .erl + 8 .hrl on disk; parsed 261, unparsed 0
+  corpus declarations: 252 -module(), 252 distinct names
+  NOTE: store-free -> this measures EMISSION FIDELITY, not store binding. See header.
+
+  ARM 1 plant-target : 150 decided · 0 corpus include NOT recorded as an edge
+  ARM 2 plant-plant  : 6607 decided · 33 declared+exported call NOT emitted
+  ARM 3 control-open : 7608 decided · 0 external remote call emitted with NO module qualifier
+      (ARM 3 discriminating population: 7608 rows where another module's edge exists —
+       recorded ONLY, not scored: correction 3)
+  undecidable (excluded, not folded in): ARM1 138 · ARM2 800
+
+  ARM 1 offending rows (showing 0 of 0):
+      (none)
+  ARM 2 offending rows (showing 12 of 33):
+      apps/rebar/src/rebar_git_resource.erl:133  rebar_uri:scheme_defaults/1  — corpus module + exported fn, no matching call edge
+      apps/rebar/src/rebar_prv_cover.erl:373  rebar_app_info:ebin_dir/1  — corpus module + exported fn, no matching call edge
+      apps/rebar/src/rebar_prv_local_upgrade.erl:137  rebar_utils:get_proxy_auth/1  — corpus module + exported fn, no matching call edge
+      apps/rebar/src/rebar_prv_packages.erl:52  rebar_packages:get/2  — corpus module + exported fn, no matching call edge
+      apps/rebar/src/rebar_relx.erl:40  rebar_relx:merge_overlays (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:252  rebar_utils:to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:252  rebar_utils:deps_to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:254  rebar_utils:to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:254  rebar_utils:deps_to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:256  rebar_utils:to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/src/rebar_utils.erl:256  rebar_utils:deps_to_binary (local)  — exported in this module, no local call edge
+      apps/rebar/test/rebar_dialyzer_SUITE.erl:70  rebar_test_utils:init_rebar_state/1  — corpus module + exported fn, no matching call edge
+  ARM 3 offending rows (showing 0 of 0):
+      (none)
+
+  DECIDED 14365 · WRONG 33 · wrong-rate 0.230%
+  VERDICT: 14365 decided rows CLEARS the >=500 floor — but this is emission fidelity, NOT a store-binding wrong-rate; criterion 4 as written asks for the latter.
