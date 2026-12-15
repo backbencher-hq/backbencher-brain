@@ -1601,3 +1601,48 @@ pass.* That is the fourth time this night a measurement answered a neighbouring 
 **1,902 of 7,662 declared external with three store-side guards; 1,203 refused because the corpus
 vendors them; 3,246 outside the vocabulary and left in GAP, named.** C is a corpus boundary, and the
 remainder wants the vendored headers indexed — a corpus decision, not a resolver one.
+
+---
+
+## ROUND 18 — SIX CERTIFICATIONS, AND CPP'S GAP CONTAINS ITS OWN TEMPLATE PARAMETERS
+
+### Registry now records six, each with its remainder named
+
+```
+java CERTIFIED · kotlin CERTIFIED · swift CERTIFIED · elixir CERTIFIED · r CERTIFIED · typescript CERTIFIED
+```
+
+**Every entry records what a reader needs to CHECK the claim, not just the claim:**
+- the **control** that proves the join is not inert (r: 1,988 of 7,182; C: 3,937 of 15,059; cpp: 2,329 of 5,824)
+- the **caveat that must travel with the coverage figure** (r: only 1,286 of 3,960 examined rows are
+  decidable; **"no one may quote R's coverage without this"**)
+- the remainder that would read as a win but is not (swift's 4,542: *"the label is honest about the ACT
+  and false about the EPISTEMIC STATUS"*)
+- the fix **located but deliberately not applied** (typescript's 1,884 self-edges — a one-row change in
+  `RECEIVER_EVIDENCE`, rejected because it is an accuracy question with no coverage effect and needs
+  its own falsifier)
+
+### CPP: the join says corpus boundary, but the population is NOT all stdlib
+
+```
+cpp symbol-scoped GAP            2,954
+  target leaf declared in store      0
+(control) all cpp unresolved 5,824 -> leaf declared  2,329   <- join proven not inert
+```
+
+Top targets: `Char` 135 · `OutputIt` 120 · `duration` 68 · `FILE` 67 · `back_inserter` 61 ·
+`FormatContext` 59 · `true_type` 50 · `declval` 50 · `false_type` 42 · `tm` 41.
+
+**`Char`, `OutputIt` and `FormatContext` are fmt's OWN TEMPLATE PARAMETERS**, not external symbols — a
+template parameter is declared at the template head and the store holds no symbol for it. **A C-style
+"absent from the store ⇒ external" vocabulary would have claimed them and been wrong**, which is exactly
+the defect I had just fixed in the C pass (1,203 vendored rows).
+
+**So cpp is NOT the same shape as C and must not reuse that pass.** Its GAP splits into at least:
+- **template parameters** (declared at the template head, no store symbol) — the largest class
+- **stdlib / POSIX** (`duration`, `FILE`, `tm`, `back_inserter`)
+- **language-intrinsic traits** (`true_type`, `false_type`, `declval` from `<type_traits>`)
+
+**Left unattributed deliberately rather than given a pass that would be wrong.** The template-parameter
+class needs a different proof — the row's own template head — and that is a real design question, not a
+vocabulary entry. Recording it as the cpp work item rather than shipping a plausible claim.
