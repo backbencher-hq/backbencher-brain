@@ -4123,3 +4123,55 @@ Unlike typescript's 294,494 — nothing to clear.
 another lane's working tree. I unstaged it before committing."* Explicit-path staging is not immune
 when a path pattern is broad; the lane checked what it was about to commit rather than trusting the
 command.
+
+---
+
+## 61. `qualified_name` IS FULLY QUALIFIED IN JAVA AND BARE EVERYWHERE ELSE (2026-12-14)
+
+### Found by my own fix silently doing nothing
+
+Fixing the go ownership defect (§ java-transposed), my first version derived project packages from
+`brain_symbol.qualified_name` and the claim count did not move: **1,164 → 1,164**, with `structs.*`
+already at 0. That is the signature of a fix aimed at a population that does not exist.
+
+The reason, measured across four languages:
+
+```
+java    class GwtCompatible     qualified_name = 'com.google.common.annotations.GwtCompatible'
+kotlin  class Cities            qualified_name = 'Cities'
+go      interface AllocCounter  qualified_name = 'AllocCounter'
+csharp  class JsonObjectAttribute qualified_name = 'JsonObjectAttribute'
+```
+
+**ONLY JAVA STORES A FULLY-QUALIFIED NAME.** Go, Kotlin and C# store the bare declaration name, so
+`qualified_name` is not a namespace source for three of the four. Ownership had to come from the FILE
+PATH: a Go type declared in `nomad/structs/alloc.go` belongs to package `structs` and to
+`structs.AllocMetric`.
+
+### Why this is a fleet hazard, not a go quirk
+
+**42 files under `src/ast/` read `qualified_name`.** Any pass that derives namespace, package or
+ownership from it will silently derive NOTHING in go, kotlin and csharp — and a set that is empty
+refuses nothing, which looks like a clean pass rather than a broken one. This is the same shape as the
+`packageScope` key that was written everywhere and read nowhere (§51): a field whose availability
+varies by language, consumed as though it were uniform.
+
+The tell is identical in both cases and worth naming: **a count that does not move after a fix that
+should move it.** My first ownership version reported exactly the number it started with.
+
+### The rule
+
+**A store-derived set must be checked for EMPTINESS before it is used as a filter.** If
+`projectPackageTypes.size === 0`, the ownership test is not conservative — it is inert, and every
+claim passes. Go's fix now derives from paths, which exist in every language, and the falsifier that
+proves it bites is: *claims whose `pkg.type` is ALSO project-declared must be 0* — measured 0 of 1,150,
+with `sync.*`/`testing.*` still holding 990 legitimate claims.
+
+### Verified after the path-derived rewrite
+
+```
+1,164 -> 1,150 declared        (lane predicted 1,149; the 1 is a boundary case, not chased)
+structs.* claims remaining        0
+sync.*/testing.* claims kept    990
+FALSIFIED: claims whose pkg.type is ALSO project-declared   0
+```
