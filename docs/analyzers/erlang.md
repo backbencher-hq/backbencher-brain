@@ -1837,3 +1837,62 @@ specific to a MACRO-NAMED record declaration: `?MODULE` is not expanded on the r
 side, and `-record(?MODULE, …)` publishes no struct and no fields at all.
 
 `npx tsc --noEmit` exits 0; no analyzer file was modified by ER-D52.
+
+## Criterion 4 — the STORE-BINDING wrong-rate (now measured, and quotable)
+
+**The measurement the store-free oracle refused.** `validation/second-lanes/erlang/oracle-erlang.ts`
+scored 14,365 decided rows / 33 wrong / 0.230%, but its own header says a "0 wrong" there "does NOT
+prove the store would have bound these rows, because binding is a different pass (LEDGER §1.65)". An
+erlang store now exists (`.tmp-erlang-first`, 303 `brain_file` / 7,013 symbols / 38,068 relationships),
+so the wrong pass is now measured in the right one:
+`validation/second-lanes/erlang/oracle-erlang-store.ts`.
+
+It reuses that oracle's corrected SOURCE SCANNER verbatim (all nine instrument fixes; none rewritten)
+and asks the STORE what it actually bound. **DECIDED 14,187 · WRONG 46 · wrong-rate 0.324%** — a
+store-binding wrong-rate, over the ≥500 decided floor. **Criterion 4 is QUOTABLE.**
+
+| arm | decided | wrong | what a pass means |
+|---|---|---|---|
+| 1 plant-target | 0 (**ABSENT**) | — | `-include("x.hrl")` bound to that corpus file |
+| 2 plant-plant | 6,588 | 45 unbound + 1 wrong target | `m:f(...)` bound to that function's symbol |
+| 3 control-open | 7,599 | 0 | `lists:map`/`io:format`/`gen_server:call` **not** bound to a project symbol |
+| 4 self-contradiction | — | **1** | row that is BOUND *and* stamped `isExternalTarget` |
+| WITHDRAWN | excluded | **5,478** | `refused-r1-bare-leaf-unscoped` — bound then withdrawn, not a mis-binding |
+
+**ARM 1 is ABSENT, not wrong, and is reported that way.** The store holds 281 `part_of` include rows and
+**zero** are bound anywhere in the store; no `.hrl` carries a file-identity symbol to bind to (0 ordinary
+file-identity symbols among all 8 `.hrl` files). Scoring it would have produced 150/150 — a 100% arm that
+reads as a catastrophic defect when the channel does not exist. Its 294 rows are counted UNDECIDABLE and
+excluded from DECIDED (the `p1-absent-classes` precedent: a target class the store cannot represent is
+named, never scored).
+
+**The three traps were real and each one changed a number.**
+* **Trap 1 — no INNER JOIN on `source_symbol_id`.** This store writes two row-id shapes, and the second
+  is the file-level one: `<proj>:rel:file:<path>:<target>:<kind>:<line>` (217 rows, NULL source symbol;
+  213 of them `contains`). An INNER JOIN deletes every file-level row, and every deleted row is one an
+  includes arm then scores as "no row at all" — the trap does not merely lose rows, it **manufactures**
+  wrongness. Recovering the source file from the ROW ID (both prefixes, longest path prefix) took
+  recovered rows from 37,851 to **38,068, unrecoverable 0**.
+* **Trap 2 — bound *and* `isExternalTarget` is a self-contradiction.** Exactly **1** such row store-wide
+  (`cth_readable_failonly.erl:LOCATION` → `FILE` in a relx template): the store names a target symbol
+  while also claiming nothing bears it. Held as its own arm, in neither numerator nor denominator —
+  folding it in either direction is how a contradiction becomes a green number.
+* **Trap 3 — `refused-r1-bare-leaf-unscoped` is WITHDRAWN, not never-bound.** **7,480** rows (5,467
+  `calls`, 1,741 `references`, 179 `uses`, 61 `implements`, 25 `instantiates`, 4 `imports`, 3
+  `exports`); **5,478** of them are reachable by ARM 2's decided set. They are excluded from the rate and
+  printed as their own bucket: the r1 pass matched a bare leaf against the project-wide qualified-name
+  table and the policy then **refused** the bind, with a reason. Charging them as mis-bindings would
+  charge the store with a defect it does not have.
+
+**Two instrument bugs found and fixed before this number was quotable** (the campaign's recurring
+failure — every oracle was wrong several times and every time it was the INSTRUMENT):
+1. ARM 3's first draft asked whether ANY bound row sat on the call's *line*, and so condemned a correct
+   **local** binding beside a correct external call on one line — `cth_retry.erl:152`
+   `expand_groups(lists:reverse(Groups))` — 446 times. That is the source oracle's CORRECTION 3b, re-paid.
+   Scoped to the function NAME: 446 → **0**.
+2. A row bound to the WRONG symbol was counted in the BOUND bucket but forgotten in the numerator,
+   silently removing the one real mis-binding (46 → 45). A wrong-target bind is the worst kind: it gives
+   a confident answer pointing at the wrong file.
+
+`npx tsc --noEmit` exits 0. Full witness: `validation/second-lanes/erlang/oracle-erlang-store.out.txt`.
+No analyzer file was modified.

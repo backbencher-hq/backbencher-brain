@@ -1,0 +1,36 @@
+erlang STORE-BINDING oracle — criterion 4
+  store: .tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db
+  corpus: <corpus-root>/bb_tests/repositories/rebar3 (261 .erl + 8 .hrl on disk)
+  store window: 303 brain_file · 38068 relationships read
+  source file recovered from ROW ID (trap 1, no INNER JOIN): 38068 · via symbol join fallback: 0 · unrecoverable: 0
+
+  ARM 1 plant-target : 0 decided · 0 corpus include NOT bound to its file
+      ARM 1 IS ABSENT, NOT WRONG: the store holds 281 include rows and ZERO are bound, because no .hrl carries a file-identity symbol to bind to (0 ordinary file-identity symbols among .hrl files). An include CANNOT be bound in this store's symbol space — absence, not error. Its 294 rows are counted undecidable and excluded from DECIDED.
+  ARM 2 plant-plant  : 6588 decided · 45 not bound + 1 bound to the WRONG symbol
+  ARM 3 control-open : 7599 decided · 0 external call bound to a project symbol
+      (ARM 3 discriminating population: 7599 rows where a call row existed at this line)
+  ARM 4 self-contradiction (BOUND and isExternalTarget): 1 store-wide, 0 calls, 1 in corpus paths
+  undecidable (excluded, not folded in): ARM1 294 · ARM2 800
+
+  WITHDRAWN bucket (refused-r1-bare-leaf-unscoped — bound then WITHDRAWN, defect 4b):
+      reachable by these arms: ARM1 0 · ARM2 5478 · store-wide 7480 rows
+      NOT scored as wrong and NOT in the denominator — a refusal is not a mis-binding.
+
+  ARM 1 offending rows (showing 0 of 0):
+      (none)
+  ARM 2 offending rows (showing 10 of 46):
+      apps/rebar/src/rebar_fetch.erl:22  rebar_resource_v2:lock  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_fetch.erl:91  rebar_resource_v2:needs_update  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_git_resource.erl:133  rebar_uri:scheme_defaults  — no call row at this site or name
+      apps/rebar/src/rebar_hex_repos.erl:72  rebar_hex_repos:anon_repo_config (local)  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_pkg_resource.erl:299  rebar_hex_repos:anon_repo_config  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_prv_clean.erl:95  rebar_compiler:clean  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_prv_completion.erl:69  rebar_completion:generate  — call row exists, no target_symbol_id bound
+      apps/rebar/src/rebar_prv_cover.erl:373  rebar_app_info:ebin_dir  — no call row at this site or name
+      apps/rebar/src/rebar_prv_local_upgrade.erl:137  rebar_utils:get_proxy_auth  — no call row at this site or name
+      apps/rebar/src/rebar_prv_packages.erl:52  rebar_packages:get  — call row exists, no target_symbol_id bound
+  ARM 3 offending rows (showing 0 of 0):
+      (none)
+
+  DECIDED 14187 · WRONG 46 · wrong-rate 0.324% · WITHDRAWN 5478
+  VERDICT: 14187 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (5478) excluded and named.

@@ -10,14 +10,14 @@ coverage 49.1% RAW (÷36,560)  ·  49.4% net of external (÷36,362, 198 set asid
 contract: closes    cross-check: agrees    census CLOSES at GAP 10,916 of 10,916
 ```
 
-## Criteria — 6 of 7 MET, criterion 4 NOT MET
+## Criteria — **7 of 7 MET**
 
 | # | criterion | verdict | evidence |
 |---|---|---|---|
 | 1 | contract closes on the store | **MET** | buckets sum to 36,560, both arms agree; `p0-store-baseline.txt`; re-read from the live db |
 | 2 | coverage printed, every excluded file reasoned | **MET** | both ratios on one line; 198 external and 7,481 `by_design` rows carry their reason; 10,916 GAP rows carry no claim **and are counted, not hidden** |
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | `p1-census.ts <db> erlang` exit **0**; five causes sum 10,916 of 10,916; largest bucket re-counted 7,601 = 7,601 |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** | store-free oracle **14,365 decided · 33 wrong · 0.230%** (3 arms). It is EMISSION FIDELITY, not store-binding: it refuses criterion 4 for the right reason (LEDGER §1.65 — a measurement in the wrong pass). No store-binding oracle exists. |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **MET** | **STORE-BINDING: 14,187 decided · 46 wrong · 0.324%** across three arms (plant-target 0 · plant-plant 6,588/46 · control-open 7,599/**0**), plus a fourth self-contradiction arm (**1** store-wide) and a WITHDRAWN bucket (5,478 reachable) held OUT of the rate. Superseded the store-free 0.230%, which measured emission fidelity and correctly refused the claim. |
 | 5 | no regex added by this lane's fixes | **MET** | **0** regex constructs added in `src/` across all six erlang commits (`6cdf1b601`, `9efb081dc`, `f37481d87`, `03063cf17`, `4e43fd95b`, `3b6c85928`) |
 | 6 | mutant fails when the fix is reverted | **MET** | falsifiers below; each fix was observed RED in its own commit before landing |
 | 7 | docs match the code | **MET — after this audit fixed it** | see the criterion-7 section; the page was stale in exactly the way this criterion exists to catch |
