@@ -1,0 +1,39 @@
+{
+ "baseline": {
+  "wrong": 41,
+  "decided": 963,
+  "rate": 0.04257528556593977,
+  "arms": {
+   "arm1": "146/36",
+   "arm2": "808/2",
+   "arm3": "9/3"
+  }
+ },
+ "plantTarget": {
+  "n": 356,
+  "caught": 356,
+  "refused": 0,
+  "falsePasses": 0
+ },
+ "plantText": {
+  "n": 922,
+  "stopped": 922,
+  "stoppedBreakdown": {
+   "unverifiable": 116,
+   "wrong": 0,
+   "noLongerDecided": 806
+  },
+  "falsePasses": 0
+ },
+ "controlOpen": {
+  "matched": 963,
+  "of": 963
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=356, caught=356, refused=0)",
+  "plant-text (n=922, stopped=922)",
+  "control-open (matched=963/963)"
+ ],
+ "pass": true
+}

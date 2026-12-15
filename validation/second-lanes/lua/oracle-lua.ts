@@ -26,13 +26,15 @@
 //   7 argument tokens read as fields      → declarations are matched at LINE START with an explicit
 //                                            `function`/`= function` anchor; arguments never reach it
 //
-//   npx tsx validation/second-lanes/lua/oracle-lua.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/lua/oracle-lua.ts <brain.db> <corpus root> [--verdicts <out.json>]
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
 const dbPath = process.argv[2]!
 const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/plenary.nvim"
+const verdictIdx = process.argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? process.argv[verdictIdx + 1] : undefined
 const db = new Database(dbPath, { readonly: true })
 
 /** The lua STANDARD LIBRARY and the neovim/luajit HOST surface. A call on one of these names is not a
@@ -95,6 +97,45 @@ function lineTextAt(file: string, line: number): string | undefined {
   return cached[line - 1]
 }
 const strippedLines = new Map<string, string[]>()
+
+// ── PER-ROW VERDICT MODE (`--verdicts <file.json>`) ───────────────────────────────────────────────
+//
+// The exported AGGREGATES are unchanged by this mode: the arm counters and their printed lines are
+// exactly the ones the baseline prints. What this adds is one verdict per DECIDED row
+// (`ok` | `wrong` | `unverifiable`), and for a DECIDED row to read `ok` in verdict mode the oracle
+// also checks two things the baseline strata count does not read:
+//   EVIDENCE  the row's cited source line (corpus file + line) names the thing the verdict reads
+//             (the required module, the call's name, or the declared name). A missing or blank line
+//             is UNVERIFIABLE, never OK.
+//   IDENTITY  a BOUND row's target symbol must be the declaration the evidence names (module leaf /
+//             call name / the local alias the line declares), not merely a symbol in a plausible file.
+// This is what makes the D12 falsification triad observable: plant-target repoints a bound symbol and
+// must be caught as WRONG/UNVERIFIABLE; plant-text blanks the cited line and must stop reading OK.
+// Declaration-site rows (ARM 2(a)) are SOURCE declarations, not store rows, so their verdict key is
+// the stable synthetic `decl:<file>:<line>:<qn>`; all other keys are store relationship ids.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const wordOccurs = (line: string, name: string): boolean =>
+  name.length > 0 && new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(name)}(?![A-Za-z0-9_])`).test(line)
+const rawLinesByFile = new Map<string, string[] | null>()
+/** The RAW text of one line of one corpus file (comments/strings intact), or null when unreadable.
+ *  Verdict-mode evidence reads THIS line; the falsifier's plant-text blanks it in a corpus copy. */
+function rawLineAt(file: string, line: number): string | null {
+  if (!Number.isFinite(line) || line < 1) return null
+  if (!rawLinesByFile.has(file)) {
+    try { rawLinesByFile.set(file, fs.readFileSync(path.join(corpus, file), "utf8").split("\n")) }
+    catch { rawLinesByFile.set(file, null) }
+  }
+  const ls = rawLinesByFile.get(file)
+  if (!ls || line > ls.length) return null
+  return ls[line - 1]!
+}
+const linePresent = (file: string, line: number): boolean => {
+  const raw = rawLineAt(file, line)
+  return raw !== null && raw.trim() !== ""
+}
 
 /** A bare call whose name is a basic global is undecidable UNLESS the calling file itself shadows
  *  it — inside `lua/plenary/busted.lua` `print` really is the project's own function, and scoring
@@ -462,10 +503,27 @@ for (const r of requireRows) {
   //          That row records `importProjectFile = lua/plenary/log.lua` and contradicts it in the same
   //          breath; it is the exact "correct evidence, wrong key" defect the ledger warns about.
   const localAlias = boundFile === r.srcfile
-  if (ipf === want && (!boundFile || boundFile === want || localAlias)) continue
-  if (ipf === undefined && boundFile === want) continue
-  if (ipf === undefined && localAlias) continue
+  // Verdict mode (see the helper block at the top): the baseline branch decides OK vs WRONG and the
+  // counters below are untouched; the verdict additionally requires the cited line to name the
+  // require evidence and a bound target to be the module's own leaf in the module's (or aliasing) file.
+  const arm1Verdict = (baselineOk: boolean): Verdict => {
+    const raw = rawLineAt(r.srcfile, Number(r.ln))
+    if (raw === null || raw.trim() === "") return "unverifiable"
+    if (!baselineOk) return "wrong"
+    if (!wordOccurs(raw, mod) || !wordOccurs(raw, "require")) return "wrong"
+    if (typeof r.tsid === "string" && r.tsid.length > 0) {
+      const sym = symById.get(r.tsid)
+      if (!sym) return "unverifiable"
+      const leaf = mod.split(".").pop() ?? ""
+      if (sym.name !== leaf || !(sym.p === want || sym.p === r.srcfile)) return "wrong"
+    }
+    return "ok"
+  }
+  if (ipf === want && (!boundFile || boundFile === want || localAlias)) { decide(r.id, arm1Verdict(true)); continue }
+  if (ipf === undefined && boundFile === want) { decide(r.id, arm1Verdict(true)); continue }
+  if (ipf === undefined && localAlias) { decide(r.id, arm1Verdict(true)); continue }
   arm1Miss++
+  decide(r.id, arm1Verdict(false))
   arm1MissRows.push(
     `imports:${mod} src=${r.srcfile}:${r.ln} want=${want} ` +
       `importProjectFile=${ipf ?? "-"} bound->${boundFile ?? "-"}${boundFile && boundFile !== want && !localAlias ? "  [CROSS-FILE MIS-BIND]" : ""}`,
@@ -505,11 +563,19 @@ for (const d of decls) {
   // `tbl.pack`; `local isEscaped = function` -> `global.isEscaped`).
   const inFile = cands.filter((c) => c.p === d.file)
   arm2++
-  if (inFile.length > 0) continue
+  const declKey = `decl:${d.file}:${d.line}:${d.qn}`
+  const declVerdict = (matched: AnyRow[]): Verdict => {
+    const raw = rawLineAt(d.file, d.line)
+    if (raw === null || raw.trim() === "") return "unverifiable"
+    if (!wordOccurs(raw, d.leaf)) return "wrong"
+    return matched.some((c) => c.name === d.leaf && c.p === d.file) ? "ok" : "wrong"
+  }
+  if (inFile.length > 0) { decide(declKey, declVerdict(inFile)); continue }
   // --- THE SYMBOL MAY SIT ONE LINE OFF, AND THE LEAF MUST MATCH ITS OWN NAME -----------------
   const byLine = (symByName.get(d.leaf) ?? []).filter((c) => c.p === d.file && Math.abs(Number(c.ln) - d.line) <= 2)
-  if (byLine.length > 0) continue
+  if (byLine.length > 0) { decide(declKey, declVerdict(byLine)); continue }
   arm2Miss++
+  decide(declKey, linePresent(d.file, d.line) ? "wrong" : "unverifiable")
   arm2MissRows.push(`${d.kind} ${d.qn} at ${d.file}:${d.line} — no symbol`)
 }
 // (b) BARE CALLS. A call with no receiver (`f(...)`) whose name the corpus declares UNIQUELY must bind.
@@ -594,6 +660,7 @@ for (const r of rels) {
     }
     arm2++
     arm2Miss++
+    decide(r.id, linePresent(r.srcfile, Number(r.ln)) ? "wrong" : "unverifiable")
     arm2MissRows.push(
       `calls:${name} src=${r.srcfile}:${r.ln} binds a PARAMETER name to ${paramTarget} — cross-file leaf collision`,
     )
@@ -601,8 +668,20 @@ for (const r of rels) {
   }
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
   arm2++
-  if (bound) continue
+  if (bound) {
+    // Verdict mode: the cited line must name the call, and the target symbol must carry that name.
+    const raw = rawLineAt(r.srcfile, Number(r.ln))
+    if (raw === null || raw.trim() === "") decide(r.id, "unverifiable")
+    else if (!wordOccurs(raw, name)) decide(r.id, "wrong")
+    else {
+      const sym = typeof r.tsid === "string" ? symById.get(r.tsid) : undefined
+      if (!sym) decide(r.id, "unverifiable")
+      else decide(r.id, sym.name === name ? "ok" : "wrong")
+    }
+    continue
+  }
   arm2Miss++
+  decide(r.id, linePresent(r.srcfile, Number(r.ln)) ? "wrong" : "unverifiable")
   arm2MissRows.push(`calls:${name} src=${r.srcfile}:${r.ln} declared once at ${u.file}:${u.line} — unbound`)
 }
 
@@ -670,10 +749,23 @@ for (const r of rels) {
   arm3ControlSites++
   const bySymbol = typeof r.tsid === "string" && symById.has(r.tsid) ? symById.get(r.tsid)! : undefined
   const boundFile = bySymbol?.p as string | undefined
+  const arm3Raw = rawLineAt(r.srcfile, Number(r.ln))
+  const arm3Blank = arm3Raw === null || arm3Raw.trim() === ""
   if (boundFile !== undefined && boundFile !== r.srcfile) {
     arm3Wrong++
     controlRows.push(`imports:${mod} src=${r.srcfile}:${r.ln} bound->${bySymbol?.name} in ${boundFile} (module not in corpus; cross-file leaf collision)`)
     arm3WrongRows.push(controlRows[controlRows.length - 1]!)
+    decide(r.id, arm3Blank ? "unverifiable" : "wrong")
+  } else {
+    // Baseline OK. Verdict mode: the cited line must name the require evidence, and a BOUND local
+    // alias must be a name that line itself declares.
+    if (arm3Blank) decide(r.id, "unverifiable")
+    else if (!(wordOccurs(arm3Raw!, mod) && wordOccurs(arm3Raw!, "require"))) decide(r.id, "wrong")
+    else if (typeof r.tsid === "string" && r.tsid.length > 0) {
+      if (!bySymbol) decide(r.id, "unverifiable")
+      else if (!wordOccurs(arm3Raw!, bySymbol.name)) decide(r.id, "wrong")
+      else decide(r.id, "ok")
+    } else decide(r.id, "ok")
   }
 }
 if (controlRows.length) {
@@ -695,9 +787,15 @@ for (const [file, calls] of callsByFile) {
     const row = rels.find((r) => r.t === "calls" && r.srcfile === file && r.ln === c.line && String(r.te ?? "") === c.name)
     if (!row) { arm3Un++; why("arm3: no store row at that call site (not this arm's question)"); continue }
     arm3++
+    const rawCallLine = rawLineAt(file, c.line)
     if (typeof row.tsid === "string" && row.tsid.length > 0) {
       arm3Wrong++
       arm3WrongRows.push(`calls:${c.recv}.${c.name} src=${file}:${c.line} bound->${symById.get(row.tsid)?.name ?? row.tsid}`)
+      decide(row.id, rawCallLine === null || rawCallLine.trim() === "" ? "unverifiable" : "wrong")
+    } else {
+      if (rawCallLine === null || rawCallLine.trim() === "") decide(row.id, "unverifiable")
+      else if (!wordOccurs(rawCallLine, c.name)) decide(row.id, "wrong")
+      else decide(row.id, "ok")
     }
     foreignCallRows.push(`${file}:${c.line} ${c.recv}.${c.name}`)
   }
@@ -748,5 +846,8 @@ console.log(
     ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) {
+  fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
+}
 db.close()
 process.exit(0)
