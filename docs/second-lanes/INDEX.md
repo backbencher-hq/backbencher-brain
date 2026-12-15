@@ -8,25 +8,28 @@ file can go stale and the audits are re-derived from a store.
 1. **Contract closes on a lead re-run** — `denominator.ts` exits 0, buckets sum, both arms agree.
 2. **Coverage printed, every excluded file reasoned** — RAW **and** net-of-external ratios on one line.
 3. **UNEXPLAINED = 0, or every remaining row named** — each gap row has a name and a mechanism.
-4. **Wrong-rate on ≥500 decided rows, three control arms** — a source-reading oracle that shares no code.
+4. **Wrong-rate on ≥500 decided rows, three control arms** — a source-reading oracle that shares no code. LEDGER D11/D12: the three arms the PLAN names are the registry's *falsification* triad (plant-target repoint / plant-text blank evidence / control-open clean re-read); an oracle's measurement strata (plant-target / plant-plant / control-open) are not it, so criterion 4 is **PARTIAL** on the arm clause in every lane until the oracle is falsified.
 5. **No regex added** — the fix adds no regex construct.
 6. **A mutant fails when the fix is reverted** — falsifier observed RED on revert, GREEN on restore.
 7. **Docs match the code** — `docs/analyzers/<lang>.md` carries the measured state, not an earlier claim.
 
 ## Status
 
-| analyzer | criteria | audit |
+**No lane is 7/7.** Every lane is re-opened on criterion 4's arm clause (LEDGER D11/D12) and several on
+other criteria as well, each on lead-measured evidence, not an audit's own claim.
+
+| analyzer | criteria (2026-12-15) | audit |
 |---|---|---|
-| protobuf | **7/7** | `validation/second-lanes/protobuf/DONE-AUDIT.md` |
-| graphql | **7/7** | `validation/second-lanes/graphql/DONE-AUDIT.md` |
-| solidity | **7/7** | `validation/second-lanes/solidity/DONE-AUDIT.md` |
-| lua | **7/7** | `validation/second-lanes/lua/DONE-AUDIT.md` (3 and 7 corrected 2026-12-15) |
-| php | **7/7** | `validation/second-lanes/php/DONE-AUDIT.md` |
-| clojure | **7/7** | `validation/second-lanes/clojure/DONE-AUDIT.md` |
-| erlang | **7/7** | `validation/second-lanes/erlang/DONE-AUDIT.md` — criterion 4 is a **store-binding** rate |
-| scala | 5/7 | `validation/second-lanes/scala/DONE-AUDIT.md` — criterion 4 not met in kind: 185 wrong binds, 888 self-contradictions |
-| julia | 3/7 + 2 partial | no DONE-AUDIT; see `LEDGER.md` §1.73 and `validation/second-lanes/julia/` |
-| objective-c | not certified | no store; `validation/second-lanes/objective-c/STORE-RUNBOOK.md` |
+| protobuf | 6/7 + crit 4 (measurement met; arm clause PARTIAL) | `validation/second-lanes/protobuf/DONE-AUDIT.md` |
+| graphql | 6/7 + crit 4 (measurement 5,496/0; arm clause PARTIAL) | `validation/second-lanes/graphql/DONE-AUDIT.md` |
+| lua | 6/7 + crit 4 (measurement 963/41; arm clause PARTIAL) | `validation/second-lanes/lua/DONE-AUDIT.md` (crit 3 by own census, page headline added 2026-12-15) |
+| php | 6/7 + crit 4 (measurement 9,204/7,089; arm clause PARTIAL) | `validation/second-lanes/php/DONE-AUDIT.md` |
+| clojure | 6/7 + crit 4 (measurement 3,843/2,797; arm clause PARTIAL) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
+| scala | 6/7, crit 4 NOT MET (182 wrong binds, 1,379 not bound, 24 missed; 9.690% post-p5) + arm clause PARTIAL | `validation/second-lanes/scala/DONE-AUDIT.md` |
+| solidity | re-opened: crit 2 (1,141 unreasoned external), crit 3 (53 GAP), crit 5 — being re-derived | `validation/second-lanes/solidity/DONE-AUDIT.md` |
+| erlang | re-opened: crit 7 (page stale) + crit 4 arm clause; ARM 1 ABSENT disclosed (D14) | `validation/second-lanes/erlang/DONE-AUDIT.md` |
+| julia | re-opened: crit 3 (7,855 unexplained; page says "never indexed" while store exists) + crit 4 arm clause | `validation/second-lanes/julia/DONE-AUDIT.md` |
+| objective-c | re-opened: crit 3 (cause counts), crit 4 (header-only oracle, no triad), crit 7 (page/audit stale) | `validation/second-lanes/objective-c/DONE-AUDIT.md` |
 
 ## Start here if you want to help
 
@@ -43,7 +46,7 @@ file can go stale and the audits are re-derived from a store.
 | `applyStrictAbsentContradictionRestore` compares `s.name` | clojure: 170 calls |
 | `applyR1ScopingRefusal` discards what `r1` bound (php) | php: +7,629 |
 | the same refusal pass, erlang separator (4b) | erlang: +5,475 |
-| the external-claim gate unbinds the ROW, not the CLAIM | scala: 888 contradictions |
+| the external-claim gate unbinds the ROW, not the CLAIM | scala: 888 contradictions — **CLOSED on the store of record by the lane-owned post-index pass** `p5-refute-bound-externals.ts` (ARM 4 888 -> 0; a re-check reads 0 scala bound-and-external; bound rows 870,533 unchanged) |
 
 **Acceptance after applying:** re-index, then run
 `validation/second-lanes/instrument/stage-invariant.ts <brain.db>` — it names every withdrawal class and warns
