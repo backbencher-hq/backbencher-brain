@@ -8,7 +8,37 @@
    relativeImporterFileIds,
    resolveDottedTargets,
    resolveImportLane,
-@@ -4625,13 +4626,49 @@
+@@ -4615,7 +4616,29 @@
+          JOIN brain_file tf ON tf.id = ts.file_id
+         WHERE r.project_id = ?
+           AND json_extract(r.metadata, '$.bindingBasis') = 'r1-qualified-name'
++          -- THE BARE-LEAF PREMISE IS "NEITHER SEPARATOR", AND THE SIBLING PASSES ALREADY SAY SO.
++          --
++          -- "Contains no dot, therefore it is a bare leaf" is false for a language whose qualified
++          -- spelling uses a different separator. An erlang remote call (module:function/arity) is
++          -- QUALIFIED, not bare. The sibling passes in this file already test that: :5281-5282,
++          -- :9640-9641 and :9778-9779 test dotless AND colonless, and :9237 tests the
++          -- either-separator disjunction -- precisely because a colon-qualified spelling is not a
++          -- bare leaf. This query tested half of the pair, so it withdrew a class the siblings
++          -- were already fixed to exclude.
++          --
++          -- MEASURED on the erlang store (.tmp-erlang-first, corpus rebar3): 7,480 rows withdrawn as
++          -- refused-r1-bare-leaf-unscoped, 6,126 of them colon-spelled and every one of those an
++          -- exact match for a corpus brain_symbol.qualified_name; 5,475 are corpus-exported
++          -- m:f/arity declarations the pipeline had ALREADY bound -- rebar_compiler_dag:prune/5,
++          -- rebar_completion:prelude/1, rebar_app_info:name/1, rebar_utils:to_list/1. After this
++          -- predicate erlang bound 17,965 -> ~23,440 of 36,560 (coverage 49.1% -> ~64.1%) and the
++          -- GAP 10,916 -> ~5,441.
++          --
++          -- The pass still refuses every row it was written for: a bare python/js/typescript leaf
++          -- carries no ':' at all, so its behaviour is bit-identical. This only stops the pass
++          -- applying a "no dot" test to a spelling that qualifies with a colon.
+           AND instr(r.target_external, '.') = 0
++          AND instr(r.target_external, ':') = 0
+           AND r.is_cross_file = 1`,
+     )
+     .all(projectId) as any[]
+@@ -4625,13 +4648,49 @@
      .all(projectId) as any[]) {
      fileByRel.set(String(f.p), String(f.id))
    }
@@ -59,7 +89,7 @@
    )
    for (const r of rows) {
      out.scanned++
-@@ -8984,6 +9021,11 @@
+@@ -8984,6 +9043,11 @@
        WHERE brain_relationship.target_external = _res_qname_own.qualified_name
          AND _res_qname_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
          AND brain_relationship.target_symbol_id IS NULL
@@ -71,7 +101,7 @@
          AND brain_relationship.target_external IS NOT NULL
          AND brain_relationship.project_id = '${projectId}'
      `)
-@@ -9072,6 +9114,11 @@
+@@ -9072,6 +9136,11 @@
        WHERE brain_relationship.target_symbol_id IS NULL
          AND brain_relationship.target_external IS NOT NULL
          AND brain_relationship.project_id = '${projectId}'
@@ -83,7 +113,7 @@
          AND EXISTS (
                SELECT 1 FROM _res_name_own_scoped c, src
                 WHERE src.rid = brain_relationship.id
-@@ -9091,6 +9138,12 @@
+@@ -9091,6 +9160,12 @@
        FROM _res_qname
        WHERE brain_relationship.target_external = _res_qname.qualified_name
          AND brain_relationship.target_symbol_id IS NULL
@@ -96,7 +126,7 @@
          AND brain_relationship.target_external IS NOT NULL
          AND brain_relationship.project_id = '${projectId}'
      `)
-@@ -9107,6 +9160,11 @@
+@@ -9107,6 +9182,11 @@
        WHERE brain_relationship.target_external = _res_name.name
          AND _res_name.cnt = 1
          AND brain_relationship.target_symbol_id IS NULL
@@ -108,7 +138,7 @@
          AND brain_relationship.target_external IS NOT NULL
          AND brain_relationship.project_id = '${projectId}'
      `)
-@@ -9183,6 +9241,11 @@
+@@ -9183,6 +9263,11 @@
        WHERE brain_relationship.target_external = _res_qsuffix_own.suffix
          AND _res_qsuffix_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
          AND brain_relationship.target_symbol_id IS NULL
@@ -120,7 +150,7 @@
          AND brain_relationship.target_external IS NOT NULL
          AND instr(brain_relationship.target_external, '.') > 0
          AND brain_relationship.project_id = '${projectId}'
-@@ -9198,6 +9261,12 @@
+@@ -9198,6 +9283,12 @@
        FROM _res_qsuffix
        WHERE brain_relationship.target_external = _res_qsuffix.suffix
          AND brain_relationship.target_symbol_id IS NULL
@@ -133,7 +163,7 @@
          AND brain_relationship.target_external IS NOT NULL
          AND instr(brain_relationship.target_external, '.') > 0
          AND brain_relationship.project_id = '${projectId}'
-@@ -9221,6 +9290,7 @@
+@@ -9221,6 +9312,7 @@
      const leafUpdate = rawDb.prepare(`
        UPDATE brain_relationship
        SET target_symbol_id = _res_name.symbol_id,
@@ -141,7 +171,7 @@
            is_cross_file = CASE
              WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file
              WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END
-@@ -9229,6 +9299,11 @@
+@@ -9229,6 +9321,11 @@
          AND _res_name.cnt = 1
          AND brain_relationship.target_external = ?
          AND brain_relationship.target_symbol_id IS NULL
@@ -153,7 +183,7 @@
          AND brain_relationship.project_id = '${projectId}'
      `)
      const dottedStillNull = rawDb.prepare(`
-@@ -9436,6 +9511,11 @@
+@@ -9436,6 +9533,11 @@
          WHERE b.full = brain_relationship.target_external
            AND b.src_id IS brain_relationship.source_symbol_id
            AND brain_relationship.target_symbol_id IS NULL
@@ -165,7 +195,7 @@
            AND brain_relationship.target_external IS NOT NULL
            AND brain_relationship.project_id = '${projectId}'
        `)
-@@ -9854,6 +9934,54 @@
+@@ -9854,6 +9956,54 @@
      rawDb.run(`DROP TABLE IF EXISTS temp._i13_src`)
      rawDb.run(`DROP TABLE IF EXISTS temp._i13_pick`)
  
@@ -220,7 +250,7 @@
      // The OWNER CHANNEL's claim over the rows that state their own receiver, for the
      // same reason and in the same position as the call in `storeResults`: after every
      // name-based strategy (including this pass's own plan, which is the one that binds
-@@ -9964,6 +10092,38 @@
+@@ -9964,6 +10114,38 @@
        }
      } catch (rbErr: any) {
        log.warn("strict-absent rebind failed", { error: rbErr?.message })

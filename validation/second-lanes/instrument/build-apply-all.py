@@ -345,6 +345,49 @@ def h4(pi):
 
 
 # ═════════════════════════════════════════════════════════════════════════════════════════════════
+# H4b — defect 4b: the SAME pass, caught in erlang. H4 makes defect 4 a php exemption; 4b makes it
+# the RULE the erlang lane found independently — a refusal pass may not withdraw a row whose target
+# spelling is QUALIFIED in this language's own separator.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════
+H4B_OLD = """          AND json_extract(r.metadata, '$.bindingBasis') = 'r1-qualified-name'
+          AND instr(r.target_external, '.') = 0
+          AND r.is_cross_file = 1`,
+"""
+H4B_NEW = """          AND json_extract(r.metadata, '$.bindingBasis') = 'r1-qualified-name'
+          -- THE BARE-LEAF PREMISE IS "NEITHER SEPARATOR", AND THE SIBLING PASSES ALREADY SAY SO.
+          --
+          -- "Contains no dot, therefore it is a bare leaf" is false for a language whose qualified
+          -- spelling uses a different separator. An erlang remote call (module:function/arity) is
+          -- QUALIFIED, not bare. The sibling passes in this file already test that: :5281-5282,
+          -- :9640-9641 and :9778-9779 test dotless AND colonless, and :9237 tests the
+          -- either-separator disjunction -- precisely because a colon-qualified spelling is not a
+          -- bare leaf. This query tested half of the pair, so it withdrew a class the siblings
+          -- were already fixed to exclude.
+          --
+          -- MEASURED on the erlang store (.tmp-erlang-first, corpus rebar3): 7,480 rows withdrawn as
+          -- refused-r1-bare-leaf-unscoped, 6,126 of them colon-spelled and every one of those an
+          -- exact match for a corpus brain_symbol.qualified_name; 5,475 are corpus-exported
+          -- m:f/arity declarations the pipeline had ALREADY bound -- rebar_compiler_dag:prune/5,
+          -- rebar_completion:prelude/1, rebar_app_info:name/1, rebar_utils:to_list/1. After this
+          -- predicate erlang bound 17,965 -> ~23,440 of 36,560 (coverage 49.1% -> ~64.1%) and the
+          -- GAP 10,916 -> ~5,441.
+          --
+          -- The pass still refuses every row it was written for: a bare python/js/typescript leaf
+          -- carries no ':' at all, so its behaviour is bit-identical. This only stops the pass
+          -- applying a "no dot" test to a spelling that qualifies with a colon.
+          AND instr(r.target_external, '.') = 0
+          AND instr(r.target_external, ':') = 0
+          AND r.is_cross_file = 1`,
+"""
+
+
+def h4b(pi):
+    pi, ln = rep(pi, H4B_OLD, H4B_NEW, "H4b:colon-qualified is not a bare leaf")
+    report.append(("H4b", "defect-4b", "erlang colon-qualified r1 exemption", ln))
+    return pi
+
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════
 # H5 — scala ARM 4: a bound row's own binding refutes its own external claim
 # ═════════════════════════════════════════════════════════════════════════════════════════════════
 H5_ANCHOR = """    // Cross-language EVIDENCE (ledger C2/C3/I1-I5) — the deferred arm's call."""
@@ -511,6 +554,7 @@ def main():
     pi = h2(pi)
     sa = h3(sa)
     pi = h4(pi)
+    pi = h4b(pi)
     pi = h5(pi)
     ir, pi = h6(ir, pi)
 
