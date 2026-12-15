@@ -135,10 +135,10 @@ refused ends**:
 Refused, not clamped. Clamping returns a page that looks like the request was
 honoured, which is the whole failure this parameter exists to prevent.
 
-It used to be honoured in 2 of 9 collection modes and silently ignored in the
-rest. Measured on `backbencher-brain/src`: `test_mapping` returned **375,270
-bytes** with `limit: 2` — byte-for-byte the same as unlimited. A bound a caller
-believes in and that does nothing is worse than a bound that refuses.
+It is honoured in every collection mode, and a mode that does not bound its
+answer refuses `limit` by name. A bound that is silently ignored is worse than one
+that refuses: measured on `backbencher-brain/src`, an ignored `limit: 2` on
+`test_mapping` returned **375,270 bytes**, byte-for-byte the same as unlimited.
 
 ## Bounds, and why there are so many of them
 
@@ -299,10 +299,9 @@ does not match `src/utilities`. It was a substring `includes()`, which made
 
 The scope is normalized in exactly **one** place and exported
 (`normalizeScopePath`), and the page's denominator is computed by the engine
-that produced the rows (`scopeFileCount`). It used to be normalized in two
-places with two rules — the engine stripped trailing slashes, the handler's
-count did not — and the disagreement produced the worst answer this tool can
-give:
+that produced the rows (`scopeFileCount`). Normalizing the scope in two places
+with two rules — the engine stripping trailing slashes while the handler's count
+did not — produces the worst answer this tool can give:
 
 | `filePath` | returned | `totalFiles` | `truncated` |
 |---|---|---|---|
@@ -355,19 +354,18 @@ only removed the working cases.
 file. And both file counts are published: `filesMatchingScope` is how many files
 the scope *names*, `filesInScope` is how many hold a symbol the metrics are
 *over* (83 of 84 on `ast`, measured), and `linesOfCode` covers the second.
-It used to be `LIKE '%target%'` matched anywhere, so `target:"e"` scoped 190 of
-198 symbols across 90 files and `target:"hub"` — a *function name* — was silently
-reinterpreted as a path filter, both while still reporting `"scope":"file"`.
+A scope is matched on a whole path segment, not with `LIKE '%target%'` anywhere:
+matching anywhere would scope `target:"e"` across 190 of 198 symbols in 90 files
+and silently reinterpret `target:"hub"` — a function name — as a path filter.
 `%`, `_` and `\` are escaped: a target is a value, never a pattern.
 
 Each metric covers the **whole scope**, and the report says how wide it is:
 
 - `filesInScope` — a file scope can match many files, and without this a
   one-file answer and an eighty-file answer look identical.
-- `linesOfCode` — the sum over the scope's files. It used to read
-  `symbols[0]`'s file, so `target:"src"` reported 163 symbols with
-  `linesOfCode: 2`, and `maintainability` was derived from that (149.57 on a
-  0–171 scale, i.e. "excellent" for a scope spanning 83 files).
+- `linesOfCode` — the sum over the scope's files, not one symbol's file. It is
+  what `maintainability` is derived from, so it must cover the whole scope: a
+  one-file reading would rate a scope spanning 83 files as "excellent".
 - `couplingEdges` — the declared relationship types only (above), and
   `couplingRelationshipTypes` says which.
 - `maintainability` — `171 − 5.2·ln(avg+1) − 16.2·ln(loc+1)`. It is calibrated

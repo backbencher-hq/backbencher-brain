@@ -84,9 +84,10 @@ not make by accident.
   is no cross-copy scope and reporting zeros would claim a measurement nobody
   took. Re-ask with `file` to name another copy.
 
-  Measured on the reference index before this existed: across 691 multi-copy
-  names, **8,948 real dependents were invisible** and **416 names (60%) lost more
-  than half** their true dependents, with **no field anywhere** saying so —
+  Measured on the reference index: across 691 multi-copy names, a single-copy
+  answer puts **8,948 real dependents outside the result** and **416 names (60%)
+  report less than half** their true dependents, with **no field anywhere** saying
+  so —
   `read` answered 2 of 510, `light` 19 of 643, and `from`/`text`/`post`/`info`/
   `status` fewer than one in a hundred.
 - **Counts**: `directCount` (depth-0 dependents) and `totalCountIfKnown` (the

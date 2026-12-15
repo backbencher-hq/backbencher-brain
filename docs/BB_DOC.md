@@ -171,9 +171,9 @@ Evidence rules:
   document about a different subject.
 - **`file` refuses on the same rule.** A file target the index does not hold is an error naming the
   path forms tried (repository-relative, absolute, bare name with and without its extension).
-  Before this was enforced, `file` answered `no/such/file_zzz.go` with the project's risk inventory,
-  every fact labelled "(outside the documented scope)", and reported `passed: true` — a document
-  titled after one file describing others.
+  Without the rule, a missing target is answered with the project's risk inventory, every fact
+  labelled "(outside the documented scope)", and `passed: true` — a document titled after one file
+  describing others.
 - **`api` never invents a route.** A symbol reaches Endpoints on an authoritative route signal (a
   contract path, or a route/endpoint/controller type), or as a callable in a file the index marks
   as an HTTP framework. Framework attribution is a property of the FILE, so it places a symbol on

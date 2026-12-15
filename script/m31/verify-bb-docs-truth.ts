@@ -287,7 +287,35 @@ async function main() {
   const unver = claims.filter((c) => c.cls === "unverifiable")
   const failedExecuted = executed.filter((c) => !c.ok)
   const failedStructural = structural.filter((c) => !c.ok)
-  check("no executed claim failed", failedExecuted.length === 0, failedExecuted.map((c) => `${c.file}:${c.claim}`).join(" | ").slice(0, 300))
+  // ── the same voice contract the generated pages are held to ──────────────────
+//
+// The hand guides are read by the same audience as docs/tools/*, so the same
+// prohibitions apply: no internal tracker id a reader cannot look up, no narration
+// of who asked for a change, and no before/after framing of a repaired defect. The
+// generator enforces this on its own output (DOC_VOICE_RULES); this covers the pages
+// it does not render.
+const VOICE_RULES: ReadonlyArray<{ name: string; pattern: RegExp }> = [
+  // A tracker id is bookkeeping a reader cannot look up. A FILE PATH is a citation
+  // they can open — `validation/tools/bb_patterns/PATT-001-MEASUREMENT.md` exists and
+  // is the evidence for the claim beside it — so a path-shaped occurrence is not a
+  // violation. The lookbehind excludes an id that is part of a path segment.
+  { name: "tracker-id", pattern: /(?<![\w/.-])(?:ANLZ|SRCH|IMP|PATT|GRPH|HLTH|VIZ|SEC|IDX|DOC|UNIQ|ASK|SYS)-[0-9]{2,4}(?![\w.-]*\/)/ },
+  { name: "maintainer-narration", pattern: /\bthe owner(?:'s (?:rule|decision|law|words|request|instruction|preference|intent)\b|\s+(?:wanted|asked|said|decided|required|chose|instructed|preferred|told))|\bper the owner\b/i },
+  // Sentence-initial only. "the answer DECLARES that it did not attempt cleanup" is a
+  // fact about the current answer; "It used to be honoured in 2 of 9 modes" is
+  // repair history. The difference is whether the clause opens a sentence about
+  // the software's past.
+  { name: "repair-history", pattern: /\b(?:This|It) (?:used to|previously)\b|\b(?:This|It) did not\b(?! attempt)|\bbefore this (?:was|were|existed|fix|change)\b|\bwas previously (?:refused|required|returned)\b/i },
+]
+for (const file of bbFiles) {
+  const body = readFileSync(path.join(ROOT, "docs", file), "utf8")
+  for (const rule of VOICE_RULES) {
+    const hit = body.match(rule.pattern)
+    check(`${file}: obeys the doc voice rule "${rule.name}"`, !hit, hit ? `found "${hit[0].slice(0, 40)}"` : "")
+  }
+}
+
+check("no executed claim failed", failedExecuted.length === 0, failedExecuted.map((c) => `${c.file}:${c.claim}`).join(" | ").slice(0, 300))
   check("no structural claim failed", failedStructural.length === 0, failedStructural.map((c) => `${c.file}:${c.claim}`).join(" | ").slice(0, 300))
   check("every file produced at least one claim", new Set(claims.map((c) => c.file)).size === bbFiles.length, [...new Set(bbFiles.filter((f) => !claims.some((c) => c.file === f)))].join(","))
   negative("inventory classifies every claim into exactly one of three classes", claims.every((c) => ["executed", "structural", "unverifiable"].includes(c.cls)))

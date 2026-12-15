@@ -70,11 +70,11 @@ writes its own file through `saveHtml`.
 
 ## The "whole project" claim, and the response envelope
 
-The text answer's `excluded:` line states the NOISE-FILTER result. It used to end
-"this graph is the whole project" unconditionally, which contradicted the same
-answer's own `scope:`, `truncated:` and `page:` lines for every scope except a
-complete first-page project graph (measured: module, file, symbol, offset-page and
-an absent/empty module all claimed it, the last one two lines after "this is an
+The text answer's `excluded:` line states the NOISE-FILTER result. The "whole
+project" claim is made ONLY for a complete first-page project graph, because on any
+other scope it would contradict the same answer's own `scope:`, `truncated:` and
+`page:` lines (measured: module, file, symbol, offset-page and an absent/empty
+module would all claim it, the last one two lines after "this is an
 empty PAGE, not an empty project"). The claim is now gated on
 `scope === "project" && truncated === false && offset === 0 && excluded.symbols === 0`;
 every other answer prints an explicit
