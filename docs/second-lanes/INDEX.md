@@ -57,6 +57,7 @@ when any single class holds more than 5% of bound rows. Bound rows must be non-d
 | instrument | what it answers |
 |---|---|
 | `validation/second-lanes/instrument/denominator.ts` | contract closure + both coverage ratios, per language |
+| `validation/second-lanes/instrument/c2-reason-check.mts` | criterion-2 reason coverage across all ten lanes: external rows with `externalReason`, by-design rows with `bindingPolicy`, residual-policy and GAP counts (imports the canonical `isByDesignPolicy`) |
 | `validation/second-lanes/instrument/stage-invariant.ts` | did a pass discard another pass's evidence? |
 | `validation/second-lanes/instrument/census-apply-all.ts` | before/after diff for the patch bundle |
 | `validation/second-lanes/REGRESSION-AUDIT.md` | do the certified lanes still hold on today's code? |
