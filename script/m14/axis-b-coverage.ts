@@ -32,6 +32,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
+import Database from "better-sqlite3"
 
 // `import.meta.dir` is bun-only; tsx needs fileURLToPath. Both are supported explicitly because the
 // failure mode is silent and confusing: under tsx every registry read throws and the report claims the
@@ -43,10 +44,64 @@ const HERE = typeof (import.meta as any).dir === "string"
 const ROOT = join(HERE, "../..")
 const REGISTRY = join(ROOT, "docs/index-integrity/axis-b-registry.json")
 
+/**
+ * THE SET — canonical, identical to script/m14/axis-b-type-coverage.ts TOP15.
+ *
+ * DEFECT (fixed 2026-12-15): this list held `clojure` where the fleet instrument holds `r`, so the
+ * checker reported "15 of 15 QUOTABLE" over a set that was not the owner's top 15 (and warned that
+ * `r` was outside it). The store map below is the same map the fleet instrument measures, so a
+ * green tick here is about the same stores — the check that was MISSING is that this file never
+ * opened a store at all and validated storeStatus against the registry, not against the disk. It
+ * now reads each store's brain_index_status.status and flags a disagreement.
+ */
 const TOP15 = [
   "typescript", "javascript", "java", "kotlin", "swift", "go", "rust", "ruby",
-  "python", "c", "cpp", "csharp", "elixir", "dart", "clojure",
+  "python", "c", "cpp", "csharp", "elixir", "dart", "r",
 ]
+
+/** Store lookup — mirror of script/m14/axis-b-type-coverage.ts STORES. */
+const STORES: Record<string, string> = {
+  ruby: ".tmp-un3/ruby/projects/5eeb0f616e19ccaf713e8eaeddc24f0ec1512b60/brain.db",
+  r: ".tmp-r-lane/projects/c2f62d5408a8cc747accd26132610e6a10ab6a64/brain.db",
+  elixir: ".tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db",
+  swift: ".tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db",
+  kotlin: ".tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db",
+  c: ".tmp-c-family/bb-c-redis/projects/470941055146f515793874e600742b444f8b956f/brain.db",
+  cpp: ".tmp-c-family/bb-cpp-fmt/projects/b1e0841d84bf08f7746278217d535299aa4ee511/brain.db",
+  python: ".tmp-py-lane/bb-head/projects/7102b4a8b774bc99c0fff012f8d16f25368e893e/brain.db",
+  java: ".tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db",
+  typescript: ".tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82a4f378cedebb6aef/brain.db",
+  go: ".tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db",
+  javascript: ".tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db",
+  dart: ".tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db",
+  rust: ".tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db",
+  csharp: ".tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db",
+}
+
+/**
+ * Read the store's own status. A store is NOT trustable because the registry says complete: the
+ * status is written by the indexer's last full run and a partial store can hold derived rows from
+ * a later --post. Returns null when the file/table/row cannot be read — reported, never a pass.
+ */
+function readStoreStatus(lang: string): { status: string | null; why: string } {
+  const rel = STORES[lang]
+  if (!rel) return { status: null, why: "no store path in STORES" }
+  const p = join(ROOT, rel)
+  if (!existsSync(p)) return { status: null, why: `store file absent: ${rel}` }
+  if (existsSync(p.replace(/brain\.db$/, ".index.lock"))) return { status: null, why: "store holds .index.lock (mid-index)" }
+  let db: any
+  try {
+    db = new Database(p, { readonly: true })
+    const row = db
+      .prepare("SELECT status FROM brain_index_status WHERE project_id <> '__schema__' LIMIT 1")
+      .get() as any
+    return { status: row?.status ?? null, why: row?.status ? "read" : "no project status row" }
+  } catch (e: any) {
+    return { status: null, why: `unreadable: ${String(e?.message ?? e).slice(0, 60)}` }
+  } finally {
+    try { db?.close() } catch { /* ignore */ }
+  }
+}
 
 /** Entries last checked before this date are flagged STALE-BY-DATE. */
 const CURRENT_AFTER = "2026-12-08"
@@ -122,6 +177,30 @@ function checkStaleness(lang: string, e: Entry): void {
   }
 }
 
+/**
+ * 6. STORE-ON-DISK (added 2026-12-15). Every checks 1–5 validated the registry against ITSELF:
+ * a wrong `storeStatus` was invisible because nothing opened the store. This reads
+ * brain_index_status.status from the store map and reports any disagreement with the registry,
+ * plus a QUOTABLE claim whose store cannot be read. A store that cannot be read is reported,
+ * never silently passed.
+ */
+function checkStoreOnDisk(lang: string, e: Entry): void {
+  const { status, why } = readStoreStatus(lang)
+  if (status === null) {
+    warnings.push(`${lang}: store status unreadable (${why}) — storeStatus '${e.storeStatus}' unverified`)
+    if (e.state === "QUOTABLE") problems.push(`${lang}: QUOTABLE but its store could not be verified (${why})`)
+    return
+  }
+  if (e.storeStatus !== status) {
+    problems.push(
+      `${lang}: registry storeStatus is '${e.storeStatus}' but the store reads status='${status}' — the registry entry is not measuring the store as it is`,
+    )
+  }
+  if (e.state === "QUOTABLE" && status !== "complete") {
+    problems.push(`${lang}: QUOTABLE but its store reads status='${status}' — a rate from a partial store is not quotable`)
+  }
+}
+
 for (const lang of TOP15) {
   const e = reg.languages[lang]
   if (!e) {
@@ -131,6 +210,7 @@ for (const lang of TOP15) {
   checkArithmetic(lang, e)
   checkQuotability(lang, e)
   checkStaleness(lang, e)
+  checkStoreOnDisk(lang, e)
 }
 
 const extra = Object.keys(reg.languages).filter((k) => !TOP15.includes(k))

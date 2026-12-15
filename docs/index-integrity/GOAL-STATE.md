@@ -2243,3 +2243,137 @@ RAW 33.5% · NET 49.2%
 
 **NOT CERTIFIED.** The GAP is now *attributed* rather than merely counted, and the attribution is the
 opposite of the verdict the join alone would have given.
+
+---
+
+## ROUND 28 — THE AUDIT OF "8 OF 15 TRULY DONE": THREE OF THE EIGHT DO NOT SURVIVE THEIR OWN RECORD, AND THE CHECKER NEVER OPENED A STORE (2026-12-15)
+
+The owner asked whether the 8 of 15 are **truly, really and honestly** done. Every claim below was
+re-measured read-only against the named store on 2026-12-15 (`project_id <> '__schema__'` row of
+`brain_index_status`; store paths from `script/m14/axis-b-type-coverage.ts` STORES; no lock on any
+store; go WAL 0). Nothing was written to any store.
+
+### The labels were false for seven stores
+
+The registry (`docs/index-integrity/axis-b-registry.json`) recorded `storeStatus: "complete"` and
+`state: "QUOTABLE"` on **all 18 entries** (`_quotableCount: 16`). Direct reads of the stores say
+**seven of the fifteen TOP-15 stores are `partial`**:
+
+| language | store status | updated (UTC) | errors | derived data |
+|---|---|---|---|---|
+| typescript | **partial** | 12-09 05:44:05 | 25 (13 parse + 6 phases ×2) | **ABSENT**: 0 role rows, 0 health rows, no FTS table; 711/8,577 files absent = 701 `/generated/` + 9 `.d.ts` + 1 generated-name, 0 unexplained |
+| javascript | **partial** | 12-13 17:15:54 | 12 (6 phases ×2) | present (124,694 role rows; FTS 56,542) |
+| kotlin | **partial** | 12-13 17:28:24 | 14 (2 parse + 12) | present (FTS 159,656; health 12-13 21:12) |
+| rust | **partial** | 12-07 22:47:17 | 1 parse | present (FTS 5,421) |
+| csharp | **partial** | 12-12 02:43:36 | 8 (4 phases ×2) | present (FTS 42,375; health 12-15 13:57); 991 total / 990 success / 1 skipped |
+| dart | **partial** | 12-14 19:10:04 | 37 parse timeouts | no health row, no FTS table |
+| r | **partial** | 12-13 10:33:18 | 12 (6 phases ×2) | present (FTS 126,236; health 12-13 11:06; 23 factory_consumer + 1 adapter) |
+
+The other eight TOP-15 stores read `complete`: java, swift, go, ruby, python, c, cpp, elixir (plus
+the three non-TOP-15 entries clojure, solidity, scala — scala's entry measures the complete 281-file
+`.tmp-scala-lane` store, **not** the new 20,463-file `.tmp-small-langs/bb-data-scala` store which
+reads `partial` with 0 errors).
+
+**`--post` cannot clear `partial`.** A green `--post` (kotlin: 10 phases, 1405s, exit 0; R: 10
+phases, 459s, exit 0 — its numbers match the store's metadata exactly) leaves status partial because
+`runPostProcessing` never writes `brain_index_status.status`; the status is set only by the last full
+run's accounting (`missingAfterRecovery > 0 || any post-phase outcome === "failed"`). So the label
+is not stale noise — it is the indexer's own "cannot prove the derived half is complete".
+
+### The checker that should have caught it never opened a store
+
+`script/m14/axis-b-coverage.ts` validated the registry against **itself** (arithmetic, instrument
+file exists, state vs storeStatus agreement) and printed **"15 of 15 QUOTABLE"** over a TOP-15 list
+that held `clojure` where the fleet instrument holds `r` (and warned `r` was outside the set). It
+did not read a single `brain_index_status`. PATCHED this round: TOP15 corrected to the canonical
+list and a new check reads each store's status from the store map and flags a disagreement with the
+registry or an unreadable store. It now prints **7 of 15 QUOTABLE** and names the eight
+`RECORDED-NOT-QUOTABLE` languages.
+
+### Registry corrections applied (2026-12-15)
+
+- seven partial stores: `storeStatus` → `"partial"`, `state` → `"RECORDED-NOT-QUOTABLE"`, each with a
+  `partialReason` naming the measured cause and derived-data state.
+- go: `state` → `"RECORDED-NOT-QUOTABLE"` — its recorded wrong-rate (1.005%, `GO-FINAL.md` mtime
+  12-15 08:58) predates same-package rebind rows written at 09:24:27Z and 13:38:48Z UTC (see below).
+- R: stale `criterionStatus` lines corrected (criterion 2: 77 of 2,406 GAP rows lack a reasonCode =
+  17 empty-string symbol rows + 60 file-level rows; criterion 3: 546 rows with
+  `bindingBasis='ambiguous-name-only'`, 0 bound). 25 external rows lack `bindingPolicy`.
+- go `coverage.net` 0.0 was an artefact → 0.509 = 128,823/(314,300 − 61,190).
+- added `gap` objects to java (17 = 7 symbol + 10 file; 0/7 symbol and 1/10 file carry reasonCode;
+  0/17 carry bindingPolicy) and kotlin (5,609 = 5,045 + 564; 192/5,045 symbol carry reasonCode).
+- `_storePaths` note added (no entry carries a store path; the map lives in
+  `axis-b-type-coverage.ts`), `_quotableCount` recomputed to 10, `_checkedAt` → 2026-12-15.
+
+### GO — the certified store contains a wrong-binding class
+
+`src/ast/go-same-package-rebind.ts` (`applyGoSamePackageRebind`, commit `6633f315f`, called at
+`src/ast/parallel-indexer.ts:13853`) builds its candidate set from **every symbol** named X in the
+caller's directory — with no kind filter and no qualifier check. Measured on the live go store:
+**15,210 rows carry `bindingBasis='go-same-package-scope'`**, and:
+
+- **2,674** carry a dotted `metadata.qualifiedType` whose qualifier package differs from the target
+  file's Go package (e.g. `qt=structs.Node` → a field `Node` in a `_test.go`);
+- **7,129** target a `method` or `property` — in Go neither is in package scope; a package-qualified
+  `pkg.X` can never name a field/method;
+- **21** are production → `_test.go` (2 further test→test rows are not counted as provably wrong);
+- the **provable union is 8,138 of 15,210 = 53.5%** (overlap once: 1,665 of the dotted rows are also
+  method/property targets).
+
+Source-verified examples:
+- `client/allocrunner/interfaces/runner.go:37` `AllocState() *state.State` → property `State`
+  at `client/allocrunner/interfaces/task_lifecycle.go:86` (`State map[string]string`);
+- `client/agent_endpoint.go:81` `func (a *Agent) monitor(...)` → method `Read` at
+  `client/meta_endpoint.go:90`;
+- `client/rpc.go:50` `structs.StreamingRpcHandler` → the same-file **method** `StreamingRpcHandler`;
+- `client/allocrunner/interfaces/task_lifecycle.go:124` `DriverNetwork *drivers.DriverNetwork` → its
+  own field;
+- `api/error_unexpected_response_test.go:217` `http.ResponseWriter` → a test-file property.
+
+The recorded wrong-rate does not cover these rows: `GO-WHOLE-POPULATION.md` mtime is 2026-12-15
+08:58, the rebinds were written at 09:24:27Z and 13:38:48Z UTC. **GO IS NOT CERTIFIED** until the
+rebind is repaired (package-scope kinds only; dotted-qualified rows never rebound; non-test source
+never bound to a test declaration) and the wrong rate is re-measured over the repaired store. Fix
+in flight (go-owner).
+
+### SWIFT — its own entry states criterion 1 is not a pass
+
+The registry's `swift.mislabelledGap` field reads verbatim: *"SWIFT'S BY_DESIGN COLUMN CONTAINS
+WORK THAT IS NOT BY DESIGN AT ALL. UNDER CRITERION 1 THIS IS NOT A PASS - IT IS A MISLABELLED GAP"*
+— 4,587 rows (4,542 symbol + 45 file) refused `refused-r1-bare-leaf-unscoped` by a JS-premised guard
+although a Swift module is one flat namespace. The store confirms: 19,339 go-scoped edges, 4,542
+rows with that policy and `target_symbol_id IS NULL`, GAP all-null buckets 0. A `CERTIFIED` entry
+cannot contain a criterion-1 FAIL on its own record. `decisionState` → **NOT-DONE**; GAP=0 passes
+only vacuously.
+
+### Criterion 2 read literally fails for every certified store with GAP > 0
+
+Criterion 2's text is a **per-row predicate**: "every unresolved edge carries a `bindingPolicy` with
+a readable reason and a committed module". Measured 2026-12-15 across the eight previously certified
+stores, **0 GAP rows carry `metadata.bindingPolicy` in any store** (typescript 0/2,678; java 0/7;
+kotlin 0/5,045; go 0/7,368; csharp 0/1,930; elixir 0/79; r 0/2,344; swift GAP 0). GAP rows do carry
+`reasonCode` in some stores (go 7,362/7,368; elixir 79/79; r 2,327/2,344; kotlin 192/5,045; 0 in
+typescript/java/csharp). The campaign's class-level reading ("contract closes; every row
+itemised/attributed") is how java and elixir were recorded PASS; under the literal wording they
+fail. The R lane already recorded flipping PASS→FAIL under the strict reading. **This is an open
+decision for the owner**: either criterion 2 is amended to name the actual field(s) (`bindingPolicy`
+OR `reasonCode`/disposition), or the GAP rows receive a `bindingPolicy`.
+
+### The honest table of the eight "certified"
+
+| language | store | recorded criterion | honest verdict |
+|---|---|---|---|
+| java | complete | CERTIFIED 10/10 | CERTIFIED only on the class-level criterion-2 reading; 17 GAP rows itemised, 0 carry bindingPolicy; 0/7 symbol + 1/10 file carry reasonCode |
+| swift | complete | CERTIFIED 10/10 | **NOT DONE** — own entry: 4,587 mislabelled → criterion 1 FAIL |
+| go | complete | CERTIFIED 10/10 | **NOT DONE** — 8,138 provably wrong rebind rows; wrong rate pre-dates them |
+| elixir | complete | CERTIFIED 10/10 | CERTIFIED only on the class-level criterion-2 reading; 79 GAP rows carry reasonCode, 0 bindingPolicy |
+| kotlin | **partial** | CERTIFIED 10/10 | client must be re-certified after store rebuilt to complete; R4's "status complete" is false of the live store |
+| csharp | **partial** | CERTIFIED 10/10 | ditto; 991/990/1 skipped |
+| r | **partial** | CERTIFIED 10/10 | ditto; criterion 2 residual 17+60 = 77/2,406 lack reasonCode |
+| typescript | **partial** | CERTIFIED 10/10 | ditto; derived data absent; 711 files absent (all default-ignored) |
+
+**So the direct answer to "are the 8 of 15 truly done?": no — not as recorded.** Two (go, swift) are
+contradicted by their own measurements; four (kotlin, csharp, r, typescript) rest on stores whose own
+status is `partial`; two (java, elixir) survive only under the class-level criterion-2 reading. Six
+lanes are re-verifying each language on disjoint files (go-owner, kotlin-owner, r-owner,
+csharp-owner, typescript-owner, java-owner).

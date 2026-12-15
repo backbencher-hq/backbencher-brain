@@ -1457,3 +1457,50 @@ pressure at a repeatable point, not failing a computation.
 proves the same code completes when memory is available. The two defects worth fixing on their own
 merits are `#119`'s re-materialised CTE and `#186`'s 168,104 round trips; a single whole-phase retry that
 skips the post-resolution loop would separate "phase 1 is slow" from "the process is starved".
+
+---
+
+## AXIS-B-REG — THE REGISTRY RECORDED `complete`/`QUOTABLE` ON SEVEN STORES THAT READ `partial`, AND THE CHECKER NEVER OPENED A STORE (2026-12-15)
+
+**Measured, read-only, 2026-12-15** (store paths from `script/m14/axis-b-type-coverage.ts` STORES;
+`project_id <> '__schema__'` row of `brain_index_status`; no lock on any store).
+
+- **Defect 1 — false store labels.** `axis-b-registry.json` recorded `storeStatus:"complete"` on all
+  18 entries. Direct reads: **7 of the TOP-15 stores read `partial`** — typescript (12-09, 25 errors,
+  derived data ABSENT: 0 role rows, 0 health rows, no FTS table), javascript (12-13, 12 errors),
+  kotlin (12-13, 14 errors incl. 2 parse), rust (12-07, 1 parse), csharp (12-12, 8 errors; 1
+  skipped file), dart (12-14, 37 parse timeouts; no health row, no FTS), r (12-13, 12 errors). The
+  other eight read `complete` (java, swift, go, ruby, python, c, cpp, elixir; scala's entry measures
+  the 281-file `.tmp-scala-lane` store, which is complete, NOT the new 20,463-file store which reads
+  partial with 0 errors). **FIXED** in the registry: those seven carry `storeStatus:"partial"`,
+  `state:"RECORDED-NOT-QUOTABLE"`, and a `partialReason` naming the measured cause.
+- **Defect 2 — the checker was store-blind.** `script/m14/axis-b-coverage.ts` never opened a
+  `brain.db`; it validated the registry against itself and printed "15 of 15 QUOTABLE" over a stale
+  TOP-15 list holding `clojure` where the fleet instrument holds `r`. **FIXED** in the checker:
+  TOP15 corrected, and `checkStoreOnDisk` now reads `brain_index_status.status` and pushes a
+  PROBLEM when the registry disagrees or when a QUOTABLE entry's store cannot be read. After the
+  fix it prints **7 of 15 QUOTABLE**.
+- **Defect 3 — `--post` cannot promote `partial`.** Verified in `src/ast/parallel-indexer.ts`:
+  `runPostProcessing` writes no status; `--post` on kotlin (1,405s, exit 0) and R (459s, exit 0)
+  left both partial. This is the indexer's honest "derived half not provably complete" and is
+  reported, not overridden.
+- **Defect 4 — stale criterion text in R's entry.** criterion 2 said "2,171 of 2,344 lack
+  reasonCode" (current: 77 of 2,406 = 17 empty-string symbol + 60 file-level null; 2,327 symbol + 2
+  file carry one); criterion 3 said "328 rows bound ambiguous-name-only" (current: 546 rows with
+  that `bindingBasis`, **0 bound**). **FIXED** in the registry; **25 r external rows lack
+  `bindingPolicy`** recorded.
+- **Defect 5 — go `coverage.net: 0.0`.** An artefact; recomputed 128,823/(314,300−61,190) = 0.509.
+  **FIXED.**
+- **Defect 6 — go wrong bindings from the same-package rebind.** `src/ast/go-same-package-rebind.ts`
+  (`6633f315f`, called at `parallel-indexer.ts:13853`) selects declarations by name only, with no
+  kind filter and no qualifier check. Measured: **15,210 rows carry `bindingBasis='go-same-package-scope'`;
+  2,674 carry a dotted `qualifiedType` naming another package, 7,129 target a method/property, 21
+  are prod→test; provable union 8,138 (53.5%).** Source-verified examples and the fix are in
+  `GOAL-STATE.md` ROUND 28 and `validation/go-lane/GO-SAME-PACKAGE-REBIND-DEFECT.md` (go-owner).
+  **Status: OPEN — fix in flight.**
+- **Defect 7 — swift's `CERTIFIED` contradicts its own `mislabelledGap`.** Its registry entry says
+  criterion 1 "is NOT a pass — it is a mislabelled gap" (4,587 rows = 4,542 symbol + 45 file,
+  policy `refused-r1-bare-leaf-unscoped`); store confirms. `decisionState` → **NOT-DONE**.
+- **Defect 8 — criterion 2 read literally fails for every certified store with GAP > 0.** 0 GAP
+  rows carry `metadata.bindingPolicy` in any of the eight stores (measured 2026-12-15). Recorded as
+  an open reading decision; not silently rewritten.

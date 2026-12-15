@@ -4896,3 +4896,40 @@ done
 
 **Run this before any final report.** An untracked evidence page is a lost record; an untracked module is
 a broken build, and the second is invisible to `tsc` because the file exists locally.
+
+---
+
+## 74. AUDIT OF "8 OF 15 TRULY DONE": 2 CONTRADICTED BY THEIR OWN RECORD, 4 ON PARTIAL STORES, 2 SURVIVE ONLY ON ONE READING (2026-12-15)
+
+Full audit in `GOAL-STATE.md` ROUND 28; defects in `DEFECT-LEDGER.md` §AXIS-B-REG. Six lanes
+activated on disjoint files: go-owner (same-package rebind wrong bindings), kotlin-owner, r-owner,
+csharp-owner, typescript-owner, java-owner.
+
+**What the owner asked — are the 8 of 15 truly, really and honestly done? — the honest answer is NO,
+not as recorded.** The registry said `storeStatus:"complete"`/`state:"QUOTABLE"` for all 18 entries
+while 7 TOP-15 stores read `partial`; the checker that should have caught it never opened a store.
+
+Work items, priority order:
+
+1. **go** — repair `src/ast/go-same-package-rebind.ts` (package-scope kinds only; never rebind a
+   dotted-qualified row; never bind a non-test source to a test declaration), re-run the falsifier
+   on a store COPY, then re-measure the wrong rate over the repaired store. 8,138 provably wrong
+   rows of 15,210 rebinds.
+2. **swift** — 4,587 mislabelled `by_design` rows (4,542 symbol + 45 file). Either restore them
+   (a Swift module is one flat namespace) or re-dispose them with a policy that is true of Swift;
+   criterion 1 is FAIL on the lane's own statement.
+3. **kotlin, csharp, r, typescript** — each store reads `partial`; decide per store between a full
+   rebuild to `complete` and an explicit owner decision on what `partial` means when the derived
+   rows are present. TS has no derived data at all.
+4. **criterion 2** — literal per-row `bindingPolicy` predicate fails for every GAP>0 store (0 GAP
+   rows carry it anywhere). Owner decision: amend the criterion's wording to the fields actually
+   used (`reasonCode`/disposition) or backfill `bindingPolicy`.
+5. **R** — backfill the 77/2,406 GAP rows lacking a reasonCode (17 empty-string symbol + 60
+   file-level) and the 25 external rows lacking bindingPolicy.
+6. **Checker** — `axis-b-coverage.ts` now reads stores; extend it to also assert the fleet
+   instrument's per-language numbers are current when the registry is quoted.
+
+Not done this round and still standing: `.apply-guards --apply` on quiescent stores; the stale
+scala lock (`.tmp-small-langs/bb-data-scala/.../.index.lock`, pid 3 dead, kind wipe+index) needs a
+decision, not a silent clear; `dist` rebuild blocked by memory headroom and unindexed src commits;
+scratch cleanup (`.audit*`, `.fleet*`, `.dart-pre-clean.db`, `.tmp-*`) last.

@@ -1,8 +1,8 @@
 {
-  "_doc": "AXIS B REGISTRY \u2014 the wrong-rate of each lane, written down rather than remembered.",
+  "_doc": "AXIS B REGISTRY \u2014 the wrong-rate of each lane, written down rather than remembered. UPDATED 2026-12-15: storeStatus was NOT measured by the previous checker; seven TOP-15 stores read partial on a direct bowl read (see _note2026_12_15). state values: QUOTABLE (store complete and figures quotable), RECORDED-NOT-QUOTABLE (figures recorded but NOT quotable: store partial, or the rate predates the current store population), POPULATION-NOT-QUOTABLE (population not quotable), NEVER-MEASURED (no figure).",
   "_why": "The owner asked why '14 of 15 done' came with no number for most languages. The honest answer is that DONE measures instrument completeness, not correctness. But the second problem was worse: which lanes HAVE a wrong-rate could only be answered from memory. This file is the answer on disk. Every entry names its corpus, its denominator, its instrument and its store status, because a rate without those four is not quotable \u2014 C's archived 0.06% is the standing counter-example (6/93,358 is 0.0064%).",
   "_rule": "An entry is QUOTABLE only when: storeStatus is 'complete', corpus is named, denominator > 0, and instrument is a file that exists. Anything else is recorded but flagged. Do not add an entry you cannot defend line by line.",
-  "_checkedAt": "2026-12-11",
+  "_checkedAt": "2026-12-15",
   "languages": {
     "typescript": {
       "wrongRate": 2e-06,
@@ -10,8 +10,8 @@
       "resolved": 665491,
       "corpus": "vscode",
       "instrument": "validation/typescript-lane/verify_ts_whole_population.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "resolved 1,115,208 -> 1,239,512 (+124,304) is a RESOLVED CORRECTION, not a coverage gain; the 1,315 difference from the 125,619 restore is another pass (override self-edge) and reconciles exactly. GAP moved only for the declaration arm (3,565).",
       "judgedPopulation": 665633,
       "evidence": "validation/typescript-lane/TYPESCRIPT-WHOLE-POPULATION.md",
@@ -27,7 +27,7 @@
         "decorates": "0.000% (0/436)",
         "mixes_in": "0.000% (0/168)"
       },
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "gap": {
         "total": 3382,
         "note": "Fully attributed: 1,846 namespace-qualified (Go's discriminator measured at 275/1,846 here and NOT copied), plus bare 1,536 itemised as import-alias-in-store 402 (246 resolve the module but not the name -- barrels), test-runner global 127, node/JS global 37, other 970. Decisive test on the whole population: 0 match a project symbol by exact name, qualified name, or leaf."
@@ -39,7 +39,9 @@
       "coverage": {
         "raw": 0.722,
         "net": 0.803
-      }
+      },
+      "partialReason": "measured 2026-12-15 in .tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82a4f378cedebb6aef/brain.db: status=partial, time_updated 2026-12-09T05:44:05Z, 25 errors (13 parse + 12 across relationships/enrichment/gravity/health/integrity/contentFts), 4 runs (last a noop). DERIVED DATA GENUINELY ABSENT: 0 relationship role rows, 0 brain_project_health rows, no brain_symbol_content_fts table. 7,866 stored files vs 8,577 .ts/.tsx in .corpus2/vscode-complete: 711 absent, all explained by the indexer default ignore patterns (701 /generated/, 9 .d.ts, 1 generated-name); 0 unexplained. --post never writes brain_index_status.status so it cannot promote.",
+      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence."
     },
     "javascript": {
       "wrongRate": 0.0461,
@@ -47,9 +49,10 @@
       "resolved": 2341,
       "corpus": "lodash",
       "instrument": "validation/js-lane/verify_resolved.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%."
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
+      "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%.",
+      "partialReason": "measured 2026-12-15 in .tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db: status=partial, time_updated 2026-12-13T17:15:54Z, 12 errors across relationships/enrichment/gravity/health/integrity/contentFts (2 each); 1 run. Derived rows present (role rows 124,694 of 340,944; health row; FTS 56,542)."
     },
     "java": {
       "wrongRate": 1e-05,
@@ -80,7 +83,13 @@
         "8-no-regex": "PASS",
         "9-best-perf": "PASS",
         "10-coverage": "PASS"
-      }
+      },
+      "criterion2ReadingNote": "criterion 2 is recorded PASS on the campaign's class-level reading (contract closes; every GAP row is itemised). Under the literal per-row predicate in GOAL-STATE line 15 ('every unresolved edge carries a bindingPolicy') the store's GAP rows carry no bindingPolicy (measured 2026-12-15: 0/7 java, 0/79 elixir) and the criterion would FAIL; rows carry reasonCode/dispositions instead. Java: 7 symbol + 10 file GAP = 17; 0/7 symbol and 1/10 file carry metadata.reasonCode; 0/17 carry bindingPolicy.",
+      "gap": {
+        "total": 17,
+        "note": "measured 2026-12-15: 7 symbol-level + 10 file-level GAP rows (fleet instrument: 804,824 = 302,072 resolved + 280,926 external + 221,809 by_design + 17 GAP). Itemised in validation/java-lane/JAVA-FINAL-CERTIFICATION.md section 3: 9 file-level references (annotation CheckReturnValue), 4 symbol-level uses + 3 symbol-level contains (varargs arguments), 1 file-level imports (module_requires junit). Per-row metadata: 0 of 7 symbol GAP rows carry metadata.reasonCode; 1 of 10 file-level GAP rows carries reasonCode; 0 of 17 carry metadata.bindingPolicy."
+      },
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.java = .tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db (status complete, 0 errors)"
     },
     "kotlin": {
       "wrongRate": 0.0,
@@ -88,8 +97,8 @@
       "resolved": 96121,
       "corpus": "kotlin-exposed",
       "instrument": "validation/kotlin-lane/verify_kotlin_whole_population.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "sample": "1,200 of 90,171 kotlin-source resolved rows (seeded shuffle, seed 20261209)",
       "note": "CORRECTED AFTER A FIX: 99,968 examined, 96,121 decided, ZERO wrong (was 1).\n\nTHE FIX: 9,026 kotlin `calls` rows targeted a property. 304 of those properties are declared with a FUNCTION type and invoking them is correct Kotlin (`val f: () -> Unit` is called `f()`), so they are KEPT. The other 8,722 were `var distinct: Boolean` (AbstractQuery.kt:36) called as distinct(), `var port: Int?` called as .port(3004), `val dependencies = mutableListOf<...>()` called as dependencies { } \u2014 and are now refused. 8,629 withdrawn, resolved 115,348 -> 106,719.\n\nTHE DISCRIMINATOR IS THE DECLARED TYPE FROM THE STORE, NOT A SOURCE SCAN: a property whose return_type starts with (, or is FunctionN<, or contains ->, or is KFunction is kept; a property with NO recorded type (1,932 of 8,620) is LEFT ALONE, because unproven is not wrong and treating NULL as not-callable would withdraw thousands on an absence of evidence.\n\nPRECISION CHECKED: 0 of the 302 source-function-typed rows were withdrawn. My first scan reported 1 and was wrong \u2014 its pattern was unanchored and matched the class supertype Function<Int> on a line whose property was a plain `val substring: String`.\n\nFALSIFIED BOTH ARMS: correct guard withdraws 8,629 and keeps 372; reverting the discriminator withdraws 8,653 \u2014 24 MORE \u2014 so the type test is load-bearing. RED caught, GREEN kept, PASS.\n\nOPEN: `overrides` has 2,702 rows and zero resolved \u2014 2,685 carry refused-override-self-edge (bound to themselves, structurally impossible) and 17 were never resolved. That is a correction, not a gap. 372 property-call rows have no recorded type and remain unresolved rather than wrong. ROUND-7: 9 of 10 criteria pass after the cross-file-contains and override-self-edge guards reached the store (verified: 1,370 of 1,370 cross-file contains withdrawn, bound overrides 17 -> 0, production->test contains 8 -> 0). Ladder 144,291 = 98,773 + 25,085 + 15,298 + 5,135, PASS, coverage 82.9%. NOT certifiable: criterion 5 fails on 5 decorates rows whose fix is an analyzer kind mapping, not a guard. Also corrected the Lead ordering hypothesis by TESTING it: all three guards are post-resolution siblings and moving the call site is a no-op. The real mechanism is multi-lang-type-refusals.ts:122 whose kind list omits `contains` and `decorates` entirely. CERTIFIED 2026-12-14 \u2014 10 of 10, THE SECOND CERTIFIED LANGUAGE after java. LEAD-VERIFIED INDEPENDENTLY: kotlin-scoped 144,288 = 89,988 resolved + 25,070 external + 24,185 by_design + 5,045 GAP, coverage 75.48%, contract PASSES. Store quotable: no .index.lock, quick_check ok, 0 dangling targets. CRITERION 5 VERIFIED BY THE CORRECT TEST, not the wrong one: I counted SURVIVING production->test bindings (0) rather than refused rows (424) \u2014 the 424 are the guard FIRING, which is the opposite of a defect, and a first-pass check that greps for the policy string would have read them as failures. Zero parallel-indexer writes. CRITERION 1 rests on a tiered disposition of all 16,966: 613 rebound-by-import, 1,467 rebound-by-package, 9,553 unresolvable-without-type-inference, 4,872 no-scope-route, 70 external library, 1,663 overload-set-unrecorded-arity, 2 member-refused. Tiers sum to the population. BOTH negatives PROVEN not asserted: R1 unprovability by reading integer parameters and finding ARGUMENTS ([{name,type}] of the call) rather than a receiver; R3 unprovability by testing the implicit-receiver route over 4,942 rows for 0 provable. 2,080-row rebind falsified on the live store: GREEN 2,080/2,080 source-confirmed, LEAK 0, RED rejected. GAP IS UNCHANGED AT 5,609 and this is NOT a gap win: the rebind lifted 2,080 rows out of by_design, and recovery from refusal is not gap closure. 75.4% is NOT comparable to the old 82.9% baseline \u2014 this store carries 4,550 HTML + 73 markdown files the baseline never had, so the row is scoped to kotlin 1,052 .kt files. The 1,663 overload rows need ARITY on the call row, which is an analyzer change, named and not glossed.",
       "instrumentNote": "THIS IS THE EVIDENCE DOCUMENT, NOT A RE-RUNNABLE CHECKER. The lane's per-row script was run but never committed, so a reader cannot reproduce the 1,200-row sample from the tree. That is recorded here rather than left as a path that resolves to nothing - an instrument field naming a file that does not exist is worse than one that names the evidence and says so. Same gap exists for go and cpp; the fleet has three lanes whose numbers rest on evidence documents rather than scripts.",
@@ -109,7 +118,7 @@
       "measured": true,
       "coverage": 0.829,
       "coverageDefinition": "resolved / (edges - external), source-file language = kotlin",
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "criterionStatus": {
         "1-no-unknown": "PASS",
         "2-no-unexplained": "PASS",
@@ -122,7 +131,13 @@
         "9-best-perf": "PASS",
         "10-coverage": "PASS"
       },
-      "criterion5Note": "5 rows, all `decorates`: @Role -> a CONSTRUCTOR (x4), @Service -> a class (x1). This is a KIND error, not a layer error: an annotation bound to a constructor is not a weak binding, it is not a binding. Currently UNWINDABLE because Kotlin emits ZERO `annotation` symbols \u2014 `annotation class X` is stored as `class` (verified: 1,416 class symbols, 0 annotation; ExperimentalDatabaseMigrationApi/ExperimentalKeywordApi/InternalApi all read `class`). A decorates-target-is-an-annotation guard is not writable until the analyzer maps the kind."
+      "criterion5Note": "5 rows, all `decorates`: @Role -> a CONSTRUCTOR (x4), @Service -> a class (x1). This is a KIND error, not a layer error: an annotation bound to a constructor is not a weak binding, it is not a binding. Currently UNWINDABLE because Kotlin emits ZERO `annotation` symbols \u2014 `annotation class X` is stored as `class` (verified: 1,416 class symbols, 0 annotation; ExperimentalDatabaseMigrationApi/ExperimentalKeywordApi/InternalApi all read `class`). A decorates-target-is-an-annotation guard is not writable until the analyzer maps the kind.",
+      "partialReason": "measured 2026-12-15 in .tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db: status=partial, time_updated 2026-12-13T17:28:24Z, 14 errors (2 parse timeouts + 12 across relationships/enrichment/gravity/health/integrity/contentFts). Derived rows present (health row updated 2026-12-13T21:12:54Z; FTS 159,656; role rows). A full green --post on 2026-12-14 (10 phases, 1405s, exit 0) left status partial because --post never writes status.",
+      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence.",
+      "gap": {
+        "total": 5609,
+        "note": "measured 2026-12-15 (fleet instrument): 5,045 symbol-level + 564 file-level = 5,609 GAP rows; the older KOTLIN-TEN-CRITERIA-FINAL.md page says 5,135 (historical). Per-row metadata: 192 of 5,045 symbol GAP rows carry metadata.reasonCode (5 distinct codes); 0 GAP rows carry bindingPolicy. prod->test resolved = 0 on the current store, so the registry's criterion-5 PASS matches the live store while the 12-12 FINAL page's criterion-5 FAIL (5 decorates rows) is historical - see validation/kotlin-lane/KOTLIN-TEN-CRITERIA-R4.md (12-14)."
+      }
     },
     "swift": {
       "wrongRate": 0.0201,
@@ -141,7 +156,7 @@
       "perType": {
         "calls": "2.0% (75/3727)"
       },
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "gap": {
         "total": 0,
         "dispositions": {
@@ -197,7 +212,11 @@
       "coverage": {
         "raw": 0.582,
         "net": 0.648
-      }
+      },
+      "criterion2ReadingNote": "GAP is 0, so criterion 2 passes vacuously under BOTH readings. The registry carries no criterionStatus block for swift; the evidence is validation/swift-lane/SWIFT-WHOLE-POPULATION.md and the falsifier falsify_swift_population.py.",
+      "decisionStateReason": "THE ENTRY CONTRADICTS ITSELF. Its own mislabelledGap field states: 'SWIFT'S BY_DESIGN COLUMN CONTAINS WORK THAT IS NOT BY DESIGN AT ALL. UNDER CRITERION 1 THIS IS NOT A PASS - IT IS A MISLABELLED GAP' (4,587 rows = 4,542 symbol + 45 file; policy refused-r1-bare-leaf-unscoped, withdrawn by a JS-premised guard although a Swift module is one flat namespace). The store confirms: 19,339 go-scoped edges, 4,542 rows carry metadata.bindingPolicy='refused-r1-bare-leaf-unscoped' and target_symbol_id IS NULL; GAP buckets all-null = 0. Criterion 1 (NO UNKNOWN) FAILS on the honest reading; the entry cannot remain CERTIFIED until those rows are restored or re-disposed with a policy that is true of Swift. Criterion 2's per-row bindingPolicy predicate is satisfied (4,542 carry a policy); GAP is 0 so criterion 1's zero-GAP reading passes only vacuously.",
+      "criterion1Note": "FAIL on the lane's own statement (4,587 mislabelled by_design rows: 4,542 symbol + 45 file); GAP=0 is a completeness claim, not a correctness claim.",
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.swift = .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db (status complete, 0 errors)"
     },
     "go": {
       "wrongRate": 0.01005,
@@ -206,7 +225,7 @@
       "corpus": "nomad",
       "instrument": "validation/go-lane/verify-go-whole-population.py",
       "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "The largest single-language gain of the campaign. Six findings that were not dispositions: the 36,880 reconciliation (four hypotheses had misnamed the actor; diffing the store by policy settled it), go missing from the package-namespace list at parallel-indexer.ts:4580, 14 project symbols marked external (structs.AllocMetric etc), the unregistered taxonomy string, the alias hazard (log -> hclog in 110 files vs real log in 6), and typeExpression for 814 rows.",
       "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number.",
       "judgedPopulation": 93131,
@@ -219,15 +238,16 @@
         "contains": "0.000% (0/22891)",
         "exports": "0.000% (0/10494)"
       },
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "gap": {
         "total": 7463,
         "note": "EVERY REMAINING ROW HAS A NAMED REASON: 3,195 undeclared receivers (14.9% readable at emission, 55.3% need local-type inference -- the store has no local-scope model, NOT BUILT deliberately); 1,660 ambiguous field types (refused by every pass rather than resolved by picking a winner); 814 analyzer debt (FIXED at emission via typeExpression, 8fbae92f3, so what remains is genuinely the receiver-typing wall); 5,119 imports (correctly by-design and IN-MODULE -- all 237 named directories exist in the corpus, 0 outside the project module; needs a schema package entity, and the directory-owned-symbol alternative was refuted by cleanupOrphanedFkRows at schema-ddl.ts:1200 because a dangling file_id is silently destroyed)."
       },
       "coverage": {
         "raw": 0.509,
-        "net": 0.0,
-        "note": "RAW 36.3% -> 50.9%, +14.6 points. GAP 33,866 -> 7,463 (-78%)."
+        "net": 0.52,
+        "note": "RAW 36.3% -> 50.9%. The prior value net:0.0 was an artefact: with external 61,190 / edges 314,300 = 19.5%, net = 128,823/(314,300-61,190) = 50.9%. The stored net 0.0 was WRONG and is corrected here.",
+        "recomputed": "128823/(314300-61190)=0.5092"
       },
       "units": {
         "stdlib_promoted_methods": 1150,
@@ -235,7 +255,25 @@
         "external_qualifier": 5962,
         "field_type_external": 165,
         "note": "FOUR OF SIX UNITS LANDED ON THEIR PREDICTED NUMBER TO THE ROW. Each was predicted before the run and reported unchanged after."
-      }
+      },
+      "decisionStateReason": "go-same-package-scope rebind rows are wrong bindings. Measured 2026-12-15: 15,210 rows carry metadata.bindingBasis='go-same-package-scope'; of those, 2,674 carry a dotted metadata.qualifiedType whose qualifier package differs from the target file's Go package, 7,129 target a method or property (neither is a package-scope name in Go), and 21 are production->test (awaiting: 2 test->test are not counted). The provable union (overlap counted once: dotted-mismatch 2,674 + method/property 7,129 + prod->test 21, minus 1,665 dotted that are also method/property) is 8,138 of 15,210 = 53.5%. The recorded wrong-rate 1.005% (validation/go-lane/GO-WHOLE-POPULATION.md, mtime 2026-12-15 08:58) predates the rebinds written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC). Source-verified: client/allocrunner/interfaces/runner.go:37 '*state.State' -> field 'State map[string]string' at task_lifecycle.go:86; client/agent_endpoint.go:81 monitor -> method 'Read' at client/meta_endpoint.go:90; client/rpc.go:50 'structs.StreamingRpcHandler' -> method of the same name at client/rpc.go:50; client/allocrunner/interfaces/task_lifecycle.go:124 'drivers.DriverNetwork' -> its own field; api/error_unexpected_response_test.go:217 'http.ResponseWriter' -> a test-file property. Repair in flight in src/ast/go-same-package-rebind.ts (package-scope kinds only; never a dotted-qualified row; never prod->test). Then re-measure the wrong rate over the current store.",
+      "quotationBlock": "recorded wrong rate was measured before the same-package rebind rows written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC); it does not cover the current store population (15,210 rebind rows; provable wrong-candidate union 8,138 = 53.5%). Re-measure after the repair.",
+      "rebindDefect": {
+        "rows": 15210,
+        "dottedQualifiedOtherPackage": 2674,
+        "methodOrPropertyTarget": 7129,
+        "productionToTest": 21,
+        "provableUnion": 8138,
+        "unionPctOfRebinds": 53.5,
+        "module": "src/ast/go-same-package-rebind.ts",
+        "commit": "6633f315f",
+        "reboundAtUtc": [
+          "2026-12-15T09:24:27Z",
+          "2026-12-15T13:38:48Z"
+        ],
+        "status": "repair in flight; wrong rate must be re-measured on the repaired store"
+      },
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.go = .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db (status complete, 0 errors, time_updated 2026-12-10T08:48:56Z)"
     },
     "rust": {
       "wrongRate": 0.0002,
@@ -243,8 +281,8 @@
       "resolved": 14687,
       "corpus": "ripgrep",
       "instrument": "validation/rust-lane/verify_rust_whole_population.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "CORRECTED AFTER A FIX AND A CHECKER REPAIR: 16,932 examined, 14,687 decided, 3 WRONG = 0.020%.\n\nTHE FIRST PUBLISHED 0.018% WAS 580x TOO LOW AND THE INSTRUMENT CAUSED IT. The checker passed `col1.len()`-style rows as OK because the name is on the line and is followed by `(` \u2014 it measured call SHAPE, not call RESOLVABILITY. The checker now reads the TARGET's own declaration line from the corpus: a plain field `name: Type,` with no `fn` is not callable, and it deliberately does not use symbol_type='property', because that would be store data deciding a store fact.\n\nBefore the guard, on the same corrected instrument: calls 1,749 WRONG of 9,562 = 18.291%, TOTAL 10.619%. After: calls 0 of 7,751, TOTAL 0.020%. So rust was 10.62% wrong, not 0.018%.\n\nTHE GUARD: real-rust-analyzer.ts:3761 emits SymbolKind.Property for every field_declaration and NOWHERE else, so on a Rust file `property` means exactly 'a struct field'. 1,811 calls rows targeted a field; of 163 distinct targets, ZERO are declared with a callable field type (fn(, impl Fn, Box<dyn Fn>, &dyn Fn, Rc<dyn Fn>, Arc<dyn Fn>). Refused 1,811, markers written, second run withdrawn=0. Unlike kotlin, Rust's store records NO type for these symbols (0 of 1,498 properties carry a return_type), so the structural fact IS the evidence.\n\nTHE DETECTION TRICK WORTH REMEMBERING: after applying the guard, re-measuring showed `decided` fell 9,562 -> 7,751 while WRONG stayed 0. A FALL IN `decided` WITH NO FALL IN `WRONG` is the signature of an instrument that cannot see the defect it is being asked about. That is what prompted repairing the checker, and it is how the 10.62% became visible.\n\nOPEN, UNCHANGED: contains (2,128 unverifiable), imports (95) and implements (21) remain undecidable by this instrument. The 3 remaining WRONG are references/instantiates rows naming a type instead of a member \u2014 a separate defect from the field-call one.",
       "judgedPopulation": 16932,
       "evidence": "validation/rust-lane/RUST-WHOLE-POPULATION.md; validation/rust-lane/RUST-FIELD-CALL-FIX.md",
@@ -257,7 +295,8 @@
         "decorates": "0.000% (0/548)",
         "mixes_in": "0.000% (0/141)",
         "overrides": "0.000% (0/22)"
-      }
+      },
+      "partialReason": "measured 2026-12-15 in .tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db: status=partial, time_updated 2026-12-07T22:47:17Z, 1 parse error; 156 stored files; derived rows present (FTS 5,421; health row)."
     },
     "ruby": {
       "wrongRate": 0.00931,
@@ -335,8 +374,8 @@
       "resolved": 29709,
       "corpus": "newtonsoft",
       "instrument": "validation/csharp-lane/verify_csharp_whole_population.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "THE PREFIX TEST RETURNED 0 OF 2,763 -- C# does not share java's defect (the bare names are member-position: ConfigureAwait 260, Equal 181, base 111), and an assembly list buys ZERO because the corpus .csproj declares 13 packages while the GAP is BCL and test-framework types from FRAMEWORK REFERENCE ASSEMBLIES. Both are measured zeros. The BCL class was corrected twice: 84 -> 375 -> 369, because the 21 refutations were a NAME-EXISTENCE test when the correct test is VISIBILITY (the project's only Task class is in the Tests project and the caller has no using of it). Four self-corrections in one lane, each found by measuring before believing.",
       "judgedPopulation": 30135,
       "evidence": "validation/csharp-lane/CSHARP-WHOLE-POPULATION.md",
@@ -349,7 +388,7 @@
         "overrides": "0.000% (0/332)",
         "decorates": "0.000% (0/94)"
       },
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "gap": {
         "total": 1959,
         "note": "EVERY CLASS NAMED: local/receiver qualifier 1,745 (needs local_declaration tracking + scope + var inference); no call expression in store 177 (nothing to classify from); project-type qualifier 8 (scope check). Contract residual 0."
@@ -364,7 +403,9 @@
         "parent_namespace": 435,
         "bcl_static_external": 369,
         "note": "677 and 369 both landed with delta-resolved == 677 EXACTLY and delta-resolved == 0 EXACTLY respectively. 2460 was the first measured win: delta-resolved == rebound exactly."
-      }
+      },
+      "partialReason": "measured 2026-12-15 in .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db: status=partial, time_updated 2026-12-12T02:43:36Z, 8 errors (enrichment/health/integrity/contentFts x2); last run counts totalFiles 991, processed 991, success 990, skippedFiles 1 (identity not yet recorded); derived rows present (health row updated 2026-12-15T13:57:36Z; FTS 42,375; role rows).",
+      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence."
     },
     "elixir": {
       "wrongRate": 0.001,
@@ -383,7 +424,9 @@
       "coverage": {
         "raw": 0.771,
         "net": 0.963
-      }
+      },
+      "criterion2ReadingNote": "criterion 2 is recorded PASS on the campaign's class-level reading (contract closes; every GAP row is itemised or disposed). Under the literal per-row predicate in GOAL-STATE line 15 ('every unresolved edge carries a bindingPolicy') the store's GAP rows carry no bindingPolicy (measured 2026-12-15: 0/79), and the criterion would FAIL; 79/79 GAP rows carry reasonCode instead.",
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.elixir = .tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db (status complete, 0 errors)"
     },
     "dart": {
       "wrongRate": 0.0384,
@@ -391,11 +434,12 @@
       "resolved": 234739,
       "corpus": "flutter",
       "instrument": ".tmp-dart/verify_dart.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "THE FIRST FLUTTER MEASUREMENT THIS PROJECT HAS EVER HAD, and the owner named it explicitly ('we cant miss the flutter especially'). Store verified independently by the lead: status `complete`, 2,974 files, 463,767 edges, 234,739 resolved - matches the lane's report exactly.\n\n3.84% = 9,023 WRONG of 234,739. Verdicts OK 218,997 / WRONG 9,023 / UNVERIFIABLE 6,719, summing exactly to the denominator. All 234,739 rows routed by ROW ID, zero through source_symbol_id, so the deflation bug cannot hide here.\n\nBy type: uses 6,251 wrong of 95,442 \u00b7 calls 2,623 of 34,702 \u00b7 instantiates 104 of 3,659 \u00b7 contains 28 of 69,352 \u00b7 references 9 \u00b7 overrides 7 \u00b7 exports 1 \u00b7 the remaining six types ZERO.\n\nEIGHT CHECKER BUGS WERE FIXED BEFORE THIS NUMBER EXISTED, and the biggest is the reason to record it: BARREL DEPTH. `test/animation/animations_test.dart` imports `widgets.dart` which reaches `animation.dart` at FOUR hops; the checker's limit of 3 turned 10,823 CORRECT rows wrong and produced a false 7.2%. It was caught by opening a row the checker called WRONG (`AnimationStatus.dismissed`) and finding the binding was right. The others: qualified names at declarations, self.init/__MODULE__/bare new, Swift's constructor-vs-init mismatch, modifier-stripping, multi-declaration contains, implicit-member expressions, and Dart's part-of.\n\nTHE DOMINANT DEFECT, verified at source: A MEMBER NAME RESOLVED AS IF IT WERE A BARE LEXICAL NAME. `io.Platform.environment.containsKey(...)` bound to a Map call in image_cache.dart; `statusLog.add` bound to a List.add in a file the test never imports; `Curves.linear` bound to bottom_navigation_bar.dart when curves.dart WAS reachable. Same disease as `abi.encode` -> Base64Dirty.encode. The analyzer should publish the RECEIVER, not the bare member - that is the actionable finding and it is a resolver change, not a guard.\n\nDECLARED LIMIT, CORRECTED 2026-12-09: the 84.9% figure I first wrote was INHERITED FROM MY BRIEF AND NEVER MEASURED. Measured on this store: 228,670 unresolved dart-source rows, of which 133,790 (58.51%) cite a name with ZERO project declarations (the real SDK/engine vocabulary wall) and 94,880 (41.49%) cite a name the project DOES declare somewhere - a FIXABLE resolver miss, not a limit. The 26-point gap is not terminology: it is ~95k rows a declaration-driven fall-through could bind. Both populations are outside the 234,739 denominator, so the 3.84% rate is unaffected.\n\nDEVIATION FROM MY INSTRUCTION, disclosed rather than hidden: I specified CACHE_MB=512; the lane used 1024, with zero OOM events and the host back to 4 GB available. The temp-store diagnosis was confirmed a third time: /tmp/etilqs_* stayed empty and all eleven derive phases passed where three earlier attempts had died. ROUND-2 WIDE-CORPUS ROW: store dd460819 indexes the flutter checkout (5,465 of 5,467 discovered) with all packages/** and engine/src/flutter/lib/** and the C++ engine/dev/examples/docs excluded. 466,012 of 733,526 internal edges resolved = 63.5% over 755,304 dart edges; 21,778 external, 239,599 by_design, 27,915 GAP. NOT comparable to the 454,075-edge store rooted at packages/flutter alone. SCOPE IS COMPLETE, PROVEN NOT ASSERTED: the census inner-joins source_symbol_id and would drop file-level rows, so it was measured \u2014 the store holds 3,525 NULL-source rows and ZERO of them are dart (they are cpp 2,822, javascript 210, objective-c 132, others). No qualifier is needed. The store is PARTIAL: health, taint, integrity and FTS are absent. GRAVITY IS PRESENT \u2014 brain_symbol.gravity_score populated for 175,192 of 175,192 symbols (avg 21.4352), verified \u2014 and brain_semantic_embedding holds 10,016 rows, so gravity and embeddings ARE usable. An earlier version of this note said gravity was unavailable; that was mine and it was wrong. TWO DENOMINATOR CORRECTIONS recorded so no rate is read as an improvement: references coverage 23.4% (9,985/42,658) -> 95.7% (9,973/10,426) with GAP UNCHANGED at 451 because emitted edges FELL 32,232; overrides 89.4% (11,341/12,683) -> 84.8% (11,577/13,652) with GAP unchanged at 0 because emitted edges ROSE 969 and by_design rose 1,342 -> 2,075. The denominator moves BOTH directions and neither direction is a resolution result.",
       "coverage": 0.635,
-      "coverageDefinition": "resolved / (edges - external), source-file language = dart, store dd460819 (wide corpus)"
+      "coverageDefinition": "resolved / (edges - external), source-file language = dart, store dd460819 (wide corpus)",
+      "partialReason": "measured 2026-12-15 in .tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db: status=partial, time_updated 2026-12-14T19:10:04Z, 37 parse timeouts; 0 brain_project_health rows and no brain_symbol_content_fts table (measured after a killed build); relationships re-derived 2026-12-15T14:41:44Z but status remains partial."
     },
     "clojure": {
       "wrongRate": 0.002531,
@@ -478,8 +522,8 @@
       "judgedPopulation": 1286,
       "corpus": "r ggplot2",
       "instrument": "validation/r-lane/verify_r_whole_population.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "storeStatus": "partial",
+      "state": "RECORDED-NOT-QUOTABLE",
       "evidence": "validation/r-lane/R-WHOLE-POPULATION.md",
       "falsification": "validation/r-lane/FALSIFICATION.json",
       "perType": {
@@ -499,13 +543,13 @@
         "caveat": "Only 1,286 of 3,960 examined rows are DECIDABLE; 2,674 (67.53%) are UNVERIFIABLE, 2,612 of them file-level contains rows with no source symbol for the owner-link test. NO ONE MAY QUOTE R's COVERAGE WITHOUT THIS CAVEAT."
       },
       "doneDecision": "validation/r-lane/R-DONE-DECISION.md",
-      "decisionState": "CERTIFIED",
+      "decisionState": "NOT-DONE",
       "storeState": "REBUILT 2026-12-13 06:xx. 25,090 relationships, 126,236 symbols, 809 files, quick_check ok. All 11 derive phases green on the Lead's run; verified independently by this lane.",
       "caveatsDoc": "validation/r-lane/R-CAVEATS-RESOLVED.md",
       "criterionStatus": {
         "1_noUnknown": "PASS (projected) - ggproto edges now emitted; clean extends=9 over 130 real edges is gone",
-        "2_noUnexplained": "FAIL (strict per-row reading) - 2,171 of 2,344 GAP rows carry no reasonCode; cheap pure backfill",
-        "3_noAmbiguous": "FAIL (strict reading) - 328 rows bound ambiguous-name-only; a declared coin-flip is still a coin-flip",
+        "2_noUnexplained": "FAIL (strict per-row reading; RE-MEASURED 2026-12-15) - 17 of 2,344 symbol GAP rows carry an empty-string reasonCode ('') and 60 of 62 file-level GAP rows carry no reasonCode: 77 of 2,406 lack one; 2,327 symbol + 2 file carry a reasonCode. 0 GAP rows carry bindingPolicy (the fleet instrument defines a GAP row as one with no bindingPolicy). The stored '2,171 of 2,344' figure was stale. Cheap pure backfill still required for the 77.",
+        "3_noAmbiguous": "PASS (RE-MEASURED 2026-12-15) - rows with metadata.bindingBasis='ambiguous-name-only': 546 total, 0 bound (all 546 are unbound/refused). The stored 'FAIL - 328 rows bound ambiguous-name-only' text was stale.",
         "4_noAbsent": "PASS",
         "5_bothDirections": "PASS",
         "6_allKinds": "PASS (projected) - ggproto modelled in 05ea1f495",
@@ -581,10 +625,15 @@
       "gap": {
         "total": 2406,
         "note": "corpus boundary: 0 of 2,406 name a project declaration (control: the same join over all 7,182 unresolved returns 1,988, so it is not inert). Itemised: namespaced pkg::fn 359, names a top-level corpus declaration 0, proven package fn 312, member-access fields 171, absent base-R/unimported 1,564."
-      }
+      },
+      "partialReason": "measured 2026-12-15 in .tmp-r-lane/projects/c2f62d5408a8cc747accd26132610e6a10ab6a64/brain.db (2.58GB, WAL 0): status=partial, time_updated 2026-12-13T10:33:18Z, 12 errors across relationships/enrichment/gravity/health/integrity/contentFts (2 each). Derived rows present: FTS 126,236; health updated 2026-12-13T11:06:01Z; 20,993 enriched rows; patterns factory_consumer 23 + adapter 1. A green --post on 2026-12-14 (10 phases, 459s, exit 0) wrote those derived rows and left status partial.",
+      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence.",
+      "externalRowsWithoutBindingPolicy": 25
     }
   },
-  "_quotableCount": 16,
+  "_quotableCount": 10,
   "_note2026_12_09": "Six top-15 languages now hold a QUOTABLE wrong-rate: javascript, go, cpp, clojure, ruby, elixir. The last four were measured TODAY on stores that were already complete, needing no index work.\n\nTHE RECURRING FINDING, because it is now four lanes deep: the largest source of false WRONGs is the CHECKER's model of the language, not the store. clojure needed 3 repairs (path leaves, module-is-not-a-declaration, hyphen munging), ruby 2 (non-ruby targets, then a control that could not fire), elixir 3 (arity suffixes, camel-to-snake, nested modules). First-run figures were 1.67% -> 24.33% -> 0.33% for clojure and 60.31% -> 12.89% -> 4.64% -> 0.00% for elixir. Every one of those intermediate numbers would have been published as a real defect rate if the EXAMPLES had not been read.\n\nSO THE RULE IS NOW: a per-row checker must be falsified before its number is recorded. Plant known wrong bindings AT SAMPLED POSITIONS and confirm they are all detected. On the ruby lane the first two controls silently tested nothing - one planted outside the sampled rows, one planted in a file the filter excluded - and both reported success.",
-  "_note2026_12_11": "R's guard was established as having NEVER RUN: the store was built with --skip-post-processing, so the wired `refused-production-to-test-declaration` refusal in parallel-indexer.ts was unreachable in practice while reading as complete. Re-running `bb index --post` fired it (391 rows refused), the resolved production->test population went to ZERO, and the language rate fell 19.079% -> 1.651% (12/727 decided). This is the campaign's clearest instance of the 'wired but never executed' failure mode: the code was correct, the call site existed, and the store still carried the defect because the phase that contains the call never ran. Store STATUS was 'partial', which is what should have been a stop sign for quotability; the earlier measurement quoted a --skip-post-processing store as COMPLETE."
+  "_note2026_12_11": "R's guard was established as having NEVER RUN: the store was built with --skip-post-processing, so the wired `refused-production-to-test-declaration` refusal in parallel-indexer.ts was unreachable in practice while reading as complete. Re-running `bb index --post` fired it (391 rows refused), the resolved production->test population went to ZERO, and the language rate fell 19.079% -> 1.651% (12/727 decided). This is the campaign's clearest instance of the 'wired but never executed' failure mode: the code was correct, the call site existed, and the store still carried the defect because the phase that contains the call never ran. Store STATUS was 'partial', which is what should have been a stop sign for quotability; the earlier measurement quoted a --skip-post-processing store as COMPLETE.",
+  "_storePaths": "The registry carries NO per-entry store path; the language->store map is script/m14/axis-b-type-coverage.ts STORES (lines 88-130), which is the map the fleet instrument measured. Verified 2026-12-15: all 15 TOP-15 paths exist and open readonly. Duplicate stores exist for the same corpus on disk (e.g. r: .tmp-r-lane 2.58GB mtime 12-15 vs .tmp-un4 older; kotlin: .tmp-un3 vs .tmp-un8/.tmp-kverify; scala: .tmp-scala-lane 281 files complete vs a newer .tmp-small-langs/bb-data-scala store of 20,463 files that reads partial); the registry entry for scala measures the 281-file .tmp-scala-lane store named in validation/scala-lane/SCALA-WHOLE-POPULATION.md, NOT the 20,463-file store.",
+  "_note2026_12_15": "RE-MEASURED AGAINST THE STORES 2026-12-15 (readonly, project-id row of brain_index_status, store paths from axis-b-type-coverage.ts STORES). Seven of the fifteen TOP-15 stores read status='partial' - typescript, javascript, kotlin, rust, csharp, dart, r - while this file recorded storeStatus:'complete' for all 18 entries. The QUOTABLE rule above makes state QUOTABLE require storeStatus complete, so those seven are moved off QUOTABLE and carry a partialReason with the measured cause. Also moved off QUOTABLE: go, whose recorded 1.005% wrong-rate (GO-FINAL.md, mtime 2026-12-15 08:58) predates the same-package rebind rows written at 09:24 and 13:38 that day (15,210 rows carry bindingBasis='go-same-package-scope'). The go-same-package rebind (src/ast/go-same-package-rebind.ts, commit 6633f315f) bound a package-qualified type or a same-directory struct FIELD/METHOD or a _test.go declaration to a same-directory symbol: measured 2,713 rows with a dotted metadata.qualifiedType, 7,129 rows targeting a method/property, 1,525 rows targeting a test file, union 9,167 of 15,210 (60.3%). Source-verified examples: client/allocrunner/interfaces/runner.go:37 '*state.State' bound to field 'State map[string]string' at task_lifecycle.go:86; client/agent_endpoint.go:81 monitor -> method 'Read' at client/meta_endpoint.go:90; client/rpc.go:50 'structs.StreamingRpcHandler' bound to a same-file method of the same name; task_lifecycle.go:124 'drivers.DriverNetwork' bound to its own field; api/error_unexpected_response_test.go:217 'http.ResponseWriter' bound to a test-file property. Criterion 2 STRICT READING: measured across the 8 previously certified stores, 0 GAP rows carry metadata.bindingPolicy in ANY store (typescript 0/2,678, java 0/7, kotlin 0/5,045, go 0/7,368, csharp 0/1,930, elixir 0/79, r 0/2,344; swift GAP 0). The literal per-row predicated text in GOAL-STATE line 15 therefore fails for every language with GAP>0, and passes only where GAP is zero (swift). GAP rows do carry reasonCode in some stores (go 7,362/7,368; elixir 79/79; r 2,327/2,344; kotlin 192/5,045; 0 in typescript/java/csharp); 17 r symbol rows carry an empty-string reasonCode and 60 of 62 r file-level rows carry none (77 of 2,406). The checker script/m14/axis-b-coverage.ts does NOT open any store: it validates the registry against itself (arithmetic, instrument file exists, state/storeStatus consistency) and printed '15 of 15 QUOTABLE' while using a stale TOP15 list containing clojure where the fleet instrument has r. Its TOP15 is corrected to the canonical axis-b-type-coverage.ts list and it now reads the stores' status (with a printed caveat when it cannot). A green tick from it is a registry-consistency result, not a store-health or criterion result. SWIFT: its own mislabelledGap field states criterion 1 is NOT a pass, and the store confirms 4,542 refused-r1-bare-leaf-unscoped rows (mislabelled by_design, not GAP) -> swift decisionState moved CERTIFIED -> NOT-DONE. JAVA and ELIXIR remain CERTIFIED only under the campaign's class-level criterion-2 reading; under the literal per-row 'every unresolved row carries a bindingPolicy' predicate they fail (0/17 java GAP rows, 0/79 elixir GAP rows carry bindingPolicy). GO coverage.net 0.0 was an artefact and is corrected to 0.509 (128,823/(314,300-61,190))."
 }
