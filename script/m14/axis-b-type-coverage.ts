@@ -453,9 +453,29 @@ for (const lang of TOP15) {
   langGap.push({ lang, gap: g, cov, edges: e, resolved: r, external: x })
 
   const entry = reg?.languages?.[lang]
-  const judged = entry?.judgedPopulation ?? entry?.resolved
   const wrong = entry?.wrong
-  const rate = (wrong != null && judged) ? `${((wrong / judged) * 100).toFixed(3)}% of ${Number(judged).toLocaleString()} judged` : "no rate recorded"
+  // THE BRACKET IS THE CONTRACT RATE: wrong / DECIDED, never wrong / judged-or-resolved. The header
+  // of this file states `wrong_rate = wrong / (ok + wrong) <- DECIDED rows only`, and the bracket was
+  // the last place still printing `wrong / (judgedPopulation ?? resolved)` — so go read `0.812% of
+  // 93,131 judged` where its contract rate is 756/75,256 = 1.005%. `decided` is preferred when the
+  // registry records it (and ok+wrong must close); when the entry has no decided column the bracket
+  // falls back to `resolved` ONLY with an explicit "over resolved" label, because a false "decided"
+  // would be worse than a stated weaker denominator.
+  let denom: number | null = null
+  let denomLabel = "decided"
+  if (entry?.decided != null && Number(entry.decided) > 0) {
+    denom = Number(entry.decided)
+    const ok = entry?.ok
+    if (ok != null && wrong != null && Number(ok) + Number(wrong) !== denom) {
+      denomLabel = `decided (DOES NOT CLOSE: ok+wrong=${Number(ok)}+${Number(wrong)})`
+    }
+  } else if (entry?.resolved != null && Number(entry.resolved) > 0) {
+    denom = Number(entry.resolved)
+    denomLabel = "resolved, NOT decided"
+  }
+  const rate = (wrong != null && denom)
+    ? `${((wrong / denom) * 100).toFixed(3)}% of ${Number(denom).toLocaleString()} ${denomLabel}`
+    : "no rate recorded"
 
   console.log(`  ${lang.padEnd(11)} edges ${e.toLocaleString().padStart(10)}  resolved ${r.toLocaleString().padStart(9)} (${pct(r, internal).padStart(5)}%)  external ${x.toLocaleString().padStart(8)}  by-design ${d.toLocaleString().padStart(8)}  GAP ${g.toLocaleString().padStart(8)}   [${rate}]`)
 
@@ -521,6 +541,7 @@ for (const l of langGap.slice(0, 8)) {
   )
 }
 console.log("")
-console.log("  A rate without its judged population is not a rate. The bracket on each language line")
-console.log("  states the population the recorded wrong-rate was computed over; if it is far below the")
-console.log("  edge count, that rate is about a SLICE and must not be quoted as the language's rate.")
+console.log("  A rate without its DECIDED population is not a rate. The bracket on each language line")
+console.log("  is wrong / (ok + wrong) over DECIDED rows -- the contract rate -- and names the denominator")
+console.log("  it divided by; a bracket reading \"resolved, NOT decided\" has no decided column recorded")
+console.log("  and is a weaker figure that must not be quoted as a decided wrong rate.")
