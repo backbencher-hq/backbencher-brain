@@ -1780,18 +1780,32 @@ store read `36,560 = 17,965 + 198 + 7,481 + 0 + 10,916`, 49.1% RAW / 49.4% net, 
 10,916 GAP split `7,601 / 2,189 / 786 / 319 / 21`. Those are kept here only so the movement is
 auditable; they are not the live store.
 
-The GAP **CLOSES**: its five causes sum to 9,190 of 9,190, re-counted from the rows' own metadata
-and confirmed by re-running `p1-census.ts` against this store (exit 0). Live class table:
+The GAP **CLOSES**: its causes sum to 9,190 of 9,190, re-counted from the rows' own metadata and
+confirmed by re-running `p1-census.ts` against this store (exit 0). Live class table:
 
 | GAP class | rows | share |
 |---|---|---|
-| remote-call-module-qualified | 7,601 | 82.7% |
+| remote-call-module-absent | 7,579 | 82.5% |
 | macro-undeclared-not-predefined | 786 | 8.6% |
 | type-reference-undeclared | 483 | 5.3% |
 | bare-name-undeclared | 299 | 3.3% |
 | record-shape-undeclared | 21 | 0.2% |
+| remote-call-corpus-declared-resolver-miss | 14 | 0.2% |
+| remote-call-corpus-module-lacks-declaration | 8 | 0.1% |
 
-(Compare the SUPERSEDED pre-re-index table: `7,601 / 2,189 / 786 / 319 / 21` of 10,916. The
+The 7,601 remote-call rows are no longer one bucket with the basis "external by construction": the
+census reads the corpus (`p1-census.ts` scans `-module(...)`/`-export`/clause heads, the same rule as
+`p2-remote-call-classify.ts`) and splits them **7,579 + 14 + 8 = 7,601**. The 7,579 `module-absent`
+rows target a module that has no `-module(...)` in the corpus (stdlib / BIF / dependency) — honest
+non-binds. The **22** rows whose module **is** declared in this corpus are open defects, not honest
+non-binds: **14 resolver gaps** (the module exports/declares the exact `f/arity`, no cross-file binder
+exists — e.g. `rebar_resource_v2:lock/2`, `rebar_compiler:clean/2`, `rebar_hex_repos:anon_repo_config/1`,
+`r3_hex_http:request/5`) and **8 analyzer-refuted spellings** (the module declares no such function at
+any arity — `relx:f/0`, `relx:module_info/1`, `rebar_compiler_erl:module_info/0`,
+`certifi:module_info/1`). The census prints the split and an example per cause; `p2-remote-call-classify.ts`
+is the companion classifier (`7,579 c-correct-module-absent · 14 a-resolver · 8 b-analyzer`).
+
+(Compare the SUPERSEDED pre-re-index table: `7,601 / 2,189 / 786 / 319 / 21` of 10,916 — and the pre-split table `7,601 / 786 / 483 / 299 / 21` of 9,190, which filed all 7,601 remote calls under one "external by construction" cause. The
 movement is ER-D51's 2,025 builtin-type rows leaving the GAP plus churn; the census re-closes
 at 9,190 = 9,189 symbol-scoped + 1 file-level.)
 
@@ -1860,7 +1874,7 @@ side, and `-record(?MODULE, …)` publishes no struct and no fields at all.
 
 `npx tsc --noEmit` exits 0; no analyzer file was modified by ER-D52.
 
-## Criterion 4 — the STORE-BINDING wrong-rate (a MEASUREMENT; PARTIAL on the D12 arm clause)
+## Criterion 4 — the STORE-BINDING wrong-rate and the D12 falsification triad (MET)
 
 **The measurement the store-free oracle refused.** `validation/second-lanes/erlang/oracle-erlang.ts`
 scored 14,365 decided rows / 33 wrong / 0.230% (ARM 1 150/0 · ARM 2 6,607/33 · ARM 3 7,608/0), but its
@@ -1870,33 +1884,59 @@ is a different pass (LEDGER §1.65)". An erlang store now exists (`.tmp-erlang-f
 `validation/second-lanes/erlang/oracle-erlang-store.ts`, which reuses that oracle's corrected SOURCE
 SCANNER verbatim (all nine instrument fixes; none rewritten) and asks the STORE what it actually bound.
 
-**STORE-BINDING: DECIDED 8,709 · WRONG 46 · wrong-rate 0.528%**, over the ≥500 decided floor. This is
+**STORE-BINDING: DECIDED 8,716 · WRONG 73 · wrong-rate 0.838%**, over the ≥500 decided floor. This is
 a **measurement** (LEDGER D11: criterion 4 asks for a wrong-rate measured, not a zero-wrong bar). It is
 measured on the store oracle's own **store-binding population**; the store-free corpus oracle's
 **14,365 decided / 33 wrong / 0.230%** is a *different population* (emission fidelity) and is reported
 beside it, never conflated with it.
 
-> **Corrected 2026-12-15.** The oracle's header contract says a WITHDRAWN row (`refused-r1-bare-leaf-unscoped`)
-> is excluded from **both** numerator and denominator, but `a2++` ran at the call site before `scoreCall`
-> classified it, so 5,478 refused r1 sites were being counted in DECIDED. The oracle now subtracts
-> `a2With`: 14,187 / 0.324% was that arithmetic error; the correct store-binding measurement is
-> **8,709 / 46 / 0.528%** (ARM 2 1,110 decided plus 5,478 WITHDRAWN excluded; ARM 3 7,599/0; ARM 1 absent).
+> **Correction trail — the baseline moved twice, by two different fixes.**
+> 1. **Withdrawn denominator (lead's fix, `59e64a2c5`).** The oracle's header contract says a WITHDRAWN
+>    row (`refused-r1-bare-leaf-unscoped`) is excluded from **both** numerator and denominator, but
+>    `a2++` ran at the call site before `scoreCall` classified it, so 5,478 refused r1 sites were being
+>    counted in DECIDED. Subtracting `a2With`: **14,187 / 0.324%** (the arithmetic error) →
+>    **8,709 / 46 / 0.528%** (ARM 2 1,110 decided + 5,478 WITHDRAWN excluded; ARM 3 7,599/0; ARM 1 absent).
+> 2. **Strict same-line+signature mapping (this lane).** The old oracle matched a call to a row by line
+>    **OR by name anywhere in the file**. That is right for an emission-fidelity oracle and wrong for a
+>    **store-binding** oracle: site by site it manufactured **1 FALSE WRONG** (`r3_hex_api.erl:103` calls
+>    `r3_hex_http:request/5`; the store's same-line row is **unbound**, but the fallback reached a local
+>    `request` row at line 26 bound to line 95 and called the site a wrong target) and **5 FALSE OKs**
+>    (`rebar_test_utils.erl:247,249` `top_level_deps`; `binomial_heap.erl:51,53` `merge`;
+>    `providers.erl:237` `get_providers_by_namespace` — no row at the cited line, matched to a same-name
+>    row elsewhere), and scored 22 WITHDRAWN sites and 15 ARM 3 control sites on another line's row. A
+>    store-binding question is answered by the row the store attributes to **THIS** line with **THIS**
+>    module+function; sites with **no same-line row for their signature** are scored **MISSES**, disclosed
+>    as **58** = **25** (same-signature row at ANOTHER line) + **33** (no row for the signature in the file
+>    at all — analyzer omissions), counted, not hidden. New baseline: **8,716 / 73 / 0.838%** (ARM 2
+>    **1,132** decided: 15 row-unbound + 58 no-row, 0 wrong target; ARM 3 **7,584**/0; WITHDRAWN **5,456**).
+>    Site-keyed crosswalk: `MAPPING-FIX-EVIDENCE.md` / `oracle-erlang-store.crosswalk.json`; old output
+>    preserved as `oracle-erlang-store.pre-strict.out.txt`.
 
-**Criterion 4 is PARTIAL, not MET, on the arm clause (LEDGER D12).** The PLAN's three arm names
-(plant-target / plant-text / control-open) are the registry's **falsification triad** — `plant-text`
-blanks the row's cited evidence line and must stop it reading OK. No second-lanes oracle runs that
-triad (no `plant-text` appears anywhere under `validation/second-lanes/` or `script/second-lanes/`, and
-no `FALSIFICATION` artifact exists for the ten lanes); what the erlang oracles print are measurement
-strata and **no erlang oracle has been falsified**. The measured wrong-rate stands as a measurement;
-the "3 control arms" certification does not.
+**D12 falsification triad — PASS (criterion 4's arm clause).**
+`validation/second-lanes/erlang/falsify-erlang-oracle.ts` (exit 0) runs against a 1:1 SQLite backup of
+the store and two corpus copies, and checks the originals' sha256 before/after:
+
+| arm | plant | result |
+|---|---|---|
+| **plant-target** | repoint 1,055 OK bound rows at a differently-named declaration | **1,055/1,055 caught as WRONG** · 0 refused · 0 false pass · 0 no-verdict · by arm ARM 2 n=1,055 caught=1,055. **7,530 unbound ARM 3 control OK rows are not repointable** and are disclosed as such (analogue of clojure 467 / scala 1,970); they are covered by plant-text. |
+| **plant-text** | blank the cited source line of each of the 8,585 OK rows | **8,585/8,585 stopped** (0 wrong · 0 unverifiable · 8,585 no longer decided) · **0 STILL-OK false passes** |
+| **control-open** | clean re-read of the copies | **8,600/8,600** row verdicts reproduce the baseline exactly · 0 extra |
+| **baseline** | oracle on the untouched store/corpus | matches the recorded 8,716 / 73 / 0.838% (ARM 1 0 · ARM 2 1,132 · ARM 3 7,584 · ARM 4 1) |
+
+The oracle emits **8,600 row verdicts** (8,585 ok · 15 wrong) for 8,658 decided call occurrences;
+58 occurrences share a row id with another occurrence (54 ARM 3 + 4 ARM 2 identical call texts on one
+line) and 4 lines carry two arity-distinct rows. `--verdicts <out.json>` does not move any printed
+aggregate (stdout identical with and without, checked), so the falsifier reads the same numbers the
+baseline prints. Artifact: `validation/second-lanes/erlang/FALSIFICATION.json`. The lead re-runs the
+falsifier before recording the D26 ruling.
 
 | arm (store-binding oracle, live store) | decided | wrong | what a pass means |
 |---|---|---|---|
 | 1 plant-target | 0 (**ABSENT**) | — | `-include("x.hrl")` bound to that corpus file |
-| 2 plant-plant | 6,588 | 45 unbound + 1 wrong target | `m:f(...)` bound to that function's symbol |
-| 3 control-open | 7,599 | 0 | `lists:map`/`io:format`/`gen_server:call` **not** bound to a project symbol |
-| 4 self-contradiction | — | **1** | row that is BOUND *and* stamped `isExternalTarget` |
-| WITHDRAWN | excluded | **5,478** | `refused-r1-bare-leaf-unscoped` — bound then withdrawn, not a mis-binding |
+| 2 plant-plant | 1,132 (of 6,588 visited) | 73 not bound (15 row-unbound + 58 no-row) + 0 wrong target | `m:f(...)` bound to that function's symbol |
+| 3 control-open | 7,584 | 0 | `lists:map`/`io:format`/`gen_server:call` **not** bound to a project symbol (605 no-row sites disclosed) |
+| 4 self-contradiction | — | **1** (0 calls) | row that is BOUND *and* stamped `isExternalTarget` |
+| WITHDRAWN | excluded | **5,456** | `refused-r1-bare-leaf-unscoped` — bound then withdrawn, not a mis-binding |
 
 **ARM 1 is ABSENT, not wrong, and is reported that way (LEDGER D14).** The store holds 281 `part_of`
 include rows and **zero** are bound anywhere in the store, because no `.hrl` carries a file-identity
@@ -1910,15 +1950,14 @@ population; it is not a wrong result.
 
 | oracle | reads | decided | wrong | rate | arms |
 |---|---|---|---|---|---|
-| `oracle-erlang-store.ts` (store-binding) | live store + corpus source scan | **8,709** | **46** | **0.528%** | ARM1 0 ABSENT · ARM2 1,110/46 (5,478 WITHDRAWN excluded) · ARM3 7,599/0 · ARM4 1 · WITHDRAWN 5,478 reachable |
+| `oracle-erlang-store.ts` (store-binding) | live store + corpus source scan | **8,716** | **73** | **0.838%** | ARM1 0 ABSENT · ARM2 1,132 decided (73 not bound: 15 row-unbound + 58 no-row, 0 wrong target; 5,456 WITHDRAWN excluded) · ARM3 7,584/0 · ARM4 1 · WITHDRAWN 5,456 reachable |
 | `oracle-erlang.ts` (store-free, emission fidelity) | corpus source scan only | **14,365** | **33** | **0.230%** | ARM1 150/0 · ARM2 6,607/33 · ARM3 7,608/0 |
 
 The store oracle re-read the post-fix store (re-indexed 04:03:04 ET): its store-wide WITHDRAWN bucket
-moved 7,480 → 7,449 while DECIDED/WRONG stayed identical, because the 2,045 rows ER-D51/ER-D53
-reclassified (2,025 `references` + 20 `implements`) were never ARM 2/ARM 3 `calls` or ARM 1 `part_of`
-rows and so were never in this oracle's denominator. Full witness:
-`validation/second-lanes/erlang/oracle-erlang-store.out.txt` (appended 04:xx re-run section) and
-`oracle-erlang.out.txt`.
+moved 7,480 → 7,449. Full witnesses:
+`validation/second-lanes/erlang/oracle-erlang-store.out.txt` (current strict baseline),
+`oracle-erlang-store.pre-strict.out.txt` (the superseded 8,709 baseline, kept for the correction trail)
+and `oracle-erlang.out.txt`.
 
 **The three traps were real and each one changed a number.**
 * **Trap 1 — no INNER JOIN on `source_symbol_id`.** This store writes two row-id shapes, and the second
@@ -1933,14 +1972,14 @@ rows and so were never in this oracle's denominator. Full witness:
   folding it in either direction is how a contradiction becomes a green number.
 * **Trap 3 — `refused-r1-bare-leaf-unscoped` is WITHDRAWN, not never-bound.** **7,449** rows live
   (5,467 `calls`, 1,710 `references`, 179 `uses`, 61 `implements`, 25 `instantiates`, 4 `imports`, 3
-  `exports`; 7,480 pre-re-index, 5,467 / 1,741 / 179 / 61 / 25 / 4 / 3); **5,478** of them are
+  `exports`; 7,480 pre-re-index, 5,467 / 1,741 / 179 / 61 / 25 / 4 / 3); **5,456** of them are
   reachable by ARM 2's decided set. They are excluded from the rate and printed as their own bucket:
   the r1 pass matched a bare leaf against the project-wide qualified-name table and the policy then
   **refused** the bind, with a reason. Charging them as mis-bindings would charge the store with a
   defect it does not have.
 
-**Two instrument bugs found and fixed before this number was quotable** (the campaign's recurring
-failure — every oracle was wrong several times and every time it was the INSTRUMENT):
+**Instrument bugs found and fixed before this number was quotable** (the campaign's recurring failure —
+every oracle was wrong several times and every time it was the INSTRUMENT):
 1. ARM 3's first draft asked whether ANY bound row sat on the call's *line*, and so condemned a correct
    **local** binding beside a correct external call on one line — `cth_retry.erl:152`
    `expand_groups(lists:reverse(Groups))` — 446 times. That is the source oracle's CORRECTION 3b, re-paid.
@@ -1948,6 +1987,20 @@ failure — every oracle was wrong several times and every time it was the INSTR
 2. A row bound to the WRONG symbol was counted in the BOUND bucket but forgotten in the numerator,
    silently removing the one real mis-binding (46 → 45). A wrong-target bind is the worst kind: it gives
    a confident answer pointing at the wrong file.
+3. **The file-wide name fallback** (the correction above): matching by name anywhere in the file turned
+   1 unbound site into a false wrong target, 5 no-row sites into false OKs, and pulled 22 withdrawn
+   sites / 15 ARM 3 sites onto another line's row. Strict same-line+signature matching is the fix;
+   no-row sites are scored misses and disclosed as 25 off-line + 33 absent.
 
-`npx tsc --noEmit` exits 0. Full witness: `validation/second-lanes/erlang/oracle-erlang-store.out.txt`.
-No analyzer file was modified.
+**Open defects named, not hidden.** 15 row-unbound wrong rows (listed in the oracle's ARM 2 offense
+list: `rebar_fetch.erl:22 lock`, `:91 needs_update`, `rebar_hex_repos.erl:72 anon_repo_config`,
+`rebar_pkg_resource.erl:299 anon_repo_config`, `rebar_prv_clean.erl:95 clean`,
+`rebar_prv_completion.erl:69 generate`, `rebar_prv_state.erl:37 to_list`, `r3_hex_api.erl:103 request`,
+`r3_hex_repo.erl:314 request`, `:318 request_to_file`, `r3_hex_tarball.erl:378 format_error`, `:628`/
+`:650 tokens`, `:733`/`:762 token`), 58 analyzer row omissions (25 off-line + 33 absent), and 22
+remote-call rows whose module IS declared in this corpus (14 resolver gaps + 8 analyzer spellings the
+corpus refutes — see the census split `remote-call-corpus-declared-resolver-miss` /
+`remote-call-corpus-module-lacks-declaration`). ER-D54's 2 dropped symbols remain open and outside
+this lane's scope.
+
+`npx tsc --noEmit` exits 0. No analyzer file was modified.
