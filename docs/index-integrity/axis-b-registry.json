@@ -108,8 +108,8 @@
       "decidedClosure": "825657 OK + 33 WRONG = 825690 decided; unverifiable 163; examined 825853"
     },
     "javascript": {
-      "wrongRate": 0.348815,
-      "wrong": 20023,
+      "wrongRate": 0.127502,
+      "wrong": 7319,
       "resolved": 57403,
       "corpus": "react (facebook/react.git|6ff2574); store .tmp-js-lane/bb-js-clean (repointed from bb-react-clean, same corpus, parse defect fixed)",
       "instrument": "validation/js-lane/verify_resolved.py",
@@ -125,7 +125,7 @@
         "note": "LODASH-REDERIVATION: 2,341 resolved = 706 OK + 108 WRONG + 1,527 unverifiable; wrong_rate = 108/814 = 13.27%, NOT 108/2,341 = 4.61% (the stored 4.61% is wrong/resolved). Also the store of record is the React store (codebase_git facebook/react.git), corpus lodash is the measured one."
       },
       "evidence": "validation/javascript-lane/JAVASCRIPT-CERTIFICATION-RECONCILIATION.md; validation/js-lane/verify_resolved_js.py",
-      "measuredAt": "2026-12-15 (re-measured read-only by the lane; Lead independently re-ran verify_resolved_js.py: 57403 = 37380 OK + 20023 WRONG + 0 unverifiable)",
+      "measuredAt": "2026-12-15 ~00:35 EST (same-file pass applied to the live store; results in validation/javascript-lane/out/js-wrong-after-samefile-2026-12-15.txt)",
       "historicalLodash": {
         "corpus": "lodash",
         "wrong": 108,
@@ -140,11 +140,11 @@
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.javascript = .tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db (React, 3903 js files, status partial)",
       "decided": 57403,
       "judgedPopulation": 57403,
-      "ok": 37380,
+      "ok": 50084,
       "unverifiable": 0,
       "population": 57403,
       "decisionState": "NOT-DONE",
-      "decisionStateReason": "re-measured 2026-12-15: wrong rate = 20,023 of 57,403 decided = 34.9% (React, language-scoped; 37,380 OK + 20,023 WRONG + 0 unverifiable; Lead re-ran verify_resolved_js.py and got the identical totals). NOT-DONE: store status partial (12 phase errors 12-13, --post cannot promote); criteria FAIL: 1 no-unknown (GAP 19,300, 94.3% names nothing any symbol declares \u2014 @flow parse boundary), 3 ambiguous PARTIAL, 5 both-directions FAIL (43 resolved prod->test: 30 renders + 13 contains; 3 symbol + 40 file-level), 7 resolved-correctly FAIL (34.9%). Three registry/instrument defects recorded: (a) corpus lodash vs React store; (b) wrongRate over resolved not decided; (c) the fleet bracket printed the lodash rate on the React line. The 12,704 same-file-rebindable wrong rows are NOT implemented; the 275 @flow files remain a ruled grammar boundary.",
+      "decisionStateReason": "re-measured 2026-12-15 after the same-file file-level rebind pass applied to the live store: the React wrong rate fell from 20,023/57,403 = 34.9% to 7,319/57,403 = 12.8% (12,705 rebound; 12,704 wrong->OK + 1 checker-blind contains; 0 new wrong, 0 rows lost). Criterion 7 still FAIL at 12.8%; criterion 5 has 43 prod->test resolved rows (needs a refuser pass for the file-level shape); the @flow parse boundary (92.7% of 275 files) caps the remaining GAP; store is partial (12 phase errors; --post cannot promote); GAP 19,300 classified (4,712 declared in own file, 2,637 in another syntax-error file, 9,573 own-file-non-top-level, 1,093 leaf present, 558 dispositioned, 590 member-access, 98 host-global, 39 name-absent).",
       "currentStore": {
         "edges": 310349,
         "resolved": 57403,
@@ -196,10 +196,36 @@
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "FAIL (43 resolved prod->test: 30 renders + 13 contains; 3 symbol + 40 file-level)",
         "6-all-kinds": "PASS (11 kinds emit)",
-        "7-resolved-correctly": "FAIL (20,023 of 57,403 wrong = 34.9%)",
+        "7-resolved-correctly": "re-measured after the same-file pass: 7,319 WRONG of 57,403 decided = 12.8% (was 20,023/57,403 = 34.9%); 12,705 rows rebound on the live store (basis js-same-file-file-level-rebind), 0 new wrong. Remaining wrong: 6,370 unreachable+none (@flow parse boundary), 753 unreachable+name-declared-elsewhere, 180 contains-line, 16 import/export. Criterion 7 still FAIL at 12.8%.",
         "8-no-regex": "PASS (0 live regex in real-javascript-analyzer.ts)",
         "9-best-perf": "PASS (7008 files, 0 error/timeout)",
         "10-coverage": "PASS (RAW 18.5% / NET 21.8%)"
+      },
+      "historicalRecorded": {
+        "wrong": 20023,
+        "resolved": 57403,
+        "decided": 57403,
+        "wrongRate": 0.348815,
+        "measuredAt": "2026-12-15 morning reconciliation",
+        "note": "superseded by the same-file pass: 20,023 -> 7,319 (34.9% -> 12.8%); 12,704 wrong->OK, 0 new wrong, 0 rows lost"
+      },
+      "sameFilePass": {
+        "applied": "2026-12-15 ~00:20 EST on the live store .tmp-js-lane/bb-js-clean (backup .tmp-js-lane/pre-same-file-rebind-backup.db)",
+        "module": "src/ast/js-file-level-same-file-rebind.ts (applyJsFileLevelSameFileRebind, basis js-same-file-file-level-rebind)",
+        "result": {
+          "scanned": 26386,
+          "rebound": 12705,
+          "notDeclaredHere": 7944,
+          "ambiguous": 403,
+          "importBound": 10,
+          "memberAccess": 574,
+          "alreadySameFile": 5235,
+          "noName": 0,
+          "reachableCurrentTarget": 117,
+          "crossModuleKind": 5207
+        },
+        "postRecheck": "57,403 = 50,084 OK + 7,319 WRONG + 0 unverifiable (was 37,380 OK + 20,023 WRONG); resolved 78,605 unchanged; 12,705 rows carry the basis",
+        "reading": "12,704 checker-WRONG rows became OK plus 1 contains row the checker called OK (getCacheForType:contains:16, a checker blind spot); 0 new wrong, 0 rows lost"
       }
     },
     "java": {

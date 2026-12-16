@@ -1,0 +1,131 @@
+[scope] fleet-line javascript population (source file is .js/.jsx/.mjs/.cjs): 57403
+[receipt] table total=340944  resolved rows=57403  rows examined=57403
+[receipt] OK — every resolved row was examined
+
+type            resolved  verified OK   WRONG  unverif
+------------------------------------------------------
+calls              22161        20929    1232        0
+uses               15977        11049    4928        0
+imports             6719         6703      16        0
+contains            5759         5579     180        0
+renders             3151         2994     157        0
+exports             2054         2054       0        0
+extends             1243          597     646        0
+instantiates         268          111     157        0
+overrides             61           61       0        0
+references            10            7       3        0
+------------------------------------------------------
+TOTAL              57403        50084    7319        0
+
+[receipt] OK+WRONG+UNVERIFIABLE = 50084+7319+0 = 57403 (must equal 57403)
+
+=== WRONG — the shapes (sample of up to 12 per type) ===
+
+uses  (4928 wrong)
+   fixtures/flight-ssr-bench/bench-server.js:43  -> 'Error' @ fixtures/ssr2/src/App.js   [no import path to the target's file; no reachable declaration of 'Error' either]
+   fixtures/flight-ssr-bench/bench.js:44  -> 'Error' @ fixtures/ssr2/src/App.js   [no import path to the target's file; no reachable declaration of 'Error' either]
+   packages/dom-event-testing-library/domEnvironment.js:25  -> '__DEV__' @ packages/react-devtools-cdt-mcp/fixtures/app/webpack.config.js   [no import path to the target's file; no reachable declaration of '__DEV__' either]
+   packages/react/index.experimental.development.js:65  -> 'A' @ flow-typed/environments/html.js   [no import path to the target's file; no reachable declaration of 'A' either]
+   packages/react/index.experimental.development.js:67  -> 'reducer' @ fixtures/nesting/src/store.js   [no import path to the target's file; no reachable declaration of 'reducer' either]
+   packages/internal-test-utils/shouldIgnoreConsoleError.js:4  -> '__DEV__' @ packages/react-devtools-cdt-mcp/fixtures/app/webpack.config.js   [no import path to the target's file; no reachable declaration of '__DEV__' either]
+   packages/react/index.experimental.js:64  -> 'A' @ flow-typed/environments/html.js   [no import path to the target's file; no reachable declaration of 'A' either]
+   packages/react/index.experimental.js:66  -> 'reducer' @ fixtures/nesting/src/store.js   [no import path to the target's file; no reachable declaration of 'reducer' either]
+   packages/react/index.fb.js:79  -> 'string' @ flow-typed/environments/bom.js   [no import path to the target's file; no reachable declaration of 'string' either]
+   packages/react/index.fb.js:80  -> '__DEV__' @ packages/react-devtools-cdt-mcp/fixtures/app/webpack.config.js   [no import path to the target's file; the name IS declared somewhere reachable: ['packages/react/src/ReactLazy.js']]
+   packages/react/index.js:12  -> 'Element' @ flow-typed/environments/dom.js   [no import path to the target's file; no reachable declaration of 'Element' either]
+   packages/react/index.js:13  -> 'ElementType' @ packages/react-devtools-shared/src/frontend/types.js   [no import path to the target's file; no reachable declaration of 'ElementType' either]
+
+imports  (16 wrong)
+   packages/internal-test-utils/ReactInternalTestUtils.js:12  -> 'simulateEventDispatch' @ packages/internal-test-utils/simulateBrowserEventDispatch.js   [import/export line does not name 'simulateEventDispatch']
+   packages/react-devtools-shell/src/perf-regression/app.js:7  -> 'Home' @ packages/react-devtools-shell/src/perf-regression/apps/index.js   [import/export line does not name 'Home']
+   packages/react-dom-bindings/src/shared/ReactDOMInvalidARIAHook.js:9  -> 'ariaProperties' @ packages/react-dom-bindings/src/shared/validAriaProperties.js   [import/export line does not name 'ariaProperties']
+   packages/react-devtools-shell/src/app/InspectableElements/InspectableElements.js:18  -> 'ObjectProps' @ packages/react-devtools-shell/src/app/InspectableElements/NestedProps.js   [import/export line does not name 'ObjectProps']
+   packages/react-devtools-shared/src/devtools/views/Components/Components.js:20  -> 'InspectedElementErrorBoundaryWrapper' @ packages/react-devtools-shared/src/devtools/views/Components/InspectedElementErrorBoundary.js   [import/export line does not name 'InspectedElementErrorBoundaryWrapper']
+   packages/react-devtools-shared/src/devtools/views/Components/Components.js:21  -> 'InspectedElementWrapper' @ packages/react-devtools-shared/src/devtools/views/Components/InspectedElement.js   [import/export line does not name 'InspectedElementWrapper']
+   packages/react-devtools-shared/src/devtools/views/Components/InspectedElementView.js:21  -> 'NativeStyleEditorWrapper' @ packages/react-devtools-shared/src/devtools/views/Components/NativeStyleEditor/index.js   [import/export line does not name 'NativeStyleEditorWrapper']
+   packages/react-devtools-shared/src/devtools/views/Profiler/Profiler.js:18  -> 'CommitFlamegraphAutoSizer' @ packages/react-devtools-shared/src/devtools/views/Profiler/CommitFlamegraph.js   [import/export line does not name 'CommitFlamegraphAutoSizer']
+   packages/react-devtools-shared/src/devtools/views/Profiler/Profiler.js:19  -> 'CommitRankedAutoSizer' @ packages/react-devtools-shared/src/devtools/views/Profiler/CommitRanked.js   [import/export line does not name 'CommitRankedAutoSizer']
+   packages/react-devtools-shared/src/devtools/views/SuspenseTab/SuspenseTab.js:26  -> 'InspectedElementErrorBoundaryWrapper' @ packages/react-devtools-shared/src/devtools/views/Components/InspectedElementErrorBoundary.js   [import/export line does not name 'InspectedElementErrorBoundaryWrapper']
+   packages/react-devtools-shared/src/devtools/views/SuspenseTab/SuspenseTab.js:27  -> 'InspectedElementWrapper' @ packages/react-devtools-shared/src/devtools/views/Components/InspectedElement.js   [import/export line does not name 'InspectedElementWrapper']
+   fixtures/nesting/src/shared/Clock.js:3  -> 'useTimer' @ fixtures/nesting/src/shared/useTime.js   [import/export line does not name 'useTimer']
+
+contains  (180 wrong)
+   flow-typed/environments/bom.js:478  -> 'DOMHighResTimeStamp' @ flow-typed/environments/bom.js   [contains line 478 is not the member's declaration line 479]
+   flow-typed/environments/bom.js:479  -> 'DOMHighResTimeStamp' @ flow-typed/environments/bom.js   [contains line 479 is not the member's declaration line 478]
+   flow-typed/environments/bom.js:486  -> 'DOMHighResTimeStamp' @ flow-typed/environments/bom.js   [contains line 486 is not the member's declaration line 478]
+   flow-typed/environments/cssom.js:9  -> 'StyleSheet' @ flow-typed/environments/cssom.js   [contains line 9 is not the member's declaration line 4]
+   packages/react-devtools-shared/src/inspectedElementCache.js:63  -> 'then' @ packages/react-debug-tools/src/ReactDebugHooks.js   [contains line 63 is not the member's declaration line 120]
+   packages/react-devtools-shared/src/inspectedElementCache.js:93  -> 'then' @ packages/react-debug-tools/src/ReactDebugHooks.js   [contains line 93 is not the member's declaration line 120]
+   packages/react-noop-renderer/src/createReactNoop.js:404  -> 'if' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/error.todo-hir_fn_type_mismatch_2.js   [contains line 404 is not the member's declaration line 63]
+   packages/react-noop-renderer/src/createReactNoop.js:425  -> 'Instance' @ packages/react-native-renderer/src/ReactFiberConfigFabric.js   [contains line 425 is not the member's declaration line 348]
+   packages/react-noop-renderer/src/createReactNoop.js:429  -> 'if' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/error.todo-hir_fn_type_mismatch_2.js   [contains line 429 is not the member's declaration line 63]
+   packages/react-server/src/ReactFizzClassComponent.js:130  -> 'if' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/error.todo-hir_fn_type_mismatch_2.js   [contains line 130 is not the member's declaration line 63]
+   packages/react/src/__tests__/ReactElementClone-test.js:31  -> 'render' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/error.todo-hir_unsupported_node_format.js   [contains line 31 is not the member's declaration line 10]
+   packages/react/src/__tests__/ReactElementValidator-test.internal.js:33  -> 'render' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/error.todo-hir_unsupported_node_format.js   [contains line 33 is not the member's declaration line 10]
+
+calls  (1232 wrong)
+   flow-typed/environments/bom.js:229  -> 'close' @ flow-typed/environments/node.js   [no import path to the target's file; no reachable declaration of 'close' either]
+   flow-typed/environments/bom.js:238  -> 'clear' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'clear' either]
+   flow-typed/environments/bom.js:575  -> 'get' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'get' either]
+   flow-typed/environments/bom.js:577  -> 'keys' @ packages/react-reconciler/src/ReactFiberReconciler.js   [no import path to the target's file; no reachable declaration of 'keys' either]
+   flow-typed/environments/bom.js:578  -> 'values' @ packages/scheduler/src/forks/SchedulerMock.js   [no import path to the target's file; no reachable declaration of 'values' either]
+   flow-typed/environments/bom.js:595  -> 'mark' @ packages/react-devtools-shared/src/PerformanceLoggingUtils.js   [no import path to the target's file; no reachable declaration of 'mark' either]
+   flow-typed/environments/bom.js:682  -> 'get' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'get' either]
+   flow-typed/environments/bom.js:685  -> 'set' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'set' either]
+   flow-typed/environments/bom.js:686  -> 'set' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'set' either]
+   flow-typed/environments/bom.js:687  -> 'set' @ packages/dom-event-testing-library/domEnvironment.js   [no import path to the target's file; no reachable declaration of 'set' either]
+   flow-typed/environments/bom.js:695  -> 'keys' @ packages/react-reconciler/src/ReactFiberReconciler.js   [no import path to the target's file; no reachable declaration of 'keys' either]
+   flow-typed/environments/bom.js:696  -> 'values' @ packages/scheduler/src/forks/SchedulerMock.js   [no import path to the target's file; no reachable declaration of 'values' either]
+
+extends  (646 wrong)
+   flow-typed/environments/html.js:267  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:736  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1011  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1236  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1318  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1322  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1326  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1330  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1334  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1338  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1340  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+   flow-typed/environments/html.js:1344  -> 'HTMLElement' @ flow-typed/environments/dom.js   [no import path to the target's file; the name IS declared somewhere reachable: ['flow-typed/environments/html.js']]
+
+renders  (157 wrong)
+   fixtures/fizz/server/render-to-stream.js:27  -> 'App' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/new-mutability/repro-mutate-new-set-of-frozen-items-in-callback.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/fizz/src/App.js']]
+   fixtures/fizz/server/render-to-string.js:26  -> 'App' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/new-mutability/repro-mutate-new-set-of-frozen-items-in-callback.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/fizz/src/App.js']]
+   fixtures/fizz/src/index.js:12  -> 'App' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/new-mutability/repro-mutate-new-set-of-frozen-items-in-callback.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/fizz/src/App.js']]
+   fixtures/ssr2/server/render.js:42  -> 'App' @ compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler/new-mutability/repro-mutate-new-set-of-frozen-items-in-callback.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/ssr2/src/App.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:48  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:79  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:89  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:96  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:106  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:117  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:122  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+   fixtures/legacy-jsx-runtimes/react-16/react-16.test.js:127  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; the name IS declared somewhere reachable: ['fixtures/legacy-jsx-runtimes/react-16/react-16.test.js']]
+
+instantiates  (157 wrong)
+   packages/react-client/src/ReactFlightClient.js:3617  -> 'ReadableStream' @ flow-typed/environments/streams.js   [no import path to the target's file; no reachable declaration of 'ReadableStream' either]
+   packages/react-client/src/ReactFlightClient.js:4806  -> 'constructor' @ flow-typed/environments/bom.js   [no import path to the target's file; no reachable declaration of 'constructor' either]
+   packages/react/src/__tests__/createReactClassIntegration-test.js:35  -> 'Component' @ compiler/fixtures/align-method-call-scope-range-sync.js   [no import path to the target's file; no reachable declaration of 'Component' either]
+   packages/react-server/src/ReactFlightReplyServer.js:1373  -> 'constructor' @ flow-typed/environments/bom.js   [no import path to the target's file; no reachable declaration of 'constructor' either]
+   packages/react-server/src/ReactFlightReplyServer.js:1474  -> 'ReadableStream' @ flow-typed/environments/streams.js   [no import path to the target's file; no reachable declaration of 'ReadableStream' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzViewTransition-test.js:62  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFloat-test.js:94  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js:150  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js:7861  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js:8648  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzShellHydration-test.js:59  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+   packages/react-dom/src/__tests__/ReactDOMFizzShellHydration-test.js:452  -> 'PassThrough' @ fixtures/flight-ssr-bench/render-helpers.js   [no import path to the target's file; no reachable declaration of 'PassThrough' either]
+
+references  (3 wrong)
+   packages/react-client/src/ReactFlightReplyClient.js:824  -> 'ReadableStream' @ flow-typed/environments/streams.js   [no import path to the target's file; no reachable declaration of 'ReadableStream' either]
+   packages/react-server/src/ReactFlightServer.js:4121  -> 'FormData' @ packages/react-client/src/ReactFlightReplyClient.js   [no import path to the target's file; no reachable declaration of 'FormData' either]
+   packages/react-server/src/ReactFlightServer.js:4197  -> 'ReadableStream' @ flow-typed/environments/streams.js   [no import path to the target's file; no reachable declaration of 'ReadableStream' either]
+
+=== WRONG BY REASON (whole population) ===
+     6370  unreachable file; no reachable declaration
+      753  unreachable file; name reachable elsewhere
+      180  contains line not declaration line
+       16  import/export line names other
