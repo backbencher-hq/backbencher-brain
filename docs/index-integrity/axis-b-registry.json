@@ -330,7 +330,7 @@
     "swift": {
       "wrongRate": 0.009008,
       "wrong": 75,
-      "resolved": 11515,
+      "resolved": 8326,
       "corpus": "Alamofire/Alamofire.git|e2b7fd (store .tmp-un8/swift; the old \"swift (Foundation/apple-platform)\" label was wrong - that is the domain of the imports, not the corpus)",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
@@ -447,7 +447,9 @@
         "8-no-regex": "PASS (0 regex literals in real-swift-analyzer.ts; M12 census names only ruby/r)",
         "9-best-perf": "PASS (recorded)",
         "10-coverage": "STATED (RAW 58.2% / NET 64.8% before round-12; 43.4% / 48.3% after the copy-tested pass)"
-      }
+      },
+      "storeResolved": 11515,
+      "resolvedNote": "resolved was the store-resolved count 11,515; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
     },
     "go": {
       "wrongRate": 0.01004571,
@@ -519,7 +521,7 @@
     "rust": {
       "wrongRate": 0.00018184,
       "wrong": 3,
-      "resolved": 14687,
+      "resolved": 16498,
       "corpus": "ripgrep",
       "instrument": "validation/rust-lane/verify_rust_whole_population.py",
       "storeStatus": "partial",
@@ -542,7 +544,9 @@
       "ok": 16495,
       "unverifiable": 2245,
       "decidedClosure": "16495 OK + 3 WRONG = 16498 decided; unverifiable 2245; examined 18743",
-      "storeMismatch": "the rust evidence page (RUST-WHOLE-POPULATION.md) is measured on the COMPLETE store .tmp-sa/rust (157/157 files, codebase_git BurntSushi/ripgrep|3e85c6c1; 31,877 rust edges / 18,743 resolved; WRONG 3 of 16,498 decided = 0.018%), while STORES.rust in the fleet instrument is .tmp-small-langs/bb-data-rust (status PARTIAL, 156/157 files, 27,005 rust edges / 20,116 resolved, fleet16 27,799/20,731). So the registry's 3/16,498 = 0.018% is the complete store's rate; the fleet line shows the partial store's counts beside it. The page also says the published 1.36% (303/22,345) was measured on the partial store. Same class as cpp/js/swift: rate corpus != STORES corpus."
+      "storeMismatch": "the rust evidence page (RUST-WHOLE-POPULATION.md) is measured on the COMPLETE store .tmp-sa/rust (157/157 files, codebase_git BurntSushi/ripgrep|3e85c6c1; 31,877 rust edges / 18,743 resolved; WRONG 3 of 16,498 decided = 0.018%), while STORES.rust in the fleet instrument is .tmp-small-langs/bb-data-rust (status PARTIAL, 156/157 files, 27,005 rust edges / 20,116 resolved, fleet16 27,799/20,731). So the registry's 3/16,498 = 0.018% is the complete store's rate; the fleet line shows the partial store's counts beside it. The page also says the published 1.36% (303/22,345) was measured on the partial store. Same class as cpp/js/swift: rate corpus != STORES corpus.",
+      "storeResolved": 14687,
+      "resolvedNote": "resolved was the store-resolved count 14,687; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
     },
     "ruby": {
       "wrongRate": 0.004352,
@@ -850,7 +854,8 @@
         "8-no-regex": "NOT MEASURED here (check run-cpp/lib-verify for source reading; the verifier READS SOURCE LINES - declared source-reading instrument)",
         "9-best-perf": "NOT MEASURED",
         "10-coverage": "stated: fmt 26,850/32,674 = 82.2%; nlohmann 70,744/83,282 = 85.0%"
-      }
+      },
+      "decided": null
     },
     "csharp": {
       "wrongRate": 3.366e-05,
@@ -1010,7 +1015,7 @@
     "dart": {
       "wrongRate": 0.03957109,
       "wrong": 9023,
-      "resolved": 234739,
+      "resolved": 228020,
       "corpus": "flutter",
       "instrument": ".tmp-dart/verify_dart.py",
       "storeStatus": "partial",
@@ -1030,7 +1035,9 @@
       "ok": 218997,
       "unverifiable": 6719,
       "judgedPopulation": 234739,
-      "decidedClosure": "218997 OK + 9023 WRONG = 228020 decided; unverifiable 6719; examined 234739"
+      "decidedClosure": "218997 OK + 9023 WRONG = 228020 decided; unverifiable 6719; examined 234739",
+      "storeResolved": 234739,
+      "resolvedNote": "resolved was the store-resolved count 234,739; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
     },
     "clojure": {
       "wrongRate": 0.00253144,
@@ -1122,7 +1129,7 @@
     "r": {
       "wrongRate": 0.00622084,
       "wrong": 8,
-      "resolved": 3960,
+      "resolved": 1286,
       "judgedPopulation": 1286,
       "corpus": "r ggplot2",
       "instrument": "validation/r-lane/verify_r_whole_population.py",
@@ -1274,7 +1281,9 @@
       "decided": 1286,
       "ok": 1278,
       "unverifiable": 2674,
-      "decidedClosure": "1278 OK + 8 WRONG = 1286 decided; unverifiable 2674; examined 1286"
+      "decidedClosure": "1278 OK + 8 WRONG = 1286 decided; unverifiable 2674; examined 1286",
+      "storeResolved": 3960,
+      "resolvedNote": "resolved was the store-resolved count 3,960; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
     }
   },
   "_quotableCount": 10,
@@ -1282,7 +1291,7 @@
   "_note2026_12_11": "R's guard was established as having NEVER RUN: the store was built with --skip-post-processing, so the wired `refused-production-to-test-declaration` refusal in parallel-indexer.ts was unreachable in practice while reading as complete. Re-running `bb index --post` fired it (391 rows refused), the resolved production->test population went to ZERO, and the language rate fell 19.079% -> 1.651% (12/727 decided). This is the campaign's clearest instance of the 'wired but never executed' failure mode: the code was correct, the call site existed, and the store still carried the defect because the phase that contains the call never ran. Store STATUS was 'partial', which is what should have been a stop sign for quotability; the earlier measurement quoted a --skip-post-processing store as COMPLETE.",
   "_storePaths": "The registry carries NO per-entry store path; the language->store map is script/m14/axis-b-type-coverage.ts STORES (lines 88-130), which is the map the fleet instrument measured. Verified 2026-12-15: all 15 TOP-15 paths exist and open readonly. Duplicate stores exist for the same corpus on disk (e.g. r: .tmp-r-lane 2.58GB mtime 12-15 vs .tmp-un4 older; kotlin: .tmp-un3 vs .tmp-un8/.tmp-kverify; scala: .tmp-scala-lane 281 files complete vs a newer .tmp-small-langs/bb-data-scala store of 20,463 files that reads partial); the registry entry for scala measures the 281-file .tmp-scala-lane store named in validation/scala-lane/SCALA-WHOLE-POPULATION.md, NOT the 20,463-file store.",
   "_note2026_12_15": "RE-MEASURED AGAINST THE STORES 2026-12-15 (readonly, project-id row of brain_index_status, store paths from axis-b-type-coverage.ts STORES). Seven of the fifteen TOP-15 stores read status='partial' - typescript, javascript, kotlin, rust, csharp, dart, r - while this file recorded storeStatus:'complete' for all 18 entries. The QUOTABLE rule above makes state QUOTABLE require storeStatus complete, so those seven are moved off QUOTABLE and carry a partialReason with the measured cause. Also moved off QUOTABLE: go, whose recorded 1.005% wrong-rate (GO-FINAL.md, mtime 2026-12-15 08:58) predates the same-package rebind rows written at 09:24 and 13:38 that day (15,210 rows carry bindingBasis='go-same-package-scope'). The go-same-package rebind (src/ast/go-same-package-rebind.ts, commit 6633f315f) bound a package-qualified type or a same-directory struct FIELD/METHOD or a _test.go declaration to a same-directory symbol: measured 2,713 rows with a dotted metadata.qualifiedType, 7,129 rows targeting a method/property, 1,525 rows targeting a test file, union 9,167 of 15,210 (60.3%). Source-verified examples: client/allocrunner/interfaces/runner.go:37 '*state.State' bound to field 'State map[string]string' at task_lifecycle.go:86; client/agent_endpoint.go:81 monitor -> method 'Read' at client/meta_endpoint.go:90; client/rpc.go:50 'structs.StreamingRpcHandler' bound to a same-file method of the same name; task_lifecycle.go:124 'drivers.DriverNetwork' bound to its own field; api/error_unexpected_response_test.go:217 'http.ResponseWriter' bound to a test-file property. Criterion 2 STRICT READING: measured across the 8 previously certified stores, 0 GAP rows carry metadata.bindingPolicy in ANY store (typescript 0/2,678, java 0/7, kotlin 0/5,045, go 0/7,368, csharp 0/1,930, elixir 0/79, r 0/2,344; swift GAP 0). The literal per-row predicated text in GOAL-STATE line 15 therefore fails for every language with GAP>0, and passes only where GAP is zero (swift). GAP rows do carry reasonCode in some stores (go 7,362/7,368; elixir 79/79; r 2,327/2,344; kotlin 192/5,045; 0 in typescript/java/csharp); 17 r symbol rows carry an empty-string reasonCode and 60 of 62 r file-level rows carry none (77 of 2,406). The checker script/m14/axis-b-coverage.ts does NOT open any store: it validates the registry against itself (arithmetic, instrument file exists, state/storeStatus consistency) and printed '15 of 15 QUOTABLE' while using a stale TOP15 list containing clojure where the fleet instrument has r. Its TOP15 is corrected to the canonical axis-b-type-coverage.ts list and it now reads the stores' status (with a printed caveat when it cannot). A green tick from it is a registry-consistency result, not a store-health or criterion result. SWIFT: its own mislabelledGap field states criterion 1 is NOT a pass, and the store confirms 4,542 refused-r1-bare-leaf-unscoped rows (mislabelled by_design, not GAP) -> swift decisionState moved CERTIFIED -> NOT-DONE. JAVA and ELIXIR remain CERTIFIED only under the campaign's class-level criterion-2 reading; under the literal per-row 'every unresolved row carries a bindingPolicy' predicate they fail (0/17 java GAP rows, 0/79 elixir GAP rows carry bindingPolicy). GO coverage.net 0.0 was an artefact and is corrected to 0.509 (128,823/(314,300-61,190)). TEST-CLASSIFICATION DEFECT (measured 2026-12-15): the canonical predicate src/ast/test-classification.ts compares directory segments by exact equality, so real test directories that merely contain test vocabulary are is_test_file=0: csharp `Newtonsoft.Json.Tests` 574 files, dart `integration_tests`/`flutter_test`/`test_fixes`/`test_driver`/`integration_test` 599, java `guava-tests` 118 + `test-super` 6, kotlin `exposed-*-tests` 4, javascript `test-utils` 2. This is what makes C#'s 2 prod->test `decorates` rows: their source file Src/Newtonsoft.Json.Tests/Issues/Issue0198.cs carries [Test] but is_test_file=0. See DEFECT-LEDGER TEST-CLASS. Not fixed: changing the classifier changes the M57 corpus-identity classifierEpoch and turns T1/T4/T5 evidence RED until a re-index + re-stamp. CORPUS MISMATCHES (measured 2026-12-15): cpp's top-level rate (0.14%, 102/70,744) is the nlohmann-scoped corpus while the fleet instrument measures the fmt store (27,139 resolved) - both complete and the note names both, but the fleet bracket prints the nlohmann rate on the fmt line; a `corpora` object was added. javascript's stored corpus is `lodash` (rate 108/2,341) while STORES.javascript is the React store (facebook/react.git) - the rate and the store are different corpora. swift's stored corpus label says 'swift (Foundation/apple-platform)' while STORES.swift is Alamofire (.corpus3/swift-alamofire). C's registry resolved 93,871 is the 12-10 figure; fleet16 reads 93,794 / GAP 7,662.",
-  "_fieldNote": "FIELD SEMANTICS, stated so a reader does not misread a row: `resolved` is the DENOMINATOR of the quoted wrong rate (the DECIDED rows the instrument judged), NOT the store's resolved-edge count. The store's resolved count is printed by script/m14/axis-b-type-coverage.ts and differs (e.g. java: registry resolved/decided 196,029 vs store symbol-resolved 281,752). `wrongRate` is wrong/resolved(decided), not wrong/store-resolved. `judgedPopulation` is the rows EXAMINED (decided + unverifiable), so judgedPopulation >= resolved in most entries (r is the exception: judged 1,286 < decided 3,960 because only 1,286 of its 3,960 decided rows were decidable - see r.coverage.caveat). `gap.total` is the symbol-sourced GAP; the fleet instrument's GAP column also includes file-level GAP rows, so elixir's fleet GAP 81 = 79 symbol + 2 file-level whereas this entry recorded 79.",
+  "_fieldNote": "FIELD SEMANTICS, stated so a reader does not misread a row: `resolved` is the DENOMINATOR of the quoted wrong rate (the DECIDED rows the instrument judged), NOT the store's resolved-edge count. The store's resolved count is printed by script/m14/axis-b-type-coverage.ts and differs (e.g. java: registry resolved/decided 196,029 vs store symbol-resolved 281,752). `wrongRate` is wrong/resolved(decided), not wrong/store-resolved. `judgedPopulation` is the rows EXAMINED (decided + unverifiable), so judgedPopulation >= resolved in most entries (r is the exception: judged 1,286 < decided 3,960 because only 1,286 of its 3,960 decided rows were decidable - see r.coverage.caveat). `gap.total` is the symbol-sourced GAP; the fleet instrument's GAP column also includes file-level GAP rows, so elixir's fleet GAP 81 = 79 symbol + 2 file-level whereas this entry recorded 79. 2026-12-15: every entry now carries `decided` = ok + wrong, `ok`, `unverifiable`, and `judgedPopulation`; `resolved` is kept equal to `decided` (the denominator) and the store's resolved-edge count is `storeResolved` where the two differ. cpp has no decided column because its checker is refutation-only (0 OK by design).",
   "_denominatorAudit": "measured 2026-12-15 against the evidence pages: fourteen entries store `resolved` = DECIDED and close wrong/resolved; FOUR violate the written contract (wrong_rate = wrong/(ok+wrong)): javascript stores 4.61% = 108/2,341 (wrong/resolved) while its own instrument header gives the honest 108/814 = 13.27%; python stores 0.23% = 9/3,947 while 9/3,575 = 0.252%; dart stores 3.84% = 9,023/234,739 while 9,023/228,020 = 3.957%; and swift's `resolved` field holds the OK count 3,652 (decided 3,727, examined 3,804; its 2.012% closes on 3,727). The four carry a `decidedDenominator` object; the stored wrongRate for javascript/python/dart is the wrong/resolved figure and must not be quoted as the contract rate. The fleet instrument bracket computes `wrong / (judgedPopulation ?? resolved)`, so for go it printed '0.812% of 93,131 judged' (that is wrong/EXAMINED, not wrong/decided 75,256) \u2014 a presentation defect, not a rate: go's 1.005% = 756/75,256 is the contract rate. wrongRate is left as recorded for the audit trail; the contract rate is wrongRate when resolved==decided, else decidedDenominator.contractRate.",
   "_bracketFix2026_12_15": "script/m14/axis-b-type-coverage.ts bracket FIXED 2026-12-15 (commit 180bfe25e): it computed `wrong / (judgedPopulation ?? resolved)` (wrong/examined) and now divides by `decided`, labels it, self-checks ok+wrong==decided, and falls back to `resolved, NOT decided` only with that explicit label when no decided column exists (cpp). Every top-15 entry now carries ok/decided/unverifiable/judgedPopulation; wrongRate = wrong/decided."
 }
