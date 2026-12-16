@@ -4933,3 +4933,74 @@ Not done this round and still standing: `.apply-guards --apply` on quiescent sto
 scala lock (`.tmp-small-langs/bb-data-scala/.../.index.lock`, pid 3 dead, kind wipe+index) needs a
 decision, not a silent clear; `dist` rebuild blocked by memory headroom and unindexed src commits;
 scratch cleanup (`.audit*`, `.fleet*`, `.dart-pre-clean.db`, `.tmp-*`) last.
+
+---
+
+## 75. ROUND 29 — ALL SIX "CERTIFIED" LANES RE-MEASURED NOT-DONE; ONE LIVE REGEX IN R; C++ RATE NOT COMPUTABLE; TEST-CLASS BLIND SPOT RECORDED (2026-12-15 evening)
+
+Round-29 reconciliation pages: `validation/<lang>-lane/<LANG>-CERTIFICATION-RECONCILIATION.md` for
+kotlin, csharp, r, ruby, javascript, python, elixir, typescript, java, swift; C/C++ by the Lead in
+`validation/c-lane/` and `docs/index-integrity/measurements/CPP-*`. Every top-15 entry in
+`axis-b-registry.json` now carries `ok/decided/unverifiable/judgedPopulation`, `criterionStatus`,
+`decisionState`, `decisionStateReason`, `evidence`, `measuredAt`; `resolved` == `decided` with
+`storeResolved` holding the store count. Checker re-run: **4 of 15 QUOTABLE (ruby, python, c, cpp)** —
+and cpp's rate is a refutation-only wrong/resolved figure, not a decided rate.
+
+**Measured verdict changes (all NOT-DONE as recorded):**
+- java: criterion 2 strict FAIL (0/17 bindingPolicy; 16/17 no disposition), criterion 7 FAIL/UNPROVEN
+  (pre-guard store: 44.02%; 520 extends→constructor, 814 overrides→property, 48 this.* cross-owner;
+  checker 7/10 kinds; no CONTROL-OPEN arm).
+- r: criterion 2 strict FAIL (77/2,406) AND criterion 8 strict FAIL — **1 live regex at
+  `src/ast/real-r-analyzer.ts:1107`** (M12 census confirmed; introduced by 05ea1f495).
+- swift: re-measured 75/8,326 = 0.901% (was 75/3,727 = 2.01%); criteria 1/5/7 FAIL; round-12 narrow
+  pass copy-tested (3,501 withdrawn, 578 bound, 700 decorates re-disposed; falsifier 14/14; not wired).
+- go: 8,495 provably wrong of 15,210 rebinds; sound fix + undo script + falsifier landed by go-repair
+  (production re-post pending); rate 1.005% pre-dates the rebind.
+- typescript: 33/825,690 = 0.0040% adjudicated (32 alias nested picks; root cause
+  `typescript-alias-rebind.ts:214-218 ORDER BY line_start`); naive 337/825,690; store partial.
+- elixir: 14/3,960 = 0.354% (10 new module-mismatch wrongs); falsifier 31/31.
+- python: 93/3,090 = 3.010% (receiver-root audit: 134 dotted r1 rows, 89 wrong/45 right, 88 net new);
+  criterion 7 FAIL; 10 kinds.
+- javascript: React store 20,023/57,403 = 34.9%; the stored 4.61% was a lodash rate on a React store.
+- c: 60/93,796 = 0.064% re-run clean (control 67/67).
+- cpp: refutation-only checker (OK=0) — wrong/(ok+wrong) not computable; two complete corpora
+  (fmt 0.32%, nlohmann 0.14%) recorded separately.
+- kotlin/csharp/r/typescript: partial stores; --post cannot promote (0 updateIndexStatus in
+  runPostProcessing).
+
+**Fixed this round:** fleet instrument bracket now divides by `decided` (`180bfe25e`); registry
+`_denominatorAudit` + `_bracketFix2026_12_15` + `_note2026_12_15`; C++ `corpora` object; swift corpus
+label Alamofire; test-classification blind spot recorded in DEFECT-LEDGER TEST-CLASS.
+
+**Work items, priority order:**
+1. **go** — go-repair's sound pass + undo script: run the production re-post when the store is quiet,
+   re-measure the wrong rate after the repair (the recorded 1.005% pre-dates the rebinds).
+2. **criterion 2** — owner decision: amend the wording to name `bindingPolicy` OR `reasonCode` /
+   disposition (java's recommended option (a)), or backfill `bindingPolicy` for every GAP row; 0 GAP
+   rows carry it in any store. Strict reading fails java, r, csharp, python, swift, ts, elixir, c.
+3. **R** — remove the live regex at `real-r-analyzer.ts:1107` (charCode loop like `isPart` at 1787)
+   and backfill the 77/2,406 GAP rows lacking a reasonCode.
+4. **typescript** — fix `typescript-alias-rebind.ts:214-218` to prefer the module-level declaration;
+   re-measure the 28 unadjudicated multi-decl picks; re-run the plant control on the current population.
+5. **java** — decide the pre-guard store: the 44.02% pre-guard rate, the 4 jimfs Feature rows, and the
+   structural target-kind faults (520/814/56/48); backfill reasonCode on the 17 GAP rows on a copy.
+6. **cpp** — the checker has no affirm column (OK=0). Criterion 7's decided denominator cannot be
+   computed; needs an affirm rule or the owner accepts a declared refutation-only rate.
+7. **test-classification** — fix `src/ast/test-classification.ts` directory matching (`.Tests`,
+   `-tests`, `_tests`, `test_*`, `test-*`) with an M57 re-index + re-stamp; csharp's criterion 5 rows,
+   dart 599, java 124, kotlin 4, js 2 depend on it.
+8. **partial stores (kotlin, csharp, r, typescript, javascript, dart, rust)** — full rebuild vs owner
+   ruling on `partial` with derived rows present. --post cannot promote.
+9. **criterion 5** — python (4 decorates), swift (one-way direction: resolved test→prod 2,823),
+   javascript (43), r (42 blocks), csharp (2) — decide the per-lane disposition.
+10. **swift** — wire `swift-module-scope-r12.ts` after `applySwiftModuleScopeRestore` in
+    parallel-indexer.ts (Lead's file) and re-post; re-measure the rate (75/8,326 → ~75/5,403 after).
+11. **javascript** — 12,704 same-file-rebindable wrong rows not implemented; `@flow` boundary ruled.
+12. **csharp** — 27 `decorates` GAP rows need attribute-suffix elision (`JsonConstructorAttribute`).
+13. **ruby** — 20 wrong `imports` (require bound to a same-named method); 21/21 note withdrawn.
+14. **elixir** — fix the 10 module-mismatch calls (`r2-module-qualified-call-resolved-through-its-own-module`)
+    and the 4 `@type`-target calls.
+15. **python** — fix the 88 receiver-root wrongs (check receiver root against imports) and the 4
+    decorates rows; backfill 47 GAP rows lacking reasonCode.
+16. **housekeeping** — `.apply-guards --apply` on quiescent stores; stale scala lock decision; scratch
+    cleanup (`.audit*`, `.tmp-*`, `tmp/swift-lane16`) last.
