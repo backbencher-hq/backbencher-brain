@@ -2420,7 +2420,7 @@ The measured verdict on each language differs from the recorded one:
   python 9/3,947 → 9/3,575; dart 9,023/234,739 → 9,023/228,020; swift OK vs decided) and in cpp
   (refutation-only: 0 OK).
 - **Corpus-identity mismatches**: javascript lodash-vs-React store; swift "Foundation/apple-platform"
-  vs Alamofire; cpp nlohmann-reate-vs-fmt STORES (two complete corpora); typescript git identity
+  vs Alamofire; cpp nlohmann-vs-fmt STORES (two complete corpora); typescript git identity
   vscode vs repo.
 - **Fleet instrument bracket** prints `wrong / (judgedPopulation ?? resolved)` (wrong/examined, not
   wrong/decided): go line shows 0.812% of 93,131 where the contract rate is 1.005% of 75,256.
@@ -2433,7 +2433,7 @@ The measured verdict on each language differs from the recorded one:
   calls; only the parse path writes the status word. So all 7 partial stores stay `partial`.
 - **criterion 2 wording**: 0 GAP rows carry `bindingPolicy` in any store; it is an open owner decision
   (amend criterion to name `reasonCode`/disposition, or backfill `bindingPolicy`). R now FAILs
-  strict; csharp/flutter etc. depend on it.
+  strict; csharp and others depend on it.
 
 **Registry state after round 29:** each entry carries `criterionStatus`, `decisionState`,
 `decisionStateReason`, `currentMeasurement`/`coverage`/`gap`, a `decidedDenominator` correction where
