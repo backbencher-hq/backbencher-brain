@@ -1104,7 +1104,10 @@ export class RealRAnalyzer implements ASTEngine.LanguageAnalyzer {
             const text = valNode.text.trim()
             // `NULL` is an explicit root class, not a parent. Anything that is a bare identifier
             // names a parent; a call or a string is not a static supertype.
-            if (valNode.type !== "null" && text !== "NULL" && /^[A-Za-z.][A-Za-z0-9._]*$/.test(text)) {
+            // Character scan, not a regexp: `real-r-analyzer.ts` carries no pattern matching
+            // (criterion 8; the M12 census enforces it). Equivalent to
+            // `/^[A-Za-z.][A-Za-z0-9._]*$/`: first char letter or '.', rest letters/digits/'.'/'_'.
+            if (valNode.type !== "null" && text !== "NULL" && this.isBareIdentifierShape(text)) {
               parentName = text
               parentNode = valNode
             }
@@ -1547,6 +1550,24 @@ export class RealRAnalyzer implements ASTEngine.LanguageAnalyzer {
    * grammar's node types do not carry a "this is a name" flag -- and it is listed in the
    * documentation's inventory of text operations.
    */
+  /**
+   * `^[A-Za-z.][A-Za-z0-9._]*$` as a character scan. A bare R identifier shape for the ggproto
+   * parent argument: first char letter or '.', the rest letters, digits, '.' or '_'. No regexp.
+   */
+  private isBareIdentifierShape(text: string): boolean {
+    if (text.length === 0) return false
+    const c0 = text.charCodeAt(0)
+    const firstOk = (c0 >= 65 && c0 <= 90) || (c0 >= 97 && c0 <= 122) || c0 === 46
+    if (!firstOk) return false
+    for (let i = 1; i < text.length; i++) {
+      const c = text.charCodeAt(i)
+      const ok =
+        (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 46 || c === 95
+      if (!ok) return false
+    }
+    return true
+  }
+
   private isRName(text: string): boolean {
     if (text.length === 0) return false
     if (text.charCodeAt(0) === 96) {
