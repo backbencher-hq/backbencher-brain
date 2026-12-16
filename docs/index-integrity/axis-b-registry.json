@@ -5,16 +5,16 @@
   "_checkedAt": "2026-12-15",
   "languages": {
     "typescript": {
-      "wrongRate": 2e-06,
-      "wrong": 1,
-      "resolved": 665491,
+      "wrongRate": 3.997e-05,
+      "wrong": 33,
+      "resolved": 825690,
       "corpus": "vscode",
       "instrument": "validation/typescript-lane/verify_ts_whole_population.py",
       "storeStatus": "partial",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "resolved 1,115,208 -> 1,239,512 (+124,304) is a RESOLVED CORRECTION, not a coverage gain; the 1,315 difference from the 125,619 restore is another pass (override self-edge) and reconciles exactly. GAP moved only for the declaration arm (3,565).",
-      "judgedPopulation": 665633,
-      "evidence": "validation/typescript-lane/TYPESCRIPT-WHOLE-POPULATION.md",
+      "judgedPopulation": 825853,
+      "evidence": "validation/typescript-lane/TYPESCRIPT-CERTIFICATION-RECONCILIATION.md; validation/typescript-lane/TYPESCRIPT-WHOLE-POPULATION.md",
       "perType": {
         "contains": "0.000% (0/198662)",
         "references": "0.000% (0/190732)",
@@ -41,7 +41,62 @@
         "net": 0.803
       },
       "partialReason": "measured 2026-12-15 in .tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82a4f378cedebb6aef/brain.db: status=partial, time_updated 2026-12-09T05:44:05Z, 25 errors (13 parse + 12 across relationships/enrichment/gravity/health/integrity/contentFts), 4 runs (last a noop). DERIVED DATA GENUINELY ABSENT: 0 relationship role rows, 0 brain_project_health rows, no brain_symbol_content_fts table. 7,866 stored files vs 8,577 .ts/.tsx in .corpus2/vscode-complete: 711 absent, all explained by the indexer default ignore patterns (701 /generated/, 9 .d.ts, 1 generated-name); 0 unexplained. --post never writes brain_index_status.status so it cannot promote.",
-      "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence."
+      "decisionStateReason": "re-measured 2026-12-15: NOT CERTIFIED / NOT QUOTABLE. Recorded 1/665,491 = 0.0002% is stale; adjudicated 33 wrong of 825,690 decided = 0.0040% (32 alias-pass nested picks over a module-level export + 1 non-alias overrides [key]); naive checker 337/825,690 = 0.041%. Criterion 7 FAILS; criterion 9 partial; store partial (25 errors: 13 parse:Timeout + 12 post-phase; 13 timeout files RECOVERED); derived data absent (role 0, brain_project_health 0, taint 0, analysis_run 0, semantic_embedding 0, no FTS); --post cannot promote (0 updateIndexStatus in runPostProcessing). The alias pass (script/apply-guards.ts, not wired in parallel-indexer) has root cause src/ast/typescript-alias-rebind.ts:214-218 ORDER BY s.line_start IS NULL, s.line_start LIMIT 1 - earliest line, never module-level-first. The 12-15 'CERTIFIED 10/10' page wording is withdrawn.",
+      "measuredAt": "2026-12-15 (re-measured read-only; TYPESCRIPT-CERTIFICATION-RECONCILIATION.md, commit 8e4af8535)",
+      "historicalRecorded": {
+        "wrong": 1,
+        "resolved": 665491,
+        "wrongRate": 2e-06,
+        "measuredAt": "2026-12-10",
+        "note": "superseded: 1/665,491 is the 12-10 checkpoint; re-run of verify_ts_whole_population.py on today's store gives 825,690 decided / 337 wrong"
+      },
+      "decided": 825690,
+      "ok": 825353,
+      "unverifiable": 163,
+      "population": 825690,
+      "wrongScopeNote": "adjudicated confirmed wrong 33 of 825,690 decided (0.0040%): 1 non-alias overrides [key] + 32 alias rows picking a nested member over a module-level export. Naive checker 337/825,690 = 0.041% (336 of 337 are alias rows whose reason is a checker blind spot: occurrences() searches the original name and cannot see `import {X as Y}`). Unadjudicated 28 multi-decl module-level picks. File-level 413,657 resolved rows are NOT covered by the wrong-rate checker at all.",
+      "criterionStatus": {
+        "1-no-unknown": "FAIL literal per-row / PASS class-level (GAP 3,382 itemised, 0 name a project symbol; 0 carry a per-row disposition key)",
+        "2-no-unexplained": "FAIL literal per-row (3,382 GAP rows carry no bindingPolicy and 0 carry reasonCode) / PASS class-level (contract closes)",
+        "3-no-ambiguous": "PASS (ambiguous-name-only 0; 570 basisless bound rows named)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "PASS on test (prod->test 0 both arms; 182,287 unresolved test-file rows unmeasured)",
+        "6-all-kinds": "PASS (12 kinds; exact sum)",
+        "7-resolved-correctly": "FAIL - recorded 1/665,491 = 0.0002% is STALE; adjudicated 33/825,690 = 0.0040% confirmed wrong (32 alias nested picks + 1 non-alias); naive checker 0.041%; plant control NOT re-run on today's population; file-level rows uncovered",
+        "8-no-regex": "PASS with declared exception (source-text alias/ambient reads; parser-based)",
+        "9-best-perf": "PARTIAL (run data recorded; no regression baseline)",
+        "10-coverage": "STATED (RAW 72.2% / NET 80.3%; external 10.1%; GAP 0.197%)"
+      },
+      "aliasPassDefect": {
+        "rows": 415,
+        "nestedPicks": 32,
+        "naiveWrong": 337,
+        "adjudicatedWrong": 33,
+        "naiveRate": 0.00041,
+        "adjudicatedRate": 4e-05,
+        "rootCause": "src/ast/typescript-alias-rebind.ts:214-218 symbolIn ORDER BY s.line_start IS NULL, s.line_start LIMIT 1 - earliest line never prefers module-level export",
+        "examples": [
+          {
+            "src": "base/common/path.ts::basename",
+            "rows": 3,
+            "picked": "196 method",
+            "right": "1583 export const basename"
+          },
+          {
+            "src": "base/common/resources.ts::dirname",
+            "rows": 10,
+            "picked": "85 method",
+            "right": "366 export const dirname"
+          },
+          {
+            "src": "server/node/remoteExtensionHostAgentCli.ts::run",
+            "rows": 1,
+            "picked": "69 method",
+            "right": "187 export async function run"
+          }
+        ],
+        "note": "the alias pass is not wired in src/ast/parallel-indexer.ts; its 415 rows entered via script/apply-guards.ts; fix not applied (out of lane write scope)"
+      }
     },
     "javascript": {
       "wrongRate": 0.348815,
@@ -145,7 +200,7 @@
       "corpus": "guava",
       "instrument": "validation/java-lane/verify_java_source_population.py",
       "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "state": "RECORDED-NOT-QUOTABLE",
       "coverage": {
         "ofComparable": 0.044,
         "ofAllResolved": 0.0286,
@@ -154,26 +209,30 @@
       },
       "note": "TWO INSTRUMENTS, REPORTED SEPARATELY AND NEVER AVERAGED.\n\n(1) SOURCE-POPULATION over the seven source-decidable types: 204,958 examined, 196,029 decided, 1 WRONG = 0.001%, 8,929 UNVERIFIABLE (4.36%). This replaces SAMPLE-NOT-RATE and covers the 2.9% that the javac oracle cannot reach. Per type: contains 85,194 decided / 0 wrong; references 83,877 / 1; uses 15,993 / 0; imports 8,490 / 0; extends 1,899 / 0; implements 523 / 0; exports 53 / 0.\n\n(2) JAVAC CONSTANT-POOL ORACLE over calls/instantiates: 6,240 compared, 1,639 WRONG = 26.27% after the C1 untyped-receiver refusal (was 44.02%, of which 506 rows were oracle false positives because a nested class has owner Outer$Nested and no file FQN can equal that, so genuine was 3,133/37.90%). Paired 0 OK->WRONG, 2,000 wrong removed for 26 OK = 98.7% precision.\n\nNOT COMPARABLE AND NOT AVERAGED: one is a text-plus-package check over 196k rows; the other is an owner-resolution oracle over 6k. Averaging them would produce a number that describes nothing.\n\nTHE CONTROL FOUND THREE THINGS. (a) Wrong corpus root made 119,764 of 204,958 rows 'source-unreadable' - a 58% UNVERIFIABLE shape that would have silently capped coverage at 42%. (b) The control itself scored by arithmetic rather than by verdict, reporting 151 false passes of 300, because a repointed contains row becomes UNVERIFIABLE (a refusal) not WRONG (a catch). (c) One survivor class remains and is MEASURED rather than tuned away: a references plant moving to a same-named symbol declared in the row's own file survives. Of 99,870 references/uses rows, 28,978 are cross-file and only 52 are cross-file while the source file declares that name, so a lexical rule would touch 0.05% of the type and risks the legitimate majority. After all three corrections: PLANT-TARGET 0 unexplained false passes, PLANT-TEXT 300/300.\n\nSTRENGTHENED: references/uses now verify PACKAGE LOCALITY - a qualified access (Integer.MAX_VALUE, CaseFormat.LOWER_UNDERSCORE) names one package, and a target in a different package is refuted by the source text. That produced the single WRONG.\n\nLIMITS: contains decided by owner link only; lexical scoping not modelled (52-row measurement above); overload and receiver-static-type selection not checked; one corpus (guava, 3,254 files). CERTIFIED 2026-12-13 \u2014 10 of 10 criteria PASS, first language in the TOP-15 to close. LEAD-VERIFIED INDEPENDENTLY, not taken from the lane report: symbol-scoped 761,976 = 281,752 resolved + 256,816 external + 221,703 by_design + 1,705 GAP, contract PASSES; file-level 42,848 = 20,320 + 21,563 + 0 + 859; TOTAL 804,824 = 302,072 + 278,379 + 221,424 + 2,564, which reconciles exactly (281,752+20,320=302,072; 256,816+21,563=278,379; 1,705+859=2,564). Store quotable: no .index.lock, PRAGMA quick_check ok, 0 dangling targets, status complete. COVERAGE IS SCOPE-DEPENDENT AND MUST ALWAYS BE STATED: total 57.4% (302,072 / 526,445), symbol-only 55.8% (281,752 / 505,160), file-level 95.5% (20,320 / 21,285) \u2014 the lane's own file-level work is why a single number is ambiguous. CRITERION 6 rests on a RULING not an emitter: JAVA-D1 (2026-10-23, owner-adjudicated) rules that a Java annotation is a TYPE MENTION, not an applied callable, so decorates is deliberately never emitted; the lane first filed this as a missing emitter, then withdrew the FAIL after reading the spec \u2014 a zero means absence, a missing emitter, OR a ruled exclusion, and only the first two had been checked. The 2,564 GAP is fully itemised: 1,698+7 symbol-scoped prefix collision plus 849+9+1 file-level, all third-party annotation/JPMS targets with no import evidence. Cross-lane defect reported and fixed separately: applyJsSameFilePreference had NO language filter and labelled 110 non-JavaScript rows with a js-* bindingBasis (java 17, go 92, c 1); fixed in 3ea3101db.",
       "judgedPopulation": 204958,
-      "evidence": "validation/java-lane/JAVA-SOURCE-POPULATION.md",
-      "decisionState": "CERTIFIED",
+      "evidence": "validation/java-lane/JAVA-CERTIFICATION-RECONCILIATION.md; validation/java-lane/JAVA-FINAL-CERTIFICATION.md; validation/java-lane/JAVA-SOURCE-POPULATION.md",
+      "decisionState": "NOT-DONE",
       "criterionStatus": {
-        "1-no-unknown": "PASS",
-        "2-no-unexplained": "PASS",
-        "3-no-ambiguous": "PASS",
-        "4-no-absent": "PASS",
-        "5-both-directions": "PASS",
-        "6-all-kinds": "PASS",
-        "7-resolved-correctly": "PASS",
-        "8-no-regex": "PASS",
-        "9-best-perf": "PASS",
-        "10-coverage": "PASS"
+        "1-no-unknown": "PASS class-level / FAIL strict per-row (16 of 17 GAP rows have no named disposition field; 17 GAP = 3 distinct targets; 0 match a project symbol)",
+        "2-no-unexplained": "FAIL literal per-row (0 of 17 GAP rows carry bindingPolicy; 1 carries reasonCode) / PASS class-level (contract closes three ways)",
+        "3-no-ambiguous": "PASS (ambiguous 0; note 17 rows carry a stale js-same-file-declaration basis label)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "PASS (core->test 50 rows, resolved 0)",
+        "6-all-kinds": "PASS (10/10 kinds; 4 ruled)",
+        "7-resolved-correctly": "FAIL / UNPROVEN - pre-guard store: 44.02% documented wrong rate (3,639/8,266 compared at 4.40% coverage); checker 196,028 OK + 1 WRONG + 8,656 unverifiable covers 7 of 10 kinds; no CONTROL-OPEN arm; 4 known-wrong jimfs Feature rows; 520 extends->constructor, 814 overrides->property, 56 super->field, 48 this.* cross-owner calls (8 explained by inheritance/enclosure, several source-confirmed wrong)",
+        "8-no-regex": "PASS (only path-normalisation regex in java-external-declaration.ts:181)",
+        "9-best-perf": "PARTIAL (one run recorded, 4,566,797 ms; no regression baseline)",
+        "10-coverage": "PASS (RAW 37.5% / NET 57.7%; external 34.9%)"
       },
       "criterion2ReadingNote": "criterion 2 is recorded PASS on the campaign's class-level reading (contract closes; every GAP row is itemised). Under the literal per-row predicate in GOAL-STATE line 15 ('every unresolved edge carries a bindingPolicy') the store's GAP rows carry no bindingPolicy (measured 2026-12-15: 0/7 java, 0/79 elixir) and the criterion would FAIL; rows carry reasonCode/dispositions instead. Java: 7 symbol + 10 file GAP = 17; 0/7 symbol and 1/10 file carry metadata.reasonCode; 0/17 carry bindingPolicy.",
       "gap": {
         "total": 17,
-        "note": "measured 2026-12-15: 7 symbol-level + 10 file-level GAP rows (fleet instrument: 804,824 = 302,072 resolved + 280,926 external + 221,809 by_design + 17 GAP). Itemised in validation/java-lane/JAVA-FINAL-CERTIFICATION.md section 3: 9 file-level references (annotation CheckReturnValue), 4 symbol-level uses + 3 symbol-level contains (varargs arguments), 1 file-level imports (module_requires junit). Per-row metadata: 0 of 7 symbol GAP rows carry metadata.reasonCode; 1 of 10 file-level GAP rows carries reasonCode; 0 of 17 carry metadata.bindingPolicy."
+        "symbolLevel": 7,
+        "fileLevel": 10,
+        "note": "17 = 7 symbol + 10 file-level. 3 distinct targets: 9 CheckReturnValue annotation references (file-level), 5 field declarations + 2 varargs uses (arguments), 1 junit module directive. 0 of 17 carry bindingPolicy; 1 of 17 carries reasonCode (module_directive); 16 of 17 carry no disposition field. The cert page said 4 varargs - 5 of 7 arguments rows are field declarations, 2 are varargs."
       },
-      "storePath": "script/m14/axis-b-type-coverage.ts STORES.java = .tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db (status complete, 0 errors)"
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.java = .tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db (status complete, 0 errors)",
+      "measuredAt": "2026-12-15 (re-measured read-only; JAVA-CERTIFICATION-RECONCILIATION.md, commit 90ed566cf)",
+      "decisionStateReason": "re-measured 2026-12-15: NOT 10/10 as recorded. Criterion 2 literal per-row FAILS - 0 of 17 GAP rows carry bindingPolicy, 1 of 17 carries reasonCode (junit module_directive), 16 of 17 carry no disposition field; PASS only on an unstated class-level reading. Criterion 7 FAIL/UNPROVEN: the shipped store predates the untyped-receiver guard (0 refused-java-untyped-receiver-member rows); documented pre-guard wrong rate 44.02% (3,639 of 8,266 compared, 4.40% coverage); source checker 204,685 examined = 196,028 OK + 1 WRONG + 8,656 unverifiable, covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks the CONTROL-OPEN arm; 4 jimfs Feature rows wrong; new structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls. Criterion 9 PARTIAL (no regression baseline); criterion 1 strict FAIL on 16 rows. Page recommends adopting the strict per-row criterion 2 and amending it to name bindingPolicy OR reasonCode."
     },
     "kotlin": {
       "wrongRate": 0.0,
