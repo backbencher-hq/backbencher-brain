@@ -25,7 +25,7 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ❌ header-only oracle, no per-row verdict, reads no store | ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
@@ -33,11 +33,12 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 **Five lanes are 7/7: protobuf, lua, graphql, clojure and php** — each carries a genuine D12 falsification
 triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
-2,115/2,115 + 9,204/9,204; all lead re-run). **Two more lanes are 6/7 with criterion 4 PARTIAL only** —
-erlang and objective-c (measurements real; the arm clause is the D12 gap; objective-c's oracle is header-only
-and covers one edge class). solidity (4 of 7 met · 1 partial · 2 not met — crit 5 has since been fixed, so it is now 5 of 7), julia
-(5 of 7 met · crit 4 PARTIAL · crit 3 NOT MET) and scala are re-opened on lane-specific criteria as
-listed below. **5 of 10 meet all seven criteria.**
+2,115/2,115 + 9,204/9,204; all lead re-run). **erlang is 6/7 with criterion 4 PARTIAL only** (measurement real; the arm clause is the D12 gap).
+**objective-c is 6/7 with criterion 4 NOT MET** (clang header oracle covers one edge class, emits no
+per-row verdict and reads no store, so the D12 triad cannot fire — recorded NOT MET rather than faked).
+**solidity is 5/7** (crit 3 MET, crit 5 MET after the helper-regex fix; crit 2 NOT MET, crit 4 PARTIAL)
+and **julia is 5/7** (crit 3 NOT MET, crit 4 PARTIAL; page rewritten to the live store). **scala is 6/7**
+(crit 4 NOT MET on the measurement). **5 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
