@@ -1,0 +1,22 @@
+== erlang remote-call-module-qualified GAP classification
+  corpus: 261 .erl files, 256 -module declarations
+  rows:   7601
+  c-correct-module-absent        7579  99.7%
+      maps:with/2  (file-level):63  — no -module(maps) in corpus (stdlib/BIF/dependency)
+      io:format/3  apps/rebar/src/cth_fail_fast.erl:117  — no -module(io) in corpus (stdlib/BIF/dependency)
+      file:get_cwd/0  apps/rebar/src/cth_retry.erl:126  — no -module(file) in corpus (stdlib/BIF/dependency)
+      file:write_file/2  apps/rebar/src/cth_retry.erl:132  — no -module(file) in corpus (stdlib/BIF/dependency)
+      filename:join/1  apps/rebar/src/cth_retry.erl:127  — no -module(filename) in corpus (stdlib/BIF/dependency)
+  a-resolver                       14  0.2%
+      rebar_resource_v2:lock/2  apps/rebar/src/rebar_fetch.erl:22  — apps/rebar/src/rebar_resource_v2.erl exports lock/2
+      rebar_resource_v2:needs_update/2  apps/rebar/src/rebar_fetch.erl:91  — apps/rebar/src/rebar_resource_v2.erl exports needs_update/2
+      rebar_hex_repos:anon_repo_config/1  apps/rebar/src/rebar_pkg_resource.erl:299  — apps/rebar/src/rebar_hex_repos.erl exports anon_repo_config/1
+      rebar_compiler:clean/2  apps/rebar/src/rebar_prv_clean.erl:95  — apps/rebar/src/rebar_compiler.erl exports clean/2
+      rebar_completion:generate/2  apps/rebar/src/rebar_prv_completion.erl:69  — apps/rebar/src/rebar_completion.erl exports generate/2
+  b-analyzer                        8  0.1%
+      rebar_compiler_erl:module_info/0  apps/rebar/test/rebar_compiler_dag_SUITE.erl:24  — apps/rebar/src/rebar_compiler_erl.erl (module rebar_compiler_erl) declares NO module_info at any arity
+      relx:f/0  apps/rebar/test/rebar_paths_SUITE.erl:230  — vendor/relx/src/relx.erl (module relx) declares NO f at any arity
+      relx:f/0  apps/rebar/test/rebar_paths_SUITE.erl:241  — vendor/relx/src/relx.erl (module relx) declares NO f at any arity
+      relx:f/0  apps/rebar/test/rebar_paths_SUITE.erl:253  — vendor/relx/src/relx.erl (module relx) declares NO f at any arity
+      relx:module_info/1  apps/rebar/test/rebar_paths_SUITE.erl:231  — vendor/relx/src/relx.erl (module relx) declares NO module_info at any arity
+  sum 7601 of 7601 -> CLOSES

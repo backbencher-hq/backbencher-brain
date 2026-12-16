@@ -17,8 +17,14 @@
 // Causes are checked in a FIXED PRECEDENCE, because the analyzer writes several flags on one row and
 // the most specific claim must win. Precedence, and the key each cause reads:
 //
-//    remote-call-module-qualified      kind calls/references/instantiates + metadata.macroModule
-//    remote-call-module-qualified      metadata.context="remote function call" | macroModule=true
+//    remote-call-module-qualified      metadata.context="remote function call" | metadata.macroModule=true,
+//                                      then split by what the CORPUS says about the module and the
+//                                      `f/arity` its target spells (char-scan, same rule as
+//                                      p2-remote-call-classify.ts):
+//      remote-call-module-absent               module has no -module(...) in the corpus (stdlib/BIF/dependency)
+//      remote-call-corpus-declared-resolver-miss  module AND f/arity ARE declared/exported in the corpus
+//      remote-call-corpus-module-lacks-declaration module exists but declares no f at any arity
+//      remote-call-module-qualified            fallback when the target cannot be parsed as mod:fn/arity
 //    macro-locally-defined             metadata.context="macro use", target declared as a macro
 //                                      Constant/Macro symbol IN the population (the CONTROL: a
 //                                      -define'd macro must NEVER be claimed external)
@@ -45,6 +51,15 @@
 //    unexplained                       nothing above fires: an ADMITTED unknown, counted, never
 //                                      folded into a neighbour. A bucket that is named but WRONG is
 //                                      worse than an admitted unknown (the php census's lesson).
+//
+// REMOTE-CALL SPLIT. The remote-call bucket is the dominant one, and its old basis ("external by
+// construction") was false for rows whose module IS declared in this corpus. The census therefore
+// scans the corpus the store was built from — root derived from `brain_file.path` minus
+// `relative_path`, no extra argument required — for `-module(...)`, `-export([...])` and clause heads
+// (char-scan only, same rule as p2-remote-call-classify.ts), and splits the bucket into
+// `remote-call-module-absent`, `remote-call-corpus-declared-resolver-miss` and
+// `remote-call-corpus-module-lacks-declaration`. If no corpus root can be derived the bucket is left
+// whole and the basis says so; the total always closes either way.
 //
 // EXIT CODES, kept DISTINCT so "no store" can never be misread as "the census failed":
 //   0  census ran and CLOSES
@@ -162,6 +177,288 @@ const BIFS = new Set<string>(
   ).split(/\s+/),
 )
 
+// ── corpus-side module facts for the remote-call split ────────────────────────────────────────────
+// The remote-call bucket was filed under ONE cause whose basis said the target is "external by
+// construction". That is true for a stdlib/BIF module and FALSE for the 22 rows whose module is
+// declared in this corpus. This scanner reads the corpus the store was built from (root recovered
+// from brain_file.path minus relative_path) and answers, per `module:fn/arity` target:
+//   module-absent   — no `-module(m)` in the corpus (stdlib / BIF / dependency)
+//   resolver-miss   — `-module(m)` exists and `-export([...])` names f/arity (or export_all, or a
+//                     local clause head declares f/arity): the spelling is right and a cross-file
+//                     binder could have bound it; none exists
+//   refutes         — `-module(m)` exists but no clause head in that file declares f at any arity
+//                     (the analyzer published a spelling the corpus refutes)
+// Char-scan only (no regex literals, lane rule); the same predicates as p2-remote-call-classify.ts.
+type RemoteMod = { file: string; exports: Set<string>; declared: Set<string>; exportAll: boolean }
+const REMOTE_MODS = new Map<string, RemoteMod>()
+const CORPUS_ROOT: string | null = (() => {
+  const sample = q(`SELECT path, relative_path FROM brain_file WHERE language = ? AND path IS NOT NULL LIMIT 1`, L)[0] as
+    | { path: string; relative_path: string }
+    | undefined
+  if (!sample) return null
+  const suffix = "/" + sample.relative_path.split(pathSep()).join("/")
+  const norm = sample.path.split(pathSep()).join("/")
+  if (!norm.endsWith(suffix)) return null
+  const root = norm.slice(0, norm.length - suffix.length)
+  try {
+    return fs.statSync(root).isDirectory() ? root : null
+  } catch {
+    return null
+  }
+})()
+function pathSep(): string {
+  return process.platform === "win32" ? "\\" : "/"
+}
+const isWsCh = (c: string | undefined): boolean => c === " " || c === "\t" || c === "\n" || c === "\r"
+const isIdCh = (c: string | undefined): boolean =>
+  c !== undefined &&
+  ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "@")
+function topCommas(s: string): number {
+  let depth = 0
+  let n = 1
+  let prev = false
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]
+    if (ch === "(" || ch === "[" || ch === "{" || (ch === "<" && s[i + 1] === "<")) depth++
+    else if (ch === ")" || ch === "]" || ch === "}" || (ch === ">" && s[i - 1] === ">")) depth--
+    if (ch === "," && depth === 0) n++
+    if (!isWsCh(ch)) prev = true
+  }
+  return prev ? n : 0
+}
+function splitTopComma(s: string): string[] {
+  const out: string[] = []
+  let depth = 0
+  let cur = ""
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]!
+    if (ch === "(" || ch === "[" || ch === "{") depth++
+    else if (ch === ")" || ch === "]" || ch === "}") depth--
+    if (ch === "," && depth === 0) {
+      out.push(cur)
+      cur = ""
+      continue
+    }
+    cur += ch
+  }
+  out.push(cur)
+  return out
+}
+function exportSpecsChar(body: string): string[] {
+  const out: string[] = []
+  for (const raw of splitTopComma(body)) {
+    let s = ""
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i]!
+      if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "[" || ch === "]") continue
+      s += ch
+    }
+    const slash = s.indexOf("/")
+    if (slash <= 0) continue
+    const name = s.slice(0, slash)
+    const ar = s.slice(slash + 1)
+    if (name.length === 0 || ar.length === 0) continue
+    let ok = true
+    for (let i = 0; i < name.length; i++) if (!isIdCh(name[i])) { ok = false; break }
+    let digits = true
+    for (let i = 0; i < ar.length; i++) if (ar[i]! < "0" || ar[i]! > "9") { digits = false; break }
+    if (ok && digits) out.push(`${name}/${ar}`)
+  }
+  return out
+}
+function declsChar(src: string): string[] {
+  const out: string[] = []
+  const lines = src.split("\n").map((x) => (x.endsWith("\r") ? x.slice(0, -1) : x))
+  for (let i = 0; i < lines.length; i++) {
+    const Ln = lines[i] ?? ""
+    if (Ln.length === 0) continue
+    const c0 = Ln[0]!
+    if (!(c0 >= "a" && c0 <= "z")) continue
+    let j = 1
+    while (j < Ln.length && isIdCh(Ln[j])) j++
+    const name = Ln.slice(0, j)
+    let k = j
+    while (k < Ln.length && (Ln[k] === " " || Ln[k] === "\t")) k++
+    if (Ln[k] !== "(") continue
+    let head = Ln
+    const hasHeadEnd = (s: string): boolean => {
+      for (let x = 0; x < s.length; x++) {
+        if (s[x] !== ")") continue
+        let a = x + 1
+        while (a < s.length && (s[a] === " " || s[a] === "\t")) a++
+        if (s.startsWith("->", a) || s.startsWith("when", a)) return true
+      }
+      return false
+    }
+    for (let d = i + 1; d < Math.min(i + 6, lines.length) && !hasHeadEnd(head); d++) head += " " + (lines[d] ?? "")
+    const open = head.indexOf("(")
+    let close = -1
+    let depth = 0
+    for (let x = open; x < head.length; x++) {
+      const ch = head[x]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") {
+        depth--
+        if (depth === 0) { close = x; break }
+      }
+    }
+    if (open < 0 || close < 0) continue
+    let a = close + 1
+    while (a < head.length && (head[a] === " " || head[a] === "\t")) a++
+    if (!(head.startsWith("->", a) || head.startsWith("when", a))) continue
+    const args = head.slice(open + 1, close)
+    const arity = args.trim() === "" ? 0 : topCommas(args)
+    out.push(`${name}/${arity}`)
+  }
+  return out
+}
+function scanCorpusModules(root: string): void {
+  const files: string[] = []
+  const walk = (d: string): void => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git") continue
+      const full = `${d}${pathSep()}${e.name}`
+      if (e.isDirectory()) walk(full)
+      else if (e.name.endsWith(".erl")) files.push(full)
+    }
+  }
+  walk(root)
+  for (const f of files) {
+    let src: string
+    try { src = fs.readFileSync(f, "utf8") } catch { continue }
+    // first -module( at the start of a line (spaces allowed before it)
+    let at = -1
+    const marker = "-module"
+    let from = 0
+    for (;;) {
+      const x = src.indexOf(marker, from)
+      if (x < 0) break
+      const ls = src.lastIndexOf("\n", x - 1) + 1
+      let ok = true
+      for (let z = ls; z < x; z++) if (src[z] !== " " && src[z] !== "\t") { ok = false; break }
+      let q = x + marker.length
+      while (q < src.length && (src[q] === " " || src[q] === "\t")) q++
+      if (q >= src.length || src[q] !== "(") ok = false
+      if (ok) { at = q + 1; break }
+      from = x + marker.length
+    }
+    if (at < 0) continue
+    while (at < src.length && (src[at] === " " || src[at] === "\t" || src[at] === "\n" || src[at] === "\r")) at++
+    let e = at
+    while (e < src.length && src[e] !== ")" && src[e] !== ",") e++
+    let name = src.slice(at, e).trim()
+    if (name.startsWith("'")) name = name.slice(1)
+    if (name.endsWith("'")) name = name.slice(0, -1)
+    if (name.length === 0) continue
+    // Same module-name alphabet as p2-remote-call-classify.ts: a template file whose module is
+    // `{{name}}_app` is not a module declaration a `module:fn/arity` spelling can name, so it is
+    // not counted in the corpus module total.
+    let nameOk = true
+    for (let z = 0; z < name.length; z++) if (!isIdCh(name[z]) && name[z] !== "'") { nameOk = false; break }
+    if (!nameOk) continue
+    const m: RemoteMod = { file: f, exports: new Set(), declared: new Set(), exportAll: false }
+    let idx = 0
+    for (;;) {
+      const x = src.indexOf("-export", idx)
+      if (x < 0) break
+      const ls = src.lastIndexOf("\n", x - 1) + 1
+      let lineStart = true
+      for (let z = ls; z < x; z++) if (src[z] !== " " && src[z] !== "\t") { lineStart = false; break }
+      let q = x + "-export".length
+      while (q < src.length && (src[q] === " " || src[q] === "\t")) q++
+      if (!lineStart || q >= src.length || src[q] !== "(") { idx = x + 7; continue }
+      const b = src.indexOf("[", q)
+      const end = b < 0 ? -1 : src.indexOf("]", b)
+      if (b < 0 || end < 0) { idx = x + 7; continue }
+      for (const sp of exportSpecsChar(src.slice(b + 1, end))) m.exports.add(sp)
+      idx = end + 1
+    }
+    if (src.indexOf("-compile(export_all") >= 0 || src.indexOf("-compile( export_all") >= 0) m.exportAll = true
+    for (const d of declsChar(src)) m.declared.add(d)
+    REMOTE_MODS.set(name, m)
+  }
+}
+if (CORPUS_ROOT !== null) scanCorpusModules(CORPUS_ROOT)
+
+/** Classify one `module:fn/arity` remote-call target against the corpus module facts. */
+function remoteCorpusClass(target: string): { cause: string; basis: string; note: string } {
+  if (CORPUS_ROOT === null) {
+    return {
+      cause: "remote-call-module-qualified",
+      basis:
+        'metadata.context="remote function call" — corpus root could not be recovered from brain_file.path, so the ' +
+        "module-absent / corpus-declared split could not run; the bucket stays single.",
+      note: "",
+    }
+  }
+  const t = target
+  const colon = t.indexOf(":")
+  const slash = t.lastIndexOf("/")
+  if (colon <= 0 || slash <= colon + 1 || slash === t.length - 1) {
+    return {
+      cause: "remote-call-module-qualified",
+      basis:
+        'metadata.context="remote function call" but the target does not parse as module:function/arity; kept in the ' +
+        "unsplit bucket rather than guessed into a neighbour.",
+      note: "",
+    }
+  }
+  let mod = t.slice(0, colon)
+  if (mod.startsWith("'")) mod = mod.slice(1)
+  if (mod.endsWith("'")) mod = mod.slice(0, -1)
+  const fn = t.slice(colon + 1, slash)
+  const arity = t.slice(slash + 1)
+  const spec = `${fn}/${arity}`
+  const m = REMOTE_MODS.get(mod)
+  if (!m) {
+    return {
+      cause: "remote-call-module-absent",
+      basis:
+        `the target's module has no -module(...) declaration among the ${REMOTE_MODS.size} corpus .erl modules ` +
+        "scanned: a stdlib / BIF / dependency module outside this population, so nothing in the population can be bound " +
+        "and the row is an honest non-bind, not a binding defect.",
+      note: `no -module(${mod}) in corpus`,
+    }
+  }
+  if (m.exports.has(spec) || m.exportAll) {
+    return {
+      cause: "remote-call-corpus-declared-resolver-miss",
+      basis:
+        "the target's module IS declared in the corpus and its -export list DOES name the target's f/arity: the " +
+        "analyzer's spelling is right and a cross-file namespace binder could have bound it, but none exists. A " +
+        "resolver gap, named here instead of being filed as external by construction.",
+      note: `module declared in corpus and exports ${spec}`,
+    }
+  }
+  if (m.declared.has(spec)) {
+    return {
+      cause: "remote-call-corpus-declared-resolver-miss",
+      basis:
+        "the target's module IS declared in the corpus and a clause head there declares the target's f/arity (a local " +
+        "self-call not in -export): the spelling is right and a cross-file binder could have bound it; resolver gap.",
+      note: `module declared in corpus; local declaration ${spec}`,
+    }
+  }
+  const sameName = [...m.declared].some((d) => d.startsWith(`${fn}/`))
+  if (sameName) {
+    return {
+      cause: "remote-call-corpus-module-lacks-declaration",
+      basis:
+        "the target's module IS declared in the corpus but declares the target's function only at another arity: the " +
+        "emitted f/arity names nothing in that module — the analyzer published a spelling the corpus refutes.",
+      note: `module in corpus declares ${fn} at another arity`,
+    }
+  }
+  return {
+    cause: "remote-call-corpus-module-lacks-declaration",
+    basis:
+      "the target's module IS declared in the corpus but declares the target's function at NO arity: the emitted " +
+      "f/arity names nothing in that module — the analyzer published a spelling the corpus refutes (a compiler-" +
+      "generated function such as module_info, or a fixture module built at runtime, is not a declaration in the corpus).",
+    note: `module in corpus declares no ${fn} at any arity`,
+  }
+}
+
 /**
  * THE CAUSE RESOLVER. Every branch names the key it read. `targetDeclared` / `targetIsMacro` are
  * computed once per row so a branch cannot silently skip the check the previous branch relied on.
@@ -171,7 +468,7 @@ function causeOf(
   kind: string,
   target: string | null,
   targetIsMacro: boolean,
-): { cause: string; basis: string } {
+): { cause: string; basis: string; note?: string } {
   const tgt = String(target ?? "")
   const ctx = String(j.context ?? "")
   const declaredAnywhere = tgt !== "" && declName.has(tgt.toLowerCase())
@@ -211,19 +508,13 @@ function causeOf(
     }
   }
 
-  // ── 3. REMOTE CALL: module-qualified, EXTERNAL BY CONSTRUCTION ──────────────────────────────────
-  // The spelling is `<module>:<name>/<arity>`, which no erlang module declaration can answer: the
-  // declaration side publishes exactly that shape, but a module's functions live in ANOTHER file, so
-  // a name-keyed binder cannot reach them. That is why this bucket is the dominant one and why its
-  // basis states the construction rather than blaming the binder.
+  // ── 3. REMOTE CALL: module-qualified, SPLIT BY WHAT THE CORPUS SAYS ABOUT THE MODULE ────────────
+  // The spelling is `<module>:<name>/<arity>`, which no same-file name key can answer. Filing every one
+  // of them under "external by construction" hid the rows whose module IS declared in this corpus:
+  // they are resolver/analyzer defects, not honest non-binds. The split reads the corpus the store
+  // was built from (see remoteCorpusClass above); a child cause's basis states the row's own fact.
   if (ctx === "remote function call" || j.macroModule === true) {
-    return {
-      cause: "remote-call-module-qualified",
-      basis:
-        'metadata.context="remote function call" (metadata.macroModule marks `?MODULE:F()`) — target spelled ' +
-        "`module:function/arity`, which is external by construction: the callee is a declaration in ANOTHER file " +
-        "and the arity-exact spelling has no same-file key space.",
-    }
+    return remoteCorpusClass(tgt)
   }
 
   // ── 4. TYPE REFERENCES: two buckets, split by whether the population DECLARES the name ──────────
@@ -356,16 +647,16 @@ const all: any[] = [
   ...fileGap.map((r) => ({ ...r, fileLevel: true })),
 ]
 
-type Row = { cause: string; basis: string; kind: string; target: string | null; path: string | null; j: any; hollow: boolean }
+type Row = { cause: string; basis: string; note: string; kind: string; target: string | null; path: string | null; j: any; hollow: boolean }
 const rows: Row[] = all.map((r) => {
   const j = md(r.md)
   const tgt = r.tgt === null || r.tgt === undefined ? null : String(r.tgt)
   const targetIsMacro = tgt !== null && declMacro.has(tgt.toLowerCase())
-  const { cause, basis } = causeOf(j, String(r.kind), tgt, targetIsMacro)
+  const { cause, basis, note } = causeOf(j, String(r.kind), tgt, targetIsMacro)
   // A "hollow" row names no symbol but ALREADY reads as unresolved through source_external: honest,
   // and counted separately from the cause table so it cannot hide inside a bucket.
   const hollow = r.sext !== null && r.sext !== undefined && String(r.sext) !== ""
-  return { cause, basis, kind: String(r.kind), target: tgt, path: r.path ?? null, j, hollow }
+  return { cause, basis, note: note ?? "", kind: String(r.kind), target: tgt, path: r.path ?? null, j, hollow }
 })
 
 const counts = new Map<string, number>()
@@ -407,6 +698,15 @@ if (biggest) {
     `\n    context keys: ${[...rawCtx.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")}`
 }
 
+// ── REMOTE-CALL FAMILY AUDIT ─────────────────────────────────────────────────────────────────────
+// The split children of the old `remote-call-module-qualified` bucket must still cover the whole
+// remote-call family: their sum is compared with the raw metadata.context count over every row whose
+// context is "remote function call" (or macroModule=true). A split that silently dropped rows would
+// show here as DISAGREES even though the five/six cause sum still closes.
+const remoteFamilyRows = rows.filter((r) => r.j.context === "remote function call" || r.j.macroModule === true).length
+const remoteSplitSum = [...counts.entries()].filter(([c]) => c.startsWith("remote-call-")).reduce((a, [, n]) => a + n, 0)
+const remoteFamilyAgrees = remoteSplitSum === remoteFamilyRows
+
 if (JSON_OUT) {
   console.log(
     JSON.stringify(
@@ -420,6 +720,7 @@ if (JSON_OUT) {
         unparsedFileLevelRows: unparsedNoLang,
         hollowTargetRows: hollowRows,
         largestBucketAudit: biggest ? { cause: biggest[0], rows: biggest[1], agrees: auditOk } : null,
+        remoteFamilyAudit: { splitSum: remoteSplitSum, rawFamilyRows: remoteFamilyRows, agrees: remoteFamilyAgrees },
         causes: [...counts.entries()]
           .sort((a, b) => b[1] - a[1])
           .map(([c, n]) => ({
@@ -442,6 +743,10 @@ if (JSON_OUT) {
   console.log(`  hollow-target GAP rows (source_external set, target symbol absent): ${hollowRows}`)
   console.log(`  causes sum to ${summed} of ${total} -> ${closes ? "CLOSES" : "FAILS"}`)
   console.log(auditLine)
+  console.log(
+    `  remote-call family audit: split sum ${remoteSplitSum} vs raw metadata.context="remote function call" ${remoteFamilyRows} -> ` +
+      (remoteFamilyAgrees ? "AGREES" : "DISAGREES"),
+  )
   const pct = (n: number) => (total === 0 ? "0.0" : ((n / total) * 100).toFixed(1))
   for (const [c, n] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
     console.log(`    ${c.padEnd(34)} ${String(n).padStart(6)}  ${pct(n)}%`)
@@ -449,6 +754,24 @@ if (JSON_OUT) {
       `      kinds: ${[...byKind.get(c)!.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")}`,
     )
     console.log(`      basis: ${bases.get(c)}`)
+  }
+  {
+    const remoteCauses = [...counts.entries()].filter(([c]) => c.startsWith("remote-call-"))
+    if (remoteCauses.length > 0) {
+      const sumR = remoteCauses.reduce((a, [, n]) => a + n, 0)
+      console.log(`  remote-call split: ${sumR} = ${remoteCauses.map(([c, n]) => `${c.replace("remote-call-", "")} ${n}`).join(" · ")}`)
+      for (const [c] of remoteCauses) {
+        const seen = new Set<string>()
+        const ex: Row[] = []
+        for (const r of rows) {
+          if (r.cause !== c || seen.has(String(r.target))) continue
+          seen.add(String(r.target))
+          ex.push(r)
+          if (ex.length >= 3) break
+        }
+        for (const r of ex) console.log(`      ${c.replace("remote-call-", "")}: ${r.target}  — ${r.note}`)
+      }
+    }
   }
   if (VERBOSE) {
     console.log(`\n  ── samples per cause (up to 3) ──`)

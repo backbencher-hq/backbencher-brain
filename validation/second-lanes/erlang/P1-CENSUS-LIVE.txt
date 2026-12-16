@@ -4,11 +4,12 @@
   unparsed file-level rows (no language claim, excluded as unattributed): 0
   hollow-target GAP rows (source_external set, target symbol absent): 1
   causes sum to 9190 of 9190 -> CLOSES
-  largest bucket audit: remote-call-module-qualified = 7601, re-counted by raw metadata.context = 7601 -> AGREES
-    context keys: remote function call 7601
-    remote-call-module-qualified         7601  82.7%
-      kinds: calls 7601
-      basis: metadata.context="remote function call" (metadata.macroModule marks `?MODULE:F()`) — target spelled `module:function/arity`, which is external by construction: the callee is a declaration in ANOTHER file and the arity-exact spelling has no same-file key space.
+  largest bucket audit: remote-call-module-absent = 7579, re-counted by raw metadata.context = 7579 -> AGREES
+    context keys: remote function call 7579
+  remote-call family audit: split sum 7601 vs raw metadata.context="remote function call" 7601 -> AGREES
+    remote-call-module-absent            7579  82.5%
+      kinds: calls 7579
+      basis: the target's module has no -module(...) declaration among the 256 corpus .erl modules scanned: a stdlib / BIF / dependency module outside this population, so nothing in the population can be bound and the row is an honest non-bind, not a binding defect.
     macro-undeclared-not-predefined       786  8.6%
       kinds: references 786
       basis: metadata.context="macro use" with the target declared nowhere in the population and the name NOT in the analyzer's PREDEFINED_MACROS set: the analyzer made no claim on it, so it is an honest GAP (header macro, or a -define in a file outside this population).
@@ -21,3 +22,19 @@
     record-shape-undeclared                21  0.2%
       kinds: uses 21
       basis: metadata.isRecordExpr / isRemoteRecord / isRecordType / context="record member read"|"record field update" — a record or field name. Diagnostic: a record DECLARATION publishes `fqn = module:record` (arity-free) while the use site carries the bare record name, so only the remote spelling can ever meet it; `#state{}` therefore misses `mod:state` by construction and a header-only record is absent from the population entirely.
+    remote-call-corpus-declared-resolver-miss     14  0.2%
+      kinds: calls 14
+      basis: the target's module IS declared in the corpus and its -export list DOES name the target's f/arity: the analyzer's spelling is right and a cross-file namespace binder could have bound it, but none exists. A resolver gap, named here instead of being filed as external by construction.
+    remote-call-corpus-module-lacks-declaration      8  0.1%
+      kinds: calls 8
+      basis: the target's module IS declared in the corpus but declares the target's function at NO arity: the emitted f/arity names nothing in that module — the analyzer published a spelling the corpus refutes (a compiler-generated function such as module_info, or a fixture module built at runtime, is not a declaration in the corpus).
+  remote-call split: 7601 = module-absent 7579 · corpus-declared-resolver-miss 14 · corpus-module-lacks-declaration 8
+      module-absent: filename:absname/1  — no -module(filename) in corpus
+      module-absent: erlang:system_info/1  — no -module(erlang) in corpus
+      module-absent: code:root_dir/0  — no -module(code) in corpus
+      corpus-declared-resolver-miss: rebar_resource_v2:lock/2  — module declared in corpus and exports lock/2
+      corpus-declared-resolver-miss: rebar_resource_v2:needs_update/2  — module declared in corpus and exports needs_update/2
+      corpus-declared-resolver-miss: rebar_compiler:clean/2  — module declared in corpus and exports clean/2
+      corpus-module-lacks-declaration: relx:f/0  — module in corpus declares no f at any arity
+      corpus-module-lacks-declaration: relx:module_info/1  — module in corpus declares no module_info at any arity
+      corpus-module-lacks-declaration: rebar_compiler_erl:module_info/0  — module in corpus declares no module_info at any arity
