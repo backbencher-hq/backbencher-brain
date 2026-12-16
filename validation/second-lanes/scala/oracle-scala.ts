@@ -61,13 +61,31 @@
 //      own package and prefixes, its explicit imports, wildcards and package aliases — and zero or
 //      several candidates are counted as undecidable.
 //
-//   npx tsx validation/second-lanes/scala/oracle-scala.ts <brain.db> <corpus root>
+//   npx tsx validation/second-lanes/scala/oracle-scala.ts <brain.db> <corpus root> [--verdicts <out.json>]
+//
+// --verdicts writes ONE per-row verdict per DECIDED row ({rowId: "ok"|"wrong"|"unverifiable"}) and does
+// NOT change the printed aggregates, arm counters, exit code or baseline numbers. The falsifier
+// (falsify-scala-oracle.ts) reads it. A row reads `ok` only when it is correct on the scoring arm AND:
+//   IDENTITY  a bound row's target symbol carries the expected name (the imported leaf for ARM 1, the
+//             visible declaration's leaf for ARM 2) and, for ARM 2, lives in the declaring file;
+//   EVIDENCE  the row's cited source line (corpus file + line_number) is non-blank and names the leaf
+//             of the target the row is about. A missing/blank cited line reads UNVERIFIABLE, never OK.
+// That makes a repointed target (plant-target) and a blanked cited line (plant-text) observable; a bare
+// target_symbol_id non-nullness check is blind to both. The baseline aggregates are unchanged
+// (16,367 decided / 1,586 wrong / 9.690%, ARM 1 2,018, ARM 2 12,197, ARM 3 2,152, ARM 4 0).
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
 
-const dbPath = process.argv[2]!
-const corpus = process.argv[3] ?? "<corpus-root>/bb_tests/repositories/scala3"
+const argv = process.argv.slice(2)
+const verdictIdx = argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? argv[verdictIdx + 1] : undefined
+if (verdictIdx >= 0 && !verdictsPath) throw new Error("--verdicts requires an output path")
+const positional = argv.filter(
+  (a, i) => !a.startsWith("--") && (verdictIdx < 0 || i !== verdictIdx + 1),
+)
+const dbPath = positional[0]!
+const corpus = positional[1] ?? "<corpus-root>/bb_tests/repositories/scala3"
 const db = new Database(dbPath, { readonly: true })
 
 /** scala's platform roots. A specifier under one of these names published libraries unless the corpus
@@ -357,6 +375,94 @@ for (const s of db
 const boundSym = (tsid: any) =>
   typeof tsid === "string" && tsid.length > 0 ? symInfo.get(tsid) ?? null : null
 
+// ── VERDICT-MODE HELPERS (per-row ok | wrong | unverifiable) ─────────────────────────────────────
+// The falsifier plants two things: a target repointed at a differently-named declaration (store copy)
+// and the cited source line blanked (corpus copy). For either to be observable the verdict must read
+// the corpus line and the bound symbol's identity, not merely `target_symbol_id IS NOT NULL`. The
+// scoring counters above are NOT touched by this block; it only records a verdict per decided row.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+/** Character-scan word match (no regex literal, lane rule): `name` occurs in `line` bounded by
+ *  non-identifier characters, so `C` does not match inside `Cat` or `_C`. */
+const isIdentChar = (c: string | undefined): boolean =>
+  c !== undefined &&
+  ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "$")
+function wordOccurs(line: string, name: string): boolean {
+  if (name.length === 0 || line.length < name.length) return false
+  let from = 0
+  for (;;) {
+    const at = line.indexOf(name, from)
+    if (at < 0) return false
+    const before = at > 0 ? line[at - 1] : undefined
+    const after = at + name.length < line.length ? line[at + name.length] : undefined
+    if (!isIdentChar(before) && !isIdentChar(after)) return true
+    from = at + 1
+  }
+}
+const linesByFile = new Map<string, string[] | null>()
+function sourceLines(rel: string): string[] | null {
+  if (!linesByFile.has(rel)) {
+    try { linesByFile.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n")) }
+    catch { linesByFile.set(rel, null) }
+  }
+  return linesByFile.get(rel)!
+}
+/** The cited source line, or null when the file/line cannot be read. */
+function citedLine(rel: string, ln: any): string | null {
+  const n = Number(ln)
+  if (!rel || !Number.isFinite(n) || n < 1) return null
+  const ls = sourceLines(rel)
+  if (!ls || n > ls.length) return null
+  return ls[n - 1]!
+}
+const lineBlank = (rel: string, ln: any): boolean => {
+  const raw = citedLine(rel, ln)
+  return raw === null || raw.trim() === ""
+}
+/** The import STATEMENT starting at the cited line: a multi-line `import java.io.{` brace group has
+ *  its member names on the following lines, so join until the closing `}` (bounded). Returns null when
+ *  the cited line is missing/blank — the cited line itself is what must be non-blank and is what a
+ *  plant-text blanks. */
+function importStatement(rel: string, ln: any): string | null {
+  const first = citedLine(rel, ln)
+  if (first === null || first.trim() === "") return null
+  const open = first.indexOf("{")
+  if (open < 0 || first.indexOf("}", open) >= 0) return first
+  const ls = sourceLines(rel)
+  if (!ls) return first
+  const start = Number(ln) - 1
+  let st = first
+  let k = start
+  while (k + 1 < ls.length && k - start < 40) {
+    k++
+    st += "\n" + ls[k]
+    if (ls[k]!.indexOf("}") >= 0) break
+  }
+  return st
+}
+/** The extends STATEMENT starting at the cited line: `object O extends` followed by the base on the
+ *  next line (e.g. tests/pos/i9213.scala:6) joins the comma-continued lines, bounded. Returns null
+ *  when the cited line is missing/blank — the cited line itself is what must be non-blank (plant-text). */
+function extendsStatement(rel: string, ln: any): string | null {
+  const first = citedLine(rel, ln)
+  if (first === null || first.trim() === "") return null
+  const ls = sourceLines(rel)
+  if (!ls) return first
+  const start = Number(ln) - 1
+  let st = first
+  let k = start
+  if (st.trimEnd().endsWith("extends")) {
+    while (k + 1 < ls.length && k - start < 15) {
+      k++
+      const l = ls[k]!
+      st += "\n" + l
+      if (!l.trimEnd().endsWith(",")) break
+    }
+  }
+  return st
+}
+
 type Offender = { target: string; src: string; line: any; detail: string }
 const arm1Off: Offender[] = []
 /** ARM 1's SERIOUS half: a bind into a file that does not declare the imported FQN (C2). Kept in its
@@ -411,6 +517,8 @@ for (const r of IMPORTS) {
         const bb = boundSym(r.tsid)!
         arm4Off.push({ target: te, src, line: r.ln, detail: `bound ${bb.name} @ ${bb.file} AND externalReason=${r.extreason}` })
       }
+      // verdict mode: an ARM 4 contradiction is WRONG; a blank/missing cited line is unverifiable, never ok.
+      decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
     } else {
       arm4Un++
     }
@@ -448,6 +556,15 @@ for (const r of IMPORTS) {
       if (arm3Off.length < 25) {
         arm3Off.push({ target: te, src, line: r.ln, detail: `bound -> ${b.name} @ ${b.file}` })
       }
+      // verdict mode: a bind into the corpus is WRONG; a blank/missing cited line is unverifiable, never ok.
+      decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+    } else {
+      // verdict mode: an unbound control row is OK only when its cited import statement actually names
+      // the absent leaf (a multi-line brace group is joined, bounded, to its closing brace).
+      const raw3 = importStatement(src, r.ln)
+      if (raw3 === null) decide(r.id, "unverifiable")
+      else if (!wordOccurs(raw3, leafSeg)) decide(r.id, "wrong")
+      else decide(r.id, "ok")
     }
     continue
   }
@@ -469,11 +586,23 @@ for (const r of IMPORTS) {
     if (arm1Off.length < 25) {
       arm1Off.push({ target: te, src, line: r.ln, detail: `NOT bound · declared in ${declFile}` })
     }
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
   } else if (b.file !== declFile) {
     arm1WrongFile++
     if (arm1WrongOff.length < 40) {
       arm1WrongOff.push({ target: te, src, line: r.ln, detail: `declared in ${declFile} · bound ${b.name} @ ${b.file}` })
     }
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+  } else {
+    // Verdict mode: the cited import statement must be non-blank and name the imported leaf, and the
+    // bound symbol must BE a declaration carrying that leaf (a repointed target is a different name
+    // -> wrong). A multi-line brace group is joined to its closing brace; the cited line is what must
+    // be non-blank (a plant-text blanks it).
+    const raw1 = importStatement(src, r.ln)
+    if (raw1 === null) decide(r.id, "unverifiable")
+    else if (!wordOccurs(raw1, leafSeg)) decide(r.id, "wrong")
+    else if (b.name !== leafSeg) decide(r.id, "wrong")
+    else decide(r.id, "ok")
   }
 }
 
@@ -526,11 +655,22 @@ for (const r of EXTENDS) {
     if (arm2Off.length < 25) {
       arm2Off.push({ target: te, src, line: r.ln, detail: `declared ${want.fqn} @ ${want.file} · extends NOT bound` })
     }
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
   } else if (b.name !== leaf) {
     arm2Miss++
     if (arm2Off.length < 25) {
       arm2Off.push({ target: te, src, line: r.ln, detail: `MIS-BIND leaf ${leaf} -> ${b.name} @ ${b.file}` })
     }
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+  } else {
+    // Verdict mode: the cited extends statement must be non-blank and name the base's leaf (a
+    // multi-line `object O extends\n  C(...)` joins its continuation, bounded). The bound symbol's
+    // name is already the baseline check `b.name !== leaf`; a repoint to another name lands there as
+    // arm2Miss before this branch, and a repoint at a different-named declaration is wrong either way.
+    const raw2 = extendsStatement(src, r.ln)
+    if (raw2 === null) decide(r.id, "unverifiable")
+    else if (!wordOccurs(raw2, leaf)) decide(r.id, "wrong")
+    else decide(r.id, "ok")
   }
 }
 
@@ -565,5 +705,6 @@ console.log(
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
 function declFqnCount(): number { return declFiles.size }
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 db.close()
 process.exit(0)

@@ -1,0 +1,92 @@
+{
+ "oracle": "validation/second-lanes/scala/oracle-scala.ts",
+ "store": "<corpus-root>/mcp/backbencher-brain/.tmp-small-langs/bb-data-scala/projects/c70a6c4b91636ace564d9a990764f85bf4aa5bc7/brain.db",
+ "corpus": "<corpus-root>/bb_tests/repositories/scala3",
+ "storeSha256": {
+  "before": "945b3c6061e53dc79d55037fb313d43fc2aefbd2dc73bb6859a648ece1283247",
+  "after": "945b3c6061e53dc79d55037fb313d43fc2aefbd2dc73bb6859a648ece1283247",
+  "unchanged": true
+ },
+ "corpusSha256": {
+  "before": "b8daedb4dceb20085911377f8667930880b5963fb897ccd018bb6196791236d8",
+  "after": "b8daedb4dceb20085911377f8667930880b5963fb897ccd018bb6196791236d8",
+  "unchanged": true
+ },
+ "baseline": {
+  "decided": 16367,
+  "wrong": 1586,
+  "rate": 0.09690230341540905,
+  "arms": {
+   "arm1": 2018,
+   "arm2": 12197,
+   "arm3": 2152,
+   "arm4": 0
+  },
+  "verdictsEmitted": 16367,
+  "ok": 14781,
+  "okByStratum": {
+   "arm1": 638,
+   "arm2": 12173,
+   "arm3": 1970
+  },
+  "recorded": {
+   "decided": 16367,
+   "wrong": 1586,
+   "arm1": 2018,
+   "arm2": 12197,
+   "arm3": 2152,
+   "arm4": 0
+  },
+  "matchesRecord": true
+ },
+ "plantTarget": {
+  "n": 12811,
+  "caught": 12811,
+  "refused": 0,
+  "falsePasses": 0,
+  "noVerdict": 0,
+  "skipped": 0,
+  "byArm": {
+   "arm1": {
+    "n": 638,
+    "caught": 638,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   },
+   "arm2": {
+    "n": 12173,
+    "caught": 12173,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   }
+  },
+  "unboundOkRowsNotRepointable": 1970,
+  "note": "OK bound rows only: ok population includes unbound ARM 3 control rows which a repoint cannot touch",
+  "pass": true
+ },
+ "plantText": {
+  "n": 14781,
+  "stopped": 14781,
+  "wrong": 0,
+  "unverifiable": 13582,
+  "noLongerDecided": 1199,
+  "falsePasses": 0,
+  "skipped": 0,
+  "pass": true
+ },
+ "controlOpen": {
+  "matched": 16367,
+  "of": 16367,
+  "extra": 0,
+  "pass": true
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=12811, caught=12811, refused=0)",
+  "plant-text (n=14781, stopped=14781)",
+  "control-open (matched=16367/16367)"
+ ],
+ "pass": true
+}
