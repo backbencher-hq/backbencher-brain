@@ -5022,10 +5022,12 @@ and the live regex removed (criterion 8 PASS). Each store was backed up first; e
 falsifier or copy end-to-end proof; registry + GOAL-STATE ROUND 30 record before/after.
 
 **Still open (priority order):**
-1. **csharp** — the 27 `decorates` `JsonConstructor` GAP rows: attribute-suffix elision pass
-   (`X` → `XAttribute` when a project attribute class exists and is uniquely visible; 26 via
-   namespace/using, 1 via alias). csharp-fix is writing it; then backfill and re-measure. Criterion
-   5's 2 rows still blocked by the test-classification blind spot.
+1. **csharp — CLOSED (2026-12-16 01:30):** `applyCSharpAttributeSuffixRebind` bound the 27
+   `decorates` `JsonConstructor` rows to `JsonConstructorAttribute` (26 via ancestor-namespace /
+   using, 1 via `using` alias); GAP 1,930 → 1,903; checker 40,037 examined = 39,455 OK + 1 WRONG +
+   581 UNVER (39,456 decided = 0.003%; decorates 2,071/2,071 OK after the §23.2.1 branch; falsifier
+   17/17 + checker falsifier PASS). Criterion 5's 2 rows remain blocked by the test-classification
+   blind spot; store still partial.
 2. **partial stores (7 of 15): kotlin, csharp, r, typescript, javascript, dart, rust** — a full
    `bb index` rebuild to `complete`, or an owner ruling that a partial store with derived rows
    present is quotable. `--post` cannot promote (`runPostProcessing` has 0 updateIndexStatus).

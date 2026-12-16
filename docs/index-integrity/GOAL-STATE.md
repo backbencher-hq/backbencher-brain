@@ -2466,6 +2466,7 @@ instrument; every pass has a falsifier or a copy end-to-end proof.
 | **r** | gap reasonCode backfill (empty-string + file-level branch): 77 rows | criterion 2 per-row 2,406/2,406 now carry a reasonCode (rate 8/1,286 = 0.622% unchanged) |
 | **r** | live regex removed at `real-r-analyzer.ts:1107`; HEAD census regenerated (4 usages, all ruby) | criterion 8 PASS |
 | — | fleet bracket fixes (`180bfe25e`), registry unification, `_quotableCount` → 7 | — |
+| **csharp** | `applyCSharpAttributeSuffixRebind` applied: 27 `decorates` `JsonConstructor` rows bound to `JsonConstructorAttribute`; checker §23.2.1 branch | GAP 1,930 → 1,903; checker 40,037 examined = 39,455 OK + 1 WRONG (decided 39,456 = **0.003%**) |
 
 **What is still NOT-DONE after all this (honest floor):** no language meets all ten criteria. The
 remaining blockers are: partial stores (kotlin, csharp, r, typescript, javascript, dart, rust — 7 of
