@@ -219,7 +219,7 @@
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "PASS (core->test 50 rows, resolved 0)",
         "6-all-kinds": "PASS (10/10 kinds; 4 ruled)",
-        "7-resolved-correctly": "FAIL / UNPROVEN - pre-guard store: 44.02% documented wrong rate (3,639/8,266 compared at 4.40% coverage). The source checker on the live store: 204,685 examined = 196,028 OK + 1 flagged + 8,656 unverifiable; the 1 flagged row (android/guava-tests/.../reflect/TypeTokenTest.java:184) is a CHECKER FALSE POSITIVE - the store binds TypeSet to the correct TypeToken.TypeSet at TypeToken.java:681; so the checker's decided-row wrong count is 0. The checker covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks the CONTROL-OPEN arm; 4 known-wrong jimfs Feature rows remain resolved; structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls (8 explained by inheritance/enclosure, several source-confirmed wrong).",
+        "7-resolved-correctly": "FAIL / UNPROVEN still, but the untyped-receiver guard is NOW APPLIED to the live store (2026-12-15 ~22:30 EST: 3,662 rows refused with refused-java-untyped-receiver-member; java-symbol resolved 281,752 -> 278,090; store complete). The documented pre-guard wrong rate was 44.02% (3,639/8,266 compared at 4.40% coverage); the guard's copy measurement gave post-guard 26.27% (1,639/6,240). The source checker run: 204,685 examined = 196,028 OK + 1 flagged (a checker false positive) + 8,656 unverifiable, covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks CONTROL-OPEN arm; 4 known-wrong jimfs Feature rows; structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls.",
         "8-no-regex": "PASS (only path-normalisation regex in java-external-declaration.ts:181)",
         "9-best-perf": "PARTIAL (one run recorded, 4,566,797 ms; no regression baseline)",
         "10-coverage": "PASS (RAW 37.5% / NET 57.7%; external 34.9%)"
@@ -232,13 +232,31 @@
         "note": "17 = 7 symbol + 10 file-level. 3 distinct targets: 9 CheckReturnValue annotation references (file-level), 5 field declarations + 2 varargs uses (arguments), 1 junit module directive. 0 of 17 carry bindingPolicy; 1 of 17 carries reasonCode (module_directive); 16 of 17 carry no disposition field. The cert page said 4 varargs - 5 of 7 arguments rows are field declarations, 2 are varargs."
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.java = .tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db (status complete, 0 errors)",
-      "measuredAt": "2026-12-15 (re-measured read-only; JAVA-CERTIFICATION-RECONCILIATION.md, commit 90ed566cf)",
-      "decisionStateReason": "re-measured 2026-12-15: NOT 10/10 as recorded. Criterion 2 literal per-row FAILS - 0 of 17 GAP rows carry bindingPolicy, 1 of 17 carries reasonCode (junit module_directive), 16 of 17 carry no disposition field; PASS only on an unstated class-level reading. Criterion 7 FAIL/UNPROVEN: the shipped store predates the untyped-receiver guard (0 refused-java-untyped-receiver-member rows); documented pre-guard wrong rate 44.02% (3,639 of 8,266 compared, 4.40% coverage); source checker 204,685 examined = 196,028 OK + 1 WRONG + 8,656 unverifiable, covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks the CONTROL-OPEN arm; 4 jimfs Feature rows wrong; new structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls. Criterion 9 PARTIAL (no regression baseline); criterion 1 strict FAIL on 16 rows. Page recommends adopting the strict per-row criterion 2 and amending it to name bindingPolicy OR reasonCode.",
+      "measuredAt": "2026-12-15 ~22:30 EST (untyped-receiver guard applied to the live store; java-symbol resolved 281,752 -> 278,090; criterion 7 re-measured pre/post)",
+      "decisionStateReason": "re-measured 2026-12-15: NOT 10/10 as recorded. Criterion 2 literal per-row FAIL (0/17 bindingPolicy, 1/17 reasonCode, 16/17 no disposition field); PASS only class-level. Criterion 7 FAIL/UNPROVEN: the shipped store predated the untyped-receiver guard; the guard has NOW BEEN APPLIED to the live store (3,662 rows refused, java-symbol resolved 281,752 -> 278,090), so the pre-guard 44.02% state is moved to the documented post-guard 26.27% (copy measurement). Still unproven: checker covers 7 of 10 kinds, no CONTROL-OPEN arm, 4 jimfs Feature rows, 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner. Criterion 9 PARTIAL; criterion 1 strict FAIL on 16 rows. Page recommends strict per-row criterion 2 and amending it to name bindingPolicy OR reasonCode.",
       "decided": 196029,
       "ok": 196028,
       "unverifiable": 8656,
       "decidedClosure": "196028 OK + 1 WRONG = 196029 decided; unverifiable 8656; examined 204685",
-      "checkerNote": "the single flagged row is a checker false positive (the store binds TypeSet to the correct TypeToken.TypeSet @ TypeToken.java:681), so the decided-row wrong count for the checker is 0; criterion 7 is still FAIL/UNPROVEN because the checker covers only 7 of 10 kinds, the store predates the untyped-receiver guard (0 refused rows; 44.02% pre-guard rate), and the structural target-kind faults remain."
+      "checkerNote": "the single flagged row is a checker false positive (the store binds TypeSet to the correct TypeToken.TypeSet @ TypeToken.java:681), so the decided-row wrong count for the checker is 0; criterion 7 is still FAIL/UNPROVEN because the checker covers only 7 of 10 kinds, the store predates the untyped-receiver guard (0 refused rows; 44.02% pre-guard rate), and the structural target-kind faults remain.",
+      "untypedGuard": {
+        "applied": "2026-12-15 ~22:30 EST on the live store .tmp-java-lane/bb-ship (backup .tmp-java-lane/pre-untyped-guard-backup.db)",
+        "guard": "src/ast/java-untyped-receiver-refusal.ts (77054db63, wired 9ad9ca2ca in parallel-indexer.ts:13429); live store predated it (store built 2026-12-10 00:40, guard 01:11)",
+        "dryRunRollback": {
+          "scanned": 4643,
+          "refused": 3662,
+          "receiverIsType": 981,
+          "noReceiver": 27876
+        },
+        "appliedResult": {
+          "refused": 3662,
+          "policy": "refused-java-untyped-receiver-member",
+          "javaResolvedBefore": 281752,
+          "javaResolvedAfter": 278090
+        },
+        "documentedRateChange": "pre-guard 44.02% (3,639 wrong of 8,266 compared at 4.40% coverage) -> post-guard 26.27% (1,639 of 6,240 compared) per FIX-C1-UNTYPED-RECEIVER.md (copy measurement); live store now carries the guard (3,662 rows refused)",
+        "postCheck": "store quick_check ok, status complete, 0 dangling, prod->test resolved 0; 807,197 rows, total resolved 300,597"
+      }
     },
     "kotlin": {
       "wrongRate": 0.0,
