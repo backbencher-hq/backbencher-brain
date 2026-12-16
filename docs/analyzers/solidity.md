@@ -99,7 +99,7 @@ runs, and the D2/D3 sections carry both. **Code locations in this table are line
 | `mixes_in` | ❌ no | **Not emitted — tried, shipped, and withdrawn the same day (SOL-24).** 0 `RelationshipType.MixesIn` sites. `using L for T` was published as `mixes_in` (27 rows, 1.0/`structural`) and removed: the vocabulary's contract requires the mixin to become a supertype MEMBER, and Solidity adds no member — after `using MathLib for Price`, `Price` is still `uint128`, has no `double`, and `p.double()` binds as `MathLib.double(p)` only where a directive is in scope; the composing actor is the SCOPE, not the type. The 27 `references` rows to the same libraries remain, and the 124 `using_directive` sites split 27 declared-host + 54 `for *` + 39 primitive host + 4 braced function set. | — |
 | `part_of` | ❌ no | **Not emitted and not applicable.** 0 `RelationshipType.PartOf` sites. Solidity has no part-file directive: a file dependency is an `import` naming a MODULE compiled in its own scope (already `imports`, one edge per path), not a fragment sharing another unit's single scope. Declaration nesting — a struct inside a contract — is `contains`, and 0 of the grammar's 124 named types names a part construct. | — |
 
-## Measured state, 2026-12-15 — 4 of 7 criteria met, criterion 4 PARTIAL, criteria 2 and 5 NOT MET
+## Measured state, 2026-12-15 — 5 of 7 criteria met, criterion 4 PARTIAL, criterion 2 NOT MET
 
 ```
 edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + residual-policy 0 + gap 53
@@ -111,7 +111,7 @@ GAP 53 = 51 test-code (metadata.isTestCode=1; all 51 files import forge-std / ha
          unexplained: 0  (p1-census.ts, P1-CENSUS-LIVE.txt; a row whose cause cannot be evidenced stays unexplained and the census exits 1)
 ```
 
-The three criteria that are not met are recorded in `validation/second-lanes/solidity/DONE-AUDIT.md`:
+The criteria that are not met (criterion 2) and the one partial (criterion 4) are recorded in `validation/second-lanes/solidity/DONE-AUDIT.md`:
 
 - **Criterion 2 NOT MET** — the coverage line and both ratios are printed, but of the 1,285 external rows
   only **144 carry `externalReason`**; **1,141 do not** (`c2-reason-check.mts`: external 1285, extWithReason
@@ -126,14 +126,14 @@ The three criteria that are not met are recorded in `validation/second-lanes/sol
   (oracle arms: plant-target 871 · plant-plant 450 · control-open 98). Those arms are **measurement
   strata**, not the PLAN's falsification triad (plant-target / plant-text / control-open), so the arm
   clause is not met and no second-lanes oracle is falsified. The 1,419 / 0 / 0.000% stands as a measurement.
-- **Criterion 5 NOT MET** — `bash script/m14/no-regex-gate.sh` reports 6 regex literals in the 50
-  `real-*-analyzer.ts` (php 1 · r 1 · ruby 4), **0 in `real-solidity-analyzer.ts`**, and
-  `npx tsx script/m12/regex-census.ts --head` finds 6 total, none solidity; `script/m60/solidity-zero-regex.ts`
-  passes (0 operations, 0 literals, 4/4 helpers). But the census scans only `real-*-analyzer.ts` and is
-  blind to the helpers: **6 regex literals were added in `src/ast/solidity-*.ts`** — 5 in
-  `solidity-remappings.ts` (9eb58894b: `:80` two `.replace` comment strippers, `:94` `const re = /remappings…/g`,
-  `:96` `.matchAll`, `:125` `.split(/\r?\n/)`) and 1 in `solidity-external-declaration.ts:113`
-  (`spec.replace(/^\.\//, "")`, 023881c9c). The analyzer file added 0; the helpers did not.
+- **Criterion 5 MET after a fix this round** — `bash script/m14/no-regex-gate.sh` reports 5 regex
+  literals in the 50 `real-*-analyzer.ts` (r 1 · ruby 4), **0 in `real-solidity-analyzer.ts`**;
+  `script/m60/solidity-zero-regex.ts` passes (0 operations, 0 literals, 4/4 helpers). The censuses scan
+  only `real-*-analyzer.ts` and were blind to the helpers: **6 regex literals had been added in
+  `src/ast/solidity-*.ts`** — 5 in `solidity-remappings.ts` (9eb58894b) and 1 in
+  `solidity-external-declaration.ts:113` (023881c9c). All 6 were replaced with character scans on
+  2026-12-15 (commit `84fd814fc`); a grep over `src/ast/solidity-*.ts` for regex operations now returns
+  nothing, and `verify-remappings.ts` 4/4 / `verify-external-claims.ts` 6/6 are unchanged.
 
 **The 73 remapped rows are the whole of the 5.144% this oracle first reported.** Foundry's
 `remappings.txt` (`@openzeppelin/contracts/=contracts/`) was not honoured anywhere in the resolver;
@@ -486,17 +486,17 @@ figure, and it is still not a qualified one.
 
 ## Regex inventory
 
-**Zero in the analyzer file; NOT zero in the lane's helpers.** 0 regex operations and 0 stored regex
-literals in `src/ast/real-solidity-analyzer.ts`, enforced — not asserted — by
+**Zero in the analyzer file, and zero in the lane's helpers after 2026-12-15.** 0 regex operations and
+0 stored regex literals in `src/ast/real-solidity-analyzer.ts`, enforced — not asserted — by
 `script/m60/solidity-zero-regex.ts` (PASS: 0 operations, 0 literals, 4/4 helpers). The tree-wide
-`bash script/m14/no-regex-gate.sh` (6 literals, all in php/r/ruby analyzers) and
-`npx tsx script/m12/regex-census.ts --head` (50 analyzers, 6 usages) scan only `real-*-analyzer.ts`,
-so they are blind to `src/ast/solidity-*.ts`. Those helpers carry **6 regex literals added by the
-lane's fixes**: 5 in `src/ast/solidity-remappings.ts` (9eb58894b — `:80` two `.replace` comment
-strippers, `:94` `const re = /remappings…/g`, `:96` `.matchAll`, `:125` `.split(/\r?\n/)`) and 1 in
-`src/ast/solidity-external-declaration.ts:113` (`spec.replace(/^\.\//, "")`, 023881c9c). That makes
-criterion 5 ("no regex added (AST census unchanged or improved)") **NOT MET** for this lane; the
-analyzer-file policy ("no regex decides a fact") is intact.
+`bash script/m14/no-regex-gate.sh` (5 literals, in r/ruby analyzers) and
+`npx tsx script/m12/regex-census.ts --head` (50 analyzers, 5 usages) scan only `real-*-analyzer.ts`,
+so they are blind to `src/ast/solidity-*.ts`. Those helpers **had** carried 6 regex literals added by
+the lane's fixes — 5 in `src/ast/solidity-remappings.ts` (9eb58894b) and 1 in
+`src/ast/solidity-external-declaration.ts:113` (023881c9c) — and all 6 were replaced with character
+scans on 2026-12-15 (commit `84fd814fc`); the remappings parser, the `foundry.toml` array scan, the
+line split and the leading-`./` strip are char scans now. Criterion 5 ("no regex added") is **MET**; the
+analyzer-file policy ("no regex decides a fact") stays intact.
 
 The policy the analyzer's header states: **no regex in that file decides a fact.**
 Every symbol, relationship, type and parameter is read off the AST. The four
