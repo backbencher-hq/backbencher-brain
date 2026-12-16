@@ -23,7 +23,23 @@
 // The wrong-rate is over DECIDED rows only: rows the oracle can adjudicate with certainty. Undecidable
 // cases are counted and EXCLUDED, never folded in as a pass or a fail (R2: UNKNOWN is not 0).
 //
-//   npx tsx validation/second-lanes/solidity/oracle-solidity.ts <brain.db> <corpus root> [--show N]
+//   npx tsx validation/second-lanes/solidity/oracle-solidity.ts <brain.db> <corpus root> [--show N] [--verdicts <out.json>]
+//
+// --verdicts writes ONE verdict per DECIDED row ({rowId: "ok"|"wrong"|"unverifiable"}) and does not
+// change the printed aggregates, the arm counters or the exit code. The falsifier
+// (falsify-solidity-oracle.ts) reads it.
+//
+// VERDICT MODE ALSO VERIFIES IDENTITY AND THE CITED LINE. A row reads `ok` only when:
+//   EVIDENCE  the row's cited source line (corpus file + line_number) names the target evidence — the
+//             import specifier for an import row, the base name for an inheritance row. A missing or
+//             blank cited line is UNVERIFIABLE, never OK. (A multi-line `import { ... } from "spec"`
+//             is joined to its statement terminator — 3 of 1,419 rows — and the specifier must appear
+//             in that statement; the cited line itself is still what must be non-blank.)
+//   IDENTITY  a BOUND row's target symbol must be the declaration the corpus names: the target file's
+//             module symbol for imports, the uniquely-declaring file's declaration for inheritance.
+// That is what makes a repointed target (plant-target) or a blanked line (plant-text) observable; a
+// `target_symbol_id IS NOT NULL` check alone is blind to both. The baseline aggregates are unchanged
+// (1419 decided / 0 wrong / 0.000%, ARM 1 871, ARM 2 450, ARM 3 98).
 import * as fs from "node:fs"
 import * as path from "node:path"
 import Database from "better-sqlite3"
@@ -31,7 +47,14 @@ import Database from "better-sqlite3"
 const argv = process.argv.slice(2)
 const showIdx = argv.indexOf("--show")
 const SHOW = showIdx >= 0 ? Number(argv[showIdx + 1] ?? 25) : 25
-const positional = argv.filter((a, i) => !a.startsWith("--") && (showIdx < 0 || i !== showIdx + 1))
+const verdictIdx = argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? argv[verdictIdx + 1] : undefined
+const positional = argv.filter(
+  (a, i) =>
+    !a.startsWith("--") &&
+    (showIdx < 0 || i !== showIdx + 1) &&
+    (verdictIdx < 0 || i !== verdictIdx + 1),
+)
 const dbPath = positional[0]!
 const corpus = positional[1] ?? "<corpus-root>/bb_tests/repositories/solidity"
 const db = new Database(dbPath, { readonly: true })
@@ -154,6 +177,7 @@ function intendPath(spec: string, fromFile: string): string {
 const rows = db
   .prepare(
     `SELECT r.id, r.relationship_type t, r.target_external te, r.target_symbol_id tsid,
+            r.line_number ln,
             json_extract(r.metadata,'$.bindingPolicy') bp,
             s.name sname, f.relative_path srcfile, f.language srclang,
             tf.relative_path tgtfile, ts.name tgtname, ts.symbol_type tgtsymtype
@@ -183,6 +207,54 @@ const boundFileSet = new Set<string>(moduleByFile.keys())
 const storeSolFiles = new Set<string>()
 for (const f of db.prepare(`SELECT relative_path p FROM brain_file WHERE language='solidity'`).all() as any[]) {
   storeSolFiles.add(f.p)
+}
+
+// ── VERDICT-MODE HELPERS (per-row ok | wrong | unverifiable) ────────────────────────────────────────
+// The falsifier plants two things: a repointed target symbol (store copy) and a blanked cited source
+// line (corpus copy). For either to be observable the verdict must read the corpus line and the bound
+// symbol's identity, not merely `target_symbol_id IS NOT NULL`. The counters below are NOT touched.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (rid: string, v: Verdict): void => { verdicts[rid] = v }
+const escapeRegExp = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const wordOccurs = (line: string, name: string): boolean =>
+  name.length > 0 && new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(name)}(?![A-Za-z0-9_])`).test(line)
+const linesByFile = new Map<string, string[] | null>()
+function sourceLines(rel: string): string[] | null {
+  if (!linesByFile.has(rel)) {
+    try { linesByFile.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n")) }
+    catch { linesByFile.set(rel, null) }
+  }
+  return linesByFile.get(rel)!
+}
+/** The cited source line, or null when the file/line cannot be read. */
+function citedLine(rel: string, ln: number | null): string | null {
+  if (!rel || ln === null || ln === undefined || !Number.isFinite(Number(ln))) return null
+  const ls = sourceLines(rel)
+  if (!ls || Number(ln) < 1 || Number(ln) > ls.length) return null
+  return ls[Number(ln) - 1]!
+}
+/** The import STATEMENT starting at the cited line: for the 3 multi-line `import { ... } from "x"`
+ *  rows the specifier sits on a later line of the statement, so join to the `;`. Returns null when
+ *  the cited line is missing/blank. */
+function importStatement(rel: string, ln: number | null): string | null {
+  const ls = sourceLines(rel)
+  const first = citedLine(rel, ln)
+  if (!ls || first === null || first.trim() === "") return null
+  let st = first
+  let k = Number(ln) - 1
+  if (!/;\s*(\/\/.*)?$/.test(first)) {
+    while (k + 1 < ls.length && k - (Number(ln) - 1) < 40) {
+      k++
+      st += "\n" + ls[k]
+      if (/;/.test(ls[k])) break
+    }
+  }
+  return st
+}
+const lineBlank = (rel: string, ln: number | null): boolean => {
+  const raw = citedLine(rel, ln)
+  return raw === null || raw.trim() === ""
 }
 
 let arm1 = 0, arm1Miss = 0, arm1WrongFile = 0, arm1Un = 0
@@ -224,10 +296,26 @@ for (const r of rows) {
         if (viaRemap) arm1RemapMiss++; else arm1RelMiss++
         const ext = r.bp === "declared-external" ? " [analyzer stamped declared-external: solidity-import-path-outside-corpus — but the corpus HAS this file]" : ""
         push(`[ARM1 miss] ${src} imports "${spec}"${viaRemap ? " (via remappings.txt)" : ""} -> ${target} · row UNBOUND${ext}`)
+        decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
       }
       else if (r.tgtfile !== target) {
         arm1WrongFile++
         push(`[ARM1 wrong-target] ${src} imports "${spec}" -> expected ${target} · bound to ${r.tgtfile} (${r.tgtname})`)
+        decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+      }
+      else {
+        // Verdict mode: the cited statement must name the specifier, and the bound symbol must BE the
+        // target file's module declaration (id/file/name).
+        const st = importStatement(src, r.ln)
+        if (st === null) decide(r.id, "unverifiable")
+        else {
+          const m = /\bimport\s+(?:[^;]*?\bfrom\s*)?["']([^"']+)["']/.exec(st)
+          const modId = moduleByFile.get(target)!
+          const modName = path.posix.basename(target)
+          if (!m || m[1] !== spec) decide(r.id, "wrong")
+          else if (r.tsid !== modId || r.tgtfile !== target || r.tgtname !== modName) decide(r.id, "wrong")
+          else decide(r.id, "ok")
+        }
       }
       continue
     }
@@ -235,7 +323,20 @@ for (const r of rows) {
     // where `lib/` is an empty submodule). Binding it to a project symbol is a wrong binding.
     arm3++
     arm3Import++
-    if (bound) { arm3Wrong++; push(`[ARM3 wrong-binding] ${src} imports "${spec}" -> intended ${intendPath(spec, src)} · WRONGLY bound to ${r.tgtfile} (${r.tgtname})`) }
+    if (bound) {
+      arm3Wrong++
+      push(`[ARM3 wrong-binding] ${src} imports "${spec}" -> intended ${intendPath(spec, src)} · WRONGLY bound to ${r.tgtfile} (${r.tgtname})`)
+      decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+    } else {
+      // Verdict mode: an unbound control row is OK only when the cited import statement actually
+      // names this external specifier.
+      const st = importStatement(src, r.ln)
+      if (st === null) decide(r.id, "unverifiable")
+      else {
+        const m = /\bimport\s+(?:[^;]*?\bfrom\s*)?["']([^"']+)["']/.exec(st)
+        decide(r.id, m && m[1] === spec ? "ok" : "wrong")
+      }
+    }
     continue
   }
 
@@ -253,16 +354,36 @@ for (const r of rows) {
     // non-empty binding is the error class ARM 3 exists to find.
     arm3++
     arm3Extends++
-    if (bound) { arm3Wrong++; push(`[ARM3 wrong-binding] ${src}:${r.sname ?? "?"} is ${spec} — declared in NO corpus file · WRONGLY bound to ${r.tgtfile} (${r.tgtname})`) }
+    if (bound) {
+      arm3Wrong++
+      push(`[ARM3 wrong-binding] ${src}:${r.sname ?? "?"} is ${spec} — declared in NO corpus file · WRONGLY bound to ${r.tgtfile} (${r.tgtname})`)
+      decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+    } else {
+      // Verdict mode: the cited declaration line must name the base.
+      decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : wordOccurs(citedLine(src, r.ln)!, base) ? "ok" : "wrong")
+    }
     continue
   }
   const only = sites[0]!
   // the base is declared in the row's OWN file -> an in-file parent; still decidable, and it must bind there
   arm2++
-  if (!bound) { arm2Miss++; push(`[ARM2 miss] ${src}:${r.sname ?? "?"} is ${spec} — uniquely ${only.file} · row ${r.id} UNBOUND`) }
+  if (!bound) {
+    arm2Miss++
+    push(`[ARM2 miss] ${src}:${r.sname ?? "?"} is ${spec} — uniquely ${only.file} · row ${r.id} UNBOUND`)
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+  }
   else if (r.tgtfile !== only.file || r.tgtname !== only.name) {
     arm2WrongTgt++
     push(`[ARM2 wrong-target] ${src}:${r.sname ?? "?"} is ${spec} — expected ${only.file}:${only.name} · bound to ${r.tgtfile}:${r.tgtname}`)
+    decide(r.id, lineBlank(src, r.ln) ? "unverifiable" : "wrong")
+  }
+  else {
+    // Verdict mode: cited line names the base AND the bound symbol is that unique declaration.
+    const raw = citedLine(src, r.ln)
+    if (raw === null || raw.trim() === "") decide(r.id, "unverifiable")
+    else if (!wordOccurs(raw, base)) decide(r.id, "wrong")
+    else if (r.tgtfile !== only.file || r.tgtname !== only.name) decide(r.id, "wrong")
+    else decide(r.id, "ok")
   }
 }
 
@@ -291,5 +412,8 @@ console.log(
     ? `  VERDICT: quotable — ${decided} decided rows meets the >=500 floor`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the plan requires >=500`,
 )
+if (verdictsPath) {
+  fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
+}
 db.close()
 process.exit(0)

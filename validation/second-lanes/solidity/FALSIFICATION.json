@@ -1,0 +1,76 @@
+{
+ "oracle": "validation/second-lanes/solidity/oracle-solidity.ts",
+ "store": ".tmp-un3/solidity/projects/8d682457c6181d7a915b3163a63e534b41844114/brain.db",
+ "corpus": "<corpus-root>/bb_tests/repositories/solidity",
+ "storeSha256": {
+  "before": "e2e4026ef0a85d9cf81e30299b23ec9260342d1e6906a61555e57e952bf472c9",
+  "after": "e2e4026ef0a85d9cf81e30299b23ec9260342d1e6906a61555e57e952bf472c9",
+  "unchanged": true
+ },
+ "corpusSha256": {
+  "before": "873db7e94e1367e10678b2484ce261530c995be43abfb1007e86c9ee701e88e5",
+  "after": "873db7e94e1367e10678b2484ce261530c995be43abfb1007e86c9ee701e88e5",
+  "unchanged": true
+ },
+ "baseline": {
+  "decided": 1419,
+  "wrong": 0,
+  "rate": 0,
+  "arms": {
+   "arm1": 871,
+   "arm2": 450,
+   "arm3": 98
+  },
+  "verdictsEmitted": 1419,
+  "ok": 1419,
+  "okByStratum": {
+   "arm1": 871,
+   "arm2": 450,
+   "arm3": 98
+  }
+ },
+ "plantTarget": {
+  "n": 1321,
+  "caught": 1321,
+  "refused": 0,
+  "falsePasses": 0,
+  "noVerdict": 0,
+  "skipped": 0,
+  "byArm": {
+   "arm2": {
+    "n": 450,
+    "caught": 450,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   },
+   "arm1": {
+    "n": 871,
+    "caught": 871,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   }
+  },
+  "unboundOkRowsNotRepointable": 98,
+  "pass": true
+ },
+ "plantText": {
+  "n": 1419,
+  "stopped": 1419,
+  "wrong": 0,
+  "unverifiable": 1419,
+  "noLongerDecided": 0,
+  "falsePasses": 0,
+  "skipped": 0,
+  "pass": true
+ },
+ "controlOpen": {
+  "matched": 1419,
+  "of": 1419,
+  "extra": 0,
+  "pass": true
+ },
+ "originalsUnchanged": true,
+ "pass": true
+}

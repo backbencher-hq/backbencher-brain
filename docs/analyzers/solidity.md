@@ -99,7 +99,7 @@ runs, and the D2/D3 sections carry both. **Code locations in this table are line
 | `mixes_in` | ❌ no | **Not emitted — tried, shipped, and withdrawn the same day (SOL-24).** 0 `RelationshipType.MixesIn` sites. `using L for T` was published as `mixes_in` (27 rows, 1.0/`structural`) and removed: the vocabulary's contract requires the mixin to become a supertype MEMBER, and Solidity adds no member — after `using MathLib for Price`, `Price` is still `uint128`, has no `double`, and `p.double()` binds as `MathLib.double(p)` only where a directive is in scope; the composing actor is the SCOPE, not the type. The 27 `references` rows to the same libraries remain, and the 124 `using_directive` sites split 27 declared-host + 54 `for *` + 39 primitive host + 4 braced function set. | — |
 | `part_of` | ❌ no | **Not emitted and not applicable.** 0 `RelationshipType.PartOf` sites. Solidity has no part-file directive: a file dependency is an `import` naming a MODULE compiled in its own scope (already `imports`, one edge per path), not a fragment sharing another unit's single scope. Declaration nesting — a struct inside a contract — is `contains`, and 0 of the grammar's 124 named types names a part construct. | — |
 
-## Measured state, 2026-12-15 — 5 of 7 criteria met, criterion 4 PARTIAL, criterion 2 NOT MET
+## Measured state, 2026-12-15 — 6 of 7 criteria met, criterion 2 NOT MET
 
 ```
 edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + residual-policy 0 + gap 53
@@ -111,7 +111,7 @@ GAP 53 = 51 test-code (metadata.isTestCode=1; all 51 files import forge-std / ha
          unexplained: 0  (p1-census.ts, P1-CENSUS-LIVE.txt; a row whose cause cannot be evidenced stays unexplained and the census exits 1)
 ```
 
-The criteria that are not met (criterion 2) and the one partial (criterion 4) are recorded in `validation/second-lanes/solidity/DONE-AUDIT.md`:
+The criterion that is not met (criterion 2) is recorded in `validation/second-lanes/solidity/DONE-AUDIT.md`; criterion 4's measurement and falsification triad are below:
 
 - **Criterion 2 NOT MET** — the coverage line and both ratios are printed, but of the 1,285 external rows
   only **144 carry `externalReason`**; **1,141 do not** (`c2-reason-check.mts`: external 1285, extWithReason
@@ -122,10 +122,16 @@ The criteria that are not met (criterion 2) and the one partial (criterion 4) ar
   itself declares** (e.g. `IERC20`, `IAccessManager`, `ClonesTest`, `TamperType`). No blanket reason was
   stamped: "external" is the wrong predicate for a project-declared target. The same store also has 136
   file-level `isExternalTarget` rows without a reason — **all 136 typescript, not solidity**.
-- **Criterion 4 PARTIAL (LEDGER D12)** — the wrong-rate measurement is **1,419 decided, 0 wrong, 0.000%**
-  (oracle arms: plant-target 871 · plant-plant 450 · control-open 98). Those arms are **measurement
-  strata**, not the PLAN's falsification triad (plant-target / plant-text / control-open), so the arm
-  clause is not met and no second-lanes oracle is falsified. The 1,419 / 0 / 0.000% stands as a measurement.
+- **Criterion 4 MET (D11 measurement + D12 falsification triad PASS)** — the wrong-rate measurement is
+  **1,419 decided, 0 wrong, 0.000%**; the oracle's printed arms are **measurement strata**
+  (ARM 1 plant-target 871 = 798 relative-spec + 73 remapped-spec · ARM 2 plant-plant 450 · ARM 3
+  control-open 98), and they are not the PLAN's falsification triad. The PLAN's triad is measured by
+  `falsify-solidity-oracle.ts` (re-runs `oracle-solidity.ts --verdicts` on store + corpus copies; exit 0;
+  artifact `validation/second-lanes/solidity/FALSIFICATION.json`):
+  **plant-target 1321/1321 caught as WRONG** (871 ARM 1 + 450 ARM 2; 0 refused, 0 false passes; the 98
+  unbound ARM 3 control rows are not repointable) · **plant-text 1419/1419 stopped reading OK** (0 false
+  passes) · **control-open 1419/1419 verdicts identical**; originals sha256 unchanged. The 1,419 / 0 /
+  0.000% stands as a measurement (D11).
 - **Criterion 5 MET after a fix this round** — `bash script/m14/no-regex-gate.sh` reports 5 regex
   literals in the 50 `real-*-analyzer.ts` (r 1 · ruby 4), **0 in `real-solidity-analyzer.ts`**;
   `script/m60/solidity-zero-regex.ts` passes (0 operations, 0 literals, 4/4 helpers). The censuses scan
