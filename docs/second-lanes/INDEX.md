@@ -15,7 +15,7 @@ file can go stale and the audits are re-derived from a store.
 
 ## Status
 
-**Five lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure and php** (its oracle now has the D12 falsification triad,
+**Five lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure and php; solidity is 6/7** (its oracle now has the D12 falsification triad,
 lead re-run: plant-target 699/699 caught, plant-text 946/946 stopped, control-open 946/946). Every other
 lane is re-opened on criterion 4's arm clause (LEDGER D11/D12) and several on other criteria as well, each
 on lead-measured evidence, not an audit's own claim.
@@ -28,7 +28,7 @@ on lead-measured evidence, not an audit's own claim.
 | php | **7/7** (crit 4: 9,204/7,089 measurement + falsification triad PASS; crit 5 regex regression fixed) | `validation/second-lanes/php/DONE-AUDIT.md` |
 | clojure | **7/7** (crit 4: 3,843/2,797 measurement + falsification triad PASS) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
 | scala | 6/7, crit 4 NOT MET (182 wrong binds, 1,379 not bound, 24 missed; 9.690% post-p5) + arm clause PARTIAL | `validation/second-lanes/scala/DONE-AUDIT.md` |
-| solidity | **4 of 7 met · 1 partial · 2 not met**: crit 3 MET (live census 53 = 51 test-code + 2 address-built-in); crit 2 NOT MET (1,141 of 1,285 external unreasoned, classified by evidence, 68 name project-declared targets); crit 5 NOT MET (6 regex literals in lane helpers, invisible to the `real-*-analyzer.ts` censuses); crit 4 PARTIAL (1,419 / 0 / 0.000%, D12 arm clause) | `validation/second-lanes/solidity/DONE-AUDIT.md` |
+| solidity | **6 of 7 met · 1 not met**: crit 3 MET (live census 53 = 51 test-code + 2 address-built-in); crit 4 MET (1,419 / 0 / 0.000% + D12 triad PASS: 1,321 + 1,419 + 1,419); crit 5 MET after replacing 6 helper regex literals; crit 2 NOT MET (1,141 of 1,285 external unreasoned; 68 name project-declared targets) | `validation/second-lanes/solidity/DONE-AUDIT.md` |
 | erlang | 6/7: page live (36,560 = 17,677 + 2,243 + 7,450 + 0 + 9,190; 48.4% RAW / 51.5% net); crit 4 PARTIAL (measurement 14,187/46/0.324%; ARM 1 ABSENT per D14); D12 triad pending | `validation/second-lanes/erlang/DONE-AUDIT.md` |
 | julia | re-opened: crit 3 (7,855 unexplained; page says "never indexed" while store exists) + crit 4 arm clause | `validation/second-lanes/julia/DONE-AUDIT.md` |
 | objective-c | 6/7: page live (8,103 = 2,660 + 186 + 2,644 + 0 + 2,613; 32.8% RAW / 33.6% net; GAP causes sum 2,613); crit 4 PARTIAL (clang header-only oracle, 867/0, one edge class); D12 triad pending | `validation/second-lanes/objective-c/DONE-AUDIT.md` |
