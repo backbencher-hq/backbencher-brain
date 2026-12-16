@@ -26,7 +26,7 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
 | 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ⚠️ header-only oracle (one edge class) / arm ❌ | ❌ |
-| 5 | no regex added (R1) | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 
@@ -35,8 +35,9 @@ triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
 2,115/2,115 + 9,204/9,204; all lead re-run). **Two more lanes are 6/7 with criterion 4 PARTIAL only** —
 erlang and objective-c (measurements real; the arm clause is the D12 gap; objective-c's oracle is header-only
-and covers one edge class). solidity (4 of 7 met · 1 partial · 2 not met), julia and scala are re-opened on
-lane-specific criteria as listed below. **5 of 10 meet all seven criteria.**
+and covers one edge class). solidity (4 of 7 met · 1 partial · 2 not met — crit 5 has since been fixed, so it is now 5 of 7), julia
+(5 of 7 met · crit 4 PARTIAL · crit 3 NOT MET) and scala are re-opened on lane-specific criteria as
+listed below. **5 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
@@ -86,13 +87,17 @@ PARTIAL rather than MET.
   `src/ast/solidity-remappings.ts` (`:80` ×2, `:94` matchAll, `:96`, `:125` split — `9eb58894b`) and 1 in
   `src/ast/solidity-external-declaration.ts:113` (`023881c9c`); the analyzer file itself is 0. Criterion 4:
   measurement 1,419 / 0 / 0.000%, arm clause PARTIAL (D12).
-- **julia — criterion 3 (7,855 unexplained = 54.9% of GAP 14,321) and criterion 7.** Re-running
-  `julia/p1-census.ts` prints `GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES` and
-  `unexplained 7855`. The page's headline still says "This lane has never been indexed. There is no lane
-  store" while the store exists (242,181 edges, 171,216 resolved). The audit's crit-2 figures
-  (397/6,785) and crit-3 claim ("sums to 17,041 exactly; 0 unexplained") are stale. Five residual-policy
-  rows carry the unregistered policy `calls-in-command-substitution-to-variable` (a taxonomy gap).
-  Criterion 4 measurement is 17,648/104/0.589% (store oracle).
+- **julia — 5 of 7 MET · crit 4 PARTIAL · crit 3 NOT MET (refreshed 2026-12-15, `ac331f60e`).** The page
+  is rewritten with the live store numbers (242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321; 70.7% RAW /
+  72.1% net; "never been indexed" removed). Criterion 3 is **NOT MET**: the census closes
+  `GAP 14,321 = 10,447 symbol-scoped + 3,874 file-level` and causes sum to 14,321, but **7,855 rows
+  (54.9%) are `unexplained`**; named causes are 6,466 (member-of-receiver 3,771 · foreign-c-symbol
+  1,526 · module-qualified-reference 588 · macro-call 257 · supertype-outside-project 238 ·
+  type-parameter 81 · owner-member-key-unbound 5); 0 of 7,855 target names exist in `brain_symbol`.
+  Criterion 2 is MET with 5 residual-policy rows (`calls-in-command-substitution-to-variable`, an
+  unregistered policy — a taxonomy gap named in `criterion2-residual-policy.md`). Criterion 4
+  PARTIAL: store-binding 17,648 decided / 104 wrong / 0.589% (D11); no D12 triad. Criterion 7 is
+  **MET** (page rewritten against the live store).
 - **erlang — criterion 4 arm clause only (page and audit refreshed 2026-12-15, `402fae0e3`).** The page
   quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;
   49.1%/49.4%); the live partition is 17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%) and the page now
@@ -121,8 +126,10 @@ PARTIAL rather than MET.
 - **Criterion 1** (contract closes) holds in all ten lanes, on lead re-runs, with both arms agreeing.
 - **Criterion 6** (a mutant fails when reverted) holds in all ten lanes where a fix landed; the falsifiers
   exit 0 restored and were observed RED on revert.
-- **Criterion 5** (no regex added) holds in nine lanes; solidity's regex census is being regenerated on
-  HEAD before its verdict is restated.
+- **Criterion 5** (no regex added) now holds in **all ten** lanes after two helper-file fixes this
+  round: php `real-php-analyzer.ts:4180` (`7f1585b1a`) and solidity's six helper literals
+  (`84fd814fc`). The `no-regex-gate.sh` and regex census scan only `real-*-analyzer.ts`, so helper
+  literals were invisible until grepped; the census was regenerated at HEAD (`5e54c633c`: 6 -> 5).
 - **Criterion 3** closes to 0 unexplained in protobuf (0), graphql (8 named fixture rows), lua (own
   committed census, 10 classes), php (12 causes), clojure (5 causes), solidity (live census 53 = 51
   test-code + 2 address-built-in), scala (41 causes), objective-c (live causes sum 2,613); open in julia
