@@ -121,7 +121,7 @@ are their own bucket, not by_design). Contract closes: 11,515+2,009+6,260+0 = 19
 |---|---|---|---|
 | 1 | **NO UNKNOWN** | **FAIL** | GAP bucket = 0 by the definitional predicate, but 4,587 by_design-labelled rows are NOT by-design work: 4,542 symbol-sourced + 45 file-level carrying `refused-r1-bare-leaf-unscoped` with `target_symbol_id IS NULL` (`applyR1ScopingRefusal`, parallel-indexer.ts:4530) — an import-reachability premise false for Swift. Under the honest reading criterion 1 fails on **4,587** (4,542 symbol-sourced + 45 file-level). |
 | 2 | **NO UNEXPLAINED** | **PASS class-level / FAIL strict per-row** | 0 GAP rows (GAP=0); the class-level predicate "every unresolved row carries a bindingPolicy" is met: **8,269/8,269** unresolved Swift rows carry `bindingPolicy` and none carry neither policy nor reasonCode. Strict per-row `reasonCode`: **4,682/8,269**, the 3,587 without it are 2,009 declared-external (carry `externalReason`+`isExternalTarget`) + 1,368 declined-target-not-in-corpus + 87 refused-field-access + 70 refused-cross-language-leaf + 36 refused-non-code-target-language + 17 refused-attribute-is-not-a-declaration. Substantively the 4,587 are the same suspect rows as criterion 1. |
-| 3 | **NO AMBIGUOUS** | **PASS (store) / NOT PROVEN** | 0 rows carry `bindingBasis`/`reasonCode` matching ambiguous; the module-scope pass refuses 3,716 ambiguous-name rows (left withdrawn). But narrow round-12 measurement found 3,493 of the current 4,621 bound module-scope rows fail the soundness rule (nested-target member access etc.), which is a wrongness class, not an ambiguity flag. |
+| 3 | **NO AMBIGUOUS** | **PASS (store) / NOT PROVEN** | 0 rows carry `bindingBasis`/`reasonCode` matching ambiguous; the module-scope pass refuses 3,716 ambiguous-name rows (left withdrawn). But narrow round-12 measurement found 3,501 of the current 4,621 bound module-scope rows fail the soundness rule (nested-target member access etc.), which is a wrongness class, not an ambiguity flag. |
 | 4 | **NO ABSENT** | **PASS** | 0 dangling `target_symbol_id` (join `target_symbol_id -> brain_symbol.id` = 0 missing) and 0 dangling sources, whole store and Swift scope. |
 | 5 | **BOTH DIRECTIONS** | **FAIL** | Resolved production→test = **0**; test→production = 2,823. Production→test rows exist (e.g. `refused-production-to-test-declaration` 30 rows; `Example`→`Tests` 1 resolved row) but resolved outbound production→test is zero. Direction is one-way (tests→prod only). |
 | 6 | **ALL KINDS** | **PASS with residue** | kinds present: calls 5,980 (resolved 3,492) · uses 5,452 (3,541) · contains 3,191 (3,189) · decorates 2,375 (0; ext 1,615) · instantiates 1,924 (1,122) · implements 236 (72) · references 201 (0; ext 197) · imports 200 (0; ext 196) · exports 101 (58) · extends 88 (35) · overrides 35 (6) · renders 1 (0). Every kind resolved or carries a named reasonCode/policy; `decorates`, `imports`, `references`, `renders` resolved 0 — by kind/attribute rule. No kind left unnamed. |
@@ -136,7 +136,7 @@ under a JS-premised guard; criterion 5 fails (0 resolved production→test); cri
 current rate (0.901% measured, 63 genuine + 12 instrument false-positives) and the recorded 2.01% is
 stale; criterion 2 passes only vacuously. Criteria 3/4/6/8/9/10 are met (4 and 8 cleanly). What remains:
 (1) re-dispose the 4,587 rows with a true Swift policy or restore soundly (round-12 narrow pass
-addresses the provable subset: 579 name/line-verified rows + soundness repair of the 4,621 already
+addresses the provable subset: 578 name/line-verified rows + soundness repair of the 4,621 already
 bound); (2) fix the instrument's 12 constructor false-WRONGs; (3) re-run the plant/control arms over
 the current 8,326 decided population; (4) correct the registry corpus label to Alamofire and refresh
 the wrong-rate denominator.
@@ -189,8 +189,8 @@ still true of them (unique declaration in the module); only withdrawn/bound rows
 **Second conservatism (source-span):** 15 bound rows whose target is top-level, visible and
 kind-compatible were withdrawn as `leaf-not-on-row-line` because the source symbol's `source_text`
 does not span the row's line (the conformance sits in a type/extension body while the stored source
-symbol is a short declaration). The corpus line DOES contain the leaf for all 15; 14 of the 15
-would be kept under a corpus-line check (`EmptyResponse` at `Tests/ResponseSerializationTests.swift:615`
+symbol is a short declaration). The corpus line contains the leaf for 14 of the 15 (the 15th, `EmptyResponse`, is written all-qualified
+`Alamofire.EmptyResponse`); 14 of the 15 would be kept under a corpus-line check (`EmptyResponse` at `Tests/ResponseSerializationTests.swift:615`
 was not in the broader candidate set). So a corpus-backed reading could keep 1,134 rather than 1,120;
 the store-only pass under-keeps and never over-binds. The 14 in candidate set are the difference
 between the broader candidate count (1,128 bound candidates) and the store-only kept count (1,120):
@@ -249,8 +249,8 @@ Reason counts RUN1: `withdraw:nested-target` 3,456 · `withdraw:module-visibilit
 
 **578 newly bound rows** (all corpus-verified: 578/578 bare on their own line, 578/578 target
 top-level, 578/578 target file declares the name, 578/578 module-visibility valid): by kind
-instantiates 411 · calls 167; by target: `Completion` 395, `wait` 148, `Interceptor` 16,
-`Endpoint` 8, others 11. None targets its own source file (same-file 0; module pairs:
+instantiates 411 · calls 167; by target: `Completion` 395, `wait` 148, `url` 19, `Interceptor` 16,
+`Endpoint` 0, others 0 (16+19+148+395+0 = 578; the only `Endpoint` declaration, `Tests/TestHelpers.swift:37`, is already bound in the kept restore — corrected after the independent fresh-copy verification, `SWIFT-INDEPENDENT-VERIFY-2026-12-15.md` §11). None targets its own source file (same-file 0; module pairs:
 AlamofireTests→AlamofireTests 562, AlamofireTests→Alamofire 11, Alamofire→Alamofire 5). All 11
 cross-module bound rows are `open` targets imported via `@testable import Alamofire` (11/11
 corpus `@testable`); the 1,120 kept bound rows are 1,120/1,120 with no cross-module
@@ -280,6 +280,21 @@ write to the live store. The 3,309 remaining r1 rows need a different honest dis
 mostly member accesses on a receiver whose type the analyzer cannot infer, plus names declared
 nowhere visible); the 3,501 withdrawn rows remain GAP (unresolved) until a real resolver or an
 honest `declined-` class is written for them.
+
+## 5.3 Independent fresh-copy verification (swift-owner, `SWIFT-INDEPENDENT-VERIFY-2026-12-15.md`, 54b127c23)
+
+A separate agent re-ran the round-12 pass and the falsifier on private fresh copies and confirmed:
+deterministic/idempotent (RUN2 keeps 1,120, withdraws 0, binds 0; recheck copy byte-identical),
+falsifier 14/14; 578 bound rows sound under both the store rule and the corpus `@testable` rule
+(562 same-module, 11 cross-module `open` via `@testable`, 0 shadowed/same-file); 1,120 kept rows all
+valid (0 invalid, 0 cross-module internal); **44 over-withdrawals** (30 module-visibility rows all
+corpus `@testable`-valid: Protected 20, Instant 3, PathMonitor 7; 14 of the 15 `leaf-not-on-row-line`
+rows valid, the 15th `EmptyResponse` all-qualified and correctly withdrawn); robust invalid 721
+(768 naive → 759 → 721, all invalid under every import reading); stale `premiseMismatch` on all 578
+bound rows recorded as metadata hygiene; r12 NOT wired. The page numbers were corrected per that
+note (§11 items 1–4, 7): 3,493 → 3,501; `Endpoint` 8 → `url` 19 / Endpoint 0; "all 15" → 14 of 15;
+579 → 578. The AFTER-copy 75-WRONG rate is 1.388% (75/5,403) against the live 0.901% (75/8,326) —
+same 75 rows, smaller denominator.
 
 ## 6. Commit
 
