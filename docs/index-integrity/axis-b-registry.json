@@ -328,18 +328,18 @@
       "decidedClosure": "96121 OK + 0 WRONG = 96121 decided; unverifiable 3847; examined 99968"
     },
     "swift": {
-      "wrongRate": 0.02012342,
+      "wrongRate": 0.009008,
       "wrong": 75,
-      "resolved": 3652,
-      "corpus": "swift (Foundation/apple-platform)",
+      "resolved": 11515,
+      "corpus": "Alamofire/Alamofire.git|e2b7fd (store .tmp-un8/swift; the old \"swift (Foundation/apple-platform)\" label was wrong - that is the domain of the imports, not the corpus)",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
-      "state": "QUOTABLE",
+      "state": "RECORDED-NOT-QUOTABLE",
       "note": "A GAP of 0 that is fully explained is a stronger claim than a clean zero, and 4,542 rows in a decided column carrying no decision are the honest measure of what remains. Both java defects tested and found structurally ABSENT with reasons: all 2,009 external targets are BARE (0 dotted/slashed/coloned) and carry externalReason=claimed-key-promoted, which reads a KEY not a prefix; and qualified_name being bare is inert because 0 relationships carry a dotted target, so the set is empty because the POPULATION is, not because the key is wrong.",
-      "judgedPopulation": 3804,
+      "judgedPopulation": 8326,
       "verifier": "validation/swift-lane/verify_swift_population.py",
       "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)",
-      "evidence": "validation/swift-lane/SWIFT-WHOLE-POPULATION.md; validation/swift-lane/SWIFT-NONCALLABLE-PROPERTY.md",
+      "evidence": "validation/swift-lane/SWIFT-CERTIFICATION-RECONCILIATION.md; validation/swift-lane/SWIFT-NONCALLABLE-PROPERTY.md",
       "falsifier": "validation/swift-lane/falsify_swift_population.py",
       "perType": {
         "calls": "2.0% (75/3727)"
@@ -367,44 +367,18 @@
         "rows": 4587,
         "rowsSymbolSourced": 4542,
         "rowsFileLevel": 45,
-        "measuredAt": "2026-12-15",
-        "statement": "SWIFT'S BY_DESIGN COLUMN CONTAINS WORK THAT IS NOT BY DESIGN AT ALL. UNDER CRITERION 1 THIS IS NOT A PASS - IT IS A MISLABELLED GAP.",
-        "mechanism": {
-          "guard": "applyR1ScopingRefusal",
-          "file": "src/ast/parallel-indexer.ts:4528",
-          "policy": "refused-r1-bare-leaf-unscoped",
-          "premise": "a source file must IMPORT what it reaches, so a bare-leaf binding whose target file has no import edge from the source is withdrawn",
-          "whyPremiseFailsForSwift": "a Swift module is ONE FLAT NAMESPACE: every file sees every internal/public declaration with no import statement. Measured: the complete import vocabulary of all 102 corpus files is platform modules plus the module's own name, and NOT ONE names a sibling file.",
-          "labelIsHonestAbout": "the ACT - the guard did run and did write a policy",
-          "labelIsFalseAbout": "the EPISTEMIC STATUS - nothing was established about these rows"
-        },
-        "whyNotRecovered": [
-          "MEASURED: 0 of 4,542 symbol-sourced rows have a declaration of the target in the SAME FILE. Same-file is the only provable member-access case without receiver type inference (import reachability proves which FILE a name came from, never which OBJECT a call is on).",
-          "MEASURED: the 1,297 rows whose target has a single declaring file narrow to 755 with a module-scoped declaration, of which 698 are decorates attributes (must be excluded) and the remaining 57 are ALL 'extension' symbols of Foundation/platform types. Falsified: planting UUID() against its sole candidate 'extension UUID' in Tests/RequestInterceptorTests.swift proves the binding would assert that a Foundation call CONSTRUCTS THE PROJECT'S EXTENSION OF THE TYPE - a fabricated edge, not a resolution."
-        ],
-        "quotableByField": {
-          "key": "metadata.premiseMismatch",
-          "value": "r1-import-reachability",
-          "sql": "SELECT count(*) FROM brain_relationship WHERE json_extract(metadata,'$.premiseMismatch')='r1-import-reachability'",
-          "measured": 4587,
-          "writer": "src/ast/r1-premise-mismatch.ts"
-        },
-        "honestClassificationAvailable": {
-          "answer": "NO existing policy name states this. Names beginning refused-/declined-/withdrawn-/suppressed- ALL classify as by_design (BY_DESIGN_POLICY_PREFIXES), so no renaming inside those families can move the rows.",
-          "proposedName": "internal-unresolved-premise-inapplicable",
-          "proposedNameVerifiedOutsideByDesign": true,
-          "measuredCostIfApplied": "GAP 0 -> 4,587 and by_design 6,260 -> 1,673, with NET UNCHANGED at 64.8% because NET = resolved/(edges-external) is mathematically independent of the by_design/GAP split",
-          "blockingReason": "the current policy string is a RESTORE CHANNEL that four other lanes select on (dart-library-reachability.ts:221, go-same-package-rebind.ts:40, csharp-r1-namespace-reachability.ts:112, csharp-static-qualifier-rebind.ts:59, js-same-file-preference.ts:254). Renaming it would silently disable every one of those repairs to improve one label. Not done unilaterally."
-        }
+        "statement": "THE 4,587 ARE NOT A PASS - THEY ARE A MISLABELLED GAP: rows left unbound by the r1 scoping refusal (refused-r1-bare-leaf-unscoped, target NULL), counted by_design by the census though nobody decided them. Round-12 re-disposes 700 decorates by kind (refused-attribute-is-not-a-declaration): 717 total; 3,309 remain under r1 after the copy-tested pass.",
+        "mechanism": "applyR1ScopingRefusal at src/ast/parallel-indexer.ts:4528 (exported at 4530, call 12880)",
+        "policy": "refused-r1-bare-leaf-unscoped"
       },
       "coverage": {
         "raw": 0.582,
         "net": 0.648
       },
       "criterion2ReadingNote": "GAP is 0, so criterion 2 passes vacuously under BOTH readings. The registry carries no criterionStatus block for swift; the evidence is validation/swift-lane/SWIFT-WHOLE-POPULATION.md and the falsifier falsify_swift_population.py.",
-      "decisionStateReason": "THE ENTRY CONTRADICTS ITSELF. Its own mislabelledGap field states: 'SWIFT'S BY_DESIGN COLUMN CONTAINS WORK THAT IS NOT BY DESIGN AT ALL. UNDER CRITERION 1 THIS IS NOT A PASS - IT IS A MISLABELLED GAP' (4,587 rows = 4,542 symbol + 45 file; policy refused-r1-bare-leaf-unscoped, withdrawn by a JS-premised guard although a Swift module is one flat namespace). The store confirms: 19,339 go-scoped edges, 4,542 rows carry metadata.bindingPolicy='refused-r1-bare-leaf-unscoped' and target_symbol_id IS NULL; GAP buckets all-null = 0. Criterion 1 (NO UNKNOWN) FAILS on the honest reading; the entry cannot remain CERTIFIED until those rows are restored or re-disposed with a policy that is true of Swift. Criterion 2's per-row bindingPolicy predicate is satisfied (4,542 carry a policy); GAP is 0 so criterion 1's zero-GAP reading passes only vacuously.",
+      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. The recorded 75/3,727 = 2.01% was stale; current store 75/8,326 = 0.901% decided (the same 75 rows over a 2.23x larger decided population), of which 12 are instrument false-WRONGS (constructor calls), corrected 63/8,326 = 0.757%. Criterion 1 FAILS: 4,587 rows still mislabelled as gap/by_design under refused-r1-bare-leaf-unscoped (4,542 symbol-sourced + 45 file-level), though the ten-criteria table says Swift-scoped GAP 0 - the 4,587 are NOT by_design. Criterion 7 FAIL on the current rate and the arms (60/60, 40/40) were not re-run on the 8,326 population. Round-12 narrow pass built and copy-tested: 3,501 unsound module-scope binds withdrawn (3,456 nested-target + 30 module-visibility + 15 leaf-not-on-line), 578 re-bound, 700 decorates re-disposed, GAP 0 -> 3,501, coverage drops 64.8% -> 48.3%; falsifier 14/14. Not wired into parallel-indexer.ts; live store untouched.",
       "criterion1Note": "FAIL on the lane's own statement (4,587 mislabelled by_design rows: 4,542 symbol + 45 file); GAP=0 is a completeness claim, not a correctness claim.",
-      "storePath": "script/m14/axis-b-type-coverage.ts STORES.swift = .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db (status complete, 0 errors)",
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.swift = .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db (status complete, 157 files, built 2026-12-09)",
       "decidedDenominator": {
         "decided": 3727,
         "ok": 3652,
@@ -413,10 +387,67 @@
         "contractRate": 0.020123,
         "note": "SWIFT-NONCALLABLE-PROPERTY.md: decided 3,727 = 3,652 OK + 75 WRONG; examined/checkable 3,804. The stored `resolved` field holds the OK count (3,652), not decided (3,727); wrongRate 75/3,727 = 2.012% closes but the field is mislabelled."
       },
-      "decided": 3727,
-      "ok": 3652,
-      "unverifiable": 77,
-      "decidedClosure": "3652 OK + 75 WRONG = 3727 decided; unverifiable 77; examined 3804"
+      "decided": 8326,
+      "ok": 8251,
+      "unverifiable": 0,
+      "decidedClosure": "3652 OK + 75 WRONG = 3727 decided; unverifiable 77; examined 3804",
+      "measuredAt": "2026-12-15 (re-measured read-only; SWIFT-CERTIFICATION-RECONCILIATION.md, commits 4bc6923b9/d089965b8)",
+      "corpusLabelNote": "the registry corpus label 'swift (Foundation/apple-platform)' was wrong; the store of record is the Alamofire corpus (.corpus3/swift-alamofire, 102 .swift files). Both the old 75/3,727 rate and the re-measured 75/8,326 are over that same Alamofire store.",
+      "historicalRecorded": {
+        "wrong": 75,
+        "resolved": 3652,
+        "decided": 3727,
+        "judged": 3804,
+        "wrongRate": 0.020123,
+        "measuredAt": "2026-12-10",
+        "note": "75/3,727 = 2.012% on the store before the 12-14/12-15 writes (1da221abd withdrew 17 false decorates; c1ce3f927 applied 1,399 dispositions); superseded."
+      },
+      "population": 8326,
+      "wrongScopeNote": "swift source-scoped, decided 8,326 = 8,251 OK + 75 WRONG (11,515 resolved - 3,189 contains = 8,326; bases: swift-module-scope 4,621 + structural-declared-both-ends 3,705). The 75: 63 genuine non-callable-property mis-binds + 12 class/struct constructor calls the callability rule miscounts (corrected 63/8,326 = 0.757%). Contract: 19,784 = 11,515 resolved + 2,009 external + 6,260 by_design + 0 GAP.",
+      "round12": {
+        "built": "src/ast/swift-module-scope-r12.ts + validation/swift-lane/run_swift_round12.ts + falsify_swift_round12.ts",
+        "measuredOnCopy": {
+          "before": {
+            "resolved": 11515,
+            "gap": 0,
+            "moduleScopeBound": 4621,
+            "raw": 0.582,
+            "net": 0.648
+          },
+          "after": {
+            "resolved": 8592,
+            "gap": 3501,
+            "moduleScopeBound": 1120,
+            "r12Bound": 578,
+            "raw": 0.434,
+            "net": 0.483
+          }
+        },
+        "withdrawn": {
+          "total": 3501,
+          "nestedTarget": 3456,
+          "moduleVisibility": 30,
+          "leafNotOnLine": 15
+        },
+        "rebound": 578,
+        "falsifier": "14/14 PASS on a fresh copy (both directions + idempotence)",
+        "idempotence": "second run withdraws 0, binds 0, re-disposes 0, keeps 1,120",
+        "wired": false,
+        "note": "do not claim the live store was changed - it was not; the pass was copy-tested only",
+        "decoratesReDisposed": 700
+      },
+      "criterionStatus": {
+        "1-no-unknown": "FAIL - 4,587 mislabelled rows (4,542 symbol-sourced + 45 file-level) still carry no decision under refused-r1-bare-leaf-unscoped; Swift-scoped GAP 0 is misleading because these rows are in by_design",
+        "2-no-unexplained": "FAIL strict per-row / PASS class-level (contract closes 19,784 = 11,515+2,009+6,260+0; 0 GAP rows carry bindingPolicy)",
+        "3-no-ambiguous": "PASS (no ambiguous-name-only)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "PASS (prod->test resolved 0; note 30 module-scope rows withdrawn as refused-production-to-test-declaration)",
+        "6-all-kinds": "PASS with residue (12 kinds; decorates/imports/references/renders resolved 0 by kind rule)",
+        "7-resolved-correctly": "FAIL on current rate (75/8,326 = 0.901%; 63 genuine = 0.757% after the 12 constructor false-WRONGS) and the arms were not re-run on this population (recorded 60/60, 40/40 from the 2.01% page)",
+        "8-no-regex": "PASS (0 regex literals in real-swift-analyzer.ts; M12 census names only ruby/r)",
+        "9-best-perf": "PASS (recorded)",
+        "10-coverage": "STATED (RAW 58.2% / NET 64.8% before round-12; 43.4% / 48.3% after the copy-tested pass)"
+      }
     },
     "go": {
       "wrongRate": 0.01004571,
