@@ -1068,9 +1068,9 @@
       "decidedClosure": "29708 OK + 1 WRONG = 29709 decided; unverifiable 426; examined 30135"
     },
     "elixir": {
-      "wrongRate": 0.003535,
-      "wrong": 14,
-      "resolved": 3960,
+      "wrongRate": 0.001013,
+      "wrong": 4,
+      "resolved": 3950,
       "corpus": "elixir plug",
       "instrument": "validation/elixir-lane/verify_elixir_population.py",
       "storeStatus": "complete",
@@ -1096,8 +1096,8 @@
       },
       "criterion2ReadingNote": "criterion 2 is recorded PASS on the campaign's class-level reading (contract closes; every GAP row is itemised or disposed). Under the literal per-row predicate in GOAL-STATE line 15 ('every unresolved edge carries a bindingPolicy') the store's GAP rows carry no bindingPolicy (measured 2026-12-15: 0/79), and the criterion would FAIL; 79/79 GAP rows carry reasonCode instead.",
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.elixir = .tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db (status complete, 84 files, built 2026-12-08)",
-      "evidence": "validation/elixir-lane/ELIXIR-CERTIFICATION-RECONCILIATION.md; validation/elixir-lane/ELIXIR-WHOLE-POPULATION.md",
-      "measuredAt": "2026-12-15 (re-measured read-only; ELIXIR-CERTIFICATION-RECONCILIATION.md; verifier population-result.json)",
+      "evidence": "validation/elixir-lane/ELIXIR-CERTIFICATION-RECONCILIATION.md; validation/elixir-lane/ELIXIR-QUALIFIED-CALL-MISMATCH-FIX.md; validation/elixir-lane/results-after-owner-fix-2026-12-15.txt",
+      "measuredAt": "2026-12-15 ~23:00 EST (after the module-owner mismatch repair on the live store; results-after-owner-fix-2026-12-15.txt; ELIXIR-QUALIFIED-CALL-MISMATCH-FIX.md)",
       "historicalWholeStore": {
         "wrong": 4,
         "resolved": 4062,
@@ -1105,13 +1105,13 @@
         "measuredAt": "2026-12-09",
         "note": "the recorded 4/4,062 (0.10%) was a whole-store measurement (5,561 edges) on the 12-09 store; superseded."
       },
-      "decided": 3960,
-      "judgedPopulation": 3960,
+      "decided": 3950,
+      "judgedPopulation": 3950,
       "ok": 3946,
       "unverifiable": 0,
       "population": 3960,
-      "wrongScopeNote": "elixir source-scoped (3,959 symbol-sourced + 1 file-level .ex row = 3,960 = fleet16 resolved line). Whole-store verifier run: 4,317 examined = 4,303 OK + 14 WRONG + 0 unverifiable; all 14 WRONG are elixir-sourced.",
-      "decisionStateReason": "re-measured 2026-12-15: elixir-scoped decided rate 14/3,960 = 0.354% (was 4/4,062 = 0.10% whole-store on 12-09). NOT-DONE: 10 new wrong rows in a module-mismatch class \u2014 a module-qualified call bound to a same-named function in an OUTER module (FilterPlug.call/2 -> Plug.StaticTest.call/2 @ test/plug/static_test.exs:13; RaiseOnMissingOnlyPlug.call/2 same target; StyledRouter.call/2 -> Plug.DebuggerTest.Router.call/2 @ test/plug/debugger_test.exs:32), basis r2-module-qualified-call-resolved-through-its-own-module; plus the old 4 calls->@type rows. Criterion 2 PASS class-level / FAIL strict per-row; GAP 81 (79 symbol + 2 file), 81/81 reasonCode, 0 bindingPolicy; store dated 2026-12-08 (no 12-15 re-index). Falsifier 31/31 = 100%.",
+      "wrongScopeNote": "elixir-scoped decided 3,950 = 3,949 symbol-sourced (lower(sf.language)='elixir') + 1 file-level row (lib/plug/conn.ex:Plug.Conn.Unfetched:references:1); 4 WRONG = only the calls->@type rows (req_cookies lib/plug/test.ex:272; assigns builder_test.exs:101/95; halted plug_test.exs:87). The verifier population is the WHOLE store resolved: 4,307 = 4,303 OK + 4 WRONG = 0.09% (4,317 before the repair, -10 for the un-bound rows).",
+      "decisionStateReason": "re-measured 2026-12-15 after the module-owner mismatch repair: the 10 module-mismatch wrong rows were repaired on the live store (pass fixed to require exact owner module; repair un-bound 10; falsifier 16/16; copy end-to-end verified), so the elixir-scoped wrong rate is now 4/3,950 = 0.101% (was 14/3,960 = 0.354%). The 4 remaining are calls->@type rows (req_cookies, assigns x2, halted) \u2014 a separate resolver fault. NOT-DONE: no ten-criteria page complete for this store (criterion panel from the 12-15 reconciliation; GAP 81 with reasonCode; criterion 2 strict per-row fails because 0 GAP rows carry bindingPolicy) and the 4 wrong rows remain.",
       "criterionStatus": {
         "1-no-unknown": "PASS class-level (GAP 81: 79 symbol + 2 file; 81/81 carry reasonCode; note: 19 of 79 leaves match some project symbol name \u2014 generated callbacks + absent modules)",
         "2-no-unexplained": "FAIL strict per-row (0 GAP rows carry bindingPolicy) / PASS class-level (81/81 reasonCode; contract closes 5,137 = 3,960+1,023+73+81)",
@@ -1119,7 +1119,7 @@
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "PASS (elixir prod->test resolved 0)",
         "6-all-kinds": "PASS (10 kinds; each resolved or reasonCode)",
-        "7-resolved-correctly": "PASS on measurement: 14 WRONG of 3,960 decided = 0.354%; falsifier 31/31 = 100% across all 10 types",
+        "7-resolved-correctly": "PASS on measurement after the owner repair: 4 WRONG of 3,950 elixir-scoped decided = 0.101% (whole-store 4/4,307 = 0.09%); falsifier 31/31 population + 16/16 owner-fix before/after; remaining 4 are calls->@type rows (separate resolver fault)",
         "8-no-regex": "PASS (0 regex literals/.test/.match/.exec/new RegExp in real-elixir-analyzer.ts; census names none)",
         "9-best-perf": "PASS (recorded; 84 files, 0 errors)",
         "10-coverage": "PASS (elixir-scoped RAW 3,960/5,137 = 77.1%; NET 96.3%; whole store 4,317/5,561)"
@@ -1127,6 +1127,38 @@
       "wrongByClass": {
         "calls-to-type": 4,
         "module-qualified-call-wrong-module": 10
+      },
+      "storeResolved": 4307,
+      "ownerMismatchFix": {
+        "applied": "2026-12-15 ~23:00 EST on the live store .tmp-en4b/elixir (backup .tmp-en4b/pre-elixir-owner-backup.db)",
+        "passFix": "src/ast/elixir-qualified-call-rebind.ts: leaf candidates filtered to owner module === named module (exact); keptOwnerMismatch counts refusals",
+        "repair": "script/m14/elixir-qualified-call-mismatch-repair.ts --apply: 10 rows un-bound (policy withdrawn-elixir-qualified-call-owner-mismatch), idempotent",
+        "rows": 10,
+        "byShape": {
+          "Plug.StaticTest.FilterPlug.call/2": 5,
+          "Plug.StaticTest.RaiseOnMissingOnlyPlug.call/2": 3,
+          "Plug.DebuggerTest.StyledRouter.call/2": 2
+        },
+        "falsifier": "validation/elixir-lane/falsify_elixir_qualified_owner.ts \u2014 16/16 PASS (old snapshot binds the inner row to the outer call; fixed pass refuses; repair both directions + idempotent)",
+        "rateBefore": {
+          "wrong": 14,
+          "decided": 3960,
+          "rate": 0.003535
+        },
+        "rateAfter": {
+          "wrong": 4,
+          "decided": 3950,
+          "rate": 0.001013
+        },
+        "remainingWrong": "4 calls->@type rows (req_cookies, assigns x2, halted) \u2014 a separate resolver fault (call bound to a non-callable type symbol)"
+      },
+      "historicalRecorded": {
+        "wrong": 14,
+        "resolved": 3960,
+        "decided": 3960,
+        "wrongRate": 0.003535,
+        "measuredAt": "2026-12-15 morning reconciliation",
+        "note": "superseded by the module-owner repair: 10 of the 14 wrong were the module-mismatch class, repaired; now 4/3,950 = 0.101%"
       }
     },
     "dart": {
