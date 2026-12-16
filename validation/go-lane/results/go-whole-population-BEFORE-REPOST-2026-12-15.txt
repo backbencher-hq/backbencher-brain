@@ -1,0 +1,104 @@
+store : .tmp-go-probe/pre-repost-backup.db
+corpus: .corpus/nomad
+module: github.com/hashicorp/nomad
+
+RECEIPT — a row count not reconciled to these is not a measurement of this table
+  brain_relationship total            : 405,994
+  resolved (target_symbol_id set)     : 161,616
+  examined, Go-source rows            : 127,528
+  skipped, non-Go source              : 34,088
+
+  OK 97,260   WRONG 4,087   UNVERIFIABLE 26,181   decided 101,347
+  OVERALL WRONG RATE (of decided)     : 4.03%
+  UNVERIFIABLE SHARE (never counted OK): 20.53%
+
+type            resolved       OK   WRONG    UNVER  decided    rate  check
+--------------------------------------------------------------------------
+uses              33,066    7,475   1,250   24,341    8,725  14.33%  OK
+calls             28,149   27,913       0      236   27,913   0.00%  OK
+contains          22,891   22,891       0        0   22,891   0.00%  OK
+references        21,264   19,263   1,618      383   20,881   7.75%  OK
+exports           10,613   10,494       0      119   10,494   0.00%  OK
+instantiates      10,448    9,224   1,219        5   10,443  11.67%  OK
+mixes_in             773        0       0      773        0       —  OK
+implements           279        0       0      279        0       —  OK
+extends               41        0       0       41        0       —  OK
+overrides              4        0       0        4        0       —  OK
+
+UNVERIFIABLE, BY NAMED REASON (never counted as a pass)
+  uses: {'member-access-needs-receiver-typing': 23478, 'only-callee-mentions-on-line': 853, 'no-line-number': 10}
+  calls: {'member-access-needs-receiver-typing': 236}
+  references: {'member-access-needs-receiver-typing': 190, 'embedded-field-declared-on-line': 44, 'line-imprecise-name-elsewhere-in-declaration': 88, 'only-callee-mentions-on-line': 61}
+  exports: {'export-line-off-by-block': 119}
+  instantiates: {'member-access-needs-receiver-typing': 5}
+  mixes_in: {'semantics-not-covered-by-this-pass': 773}
+  implements: {'semantics-not-covered-by-this-pass': 279}
+  extends: {'semantics-not-covered-by-this-pass': 41}
+  overrides: {'semantics-not-covered-by-this-pass': 4}
+
+WRONG, BY NAMED REASON
+  references: {'qualified-by-external-import-but-bound-in-project': 317, 'member-access-bound-to-package-level-symbol': 55, 'qualified-wrong-package': 1175, 'target-name-absent-from-line': 71}
+  uses: {'member-access-bound-to-package-level-symbol': 807, 'qualified-by-external-import-but-bound-in-project': 45, 'qualified-wrong-package': 397, 'target-name-absent-from-line': 1}
+  instantiates: {'member-access-bound-to-package-level-symbol': 4, 'qualified-wrong-package': 1067, 'qualified-by-external-import-but-bound-in-project': 148}
+
+WRONG — the shapes to fix
+
+  --- references: 1,618 WRONG ---
+    api/api.go:834  bound to Header (in api/services.go)
+       line: header: make(http.Header),
+       why : qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names
+    api/api_test.go:569  bound to Response (in api/raw.go)
+       line: try(new(http.Response), nil)
+       why : qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names
+    api/error_unexpected_response.go:39  bound to unexpectedResponseErrorOption (in api/error_unexpected_response.go)
+       line: func newUnexpectedResponseError(src unexpectedResponseErrorSource, opts ...unexpectedResponseErrorOption) UnexpectedResponseError {
+       why : a member access (`x.unexpectedResponseErrorOption`) bound to a type declared at package level
+    api/error_unexpected_response_test.go:192  bound to ResponseWriter (in api/error_unexpected_response_test.go)
+       line: return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+       why : qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names
+    api/error_unexpected_response_test.go:182  bound to ResponseWriter (in api/error_unexpected_response_test.go)
+       line: return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+       why : qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names
+    api/error_unexpected_response_test.go:236  bound to ResponseWriter (in api/error_unexpected_response_test.go)
+       line: return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+       why : qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names
+
+  --- uses: 1,250 WRONG ---
+    acl/acl.go:287  bound to Policy (in acl/policy.go)
+       line: acl.agent = maxPrivilege(acl.agent, policy.Agent.Policy)
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl.go:739  bound to capabilitySet (in acl/acl.go)
+       line: return matchingGlobs[0].capabilitySet, true
+       why : a member access (`x.capabilitySet`) bound to a type declared at package level
+    acl/acl_test.go:1070  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl_test.go:1016  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl_test.go:753  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/policy.go:573  bound to Policy (in acl/policy.go)
+       line: if ns.Policy != "" && !isPolicyValid(ns.Policy) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+
+  --- instantiates: 1,219 WRONG ---
+    api/api.go:481  bound to Config (in api/api.go)
+       line: rootConfig := &rootcerts.Config{
+       why : a member access (`x.Config`) bound to a struct declared at package level
+    client/allocrunner/taskrunner/api_hook_test.go:116  bound to TaskDir (in client/allocrunner/taskrunner/task_runner.go)
+       line: TaskDir: &allocdir.TaskDir{
+       why : allocdir.TaskDir names package client/allocdir, target is in client/allocrunner/taskrunner
+    client/allocrunner/taskrunner/api_hook_test.go:54  bound to TaskDir (in client/allocrunner/taskrunner/task_runner.go)
+       line: TaskDir: &allocdir.TaskDir{
+       why : allocdir.TaskDir names package client/allocdir, target is in client/allocrunner/taskrunner
+    client/allocrunner/taskrunner/artifact_hook_test.go:275  bound to TaskDir (in client/allocrunner/taskrunner/task_runner.go)
+       line: TaskDir: &allocdir.TaskDir{Dir: destdir},
+       why : allocdir.TaskDir names package client/allocdir, target is in client/allocrunner/taskrunner
+    client/allocrunner/taskrunner/artifact_hook_test.go:184  bound to TaskDir (in client/allocrunner/taskrunner/task_runner.go)
+       line: TaskDir: &allocdir.TaskDir{Dir: destdir},
+       why : allocdir.TaskDir names package client/allocdir, target is in client/allocrunner/taskrunner
+    client/allocrunner/taskrunner/artifact_hook_test.go:92  bound to TaskDir (in client/allocrunner/taskrunner/task_runner.go)
+       line: TaskDir: &allocdir.TaskDir{Dir: destdir},
+       why : allocdir.TaskDir names package client/allocdir, target is in client/allocrunner/taskrunner

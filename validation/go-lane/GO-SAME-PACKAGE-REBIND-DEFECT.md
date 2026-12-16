@@ -1,7 +1,7 @@
 # GO — SAME-PACKAGE REBIND DEFECT (`applyGoSamePackageRebind`)
 
-**Status:** sound fix + undo path + falsifier LANDED and Lead-verified on copies;
-production re-post and post-repair re-measure NOT YET RUN (Lead).
+**Status:** sound fix + undo path + falsifier LANDED and Lead-verified on copies; **production
+re-post EXECUTED on the live store 2026-12-15 ~21:45 EST and the wrong rate RE-MEASURED after it**. 
 **Measured:** 2026-12-15 on the nominal store
 `.tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db` (read-only for
 measurement; the store was NOT written by this work). Falsifiers ran on COPIES.
@@ -181,7 +181,7 @@ Outputs: `validation/go-lane/results/go-same-package-rebind-falsify-{before,afte
 
 ---
 
-## 6. PRODUCTION RE-POST — the commands (Lead runs these; go-repair did not touch the live store)
+## 6. PRODUCTION RE-POST — the commands (EXECUTED 2026-12-15 21:45 EST; see §7 for the results)
 
 On a quiet store (no `.index.lock`, WAL stable):
 
@@ -198,16 +198,72 @@ npx tsx script/m14/go-rebind-wrong-rows-repair.ts --apply
 
 Expected post-repair state on the snapshot: 15,210 bound → 6,715 bound after undo (+ 3,085 sound
 rebinds after the fixed pass = 9,800 bound of that basis), 8,495 withdrawn, GAP grows by the
-un-bound rows until the fixed pass re-binds the sound ones. **The wrong-rate recorded in the
-registry (756/75,256 = 1.005%, 2026-12-10) must be re-measured after the re-post and MUST NOT be
-quoted as current.**
+un-bound rows until the fixed pass re-binds the sound ones. The re-post was executed and the rate re-measured — see §7 (917/101,069 = 0.91%). The recorded
+756/75,256 = 1.005% (2026-12-10) is superseded.
 
 ---
 
-## 7. What this page does NOT claim
+## 7. THE PRODUCTION RE-POST — EXECUTED 2026-12-15 ~21:45 EST
 
-- The live store has NOT been written; the repair is copy-verified only, and the production re-post
-  is the Lead's next step.
+Store: `.tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db`
+(quiescent: no `.index.lock`, WAL 0, `quick_check` ok, 405,994 rows; backup taken first at
+`.tmp-go-probe/pre-repost-backup.db`).
+
+```
+1. npx tsx script/m14/go-rebind-wrong-rows-repair.ts --apply
+   APPLIED 8,495 rows un-bound; bound 15,210 -> 6,715 (wrong 0, admissible 23, sound 6,692); idempotent
+2. fixed applyGoSamePackageRebind (in a transaction, .audit132.mts):
+   scanned 66,238 · rebound 3,085 (bare 3,084, namedSelfImport 1, dotImport 0)
+   reserved: skippedQualified 61,359 · ambiguous 8 · noSamePackageCandidate 1,786
+   withdrawn rows re-bound: 0 · basis-bound rows now: 9,800
+```
+
+**Store after the re-post** (Go-source scoped, contract closes):
+
+| bucket | before | after |
+|---|---:|---:|
+| go edges | 312,849 | 312,849 |
+| go resolved | 127,528 | **122,118** |
+| by_design | 165,319 | 170,729 |
+| external | 12,634 | 12,634 |
+| GAP | 7,368 | 7,368 |
+| sum | 312,849 | 312,849 |
+
+(by_design +8,495 withdrawn − 3,085 re-bound = +5,410; resolved −8,495 + 3,085 = −5,410; the
+contract is 312,849 = 122,118 + 170,729 + 12,634 + 7,368 ✓.)
+
+**WRONG RATE RE-MEASURED on the repaired store** (same instrument:
+`validation/go-lane/verify-go-whole-population.py --db <live> --corpus .corpus/nomad`; the
+pre-repost backup measured with the same instrument for a like-for-like comparison):
+
+| | pre-repost (backup) | post-repost (live) |
+|---|---:|---:|
+| examined, Go-source rows | 127,528 | **122,118** |
+| OK | 97,260 | **100,152** |
+| WRONG | **4,087** | **917** |
+| UNVERIFIABLE | 26,181 | 21,049 |
+| decided | 101,347 | **101,069** |
+| **wrong rate of decided** | **4.03%** | **0.91%** |
+| unverifiable share | 20.53% | 17.24% |
+
+The recorded **1.005%** (756/75,256, 2026-12-10) was on a pre-rebind population and is superseded by
+**917/101,069 = 0.91%**. The 4,087 → 917 drop is exactly the rebind wrongs removed; remaining
+WRONG by reason: uses `member-access-bound-to-package-level-symbol` 491, `qualified-wrong-package`
+201, `qualified-by-external-import` 6; references 55 / 83 / 17 + `target-name-absent-from-line` 61;
+instantiates 2 / 1. Remaining wrong is the old structural residue, not rebind rows: the repaired
+basis has **0 provably wrong** rows (re-run of the undo classifier: `bound 9,800, wrong 0,
+admissible 24, sound 9,776`). One remaining prod→test resolved row is
+`plugins/shared/hclspec/hcl_spec.pb.go` → `.proto` (protobuf `is_test_file=1` — a test-classification
+artefact, not a Go test file).
+
+---
+
+## 8. What this page does NOT claim
+
+- The 917 remaining WRONG rows are mostly the old structural classes (member-access bound to a
+  package-level symbol, qualified-wrong-package); they are NOT this defect's rows and were not
+  repaired here.
+- The 6,692→9,776 "sound" rows are sound by the stated rules, not individually source-verified.
 - The 8,495 are the provable subset; the 6,692 "sound" rows are sound by the stated rules, not
   individually source-verified.
 - The 156 other-bases dotted-type-to-method rows are a separate candidate class, not counted here.

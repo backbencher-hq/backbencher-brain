@@ -1,0 +1,95 @@
+store : .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db
+corpus: .corpus/nomad
+module: github.com/hashicorp/nomad
+
+RECEIPT — a row count not reconciled to these is not a measurement of this table
+  brain_relationship total            : 405,994
+  resolved (target_symbol_id set)     : 156,206
+  examined, Go-source rows            : 122,118
+  skipped, non-Go source              : 34,088
+
+  OK 100,152   WRONG 917   UNVERIFIABLE 21,049   decided 101,069
+  OVERALL WRONG RATE (of decided)     : 0.91%
+  UNVERIFIABLE SHARE (never counted OK): 17.24%
+
+type            resolved       OK   WRONG    UNVER  decided    rate  check
+--------------------------------------------------------------------------
+calls             28,152   27,916       0      236   27,916   0.00%  OK
+uses              27,328    7,332     698   19,298    8,030   8.69%  OK
+contains          22,891   22,891       0        0   22,891   0.00%  OK
+references        20,436   19,926     216      294   20,142   1.07%  OK
+instantiates      11,601   11,593       3        5   11,596   0.03%  OK
+exports           10,613   10,494       0      119   10,494   0.00%  OK
+mixes_in             773        0       0      773        0       —  OK
+implements           279        0       0      279        0       —  OK
+extends               41        0       0       41        0       —  OK
+overrides              4        0       0        4        0       —  OK
+
+UNVERIFIABLE, BY NAMED REASON (never counted as a pass)
+  calls: {'member-access-needs-receiver-typing': 236}
+  uses: {'member-access-needs-receiver-typing': 18533, 'only-callee-mentions-on-line': 755, 'no-line-number': 10}
+  references: {'member-access-needs-receiver-typing': 155, 'line-imprecise-name-elsewhere-in-declaration': 83, 'only-callee-mentions-on-line': 56}
+  instantiates: {'member-access-needs-receiver-typing': 5}
+  exports: {'export-line-off-by-block': 119}
+  mixes_in: {'semantics-not-covered-by-this-pass': 773}
+  implements: {'semantics-not-covered-by-this-pass': 279}
+  extends: {'semantics-not-covered-by-this-pass': 41}
+  overrides: {'semantics-not-covered-by-this-pass': 4}
+
+WRONG, BY NAMED REASON
+  uses: {'member-access-bound-to-package-level-symbol': 491, 'qualified-by-external-import-but-bound-in-project': 6, 'qualified-wrong-package': 201}
+  references: {'member-access-bound-to-package-level-symbol': 55, 'target-name-absent-from-line': 61, 'qualified-by-external-import-but-bound-in-project': 17, 'qualified-wrong-package': 83}
+  instantiates: {'member-access-bound-to-package-level-symbol': 2, 'qualified-wrong-package': 1}
+
+WRONG — the shapes to fix
+
+  --- uses: 698 WRONG ---
+    acl/acl.go:287  bound to Policy (in acl/policy.go)
+       line: acl.agent = maxPrivilege(acl.agent, policy.Agent.Policy)
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl.go:739  bound to capabilitySet (in acl/acl.go)
+       line: return matchingGlobs[0].capabilitySet, true
+       why : a member access (`x.capabilitySet`) bound to a type declared at package level
+    acl/acl_test.go:1070  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl_test.go:1016  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/acl_test.go:753  bound to Policy (in acl/policy.go)
+       line: t.Run(tc.Policy, func(t *testing.T) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+    acl/policy.go:573  bound to Policy (in acl/policy.go)
+       line: if ns.Policy != "" && !isPolicyValid(ns.Policy) {
+       why : a member access (`x.Policy`) bound to a struct declared at package level
+
+  --- references: 216 WRONG ---
+    api/error_unexpected_response.go:39  bound to unexpectedResponseErrorOption (in api/error_unexpected_response.go)
+       line: func newUnexpectedResponseError(src unexpectedResponseErrorSource, opts ...unexpectedResponseErrorOption) UnexpectedResponseError {
+       why : a member access (`x.unexpectedResponseErrorOption`) bound to a type declared at package level
+    api/locks.go:40  bound to LocksOption (in api/locks.go)
+       line: func (c *Client) Locks(wo WriteOptions, v Variable, opts ...LocksOption) (*Locks, error) {
+       why : a member access (`x.LocksOption`) bound to a type declared at package level
+    api/locks.go:236  bound to LockLeaserOption (in api/locks.go)
+       line: func (c *Client) NewLockLeaser(l Locker, opts ...LockLeaserOption) *LockLeaser {
+       why : a member access (`x.LockLeaserOption`) bound to a type declared at package level
+    client/allocrunner/checks_hook.go:137  bound to observers (in client/allocrunner/checks_hook.go)
+       line: h.observers = make(observers)
+       why : a member access (`x.observers`) bound to a type declared at package level
+    client/allocrunner/tasklifecycle/coordinator.go:68  bound to lifecycleStage (in client/allocrunner/tasklifecycle/coordinator.go)
+       line: lifecycleStagePoststartEphemeral
+       why : the target name does not occur on the line the row points at
+    client/allocrunner/tasklifecycle/coordinator.go:72  bound to lifecycleStage (in client/allocrunner/tasklifecycle/coordinator.go)
+       line: lifecycleStagePoststartSidecar
+       why : the target name does not occur on the line the row points at
+
+  --- instantiates: 3 WRONG ---
+    api/api.go:481  bound to Config (in api/api.go)
+       line: rootConfig := &rootcerts.Config{
+       why : a member access (`x.Config`) bound to a struct declared at package level
+    client/logmon/plugin.go:34  bound to Plugin (in client/logmon/plugin.go)
+       line: Plugins: map[string]plugin.Plugin{
+       why : a member access (`x.Plugin`) bound to a struct declared at package level
+    plugins/drivers/utils.go:14  bound to TaskState (in plugins/drivers/driver.go)
+       line: var taskStateToProtoMap = map[TaskState]proto.TaskState{
+       why : proto.TaskState names package plugins/drivers/proto, target is in plugins/drivers
