@@ -1,0 +1,87 @@
+{
+ "oracle": "validation/second-lanes/erlang/oracle-erlang-store.ts",
+ "store": "<corpus-root>/mcp/backbencher-brain/.tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db",
+ "corpus": "<corpus-root>/bb_tests/repositories/rebar3",
+ "storeSha256": {
+  "before": "3c99197face930179d7ec8f5318503747264dcb5ff6bbc215952f41cd0340038",
+  "after": "3c99197face930179d7ec8f5318503747264dcb5ff6bbc215952f41cd0340038",
+  "unchanged": true
+ },
+ "corpusSha256": {
+  "before": "a2bc6992145b708d88a5afcef4f3065d15f97d5acf8fa010506760881715416a",
+  "after": "a2bc6992145b708d88a5afcef4f3065d15f97d5acf8fa010506760881715416a",
+  "unchanged": true
+ },
+ "baseline": {
+  "decided": 8716,
+  "wrong": 73,
+  "rate": 0.008375401560348784,
+  "withdrawn": 5456,
+  "arms": {
+   "arm1": 0,
+   "arm2": 1132,
+   "arm3": 7584,
+   "arm4": 1
+  },
+  "verdictsEmitted": 8600,
+  "ok": 8585,
+  "okByStratum": {
+   "arm1": 0,
+   "arm2": 1055,
+   "arm3": 7530
+  },
+  "recorded": {
+   "decided": 8716,
+   "wrong": 73,
+   "arm1": 0,
+   "arm2": 1132,
+   "arm3": 7584,
+   "arm4": 1,
+   "withdrawn": 5456
+  },
+  "matchesRecord": true
+ },
+ "plantTarget": {
+  "n": 1055,
+  "caught": 1055,
+  "refused": 0,
+  "falsePasses": 0,
+  "noVerdict": 0,
+  "skipped": 0,
+  "byArm": {
+   "arm2": {
+    "n": 1055,
+    "caught": 1055,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   }
+  },
+  "unboundOkRowsNotRepointable": 7530,
+  "note": "OK bound rows only: the ok population includes unbound ARM 3 control rows which a repoint cannot touch",
+  "pass": true
+ },
+ "plantText": {
+  "n": 8585,
+  "stopped": 8585,
+  "wrong": 0,
+  "unverifiable": 0,
+  "noLongerDecided": 8585,
+  "falsePasses": 0,
+  "skipped": 0,
+  "pass": true
+ },
+ "controlOpen": {
+  "matched": 8600,
+  "of": 8600,
+  "extra": 0,
+  "pass": true
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=1055, caught=1055, refused=0)",
+  "plant-text (n=8585, stopped=8585)",
+  "control-open (matched=8600/8600)"
+ ],
+ "pass": true
+}
