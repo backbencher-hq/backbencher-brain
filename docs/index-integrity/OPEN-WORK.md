@@ -4973,8 +4973,11 @@ and cpp's rate is a refutation-only wrong/resolved figure, not a decided rate.
 label Alamofire; test-classification blind spot recorded in DEFECT-LEDGER TEST-CLASS.
 
 **Work items, priority order:**
-1. **go** — go-repair's sound pass + undo script: run the production re-post when the store is quiet,
-   re-measure the wrong rate after the repair (the recorded 1.005% pre-dates the rebinds).
+1. **go — DONE (re-post executed 2026-12-15 21:45 EST):** undo un-bound 8,495 wrong rebinds, fixed
+   pass re-bound 3,085 sound rows (basis 9,800, 0 re-bound wrong); wrong rate re-measured
+   **917/101,069 = 0.91%** (4.03% before repair, 1.005% recorded pre-rebind). Remaining: 917 old
+   structural wrongs (member-access bound to a package-level symbol, qualified-wrong-package) — a
+   separate resolver job; and 1 prod->test row that is a protobuf `is_test_file=1` artefact.
 2. **criterion 2** — owner decision: amend the wording to name `bindingPolicy` OR `reasonCode` /
    disposition (java's recommended option (a)), or backfill `bindingPolicy` for every GAP row; 0 GAP
    rows carry it in any store. Strict reading fails java, r, csharp, python, swift, ts, elixir, c.
