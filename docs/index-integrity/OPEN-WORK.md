@@ -5007,3 +5007,56 @@ label Alamofire; test-classification blind spot recorded in DEFECT-LEDGER TEST-C
     decorates rows; backfill 47 GAP rows lacking reasonCode.
 16. **housekeeping** — `.apply-guards --apply` on quiescent stores; stale scala lock decision; scratch
     cleanup (`.audit*`, `.tmp-*`, `tmp/swift-lane16`) last.
+
+---
+
+## 76. ROUND 30 — TEN FIXES LANDED AND RE-MEASURED; WHAT REMAINS (2026-12-16 01:00)
+
+Round 30 executed the round-29 work items. Closed: **go** (undo 8,495 + re-post → 917/101,069 =
+0.91%); **java** untyped-receiver guard applied (3,662 refused, java-symbol 281,752 → 278,090);
+**javascript** same-file pass (12,705 rebound → 7,319/57,403 = 12.8%); **python** receiver-root
+refusal (89 withdrawn → 4/3,001 = 0.133%); **elixir** module-owner check + 10 un-bound → 4/3,950 =
+0.101%; **swift** r12 applied (3,501 withdrawn, 578 bound → 75/5,403 = 1.388%); **typescript**
+alias nested-pick repair (32 rebound, 0 nested-target); **r** gap reasonCode backfill (2,406/2,406)
+and the live regex removed (criterion 8 PASS). Each store was backed up first; every pass has a
+falsifier or copy end-to-end proof; registry + GOAL-STATE ROUND 30 record before/after.
+
+**Still open (priority order):**
+1. **csharp** — the 27 `decorates` `JsonConstructor` GAP rows: attribute-suffix elision pass
+   (`X` → `XAttribute` when a project attribute class exists and is uniquely visible; 26 via
+   namespace/using, 1 via alias). csharp-fix is writing it; then backfill and re-measure. Criterion
+   5's 2 rows still blocked by the test-classification blind spot.
+2. **partial stores (7 of 15): kotlin, csharp, r, typescript, javascript, dart, rust** — a full
+   `bb index` rebuild to `complete`, or an owner ruling that a partial store with derived rows
+   present is quotable. `--post` cannot promote (`runPostProcessing` has 0 updateIndexStatus).
+3. **criterion 2 literal wording** — 0 GAP rows carry `bindingPolicy` in any store; amend the
+   criterion to name the filed evidence (`reasonCode`/disposition — java page's option (a)), or
+   backfill `bindingPolicy` everywhere. Under the strict per-row `reasonCode` reading, r is now
+   PASS (2,406/2,406); java (0/17), swift (4,682/8,269), go (7,368 GAP), etc. remain.
+4. **criterion 7 rates** — js 12.8% (6,370 @flow + 753 unreachable + 180 contains-line + 16
+   import/export), swift 1.388% (60 genuine + 15 false verdicts), java 26.27% documented post-guard
+   (checker covers 7/10 kinds, no CONTROL-OPEN arm; 520/814/56/48 structural faults), go 0.91%
+   (917 old structural wrongs: member-access-to-package-level 491+55+2, qualified-wrong-package
+   201+83+1, etc.), r 0.622%, cpp not computable (refutation-only checker).
+5. **criterion 5** — python 4 decorates rows, swift one-way (resolved test→prod 2,823), javascript
+   43 prod→test (39 after the pass), r, csharp 2 (classifier).
+6. **swift 4,587 mislabelled rows** — the r1 policy after r12: 3,264 symbol + 45 file-level +
+   700 decorates re-disposed + 578 bound; the remaining 3,309 r1 rows need a re-disposition policy
+   true of Swift or a fix of the r1 premise for Swift.
+7. **typescript store derived data absent** (0 role/health rows, no FTS) and 711 files absent —
+   designed boundary; the alias fix is a store-side repair only (pass not wired in
+   parallel-indexer.ts; 32 repaired rows carry aliasNestedPickRepair).
+8. **r store partial** (12 phase errors); REBUILD blocked historically by an orphaned writer —
+   store now readable; rebuild still needed for status complete.
+9. **csharp criterion 2** (0 GAP bindingPolicy), **kotlin** stale rate 0/96,121 pre-12-13-rebuild,
+   **dart** 37 parse timeouts + 599 test-shaped dirs, **rust** complete .tmp-sa page vs partial
+   STORES store.
+10. **test-classification blind spot** — `src/ast/test-classification.ts` exact-equality directory
+    matching (Newtonsoft.Json.Tests 574, integration_tests 449, guava-tests 118, test_driver 21,
+    test-utils 2); fix requires M57 `classifierEpoch` bump + re-index + re-stamp.
+11. **wiring** — r12 (swift), the alias pass (ts), python receiver-root (strategy 1 SQL in
+    parallel-indexer.ts), js same-file, elixir owner check, go undo are standalone/fixed modules
+    applied or copied by the Lead; decide which belong in `parallel-indexer.ts`/`apply-guards.ts`
+    on the next full re-index.
+12. **housekeeping** — scratch cleanup (`.audit*`, `.tmp-*`, backup copies under `.tmp-*/pre-*`),
+    `.apply-guards --apply` on quiescent stores, the stale scala lock decision.
