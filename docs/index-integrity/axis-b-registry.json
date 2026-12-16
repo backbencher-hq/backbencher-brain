@@ -376,7 +376,7 @@
         "net": 0.648
       },
       "criterion2ReadingNote": "GAP is 0, so criterion 2 passes vacuously under BOTH readings. The registry carries no criterionStatus block for swift; the evidence is validation/swift-lane/SWIFT-WHOLE-POPULATION.md and the falsifier falsify_swift_population.py.",
-      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. The recorded 75/3,727 = 2.01% was stale; current store 75/8,326 = 0.901% decided (the same 75 rows over a 2.23x larger decided population), of which 12 are instrument false-WRONGS (constructor calls), corrected 63/8,326 = 0.757%. Criterion 1 FAILS: 4,587 rows still mislabelled as gap/by_design under refused-r1-bare-leaf-unscoped (4,542 symbol-sourced + 45 file-level), though the ten-criteria table says Swift-scoped GAP 0 - the 4,587 are NOT by_design. Criterion 7 FAIL on the current rate and the arms (60/60, 40/40) were not re-run on the 8,326 population. Round-12 narrow pass built and copy-tested: 3,501 unsound module-scope binds withdrawn (3,456 nested-target + 30 module-visibility + 15 leaf-not-on-line), 578 re-bound, 700 decorates re-disposed, GAP 0 -> 3,501, coverage drops 64.8% -> 48.3%; falsifier 14/14. Not wired into parallel-indexer.ts; live store untouched.",
+      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. Not certifiable on the current store. Criteria: 1 FAIL (4,587 mislabelled rows: 4,542 symbol-sourced + 45 file-level under refused-r1-bare-leaf-unscoped; guard at parallel-indexer.ts:4530/call 12880); 5 FAIL (resolved prod->test 0 but direction is one-way, test->prod 2,823); 7 FAIL on the current rate 75/8,326 = 0.901% (63 genuine = 0.757% after 12 constructor false-WRONGS; 2.01% stale; arms 60/60, 40/40 recorded not re-run). Criterion 2 PASS class-level / FAIL strict reasonCode (4,682/8,269). Round-12 narrow pass copy-tested only (3,501 unsound module-scope binds withdrawn: nested 3,456 + module-visibility 30 + leaf-not-on-line 15, 578 bound, 700 decorates re-disposed; GAP 0->3,501; RAW 58.2%->43.4%, NET 64.8%->48.3%; falsifier 14/14; idempotent); NOT wired into parallel-indexer.ts; live store untouched. Shipped module-scope restore: 4,651 basis rows / 4,621 bound; 768 invalid under strict module/visibility audit (710 = 768 - 58 notimported-public); nested-target member-access 3,365 (3,283 all-qual + 82 mixed).",
       "criterion1Note": "FAIL on the lane's own statement (4,587 mislabelled by_design rows: 4,542 symbol + 45 file); GAP=0 is a completeness claim, not a correctness claim.",
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.swift = .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db (status complete, 157 files, built 2026-12-09)",
       "decidedDenominator": {
@@ -438,18 +438,37 @@
       },
       "criterionStatus": {
         "1-no-unknown": "FAIL - 4,587 mislabelled rows (4,542 symbol-sourced + 45 file-level) still carry no decision under refused-r1-bare-leaf-unscoped; Swift-scoped GAP 0 is misleading because these rows are in by_design",
-        "2-no-unexplained": "FAIL strict per-row / PASS class-level (contract closes 19,784 = 11,515+2,009+6,260+0; 0 GAP rows carry bindingPolicy)",
-        "3-no-ambiguous": "PASS (no ambiguous-name-only)",
+        "2-no-unexplained": "PASS class-level (8,269/8,269 unresolved carry bindingPolicy) / FAIL strict per-row reasonCode: 4,682 of 8,269; the 3,587 without are 2,009 declared-external + 1,368 declined + 87 field + 70 xlang + 36 non-code + 17 attribute",
+        "3-no-ambiguous": "PASS on the store flag (0 ambiguous basis) / NOT PROVEN: narrow round-12 found 3,493 of 4,621 bound module-scope rows fail the soundness rule (nested member access etc.) - wrongness, not an ambiguity flag",
         "4-no-absent": "PASS (0 dangling)",
-        "5-both-directions": "PASS (prod->test resolved 0; note 30 module-scope rows withdrawn as refused-production-to-test-declaration)",
+        "5-both-directions": "FAIL - resolved production->test is 0, but direction is one-way (test->production 2,823); production->test rows exist (30 refused-production-to-test-declaration, 1 Example->Tests resolved row)",
         "6-all-kinds": "PASS with residue (12 kinds; decorates/imports/references/renders resolved 0 by kind rule)",
         "7-resolved-correctly": "FAIL on current rate (75/8,326 = 0.901%; 63 genuine = 0.757% after the 12 constructor false-WRONGS) and the arms were not re-run on this population (recorded 60/60, 40/40 from the 2.01% page)",
         "8-no-regex": "PASS (0 regex literals in real-swift-analyzer.ts; M12 census names only ruby/r)",
         "9-best-perf": "PASS (recorded)",
-        "10-coverage": "STATED (RAW 58.2% / NET 64.8% before round-12; 43.4% / 48.3% after the copy-tested pass)"
+        "10-coverage": "QUALIFIED: Swift-scoped RAW 11,515/19,784 = 58.2%, NET 11,515/17,775 = 64.8%; RAW would drop if the 4,587 moved to GAP"
       },
       "storeResolved": 11515,
-      "resolvedNote": "resolved was the store-resolved count 11,515; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
+      "resolvedNote": "resolved was the store-resolved count 11,515; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure.",
+      "criteriaVerdict": {
+        "fail": [
+          1,
+          5,
+          7
+        ],
+        "pass_class_only": [
+          2
+        ],
+        "pass": [
+          3,
+          4,
+          6,
+          8,
+          9,
+          10
+        ],
+        "note": "swift-recon's ten-criteria table: criterion 1 FAIL (4,587), 5 FAIL (one-way direction), 7 FAIL (0.901% current rate; arms not re-run); 2 PASS class-level / FAIL strict; 3/4/6/8/9/10 met; criterion 10 qualified."
+      }
     },
     "go": {
       "wrongRate": 0.01004571,
