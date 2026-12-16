@@ -7,22 +7,27 @@ analyzer *emits*, not what the store *binds*. The store now exists, so the same 
 ```
 ARM 1 plant-target        749 decided ·   1 wrong
 ARM 2 plant-plant      16,742 decided ·  92 wrong
-ARM 3 control-open        157 decided ·  11 wrong
-ARM 4 self-contradiction            0 ·    0
+ARM 3 control-open        157 decided ·  10 wrong
+ARM 4 self-contradiction          566 ·  566      (live store 11:16 re-index: strict-absent-restored-r2)
 WITHDRAWN                           0
 undecidable (excluded)  186 / 2,672 / 0
-DECIDED 17,648 · WRONG 104 · 0.589%      quotable (35x the >=500 floor)
+DECIDED 17,648 · WRONG 103 · 0.584%      quotable (35x the >=500 floor)
 ```
 
 ## Both numbers are true and neither corrects the other
 
 The two populations differ by **4,735 rows** — the store scores **671 more files** than the emission pass — and the
-numerator grew 86 → 104 while the denominator grew faster. So the 0.666% → 0.589% "improvement" is **dilution, not
+numerator grew 86 → 103 while the denominator grew faster. So the 0.666% → 0.584% "improvement" is **dilution, not
 resolution**, and saying otherwise would be the exact error this campaign keeps finding in other people's numbers.
 
-**The store measure is strictly better in kind**: it can see wrong targets the emission pass cannot. Three of its
-wrong rows are store-only facts — `Core.IR` → `julia/base/boot.jl:IR` (×9) and `LinearAlgebra.norm` → StaticArrays
+**The store measure is strictly better in kind**: it can see wrong targets the emission pass cannot. Its ARM 3
+wrong rows are store-only facts — `Core.IR` → `julia/base/boot.jl:IR` (×8) and `LinearAlgebra.norm` → StaticArrays
 `norm` — confident binds to the *wrong* declaration. An emission oracle cannot observe those at all.
+
+**ARM 4 self-contradiction is 566 on the live store** (it was 0 at the 05:08 artifact; the store was rebuilt at
+11:16 after the JD-C6 re-index): all 566 are `strict-absent-restored-r2` rows bound to `typeof` (307), `rethrow`
+(252) or `hasfield` (7) while carrying `isExternalTarget: 1` / `externalReason: "julia-builtin-intrinsic"`.
+ARM 4 is reported and never folded into DECIDED or WRONG; the class is an open contradiction to fix.
 
 ## `using X` binds 1,484 of 2,644 (56.1%); corpus-declared modules 935 of 1,537 (60.8%)
 
@@ -61,9 +66,14 @@ JD-C6 landed 4,887 `julia-builtin-intrinsic` claims and moved the GAP from 17,04
 oracle was re-run against the re-indexed store to check whether criterion 4 moved with it:
 
 ```
-ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/11 · ARM 4 contradictions 0 · WITHDRAWN 0
-DECIDED 17,648 · WRONG 104 · 0.589%      — IDENTICAL to the pre-JD-C6 run
+ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 contradictions 566 · WITHDRAWN 0
+DECIDED 17,648 · WRONG 103 · 0.584%      — re-run on the live 11:16 store; ARM4 566 is the one class that MOVED
 ```
+
+**CORRECTION (live store, 2026-12-15).** The 05:08 artifact read ARM 3 157/**11** and ARM 4 **0**. The store was
+rebuilt at `11:16:51` (after JD-C6), and the oracle now reads **ARM 3 157/10 · ARM 4 566 · WRONG 103 · 0.584%**.
+The 566 ARM4 rows are `strict-absent-restored-r2` binds to `typeof` 307 / `rethrow` 252 / `hasfield` 7 while
+carrying `isExternalTarget: 1`; they are disclosed and not scored.
 
 **It should be identical.** Those 4,887 rows moved from `GAP` to `external`, and this oracle scores **binding**
 among the rows that survived. A row correctly claimed external is not a binding question, so nothing it can score

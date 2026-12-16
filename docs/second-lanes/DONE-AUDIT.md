@@ -28,7 +28,7 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ✅ 1,419/0 + triad PASS | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ❌ header-only oracle, one edge class, reads no store | ⚠️ meas ✅ / arm ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
+| 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Five lanes are 7/7: protobuf, lua, graphql, clojure and php** — each carries a genuine D12 falsification
 triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
@@ -73,7 +73,7 @@ PARTIAL rather than MET.
 | php | 9,204 | 7,089 | 77.021% | `oracle-php.ts` | all 7,089 wrong are r1-withdrawn refusals, 0 genuine mis-binds; ARM 3 0 wrong |
 | clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
 | erlang | 14,187 | 46 | 0.324% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed |
-| julia | 17,648 | 104 | 0.589% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/11 · ARM 4 0 |
+| julia | 17,648 | 103 | 0.584% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566 |
 | objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, so criterion 4 is ❌ under D12 |
 | scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). **Not MET on the measurement either** |
 
@@ -92,14 +92,17 @@ PARTIAL rather than MET.
   measurement 1,419 / 0 / 0.000%, arm clause PARTIAL (D12).
 - **julia — 5 of 7 MET · crit 4 PARTIAL · crit 3 NOT MET (refreshed 2026-12-15, `ac331f60e`).** The page
   is rewritten with the live store numbers (242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321; 70.7% RAW /
-  72.1% net; "never been indexed" removed). Criterion 3 is **NOT MET**: the census closes
+  72.1% net; "never been indexed" removed). Criterion 4 re-run on the live store after the 11:16 re-index:
+  **17,648 decided · 103 wrong · 0.584%** (ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · **ARM 4 566**
+  `strict-absent-restored-r2` binds to `typeof` 307 / `rethrow` 252 / `hasfield` 7, disclosed, not scored;
+  was 104 / 0.589% / ARM 4 0 at the 05:08 artifact). Criterion 2 is MET with 5 residual-policy rows. Criterion 3 is **NOT MET**: the census closes
   `GAP 14,321 = 10,447 symbol-scoped + 3,874 file-level` and causes sum to 14,321, but **7,855 rows
   (54.9%) are `unexplained`**; named causes are 6,466 (member-of-receiver 3,771 · foreign-c-symbol
   1,526 · module-qualified-reference 588 · macro-call 257 · supertype-outside-project 238 ·
   type-parameter 81 · owner-member-key-unbound 5); 0 of 7,855 target names exist in `brain_symbol`.
   Criterion 2 is MET with 5 residual-policy rows (`calls-in-command-substitution-to-variable`, an
   unregistered policy — a taxonomy gap named in `criterion2-residual-policy.md`). Criterion 4
-  PARTIAL: store-binding 17,648 decided / 104 wrong / 0.589% (D11); no D12 triad. Criterion 7 is
+  PARTIAL: store-binding 17,648 decided / 103 wrong / 0.584% (D11); no D12 triad. Criterion 7 is
   **MET** (page rewritten against the live store).
 - **erlang — criterion 4 arm clause only (page and audit refreshed 2026-12-15, `402fae0e3`).** The page
   quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;

@@ -1,0 +1,49 @@
+julia STORE-BINDING oracle — criterion 4
+  store: .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+  corpus: .tmp-julia-stage (1985 .jl on disk)
+  store window: 3117 brain_file (1970 julia) · 272269 relationships read
+  source file recovered from ROW ID (trap 1, no INNER JOIN): 272269 · via symbol join fallback: 0 · unrecoverable: 0
+  store paths present in BOTH corpus and brain_file: 1612/1985
+
+  ARM 1 plant-target : 749 decided · 1 corpus include with no part_of row naming it
+      (of those found, 825 of 950 part_of rows store-wide carry a target symbol)
+  ARM 2 plant-plant  : 16742 decided · 92 source declaration with no symbol in its own file
+  ARM 3 control-open : 157 decided · 10 control import BOUND to a project symbol
+      (ARM 3 discriminating population: 157 import row(s) that existed and could have bound)
+  ARM 4 self-contradiction (BOUND and isExternalTarget): 566 store-wide, 566 calls, 566 in corpus paths
+  undecidable (excluded, not folded in): ARM1 186 · ARM2 2672 · ARM3 0
+
+  WITHDRAWN bucket (refused-r1-bare-leaf-unscoped — bound then WITHDRAWN):
+      reachable by these arms: ARM1 0 · ARM2 0 · store-wide 41746 rows
+      NOT scored as wrong and NOT in the denominator — a refusal is not a mis-binding.
+
+  ARM 1 offending rows (showing 1 of 1):
+      julia/test/project/deps/Foo1/src/Foo.jl:4  include("SubFoo1.jl")  — no part_of row at all for this file
+  ARM 2 offending rows (showing 10 of 92):
+      Pkg.jl/src/Apps/Apps.jl:681  function shell_shim  — no brain_symbol of that name in that file
+      Pkg.jl/src/Apps/Apps.jl:755  function escape_batch_set_value  — no brain_symbol of that name in that file
+      Pkg.jl/src/Apps/Apps.jl:760  function windows_shim  — no brain_symbol of that name in that file
+      Query.jl/src/query_translation.jl:165  function query_expression_translation_phase_4  — no brain_symbol of that name in that file
+      Query.jl/src/table_query_macros.jl:235  function _summarize_macro_impl  — no brain_symbol of that name in that file
+      julia/Compiler/src/Compiler.jl:246  function #_internal_julia_parse  — no brain_symbol of that name in that file
+      julia/Compiler/src/abstractinterpretation.jl:3883  function abstract_eval_foreigncall  — no brain_symbol of that name in that file
+      julia/Compiler/src/optimize.jl:394  function stmt_effect_flags  — no brain_symbol of that name in that file
+      julia/Compiler/src/ssair/EscapeAnalysis.jl:1047  function escape_foreignglobal!  — no brain_symbol of that name in that file
+      julia/Compiler/src/ssair/EscapeAnalysis.jl:1064  function escape_foreigncall!  — no brain_symbol of that name in that file
+  ARM 3 offending rows (showing 10 of 10):
+      DataFrames.jl/src/DataFrames.jl:24  import LinearAlgebra.norm  — control module LinearAlgebra BOUND to StaticArrays.jl/src/linalg.jl:norm
+      julia/Compiler/extras/CompilerDevTools/src/CompilerDevTools.jl:5  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/src/ssair/show.jl:7  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/EAUtils.jl:17  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/inference.jl:15  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/interpreter_exec.jl:7  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/irpasses.jl:5  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/irutils.jl:5  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/Compiler/test/validation.jl:3  import Core.IR  — control module Core BOUND to julia/base/boot.jl:IR
+      julia/base/dict.jl:892  import Core.OptimizedGenerics  — control module Core BOUND to julia/base/optimized_generics.jl:OptimizedGenerics
+
+  stdlib names DECLARED BY THIS CORPUS (so NOT controls): Base, Printf, Dates, Random, Test
+  stdlib names absent from this corpus (control arm):        Core, LinearAlgebra, Statistics, SparseArrays
+
+  DECIDED 17648 · WRONG 103 · wrong-rate 0.584% · WITHDRAWN 0
+  VERDICT: 17648 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (0) excluded and named.

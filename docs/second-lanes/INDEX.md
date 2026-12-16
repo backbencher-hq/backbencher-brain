@@ -30,7 +30,7 @@ on lead-measured evidence, not an audit's own claim.
 | scala | 6/7, crit 4 **PARTIAL** (D21: measurement MET — 16,367 decided / 1,586 wrong / 9.690% post-p5; D12 arm clause NOT MET; 182 wrong binds, 1,379 not bound, 24 missed remain as defect 4) | `validation/second-lanes/scala/DONE-AUDIT.md` |
 | solidity | **6 of 7 met · 1 not met**: crit 3 MET (live census 53 = 51 test-code + 2 address-built-in); crit 4 MET (1,419 / 0 / 0.000% + D12 triad PASS: 1,321 + 1,419 + 1,419); crit 5 MET after replacing 6 helper regex literals; crit 2 NOT MET (1,141 of 1,285 external unreasoned; 68 name project-declared targets) | `validation/second-lanes/solidity/DONE-AUDIT.md` |
 | erlang | 6/7: page live (36,560 = 17,677 + 2,243 + 7,450 + 0 + 9,190; 48.4% RAW / 51.5% net); crit 4 PARTIAL (D21: measurement 14,187/46/0.324%; ARM 1 ABSENT per D14); D12 triad pending | `validation/second-lanes/erlang/DONE-AUDIT.md` |
-| julia | **5/7**: crit 3 NOT MET (7,855 unexplained); crit 4 PARTIAL (D21: measurement 17,648 / 104 / 0.589%; D12 triad pending) | `validation/second-lanes/julia/DONE-AUDIT.md` |
+| julia | **5/7**: crit 3 NOT MET (7,855 unexplained); crit 4 PARTIAL (D21: measurement 17,648 / 103 / 0.584%; ARM4 566; D12 triad pending) | `validation/second-lanes/julia/DONE-AUDIT.md` |
 | objective-c | 6/7: page live (8,103 = 2,660 + 186 + 2,644 + 0 + 2,613; 32.8% RAW / 33.6% net; GAP causes sum 2,613); crit 4 **NOT MET** (D21: only 214 of 867 decided come from this store; one edge class; no per-row verdict; reads no store) | `validation/second-lanes/objective-c/DONE-AUDIT.md` |
 
 ## Start here if you want to help
