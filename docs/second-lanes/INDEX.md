@@ -15,10 +15,7 @@ file can go stale and the audits are re-derived from a store.
 
 ## Status
 
-**Five lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure and php; solidity is 6/7** (its oracle now has the D12 falsification triad,
-lead re-run: plant-target 699/699 caught, plant-text 946/946 stopped, control-open 946/946). Every other
-lane is re-opened on criterion 4's arm clause (LEDGER D11/D12) and several on other criteria as well, each
-on lead-measured evidence, not an audit's own claim.
+**Five lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure and php** — each with a lead-re-run D12 falsification triad (D15–D19). **solidity is 6/7** (crit 4 MET via D20 triad: plant-target 1,321/1,321, plant-text 1,419/1,419, control-open 1,419/1,419; crit 2 NOT MET: 1,141 of 1,285 external rows unreasoned, 68 naming a project-declared target). **erlang, julia and scala are 6/7 or 5/7** — re-opened on criterion 4's arm clause (D21) and, for julia, criterion 3 (7,855 unexplained); **objective-c is 6/7 with criterion 4 NOT MET** (D21 store floor: only 214 of 867 decided rows from this store). The uniform rules are LEDGER D21 (crit 4), D22 (crit 3), D23 (crit 5), D24 (crit 2); every number is lead-measured, not an audit's own claim.
 
 | analyzer | criteria (2026-12-15) | audit |
 |---|---|---|
