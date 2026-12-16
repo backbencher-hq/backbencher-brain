@@ -1,0 +1,1246 @@
+[
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:base/browser/markdownRenderer.ts:linkFormatter:823:pathBasename:calls:830:site:27742",
+  "relationship_type": "calls",
+  "source_path": "base/browser/markdownRenderer.ts",
+  "source_line": 823,
+  "alias": "pathBasename",
+  "original": "basename",
+  "specifier": "../common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 196,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+  "module_level_line": 1583,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+    "owner": null,
+    "line": 1583,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 196,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:821",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 821,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1349",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1349,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/chat/common/chatArtifactExtraction.ts:extractArtifactsFromResponse:113:pathBasename:calls:220:site:6913",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/chat/common/chatArtifactExtraction.ts",
+  "source_line": 113,
+  "alias": "pathBasename",
+  "original": "basename",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 196,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+  "module_level_line": 1583,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+    "owner": null,
+    "line": 1583,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 196,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:821",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 821,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1349",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1349,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/chat/common/chatArtifactExtraction.ts:findFilePathRule:56:pathBasename:calls:60:site:2290",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/chat/common/chatArtifactExtraction.ts",
+  "source_line": 56,
+  "alias": "pathBasename",
+  "original": "basename",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 196,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+  "module_level_line": 1583,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1583",
+    "owner": null,
+    "line": 1583,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:196",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 196,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:821",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 821,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:basename:1349",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1349,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:writeCustomizationDiscoveryDebugLog:328:nodeDirname:calls:334:site:13416",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 328,
+  "alias": "nodeDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 195,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+  "module_level_line": 1582,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+    "owner": null,
+    "line": 1582,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 195,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:733",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 733,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1320",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1320,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.ts:getCustomizationMigrationDestinationLabel:1776:dirnamePath:calls:1794:site:86666",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.ts",
+  "source_line": 1776,
+  "alias": "dirnamePath",
+  "original": "dirname",
+  "specifier": "../../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 195,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+  "module_level_line": 1582,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+    "owner": null,
+    "line": 1582,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 195,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:733",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 733,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1320",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1320,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.ts:getCustomizationMigrationDestinationLabel:1776:dirnamePath:calls:1795:site:86762",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor.ts",
+  "source_line": 1776,
+  "alias": "dirnamePath",
+  "original": "dirname",
+  "specifier": "../../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 195,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+  "module_level_line": 1582,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1582",
+    "owner": null,
+    "line": 1582,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:195",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 195,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:733",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 733,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:dirname:1320",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1320,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/services/textfile/browser/textFileService.ts:suggestFilename:701:pathExtname:calls:707:site:29227",
+  "relationship_type": "calls",
+  "source_path": "workbench/services/textfile/browser/textFileService.ts",
+  "source_line": 701,
+  "alias": "pathExtname",
+  "original": "extname",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:197",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 197,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:1584",
+  "module_level_line": 1584,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:1584",
+    "owner": null,
+    "line": 1584,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:197",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 197,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:909",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 909,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:extname:1429",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1429,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/services/dialogs/browser/abstractFileDialogService.ts:preferredHome:123:localPathIsAbsolute:calls:129:site:7573",
+  "relationship_type": "calls",
+  "source_path": "workbench/services/dialogs/browser/abstractFileDialogService.ts",
+  "source_line": 123,
+  "alias": "localPathIsAbsolute",
+  "original": "isAbsolute",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:191",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 191,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:1578",
+  "module_level_line": 1578,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:1578",
+    "owner": null,
+    "line": 1578,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:191",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 191,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:453",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 453,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:isAbsolute:1216",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1216,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/services/dialogs/browser/abstractFileDialogService.ts:preferredHome:123:localPathNormalize:calls:131:site:7778",
+  "relationship_type": "calls",
+  "source_path": "workbench/services/dialogs/browser/abstractFileDialogService.ts",
+  "source_line": 123,
+  "alias": "localPathNormalize",
+  "original": "normalize",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:190",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 190,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:1577",
+  "module_level_line": 1577,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:1577",
+    "owner": null,
+    "line": 1577,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:190",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 190,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:346",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 346,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:normalize:1189",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1189,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/agentHostTerminalManager.ts:createTerminal:291:pathParse:calls:338:site:13415",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/agentHostTerminalManager.ts",
+  "source_line": 291,
+  "alias": "pathParse",
+  "original": "parse",
+  "specifier": "../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:199",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 199,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1586",
+  "module_level_line": 1586,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1586",
+    "owner": null,
+    "line": 1586,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:199",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 199,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:977",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 977,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1485",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1485,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/services/editor/common/customEditorLabelService.ts:applyTemplate:160:parsePath:calls:163:site:5943",
+  "relationship_type": "calls",
+  "source_path": "workbench/services/editor/common/customEditorLabelService.ts",
+  "source_line": 160,
+  "alias": "parsePath",
+  "original": "parse",
+  "specifier": "../../../../base/common/path.js",
+  "module": "base/common/path.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:199",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+  "picked_line": 199,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1586",
+  "module_level_line": 1586,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1586",
+    "owner": null,
+    "line": 1586,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:199",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:IPath:189",
+    "line": 199,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:977",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:win32:207",
+    "line": 977,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:parse:1485",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/path.ts:posix:1150",
+    "line": 1485,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/copilotAgent.ts:_localProject:5219:resourceBasename:calls:5228:site:248686",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/copilotAgent.ts",
+  "source_line": 5219,
+  "alias": "resourceBasename",
+  "original": "basename",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 72,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+  "module_level_line": 364,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+    "owner": null,
+    "line": 364,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 72,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:193",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 193,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/copilotAgent.ts:toDiscoveredChildCustomization:5468:resourceBasename:calls:5514:site:258498",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/copilotAgent.ts",
+  "source_line": 5468,
+  "alias": "resourceBasename",
+  "original": "basename",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 72,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+  "module_level_line": 364,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+    "owner": null,
+    "line": 364,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 72,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:193",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 193,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/copilotAgent.ts:toDiscoveredChildCustomization:5468:resourceBasename:calls:5524:site:258664",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/copilotAgent.ts",
+  "source_line": 5468,
+  "alias": "resourceBasename",
+  "original": "basename",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 72,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+  "module_level_line": 364,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+    "owner": null,
+    "line": 364,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 72,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:193",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 193,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/files/node/diskFileSystemProvider.ts:writeFile:244:resourcesBasename:calls:246:site:10088",
+  "relationship_type": "calls",
+  "source_path": "platform/files/node/diskFileSystemProvider.ts",
+  "source_line": 244,
+  "alias": "resourcesBasename",
+  "original": "basename",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 72,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+  "module_level_line": 364,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:364",
+    "owner": null,
+    "line": 364,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:72",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 72,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:basename:193",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 193,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/agentService.ts:resourceWrite:6145:resourcesDirname:calls:6148:site:298478",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/agentService.ts",
+  "source_line": 6145,
+  "alias": "resourcesDirname",
+  "original": "dirname",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:_updateWatchers:476:uriDirname:calls:493:site:19117",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 476,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:_updateWatchers:476:uriDirname:calls:506:site:19463",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 476,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:_updateWatchers:476:uriDirname:calls:539:site:20463",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 476,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:_updateWatchers:476:uriDirname:calls:554:site:20889",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 476,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts:toDirectoryCustomizations:789:uriDirname:calls:859:site:33531",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/sessionCustomizationDiscovery.ts",
+  "source_line": 789,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/files/node/diskFileSystemProvider.ts:writeFile:244:resourcesDirname:calls:246:site:10057",
+  "relationship_type": "calls",
+  "source_path": "platform/files/node/diskFileSystemProvider.ts",
+  "source_line": 244,
+  "alias": "resourcesDirname",
+  "original": "dirname",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/workspace/browser/workspace.contribution.ts:registerListeners:337:uriDirname:calls:405:site:20988",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/workspace/browser/workspace.contribution.ts",
+  "source_line": 337,
+  "alias": "uriDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/services/editor/common/customEditorLabelService.ts:applyPatterns:135:resourceDirname:calls:143:site:5145",
+  "relationship_type": "calls",
+  "source_path": "workbench/services/editor/common/customEditorLabelService.ts",
+  "source_line": 135,
+  "alias": "resourceDirname",
+  "original": "dirname",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/test/browser/componentFixtures/sessions/aiCustomizationManagementEditor.fixture.ts:renderEditor:741:dirnameUri:calls:912:site:58876",
+  "relationship_type": "calls",
+  "source_path": "workbench/test/browser/componentFixtures/sessions/aiCustomizationManagementEditor.fixture.ts",
+  "source_line": 741,
+  "alias": "dirnameUri",
+  "original": "dirname",
+  "specifier": "../../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 85,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+  "module_level_line": 366,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:366",
+    "owner": null,
+    "line": 366,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:85",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 85,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:dirname:201",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 201,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/agentService.ts:_attachmentBasename:4908:resourcesExtname:calls:4910:site:241638",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/agentService.ts",
+  "source_line": 4908,
+  "alias": "resourcesExtname",
+  "original": "extname",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:78",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 78,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:365",
+  "module_level_line": 365,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:365",
+    "owner": null,
+    "line": 365,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:78",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 78,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:197",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 197,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/workspace/common/workspace.ts:hasWorkspaceFileExtension:489:resourceExtname:calls:490:site:14970",
+  "relationship_type": "calls",
+  "source_path": "platform/workspace/common/workspace.ts",
+  "source_line": 489,
+  "alias": "resourceExtname",
+  "original": "extname",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:78",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 78,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:365",
+  "module_level_line": 365,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:365",
+    "owner": null,
+    "line": 365,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:78",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 78,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:extname:197",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 197,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentPlugins/common/pluginParsers.ts:isEquals:46:isURLEquals:calls:57:site:2785",
+  "relationship_type": "calls",
+  "source_path": "platform/agentPlugins/common/pluginParsers.ts",
+  "source_line": 46,
+  "alias": "isURLEquals",
+  "original": "isEqual",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 40,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+  "module_level_line": 360,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+    "owner": null,
+    "line": 360,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 40,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:150",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 150,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentPlugins/common/pluginParsers.ts:isEquals:46:isURLEquals:calls:60:site:2880",
+  "relationship_type": "calls",
+  "source_path": "platform/agentPlugins/common/pluginParsers.ts",
+  "source_line": 46,
+  "alias": "isURLEquals",
+  "original": "isEqual",
+  "specifier": "../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 40,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+  "module_level_line": 360,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+    "owner": null,
+    "line": 360,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 40,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:150",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 150,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:workbench/contrib/chat/common/model/chatSessionOperationLog.ts:urisEqual:114:_urisEqual:calls:115:site:5309",
+  "relationship_type": "calls",
+  "source_path": "workbench/contrib/chat/common/model/chatSessionOperationLog.ts",
+  "source_line": 114,
+  "alias": "_urisEqual",
+  "original": "isEqual",
+  "specifier": "../../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 40,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+  "module_level_line": 360,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:360",
+    "owner": null,
+    "line": 360,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:40",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 40,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:isEqual:150",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 150,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:platform/agentHost/node/copilot/copilotAgent.ts:rebaseUnder:529:resourceJoinPath:calls:537:site:26423",
+  "relationship_type": "calls",
+  "source_path": "platform/agentHost/node/copilot/copilotAgent.ts",
+  "source_line": 529,
+  "alias": "resourceJoinPath",
+  "original": "joinPath",
+  "specifier": "../../../../base/common/resources.js",
+  "module": "base/common/resources.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:joinPath:93",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+  "picked_line": 93,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:joinPath:367",
+  "module_level_line": 367,
+  "module_level_type": "constant",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:joinPath:367",
+    "owner": null,
+    "line": 367,
+    "type": "constant"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:joinPath:93",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:IExtUri:20",
+    "line": 93,
+    "type": "method"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:joinPath:185",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:base/common/resources.ts:ExtUri:139",
+    "line": 185,
+    "type": "method"
+   }
+  ]
+ },
+ {
+  "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:rel:14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/server.main.ts:spawnCli:64:runCli:calls:65:site:3176",
+  "relationship_type": "calls",
+  "source_path": "server/node/server.main.ts",
+  "source_line": 64,
+  "alias": "runCli",
+  "original": "run",
+  "specifier": "./remoteExtensionHostAgentCli.js",
+  "module": "server/node/remoteExtensionHostAgentCli.ts",
+  "picked_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:run:69",
+  "picked_owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:CliMain:57",
+  "picked_line": 69,
+  "module_level_target": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:run:187",
+  "module_level_line": 187,
+  "module_level_type": "function",
+  "module_level_visibility": "public",
+  "candidates": [
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:run:187",
+    "owner": null,
+    "line": 187,
+    "type": "function"
+   },
+   {
+    "id": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:run:69",
+    "owner": "14458e3b109b975bf3601a82a4f378cedebb6aef:server/node/remoteExtensionHostAgentCli.ts:CliMain:57",
+    "line": 69,
+    "type": "method"
+   }
+  ]
+ }
+]

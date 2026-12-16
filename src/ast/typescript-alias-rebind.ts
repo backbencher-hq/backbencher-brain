@@ -47,6 +47,25 @@
  *    re-exported (a barrel), and the pass declines rather than guessing which barrel hop the alias
  *    came through.
  * 5. A CALL IS BOUND ONLY FROM A BARE-ALIAS CALLEE EXPRESSION. See above.
+ * 6. THE TARGET MUST BE A MODULE-LEVEL DECLARATION, NEVER A NESTED MEMBER OF THE SAME NAME.
+ *    MEASURED DEFECT (typescript lane, 2026-12-15; validation/typescript-lane/
+ *    TYPESCRIPT-ALIAS-NESTED-PICK-FIX.md): the first version of this pass ordered candidates
+ *    `ORDER BY s.line_start IS NULL, s.line_start LIMIT 1` and picked the EARLIEST-LINE same-name
+ *    symbol in the module. That picked an `IPath`/`IExtUri` interface method at line 195/85/72 over
+ *    the module-level `export const dirname`/`basename` at line 1582/366/364 in 32 of the 415 rows:
+ *    `import { basename as pathBasename } from '../common/path.js'` names the module export, never a
+ *    member of an interface that the import clause does not mention.
+ *
+ *    The import clause binds a MODULE-LEVEL binding, so the pass now selects ONLY a module-level
+ *    declaration (`owner_symbol_id IS NULL`). Among module-level declarations a definition
+ *    (`is_declaration` null/0) precedes a bare declaration (1) — the same order the indexer's own
+ *    resolution uses — then the earliest line, then `s.id` as the final deterministic tie-break
+ *    (`aliasTargetRank` / `ALIAS_TARGET_ORDER_SQL`). A name that exists ONLY as a nested member is
+ *    not something an import can bind: the row is declined and counted in `keptNestedOnly`, never
+ *    bound. `nestedPickAvoided` counts rows whose old earliest-line pick would have been a nested
+ *    member while a module-level declaration existed; those rows now bind to the module-level
+ *    declaration. Rows ALREADY mis-bound by the old rule are repaired by
+ *    `validation/typescript-lane/repair_ts_alias_nested_picks.ts` (store-side, dry-run by default).
  *
  * IDEMPOTENT: a bound row holds a `target_symbol_id`, so the eligibility predicate skips it.
  */
@@ -91,12 +110,57 @@ export interface TypeScriptAliasRebindResult {
   keptNotDeclaredInModule: number
   /** Rows skipped because the edge shape cannot be proved by import reachability. */
   keptWrongShape: number
+  /** Rows whose old earliest-line pick would have been a nested member while a module-level
+   *  declaration of the same name existed in the declaring module (the measured 32-row defect). */
+  nestedPickAvoided: number
+  /** Alias found and file resolved, but the name appears ONLY as a nested member (no module-level
+   *  declaration) — an import cannot bind a nested member, so the row is left for another arm. */
+  keptNestedOnly: number
 }
 
 /** A rebind is a RESULT; the basis names the chain so a reader can re-derive it. */
 export const TS_ALIAS_REBIND_BASIS = "r3-import-alias-name-resolved-through-declaring-module"
 
 const REFERENTIAL_KINDS = ["references", "uses", "extends", "implements", "instantiates", "calls"] as const
+
+/** One same-name candidate in the declaring module, as `aliasTargetRank` orders it. */
+export interface AliasTargetCandidate {
+  id: string
+  ownerSymbolId: string | null
+  lineStart: number | null
+  isDeclaration: number | null
+}
+
+/**
+ * The deterministic rank of a same-name candidate in the declaring module.
+ *
+ * THE IMPORT CLAUSE BINDS A MODULE-LEVEL BINDING, so a module-level declaration (`owner_symbol_id
+ * IS NULL`) precedes every nested member whatever its line; among module-level declarations a
+ * definition (`is_declaration` null/0) precedes a bare declaration (1); then earliest line; then the
+ * symbol id — the total order that makes two runs on the same store pick the same row.
+ *
+ * Negative means `a` precedes `b`. Exported so the store-side repair
+ * (validation/typescript-lane/repair_ts_alias_nested_picks.ts) and the falsifier use this exact
+ * order rather than a re-typed copy of it.
+ */
+export function aliasTargetRank(a: AliasTargetCandidate, b: AliasTargetCandidate): number {
+  const own = Number(a.ownerSymbolId != null) - Number(b.ownerSymbolId != null)
+  if (own !== 0) return own
+  const decl = Number(a.isDeclaration ?? 0) - Number(b.isDeclaration ?? 0)
+  if (decl !== 0) return decl
+  const al = a.lineStart == null ? 1 : 0
+  const bl = b.lineStart == null ? 1 : 0
+  if (al !== bl) return al - bl
+  if (a.lineStart != null && b.lineStart != null && a.lineStart !== b.lineStart) return a.lineStart - b.lineStart
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+}
+
+/**
+ * The SQL ordering that implements `aliasTargetRank` for `symbolIn`, on a `brain_symbol s` alias.
+ * Keep in lockstep with `aliasTargetRank` — the falsifier checks both on the same candidates.
+ */
+export const ALIAS_TARGET_ORDER_SQL =
+  "(s.owner_symbol_id IS NOT NULL), COALESCE(s.is_declaration, 0), s.line_start IS NULL, s.line_start, s.id"
 
 /**
  * Read the import clause that binds `alias`, from ONE source file's text.
@@ -183,6 +247,8 @@ export function applyTypeScriptAliasRebind(
     keptModuleMissing: 0,
     keptNotDeclaredInModule: 0,
     keptWrongShape: 0,
+    nestedPickAvoided: 0,
+    keptNestedOnly: 0,
   }
   // The root is derived FROM THE STORE when the caller cannot supply one — see the doc comment on
   // `deriveProjectRootFromStore`. This is what makes the pass wireable where `projectPath` is absent.
@@ -211,10 +277,36 @@ export function applyTypeScriptAliasRebind(
   const fileExists = (p: string): boolean =>
     Boolean(rawDb.prepare(`SELECT 1 FROM brain_file WHERE project_id = ? AND relative_path = ? LIMIT 1`).get(projectId, p))
 
+  // MODULE-LEVEL ONLY (guard 6): the import clause binds a module-level binding. A declaration
+  // with `owner_symbol_id IS NULL` is the only thing an `import { original as alias } from
+  // './module.js'` can name; a nested member of the same name (an interface/class method) is NOT
+  // what the import clause binds. The old `ORDER BY s.line_start IS NULL, s.line_start LIMIT 1`
+  // picked an interface method at line 40-199 over the module-level export at 360-1586 in 32 rows.
+  // Restricting to module-level candidates means a name that exists ONLY nested is declined
+  // (`keptNestedOnly`), never bound. See `aliasTargetRank` / `ALIAS_TARGET_ORDER_SQL` for the
+  // deterministic order, mirrored by the repair script.
   const symbolIn = rawDb.prepare(
-    `SELECT s.id AS id FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+    `SELECT s.id AS id, s.owner_symbol_id AS ownerSymbolId, s.line_start AS lineStart,
+            s.is_declaration AS isDeclaration
+       FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
       WHERE s.project_id = ? AND f.relative_path = ? AND s.name = ?
-      ORDER BY s.line_start IS NULL, s.line_start LIMIT 1`,
+        AND s.owner_symbol_id IS NULL
+      ORDER BY ${ALIAS_TARGET_ORDER_SQL} LIMIT 1`,
+  )
+  // Whether ANY declaration (module-level or nested) of the name exists in the module, so a
+  // module that declares only a nested member is reported as `keptNestedOnly`, not as "absent".
+  const anyIn = rawDb.prepare(
+    `SELECT s.id AS id, s.owner_symbol_id AS ownerSymbolId FROM brain_symbol s
+       JOIN brain_file f ON f.id = s.file_id
+      WHERE s.project_id = ? AND f.relative_path = ? AND s.name = ? LIMIT 1`,
+  )
+  // What the OLD rule would have picked (same module, same name, earliest line) — only used to count
+  // `nestedPickAvoided`, never to bind.
+  const earliestLineIn = rawDb.prepare(
+    `SELECT s.id AS id, s.owner_symbol_id AS ownerSymbolId FROM brain_symbol s
+       JOIN brain_file f ON f.id = s.file_id
+      WHERE s.project_id = ? AND f.relative_path = ? AND s.name = ?
+      ORDER BY s.line_start IS NULL, s.line_start, s.id LIMIT 1`,
   )
 
   const bind = rawDb.prepare(
@@ -272,7 +364,18 @@ export function applyTypeScriptAliasRebind(
     if (!namesOf(modulePath).has(found.original)) { out.keptNotDeclaredInModule++; continue }
 
     const sym = symbolIn.get(projectId, modulePath, found.original) as any
-    if (!sym?.id) { out.keptNotDeclaredInModule++; continue }
+    if (!sym?.id) {
+      // No module-level declaration. If the name exists only as a nested member, the import cannot
+      // bind it — say so distinctly rather than calling it "not declared in the module".
+      const anyDecl = anyIn.get(projectId, modulePath, found.original) as any
+      if (anyDecl?.id) out.keptNestedOnly++
+      else out.keptNotDeclaredInModule++
+      continue
+    }
+    const oldPick = earliestLineIn.get(projectId, modulePath, found.original) as any
+    if (oldPick && oldPick.id !== sym.id && oldPick.ownerSymbolId != null) {
+      out.nestedPickAvoided++
+    }
 
     const ok = bind.run(
       sym.id,
