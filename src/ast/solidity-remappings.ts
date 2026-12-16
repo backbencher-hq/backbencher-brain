@@ -64,6 +64,20 @@ const CACHE = new Map<string, SolidityRemappingTable | null>()
 
 const toPosix = (p: string): string => p.split(path.sep).join("/")
 
+/** Split text into lines on `\n`, dropping a trailing `\r` per line. A char scan (R1). */
+function splitLines(text: string): string[] {
+  const out: string[] = []
+  let start = 0
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text.charCodeAt(i) === 10) {
+      const end = i > start && text.charCodeAt(i - 1) === 13 ? i - 1 : i
+      out.push(text.slice(start, end))
+      start = i + 1
+    }
+  }
+  return out
+}
+
 /** Strip a trailing slash and a leading `./`; keep the rest verbatim. */
 function normaliseTarget(raw: string): string {
   let t = raw.trim()
@@ -75,9 +89,21 @@ function normaliseTarget(raw: string): string {
 /**
  * Parse one `prefix=target` line. Foundry allows `prefix=target` with optional surrounding space
  * and `#`/`//` comments; a line without `=` is not a rule and is dropped rather than guessed at.
+ *
+ * The comment strip is a character scan, not a regex: R1 forbids a regex deciding a name/fact, and
+ * these helpers are outside the `real-*-analyzer.ts` files the regex census scans, so a literal here
+ * would be invisible to the gate (measured 2026-12-15: 5 literals sat in this file unseen).
  */
 function parseLine(line: string): SolidityRemapping | null {
-  const withoutComment = line.replace(/\s*\/\/.*$/, "").replace(/\s+#.*$/, "").trim()
+  // Drop an unquoted `//` or `#` comment: the first occurrence of either marker starts it.
+  let cut = line.length
+  const hashAt = line.indexOf("#")
+  const slashAt = line.indexOf("//")
+  if (hashAt >= 0 && hashAt < cut) cut = hashAt
+  if (slashAt >= 0 && slashAt < cut) cut = slashAt
+  let withoutComment = line.slice(0, cut)
+  // Trim ASCII whitespace at both ends (String.prototype.trim does it; kept explicit for clarity).
+  withoutComment = withoutComment.trim()
   if (withoutComment.length === 0) return null
   const eq = withoutComment.indexOf("=")
   if (eq <= 0) return null
@@ -90,12 +116,42 @@ function parseLine(line: string): SolidityRemapping | null {
 /** The `remappings = [...]` array out of `foundry.toml`, in pure String (no toml dependency). */
 function remappingsFromFoundryToml(text: string): SolidityRemapping[] {
   const out: SolidityRemapping[] = []
-  // The array may span lines. Take each `remappings` assignment up to its closing bracket.
-  const re = /remappings\s*=\s*\[([\s\S]*?)\]/g
-  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
-    for (const q of m[1]!.matchAll(/"([^"]*)"|'([^']*)'/g)) {
-      const rule = parseLine(q[1] ?? q[2] ?? "")
-      if (rule) out.push(rule)
+  // The array may span lines. Find each `remappings` token, then the `=` and its `[ ... ]` body.
+  const key = "remappings"
+  let from = 0
+  for (;;) {
+    const at = text.indexOf(key, from)
+    if (at < 0) break
+    from = at + key.length
+    // Only a whole-word key counts (`remappings = [` / `remappings=[`), and only if `=` follows.
+    const prev = at === 0 ? -1 : text.charCodeAt(at - 1)
+    const isIdentChar =
+      (prev >= 48 && prev <= 57) || (prev >= 65 && prev <= 90) || (prev >= 97 && prev <= 122) || prev === 95
+    if (isIdentChar) continue
+    let i = from
+    while (i < text.length && (text[i] === " " || text[i] === "\t")) i++
+    if (text[i] !== "=") continue
+    i++
+    while (i < text.length && text[i] !== "[") i++
+    if (i >= text.length) continue
+    const open = i
+    const close = text.indexOf("]", open + 1)
+    if (close < 0) break
+    const body = text.slice(open + 1, close)
+    from = close + 1
+    // Quoted strings in the array: scan for each quote, collect up to the matching quote.
+    let q = 0
+    while (q < body.length) {
+      const ch = body[q]!
+      if (ch === '"' || ch === "'") {
+        const end = body.indexOf(ch, q + 1)
+        if (end < 0) break
+        const rule = parseLine(body.slice(q + 1, end))
+        if (rule) out.push(rule)
+        q = end + 1
+        continue
+      }
+      q++
     }
   }
   return out
@@ -122,7 +178,7 @@ export function readSolidityRemappings(root: string): SolidityRemappingTable | n
   const txt = path.join(abs, REMAPPINGS_FILE)
   if (existsSync(txt)) {
     try {
-      for (const line of readFileSync(txt, "utf8").split(/\r?\n/)) {
+      for (const line of splitLines(readFileSync(txt, "utf8"))) {
         const rule = parseLine(line)
         if (rule) rules.push(rule)
       }

@@ -110,7 +110,9 @@ export function applySoliditySourcePathClaims(db: RawDatabase, projectId: string
     // `undefined` for a miss, so a truthiness test is the right one — the first version compared
     // against `undefined` and therefore refuted EVERY row, including the ones it should promote.
     // The falsifier caught it because check 2 (the anti-laundering arm) passed for the wrong reason.
-    const normalised = spec.replace(/^\.\//, "")
+    // Strip a leading `./` by a character scan (R1: no regex decides a target; this helper is not
+    // scanned by the regex census, which globs only the real-*-analyzer.ts files).
+    const normalised = spec.startsWith("./") ? spec.slice(2) : spec
     if (fileExists.get(projectId, normalised)) {
       refuted++
       continue
