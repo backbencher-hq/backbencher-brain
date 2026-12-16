@@ -42,7 +42,7 @@
       },
       "partialReason": "measured 2026-12-15 in .tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82a4f378cedebb6aef/brain.db: status=partial, time_updated 2026-12-09T05:44:05Z, 25 errors (13 parse + 12 across relationships/enrichment/gravity/health/integrity/contentFts), 4 runs (last a noop). DERIVED DATA GENUINELY ABSENT: 0 relationship role rows, 0 brain_project_health rows, no brain_symbol_content_fts table. 7,866 stored files vs 8,577 .ts/.tsx in .corpus2/vscode-complete: 711 absent, all explained by the indexer default ignore patterns (701 /generated/, 9 .d.ts, 1 generated-name); 0 unexplained. --post never writes brain_index_status.status so it cannot promote.",
       "decisionStateReason": "re-measured 2026-12-15: NOT CERTIFIED / NOT QUOTABLE. Recorded 1/665,491 = 0.0002% is stale; adjudicated 33 wrong of 825,690 decided = 0.0040% (32 alias-pass nested picks over a module-level export + 1 non-alias overrides [key]); naive checker 337/825,690 = 0.041%. Criterion 7 FAILS; criterion 9 partial; store partial (25 errors: 13 parse:Timeout + 12 post-phase; 13 timeout files RECOVERED); derived data absent (role 0, brain_project_health 0, taint 0, analysis_run 0, semantic_embedding 0, no FTS); --post cannot promote (0 updateIndexStatus in runPostProcessing). The alias pass (script/apply-guards.ts, not wired in parallel-indexer) has root cause src/ast/typescript-alias-rebind.ts:214-218 ORDER BY s.line_start IS NULL, s.line_start LIMIT 1 - earliest line, never module-level-first. The 12-15 'CERTIFIED 10/10' page wording is withdrawn.",
-      "measuredAt": "2026-12-15 (re-measured read-only; TYPESCRIPT-CERTIFICATION-RECONCILIATION.md, commit 8e4af8535)",
+      "measuredAt": "2026-12-15 ~22:50 EST (alias nested-pick repair applied to the live store; alias rows 415 -> 0 nested-target)",
       "historicalRecorded": {
         "wrong": 1,
         "resolved": 665491,
@@ -95,7 +95,15 @@
             "right": "187 export async function run"
           }
         ],
-        "note": "the alias pass is not wired in src/ast/parallel-indexer.ts; its 415 rows entered via script/apply-guards.ts; fix not applied (out of lane write scope)"
+        "note": "the alias pass is not wired in src/ast/parallel-indexer.ts; its 415 rows entered via script/apply-guards.ts; fix not applied (out of lane write scope)",
+        "repaired": {
+          "applied": "2026-12-15 ~22:50 EST on the live store .tmp-ts-lane/bb-data (32-row backup .tmp-ts-lane/pre-alias-repair/nested-alias-rows.json)",
+          "rebound": 32,
+          "unbind": 0,
+          "remainingNestedTarget": 0,
+          "postState": "415 alias rows, 0 nested-target; 32 rows carry aliasNestedPickRepair; 1,239,512 resolved; 0 dangling; idempotent"
+        },
+        "repairedNote": "the fixed pass (d5648a58f: symbolIn selects module-level signs only; aliasTargetRank) was also applied to the live store: 32 nested picks rebound to the module-level declaration, 0 un-bound, 0 nested-target remain. The old checker is alias-blind at the line-name test, so its 336 artifact WRONG verdicts remain in the checker output \u2014 the store query (415 rows, 0 nested) is the authoritative post-repair count."
       },
       "decidedClosure": "825657 OK + 33 WRONG = 825690 decided; unverifiable 163; examined 825853"
     },
