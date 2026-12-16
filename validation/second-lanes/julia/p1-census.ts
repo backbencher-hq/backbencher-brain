@@ -7,10 +7,17 @@
 // VOCABULARY is this lane's own, read off the discriminators `real-julia-analyzer.ts` actually
 // writes, because collapsing them onto another lane's words would name the wrong doubt.
 //
-// ## STATUS: BUILT, NOT RUN ON A LANE STORE
+// ## STATUS: RUN ON THE LANE STORE (2026-12-15)
 //
-// julia has NO STORE (see `docs/analyzers/julia.md`). This tool cannot answer for the lane until
-// one exists. It has been dry-run against foreign populations only, to prove the mechanism.
+// The lane store exists now:
+//   .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+// and this tool runs against it. On the live store it prints:
+//   GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES
+//   causes sum to 14321 -> CLOSES
+//   unexplained 7855 (54.9%) -- criterion 3 is NOT MET; see
+//   validation/second-lanes/julia/p1-census-rerun.txt and criterion3-causes.md.
+// The earlier dry runs against foreign populations (2 fixture files; the flutter objective-c
+// store) proved the mechanism only and are kept as history in p1-census-dryrun.txt.
 //
 // ## The GAP population
 //

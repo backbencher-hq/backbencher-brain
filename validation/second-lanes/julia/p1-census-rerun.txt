@@ -1,0 +1,69 @@
+== julia P1 fault census
+  store: .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+  GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES
+  causes sum to 14321 -> CLOSES
+  excluded from this lane: 533 file-level rows whose path is another language,
+    0 dead-end rows with no path in the id, 0 whose path is in NO brain_file row
+
+  -- by relationship_type --
+    calls                            5344  37.3%
+    references                       4326  30.2%
+    uses                             3771  26.3%
+    extends                           319  2.2%
+    exports                           277  1.9%
+    decorates                         181  1.3%
+    imports                            98  0.7%
+    contains                            5  0.0%
+
+  -- by metadata discriminator --
+    <none>                                           7652
+    isFieldRead                                      3771
+    isForeignCall                                    1456
+    isImport,importForm                               490
+    isQualifiedReference                              446
+    isMacroCall                                       257
+    isExternal,importForm                              98
+    isWhereBound                                       81
+    isForeignCall,ffi                                  70
+
+  -- by assigned cause --
+    unexplained                              7855  54.9%
+      basis: no resolver discriminator in metadata; needs a code read
+      e.g.  references -> AbstractString
+      e.g.  references -> AbstractString
+      e.g.  references -> AbstractString
+    member-of-receiver                       3771  26.3%
+      basis: metadata.isFieldRead/isOperatorMember=true: the target is a MEMBER read off a receiver (`x.field`, `x.:(==)`) — the member belongs to the receiver's type, which is decided by the receiver, not by the name
+      e.g.  uses -> ARGS
+      e.g.  uses -> stderr
+      e.g.  uses -> DARWIN_FRAMEWORK
+    foreign-c-symbol                         1526  10.7%
+      basis: metadata.isForeignCall/ffi=1: the target is the C symbol `jl_tag_newly_inferred_disable` at an `ccall`/`@ccall` boundary — no julia file can ever declare it, so it can never bind here
+      e.g.  calls -> jl_get_pg_size
+      e.g.  calls -> __gmpz_import
+      e.g.  calls -> jl_mi_cache_insert
+    module-qualified-reference                588  4.1%
+      basis: metadata.isImport/importForm: a `using`/`import` reference to a MODULE or a name selected from one. The module is not a symbol this lane indexes, and the selected name is qualified to a namespace the file does not guarantee
+      e.g.  imports -> Base.Broadcast
+      e.g.  imports -> .Inner.@m
+      e.g.  imports -> Base.@__doc__
+    macro-call                                257  1.8%
+      basis: metadata.isMacroCall=true: the target is a MACRO (`@inline`, `@testset`, `Base.@kwdef`), which expands at parse time and is not a callable binding — a macro is not a symbol this graph can answer
+      e.g.  calls -> spawn
+      e.g.  calls -> Threads.spawn
+      e.g.  calls -> spawn
+    supertype-outside-project                 238  1.7%
+      basis: (by kind) an `extends` row whose supertype (`Real`, `AbstractArray`, `Number`, `Exception`) is declared in `Base`/`Core`/stdlib or outside the project: the name is exact and has no in-project declaration to bind
+      e.g.  extends -> AbstractString
+      e.g.  extends -> AbstractString
+      e.g.  extends -> DenseArray
+    type-parameter                             81  0.6%
+      basis: metadata.isWhereBound=true (with isSubtype): the target is a TYPE VARIABLE introduced by `where T`/`{T<:X}`, a binding of the signature, not a declaration in the project
+      e.g.  extends -> AbstractString
+      e.g.  extends -> Any
+      e.g.  extends -> AbstractString
+    owner-member-key-unbound                    5  0.0%
+      basis: (by kind) a `contains` row's target is a qualified MEMBER key `owner.member`. Unbound, the member is a parametric-type member (`S{T}.f`) or a member of a type declared in another file — the target names a path the resolver cannot follow, not a missing declaration
+      e.g.  contains -> WorldWithRange.this
+      e.g.  contains -> Furlongs.//
+      e.g.  contains -> JSONReadStyle.null

@@ -1,0 +1,16 @@
+metadata keys in unexplained: [
+  [ 'juliaSpecific', 7855 ],
+  [ 'evidenceClass', 7674 ],
+  [ 'isTypeReference', 3390 ],
+  [ 'isQualifiedReference', 446 ],
+  [ 'exportForm', 277 ],
+  [ 'declaresNothing', 277 ],
+  [ 'decoratorName', 181 ],
+  [ 'decoratedKind', 181 ],
+  [ 'isMacroDecorator', 181 ],
+  [ 'isBroadcastCall', 23 ]
+]
+isTypeConstruction rows: 0 []
+store exports rows from exports.jl: 294
+exports.jl targets sample: Core, Any, TypeEq, DataType, Vararg, NTuple, Tuple, Type, UnionAll, TypeVar
+does exports.jl target list contain cglobal/redirect_stderr/isdefinedglobal: cglobal:false redirect_stderr:false isdefinedglobal:true fieldtype:true has_free_typevars:false

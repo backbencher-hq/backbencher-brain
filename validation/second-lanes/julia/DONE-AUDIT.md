@@ -1,51 +1,89 @@
 # julia — seven-criterion audit (2026-12-15)
 
 Every number produced by the lead or a lane against the live store, not copied from an earlier claim.
+All figures below were re-run on 2026-12-15 after the JD-C6 re-index and match the lead's
+`DENOMINATOR-SWEEP-2026-12-15.txt` / `C2-REASON-CHECK-SWEEP-2026-12-15.txt`.
 
-**Store:** `.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db`
-**Corpus:** `$PWD/.tmp-julia-stage` — a **git-stripped staging root** of 14 julia repos. This is required:
-`bb index` on `bb_tests/repositories` yields **0 files**, because the walker stops at any nested `.git`
-(`parallel-indexer.ts:1312`) and **all 199** repos there are checkouts.
+**Store:** `.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db` (886 MB, mtime
+`2026-12-15 11:16:51`, `status: partial`, 3,117 files indexed of 3,117, 76,461 symbols, 272,269
+relationships, `quick_check: ok`)
+**Corpus:** `$PWD/.tmp-julia-stage` — a **git-stripped staging root** of 14 julia repos (1,985 `.jl`
+files; 1,970 in `brain_file`, 15 admitted-but-not-indexed `*/deps/*` and `*/bin/*` files — see
+`criterion3-causes.md`). This is required: `bb index` on `bb_tests/repositories` yields 0 files,
+because the walker stops at any nested `.git` and all 199 repos there are checkouts.
 
 ```
-built   3,117 files · 1,970 julia + 336 markdown + 283 toml + 93 yaml
-        76,461 symbols · 272,269 relationships · quick_check ok
-edges   242,181 = resolved 217,958 + external 397 + by_design 6,785 + residual-policy 0 + GAP 17,041
-coverage 90.0% RAW (denominator 242,181) · 90.1% net of external (397 set aside)
+built   3,117 files · 1,970 julia + 336 markdown + 283 toml + 93 yaml + 435 other
+        76,461 symbols (38,111 julia) · 272,269 relationships · quick_check ok
+edges   242,181 = resolved 171,216 + external 4,718 + by_design 51,921 + residual-policy 5 + GAP 14,321
+coverage 70.7% RAW (denominator 242,181) · 72.1% net of external (denominator 237,463)
 contract: closes   cross-check: agrees
-census CLOSES: 17,041 = 13,050 symbol-scoped + 3,991 file-level, 0 unexplained
+census CLOSES: 14,321 = 10,447 symbol-scoped + 3,874 file-level
+        7,855 unexplained (54.9%) · 6,466 named
 ```
 
-## Criteria — **7 of 7 MET**
+## Criteria — **5 of 7 MET (1, 2, 5, 6, 7) · 1 PARTIAL (4) · 1 NOT MET (3)**
 
 | # | criterion | verdict | evidence |
 |---|---|---|---|
-| 1 | contract closes on a **lead** re-run | **MET** | `denominator.ts julia` exit 0; buckets sum; both arms agree |
-| 2 | coverage printed, every excluded file reasoned | **MET** | **both** ratios on one line; 397 external carry `externalReason`, 6,785 `by_design` carry `bindingPolicy`. **Declared shortfall:** the store holds 1,970 `.jl` against the census's 1,985 — the 15 are `deps/` and `bin/` skip patterns, stated not reconciled |
-| 3 | UNEXPLAINED = 0 or every row named | **MET** | census sums to 17,041 exactly; **0 unexplained** |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **MET** | **STORE-BINDING: 17,648 decided · 104 wrong · 0.589%** (ARM1 749/1 · ARM2 16,742/92 · ARM3 157/11 · ARM4 contradictions **0**) — see `CRITERION4-STORE.md` |
-| 5 | no regex added | **MET** | 0 `new RegExp` and 0 literals at HEAD; the 20 most recent commits added none. One historical violation (`53925b8d0`) was removed by `ba215f8ab` and is **disclosed, not hidden** |
-| 6 | a mutant that fails when the fix is reverted | **MET** | JD-C6 gives this lane a real fix and a real mutant. `verify-builtin-claims.ts` was observed in **four runs**: GREEN exit 0 · `builtinCall` stamp reverted → **exit 1** (0 of 25 claimed) · restored → exit 0 · and the **guard** `!declaredCallNames.has(callee)` deleted → **exit 1** (`throw`/`isa` claimed despite a local declaration). The guard mutant is the one that matters — a fix stamping every builtin-shaped name would file a legitimate local shadow as external. **Falsified by the lead independently**: guard deleted → exit 1, restored → exit 0. Fixes 778 builtin call rows in a 400-file window (729 claimed, 93.7%); the store predates it and the claim lands on the next re-index |
-| 7 | docs match the code | **MET** | the m14 doc gate runs **FULL green: 312 cells, 0 mismatches, census-backed** — sections 1–6 ran for the first time |
+| 1 | contract closes on a **lead** re-run | **MET** | `validation/second-lanes/julia/denominator-rerun.txt`: `edges 242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321`, contract CLOSES, cross-check agrees; agreed by the lead's `DENOMINATOR-SWEEP-2026-12-15.txt` |
+| 2 | coverage printed, every excluded file reasoned | **MET**, with a disclosed taxonomy gap | both ratios on one line; `external 4,718 / 4,718` carry `externalReason` (`julia-builtin-intrinsic` 4,321 · `claimed-key-promoted` 397); `by_design 51,921 / 51,921` carry `bindingPolicy`; **5** rows carry the unregistered policy `calls-in-command-substitution-to-variable` (a taxonomy gap — see `criterion2-residual-policy.md`) and are reported as `residual-policy` rather than hidden. Excluded files: 533 file-level rows whose path another language owns (0 dead-end, 0 not-in-`brain_file`). Declared corpus shortfall: 1,985 `.jl` on disk vs 1,970 in the store = 15 `deps/`+`bin/` files |
+| 3 | UNEXPLAINED = 0 or every row named | **NOT MET** | census closes 14,321 = 10,447 + 3,874 with causes summing, but **7,855 (54.9%) are `unexplained`**; named causes are only 6,466. 0 of 7,855 target names exist anywhere in `brain_symbol`. Mechanism evidence for the largest classes is in `criterion3-causes.md`; it is not a complete assignment and criterion 3 is not claimed |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **PARTIAL — measurement MET, D12 arm clause NOT MET** | **store-binding: 17,648 decided · 104 wrong · 0.589%** (ARM1 749/1 · ARM2 16,742/92 · ARM3 157/11 · ARM4 0 · WITHDRAWN 0; undecidable 186/2,672/0), `oracle-julia-store.out.txt` / `CRITERION4-STORE.md`. Measurement cleared ≥500 floor 35.3×. Under lead D12 the registry falsification triad (plant-target / plant-text / control-open) is not present for julia — the three arms here are measurement strata, not the falsification triad — so the arm clause is not met |
+| 5 | no regex added (R1) | **MET** | 0 `new RegExp` and 0 regex literals in `src/ast/real-julia-analyzer.ts` at HEAD; 0 added over the last 6 commits touching it; one historical violation (`53925b8d0` added `QUALIFIED_BASE_EXTENSION`, removed by `ba215f8ab`) is disclosed, not hidden |
+| 6 | a mutant that fails when the fix is reverted | **MET** | `script/m60/julia-mutants.ts`: 33 mutants, 33 killed, 0 survived (`validation/m14/measurements/julia-mutants-2026-12-02.txt`). JD-C6 fix (`758d66d5e`, 2026-12-15 05:31): `verify-builtin-claims.ts` four runs — GREEN 0 · stamp reverted → RED 1 (0 of 25 claimed) · restore → GREEN 0 · guard `!declaredCallNames.has(callee)` deleted → RED 1 (`throw`/`isa` claimed despite local declaration). Fix stamped 778 builtin call rows in a 400-file window (729 claimed, 93.7%); live store now carries **4,887** `julia-builtin-intrinsic` rows (store mtime 11:16 is AFTER the 05:31 fix commit — the earlier "store predates the fix" note is superseded) |
+| 7 | docs match the code | **MET** | `validation/m14/fixtures/julia/doc-tables-check.ts --json validation/second-lanes/julia/census.json`: `cells checked: 312`, **PASS, exit 0**, 0 mismatches, census clean (1,985 of 1,985 analysed, 0 degraded), mutant-count scan 8 current / 6 historical; new run saved to `validation/second-lanes/julia/doc-check.log` after this page's rewrite (the pre-rewrite run had 1 stale cell: incoming-check `calls` unresolved 531 → 502) |
 
 ## Criterion 4 — two true numbers, and neither corrects the other
 
 ```
-emission fidelity (source oracle)   12,913 decided ·  86 wrong · 0.666%
-store binding  (store oracle)       17,648 decided · 104 wrong · 0.589%
+emission fidelity (source oracle)   12,913 decided ·  86 wrong · 0.666%   over 941 files
+store binding  (store oracle)       17,648 decided · 104 wrong · 0.589%   over 1,612 scored files
 ```
 
-The store scores **671 more files**, so the populations differ by 4,735 rows and the "improvement" is **dilution,
-not resolution**. The store measure is better in *kind*, not in magnitude: three of its wrong rows are store-only
-facts the emission pass cannot observe at all — `Core.IR` → `julia/base/boot.jl:IR` (×9) and
-`LinearAlgebra.norm` → StaticArrays `norm`, confident binds to the **wrong** declaration.
+The store scores **671 more files**, so the populations differ by 4,735 rows and the "improvement"
+is **dilution, not resolution**. The store measure is better in kind: three of its wrong rows are
+store-only facts the emission pass cannot observe at all — `Core.IR` → `julia/base/boot.jl:IR` (×9)
+and `LinearAlgebra.norm` → StaticArrays `norm`, confident binds to the **wrong** declaration.
+
+**Criterion-4 open clause (lead D12):** the three arms above are the oracle's *measurement* strata
+(plant-target / plant-plant / control-open). The registry's *falsification* triad (plant-target
+repoint / plant-text blank evidence / control-open clean re-read) has no julia artifact yet, so the
+arm clause is **PARTIAL**, same as every other lane, until a falsification triad is committed.
 
 ## What is NOT met, and the shortest path
 
-**Criterion 6 is PARTIAL and that is the honest verdict.** This lane's evidence is strong on claims and bindings
-but has no falsifier observed RED on revert. Closing it needs one small fix with a reverted arm.
+1. **Criterion 3 — NOT MET (7,855 unexplained = 54.9% of GAP 14,321).** The census closes
+   arithmetically; the residue is real. Evidence-backed subclasses in `criterion3-causes.md`:
+   kernel/primitive type names 1,903 rows (many declared only in C or commented out in `boot.jl`;
+   `AbstractString` has no declaration anywhere in the staged corpus), 57 rows targeting 7
+   runtime-generated names (`maximum!`, `minimum!`, `extrema!`, `redirect_stdio`, `redirect_stderr`,
+   `redirect_stdout`, `redirect_stdin` — 0 such symbols in the store), 311 rows in 358 zero-symbol
+   files, 3,538 plain calls, plus names from the 16 stdlibs absent from the upstream `*.jl` sparse
+   checkout (`LinearAlgebra`, `Statistics`, `SparseArrays`, `Distributed`, …). Closing criterion 3
+   requires assigning each of the 7,855 to one named mechanism with committed evidence
+   (e.g. `julia-builtin-type`, `julia-runtime-generated`, `upstream-sparse-checkout-absent`,
+   `local-binding-unmarked`, `macro-generated-export`) and re-running the census; that is not done.
+2. **Criterion 4 arm clause** — the D12 falsification triad (plant-target / plant-text / control-open
+   on a copy of store+corpus) has no julia artifact; the measurement itself is real and quotable.
+3. **Criterion 2 taxonomy gap (disclosed, not a fail)** — 5 residual rows carry the unregistered
+   `calls-in-command-substitution-to-variable` policy written by the bash command-substitution
+   refusal pass, which fired on Julia `$( ... )` string interpolation in `julia/stdlib/Random`,
+   `Documenter.jl`, `StaticArrays.jl`. Registering the policy / gating the bash pass to shell
+   languages is a shared-code fix in `src/ast/` (outside this lane's scope); see
+   `criterion2-residual-policy.md`.
+4. **Store health disclosed:** `status: partial`; recorded indexing errors are 1 css parse timeout
+   (Documenter theme), 2 toml worker crashes (`Pkg.jl` test packages), and post-processing
+   enrichment/health/integrity/contentFts failures. The julia file population (1,970) and
+   `quick_check` are intact; the errors are non-julia or post-processing and are stated, not hidden.
 
-**The exploit surface, measured:** of 13,050 symbol-scoped GAP rows, the number naming a symbol that exists
-anywhere in-corpus is **0** — every one is `isForeignCall` 1,336 · `isFieldRead` 2,595 · `isQualifiedReference` 227
-· `isMacroCall` 158. Julia's GAP is a **missing external claim**, not a resolution failure: the same shape as
-erlang's ER-D51 (1,706 rows). That is the single change that would move coverage above 90.0%.
+## Re-run artifacts (all committed beside this audit)
+
+- `denominator-rerun.txt` — live partition 242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321
+- `c2-reason-check-rerun.txt` — `julia {edges:242181, resolved:171216, external:4718, extWithReason:4718, byDesign:51921, bdWithPolicy:51921, residual:5, gap:14321, gapUnexplained:14321}`
+- `p1-census-rerun.txt` — GAP 14,321 = 10,447 sym + 3,874 file, causes sum, unexplained 7,855
+- `c3-unexplained-probe.out.txt` · `c3-shapes-probe.out.txt` · `c3-target-existence-probe.out.txt` · `c3-plain-calls-probe.out.txt` — the four criterion-3 probes
+- `criterion2-residual-policy.md` — the 5 residual rows and the bash-on-julia finding
+- `criterion3-causes.md` — the census and the evidence-backed subclasses
+- `doc-check.log` — the doc gate PASS run (312 cells, 0 mismatches, exit 0)
+- `CRITERION4-STORE.md` / `oracle-julia-store.out.txt` — criterion 4 store-binding oracle

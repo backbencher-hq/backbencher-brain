@@ -1,0 +1,10 @@
+unexplained rows: 7855
+calls|<none>                             {"n":3538,"exactName":0,"leafName":0,"qualified":0,"dot":1211}
+references|isTypeReference               {"n":3390,"exactName":0,"leafName":0,"qualified":0,"dot":311}
+references|isQualifiedReference          {"n":446,"exactName":0,"leafName":0,"qualified":0,"dot":446}
+exports|exportForm                       {"n":277,"exactName":0,"leafName":0,"qualified":0,"dot":0}
+decorates|decoratorName                  {"n":181,"exactName":0,"leafName":0,"qualified":0,"dot":0}
+calls|isBroadcastCall                    {"n":23,"exactName":0,"leafName":0,"qualified":0,"dot":2}
+
+plain calls whose exact target name is in brain_symbol.name: 0 of 3538
+

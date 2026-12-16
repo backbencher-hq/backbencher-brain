@@ -1,0 +1,145 @@
+== julia unexplained probe
+  population (re-derived under the census rule): 7855
+    kind references   3836
+    kind calls        3561
+    kind exports      277
+    kind decorates    181
+
+  by (population | kind | metadata shape keys):
+      3174  sym|references|isTypeReference
+             e.g. AbstractString @ julia/contrib/add_license_to_files.jl:83
+             e.g. AbstractString @ julia/contrib/add_license_to_files.jl:105
+             e.g. AbstractString @ julia/contrib/add_license_to_files.jl:119
+             e.g. AbstractString @ julia/contrib/add_license_to_files.jl:180
+             e.g. fau @ julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl:10
+             e.g. Core.TypeEgal @ julia/test/boundscheck_exec.jl:305
+      2300  sym|calls|<no-shape-key>
+             e.g. isdefinedglobal @ julia/src/gen_sysimg_symtab.jl:14
+             e.g. arg_typ @ julia/test/generic_map_tests.jl:15
+             e.g. BCOption @ julia/test/boundscheck_exec.jl:8
+             e.g. redirect_stderr @ julia/test/corelogging.jl:388
+             e.g. llvmcall @ julia/test/llvmcall.jl:25
+             e.g. llvmcall @ julia/test/llvmcall.jl:57
+      1238  file|calls|<no-shape-key>
+             e.g. CT @ julia/test/fastmath.jl:215
+             e.g. maximum! @ julia/test/fastmath.jl:250
+             e.g. minimum! @ julia/test/fastmath.jl:252
+             e.g. FaultyChar @ julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl:30
+             e.g. FaultyString @ julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl:37
+             e.g. FaultyInt @ julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl:53
+       227  sym|references|isQualifiedReference
+             e.g. Base.GIT_VERSION_INFO.commit_short @ julia/test/gc.jl:150
+             e.g. Core.Intrinsics.llvmcall @ julia/test/llvmcall.jl:240
+             e.g. Core.Intrinsics.trunc_int @ julia/test/abstractarray.jl:1251
+             e.g. Core.Intrinsics.zext_int @ julia/test/abstractarray.jl:1252
+             e.g. Core.Intrinsics.trunc_int @ julia/test/intfuncs.jl:520
+             e.g. Core.Intrinsics.trunc_int @ julia/test/intfuncs.jl:523
+       219  file|references|isQualifiedReference
+             e.g. Base.Filesystem.JL_O_RDONLY @ julia/test/char.jl:206
+             e.g. Base.FastMath.cbrt_fast @ julia/test/fastmath.jl:384
+             e.g. Base.GMP.MPQ.set_ui @ julia/test/gmp.jl:771
+             e.g. Base.GMP.MPQ.set_ui! @ julia/test/gmp.jl:773
+             e.g. Base.GMP.MPQ.set_si @ julia/test/gmp.jl:776
+             e.g. Base.GMP.MPQ.set_si! @ julia/test/gmp.jl:778
+       216  file|references|isTypeReference
+             e.g. OrderedDict @ julia/contrib/updateSPDX.jl:13
+             e.g. DoNotCare @ julia/test/corelogging.jl:467
+             e.g. Vararg @ julia/test/iterators.jl:1057
+             e.g. Core.LLVMPtr @ julia/test/llvmcall.jl:218
+             e.g. Any @ julia/test/abstractarray.jl:1438
+             e.g. Vararg @ julia/test/ambiguous.jl:464
+       181  sym|exports|exportForm,declaresNothing
+             e.g. DepC @ julia/test/deprecation_exec.jl:241
+             e.g. DepC @ julia/test/deprecation_exec.jl:268
+             e.g. DepC @ julia/test/deprecation_exec.jl:273
+             e.g. DiffC @ julia/test/deprecation_exec.jl:290
+             e.g. DiffC @ julia/test/deprecation_exec.jl:295
+             e.g. DepG @ julia/test/deprecation_exec.jl:326
+       181  sym|decorates|decoratorName,decoratedKind,isMacroDecorator
+             e.g. everywhere @ julia/stdlib/Sockets/test/nettest.jl:110
+             e.g. everywhere @ julia/stdlib/SharedArrays/test/runtests.jl:202
+             e.g. everywhere @ julia/stdlib/SharedArrays/test/runtests.jl:207
+             e.g. everywhere @ julia/stdlib/SharedArrays/test/runtests.jl:246
+             e.g. everywhere @ julia/stdlib/SharedArrays/test/runtests.jl:331
+             e.g. everywhere @ julia/stdlib/SharedArrays/test/runtests.jl:344
+        96  file|exports|exportForm,declaresNothing
+             e.g. Any @ julia/base/exports.jl:4
+             e.g. TypeEq @ julia/base/exports.jl:4
+             e.g. DataType @ julia/base/exports.jl:4
+             e.g. Vararg @ julia/base/exports.jl:4
+             e.g. DenseArray @ julia/base/exports.jl:4
+             e.g. GenericMemory @ julia/base/exports.jl:4
+        12  file|calls|isBroadcastCall
+             e.g. acsch @ julia/test/math.jl:462
+             e.g. acoth @ julia/test/math.jl:463
+             e.g. Core.Intrinsics.zext_int @ julia/test/reinterpretarray.jl:734
+             e.g. discard_module @ julia/test/precompile.jl:503
+             e.g. converter @ DataFrames.jl/test/grouping.jl:2008
+             e.g. filepath2uri @ LanguageServer.jl/test/test_watched_folders.jl:31
+        11  sym|calls|isBroadcastCall
+             e.g. getfield @ julia/test/testhelpers/StructArrays.jl:24
+             e.g. getfield @ julia/base/strings/io.jl:805
+             e.g. isa @ DataFrames.jl/test/broadcasting.jl:132
+             e.g. getfield @ Documenter.jl/src/builder_pipeline.jl:151
+             e.g. isa @ DataFrames.jl/test/join.jl:266
+             e.g. ccdf @ GLM.jl/src/glmfit.jl:286
+
+  base/stdlib export vocabulary read from store: 1398 names
+
+  plain calls: 3538 (qualified 1211, bare 2327)
+  plain-call buckets:
+      1765  call-unclassified
+             e.g. arg_typ @ julia/test/generic_map_tests.jl:15 :: _typ = typeof(arg_typ(one(typ)))
+             e.g. BCOption @ julia/test/boundscheck_exec.jl:8 :: bc_opt = BCOption(Base.JLOptions().check_bounds)
+             e.g. redirect_stderr @ julia/test/corelogging.jl:388 :: redirect_stderr(f) do
+             e.g. llvmcall @ julia/test/llvmcall.jl:25 :: llvmcall("""%3 = extractvalue [4 x i32] %0, 0
+             e.g. llvmcall @ julia/test/llvmcall.jl:57 :: llvmcall("""%3 = add i32 %1, %0
+             e.g. llvmcall @ julia/test/llvmcall.jl:75 :: llvmcall("""%2 = call double @llvm.ceil.f64(double %0)
+             e.g. llvmcall @ julia/test/llvmcall.jl:82 :: llvmcall(
+             e.g. llvmcall @ julia/test/llvmcall.jl:97 :: llvmcall(
+             e.g. llvmcall @ julia/test/llvmcall.jl:110 :: a = llvmcall(
+             e.g. llvmcall @ julia/test/llvmcall.jl:134 :: llvmcall(
+      1115  call-qualified-elsewhere
+             e.g. Base.llvmcall @ julia/test/llvmcall.jl:151 :: Base.llvmcall(
+             e.g. Base.llvmcall @ julia/test/llvmcall.jl:160 :: Base.llvmcall(("""
+             e.g. Base.llvmcall @ julia/test/llvmcall.jl:205 :: f34166(x) = Base.llvmcall("ret i$(Sys.WORD_SIZE) %0", Int, (Int,), x)
+             e.g. Core.Intrinsics.llvmcall @ julia/test/llvmcall.jl:240 :: llvmcall_nothing_arg() = Core.Intrinsics.llvmcall("ret i8 0", Int8, Tuple{Nothing}, nothing)
+             e.g. Base.llvmcall @ julia/test/llvmcall.jl:280 :: host_ir() = Base.llvmcall(("""
+             e.g. LinearAlgebra.checksquare @ julia/test/abstractarray.jl:906 :: @test LinearAlgebra.checksquare(zeros(2,2)) == 2
+             e.g. Core.Intrinsics.trunc_int @ julia/test/abstractarray.jl:1251 :: UInt48(x::UInt64) = Core.Intrinsics.trunc_int(UInt48, x)
+             e.g. Core.Intrinsics.zext_int @ julia/test/abstractarray.jl:1252 :: UInt48(x::UInt32) = Core.Intrinsics.zext_int(UInt48, x)
+             e.g. I.xor_int @ julia/test/apint.jl:38 :: @eval Base.typemax(::Type{$sname}) = reinterpret($sname, I.xor_int(
+             e.g. I.xor_int @ julia/test/apint.jl:204 :: umax_m1 = I.xor_int(umax_v, one_v)
+       379  call-base-export-vocab
+             e.g. isdefinedglobal @ julia/src/gen_sysimg_symtab.jl:14 :: if isdefinedglobal(m, nm)
+             e.g. isdefinedglobal @ julia/test/error.jl:112 :: isdefinedglobal(mod, name) || continue
+             e.g. fieldtype @ julia/test/namedtuple.jl:232 :: namedtuple_fieldtype_a(x) = fieldtype(typeof(x), :a)
+             e.g. fieldtype @ julia/test/namedtuple.jl:235 :: namedtuple_fieldtype__(x, y) = fieldtype(typeof(x), y)
+             e.g. fieldtype @ julia/test/namedtuple.jl:283 :: @test fieldtype(typeof(s), 1) == fieldtype(typeof(s), :x) == NamedTuple{(:a,:b)}
+             e.g. fieldtype @ julia/test/ccall.jl:1430 :: vals = ntuple(i -> abi_val(fieldtype(T, i), 7s + i), fieldcount(T))
+             e.g. isdefinedglobal @ julia/test/numbers.jl:2503 :: if isdefinedglobal(m, s) && !Base.isdeprecated(m, s)
+             e.g. fieldtype @ julia/test/atomics.jl:117 :: TT = fieldtype(typeof(r), :x)
+             e.g. replacefield! @ julia/test/atomics.jl:122 :: @test replacefield!(r, :x, 123_1 % UInt, T(123_30), :sequentially_consistent, :sequentially_consistent) === Re
+             e.g. modifyfield! @ julia/test/atomics.jl:127 :: @test modifyfield!(r, :x, add, 1, :sequentially_consistent) === Pair{TT,TT}(T(123_30), T(123_31))
+       156  call-src-line-binding
+             e.g. ObjectFile.MachOLoadCmds @ julia/test/stdlib_dependencies.jl:45 :: for lc in ObjectFile.MachOLoadCmds(obj)
+             e.g. fact @ julia/test/core.jl:909 :: let fact(n) = if (n == 0) 1 else n*fact(n-1) end
+             e.g. myid @ julia/test/testdefs.jl:22 :: let id = myid()
+             e.g. new_mt @ julia/base/experimental.jl:495 :: let new_mt(name::Symbol, mod::Module) = begin
+             e.g. Month @ julia/stdlib/Dates/src/types.jl:318 :: function DateTime(y::Year, m::Month=Month(1), d::Day=Day(1),
+             e.g. Day @ julia/stdlib/Dates/src/types.jl:318 :: function DateTime(y::Year, m::Month=Month(1), d::Day=Day(1),
+             e.g. Hour @ julia/stdlib/Dates/src/types.jl:319 :: h::Hour=Hour(0), mi::Minute=Minute(0),
+             e.g. Minute @ julia/stdlib/Dates/src/types.jl:319 :: h::Hour=Hour(0), mi::Minute=Minute(0),
+             e.g. Second @ julia/stdlib/Dates/src/types.jl:320 :: s::Second=Second(0), ms::Millisecond=Millisecond(0))
+             e.g. Millisecond @ julia/stdlib/Dates/src/types.jl:320 :: s::Second=Second(0), ms::Millisecond=Millisecond(0))
+       123  call-enclosing-symbol-binding
+             e.g. increment @ julia/test/functional.jl:250 :: @test increment(5) == 6
+             e.g. concat_with_hello @ julia/test/functional.jl:256 :: @test concat_with_hello("World!") == "Hello World!"
+             e.g. one_divided_by @ julia/test/functional.jl:261 :: @test one_divided_by(10) == 1/10.0
+             e.g. return_second @ julia/test/functional.jl:269 :: @test return_second(10) == 999
+             e.g. concat_with_world @ julia/test/functional.jl:278 :: @test concat_with_world("Hello") == "Hello World!"
+             e.g. modFn @ julia/test/mod2pi.jl:167 :: xNew = modFn(xExact)
+             e.g. reflect @ julia/test/staged.jl:213 :: reflect(+, (Int, Int))
+             e.g. VD @ julia/test/core.jl:9250 :: a = VD(undef, 1)
+             e.g. Tf @ julia/base/complex.jl:804 :: iszero(z) && return Complex(Tf(NaN),Tf(NaN))
+             e.g. Base.throw @ julia/base/env.jl:173 :: Base.throw(ArgumentError("Value for environment variable `$name` could not be parsed as Boolean: $(repr(val))"

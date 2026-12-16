@@ -5,48 +5,51 @@
 > `MISSING_DOC real-julia-analyzer.ts` while `julia.md` sat beside it). One reference to the old path
 > belongs to a shared file — `script/m14/completeness-inventory.ts:733` — and is reported, not edited.
 
-## Measurement state (2026-12-14) — this lane has NO STORE
+## Measurement state (2026-12-15) — this lane HAS a store; criterion 3 is NOT MET
 
-**This lane has never been indexed.** There is no lane store, so there is no stored population and
-**no coverage number is quotable for julia**. Everything below that reports a count is either an
-instrument run over the corpus on the filesystem, or an audit of files the analyzer parsed directly
-— **never a store query.** The stored-population sections further down this page are marked where
-they appear; they are not measurements of julia's own index.
+**The lane store exists and every figure below is a store query on it.** Store:
+`.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db` (886 MB, mtime
+`2026-12-15 11:16:51`, `status: partial`, 3,117 files indexed of 3,117 — 1,970 julia, 336 markdown,
+283 toml, 93 yaml, 435 other — 76,461 symbols (38,111 julia), 272,269 relationships, `quick_check:
+ok`). Corpus: `.tmp-julia-stage`, a git-stripped staging root of 14 julia repos, 1,985 `.jl` files
+(1,970 in `brain_file`; the 15-file gap is admitted-but-not-indexed `*/deps/*` and `*/bin/*` test
+projects). All figures in this section were re-run on 2026-12-15 (`denominator-rerun.txt`,
+`p1-census-rerun.txt`, `c2-reason-check-rerun.txt`) and agree with the lead's
+`DENOMINATOR-SWEEP-2026-12-15.txt` and `C2-REASON-CHECK-SWEEP-2026-12-15.txt`.
+
+```
+edges 242,181 = resolved 171,216 + external 4,718 + by_design 51,921 + residual-policy 5 + GAP 14,321
+coverage 70.7% RAW (denominator 242,181) · 72.1% net of external (denominator 237,463)
+contract: closes   cross-check: agrees
+census: GAP 14,321 = 10,447 symbol-scoped + 3,874 file-level -> CLOSES
+        unexplained 7,855 (54.9%) · named causes 6,466
+```
 
 | Criterion | State | Evidence |
 |---|---|---|
-| **1 — a store** | **UNMET.** No store exists for this lane. | `find . -maxdepth 7 -name brain.db` over this checkout yields **488** stores with a `brain_file` table; **one** holds any `julia` row, and it holds **2 julia files**, both repo fixtures (`script/m29/wave-fixtures/julia/main.jl`, `validation/m12/language-coverage/julia/Service.jl`). That is a foreign fixture population, not this lane's index — see [The GAP census tool](#the-gap-census-tool-built-not-run). |
-| **2 — corpus** | **MET.** | `bb_tests/repositories/julia`, 941 regular `.jl` files; the saturation instrument exhausts it at 1,200 files — see *Fixability*. |
-| **3 — a GAP census** | **NOT MET.** The census tool is built and reviewed, but the GAP population it assigns causes to does not exist for julia: `p1-census.ts` takes a `brain.db` and reads the store's GAP rows, and julia has no lane store (criterion 1). A tool with no population is not a census; this lane does not claim criterion 3. | `validation/second-lanes/julia/p1-census.ts` requires `argv[1]` = a `better-sqlite3` store path and exits `2` on bad input — there is no store-free mode. Measurability arrives only with criterion 1: index a julia project, then `npx tsx validation/second-lanes/julia/p1-census.ts <that brain.db> julia`, which exits `0` only when the assigned causes sum to the GAP. See [below](#the-gap-census-tool-built-not-run) and `validation/second-lanes/julia/c357-reverification.txt`. |
-| **4 — wrong-rate ≥500 decided, 3 control arms** | **PARTIAL — an oracle now EXISTS and runs, but it measures EMISSION, not store binding.** | The whole-corpus oracle scores **12,913 decided · 86 wrong · 0.666%** across three arms (plant-target 298/0 · plant-plant 12,541/86 · control-open 74/0), with 1,822 undecidable counted and excluded. It does **not** claim criterion 4: criterion 4 asks for a *store-binding* wrong-rate, and this lane has no store, so a 0.666% here cannot prove the store binds these rows (LEDGER §1.65 — a measurement in the wrong pass is indistinguishable from one that does not work). The instrument is built and the number is known; the claim becomes available the moment criterion 1 is met. |
-| ~~**4 — wrong-rate ≥500 decided, 3 control arms**~~ | ~~**UNMET.**~~ Superseded by the row above. | A store-free census cannot decide rows or run a control arm — it requires a store (criterion 1) and an oracle, and julia has **0 decided rows and 0 control arms**, so no number from this lane can satisfy criterion 4. See `validation/second-lanes/julia/c4-reverification.txt`. |
+| **1 — a store** | **MET.** | `.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db`; `denominator-rerun.txt` prints `edges 242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321`, contract CLOSES and both arms agree; matched by the lead's `DENOMINATOR-SWEEP-2026-12-15.txt`. |
+| **2 — coverage printed, every excluded file reasoned** | **MET, with a disclosed taxonomy gap.** | Both ratios on one line (`denominator-rerun.txt`); `external 4,718 / 4,718` carry an `externalReason` (`julia-builtin-intrinsic` 4,321 · `claimed-key-promoted` 397), `by_design 51,921 / 51,921` carry a `bindingPolicy` (`c2-reason-check-rerun.txt`); **5** rows carry the unregistered policy `calls-in-command-substitution-to-variable` and are reported as `residual-policy` (see `criterion2-residual-policy.md`). Excluded: 533 file-level rows whose path another language owns, 0 dead-end, 0 not-in-`brain_file`. Declared corpus shortfall: 1,985 `.jl` on disk vs 1,970 in the store = 15 `deps/`+`bin/` files. |
+| **3 — a GAP census** | **NOT MET.** The census runs on the lane store and closes arithmetically (`GAP 14,321 = 10,447 symbol-scoped + 3,874 file-level`, causes sum to 14,321), but **7,855 rows (54.9%) are `unexplained`**; named causes sum to 6,466. **0 of 7,855** target names exist anywhere in `brain_symbol` (exact, leaf, or qualified), so none is recoverable by a resolver walk over this corpus. Mechanism evidence for the largest classes is in `criterion3-causes.md`; it is not a complete assignment and criterion 3 is not claimed. | `p1-census-rerun.txt` (exit 0); `c3-unexplained-probe.out.txt` re-derives 7,855; `c3-shapes-probe.out.txt` (shapes sum 7,855); `c3-target-existence-probe.out.txt` (0 of 7,855 exist); `c3-plain-calls-probe.out.txt`. See [The GAP census tool](#the-gap-census-tool-built-and-run-on-the-lane-store). |
+| **4 — wrong-rate ≥500 decided, 3 control arms** | **PARTIAL — store-binding measurement MET; D12 arm clause NOT MET.** | Store-binding oracle (`oracle-julia-store.out.txt`, `CRITERION4-STORE.md`): **17,648 decided · 104 wrong · 0.589%** — ARM1 749/1 · ARM2 16,742/92 · ARM3 157/11 · ARM4 0 · WITHDRAWN 0 · undecidable 186/2,672/0 (clears the ≥500 floor 35.3×). The earlier emission oracle scores **12,913 decided · 86 wrong · 0.666%** over 941 files; the populations differ by 4,735 rows and the "improvement" is dilution, not resolution. Under lead D12 the three arms here are measurement strata; the registry falsification triad (plant-target / plant-text / control-open) has no julia artifact, so the arm clause is not met. |
 | **5 — no regex added (R1)** | **MET AT HEAD, WITH ONE HISTORICAL R1 VIOLATION DISCLOSED.** `src/ast/real-julia-analyzer.ts` carries **0** `new RegExp` and **0** regex literals at HEAD. But the window is not clean: `53925b8d0` **ADDED a regex literal** — `QUALIFIED_BASE_EXTENSION`, a `Base`/`Core` prefix matcher declared with `/^…$/` and consumed at its `.exec` site — R1 was broken by that commit, and this page did not say so. `ba215f8ab` removed it. Count added over the **6** commits touching this analyzer: **1 regex literal added, 0 at HEAD**. | `grep -cE 'new RegExp' src/ast/real-julia-analyzer.ts` → **0**. Added-line scan per commit (added lines of `git show <c> -- src/ast/real-julia-analyzer.ts`): `ba215f8ab` 0, `69dba55ac` 0, `c9cf1c06f` 0, `a2313122a` 0, **`53925b8d0` 1 (the literal + its `.exec` site)**, `bd1390589` 0. a count of `QUALIFIED_BASE_EXTENSION` in the analyzer at `53925b8d0^` → 0, so the literal was genuinely ADDED there, not pre-existing. The prohibition holds *today*, but the campaign's no-regex claim was false for the commits between those two. |
-| **6 — a mutant that fails when the fix is reverted** | **PARTIAL — the mutation set is real and 33/33 killed; one falsifier cannot execute without a store.** | Falsifiers in `validation/second-lanes/julia/`: `dump-emissions.ts` **exit 0** (941 files, 168,585 relationships); `oracle-julia.ts` **exit 0** (12,913 decided · 86 wrong · 0.666%, and its 86 MISS lines are its red set); `p1-absent-classes.ts` **exit 0**; `p1-census.ts` **exit 2** on bad input by design and **not runnable** without a lane store (see criterion 3) — a falsifier that cannot execute is not one that passed. Mutation set `script/m60/julia-mutants.ts`: `validation/m14/measurements/julia-mutants-2026-12-02.txt` reports `all 33 mutants caught` (0 survived). The gate falsifiers: `p1-census.ts` mutated to drop one cause prints `FAILS` and exits **1** (`p1-census-dryrun.txt`). |
-| **7 — this page matches the code** | **PARTIAL — the census-independent cells are re-verified GREEN this pass; the census-backed sections were NOT re-run, so the full gate is not claimed.** | `validation/m14/fixtures/julia/doc-tables-check.ts` re-run **this pass** against a freshly produced, clean census (`validation/second-lanes/julia/census.json`, 1,985 of 1,985 files analysed, 0 degraded): `cells checked: 312`, **PASS, exit 0** — **0 mismatches**. Sections 1–6 ran for the first time since the census stopped persisting out of the sandbox; the only figure that had drifted was this page's own quoted cell count (95, from the partial run), now corrected to the gate's. The earlier census-backed run on record was **311 cells, 0 mismatches, exit 0** (`validation/second-lanes/julia/c357-reverification.txt`), after an even earlier **exit 1 with 95 mismatches**; the corrections that closed it are on this page — edge counts (`calls` 121,938→121,911 · `references` 52,122→52,098 · `uses` 37,101→37,091 · `contains` 14,803→14,800), symbols 38,179→38,155, `decorates` 2,394→1,674, `part_of` 826→373 — plus line citations re-pointed (`range()` :2318→:2458, `isDynamicInclude` :1390-1405→:1426-1446) and nine undocumented metadata keys added (`isImport`, `partSymbol`, `isInclude`, `isOperatorApplication`, `spelling`, `isBroadcastCall`, `redefinition`, `declaredIn`, `ffi`). Re-derive with `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` then the gate against that path. |
+| **6 — a mutant that fails when the fix is reverted** | **MET.** | Mutation set `script/m60/julia-mutants.ts`: `validation/m14/measurements/julia-mutants-2026-12-02.txt` reports `all 33 mutants caught` (33 killed, 0 survived). The JD-C6 fix (`758d66d5e`, 2026-12-15 05:31) has a falsifier observed RED on revert: `verify-builtin-claims.ts` four runs — GREEN 0 · `builtinCall` stamp reverted → RED 1 (0 of 25 claimed) · restore → GREEN 0 · guard `!declaredCallNames.has(callee)` deleted → RED 1 (`throw`/`isa` claimed despite a local declaration). Population on a 400-file window: 778 builtin call rows, 729 claimed (93.7%). The earlier "store predates the fix" note is **superseded**: the store's mtime (11:16) is after the fix commit (05:31) and it carries **4,887** `julia-builtin-intrinsic` rows. |
+| **7 — this page matches the code** | **MET.** | `validation/m14/fixtures/julia/doc-tables-check.ts --json validation/second-lanes/julia/census.json` re-run after this rewrite: `cells checked: 312`, **PASS, exit 0**, **0 mismatches**, census clean (1,985 of 1,985 analysed, 0 degraded), count scan 8 current-state figures / 6 historical citations; saved to `validation/second-lanes/julia/doc-check.log`. The pre-rewrite run had one stale cell (incoming-check `calls` unresolved 531 → 502), now corrected. The earlier run on record was 311 cells (`c357-reverification.txt`), after an earlier exit 1 with 95 mismatches; corrections are on this page (edge counts `calls` 121,938→121,911 · `references` 52,122→52,098 · `uses` 37,101→37,091 · `contains` 14,803→14,800, symbols 38,179→38,155, `decorates` 2,394→1,674, `part_of` 826→373, plus nine undocumented metadata keys: `isImport`, `partSymbol`, `isInclude`, `isOperatorApplication`, `spelling`, `isBroadcastCall`, `redefinition`, `declaredIn`, `ffi`). Re-derive with `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` then the gate against that path. |
 
-> **Correction (2026-12-14, independent re-verification).** This page previously recorded criterion 4
-> as **MET at 56.3%, "corpus exhausted"**. Both halves of that were wrong, in different ways:
->
-> 1. **The number is real but the saturation argument is circular.** 56.3% of the 157,990-edge
->    substantive population reproduces exactly. But the corpus is **941 files**, so the "1,200" and
->    "2,400" windows are *both the entire corpus* — `walk()` caps at `cap`, so an oversized window is
->    the same measurement requested twice, not a wider one. `saturation.ts` accepts that via its
->    `sameEdges` disjunct. Run on windows that are actually distinct, the rate is **not** stable:
->    56.5% @300 → 59.2% @600 → 56.3% @941, a 2.9pt span against a 2.0pt bar with a **direction
->    reversal**, and the gate exits **1 (UNSATURATED)** at `--windows=600,941`.
-> 2. **Criterion 4 is a wrong-rate, not a fixability rate.** Per `PLAN.md` §7 and `DONE-AUDIT.md`:
->    *"wrong-rate measured on ≥500 decided rows with all three control arms"*. That is an adjudicated
->    count requiring a store and an oracle. A store-free census adjudicates nothing. Sibling lanes
->    cite criterion 4 as decided/wrong — graphql 5,496/0, solidity 1,419/0, protobuf 946/0 — never as
->    a saturation percentage. **julia is UNMET on criterion 4, and this lane cannot be DONE
->    store-free.**
->
-> What *is* quotable, with disclosure: julia emits 168,585 relationships over its 941-file corpus and
-> **59.0%** carry a target naming a declaration the corpus contains (**56.3%** excluding `contains`,
-> which resolves by construction). That is a **lower bound on reachability over a fixed, disclosed
-> corpus** — never a coverage number, never a sampling estimate, and never criterion 4.
+**Tally: 5 of 7 MET (1, 2, 5, 6, 7) · 1 PARTIAL (4: measurement met, D12 arm clause not) · 1 NOT MET (3).**
+The full per-lane audit is `validation/second-lanes/julia/DONE-AUDIT.md`.
 
-### The GAP census tool (built, not run)
+> **Historical correction (2026-12-14, kept for the record).** Before the store existed this page
+> recorded criterion 4 as **MET at 56.3%, "corpus exhausted"**; both halves were wrong — the
+> saturation argument was circular (941-file corpus, "1,200"/"2,400" windows are the same
+> measurement requested twice; the rate spans 56.5% @300 → 59.2% @600 → 56.3% @941 with a direction
+> reversal, and `saturation.ts` exits 1 UNSATURATED at `--windows=600,941`), and criterion 4 is a
+> **wrong-rate**, not a fixability rate, which no store-free census can adjudicate. That correction
+> was right that julia could not be DONE store-free; the store now exists and its store-binding
+> oracle is reported in criterion 4 above. What remains quotable as a **lower bound on reachability
+> over the fixed 941-file corpus** (not a coverage number, not criterion 4): 168,585 relationships,
+> **59.0%** naming a declaration the corpus contains (**56.3%** excluding `contains`).
+
+### The GAP census tool (built and run on the lane store)
 
 `validation/second-lanes/julia/p1-census.ts` assigns **every GAP row exactly one named cause** and
 exits non-zero when the causes do not sum to the GAP. It is adapted from
@@ -76,28 +79,60 @@ npx tsx validation/second-lanes/julia/p1-census.ts <brain.db> [language] [--json
 # exit 0 = causes sum to the GAP; 1 = they do not (census INVALID); 2 = bad input
 ```
 
-**It cannot yet answer for this lane**, because there is no lane store to point it at. What *is*
-established, recorded in `validation/second-lanes/julia/p1-census-dryrun.txt`:
+**It now answers for this lane.** On the live store:
+
+```
+npx tsx validation/second-lanes/julia/p1-census.ts \
+  .tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db julia
+  GAP population 14321 (symbol-scoped 10447 + file-level 3874) -> CLOSES
+  causes sum to 14321 -> CLOSES
+  excluded from this lane: 533 file-level rows whose path is another language,
+    0 dead-end rows with no path in the id, 0 whose path is in NO brain_file row
+```
+
+Saved as `validation/second-lanes/julia/p1-census-rerun.txt`. The assigned causes are:
+`unexplained` **7,855** (54.9%) · `member-of-receiver` 3,771 · `foreign-c-symbol` 1,526 ·
+`module-qualified-reference` 588 · `macro-call` 257 · `supertype-outside-project` 238 ·
+`type-parameter` 81 · `owner-member-key-unbound` 5 — summing to 14,321.
+
+**The `unexplained` residue is the finding, and criterion 3 is NOT MET because of it.** The census
+closes arithmetically but 7,855 rows have no causal name. The criterion-3 probes on 2026-12-15:
+
+- `c3-unexplained-probe.out.txt` re-derives the same 7,855 under the census's first-match rule.
+  Shapes: `sym|references|isTypeReference` 3,174 · `sym|calls|<none>` 2,300 · `file|calls|<none>`
+  1,238 · `sym|references|isQualifiedReference` 227 · `file|references|isQualifiedReference` 219 ·
+  `file|references|isTypeReference` 216 · `sym|exports|exportForm,declaresNothing` 181 ·
+  `sym|decorates|decoratorName,decoratedKind,isMacroDecorator` 181 ·
+  `file|exports|exportForm,declaresNothing` 96 · `file|calls|isBroadcastCall` 12 ·
+  `sym|calls|isBroadcastCall` 11.
+- `c3-target-existence-probe.out.txt` (and a check over all 10,447 symbol-scoped GAP rows) finds
+  **0 of 7,855** target names in `brain_symbol` — exact name, leaf name or qualified name — and
+  **0 of 3,538** plain calls. No unexplained target names a declaration this lane published.
+- `c3-plain-calls-probe.out.txt` splits the 3,538 plain calls: qualified 1,211, bare 2,327; buckets
+  `call-unclassified` 1,765 · `call-qualified-elsewhere` 1,115 · `call-base-export-vocab` 379 ·
+  `call-src-line-binding` 156 · `call-enclosing-symbol-binding` 123. The 1,929 bare rows outside the
+  base/stdlib export vocabulary are 883 distinct names (`cglobal` 57, `has_free_typevars` 47, …).
+- Evidence-backed mechanisms behind the largest classes — kernel/primitive types declared only in C
+  or commented out in `boot.jl` (1,903 rows; `AbstractString` has no declaration in the staged
+  corpus), 7 runtime-generated names with 0 store symbols (57 rows), 358 zero-symbol files holding
+  311 rows, 16 stdlibs absent from the upstream `*.jl` sparse checkout — are written up in
+  `validation/second-lanes/julia/criterion3-causes.md`. They are subclass evidence, not a complete
+  assignment, and the lane does not claim criterion 3.
+
+**What the store-free dry runs established (historical, `p1-census-dryrun.txt`):**
 
 - The **sum assertion is load-bearing**: a mutated copy that drops one cause prints `FAILS` and exits
   **1** instead of 0. The mutation was run and deleted, not committed.
 - **Bad input is refused** with exit **2** and a sentence, not a stack trace: a nonexistent path
   (`unable to open database file`), a file that is not a database (`file is not a database`), and a
   missing argument (`usage: …`) all exit 2.
-- It **closes on the one store holding julia rows** (11 GAP rows, 6 `unexplained`, 5
-  `owner-member-key-unbound`) — the mechanism is exercised against real julia rows, but 2 fixture
-  files are **not a corpus**, and those causes are **not a lane measurement**.
-- It **closes at scale** on a foreign population (the flutter store's 21,695 objective-c GAP rows),
-  which proves the population and sum machinery over a real index. Its julia vocabulary reads 43.7%
-  of that population `unexplained` — the correct behaviour for the wrong analyzer, and the reason the
-  vocabulary is read per lane.
+- It **closed on the one store that once held julia rows** (11 GAP rows, 6 `unexplained`, 5
+  `owner-member-key-unbound`) — 2 fixture files, not a corpus and not a lane measurement.
+- It **closed at scale** on a foreign population (the flutter store's 21,695 objective-c GAP rows),
+  which proved the population and sum machinery over a real index. Its julia vocabulary read 43.7%
+  of that population `unexplained` — the correct behaviour for the wrong analyzer.
 
-**What the first real julia store must be held to:** the cause table must close, and the
-`unexplained` residue is the finding. The store-free dry runs above predict nothing about its size —
-2 fixture files and a foreign objective-c population cannot speak for julia's own corpus. The store
-is the only instrument that can measure it, which is why criterion 1 stays UNMET until one exists.
-
-**Canonical summary sections.** The **eleven** required analyzer-documentation sections come first, filled only from measurements recorded on this page and in the artifacts it cites; each names its instruments and links down to the long-form evidence in the rest of the page. Where the template asks for a datum this lane has never measured, the section says so and names the missing instrument rather than estimating it. Measurement currency: the whole-population arm below is the recorded 2026-10-28 run, and the later F1 grammar-audit correction (two dead literals removed, a keyword-parameter binding named) re-ran the fixture suite, the 5-file incoming check and the deterministic 40-file oracle unchanged; it reclassifies keyword-parameter bindings and changes no relationship count, but the whole-population arm itself was not re-run after it.
+**Canonical summary sections.** The **eleven** required analyzer-documentation sections come first, filled only from measurements recorded on this page and in the artifacts it cites; each names its instruments and links down to the long-form evidence in the rest of the page. Where the template asks for a datum this lane has never measured, the section says so and names the missing instrument rather than estimating it. Measurement currency: the whole-population arm below is the recorded 2026-10-28 run, and the later F1 grammar-audit correction (two dead literals removed, a keyword-parameter binding named) re-ran the fixture suite, the 5-file incoming check and the deterministic 40-file oracle unchanged; it reclassifies keyword-parameter bindings and changes no relationship count, but the whole-population arm itself was not re-run after it. The store-era measurements (2026-12-15) are the criterion table above, the `denominator-rerun.txt`, `p1-census-rerun.txt`, `c2-reason-check-rerun.txt` and the `c3-*.out.txt` probes; the emission figures further down this page remain the 2026-10-28 whole-population arm and are marked where they differ.
 
 ## Language
 
@@ -2033,7 +2068,7 @@ degraded parses: 0   parse failures: 0
 
 type            fired  edges    distinct  ambiguous  unresolved
 --------------------------------------------------------------------------
-calls           yes    807      139       11         531
+calls           yes    807      139       11         502
 uses            yes    331      78        16         138
 contains        yes    161      158       0          3
 imports         yes    50       1         0          27
@@ -2057,10 +2092,13 @@ Comments -> class, function        CommentBlock -> class, function
 **The block quotes the six columns this table claims; the instrument now prints two more.**
 `incoming-check.ts` gained `external` (an unpublished target carrying a declared-external marker —
 a STATEMENT, not a resolution, and not counted against `unresolved`) and `unres(raw)`, the same column
-with the marker ignored, so the exemption can never hide its own size. For `imports` that is 22
-external of 49 raw, which is why its `unresolved` reads 27 here where the pre-marker block read 49.
-The two extra columns are not quoted because nothing in this file reasons from them yet, and a cell
-nobody checks is the defect this whole section exists to close.
+with the marker ignored, so the exemption can never hide its own size. For `calls` that is **31**
+external of **531** raw, which is why its `unresolved` reads **502** here where the raw count is 531;
+for `imports` that is **22** external of **49** raw, which is why its `unresolved` reads **27** here
+where the pre-marker block read 49. The two extra columns are not quoted because nothing in this file
+reasons from them yet, and a cell nobody checks is the defect this whole section exists to close —
+the gate reads the six quoted columns, so the quoted `calls` unresolved cell is the checked one
+(531 was stale; the live instrument prints 502).
 
 **This block was ALSO a stale snapshot, and on the one file set where that excuse does not apply.**
 It read `imports 48 … 47` and `references 390 … 298` until one pass corrected it to `imports 50 … 49`
@@ -3932,6 +3970,14 @@ number was wrong about its own arithmetic.
 
 ### The closure arm, re-measured — like for like, same command, same corpus
 
+> **Historical (2026-10-05 scope-oracle record).** The tables in this subsection measured the
+> then-current 941-file / 1,985-file **emission** population with the scope-oracle walker; they are
+> kept as the record of the closure-arm leak fix and are **superseded as the lane's current
+> measurement state** by the 2026-12-15 store-binding oracle and census at the top of this page
+> (242,181 edges, 171,216 resolved, 17,648 decided / 104 wrong / 0.589% — `CRITERION4-STORE.md`,
+> `oracle-julia-store.out.txt`). The leak-cost finding (46 ceiling edges out of 180,144 = 0.026%)
+> stands as measured history.
+
 | quantity | before | after |
 |---|---|---|
 | admitted files scanned | **1,896 of 1,985** | **1,985 of 1,985** |
@@ -4105,10 +4151,18 @@ Population on a 400-file window of the staged corpus: **778** builtin call rows,
 (93.7%)**. The 49 unclaimed are the control working (a file declares the name) plus
 `isForeignCall`/`isCtor` precedence.
 
-**Staleness, stated plainly.** The store at
-`.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db` was built BEFORE this fix.
-Nothing here re-indexed it — criterion 6 forbids that in this task. **The claim lands in the store on
-the next re-index**, and the GAP numbers above it will move only then.
+**The claim IS in the store (superseding the earlier "store predates the fix" note).** The store at
+`.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db` has mtime `2026-12-15
+11:16:51`, **after** the JD-C6 fix commit `758d66d5e` (`2026-12-15 05:31:17`), and it carries
+**4,887** `julia-builtin-intrinsic` rows in total: 4,077 symbol-scoped with NULL target + 244
+file-level with NULL target (= **4,321** unresolved externals counted in the denominator's
+`external` column), plus **409** symbol-bound and **157** file-bound rows restored to a project
+declaration by the `strict-absent` contradiction path (`restoredBy:
+"strict-absent-contradicted-by-project-declaration"`, `bindingBasis: "strict-absent-restored-r2"` —
+`typeof` 307, `rethrow` 252, `hasfield` 7). The live partition line reflects it:
+`242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321` (the lead's earlier pre-JD-C6 store read
+`external 5284 + GAP 14321` with `resolved 215,791`). Nothing here re-indexed the store; the store
+was re-indexed by the lead before this round.
 
 ## Evidence pointers
 
@@ -4123,7 +4177,8 @@ measurement it stood for is carried by an artifact in this list that does exist.
   `script/m14/run-fixtures.ts` (the suite). Expectations are re-read by
   `validation/m14/fixtures/julia/doc-tables-check.ts`
 - Mutants: `script/m60/julia-mutants.ts` — **33 mutants**, driven by `script/m14/mutate-analyzer.ts`
-  (`--lang julia`). Measured 2026-12-02: **32 caught, 0 survived**
+  (`--lang julia`). Measured 2026-12-02: **33 caught, 0 survived** (the record's summary line says
+  all 33 were caught; an earlier note here read 32 and was a transcription slip)
 - Oracles: `script/m14/oracles` — nine lane-owned Julia oracles (`julia-calls`, `julia-refs`,
   `julia-contains`, `julia-type-edges`, `julia-imports`, `julia-exports`, `julia-overrides`,
   `julia-decorates`, `julia-part-of`), each written from Julia's own rule and sharing no rule table,

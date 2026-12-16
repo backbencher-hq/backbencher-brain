@@ -1,0 +1,63 @@
+plain 3538 bare-not-vocab 1929
+distinct bare-not-vocab names: 883
+top 40: cglobal:57, has_free_typevars:47, StableRNG:35, Not:29, testdigraphs:24, redirect_stderr:19, llvmcall:19, redirect_stdout:19, SHA1:18, All:18, Hermitian:18, BenchmarkGroup:18, Symmetric:17, categorical:15, /:14, cpu_device:14, PooledArray:14, uweights:14, columnindex:14, memoryrefset!:13, gpu_device:13, memoryrefget:12, AutoZygote:12, ByRow:12, PriorityQueue:12, Between:11, filepath2uri:11, checksquare:11, memoryrefoffset:10, remotecall_fetch:10, zext_int:10, sext_int:10, CategoricalArray:10, memoryrefnew:9, this:9, missings:9, Transpose:9, myid:8, Tf:8, W:8
+arg_typ @ julia/test/generic_map_tests.jl:15 (generic_map_tests) :: _typ = typeof(arg_typ(one(typ)))
+BCOption @ julia/test/boundscheck_exec.jl:8 (TestBoundsCheck) :: bc_opt = BCOption(Base.JLOptions().check_bounds)
+redirect_stderr @ julia/test/corelogging.jl:388 (genmsg_err) :: redirect_stderr(f) do
+llvmcall @ julia/test/llvmcall.jl:25 (add1234) :: llvmcall("""%3 = extractvalue [4 x i32] %0, 0
+increment @ julia/test/functional.jl:250 (test_fix1) :: @test increment(5) == 6
+concat_with_hello @ julia/test/functional.jl:256 (test_fix1) :: @test concat_with_hello("World!") == "Hello World!"
+one_divided_by @ julia/test/functional.jl:261 (test_fix1) :: @test one_divided_by(10) == 1/10.0
+return_second @ julia/test/functional.jl:269 (test_fix2) :: @test return_second(10) == 999
+concat_with_world @ julia/test/functional.jl:278 (test_fix2) :: @test concat_with_world("Hello") == "Hello World!"
+unsize @ julia/test/ambiguous.jl:259 (foo) :: copyto!(Array{S}(undef, unsize(A)), A.data)
+modFn @ julia/test/mod2pi.jl:167 (testModPi) :: xNew = modFn(xExact)
+cglobal @ julia/test/ccall.jl:1420 (abi_probe_ptr) :: abi_probe_ptr() = cglobal((:abi_probe, libccalltest), ABIProbe)
+compute_lib_name @ julia/test/ccall.jl:1777 (ccall_lazy_lib_name) :: @test_throws TypeError eval(:(ccall_lazy_lib_name(x) = ccall((:testUcharX, compute_lib_name()), Int32, (UInt8,), x % UIn
+jl_rand @ julia/test/ccall.jl:2333 (gc_safe_ccall) :: Base.@assume_effects :nothrow @ccall gc_safe=true jl_rand()::UInt64
+redirect_stdout @ julia/test/misc.jl:486 (capture_stdout) :: redirect_stdout(f) do
+memoryrefget @ julia/test/atomics.jl:907 (_test_memory_operators) :: @test memoryrefget(r, :sequentially_consistent, true) === T(123_10)
+memoryrefset! @ julia/test/atomics.jl:908 (_test_memory_operators) :: @test memoryrefset!(r, T(123_1), :sequentially_consistent, true) === T(123_1)
+memoryrefreplace! @ julia/test/atomics.jl:910 (_test_memory_operators) :: @test memoryrefreplace!(r, 123_1 % UInt, T(123_30), :sequentially_consistent, :sequentially_consistent, true) === Replac
+memoryrefmodify! @ julia/test/atomics.jl:915 (_test_memory_operators) :: @test memoryrefmodify!(r, add, 1, :sequentially_consistent, true) === Pair{TT,TT}(T(123_30), T(123_31))
+memoryrefswap! @ julia/test/atomics.jl:918 (_test_memory_operators) :: @test memoryrefswap!(r, T(123_1), :sequentially_consistent, true) === T(123_32)
+memoryref_isassigned @ julia/test/atomics.jl:958 (_test_memory_orderings) :: @test_throws ConcurrencyViolationError("invalid atomic ordering") memoryref_isassigned(xr, :u, true)
+memoryrefsetonce! @ julia/test/atomics.jl:1080 (_test_memory_orderings) :: @test_throws ConcurrencyViolationError("invalid atomic ordering") memoryrefsetonce!(xr, x, :u, :not_atomic, true)
+memoryrefunset! @ julia/test/atomics.jl:1170 (_test_memory_unset) :: @test memoryrefunset!(r, :sequentially_consistent, true) === nothing
+MemT @ julia/test/atomics.jl:1333 (test_memory_unset_multiptr) :: mem = MemT(undef, 1)
+reflect @ julia/test/staged.jl:213 (gf_err2) :: reflect(+, (Int, Int))
+readmeta @ julia/test/stdlib_dependencies.jl:39 (get_deps_objectfile_macos) :: obj_handles = readmeta(io)
+extrema! @ julia/test/reducedim.jl:637 (unordered_test_for_extrema) :: @test isequal(extrema!(copy(vext), a), vext)
+f31687_nonexistent @ julia/test/reflection.jl:1237 (f31687_child) :: @noinline f31687_child(i) = f31687_nonexistent(i)
+unknown_operation @ julia/test/reflection.jl:1360 (maybe_effectful) :: maybe_effectful(x::Any) = unknown_operation()
+test_inline_1 @ julia/test/backtrace.jl:36 (test_inline_bt) :: test_inline_1()
+test_inline_2 @ julia/test/backtrace.jl:61 (test_inline_bt) :: test_inline_2()
+frng @ julia/test/core.jl:266 (feqr) :: feqr(tarr, i) = frng(tarr[i])
+fact @ julia/test/core.jl:909 (c23558) :: let fact(n) = if (n == 0) 1 else n*fact(n-1) end
+convert_default @ julia/test/core.jl:2486 (cnvt) :: cnvt(T, x) = convert_default(T, x, cnvt)
+gx @ julia/test/core.jl:5588 (f18085) :: global f18085(::Type{Val{f}}, x...) = map(x -> 2gx(x), f18085(Val{g}, x...))
+baz_nonexistent27456 @ julia/test/core.jl:7596 (foo27456) :: @inline foo27456() = try baz_nonexistent27456(); catch; nothing; end
+VD @ julia/test/core.jl:9250 (_envleak_build) :: a = VD(undef, 1)
+once @ julia/test/threads.jl:836 (cl) :: local y = once()
+memoryrefnew @ julia/base/array.jl:236 (isassigned) :: return @inbounds isassigned(memoryrefnew(a.ref, ii, false))
+memoryrefoffset @ julia/base/array.jl:1119 (_growbeg_internal!) :: offset = memoryrefoffset(ref)
+LockT @ julia/test/threads_exec.jl:254 (threaded_add_locked) :: critical = LockT()
+g24305 @ julia/test/subtype.jl:1615 (f24305) :: f24305(x) = [g24305(x) g24305(x) g24305(x) g24305(x); g24305(x) g24305(x) 0 0];
+myid @ julia/test/testdefs.jl:22 (runtests) :: let id = myid()
+addprocs @ julia/test/testenv.jl:83 (addprocs_with_testenv) :: procs = addprocs(X; exename=exename, exeflags=test_exeflags, kwargs...)
+remotecall_fetch @ julia/test/testenv.jl:85 (addprocs_with_testenv) :: worker_ospids[w] = remotecall_fetch(getpid, w)
+rmprocs @ julia/test/testenv.jl:91 (rmprocs_with_testenv) :: result = rmprocs(pids...; kwargs...)
+or_int @ julia/base/Base_compiler.jl:65 (Base) :: typeof(function getproperty end).name.constprop_heuristic = or_int(Core.FORCE_CONST_PROP, Core.DISABLE_SEMI_CONCRETE_EVA
+Tw @ julia/test/ranges.jl:293 (twiceprecision_is_normalized) :: normalized = Tw(Base.canonicalize2(hi, lo)...)
+has_free_typevars @ julia/base/generator.jl:40 (Generator) :: Generator{I,has_free_typevars(T) ? typeof(T) : Core.TypeEgal{T}}(T, iter)
+new_mt @ julia/base/experimental.jl:495 (Experimental) :: let new_mt(name::Symbol, mod::Module) = begin
+checked_sadd_int @ julia/base/checked.jl:138 (add_with_overflow) :: add_with_overflow(x::T, y::T) where {T<:SignedInt}   = checked_sadd_int(x, y)
+checked_uadd_int @ julia/base/checked.jl:139 (add_with_overflow) :: add_with_overflow(x::T, y::T) where {T<:UnsignedInt} = checked_uadd_int(x, y)
+checked_ssub_int @ julia/base/checked.jl:202 (sub_with_overflow) :: sub_with_overflow(x::T, y::T) where {T<:SignedInt}   = checked_ssub_int(x, y)
+checked_usub_int @ julia/base/checked.jl:203 (sub_with_overflow) :: sub_with_overflow(x::T, y::T) where {T<:UnsignedInt} = checked_usub_int(x, y)
+checked_smul_int @ julia/base/checked.jl:241 (mul_with_overflow) :: mul_with_overflow(x::T, y::T) where {T<:SignedInt}   = checked_smul_int(x, y)
+checked_umul_int @ julia/base/checked.jl:242 (mul_with_overflow) :: mul_with_overflow(x::T, y::T) where {T<:UnsignedInt} = checked_umul_int(x, y)
+comparator @ julia/base/binaryplatforms.jl:1152 (platforms_match) :: if !(@invokelatest(comparator(ak, bk, a_comp === comparator, b_comp === comparator))::Bool)
+and_int @ julia/base/bool.jl:14 (&) :: (&)(x::Bool, y::Bool) = and_int(x, y)
+zext_int @ julia/base/intfuncs.jl:1149 (bitstring) :: b = UInt32(onebyte ? bitcast(UInt8, x) : subbyte ? zext_int(UInt8, x) : trunc_int(UInt8, x))
+trunc_int @ julia/base/intfuncs.jl:1149 (bitstring) :: b = UInt32(onebyte ? bitcast(UInt8, x) : subbyte ? zext_int(UInt8, x) : trunc_int(UInt8, x))

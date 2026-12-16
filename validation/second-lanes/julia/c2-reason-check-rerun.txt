@@ -1,0 +1,10 @@
+protobuf      {"edges":9162,"resolved":9152,"external":10,"extWithReason":10,"byDesign":0,"bdWithPolicy":0,"residual":0,"gap":0,"gapUnexplained":0}
+graphql       {"edges":18080,"resolved":14114,"external":3579,"extWithReason":3579,"byDesign":379,"bdWithPolicy":379,"residual":0,"gap":8,"gapUnexplained":8}
+solidity      {"edges":34947,"resolved":23619,"external":1285,"extWithReason":144,"byDesign":9990,"bdWithPolicy":9990,"residual":0,"gap":53,"gapUnexplained":53}
+lua           {"edges":8379,"resolved":5372,"external":1038,"extWithReason":1038,"byDesign":594,"bdWithPolicy":594,"residual":0,"gap":1375,"gapUnexplained":1375}
+php           {"edges":155662,"resolved":65472,"external":9084,"extWithReason":9084,"byDesign":64507,"bdWithPolicy":64507,"residual":0,"gap":16599,"gapUnexplained":16599}
+clojure       {"edges":42602,"resolved":23105,"external":15408,"extWithReason":15408,"byDesign":3783,"bdWithPolicy":3783,"residual":0,"gap":306,"gapUnexplained":306}
+erlang        {"edges":36560,"resolved":17677,"external":2243,"extWithReason":2243,"byDesign":7450,"bdWithPolicy":7450,"residual":0,"gap":9190,"gapUnexplained":9190}
+julia         {"edges":242181,"resolved":171216,"external":4718,"extWithReason":4718,"byDesign":51921,"bdWithPolicy":51921,"residual":5,"gap":14321,"gapUnexplained":14321}
+objective-c   {"edges":8103,"resolved":2660,"external":186,"extWithReason":186,"byDesign":2644,"bdWithPolicy":2644,"residual":0,"gap":2613,"gapUnexplained":2613}
+scala         {"edges":912818,"resolved":842216,"external":17024,"extWithReason":17024,"byDesign":0,"bdWithPolicy":0,"residual":0,"gap":53578,"gapUnexplained":53578}
