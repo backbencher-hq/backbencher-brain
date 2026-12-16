@@ -301,22 +301,30 @@ export function applySwiftRound12Scope(rawDb: any, projectId: string): SwiftRoun
           AND json_extract(COALESCE(r.metadata,'{}'),'$.bindingPolicy') = 'refused-r1-bare-leaf-unscoped'`,
     )
     .all(projectId) as any[]
+  // A re-disposed decorates row is no longer an r1 withdrawal, so the r1 premise marker is
+  // removed as well as the r1 bindingPolicy (stale metadata on a row whose disposition changed is
+  // the same defect class as a stale label).
   const disposeDecorates = rawDb.prepare(
     `UPDATE brain_relationship
-        SET metadata = json_set(COALESCE(metadata,'{}'),
+        SET metadata = json_set(
+              json_remove(COALESCE(metadata,'{}'), '$.premiseMismatch', '$.premiseMismatchProof'),
               '$.bindingPolicy', 'refused-attribute-is-not-a-declaration',
               '$.reasonCode', 'a-swift-attribute-is-not-a-declaration-whatever-it-is-called')
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
         AND json_extract(COALESCE(metadata,'{}'),'$.bindingPolicy') = 'refused-r1-bare-leaf-unscoped'`,
   )
+  // A BOUND row is no longer a withdrawal either: remove the r1 bindingPolicy AND the
+  // `premiseMismatch`/`premiseMismatchProof` that say "withdrawn by the r1 scoping guard" — a
+  // marker asserting the row is unresolved on a resolved row would be a false statement in the
+  // store (measured: the shipped restore leaves it behind on all restored rows).
   const bind = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = ?, is_cross_file = 1,
+        SET target_symbol_id = ?, is_cross_file = ?,
             metadata = json_remove(
               json_set(COALESCE(metadata,'{}'),
                 '$.bindingBasis', '${R12_BASIS}',
                 '$.reasonCode', ?),
-              '$.bindingPolicy')
+              '$.bindingPolicy', '$.premiseMismatch', '$.premiseMismatchProof')
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
   )
 
@@ -379,7 +387,13 @@ export function applySwiftRound12Scope(rawDb: any, projectId: string): SwiftRoun
       bump("unbound:shadowed-by-source-file-declaration")
       continue
     }
-    const res = bind.run(tgt.id, R12_REASON, String(r.id), projectId)
+    const res = bind.run(
+      tgt.id,
+      tgt.fileId === src.fileId ? 0 : 1,
+      R12_REASON,
+      String(r.id),
+      projectId,
+    )
     if (Number(res?.changes || 0) > 0) {
       out.bound++
     } else {

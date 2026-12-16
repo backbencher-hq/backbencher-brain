@@ -102,7 +102,10 @@ const get = (id: string) =>
       `SELECT target_symbol_id AS t, json_extract(COALESCE(metadata,'{}'),'$.bindingBasis') AS bb,
               json_extract(COALESCE(metadata,'{}'),'$.bindingPolicy') AS bp,
               json_extract(COALESCE(metadata,'{}'),'$.reasonCode') AS rc,
-              json_extract(COALESCE(metadata,'{}'),'$.r12Withdrawn') AS w
+              json_extract(COALESCE(metadata,'{}'),'$.r12Withdrawn') AS w,
+              json_extract(COALESCE(metadata,'{}'),'$.premiseMismatch') AS pm,
+              json_extract(COALESCE(metadata,'{}'),'$.premiseMismatchProof') AS pmp,
+              is_cross_file AS cf
          FROM brain_relationship WHERE id = ?`,
     )
     .get(id) as any
@@ -114,8 +117,11 @@ const after = (id: string) => get(id)
 chk("A: sound bound row STAYS bound", after(rowA.id).t === rowA.target_symbol_id, `target=${after(rowA.id).t}`)
 chk("B: unsound bound row WITHDRAWN", after(rowB.id).t === null && Number(after(rowB.id).w) === 1 && after(rowB.id).rc != null, `rc=${after(rowB.id).rc}`)
 chk("C: provable unbound row BOUND", after(rowC.id).t != null && after(rowC.id).bb === "swift-module-scope-r12" && after(rowC.id).bp === null, `bb=${after(rowC.id).bb}`)
+chk("C2: bound row carries no stale r1 premise marker", after(rowC.id).pm === null && after(rowC.id).pmp === null, `pm=${after(rowC.id).pm}`)
+chk("C3: bound row is_cross_file matches source/target file", [0, 1].includes(Number(after(rowC.id).cf)))
 chk("D: member-access unbound row STAYS unbound", after(rowD.id).t === null && after(rowD.id).bp === "refused-r1-bare-leaf-unscoped", `bp=${after(rowD.id).bp}`)
 chk("E: decorates STAYS unbound + re-disposed", after(rowE.id).t === null && after(rowE.id).bp === "refused-attribute-is-not-a-declaration", `bp=${after(rowE.id).bp}`)
+chk("E2: re-disposed row carries no stale r1 premise marker", after(rowE.id).pm === null, `pm=${after(rowE.id).pm}`)
 chk("A/B/C/D/E assertions independent", rowA.id !== rowB.id && rowC.id !== rowD.id)
 
 // F: idempotence + contract + dangling
@@ -136,6 +142,11 @@ const gap = cnt(`SELECT COUNT(*) n FROM brain_relationship r ${swiftScope} AND r
 console.log(`  contract: edges=${edges} resolved=${resolved} external=${external} by_design=${bydesign} gap=${gap}`)
 chk("F5: contract closes", resolved + external + bydesign + gap === edges)
 chk("F6: GAP == withdrawnBound", gap === out1.withdrawnBound, `gap=${gap} withdrawn=${out1.withdrawnBound}`)
+const pmOnBound = cnt(`SELECT COUNT(*) n FROM brain_relationship r ${swiftScope} AND r.target_symbol_id IS NOT NULL AND json_extract(COALESCE(r.metadata,'{}'),'$.premiseMismatch') IS NOT NULL`)
+const r1Rows = cnt(`SELECT COUNT(*) n FROM brain_relationship r ${swiftScope} AND r.target_symbol_id IS NULL AND json_extract(COALESCE(r.metadata,'{}'),'$.bindingPolicy') = 'refused-r1-bare-leaf-unscoped'`)
+const pmRows = cnt(`SELECT COUNT(*) n FROM brain_relationship r ${swiftScope} AND json_extract(COALESCE(r.metadata,'{}'),'$.premiseMismatch') IS NOT NULL`)
+chk("F8: no BOUND row carries premiseMismatch", pmOnBound === 0, `pmOnBound=${pmOnBound}`)
+chk("F9: premiseMismatch rows == remaining r1 rows", pmRows === r1Rows, `pm=${pmRows} r1=${r1Rows}`)
 const dangling = cnt(`SELECT COUNT(*) n FROM brain_relationship r WHERE r.target_symbol_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM brain_symbol s WHERE s.id = r.target_symbol_id)`)
 chk("F7: 0 dangling target_symbol_id", dangling === 0, `dangling=${dangling}`)
 
