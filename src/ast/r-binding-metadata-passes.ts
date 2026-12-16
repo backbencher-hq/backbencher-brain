@@ -372,8 +372,35 @@ export function applyRGapReasonCodes(
           AND r.target_symbol_id IS NULL
           AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
           AND json_extract(r.metadata, '$.bindingPolicy') IS NULL
-          AND json_extract(r.metadata, '$.reasonCode') IS NULL
+          -- A row whose reasonCode is the EMPTY STRING is not NULL, so IS NULL alone never sees
+          -- it. The 17 S7-member rows carry an empty reasonCode (real-r-analyzer.ts s7_method path);
+          -- a blank code is not an explanation. Treat NULL and '' as the same unanswered state.
+          AND (json_extract(r.metadata, '$.reasonCode') IS NULL
+               OR json_extract(r.metadata, '$.reasonCode') = '')
           AND r.target_external IS NOT NULL`,
+    )
+    .all(projectId) as Array<{ id: string; te: string }>
+
+  // ── FILE-LEVEL BRANCH ──────────────────────────────────────────────────────────────────────
+  // A file-level row has `source_symbol_id IS NULL`, so the inner join above drops it
+  // STRUCTURALLY — no predicate change can ever reach these. Measured on the R store: 60 file-level
+  // GAP rows (59 under R/, 1 under tests/) carry no reasonCode and are invisible to the symbol query.
+  // The file's language is taken from the file path in the row id (`<project>:rel:file:<path>:...`).
+  const fileRows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS te
+         FROM brain_relationship r
+        WHERE r.project_id = ?
+          AND r.source_symbol_id IS NULL
+          AND r.target_symbol_id IS NULL
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
+          AND json_extract(r.metadata, '$.bindingPolicy') IS NULL
+          AND (json_extract(r.metadata, '$.reasonCode') IS NULL
+               OR json_extract(r.metadata, '$.reasonCode') = '')
+          AND r.target_external IS NOT NULL
+          AND (
+            r.id LIKE '%:rel:file:R/%' OR r.id LIKE '%:rel:file:tests/%'
+          )`,
     )
     .all(projectId) as Array<{ id: string; te: string }>
 
@@ -392,7 +419,8 @@ export function applyRGapReasonCodes(
         SET metadata = json_set(COALESCE(metadata, '{}'), '$.reasonCode', ?)
       WHERE id = ? AND project_id = ?
         AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') IS NULL
-        AND json_extract(COALESCE(metadata, '{}'), '$.reasonCode') IS NULL`,
+        AND (json_extract(COALESCE(metadata, '{}'), '$.reasonCode') IS NULL
+             OR json_extract(COALESCE(metadata, '{}'), '$.reasonCode') = '')`,
   )
 
   for (const r of rows) {
@@ -420,6 +448,28 @@ export function applyRGapReasonCodes(
 
     // Band 3: no qualified usage anywhere. The round-3 measurement is the evidence that no
     // project declaration carries this name — so the code asserts what was actually tested.
+    if (!dryRun) mark.run("target-names-no-project-declaration", r.id, projectId)
+    out.noProjectDeclaration++
+    out.written++
+  }
+
+  // File-level GAP rows: same three bands, same evidence, same mark (reasonCode only; never a
+  // bindingPolicy — that would launder GAP into by_design).
+  for (const r of fileRows) {
+    out.scanned++
+    const name = String(r.te)
+    if (name.includes("::")) {
+      if (!dryRun) mark.run("target-names-a-package-function", r.id, projectId)
+      out.namespaceQualified++
+      out.written++
+      continue
+    }
+    if (qualifiedTails.has(name)) {
+      if (!dryRun) mark.run("target-proven-package-by-qualified-usage", r.id, projectId)
+      out.provenByQualifiedUsage++
+      out.written++
+      continue
+    }
     if (!dryRun) mark.run("target-names-no-project-declaration", r.id, projectId)
     out.noProjectDeclaration++
     out.written++
