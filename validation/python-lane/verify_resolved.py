@@ -119,12 +119,29 @@ def python_candidates(src_rel, spec):
     return cands
 
 imports_of = collections.defaultdict(set)
-for r in c.execute("SELECT id, metadata FROM brain_relationship WHERE relationship_type='imports'"):
+for r in c.execute("SELECT id, metadata, target_external FROM brain_relationship WHERE relationship_type='imports'"):
     try: md = json.loads(r["metadata"] or "{}")
     except ValueError: md = {}
     mod = md.get("module")
     src = row_source_file(r["id"], files)
-    if mod and src: imports_of[src].add(mod)
+    if mod and src:
+        imports_of[src].add(mod)
+        # PYTHON RELATIVE-SUBMODULE REACH (added by the 2026-12-15 reconciliation):
+        # `from . import views` is a relative import whose MODULE is the package (`mod == "."`) and
+        # whose ITEM (`target_external == "views"`) is the SUBMODULE views.py. Using only `mod`
+        # made views.py unreachable and produced two false WRONGs: `views.bp` at
+        # examples/celery/src/task_app/__init__.py:25 and `db.init_app` at
+        # examples/tutorial/flaskr/__init__.py:33. The item is a module specifier candidate only
+        # when it names an existing file; python_candidates() checks `files`, so a nonexistent
+        # `<mod>.<item>` adds nothing and an attribute import is unaffected.
+        item = r["target_external"]
+        if item and mod and not mod.endswith(item):
+            # `from . import views` has mod "." (the current package) and item "views"; the
+            # specifier is `.views` (ONE leading dot), not `..views`. `from .pkg import x` has
+            # mod ".pkg" and item "x" -> `.pkg.x`. `import pkg` has mod "pkg" and item "pkg" (or
+            # "pkg:*"), so the `endswith` guard above keeps it out.
+            sep = "" if mod.endswith(".") else "."
+            imports_of[src].add(f"{mod}{sep}{item}")
 # brain_import is the RESOLVER's table and carries an exact landed symbol: the strongest evidence
 resolved_import_targets = collections.defaultdict(set)
 for r in c.execute("""SELECT f.relative_path p, i.resolved_symbol_id rs

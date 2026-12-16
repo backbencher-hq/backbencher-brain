@@ -1,0 +1,364 @@
+{
+ "corpus": "recon-plant2",
+ "receipt": {
+  "table": 10126,
+  "resolved": 3947,
+  "examined": 3947
+ },
+ "byType": {
+  "contains": {
+   "resolved": 2120,
+   "OK": 1751,
+   "UNVERIFIABLE": 368,
+   "WRONG": 1
+  },
+  "imports": {
+   "resolved": 263,
+   "OK": 263
+  },
+  "calls": {
+   "resolved": 441,
+   "OK": 427,
+   "WRONG": 14
+  },
+  "instantiates": {
+   "resolved": 80,
+   "OK": 80
+  },
+  "references": {
+   "resolved": 256,
+   "OK": 248,
+   "WRONG": 7,
+   "UNVERIFIABLE": 1
+  },
+  "uses": {
+   "resolved": 586,
+   "OK": 565,
+   "WRONG": 18,
+   "UNVERIFIABLE": 3
+  },
+  "extends": {
+   "resolved": 43,
+   "OK": 39,
+   "WRONG": 4
+  },
+  "exports": {
+   "resolved": 2,
+   "OK": 2
+  },
+  "overrides": {
+   "resolved": 45,
+   "OK": 45
+  },
+  "decorates": {
+   "resolved": 104,
+   "OK": 99,
+   "WRONG": 5
+  },
+  "implements": {
+   "resolved": 7,
+   "OK": 7
+  }
+ },
+ "wrong": {
+  "contains": [
+   {
+    "file": "docs/_static/flask-name.svg",
+    "line": 10,
+    "target": "g",
+    "targetFile": "docs/_static/flask-name.svg",
+    "reason": "contains line 10 is outside the member's declaration span 13-17"
+   }
+  ],
+  "uses": [
+   {
+    "file": "tests/test_json_tag.py",
+    "line": 70,
+    "target": "test_error_handling_processing",
+    "targetFile": "tests/test_basic.py",
+    "reason": "name 'test_error_handling_processing' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/json/tag.py",
+    "line": 304,
+    "target": "signals",
+    "targetFile": "src/flask/signals.py",
+    "reason": "name 'signals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "examples/celery/src/task_app/__init__.py",
+    "line": 25,
+    "target": "bp",
+    "targetFile": "examples/celery/src/task_app/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'bp' either"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 1012,
+    "target": "test_werkzeug_routing",
+    "targetFile": "tests/test_basic.py",
+    "reason": "name 'test_werkzeug_routing' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 1076,
+    "target": "methods",
+    "targetFile": "src/flask/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'methods' either"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 438,
+    "target": "FlaskProxy",
+    "targetFile": "src/flask/globals.py",
+    "reason": "name 'FlaskProxy' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 488,
+    "target": "outputs",
+    "targetFile": ".github/workflows/publish.yaml",
+    "reason": "name 'outputs' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 834,
+    "target": "config",
+    "targetFile": "src/flask/config.py",
+    "reason": "name 'config' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 1384,
+    "target": "_default",
+    "targetFile": "src/flask/json/provider.py",
+    "reason": "name '_default' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/ctx.py",
+    "line": 323,
+    "target": "loads",
+    "targetFile": "src/flask/json/provider.py",
+    "reason": "name 'loads' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/ctx.py",
+    "line": 436,
+    "target": "python",
+    "targetFile": ".github/workflows/tests.yaml",
+    "reason": "name 'python' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/ctx.py",
+    "line": 488,
+    "target": "app_ctx",
+    "targetFile": "tests/conftest.py",
+    "reason": "name 'app_ctx' absent from the line (\u00b11)"
+   }
+  ],
+  "references": [
+   {
+    "file": "docs/Makefile",
+    "line": 19,
+    "target": "__slots__",
+    "targetFile": "src/flask/json/tag.py",
+    "reason": "name '__slots__' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/config.py",
+    "line": 33,
+    "target": "to_json",
+    "targetFile": "src/flask/json/tag.py",
+    "reason": "name 'to_json' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 467,
+    "target": "item_5",
+    "targetFile": ".github/workflows/tests.yaml",
+    "reason": "name 'item_5' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 964,
+    "target": "pull_request",
+    "targetFile": ".github/workflows/pre-commit.yaml",
+    "reason": "name 'pull_request' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/ctx.py",
+    "line": 154,
+    "target": "ErrorHandlerCallable",
+    "targetFile": "src/flask/typing.py",
+    "reason": "name 'ErrorHandlerCallable' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/app.py",
+    "line": 665,
+    "target": "test_suppressed_exception_logging",
+    "targetFile": "tests/test_subclassing.py",
+    "reason": "name 'test_suppressed_exception_logging' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 19,
+    "target": "_cv_app",
+    "targetFile": "src/flask/globals.py",
+    "reason": "name '_cv_app' absent from the line (\u00b11)"
+   }
+  ],
+  "extends": [
+   {
+    "file": "src/flask/json/tag.py",
+    "line": 205,
+    "target": "settings",
+    "targetFile": ".devcontainer/devcontainer.json",
+    "reason": "name 'settings' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/globals.py",
+    "line": 24,
+    "target": "permissions",
+    "targetFile": ".github/workflows/lock.yaml",
+    "reason": "name 'permissions' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/globals.py",
+    "line": 26,
+    "target": "T_template_filter",
+    "targetFile": "src/flask/app.py",
+    "reason": "name 'T_template_filter' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sessions.py",
+    "line": 284,
+    "target": "width",
+    "targetFile": "docs/_static/flask-logo.svg",
+    "reason": "name 'width' absent from the line (\u00b11)"
+   }
+  ],
+  "decorates": [
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 10,
+    "target": "get",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/ctx.py', 'src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 21,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 29,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 35,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/tutorial/flaskr/auth.py",
+    "line": 32,
+    "target": "test_jsonify_basic_types",
+    "targetFile": "tests/test_json.py",
+    "reason": "name 'test_jsonify_basic_types' absent from the line (\u00b11)"
+   }
+  ],
+  "calls": [
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 21,
+    "target": "update",
+    "targetFile": "examples/tutorial/flaskr/blog.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sessions.py']"
+   },
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 33,
+    "target": "init_app",
+    "targetFile": "examples/tutorial/flaskr/db.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'init_app' either"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 353,
+    "target": "clear",
+    "targetFile": "src/flask/sessions.py",
+    "reason": "name 'clear' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 676,
+    "target": "test_json",
+    "targetFile": "tests/test_json.py",
+    "reason": "name 'test_json' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 719,
+    "target": "test_subdomain_matching_other_name",
+    "targetFile": "tests/test_basic.py",
+    "reason": "name 'test_subdomain_matching_other_name' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 1466,
+    "target": "test_installed_package_paths",
+    "targetFile": "tests/test_instance_config.py",
+    "reason": "name 'test_installed_package_paths' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/debughelpers.py",
+    "line": 153,
+    "target": "before_request_funcs",
+    "targetFile": "src/flask/sansio/scaffold.py",
+    "reason": "name 'before_request_funcs' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/helpers.py",
+    "line": 528,
+    "target": "project",
+    "targetFile": "examples/celery/pyproject.toml",
+    "reason": "name 'project' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/app.py",
+    "line": 877,
+    "target": "create_jinja_environment",
+    "targetFile": "src/flask/app.py",
+    "reason": "name 'create_jinja_environment' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 303,
+    "target": "url_defaults",
+    "targetFile": "src/flask/sansio/blueprints.py",
+    "reason": "name 'url_defaults' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 493,
+    "target": "extlinks",
+    "targetFile": "docs/conf.py",
+    "reason": "name 'extlinks' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 638,
+    "target": "provide_automatic_options",
+    "targetFile": "src/flask/views.py",
+    "reason": "name 'provide_automatic_options' absent from the line (\u00b11)"
+   }
+  ]
+ }
+}

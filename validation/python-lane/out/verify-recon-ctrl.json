@@ -1,0 +1,311 @@
+{
+ "corpus": "recon-ctrl",
+ "receipt": {
+  "table": 10126,
+  "resolved": 3947,
+  "examined": 3947
+ },
+ "byType": {
+  "contains": {
+   "resolved": 2120,
+   "OK": 1734,
+   "UNVERIFIABLE": 368,
+   "WRONG": 18
+  },
+  "imports": {
+   "resolved": 263,
+   "OK": 261,
+   "WRONG": 2
+  },
+  "calls": {
+   "resolved": 441,
+   "OK": 435,
+   "WRONG": 6
+  },
+  "instantiates": {
+   "resolved": 80,
+   "OK": 80
+  },
+  "references": {
+   "resolved": 256,
+   "OK": 253,
+   "UNVERIFIABLE": 1,
+   "WRONG": 2
+  },
+  "uses": {
+   "resolved": 586,
+   "OK": 577,
+   "WRONG": 6,
+   "UNVERIFIABLE": 3
+  },
+  "extends": {
+   "resolved": 43,
+   "OK": 43
+  },
+  "exports": {
+   "resolved": 2,
+   "OK": 2
+  },
+  "overrides": {
+   "resolved": 45,
+   "OK": 44,
+   "WRONG": 1
+  },
+  "decorates": {
+   "resolved": 104,
+   "OK": 100,
+   "WRONG": 4
+  },
+  "implements": {
+   "resolved": 7,
+   "OK": 7
+  }
+ },
+ "wrong": {
+  "contains": [
+   {
+    "file": "docs/_static/flask-icon.svg",
+    "line": 3,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 3 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "tests/test_appctx.py",
+    "line": 8,
+    "target": "TagDict",
+    "targetFile": "tests/test_json_tag.py",
+    "reason": "contains line 8 is outside the member's declaration span 33-34"
+   },
+   {
+    "file": "tests/test_appctx.py",
+    "line": 114,
+    "target": "TagDict",
+    "targetFile": "tests/test_json_tag.py",
+    "reason": "contains line 114 is outside the member's declaration span 33-34"
+   },
+   {
+    "file": "docs/_static/flask-name.svg",
+    "line": 10,
+    "target": "g",
+    "targetFile": "docs/_static/flask-name.svg",
+    "reason": "contains line 10 is outside the member's declaration span 13-17"
+   },
+   {
+    "file": "pyproject.toml",
+    "line": 74,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 74 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "docs/Makefile",
+    "line": 19,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 19 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "tests/test_reqctx.py",
+    "line": 177,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 177 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "src/flask/testing.py",
+    "line": 97,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 97 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "tests/test_signals.py",
+    "line": 163,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "identifier 'CustomRequestGlobals' absent from its own declaration line"
+   },
+   {
+    "file": ".github/workflows/tests.yaml",
+    "line": 34,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 34 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "tests/static/config.toml",
+    "line": 1,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 1 is outside the member's declaration span 161-163"
+   },
+   {
+    "file": "tests/type_check/typing_app_decorators.py",
+    "line": 10,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "contains line 10 is outside the member's declaration span 161-163"
+   }
+  ],
+  "uses": [
+   {
+    "file": "src/flask/views.py",
+    "line": 116,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "examples/celery/src/task_app/__init__.py",
+    "line": 25,
+    "target": "bp",
+    "targetFile": "examples/celery/src/task_app/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'bp' either"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 1076,
+    "target": "methods",
+    "targetFile": "src/flask/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'methods' either"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 536,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 949,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "tests/test_converters.py",
+    "line": 14,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   }
+  ],
+  "decorates": [
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 10,
+    "target": "get",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/ctx.py', 'src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 21,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 29,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 35,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   }
+  ],
+  "calls": [
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 21,
+    "target": "update",
+    "targetFile": "examples/tutorial/flaskr/blog.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sessions.py']"
+   },
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 33,
+    "target": "init_app",
+    "targetFile": "examples/tutorial/flaskr/db.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'init_app' either"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 878,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/app.py",
+    "line": 1560,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/helpers.py",
+    "line": 122,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 105,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   }
+  ],
+  "references": [
+   {
+    "file": "src/flask/app.py",
+    "line": 243,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   },
+   {
+    "file": "src/flask/sansio/scaffold.py",
+    "line": 709,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   }
+  ],
+  "overrides": [
+   {
+    "file": "src/flask/sansio/app.py",
+    "line": 721,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "name 'CustomRequestGlobals' absent from the line (\u00b11)"
+   }
+  ],
+  "imports": [
+   {
+    "file": "src/flask/sansio/blueprints.py",
+    "line": 8,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "import/export line does not name 'CustomRequestGlobals'"
+   },
+   {
+    "file": "src/flask/sansio/scaffold.py",
+    "line": 17,
+    "target": "CustomRequestGlobals",
+    "targetFile": "tests/test_appctx.py",
+    "reason": "import/export line does not name 'CustomRequestGlobals'"
+   }
+  ]
+ }
+}
