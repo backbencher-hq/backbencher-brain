@@ -85,16 +85,19 @@ population, no sampling):
 Scope detail: the 8,326 = 8,326 Swift-source symbol-sourced rows with a Swift-file target after
 excluding `contains`; all 8,326 targets are Swift files (0 non-Swift targets; the 77 non-target rows
 are now in file-level/non-Swift source rows and do not enter the language-scoped denominator). Of
-the 8,326, 4,621 are `bindingBasis='swift-module-scope'`, 3,705 `structural-declared-both-ends`,
-8,251 OK / 75 WRONG are all `structural-declared-both-ends`: 63 property-call rows + 12
-class/struct rows flagged by the callability rule although a Swift constructor call `Type(...)` on a
-class/struct is legitimate (11 class + 1 struct). Contract on current store
+the 8,326, exactly **4,621 are `bindingBasis='swift-module-scope'` + 3,705
+`structural-declared-both-ends'`** (4,621 + 3,705 = 8,326). The 8,251 OK = 3,630 structural (3,705
+− 75) + 4,621 module-scope; **all 75 WRONG are in the `structural-declared-both-ends` family**:
+63 property-call rows + 12 class/struct rows flagged by the callability rule although a Swift
+constructor call `Type(...)` on a class/struct is legitimate (11 class + 1 struct). Contract on current store
 (status `complete`, whole store): `17,732 resolved + external 7,948 + by_design 84,588 = 110,268`
 (closes); Swift-scoped: `19,784 = 11,515 resolved + 2,009 external + 6,260 by_design + 0 GAP` (closes;
 RAW 58.2%, NET 64.8%). The 2.01% does **not** hold: the same 75 wrong rows now sit over a 2.23x
-larger decided population (the module-scope restore bound 4,621 rows, of which 8,251-Swift OK rows
-are mostly those; note the restore rows themselves are scored OK by this instrument — a soundness
-caveat: the name-presence oracle does not catch member-access mis-binds, see §5).
+larger decided population (3,727 → 8,326). The 4,621 module-scope bind rows are ALL scored OK by
+this name-presence/callability oracle (4,621 of the 8,251 OK), and that score carries a soundness
+caveat: the oracle does not catch member-access mis-binds, so it cannot see the 3,501 unsound
+module-scope binds measured in §5 — the true decided-OK count is lower and §5's round-12 pass
+(1,120 kept + 578 newly bound = 1,698) is the sounder reading of that family.
 NOTE on the 75: the callability rule still flags 12 rows whose target is a class/struct declaration
 called as a constructor (`_URLEncodedFormEncoder(...)`, `SingleValueContainer(...)`, `Pong(...)`),
 which are legitimate Swift constructor calls — an instrument false-WRONG class of 12; the other 63
