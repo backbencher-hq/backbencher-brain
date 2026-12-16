@@ -232,3 +232,26 @@ require/import GAP rows given their dispositions.
 - The 21/21 note claims are from `docs/index-integrity/axis-b-registry.json`, `languages.ruby.note`,
   added in commit `908047813`; the audit's per-type table is `validation/ruby-lane/RUBY-RATE-AUDIT.md`
   §3a.
+
+---
+
+## 7. REGISTRY RESIDUALS — three fields the 12-15 update left stale (for the Lead; out of this lane's write scope)
+
+The registry entry WAS reconciled on 2026-12-15 (`91c20a75c`, after this page was committed at
+`42b29b709`): `wrongRate` 0.004352, `wrong` 20, `decided` 4,596, `ok` 4,576, `unverifiable` 4,402,
+`population` 8,998, `decisionState` `NOT-DONE`, `criterionStatus` present, the 21/21 note correction
+replaced by the withdrawal paragraph. **Those headline numbers agree with this page and with the live
+store** (`0.435% = 20/4,596`; `4,576 + 20 + 4,402 = 8,998`). Three fields were not updated with them:
+
+| field | registry still says | measured on the live store | why it matters |
+|---|---|---|---|
+| `perType` | `uses 48.33% (246/509)` · `imports 100.00% (21/21)` · `calls 2.24%` · `contains 5.78%` · `extends 8.57%` · `overrides 2.13%` | **`imports 24.69% (20/81)`**; `calls` 0.00% · `uses` 0.00% · `contains` 0.00% · `overrides` 0.00% · `extends` 0.00% · `references` 0.00% · `instantiates` 0.00% · `mixes_in` 0.00% · `exports` 0.00% | the block is the pre-ROUND-8 (8.77%) per-type table — it still shows `uses 48.33%` and `imports 21/21` which are the artefacts the SAME entry's `note` says were verifier defects. A reader who trusts `perType` over `note` gets the old wrong answer. |
+| `store` | `.tmp-un3/ruby · status complete · 17,877 edges · 9,281 resolved` | 17,877 edges · **8,998 ruby-scoped resolved** (9,790 whole-store) | 9,281 is the pre-reindex resolved count; the entry's own `population: 8998` contradicts it. |
+| `criterionStatus["2-no-unexplained"]` | `PASS (…; unregisteredPolicySql = 0)` | **`unregisteredPolicySql()` returns 1 string: `contains-file-level-line-identified` on 5 BOUND rows** (`grep` in `binding-policy-taxonomy.ts` → 0; written by `file-level-contains-binding.ts:134`). Fleet-wide 6 strings / 7,596 rows (§15 of `RUBY-GAP-CLASSIFICATION.md`). | the criterion-2 note overstates: it is clean on DISPOSITION (every unresolved row is external/by_design/GAP and no GAP row carries a policy) but NOT on the taxonomy check, which was never zero on this store. |
+
+**Not a defect (checked):** `resolved` = `decided` = `judgedPopulation` = 4,596 in this entry is a
+convention, not an error — the pre-update entry read `resolved 4,833, decided 4,833` the same way,
+and several other lanes encode the decided population in `resolved`. The true resolved count is in
+`population` (8,998) and `coverage.resolved` (8,998), both correct.
+
+None of these three changes the headline `0.435% (20/4,596)` or the NOT-DONE decision.
