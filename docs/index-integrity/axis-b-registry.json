@@ -51,7 +51,7 @@
         "note": "superseded: 1/665,491 is the 12-10 checkpoint; re-run of verify_ts_whole_population.py on today's store gives 825,690 decided / 337 wrong"
       },
       "decided": 825690,
-      "ok": 825353,
+      "ok": 825657,
       "unverifiable": 163,
       "population": 825690,
       "wrongScopeNote": "adjudicated confirmed wrong 33 of 825,690 decided (0.0040%): 1 non-alias overrides [key] + 32 alias rows picking a nested member over a module-level export. Naive checker 337/825,690 = 0.041% (336 of 337 are alias rows whose reason is a checker blind spot: occurrences() searches the original name and cannot see `import {X as Y}`). Unadjudicated 28 multi-decl module-level picks. File-level 413,657 resolved rows are NOT covered by the wrong-rate checker at all.",
@@ -96,7 +96,8 @@
           }
         ],
         "note": "the alias pass is not wired in src/ast/parallel-indexer.ts; its 415 rows entered via script/apply-guards.ts; fix not applied (out of lane write scope)"
-      }
+      },
+      "decidedClosure": "825657 OK + 33 WRONG = 825690 decided; unverifiable 163; examined 825853"
     },
     "javascript": {
       "wrongRate": 0.348815,
@@ -194,7 +195,7 @@
       }
     },
     "java": {
-      "wrongRate": 1e-05,
+      "wrongRate": 5.1e-06,
       "wrong": 1,
       "resolved": 196029,
       "corpus": "guava",
@@ -208,7 +209,7 @@
         "allResolved": 282031
       },
       "note": "TWO INSTRUMENTS, REPORTED SEPARATELY AND NEVER AVERAGED.\n\n(1) SOURCE-POPULATION over the seven source-decidable types: 204,958 examined, 196,029 decided, 1 WRONG = 0.001%, 8,929 UNVERIFIABLE (4.36%). This replaces SAMPLE-NOT-RATE and covers the 2.9% that the javac oracle cannot reach. Per type: contains 85,194 decided / 0 wrong; references 83,877 / 1; uses 15,993 / 0; imports 8,490 / 0; extends 1,899 / 0; implements 523 / 0; exports 53 / 0.\n\n(2) JAVAC CONSTANT-POOL ORACLE over calls/instantiates: 6,240 compared, 1,639 WRONG = 26.27% after the C1 untyped-receiver refusal (was 44.02%, of which 506 rows were oracle false positives because a nested class has owner Outer$Nested and no file FQN can equal that, so genuine was 3,133/37.90%). Paired 0 OK->WRONG, 2,000 wrong removed for 26 OK = 98.7% precision.\n\nNOT COMPARABLE AND NOT AVERAGED: one is a text-plus-package check over 196k rows; the other is an owner-resolution oracle over 6k. Averaging them would produce a number that describes nothing.\n\nTHE CONTROL FOUND THREE THINGS. (a) Wrong corpus root made 119,764 of 204,958 rows 'source-unreadable' - a 58% UNVERIFIABLE shape that would have silently capped coverage at 42%. (b) The control itself scored by arithmetic rather than by verdict, reporting 151 false passes of 300, because a repointed contains row becomes UNVERIFIABLE (a refusal) not WRONG (a catch). (c) One survivor class remains and is MEASURED rather than tuned away: a references plant moving to a same-named symbol declared in the row's own file survives. Of 99,870 references/uses rows, 28,978 are cross-file and only 52 are cross-file while the source file declares that name, so a lexical rule would touch 0.05% of the type and risks the legitimate majority. After all three corrections: PLANT-TARGET 0 unexplained false passes, PLANT-TEXT 300/300.\n\nSTRENGTHENED: references/uses now verify PACKAGE LOCALITY - a qualified access (Integer.MAX_VALUE, CaseFormat.LOWER_UNDERSCORE) names one package, and a target in a different package is refuted by the source text. That produced the single WRONG.\n\nLIMITS: contains decided by owner link only; lexical scoping not modelled (52-row measurement above); overload and receiver-static-type selection not checked; one corpus (guava, 3,254 files). CERTIFIED 2026-12-13 \u2014 10 of 10 criteria PASS, first language in the TOP-15 to close. LEAD-VERIFIED INDEPENDENTLY, not taken from the lane report: symbol-scoped 761,976 = 281,752 resolved + 256,816 external + 221,703 by_design + 1,705 GAP, contract PASSES; file-level 42,848 = 20,320 + 21,563 + 0 + 859; TOTAL 804,824 = 302,072 + 278,379 + 221,424 + 2,564, which reconciles exactly (281,752+20,320=302,072; 256,816+21,563=278,379; 1,705+859=2,564). Store quotable: no .index.lock, PRAGMA quick_check ok, 0 dangling targets, status complete. COVERAGE IS SCOPE-DEPENDENT AND MUST ALWAYS BE STATED: total 57.4% (302,072 / 526,445), symbol-only 55.8% (281,752 / 505,160), file-level 95.5% (20,320 / 21,285) \u2014 the lane's own file-level work is why a single number is ambiguous. CRITERION 6 rests on a RULING not an emitter: JAVA-D1 (2026-10-23, owner-adjudicated) rules that a Java annotation is a TYPE MENTION, not an applied callable, so decorates is deliberately never emitted; the lane first filed this as a missing emitter, then withdrew the FAIL after reading the spec \u2014 a zero means absence, a missing emitter, OR a ruled exclusion, and only the first two had been checked. The 2,564 GAP is fully itemised: 1,698+7 symbol-scoped prefix collision plus 849+9+1 file-level, all third-party annotation/JPMS targets with no import evidence. Cross-lane defect reported and fixed separately: applyJsSameFilePreference had NO language filter and labelled 110 non-JavaScript rows with a js-* bindingBasis (java 17, go 92, c 1); fixed in 3ea3101db.",
-      "judgedPopulation": 204958,
+      "judgedPopulation": 204685,
       "evidence": "validation/java-lane/JAVA-CERTIFICATION-RECONCILIATION.md; validation/java-lane/JAVA-FINAL-CERTIFICATION.md; validation/java-lane/JAVA-SOURCE-POPULATION.md",
       "decisionState": "NOT-DONE",
       "criterionStatus": {
@@ -232,7 +233,11 @@
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.java = .tmp-java-lane/bb-ship/projects/4b7814a78b4e58e9ba73b03da7f0eec7f460d866/brain.db (status complete, 0 errors)",
       "measuredAt": "2026-12-15 (re-measured read-only; JAVA-CERTIFICATION-RECONCILIATION.md, commit 90ed566cf)",
-      "decisionStateReason": "re-measured 2026-12-15: NOT 10/10 as recorded. Criterion 2 literal per-row FAILS - 0 of 17 GAP rows carry bindingPolicy, 1 of 17 carries reasonCode (junit module_directive), 16 of 17 carry no disposition field; PASS only on an unstated class-level reading. Criterion 7 FAIL/UNPROVEN: the shipped store predates the untyped-receiver guard (0 refused-java-untyped-receiver-member rows); documented pre-guard wrong rate 44.02% (3,639 of 8,266 compared, 4.40% coverage); source checker 204,685 examined = 196,028 OK + 1 WRONG + 8,656 unverifiable, covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks the CONTROL-OPEN arm; 4 jimfs Feature rows wrong; new structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls. Criterion 9 PARTIAL (no regression baseline); criterion 1 strict FAIL on 16 rows. Page recommends adopting the strict per-row criterion 2 and amending it to name bindingPolicy OR reasonCode."
+      "decisionStateReason": "re-measured 2026-12-15: NOT 10/10 as recorded. Criterion 2 literal per-row FAILS - 0 of 17 GAP rows carry bindingPolicy, 1 of 17 carries reasonCode (junit module_directive), 16 of 17 carry no disposition field; PASS only on an unstated class-level reading. Criterion 7 FAIL/UNPROVEN: the shipped store predates the untyped-receiver guard (0 refused-java-untyped-receiver-member rows); documented pre-guard wrong rate 44.02% (3,639 of 8,266 compared, 4.40% coverage); source checker 204,685 examined = 196,028 OK + 1 WRONG + 8,656 unverifiable, covers only 7 of 10 kinds (no calls/instantiates); falsifier lacks the CONTROL-OPEN arm; 4 jimfs Feature rows wrong; new structural faults: 520 extends->constructor, 814 overrides->property, 56 super.*->field, 48 this.* cross-owner calls. Criterion 9 PARTIAL (no regression baseline); criterion 1 strict FAIL on 16 rows. Page recommends adopting the strict per-row criterion 2 and amending it to name bindingPolicy OR reasonCode.",
+      "decided": 196029,
+      "ok": 196028,
+      "unverifiable": 8656,
+      "decidedClosure": "196028 OK + 1 WRONG = 196029 decided; unverifiable 8656; examined 204685"
     },
     "kotlin": {
       "wrongRate": 0.0,
@@ -315,10 +320,14 @@
         "danglingTargets": 0,
         "wrongRateNote": "the recorded wrong 0 / resolved 96,121 (judged 99,968) was measured on the pre-2026-12-13-rebuild population; it does not cover today's 92,665-resolved store - re-measure before quoting a wrong rate"
       },
-      "storePath": "script/m14/axis-b-type-coverage.ts STORES.kotlin = .tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db (5.13 GB; status partial; no lock)"
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.kotlin = .tmp-un3/kotlin/projects/a2e32d4ed2e5c742f38952967c3feb7ca4803a3b/brain.db (5.13 GB; status partial; no lock)",
+      "decided": 96121,
+      "ok": 96121,
+      "unverifiable": 3847,
+      "decidedClosure": "96121 OK + 0 WRONG = 96121 decided; unverifiable 3847; examined 99968"
     },
     "swift": {
-      "wrongRate": 0.0201,
+      "wrongRate": 0.02012342,
       "wrong": 75,
       "resolved": 3652,
       "corpus": "swift (Foundation/apple-platform)",
@@ -402,10 +411,14 @@
         "examined": 3804,
         "contractRate": 0.020123,
         "note": "SWIFT-NONCALLABLE-PROPERTY.md: decided 3,727 = 3,652 OK + 75 WRONG; examined/checkable 3,804. The stored `resolved` field holds the OK count (3,652), not decided (3,727); wrongRate 75/3,727 = 2.012% closes but the field is mislabelled."
-      }
+      },
+      "decided": 3727,
+      "ok": 3652,
+      "unverifiable": 77,
+      "decidedClosure": "3652 OK + 75 WRONG = 3727 decided; unverifiable 77; examined 3804"
     },
     "go": {
-      "wrongRate": 0.01005,
+      "wrongRate": 0.01004571,
       "wrong": 756,
       "resolved": 75256,
       "corpus": "nomad",
@@ -465,10 +478,14 @@
         }
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.go = .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db (status complete, 0 errors, time_updated 2026-12-10T08:48:56Z)",
-      "measuredAt": "2026-12-10 (GO-WHOLE-POPULATION.md, commit d61e672ad; the 1.005% wrong rate is over that 12-10 store population)"
+      "measuredAt": "2026-12-10 (GO-WHOLE-POPULATION.md, commit d61e672ad; the 1.005% wrong rate is over that 12-10 store population)",
+      "decided": 75256,
+      "ok": 74500,
+      "unverifiable": 17875,
+      "decidedClosure": "74500 OK + 756 WRONG = 75256 decided; unverifiable 17875; examined 93131"
     },
     "rust": {
-      "wrongRate": 0.0002,
+      "wrongRate": 0.00018184,
       "wrong": 3,
       "resolved": 14687,
       "corpus": "ripgrep",
@@ -476,7 +493,7 @@
       "storeStatus": "partial",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "CORRECTED AFTER A FIX AND A CHECKER REPAIR: 16,932 examined, 14,687 decided, 3 WRONG = 0.020%.\n\nTHE FIRST PUBLISHED 0.018% WAS 580x TOO LOW AND THE INSTRUMENT CAUSED IT. The checker passed `col1.len()`-style rows as OK because the name is on the line and is followed by `(` \u2014 it measured call SHAPE, not call RESOLVABILITY. The checker now reads the TARGET's own declaration line from the corpus: a plain field `name: Type,` with no `fn` is not callable, and it deliberately does not use symbol_type='property', because that would be store data deciding a store fact.\n\nBefore the guard, on the same corrected instrument: calls 1,749 WRONG of 9,562 = 18.291%, TOTAL 10.619%. After: calls 0 of 7,751, TOTAL 0.020%. So rust was 10.62% wrong, not 0.018%.\n\nTHE GUARD: real-rust-analyzer.ts:3761 emits SymbolKind.Property for every field_declaration and NOWHERE else, so on a Rust file `property` means exactly 'a struct field'. 1,811 calls rows targeted a field; of 163 distinct targets, ZERO are declared with a callable field type (fn(, impl Fn, Box<dyn Fn>, &dyn Fn, Rc<dyn Fn>, Arc<dyn Fn>). Refused 1,811, markers written, second run withdrawn=0. Unlike kotlin, Rust's store records NO type for these symbols (0 of 1,498 properties carry a return_type), so the structural fact IS the evidence.\n\nTHE DETECTION TRICK WORTH REMEMBERING: after applying the guard, re-measuring showed `decided` fell 9,562 -> 7,751 while WRONG stayed 0. A FALL IN `decided` WITH NO FALL IN `WRONG` is the signature of an instrument that cannot see the defect it is being asked about. That is what prompted repairing the checker, and it is how the 10.62% became visible.\n\nOPEN, UNCHANGED: contains (2,128 unverifiable), imports (95) and implements (21) remain undecidable by this instrument. The 3 remaining WRONG are references/instantiates rows naming a type instead of a member \u2014 a separate defect from the field-call one.",
-      "judgedPopulation": 16932,
+      "judgedPopulation": 18743,
       "evidence": "validation/rust-lane/RUST-WHOLE-POPULATION.md; validation/rust-lane/RUST-FIELD-CALL-FIX.md",
       "perType": {
         "calls": "0.000% (0/7751)",
@@ -488,7 +505,12 @@
         "mixes_in": "0.000% (0/141)",
         "overrides": "0.000% (0/22)"
       },
-      "partialReason": "measured 2026-12-15 in .tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db: status=partial, time_updated 2026-12-07T22:47:17Z, 1 parse error; 156 stored files; derived rows present (FTS 5,421; health row)."
+      "partialReason": "measured 2026-12-15 in .tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db: status=partial, time_updated 2026-12-07T22:47:17Z, 1 parse error; 156 stored files; derived rows present (FTS 5,421; health row).",
+      "decided": 16498,
+      "ok": 16495,
+      "unverifiable": 2245,
+      "decidedClosure": "16495 OK + 3 WRONG = 16498 decided; unverifiable 2245; examined 18743",
+      "storeMismatch": "the rust evidence page (RUST-WHOLE-POPULATION.md) is measured on the COMPLETE store .tmp-sa/rust (157/157 files, codebase_git BurntSushi/ripgrep|3e85c6c1; 31,877 rust edges / 18,743 resolved; WRONG 3 of 16,498 decided = 0.018%), while STORES.rust in the fleet instrument is .tmp-small-langs/bb-data-rust (status PARTIAL, 156/157 files, 27,005 rust edges / 20,116 resolved, fleet16 27,799/20,731). So the registry's 3/16,498 = 0.018% is the complete store's rate; the fleet line shows the partial store's counts beside it. The page also says the published 1.36% (303/22,345) was measured on the partial store. Same class as cpp/js/swift: rate corpus != STORES corpus."
     },
     "ruby": {
       "wrongRate": 0.004352,
@@ -584,8 +606,8 @@
       "decidedResolved": 4596
     },
     "python": {
-      "wrongRate": 0.001618,
-      "wrong": 5,
+      "wrongRate": 0.030097,
+      "wrong": 93,
       "resolved": 3090,
       "corpus": "flask",
       "instrument": "validation/python-lane/verify_resolved.py",
@@ -611,21 +633,21 @@
       },
       "decided": 3090,
       "judgedPopulation": 3090,
-      "ok": 3085,
+      "ok": 2997,
       "unverifiable": 0,
       "population": 3090,
-      "wrongScopeNote": "python source-scoped (source file is .py; no file-level rows in this store). Whole-store v2: 3,947 = 3,569 OK + 6 WRONG + 372 UNVERIFIABLE.",
+      "wrongScopeNote": "python source-scoped, decided 3,090 = 2,997 OK + 93 WRONG + 0 unverifiable. 93 = 5 from the automated reachability check (v2) + 88 net new from the receiver-root audit: 134 resolved r1-qualified-name rows whose receiver root is not imported from the target file \u2014 89 wrong, 45 right. Whole store (all languages): 3,947 resolved = 3,481 OK + 94 WRONG + 372 unverifiable; wrong rate 2.382% over resolved, 2.629% over the 3,575 decided.",
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.python = .tmp-py-lane/bb-head/projects/7102b4a8b774bc99c0fff012f8d16f25368e893e/brain.db (status complete, 133 files, built 2026-12-09)",
       "decisionState": "NOT-DONE",
-      "decisionStateReason": "re-measured 2026-12-15: scoped decided rate 5/3,090 = 0.162% (was 0.23% whole-store over resolved). NOT-DONE: criterion 5 FAILS on 4 resolved prod->test decorates rows (examples/celery/.../views.py -> post @ tests/test_views.py, the same 4 are decorates WRONGs); criterion 1 fails on 47 GAP rows with no reasonCode (1,017 of 1,064 classed); the store is dated 2026-12-09 (no 12-15 re-index); criterion 2 strict per-row reading fails as in every lane (0 GAP rows carry bindingPolicy).",
+      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. Scoped decided rate 93/3,090 = 3.010% (was 0.23% whole-store over resolved; the automated check alone gives 5/3,090 = 0.162%). Criterion 7 FAILS: the receiver-root audit finds 88 more wrong rows \u2014 134 r1-qualified-name rows whose receiver root is not imported from the target file (89 wrong, 45 right), e.g. module.__name__ -> ConfigAttribute.__name__, dict.get -> _AppCtxGlobals.get, Request.blueprints -> blueprints module. Criterion 5 FAILS on 4 resolved prod->test decorates rows; criterion 1 on 47 GAP rows without reasonCode; criterion 2 strict per-row fails; store dated 2026-12-09 (no 12-15 re-index).",
       "criterionStatus": {
         "1-no-unknown": "FAIL (47 of 1,064 GAP rows carry no reasonCode; the other 1,017 are classed by cause)",
         "2-no-unexplained": "FAIL strict per-row (0 GAP rows carry bindingPolicy) / PASS class-level (every row in external/by_design/GAP; contract closes)",
         "3-no-ambiguous": "PASS (bindingBasis ambiguous = 0)",
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "FAIL (4 resolved prod->test, all decorates views.py -> post @ tests/test_views.py)",
-        "6-all-kinds": "PASS (11 kinds; calls/uses/references/imports/decorates/extends carry named GAP)",
-        "7-resolved-correctly": "PASS on measurement: 5 WRONG of 3,090 decided = 0.162%; control 36 + plant3 66 detected; v1 30/30 control stands",
+        "6-all-kinds": "PASS with named rungs/defects: 10 kinds for python sources; exports only on docs/Makefile (make); part_of is a defect (0 emitted, refuter fires), mixes_in is produced-and-zero, renders measured zero.",
+        "7-resolved-correctly": "FAIL: 93 WRONG of 3,090 decided = 3.010% (5 automated + 88 receiver-root audit); planted-row detection 30/30 control, 40/40 plant2, 60/60 plant3.",
         "8-no-regex": "PASS (0 regex literals/.test/.match/.exec/new RegExp in real-python-analyzer.ts; M12 census names only r/ruby/php)",
         "9-best-perf": "PASS (recorded; 133 files, 0 errors)",
         "10-coverage": "PASS (RAW 3,090/9,227 = 33.5%; NET 3,090/6,280 = 49.2%)"
@@ -648,6 +670,35 @@
           "local-binding-target": 1
         },
         "note": "python-scoped symbol GAP 1,064 (fleet agrees). 0 carry bindingPolicy; 1,017 carry a reasonCode, 47 do not."
+      },
+      "historicalScoped5": {
+        "wrong": 5,
+        "rate": 0.001618,
+        "note": "automated reachability check only (v2); the receiver-root audit adds 88."
+      },
+      "receiverRootAudit": {
+        "rows": 134,
+        "wrong": 89,
+        "right": 45,
+        "netNew": 88,
+        "shapes": {
+          "__name__->ConfigAttribute.__name__": 23,
+          ".get->_AppCtxGlobals.get": 15,
+          ".setdefault->_AppCtxGlobals.setdefault": 15,
+          ".pop/.copy->AppCtxGlobals/AppContext": 7,
+          "Request.blueprints->blueprints module": 7,
+          "current_app.config->config module": 4,
+          ".name->CertParamType.name": 4,
+          "rule.*": 5,
+          "json/__init__ fns": 2,
+          "Request.endpoint->Scaffold.endpoint": 2,
+          "Jinja env .globals->globals.py module": 2,
+          "Request.blueprint->BlueprintSetupState.blueprint": 1,
+          "app.config.update->module": 1,
+          "ctx.invoke->FlaskCliRunner.invoke": 1
+        },
+        "instrument": "validation/python-lane/r1_receiver_audit.py; out/r1-receiver-audit.txt (133 groups/253 rows), out/r1-all-suspects.txt (134 dotted), out/r1-receiver-wrong.txt (89)",
+        "note": "v1->v2 cleared 3 rows but only 2 are genuine fixes (views.bp, db.init_app); app.config.update at examples/tutorial/flaskr/__init__.py:21 is a false OK and is one of the 88."
       }
     },
     "c": {
@@ -770,7 +821,7 @@
       }
     },
     "csharp": {
-      "wrongRate": 3.4e-05,
+      "wrongRate": 3.366e-05,
       "wrong": 1,
       "resolved": 29709,
       "corpus": "newtonsoft",
@@ -856,7 +907,11 @@
           "note": "checker joins via source_symbol_id: file-level 4,156 resolved resolved rows NOT judged"
         }
       },
-      "storePath": "script/m14/axis-b-type-coverage.ts STORES.csharp = .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db (status partial; no lock)"
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.csharp = .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db (status partial; no lock)",
+      "decided": 29709,
+      "ok": 29708,
+      "unverifiable": 426,
+      "decidedClosure": "29708 OK + 1 WRONG = 29709 decided; unverifiable 426; examined 30135"
     },
     "elixir": {
       "wrongRate": 0.003535,
@@ -921,7 +976,7 @@
       }
     },
     "dart": {
-      "wrongRate": 0.0384,
+      "wrongRate": 0.03957109,
       "wrong": 9023,
       "resolved": 234739,
       "corpus": "flutter",
@@ -938,10 +993,15 @@
         "unverifiable": 6719,
         "contractRate": 0.039571,
         "note": "registry note: 234,739 resolved = 218,997 OK + 9,023 WRONG + 6,719 UNVERIFIABLE; wrong_rate = 9,023/228,020 = 3.957%, NOT 9,023/234,739 = 3.84%."
-      }
+      },
+      "decided": 228020,
+      "ok": 218997,
+      "unverifiable": 6719,
+      "judgedPopulation": 234739,
+      "decidedClosure": "218997 OK + 9023 WRONG = 228020 decided; unverifiable 6719; examined 234739"
     },
     "clojure": {
-      "wrongRate": 0.002531,
+      "wrongRate": 0.00253144,
       "wrong": 62,
       "resolved": 24492,
       "corpus": "clojure-clojurescript",
@@ -962,10 +1022,15 @@
         "json": "validation/clojure-lane/results/clojure-whole-population.json",
         "wrongRows": "validation/clojure-lane/results/WRONG-ROWS.md"
       },
-      "note": "WHOLE-POPULATION REPLACEMENT of the previous 0.33% (1 of 300). That number was a deterministic sample of 300 rows drawn from 16,586 checkable resolved rows - 1.2% coverage, the second-thinnest in the fleet - and the owner rejected a rate drawn from it. This measurement judges EVERY resolved row: store .tmp-un3/clojure/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f, status complete verified in the DB itself, 382 files / 10,090 symbols / 44,730 edges / 24,578 resolved; corpus .corpus3/clojure-clojurescript (299 clojure target files, 0 missing from disk).\n\n0.2531% = 62 WRONG of 24,492 decided. COVERAGE 99.65% of resolved; nothing sampled. OK 24,430 / WRONG 62 / UNVERIFIABLE 3 (XML default namespaces, which carry no name to match - never counted as OK) / STRUCTURAL 83 (item_0, code_block#2 synthetic nodes for non-code files, excluded with a printed count). Per type: calls 51/11,507 = 0.443%, imports 5/559 = 0.894%, references 6/3,312 = 0.181%, and contains / instantiates / implements / uses / exports / overrides / renders all 0.000%. extends has 2 edges and 0 resolved - reported rather than omitted.\n\nTHE OLD INSTRUMENT WAS CIRCULAR, which is the central repair. It accepted a row when the target symbol's name appeared among the symbol names the store had already recorded for that file - but the target symbol IS one of those names. Measured on this store: 12,874 of 16,586 non-contains rows (77.6%) passed BY CONSTRUCTION. A checker that consults the store to validate the store cannot fail. This version never reads brain_symbol to decide a verdict; it reads source text through an independent Clojure declaration scanner (99.83% recall against the store's own clojure symbols: 8,035 of 8,049; the 14 misses are all module rows, judged by namespace identity).\n\nTWO CONTROLS, BOTH 100%, because a control that plants one shape tests one failure mode. (1) STORE tamper: 28 known-wrong bindings planted on a store COPY in two shapes - repoint the target file keeping the spelling, and move BOTH ends so the store agrees with itself while the source does not - 28/28 detected. (2) CORPUS tamper: the store is left UNTOUCHED and 30 real declarations are broken in a corpus copy; a checker reading the store would call all 30 OK, and 30/30 read WRONG. Control 2 is the one that proves the instrument reads source. BOTH CONTROLS FAILED ON FIRST CONSTRUCTION AND BOTH FAILURES WERE THE FALSIFIER'S, NOT THE CHECKER'S: the corpus control first rewrote each plant from the pristine source so a second plant in the same file reverted the first (detection 26.67%), then planted on names with several declaration sites so the declaration survived (26.32%). Both fixed; a plant is now counted only after the final file text is confirmed not to declare the name.\n\nTHIRTEEN CHECKER BUGS FOUND AND FIXED, each with the source line that proves it; the full table is in validation/clojure-lane/CLOJURE-WHOLE-POPULATION-WRONG-RATE.md. The four that moved the number: B10 the Clojure tokenizer was reused as the oracle for YAML/JS/bash and treats ':' as part of a token, so YAML `name:` never yielded the token `name` - it made `uses` read 91.39% WRONG and the cause was the instrument, not the store; B12 REACHABILITY, a cross-file binding is only correct if the source REQUIRES that namespace; B11 an XML default namespace is declared xmlns=\"...\" and carries no name, so it is UNVERIFIABLE rather than WRONG; B13 an alias bound as a symbol is not a call, and refusing it on reachability was a false wrong (8 rows avoided). B5, a backslash-quote character literal read as a string opener, had cut scanner recall to 66%.\n\nTHE 62 WRONG ROWS ARE ONE DEFECT WITH MANY INSTANCES. 45 of 62 (73%) are cljs.core protocol methods (-lookup, -nth, -assoc, -find, -conj, -seq, -count, -contains-key?, -key, -rseq, -reduce, -compare, -iterator) or the cljs.test run-tests macro, bound to an arbitrary file in the corpus that happens to declare a same-named symbol. The resolver matches NAME ACROSS THE ENTIRE STORE without filtering to namespaces the source can reach. They are still 62 WRONG rows because each row individually claims a binding the source contradicts. The three most instructive, each verified at source: (1) run-tests -> src/test/self/self_parity/test.cljs, from test_runner.cljs:76 which requires cljs.test but never self-parity/test, while the real declaration is cljs/test.cljc:324 - a test macro bound to an unrelated test namespace; (2) demunge -> src/main/clojure/cljs/repl.cljc, from cljs/js.cljs:42 whose ns (lines 9-24) requires ten namespaces and NOT cljs.repl, while demunge is cljs/core.cljs:12108 and reachable with no require at all; (3) com.cognitect.transit -> cljs/analyzer.cljc, where the row's source is an (:import [com.cognitect.transit ...]) of a JAVA CLASS bound to a (def transit (delay ...)) Clojure var in an unrelated file.\n\nLIMITS, stated so the number is not read as more than it is. (a) Name-existence plus reachability is NECESSARY, not SUFFICIENT: 6,490 of 24,578 rows (26.4%) target a name declared in more than one file, and for those the check cannot exclude that a different same-named file was meant. (b) Overloads are never checked - the name resolves, the arity/overload a call site selects is not confirmed. (c) Reachability is computed from :require/:use/:import forms, so a runtime (require ...) is invisible and a correct dynamic binding would read WRONG; no such row was found here, but the instrument cannot exclude them in general. (d) ONE corpus, clojure-clojurescript only - this is a claim about this codebase, not about the clojure analyzer in general. (e) uses is thin at 209 judged, a property of this store rather than of the check."
+      "note": "WHOLE-POPULATION REPLACEMENT of the previous 0.33% (1 of 300). That number was a deterministic sample of 300 rows drawn from 16,586 checkable resolved rows - 1.2% coverage, the second-thinnest in the fleet - and the owner rejected a rate drawn from it. This measurement judges EVERY resolved row: store .tmp-un3/clojure/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f, status complete verified in the DB itself, 382 files / 10,090 symbols / 44,730 edges / 24,578 resolved; corpus .corpus3/clojure-clojurescript (299 clojure target files, 0 missing from disk).\n\n0.2531% = 62 WRONG of 24,492 decided. COVERAGE 99.65% of resolved; nothing sampled. OK 24,430 / WRONG 62 / UNVERIFIABLE 3 (XML default namespaces, which carry no name to match - never counted as OK) / STRUCTURAL 83 (item_0, code_block#2 synthetic nodes for non-code files, excluded with a printed count). Per type: calls 51/11,507 = 0.443%, imports 5/559 = 0.894%, references 6/3,312 = 0.181%, and contains / instantiates / implements / uses / exports / overrides / renders all 0.000%. extends has 2 edges and 0 resolved - reported rather than omitted.\n\nTHE OLD INSTRUMENT WAS CIRCULAR, which is the central repair. It accepted a row when the target symbol's name appeared among the symbol names the store had already recorded for that file - but the target symbol IS one of those names. Measured on this store: 12,874 of 16,586 non-contains rows (77.6%) passed BY CONSTRUCTION. A checker that consults the store to validate the store cannot fail. This version never reads brain_symbol to decide a verdict; it reads source text through an independent Clojure declaration scanner (99.83% recall against the store's own clojure symbols: 8,035 of 8,049; the 14 misses are all module rows, judged by namespace identity).\n\nTWO CONTROLS, BOTH 100%, because a control that plants one shape tests one failure mode. (1) STORE tamper: 28 known-wrong bindings planted on a store COPY in two shapes - repoint the target file keeping the spelling, and move BOTH ends so the store agrees with itself while the source does not - 28/28 detected. (2) CORPUS tamper: the store is left UNTOUCHED and 30 real declarations are broken in a corpus copy; a checker reading the store would call all 30 OK, and 30/30 read WRONG. Control 2 is the one that proves the instrument reads source. BOTH CONTROLS FAILED ON FIRST CONSTRUCTION AND BOTH FAILURES WERE THE FALSIFIER'S, NOT THE CHECKER'S: the corpus control first rewrote each plant from the pristine source so a second plant in the same file reverted the first (detection 26.67%), then planted on names with several declaration sites so the declaration survived (26.32%). Both fixed; a plant is now counted only after the final file text is confirmed not to declare the name.\n\nTHIRTEEN CHECKER BUGS FOUND AND FIXED, each with the source line that proves it; the full table is in validation/clojure-lane/CLOJURE-WHOLE-POPULATION-WRONG-RATE.md. The four that moved the number: B10 the Clojure tokenizer was reused as the oracle for YAML/JS/bash and treats ':' as part of a token, so YAML `name:` never yielded the token `name` - it made `uses` read 91.39% WRONG and the cause was the instrument, not the store; B12 REACHABILITY, a cross-file binding is only correct if the source REQUIRES that namespace; B11 an XML default namespace is declared xmlns=\"...\" and carries no name, so it is UNVERIFIABLE rather than WRONG; B13 an alias bound as a symbol is not a call, and refusing it on reachability was a false wrong (8 rows avoided). B5, a backslash-quote character literal read as a string opener, had cut scanner recall to 66%.\n\nTHE 62 WRONG ROWS ARE ONE DEFECT WITH MANY INSTANCES. 45 of 62 (73%) are cljs.core protocol methods (-lookup, -nth, -assoc, -find, -conj, -seq, -count, -contains-key?, -key, -rseq, -reduce, -compare, -iterator) or the cljs.test run-tests macro, bound to an arbitrary file in the corpus that happens to declare a same-named symbol. The resolver matches NAME ACROSS THE ENTIRE STORE without filtering to namespaces the source can reach. They are still 62 WRONG rows because each row individually claims a binding the source contradicts. The three most instructive, each verified at source: (1) run-tests -> src/test/self/self_parity/test.cljs, from test_runner.cljs:76 which requires cljs.test but never self-parity/test, while the real declaration is cljs/test.cljc:324 - a test macro bound to an unrelated test namespace; (2) demunge -> src/main/clojure/cljs/repl.cljc, from cljs/js.cljs:42 whose ns (lines 9-24) requires ten namespaces and NOT cljs.repl, while demunge is cljs/core.cljs:12108 and reachable with no require at all; (3) com.cognitect.transit -> cljs/analyzer.cljc, where the row's source is an (:import [com.cognitect.transit ...]) of a JAVA CLASS bound to a (def transit (delay ...)) Clojure var in an unrelated file.\n\nLIMITS, stated so the number is not read as more than it is. (a) Name-existence plus reachability is NECESSARY, not SUFFICIENT: 6,490 of 24,578 rows (26.4%) target a name declared in more than one file, and for those the check cannot exclude that a different same-named file was meant. (b) Overloads are never checked - the name resolves, the arity/overload a call site selects is not confirmed. (c) Reachability is computed from :require/:use/:import forms, so a runtime (require ...) is invisible and a correct dynamic binding would read WRONG; no such row was found here, but the instrument cannot exclude them in general. (d) ONE corpus, clojure-clojurescript only - this is a claim about this codebase, not about the clojure analyzer in general. (e) uses is thin at 209 judged, a property of this store rather than of the check.",
+      "decided": 24492,
+      "ok": 24430,
+      "unverifiable": 3,
+      "judgedPopulation": 24495,
+      "decidedClosure": "24430 OK + 62 WRONG = 24492 decided; unverifiable 3; examined 24495"
     },
     "solidity": {
-      "wrongRate": 0.0012792053877121036,
+      "wrongRate": 0.00127921,
       "wrong": 34,
       "resolved": 26579,
       "corpus": "openzeppelin-contracts",
@@ -987,10 +1052,14 @@
         "implements": "0.000% (0/104)",
         "instantiates": "0.000% (0/48)"
       },
-      "note": "FIRST MEASUREMENT. Solidity was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-13). 34 WRONG of 26,579 decided = 0.128%, ALL ONE CLASS: `calls` rows bound to a state variable with no getter. The correct target exists in every case audited.\n\nTHE CHECKER WAS WRONG SIX TIMES BEFORE THE STORE WAS, and the first published rate would have been 2.600% - 20x too high. Found by reading its own wrong_samples, not by reasoning: (1) it required `(` to follow the name and Solidity writes `f{value: x}(...)`, 50 rows; (2) it read only line_start of a target whose declaration wraps, 330 rows; (3) the overrides branch sat AFTER a gate that always fired, so it was dead code printing a number, 171 rows; (4) the classifier rejected array types so `address[] public actors` looked non-callable, 66 rows; (5) public-detection split on a bare `=`, and a mapping contains `=>`; (6) the exports pattern omitted `constant`, 6 rows. Two more weaknesses were found by FALSIFICATION rather than by output: `extends` tested only for the keyword and never for the target name (swift's defect), and the span fallback accepted a name anywhere in a 40-line body.\n\nFALSIFICATION PASSES ON ALL THREE ARMS: PLANT-TARGET 200 rows repointed at a different-named declaration - 136 caught WRONG, 64 refused, 0 false passes; PLANT-TEXT 200 rows whose evidence line was blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 26,962/26,962 verdicts reproduce exactly. The control was itself wrong TWICE first: it planted same-name declarations (which preserve the only evidence a name-presence test reads) and it included `contains`/`overrides` rows whose verdicts never read the row's line.\n\nLIMITATION, STATED: `uses` is 100% by construction - 9,166 of 9,166 read OK because the test is name presence and the name is always there. That is a limitation of the instrument, NOT a claim that all 9,166 are correctly bound. The 34 defects are NOT FIXED here; the guard belongs in parallel-indexer.ts (lead-only) and needs its own before/after population."
+      "note": "FIRST MEASUREMENT. Solidity was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-13). 34 WRONG of 26,579 decided = 0.128%, ALL ONE CLASS: `calls` rows bound to a state variable with no getter. The correct target exists in every case audited.\n\nTHE CHECKER WAS WRONG SIX TIMES BEFORE THE STORE WAS, and the first published rate would have been 2.600% - 20x too high. Found by reading its own wrong_samples, not by reasoning: (1) it required `(` to follow the name and Solidity writes `f{value: x}(...)`, 50 rows; (2) it read only line_start of a target whose declaration wraps, 330 rows; (3) the overrides branch sat AFTER a gate that always fired, so it was dead code printing a number, 171 rows; (4) the classifier rejected array types so `address[] public actors` looked non-callable, 66 rows; (5) public-detection split on a bare `=`, and a mapping contains `=>`; (6) the exports pattern omitted `constant`, 6 rows. Two more weaknesses were found by FALSIFICATION rather than by output: `extends` tested only for the keyword and never for the target name (swift's defect), and the span fallback accepted a name anywhere in a 40-line body.\n\nFALSIFICATION PASSES ON ALL THREE ARMS: PLANT-TARGET 200 rows repointed at a different-named declaration - 136 caught WRONG, 64 refused, 0 false passes; PLANT-TEXT 200 rows whose evidence line was blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 26,962/26,962 verdicts reproduce exactly. The control was itself wrong TWICE first: it planted same-name declarations (which preserve the only evidence a name-presence test reads) and it included `contains`/`overrides` rows whose verdicts never read the row's line.\n\nLIMITATION, STATED: `uses` is 100% by construction - 9,166 of 9,166 read OK because the test is name presence and the name is always there. That is a limitation of the instrument, NOT a claim that all 9,166 are correctly bound. The 34 defects are NOT FIXED here; the guard belongs in parallel-indexer.ts (lead-only) and needs its own before/after population.",
+      "decided": 26579,
+      "ok": 26545,
+      "unverifiable": 383,
+      "decidedClosure": "26545 OK + 34 WRONG = 26579 decided; unverifiable 383; examined 26962"
     },
     "scala": {
-      "wrongRate": 0.00014869888475836432,
+      "wrongRate": 0.0001487,
       "wrong": 1,
       "resolved": 6725,
       "corpus": "scalatra",
@@ -1012,10 +1081,14 @@
         "exports": "0.000% (0/6)",
         "implements": "0.000% (0/1)"
       },
-      "note": "FIRST MEASUREMENT. Scala was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-12). A 5,712-line analyzer existed; no row had ever been judged. 1 WRONG of 6,725 decided = 0.015%.\n\nSCALA CONTRADICTS SOLIDITY ON EVERY SEMANTIC AXIS, AND THE RULES WERE MEASURED NOT REUSED - the fourth time this campaign has had to do that. An `overrides` row here names the overridden METHOD (94 method / 3 property / 1 constant of 98); in Solidity it names the SUPERTYPE's contract. THE DIRECTIONS ARE OPPOSITE, and copying the Solidity rule would have refused all 94 correct rows. `extends` names a type (73 interface / 21 class / 5 module). `imports` never resolves at all (0 of 374) and is reported as such rather than as clean.\n\nTHE CHECKER WAS WRONG TWICE, both found by reading its own output: (1) it accepted only `(` as a call shape, but Scala's most common call form is the BRACE LAMBDA `f { ... }` - `onCompleted { _ =>`, `wrapped.foreach { case ... =>`, `postExample {` - 24 rows, and this is the Kotlin lane's `f { }` defect recurring in a different syntax; (2) it read the supertype span from the TARGET's line instead of the SOURCE's, so every `case object Get extends HttpMethod` was read at HttpMethod's own trait line - 49 rows (the row's line_number is the source's declaring line: measured 201 of 222 cite the source, 3 the target). Before the fixes: 0.375%. After: 0.015%. A 25x overstatement.\n\nFALSIFICATION PASSES ON ALL THREE ARMS AT THE FIRST ATTEMPT: PLANT-TARGET 200 repointed at a different-named declaration - 98 caught WRONG, 102 refused, 0 false passes; PLANT-TEXT 200 with the evidence line blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 6,928/6,928 reproduce exactly. The 102 refusals are a property of the corpus (a repointed row whose line does not contain the new name is refused, not caught), and the load-bearing number is 0 false passes.\n\nTHE ONE WRONG is a specs2 string interpolation: `return 'Hello, world.' $e1` bound to `def e1 = get(\"/\")` declared 14 lines later. Whether the right verdict is OK (the reference is genuine) or WRONG (the citation line is wrong) depends on whether line_number is the reference site or the declaring member - recorded rather than asserted either way.\n\nLIMITATIONS STATED: `contains` is 100% by construction (3,678/3,678 - the owner link is what contains MEANS, not a correctness claim). `overrides` UNVERIFIABLE is 33 of 98 (34%) - declarations with no `override` modifier on the line, which Scala permits in some positions, so the row may be correct and undecidable from that line alone."
+      "note": "FIRST MEASUREMENT. Scala was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-12). A 5,712-line analyzer existed; no row had ever been judged. 1 WRONG of 6,725 decided = 0.015%.\n\nSCALA CONTRADICTS SOLIDITY ON EVERY SEMANTIC AXIS, AND THE RULES WERE MEASURED NOT REUSED - the fourth time this campaign has had to do that. An `overrides` row here names the overridden METHOD (94 method / 3 property / 1 constant of 98); in Solidity it names the SUPERTYPE's contract. THE DIRECTIONS ARE OPPOSITE, and copying the Solidity rule would have refused all 94 correct rows. `extends` names a type (73 interface / 21 class / 5 module). `imports` never resolves at all (0 of 374) and is reported as such rather than as clean.\n\nTHE CHECKER WAS WRONG TWICE, both found by reading its own output: (1) it accepted only `(` as a call shape, but Scala's most common call form is the BRACE LAMBDA `f { ... }` - `onCompleted { _ =>`, `wrapped.foreach { case ... =>`, `postExample {` - 24 rows, and this is the Kotlin lane's `f { }` defect recurring in a different syntax; (2) it read the supertype span from the TARGET's line instead of the SOURCE's, so every `case object Get extends HttpMethod` was read at HttpMethod's own trait line - 49 rows (the row's line_number is the source's declaring line: measured 201 of 222 cite the source, 3 the target). Before the fixes: 0.375%. After: 0.015%. A 25x overstatement.\n\nFALSIFICATION PASSES ON ALL THREE ARMS AT THE FIRST ATTEMPT: PLANT-TARGET 200 repointed at a different-named declaration - 98 caught WRONG, 102 refused, 0 false passes; PLANT-TEXT 200 with the evidence line blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 6,928/6,928 reproduce exactly. The 102 refusals are a property of the corpus (a repointed row whose line does not contain the new name is refused, not caught), and the load-bearing number is 0 false passes.\n\nTHE ONE WRONG is a specs2 string interpolation: `return 'Hello, world.' $e1` bound to `def e1 = get(\"/\")` declared 14 lines later. Whether the right verdict is OK (the reference is genuine) or WRONG (the citation line is wrong) depends on whether line_number is the reference site or the declaring member - recorded rather than asserted either way.\n\nLIMITATIONS STATED: `contains` is 100% by construction (3,678/3,678 - the owner link is what contains MEANS, not a correctness claim). `overrides` UNVERIFIABLE is 33 of 98 (34%) - declarations with no `override` modifier on the line, which Scala permits in some positions, so the row may be correct and undecidable from that line alone.",
+      "decided": 6725,
+      "ok": 6724,
+      "unverifiable": 203,
+      "decidedClosure": "6724 OK + 1 WRONG = 6725 decided; unverifiable 203; examined 6928"
     },
     "r": {
-      "wrongRate": 0.006220839813374806,
+      "wrongRate": 0.00622084,
       "wrong": 8,
       "resolved": 3960,
       "judgedPopulation": 1286,
@@ -1165,7 +1238,11 @@
         "source": "/^[A-Za-z.][A-Za-z0-9._]*$/",
         "introducedBy": "05ea1f495",
         "census": "validation/m12/results/regex-census.json perFile real-r-analyzer.ts:1107 (1 usage); strict gate reports UNJUSTIFIED"
-      }
+      },
+      "decided": 1286,
+      "ok": 1278,
+      "unverifiable": 2674,
+      "decidedClosure": "1278 OK + 8 WRONG = 1286 decided; unverifiable 2674; examined 1286"
     }
   },
   "_quotableCount": 10,
