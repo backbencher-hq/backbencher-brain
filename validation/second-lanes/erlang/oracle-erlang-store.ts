@@ -55,16 +55,44 @@
 // no corpus file, a .erl template the analyzer declines to parse — all inherited unchanged from the
 // source oracle, because these are properties of the SOURCE, not of the store.
 //
+// BASELINE (strict same-line mapping, 2026-12-15): DECIDED 8,716 · WRONG 73 · 0.838% · WITHDRAWN 5,456
+// (ARM 1 0 ABSENT · ARM 2 1,132 decided: 15 same-line unbound rows + 58 sites with no same-line row
+// for their signature = 73 misses, 0 wrong targets · ARM 3 7,584/0 · ARM 4 1). The 58 no-row sites
+// are disclosed on the ARM 2 line (25 line-attribution gaps + 33 analyzer omissions) rather than
+// silently scored as passes. The earlier file-wide-matching oracle printed 8,709 / 46 / 0.528%
+// (ARM 2 1,110 decided: 45 misses + 1 wrong target). That baseline is superseded and disclosed in
+// DONE-AUDIT: the file-wide fallback matched a row by NAME anywhere in a file, which manufactured 1
+// FALSE WRONG (r3_hex_api.erl:103) and 5 FALSE OKS (rebar_test_utils.erl:247,249;
+// binomial_heap.erl:51,53; providers.erl:237) and counted 22 WITHDRAWN sites on another line's row.
+// The fix matches the row the store attributes to THIS line with THIS module+function; see scoreCall.
+// --verdicts does not touch any scoring counter or formula; it only records one verdict per row.
+//
 // USAGE
-//   npx tsx validation/second-lanes/erlang/oracle-erlang-store.ts [brain.db] [corpus root]
+//   npx tsx validation/second-lanes/erlang/oracle-erlang-store.ts [brain.db] [corpus root] [--verdicts <out.json>]
+//
+// --verdicts writes ONE per-row verdict per decided row ({rowId: "ok"|"wrong"|"unverifiable"}) and does
+// NOT change the printed aggregates, arm counters, exit code or baseline numbers. The falsifier
+// (falsify-erlang-oracle.ts) reads it. A row reads `ok` only when it is correct on the scoring arm AND:
+//   IDENTITY  the bound symbol's name is the call's own function name (and it lives in the file the
+//             call's module declares, for a remote call);
+//   EVIDENCE  the row's cited source line (corpus file + line_number) is non-blank and names the call's
+//             function leaf. A blanked/absent cited line reads UNVERIFIABLE, never OK.
+// That makes a repointed target (plant-target) and a blanked cited line (plant-text) observable; a bare
+// `target_symbol_id IS NOT NULL` check is blind to both.
 import Database from "better-sqlite3"
 import * as fs from "node:fs"
 import * as path from "node:path"
 
 const argv = process.argv.slice(2)
+const verdictIdx = argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? argv[verdictIdx + 1] : undefined
+if (verdictIdx >= 0 && !verdictsPath) throw new Error("--verdicts requires an output path")
+const positional = argv.filter(
+  (a, i) => !a.startsWith("--") && (verdictIdx < 0 || i !== verdictIdx + 1),
+)
 const dbPath =
-  argv[0] ?? ".tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db"
-const corpus = argv[1] ?? "<corpus-root>/bb_tests/repositories/rebar3"
+  positional[0] ?? ".tmp-erlang-first/projects/f542cf36820e749046766ff9bede22e70d5990e7/brain.db"
+const corpus = positional[1] ?? "<corpus-root>/bb_tests/repositories/rebar3"
 
 // ── the corpus, read by OUR OWN scanner (identical to oracle-erlang.ts) ────────────────────────────
 function walk(d: string, out: string[]) {
@@ -244,6 +272,81 @@ let a1 = 0, a1Miss = 0, a1With = 0, a1Un = 0, a1Resolvable = 0
 let a2 = 0, a2Miss = 0, a2With = 0, a2Un = 0, a2WrongTarget = 0
 // ARM 3 — control-open.
 let a3 = 0, a3Wrong = 0, a3Un = 0, a3Discriminating = 0
+// Sites where the STORE holds no call row at this line for this call's signature. ARM 2 scores them
+// as misses (the store emitted no row for the call) and DISCLOSES how many are line-attribution gaps
+// vs no row for the signature in the file at all. ARM 3 excludes them from the discriminating
+// population (the control had no row that could have bound) and discloses how many have a
+// same-signature row at another line.
+let a2NoRow = 0, a2NoRowFile = 0, a3NoRow = 0, a2OffLine = 0, a3OffLine = 0
+
+// ── VERDICT-MODE HELPERS (per-row ok | wrong | unverifiable) ──────────────────────────────────────
+// The falsifier plants two things: a repointed target symbol (store copy) and a blanked cited source
+// line (corpus copy). For either to be observable the verdict must read the corpus line and the bound
+// symbol's identity, not merely `target_symbol_id IS NOT NULL`. The scoring counters above are NOT
+// touched by this block; it only records a verdict per decided row.
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+/** One verdict per ROW. A row carries one (file, line) and one signature, so it can only be evidence
+ *  for one site's NAME, but the store can hold several rows for the same occurrence (62 decided sites
+ *  do: 4 ARM 2 sites whose duplicate row is the same row twice, and 58 ARM 3 sites that resolve to a
+ *  second same-signature row). The 8,658 decided sites therefore emit 8,600 distinct row ids — 58
+ *  site-emissions share a row id with another decided site (disclosed in the oracle's verdict line).
+ *  A conflicting second decision would mean the same row was both OK and WRONG, which is a bug — thrown. */
+const decide = (rid: string, v: Verdict): void => {
+  const prev = verdicts[rid]
+  if (prev !== undefined && prev !== v) {
+    throw new Error(`conflicting verdicts for row ${rid}: ${prev} then ${v}`)
+  }
+  verdicts[rid] = v
+}
+/** Which row ids each decided SITE emitted a verdict for, so the report can state exactly why the
+ *  verdict map (one entry per row) has fewer keys than the decided sites (the store holds several
+ *  rows for some single call occurrences, and one call text can occur twice on a line). */
+const siteRows = new Map<string, { arm: string; rids: string[] }>()
+const noteSite = (key: string, rid: string, arm: string): void => {
+  const slot = siteRows.get(key) ?? { arm, rids: [] }
+  slot.rids.push(rid)
+  siteRows.set(key, slot)
+}
+const isIdentChar = (c: string | undefined): boolean =>
+  c !== undefined &&
+  ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "@")
+/** Character-scan word match (no regex literal, lane rule): `name` occurs in `line` bounded by
+ *  non-identifier characters, so `map` does not match inside `maps` or `remap`. */
+function wordOccurs(line: string, name: string): boolean {
+  if (name.length === 0 || line.length < name.length) return false
+  let from = 0
+  for (;;) {
+    const at = line.indexOf(name, from)
+    if (at < 0) return false
+    const before = at > 0 ? line[at - 1] : undefined
+    const after = at + name.length < line.length ? line[at + name.length] : undefined
+    if (!isIdentChar(before) && !isIdentChar(after)) return true
+    from = at + 1
+  }
+}
+const linesByFile = new Map<string, string[] | null>()
+function sourceLines(rel: string): string[] | null {
+  if (!linesByFile.has(rel)) {
+    try { linesByFile.set(rel, fs.readFileSync(path.join(corpus, rel), "utf8").split("\n")) }
+    catch { linesByFile.set(rel, null) }
+  }
+  return linesByFile.get(rel)!
+}
+/** The cited source line, or null when the file/line cannot be read. */
+function citedLine(rel: string, ln: number | null): string | null {
+  const n = Number(ln)
+  if (!rel || !Number.isFinite(n) || n < 1) return null
+  const ls = sourceLines(rel)
+  if (!ls || n > ls.length) return null
+  return ls[n - 1]!
+}
+/** Evidence: the cited line is non-blank and names the call's function leaf. A blanked or missing
+ *  cited line is UNVERIFIABLE, never OK. */
+const evidenceOk = (rel: string, ln: number | null, fn: string): boolean => {
+  const l = citedLine(rel, ln)
+  return l !== null && l.trim().length > 0 && wordOccurs(l, fn)
+}
 
 // ── STRUCTURAL PROBES: is an arm's PASS even EXPRESSIBLE in this store? ────────────────────────────
 // A 100%-failing arm is not a wrong-rate, it is an ABSENT CHANNEL (the campaign's p1-absent-classes
@@ -294,6 +397,7 @@ for (const f of erlFiles) {
       (x) => x.type === "part_of" || x.type === "imports" || (x.targetExt ?? "").endsWith(".hrl"),
     )
     const spec = inc.replace(/^\.\//, "")
+    const incBase = spec.slice(spec.lastIndexOf("/") + 1)
     // AS-BOUND: a row whose target_symbol_id points at a symbol living in the include's .hrl.
     const boundRow = incRows.find((x) => {
       if (x.target === null || isContradiction(x)) return false
@@ -301,7 +405,11 @@ for (const f of erlFiles) {
       const tf = x.tFile ?? ""
       return tf === spec || tf.endsWith("/" + spec) || spec.endsWith("/" + tf)
     })
-    if (boundRow) { bump("BOUND"); continue }
+    if (boundRow) {
+      bump("BOUND")
+      decide(boundRow.id, evidenceOk(r, boundRow.line, incBase) ? "ok" : "unverifiable")
+      continue
+    }
     // WITHDRAWN: the row exists, the policy refused it.
     if (incRows.some((x) => isWithdrawn(x))) { a1With++; bump("WITHDRAWN"); continue }
     // The row exists but names only a string; is that string resolvable to a brain_file row? Reported
@@ -352,33 +460,142 @@ for (const f of erlFiles) {
   const inNonCall = (ln: number) => nonCallLine.has(ln)
   const lineOf = (idx: number) => raw.slice(0, idx).split("\n").length
 
+  /** Arity of the call whose `(` is at `openIdx`: comma count at depth 1, 0 for a genuinely empty arg
+   *  list. Used ONLY to break a tie when two same-line rows carry the same module and function at
+   *  different arities (5 such lines measured: filename:join/2+/1, maps:get/3+/2,
+   *  rebar_app_info:app_details/1+/2, string:trim/3+/1, lists:reverse/1+/2). It never excludes a row
+   *  that is the only same-signature row on the line, because the scanner's arity count and the store's
+   *  differ on 124 sites (list/fun/bitstring argument scanning). */
+  const arityAt = (txt: string, openIdx: number): number => {
+    let depth = 0
+    let commas = 0
+    let any = false
+    for (let k = openIdx; k < txt.length; k++) {
+      const c = txt[k]
+      if (c === "(" || c === "[" || c === "{") depth++
+      else if (c === ")" || c === "]" || c === "}") {
+        depth--
+        if (depth === 0) break
+      } else if (c === "," && depth === 1) commas++
+      if (c !== "(" && c !== " " && c !== "\t" && c !== "\n" && c !== "\r") any = true
+    }
+    return any ? commas + 1 : 0
+  }
+  /** Tie-break a non-empty candidate list: rows whose target_external is this call's rich spelling.
+   *  If exactly one candidate matches the computed arity, use it; otherwise keep the list (the row(s)
+   *  the store attributes to this line+signature are the evidence either way). */
+  const tieBreak = (list: Row[], spell: string, arity: number): Row[] => {
+    if (list.length <= 1) return list
+    const exact = list.filter((x) => (x.targetExt ?? "") === `${spell}/${arity}`)
+    return exact.length === 1 ? exact : list
+  }
+
   /** Score one decided call site against the store. `wantFile` is the file the target symbol must live
    *  in; a call row whose target lives anywhere else is a WRONG binding, not a pass. */
-  const scoreCall = (fn: string, wantFile: string, shape: string, line: number) => {
+  const scoreCall = (
+    fn: string,
+    wantFile: string,
+    shape: string,
+    line: number,
+    mod: string | null,
+    arity: number,
+  ) => {
     const callRows = fileRows.filter((x) => x.type === "calls")
-    // The row for THIS call site — by line when the store recorded one, else by name file-wide (the
-    // source oracle's CORRECTION 6 established that Erlang attributes a multi-line expression's call to
-    // the expression's start, so file-wide is the correct granularity for a file-scoped question).
-    const candidates = callRows.filter((x) => x.line === line || x.tName === fn || (x.targetExt ?? "").split(":")[1]?.startsWith(fn + "/"))
+    const siteKey = `${r}|${line}|${shape}`
+    const emit = (rid: string, v: Verdict): void => { noteSite(siteKey, rid, "arm2"); decide(rid, v) }
+    // THE ROW FOR THIS CALL SITE — SAME LINE AND SAME SIGNATURE. The first draft matched a row by line
+    // OR by name anywhere in the file ("the source oracle's CORRECTION 6 ... file-wide is the correct
+    // granularity for a file-scoped question"). That reasoning belongs to an EMISSION-FIDELITY oracle
+    // that asks whether an edge with this spelling exists in the file; it is WRONG for a store-binding
+    // oracle that asks what THIS call bound to. Measured on this store (site-keyed before/after
+    // crosswalk, 2026-12-15), the file-wide fallback manufactured:
+    //   * 1 FALSE WRONG — r3_hex_api.erl:103 calls r3_hex_http:request/5 (store row unbound at 103);
+    //     the fallback matched the LOCAL `request` row at line 26 bound to line 95 and called it a wrong
+    //     target. No row at the site says the store bound it; the site is a MISS, not a mis-binding.
+    //   * 5 FALSE OKS — rebar_test_utils.erl:247,249 (top_level_deps rows at 222/228/234),
+    //     binomial_heap.erl:51,53 (merge rows at 55/62), providers.erl:237 (get_providers_by_namespace
+    //     row at 239): the site line has no row, the fallback bound it to a same-name row elsewhere.
+    // A store-binding question is answered by the row the store attributes to THAT line. If the store
+    // made no row for this call at this line (no row at this line with this signature), the call went
+    // unbound by this oracle's standard and is scored a MISS; whether the row exists at another line or
+    // not at all is disclosed separately, so a line-attribution gap is never hidden inside a total.
+    //   remote `mod:fn`: same-line row whose `target_external` is `mod:fn/<arity>` or `mod:fn`
+    //   local  `fn`    : same-line row whose `target_external` is `fn/<arity>` or `fn` (no colon)
+    // The shape is kept for the offense line; module is null for a local call.
+    const sameLine = callRows.filter((x) => x.line === line)
+    // Match MODULE + FUNCTION (a same-line row whose spelling names this call's module and function).
+    // Arity is NOT required to match: the store's call rows are `mod:fn/<arity>`, and the scanner's
+    // own arity count disagrees with the store's on 124 sites (list/fun/bitstring argument scanning),
+    // so requiring arity would turn real same-line rows into false no-row exclusions. Where a line
+    // holds two arities of one `mod:fn` (5 lines measured: filename:join/2+/1, maps:get/3+/2,
+    // rebar_app_info:app_details/1+/2, string:trim/3+/1, lists:reverse/1+/2), tieBreak below narrows
+    // to the row whose target_external equals `<shape>/<arity>`; store and scanner arity agree on
+    // all 5, leaving 0 ambiguous candidates.
+    const candidates = tieBreak(
+      sameLine.filter((x) => {
+        const te = x.targetExt ?? ""
+        if (mod !== null) return te === shape || te.startsWith(shape + "/")
+        return te === fn || te.startsWith(fn + "/")
+      }),
+      mod !== null ? shape : fn,
+      arity,
+    )
+    if (candidates.length === 0) {
+      // NO SAME-LINE ROW FOR THIS CALL SIGNATURE. The store made no claim at this line: either it
+      // attributed the call to ANOTHER line of this file (line-attribution gap) or it emitted no row
+      // for this call at all (analyzer omission, e.g. a list-comprehension call site). Both are scored
+      // as a MISS, exactly as the pre-strict oracle scored a site that had no row anywhere; the two
+      // sub-buckets are COUNTED SEPARATELY below so the reader can see how much is line attribution.
+      a2NoRow++
+      const offLine = callRows.some((x) => {
+        const te = x.targetExt ?? ""
+        if (mod !== null) return te === shape || te.startsWith(shape + "/")
+        return te === fn || te.startsWith(fn + "/")
+      })
+      if (offLine) a2OffLine++
+      else a2NoRowFile++
+      a2Miss++
+      bump("NEVER_BOUND")
+      offenses.push({
+        arm: 2, file: r, line, shape,
+        why: offLine
+          ? "no call row for this signature at this line (a same-signature row exists at another line)"
+          : "no call row for this signature in this file (analyzer emitted none)",
+      })
+      return
+    }
     const live = candidates.filter((x) => !isWithdrawn(x) && !isContradiction(x))
     const ok = live.find(
       (x) => x.target !== null && x.tName === fn && (x.tFile === wantFile || (x.tFile ?? "").endsWith("/" + wantFile)),
     )
-    if (ok) { bump("BOUND"); return }
+    if (ok) {
+      bump("BOUND")
+      // VERDICT: bound on the scoring arm; ok needs EVIDENCE (the cited line names the leaf) AND
+      // IDENTITY (the bound symbol is the declared name in the module's file — the same conditions the
+      // scoring arm just checked). A blank/repointed row is a contradiction, not ok.
+      emit(ok.id, evidenceOk(r, line, fn) ? "ok" : "unverifiable")
+      return
+    }
     if (candidates.some((x) => isWithdrawn(x))) { a2With++; bump("WITHDRAWN"); return }
-    const wrong = live.find((x) => x.target !== null && x.tName === fn && x.tFile !== wantFile)
+    // Any bound row for THIS line and THIS signature that is not the correct target is a WRONG binding:
+    // either the right name in the wrong file, or `target_symbol_id` pointing at a declaration that is
+    // not the called function at all (the repointed-target shape the plant-target arm creates).
+    const wrong = live.find((x) => x.target !== null)
     if (wrong) {
       a2WrongTarget++
       bump("WRONG")
-      offenses.push({ arm: 2, file: r, line, shape, why: `bound to ${wrong.tFile} (${wrong.tQual ?? wrong.tName}) — expected ${wantFile}` })
+      offenses.push({ arm: 2, file: r, line, shape, why: `bound to ${wrong.tFile} (${wrong.tQual ?? wrong.tName}) — expected ${wantFile}:${fn}` })
+      emit(wrong.id, evidenceOk(r, line, fn) ? "wrong" : "unverifiable")
       return
     }
     a2Miss++
-    if (callRows.length === 0) bump("NEVER_BOUND"); else bump("NEVER_BOUND")
+    bump("NEVER_BOUND")
     offenses.push({
       arm: 2, file: r, line, shape,
-      why: candidates.length === 0 ? "no call row at this site or name" : "call row exists, no target_symbol_id bound",
+      why: sameLine.length === 0 ? "no call row at this site or name" : "call row exists, no target_symbol_id bound",
     })
+    // The unbound row(s) for this line+signature carry the verdict: a miss is WRONG.
+    for (const x of candidates) emit(x.id, evidenceOk(r, line, fn) ? "wrong" : "unverifiable")
   }
 
   for (const mm of text.matchAll(/(?<![A-Za-z0-9_@:])([a-z][A-Za-z0-9_@]*)\s*:\s*([a-z][A-Za-z0-9_@]*)\s*\(/g)) {
@@ -394,23 +611,61 @@ for (const f of erlFiles) {
       const localSameName = new RegExp(`(?<![A-Za-z0-9_@:?])${fn}\\s*\\(`).test(thisLine)
       if (localSameName) { a3--; a3Un++; continue }
       const sameLine = fileRows.filter((x) => x.type === "calls" && x.line === ln)
-      if (sameLine.length === 0) { a3--; a3Un++; continue }
+      // STRICT SAME-LINE SIGNATURE: the row for THIS external call is the same-line row whose
+      // `target_external` is `mod:fn/<arity>` or `mod:fn` (same rule as ARM 2). `lists:map` is not
+      // adjudicated by a same-line row for `lists:map` when that row belongs to a different function.
+      const cands = tieBreak(
+        sameLine.filter((x) => {
+          const te = x.targetExt ?? ""
+          return te === `${mod}:${fn}` || te.startsWith(`${mod}:${fn}/`)
+        }),
+        `${mod}:${fn}`,
+        arityAt(text, at + mm[0]!.length - 1),
+      )
+      if (cands.length === 0) {
+        a3--; a3Un++; a3NoRow++
+        const fileHas = fileRows.some((x) => {
+          if (x.type !== "calls") return false
+          const te = x.targetExt ?? ""
+          return te === `${mod}:${fn}` || te.startsWith(`${mod}:${fn}/`)
+        })
+        if (fileHas) a3OffLine++
+        continue
+      }
       a3Discriminating++
+      const a3key = `${r}|${ln}|${mod}:${fn}`
+      const emit3 = (rid: string, v: Verdict): void => { noteSite(a3key, rid, "arm3"); decide(rid, v) }
       // CORRECTION 3b, RE-APPLIED HERE. The first draft of THIS file asked whether ANY bound row sat on
       // the line — and that is precisely the mistake the source oracle's correction 3b already paid for:
       // `cth_retry.erl:152` is `... expand_groups(lists:reverse(Groups)) ...`, one line carrying a
       // CORRECT BOUND local call `expand_groups` and a CORRECT external `lists:reverse`. Scoring the line
       // instead of the FUNCTION condemned a correct binding 446 times. The question ARM 3 asks is
       // narrower: was THIS external function name bound to a project symbol? Only a bound row whose
-      // target NAME is this `fn` is the bindable shape.
-      const bound = sameLine.find(
-        (x) => x.tName === fn && !isContradiction(x) && !isWithdrawn(x),
+      // target NAME is this `fn` — among the rows for THIS signature — is the bindable shape.
+      // Every candidate row IS a same-line row for THIS external `mod:fn` signature, so any candidate
+      // that carries a target_symbol_id (and is not a contradiction or withdrawn) is this external
+      // call bound to a project symbol — regardless of the target's name (a bound candidate to a
+      // DIFFERENT symbol is the repointed shape the plant-target arm creates).
+      const bound = cands.find(
+        (x) => x.target !== null && !isContradiction(x) && !isWithdrawn(x),
       )
       if (bound) {
         a3Wrong++
         bump("WRONG")
         offenses.push({ arm: 3, file: r, line: ln, shape: `${mod}:${fn}(`, why: `BOUND to ${bound.tFile}:${bound.tName} — an external call bound to a project symbol` })
-      } else bump("BOUND")
+        emit3(bound.id, evidenceOk(r, ln, fn) ? "wrong" : "unverifiable")
+      } else {
+        bump("BOUND")
+        // The discriminating row (the unique same-line row for this signature) is the row that
+        // carries the verdict: unbound to the project is the control-open PASS, provided its cited
+        // line still names the leaf. A planted target on that row's target_symbol_id is a WRONG bind.
+        for (const x of cands) {
+          if (isContradiction(x)) { emit3(x.id, evidenceOk(r, ln, fn) ? "wrong" : "unverifiable"); continue }
+          if (isWithdrawn(x)) continue // held out of DECIDED (not in the denominator)
+          if (x.target !== null) { emit3(x.id, evidenceOk(r, ln, fn) ? "wrong" : "unverifiable"); continue }
+          emit3(x.id, evidenceOk(r, ln, fn) ? "ok" : "unverifiable")
+        }
+      }
       continue
     }
     if (owners.length > 1) { a2Un++; continue }
@@ -420,7 +675,7 @@ for (const f of erlFiles) {
     const a2LineText = raw.split("\n")[a2Line - 1] ?? ""
     if (inNonCall(a2Line) || /::|=>/.test(a2LineText)) { a2Un++; continue }
     a2++
-    scoreCall(fn, owners[0]!.file, `${mod}:${fn}`, a2Line)
+    scoreCall(fn, owners[0]!.file, `${mod}:${fn}`, a2Line, mod, arityAt(text, at + mm[0]!.length - 1))
   }
 
   if (m && m.name && !BIFS.has(m.name)) {
@@ -453,7 +708,9 @@ for (const f of erlFiles) {
         }
       }
       a2++
-      scoreCall(fn, m.file, `${m.name}:${fn} (local)`, ln)
+      let openLocal = at + fn.length
+      while (openLocal < text.length && text[openLocal] !== "(") openLocal++
+      scoreCall(fn, m.file, `${m.name}:${fn} (local)`, ln, null, arityAt(text, openLocal))
     }
   }
 }
@@ -494,8 +751,10 @@ console.log(
 )
 console.log(`  ARM 2 plant-plant  : ${a2Decided} decided · ${a2Miss} not bound + ${a2WrongTarget} bound to the WRONG symbol · ${a2With} WITHDRAWN, excluded from the denominator`)
 console.log(`      (call sites visited: ${a2} = ${a2Decided} decided + ${a2With} WITHDRAWN; trap 3)`)
+console.log(`      (of the ${a2Decided} decided sites, ${a2NoRow} have NO same-line row for their signature and are scored as misses: ${a2OffLine} have a same-signature row at ANOTHER line, ${a2NoRowFile} have no row for the signature in the file at all — analyzer omissions, counted, not hidden)`)
 console.log(`  ARM 3 control-open : ${a3} decided · ${a3Wrong} external call bound to a project symbol`)
 console.log(`      (ARM 3 discriminating population: ${a3Discriminating} rows where a call row existed at this line)`)
+console.log(`      (ARM 3 excluded ${a3NoRow} other external sites that had NO same-line row for their signature: ${a3OffLine} have a same-signature row at ANOTHER line, ${a3NoRow - a3OffLine} have no row for the signature in the file — they cannot bind because no row existed to bind)`)
 console.log(`  ARM 4 self-contradiction (BOUND and isExternalTarget): ${contradictions.length} store-wide, ${contradictionCalls.length} calls, ${contradictionsInCorpus} in corpus paths`)
 console.log(`  undecidable (excluded, not folded in): ARM1 ${a1Un} · ARM2 ${a2Un}`)
 console.log("")
@@ -512,10 +771,28 @@ for (const n of [1, 2, 3] as const) {
 }
 console.log("")
 console.log(`  DECIDED ${decided} · WRONG ${wrong} · wrong-rate ${Number.isNaN(rate) ? "n/a" : rate.toFixed(3) + "%"} · WITHDRAWN ${withdrawn}`)
+{
+  const okV = Object.values(verdicts).filter((v) => v === "ok").length
+  const wrongV = Object.values(verdicts).filter((v) => v === "wrong").length
+  const unvV = Object.values(verdicts).filter((v) => v === "unverifiable").length
+  const slots = [...siteRows.values()]
+  const emissions = slots.reduce((a, s2) => a + s2.rids.length, 0)
+  const dupPairs = slots.filter((s2) => new Set(s2.rids).size < s2.rids.length)
+  const dupByArm = { arm2: 0, arm3: 0 }
+  for (const s2 of dupPairs) dupByArm[s2.arm === "arm2" ? "arm2" : "arm3"]++
+  const twoRowSlots = slots.filter((s2) => new Set(s2.rids).size > 1)
+  console.log(
+    `  VERDICTS emitted: ${Object.keys(verdicts).length} row verdicts (${okV} ok · ${wrongV} wrong${unvV > 0 ? ` · ${unvV} unverifiable` : ""}) for ${emissions} decided call occurrences ` +
+    `(${decided - emissions} decided sites are ARM 2 no-row misses and emit none); ` +
+    `${dupPairs.length} occurrences share a row with another occurrence (${dupByArm.arm3} ARM 3 + ${dupByArm.arm2} ARM 2 identical call texts on one line, one row), ` +
+    `and ${twoRowSlots.length} lines carry two arity-distinct rows for two same-name calls (consume both rows).`,
+  )
+}
 const quotable = decided >= 500
 console.log(
   quotable
     ? `  VERDICT: ${decided} decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (${withdrawn}) excluded and named.`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the floor is >=500.`,
 )
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 process.exit(0)

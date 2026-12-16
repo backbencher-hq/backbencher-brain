@@ -6,32 +6,35 @@ erlang STORE-BINDING oracle — criterion 4
 
   ARM 1 plant-target : 0 decided · 0 corpus include NOT bound to its file
       ARM 1 IS ABSENT, NOT WRONG: the store holds 281 include rows and ZERO are bound, because no .hrl carries a file-identity symbol to bind to (0 ordinary file-identity symbols among .hrl files). An include CANNOT be bound in this store's symbol space — absence, not error. Its 294 rows are counted undecidable and excluded from DECIDED.
-  ARM 2 plant-plant  : 1110 decided · 45 not bound + 1 bound to the WRONG symbol · 5478 WITHDRAWN, excluded from the denominator
-      (call sites visited: 6588 = 1110 decided + 5478 WITHDRAWN; trap 3)
-  ARM 3 control-open : 7599 decided · 0 external call bound to a project symbol
-      (ARM 3 discriminating population: 7599 rows where a call row existed at this line)
+  ARM 2 plant-plant  : 1132 decided · 73 not bound + 0 bound to the WRONG symbol · 5456 WITHDRAWN, excluded from the denominator
+      (call sites visited: 6588 = 1132 decided + 5456 WITHDRAWN; trap 3)
+      (of the 1132 decided sites, 58 have NO same-line row for their signature and are scored as misses: 25 have a same-signature row at ANOTHER line, 33 have no row for the signature in the file at all — analyzer omissions, counted, not hidden)
+  ARM 3 control-open : 7584 decided · 0 external call bound to a project symbol
+      (ARM 3 discriminating population: 7584 rows where a call row existed at this line)
+      (ARM 3 excluded 605 other external sites that had NO same-line row for their signature: 63 have a same-signature row at ANOTHER line, 542 have no row for the signature in the file — they cannot bind because no row existed to bind)
   ARM 4 self-contradiction (BOUND and isExternalTarget): 1 store-wide, 0 calls, 1 in corpus paths
   undecidable (excluded, not folded in): ARM1 294 · ARM2 800
 
   WITHDRAWN bucket (refused-r1-bare-leaf-unscoped — bound then WITHDRAWN, defect 4b):
-      reachable by these arms: ARM1 0 · ARM2 5478 · store-wide 7449 rows
+      reachable by these arms: ARM1 0 · ARM2 5456 · store-wide 7449 rows
       NOT scored as wrong and NOT in the denominator — a refusal is not a mis-binding.
 
   ARM 1 offending rows (showing 0 of 0):
       (none)
-  ARM 2 offending rows (showing 10 of 46):
+  ARM 2 offending rows (showing 10 of 73):
+      apps/rebar/src/rebar_dir.erl:282  rebar_opts:get  — no call row for this signature at this line (a same-signature row exists at another line)
+      apps/rebar/src/rebar_erlc_compiler.erl:252  rebar_dir:extra_src_dirs  — no call row for this signature at this line (a same-signature row exists at another line)
+      apps/rebar/src/rebar_erlc_compiler.erl:252  rebar_app_info:opts  — no call row for this signature at this line (a same-signature row exists at another line)
+      apps/rebar/src/rebar_erlc_compiler.erl:631  rebar_opts:get  — no call row for this signature at this line (a same-signature row exists at another line)
+      apps/rebar/src/rebar_erlc_compiler.erl:637  rebar_opts:get  — no call row for this signature at this line (a same-signature row exists at another line)
       apps/rebar/src/rebar_fetch.erl:22  rebar_resource_v2:lock  — call row exists, no target_symbol_id bound
       apps/rebar/src/rebar_fetch.erl:91  rebar_resource_v2:needs_update  — call row exists, no target_symbol_id bound
-      apps/rebar/src/rebar_git_resource.erl:133  rebar_uri:scheme_defaults  — no call row at this site or name
+      apps/rebar/src/rebar_git_resource.erl:133  rebar_uri:scheme_defaults  — no call row for this signature in this file (analyzer emitted none)
       apps/rebar/src/rebar_hex_repos.erl:72  rebar_hex_repos:anon_repo_config (local)  — call row exists, no target_symbol_id bound
       apps/rebar/src/rebar_pkg_resource.erl:299  rebar_hex_repos:anon_repo_config  — call row exists, no target_symbol_id bound
-      apps/rebar/src/rebar_prv_clean.erl:95  rebar_compiler:clean  — call row exists, no target_symbol_id bound
-      apps/rebar/src/rebar_prv_completion.erl:69  rebar_completion:generate  — call row exists, no target_symbol_id bound
-      apps/rebar/src/rebar_prv_cover.erl:373  rebar_app_info:ebin_dir  — no call row at this site or name
-      apps/rebar/src/rebar_prv_local_upgrade.erl:137  rebar_utils:get_proxy_auth  — no call row at this site or name
-      apps/rebar/src/rebar_prv_packages.erl:52  rebar_packages:get  — call row exists, no target_symbol_id bound
   ARM 3 offending rows (showing 0 of 0):
       (none)
 
-  DECIDED 8709 · WRONG 46 · wrong-rate 0.528% · WITHDRAWN 5478
-  VERDICT: 8709 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (5478) excluded and named.
+  DECIDED 8716 · WRONG 73 · wrong-rate 0.838% · WITHDRAWN 5456
+  VERDICTS emitted: 8600 row verdicts (8585 ok · 15 wrong) for 8658 decided call occurrences (58 decided sites are ARM 2 no-row misses and emit none); 58 occurrences share a row with another occurrence (54 ARM 3 + 4 ARM 2 identical call texts on one line, one row), and 4 lines carry two arity-distinct rows for two same-name calls (consume both rows).
+  VERDICT: 8716 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (5456) excluded and named.

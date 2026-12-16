@@ -1,0 +1,76 @@
+{
+ "note": "site-keyed before/after crosswalk of the file-wide (8,709) and strict same-line (8,716) erlang store-binding oracle runs; key = <file>|<line>|<shape>; counts are UNIQUE site keys, except emitHistogram which counts EMISSIONS",
+ "oldEmits": {
+  "arm2": {
+   "ok": 1064,
+   "miss": 45,
+   "wrong": 1
+  },
+  "arm3": {
+   "site": 7599
+  },
+  "withdrawn": {
+   "withdrawn": 5478
+  }
+ },
+ "newEmits": {
+  "arm2": {
+   "ok": 1059,
+   "noRow": 58,
+   "miss": 15
+  },
+  "arm3": {
+   "site": 7584
+  },
+  "withdrawn": {
+   "withdrawn": 5456
+  }
+ },
+ "oldUniqueSites": {
+  "arm2": {
+   "ok": 1060,
+   "miss": 37,
+   "wrong": 1
+  },
+  "arm3": {
+   "site": 7541
+  },
+  "withdrawn": {
+   "withdrawn": 5462
+  }
+ },
+ "newUniqueSites": {
+  "arm2": {
+   "ok": 1055,
+   "noRow": 50,
+   "miss": 15
+  },
+  "arm3": {
+   "site": 7526
+  },
+  "withdrawn": {
+   "withdrawn": 5440
+  }
+ },
+ "transitionsArm2": {
+  "ok -> ok": 1055,
+  "miss -> miss": 13,
+  "miss -> noRow": 24,
+  "wrong -> miss": 1,
+  "ok -> noRow": 5
+ },
+ "transitionsArm3": {
+  "site -> site": 7526,
+  "site -> ABSENT": 15
+ },
+ "transitionsWithdrawn": {
+  "withdrawn -> withdrawn": 5440,
+  "withdrawn -> ABSENT": 22
+ },
+ "newArm2NoRowSources": {
+  "old-withdrawn": 21,
+  "old-arm2:miss": 24,
+  "old-arm2:ok": 5
+ },
+ "newOnlyArm2Sites": []
+}
