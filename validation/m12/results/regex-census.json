@@ -2,17 +2,16 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-12-15T23:44:18.652Z",
+  "generatedAt": "2026-12-16T03:02:59.622Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 5,
+  "totalRegexUsages": 4,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 5
+    "needs_review": 4
   },
   "byReceiverCategory": {
-    "identifier": 1,
     "other": 4
   },
   "perFile": [
@@ -61,23 +60,6 @@
           "operation": "replace",
           "receiver": "String(projectRoot).replace(/\\\\/g, \"/\")",
           "receiverCategory": "other",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-r-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-r-analyzer.ts",
-          "line": 1107,
-          "column": 63,
-          "source": "/^[A-Za-z.][A-Za-z0-9._]*$/",
-          "operation": "test",
-          "receiver": "text",
-          "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
         }
