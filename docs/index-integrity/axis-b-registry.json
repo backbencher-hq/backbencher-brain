@@ -692,7 +692,23 @@
         }
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.cpp = .tmp-c-family/bb-cpp-fmt (fmt); the 70,744-resolved nlohmann store is .tmp-c-family/bb-cpp-nlohmann-scoped",
-      "_resolvedConsistency": "registry resolved 70,744 = nlohmann store; fleet16 cpp resolved 27,139 = fmt store. Different corpora, both complete; the rate 0.14% belongs to nlohmann only."
+      "_resolvedConsistency": "registry resolved 70,744 = nlohmann store; fleet16 cpp resolved 27,139 = fmt store. Different corpora, both complete; the rate 0.14% belongs to nlohmann only.",
+      "denominatorDefect": "REFUTATION-ONLY CHECKER: script/xl/verify/run-cpp.mts emits OK=0 (by design: 'OK is 0. These are refutation rules, so a row that cannot be refuted is UNVERIFIABLE, never OK'), so both published rates are wrong/RESOLVED, not wrong/(ok+wrong): fmt 86/26,850 = 0.32% and nlohmann 102/70,744 = 0.14% are 86 and 102 of the RESOLVED rows with 0 OK and 0 decided (OK+WRONG = 86 / 102). A contract wrong_rate over DECIDED is NOT COMPUTABLE from this instrument. Verified by Lead 2026-12-15 by re-running run-cpp.mts on the fmt store: TOTAL 26,850 resolved, 0 OK, 86 WRONG, 26,762 UNVERIFIABLE, 2 NOSRC; wrong = 86 of 26,850 (0.32%). The instrument DOES have a falsifier (falsify-cpp.mts) which plants wrong rows and confirms they are caught; the gap is the affirm column, not the rule.",
+      "measuredAt": "2026-12-10/2026-12-14 (evidence pages); re-run read-only by Lead 2026-12-15 (fmt: 86/26,850 confirmed, OK=0)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "refutation-only checker: rates are wrong/resolved (fmt 86/26,850, nlohmann 102/70,744) with 0 OK and 0 decided; wrong_rate over DECIDED is not computable from this instrument, so criterion 7's contract denominator fails. Also corpus mismatch: registry top-level rate is nlohmann's while STORES.cpp measures fmt (corpora object added); C++ has no ten-criteria page; GAP 2,954 (fmt) / 5,811 (nlohmann) not itemized.",
+      "criterionStatus": {
+        "1-no-unknown": "NOT MEASURED (GAP 2,954 fmt / 5,811 nlohmann not itemized)",
+        "2-no-unexplained": "NOT MEASURED",
+        "3-no-ambiguous": "NOT MEASURED",
+        "4-no-absent": "NOT MEASURED",
+        "5-both-directions": "NOT MEASURED",
+        "6-all-kinds": "NOT MEASURED",
+        "7-resolved-correctly": "FAIL on the contract denominator: refutation-only checker gives 0 OK / 0 decided; rates are wrong/resolved, not wrong/(ok+wrong). Falsifier exists (falsify-cpp.mts) and catches planted wrongs.",
+        "8-no-regex": "NOT MEASURED here (check run-cpp/lib-verify for source reading; the verifier READS SOURCE LINES - declared source-reading instrument)",
+        "9-best-perf": "NOT MEASURED",
+        "10-coverage": "stated: fmt 26,850/32,674 = 82.2%; nlohmann 70,744/83,282 = 85.0%"
+      }
     },
     "csharp": {
       "wrongRate": 3.4e-05,
