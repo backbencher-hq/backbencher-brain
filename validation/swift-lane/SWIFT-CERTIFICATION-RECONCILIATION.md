@@ -368,3 +368,55 @@ Committed only this lane's files by explicit path (no live-store write, no `bb i
   1,164, 15 false-WRONG / 60 genuine split, measure-script provenance note, commit list.
 Sibling `swift-owner` owns `validation/swift-lane/SWIFT-INDEPENDENT-VERIFY-2026-12-15.md`; it was
 read, not edited. Temp copies (`tmp/swift-lane16/`) are scratch and not committed.
+
+---
+
+## 7. THE ROUND-12 PASS WAS APPLIED TO THE LIVE STORE — 2026-12-15 ~00:50 EST (Lead)
+
+After the copy verification above, the Lead applied `applySwiftRound12Scope` to the live store
+`.tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db` (quiescent: no
+`.index.lock`, WAL 0; backup taken first at `.tmp-un8/pre-r12-backup.db`, 371 MB), in one
+transaction, then ran it a second time:
+
+```
+RUN1 {"scannedBound":4621,"keptBound":1120,"withdrawnBound":3501,"scannedUnbound":4542,"bound":578,
+      "disposedDecorates":700,"leftUnbound":3264,
+      "reasonCounts":{"withdraw:nested-target":3456,"withdraw:module-visibility-invalid":30,
+                      "withdraw:leaf-not-on-row-line":15,
+                      "unbound:decorates-disposed-by-kind":700,"unbound:no-visible-top-level":2901,
+                      "unbound:member-access-mixed":42,"unbound:member-access-all-qual":318,
+                      "unbound:leaf-not-on-row-line":3}}
+RUN2 {"scannedBound":1120,"keptBound":1120,"withdrawnBound":0,"bound":0,"disposedDecorates":0,...}
+```
+
+| measure | before r12 | after r12 (live) |
+|---|---:|---:|
+| whole-store resolved | 17,732 | **14,809** |
+| swift-symbol resolved | 11,515 | **8,592** |
+| `swift-module-scope-r12` bound | 0 | **578** |
+| withdrawn (`r12Withdrawn=1`) | 0 | **3,501** |
+| stale `premiseMismatch` on bound rows | 578 | **0** |
+| contract (swift-symbol 19,339) | 11,515 + 2,009 + 6,260 + 0 | **8,592 + 1,621 + 5,625 + 3,501** |
+
+Contract closes: 19,339 = 8,592 resolved + 1,621 external (declared-external) + 5,625 by_design +
+3,501 GAP. 0 dangling; 578 bound carry basis `swift-module-scope-r12`; the 60 genuine / 75
+instrument WRONG rows are unchanged.
+
+**Rate re-measured on the live post-r12 store** (`validation/swift-lane/verify_swift_population.py
+<db> .corpus3/swift-alamofire`; output `validation/swift-lane/results-after-r12-2026-12-15.txt`):
+
+```
+resolved 14,809 · contains excluded 22,139 · checkable 5,480
+OK 5,328 · WRONG 75 · UNVERIFIABLE 0 · NOT-SWIFT 77
+WRONG RATE 1.388% over 5,403 decided
+```
+
+Same 75 rows (63 property + 11 class + 1 struct; 15 confirmed-false verdicts, 60 genuine = 1.11%),
+but the decided denominator dropped from 8,326 to 5,403 because the 3,501 unsound binds were
+withdrawn — the AFTER-copy figure 75/5,403 = 1.388% is now the LIVE figure. The recorded 0.901%
+(75/8,326) described the pre-r12 store and is superseded.
+
+Still open after this: the 4,587 mislabelled r1 rows (criterion 1; now 3,264 symbol left + 45
+file-level plus the 700 decorates + 578 bound), criterion 5 one-way direction, the 60 genuine
+WRONG rows, criterion 2 strict reasonCode, and r12 is still NOT wired into
+`parallel-indexer.ts` / `apply-guards.ts` (it was applied standalone by the Lead).
