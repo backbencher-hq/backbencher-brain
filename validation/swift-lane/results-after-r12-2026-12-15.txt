@@ -1,0 +1,22 @@
+store            : .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db
+edges            : 110,268
+resolved         : 14,809  (13.4%)
+corpus root      : .corpus3/swift-alamofire
+contains rows    : 22,139   (EXCLUDED - both ends are declarations already held)
+checkable rows   : 5,480
+sampled          : 5,480   (every 1th row in id order)
+
+────────────────────────────────────────────────────────────────────────────────────────────
+OK              5328
+WRONG             75
+UNVERIFIABLE       0   (never counted as OK)
+NOT-SWIFT         77   (excluded: a non-swift target is not a swift binding question)
+────────────────────────────────────────────────────────────────────────────────────────────
+WRONG RATE    1.39%   over 5403 decided rows in a 5480-row sample
+              drawn from 5,480 checkable resolved rows
+
+  WRONG calls        Source/Core/DataStreamRequest.swift:389 -> Source/Core/DataStreamRequest.swift non-callable property 'request' used as a call; declared 'public let request: URLRequest?'
+  WRONG calls        Source/Core/DataStreamRequest.swift:431 -> Source/Core/DataStreamRequest.swift non-callable property 'request' used as a call; declared 'public let request: URLRequest?'
+  WRONG calls        Source/Core/DataStreamRequest.swift:213 -> Source/Core/DataStreamRequest.swift non-callable property 'request' used as a call; declared 'public let request: URLRequest?'
+  WRONG calls        Source/Core/Request.swift:344 -> Source/Core/Request.swift non-callable property 'request' used as a call; declared 'public var request: URLRequest? { lastRequest }'
+  WRONG calls        Source/Core/Request.swift:482 -> Source/Core/Request.swift non-callable property 'request' used as a call; declared 'public var request: URLRequest? { lastRequest }'

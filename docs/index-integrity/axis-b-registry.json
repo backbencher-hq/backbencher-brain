@@ -380,15 +380,15 @@
       "decidedClosure": "96121 OK + 0 WRONG = 96121 decided; unverifiable 3847; examined 99968"
     },
     "swift": {
-      "wrongRate": 0.009008,
+      "wrongRate": 0.013881,
       "wrong": 75,
-      "resolved": 8326,
+      "resolved": 5403,
       "corpus": "Alamofire/Alamofire.git|e2b7fd (store .tmp-un8/swift; the old \"swift (Foundation/apple-platform)\" label was wrong - that is the domain of the imports, not the corpus)",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "A GAP of 0 that is fully explained is a stronger claim than a clean zero, and 4,542 rows in a decided column carrying no decision are the honest measure of what remains. Both java defects tested and found structurally ABSENT with reasons: all 2,009 external targets are BARE (0 dotted/slashed/coloned) and carry externalReason=claimed-key-promoted, which reads a KEY not a prefix; and qualified_name being bare is inert because 0 relationships carry a dotted target, so the set is empty because the POPULATION is, not because the key is wrong.",
-      "judgedPopulation": 8326,
+      "judgedPopulation": 5480,
       "verifier": "validation/swift-lane/verify_swift_population.py",
       "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)",
       "evidence": "validation/swift-lane/SWIFT-CERTIFICATION-RECONCILIATION.md; validation/swift-lane/SWIFT-NONCALLABLE-PROPERTY.md",
@@ -428,7 +428,7 @@
         "net": 0.648
       },
       "criterion2ReadingNote": "GAP is 0, so criterion 2 passes vacuously under BOTH readings. The registry carries no criterionStatus block for swift; the evidence is validation/swift-lane/SWIFT-WHOLE-POPULATION.md and the falsifier falsify_swift_population.py.",
-      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. Not certifiable on the current store. Criteria: 1 FAIL (4,587 mislabelled rows: 4,542 symbol-sourced + 45 file-level under refused-r1-bare-leaf-unscoped; guard at parallel-indexer.ts:4530/call 12880); 5 FAIL (resolved prod->test 0 but direction is one-way, test->prod 2,823); 7 FAIL on the current rate 75/8,326 = 0.901% (63 genuine = 0.757% after 12 constructor false-WRONGS; 2.01% stale; arms 60/60, 40/40 recorded not re-run). Criterion 2 PASS class-level / FAIL strict reasonCode (4,682/8,269). Round-12 narrow pass copy-tested only (3,501 unsound module-scope binds withdrawn: nested 3,456 + module-visibility 30 + leaf-not-on-line 15, 578 bound, 700 decorates re-disposed; GAP 0->3,501; RAW 58.2%->43.4%, NET 64.8%->48.3%; falsifier 14/14; idempotent); NOT wired into parallel-indexer.ts; live store untouched. Shipped module-scope restore: 4,651 basis rows / 4,621 bound; 768 invalid under strict module/visibility audit (710 = 768 - 58 notimported-public); nested-target member-access 3,365 (3,283 all-qual + 82 mixed).",
+      "decisionStateReason": "re-measured 2026-12-15 ~01:00 EST after the round-12 narrow module-scope pass was APPLIED to the live store (backup .tmp-un8/pre-r12-backup.db): withdrew 3,501 unsound module-scope binds (3,456 nested + 30 module-visibility + 15 leaf-not-on-row-line), kept 1,120, bound 578 provable r1 rows (basis swift-module-scope-r12), re-disposed 700 decorates; resolved 17,732 -> 14,809; stale premiseMismatch on bound rows 0; idempotent (RUN2 0). Rate re-measured: 75 WRONG of 5,403 decided = 1.388% (was 75/8,326 = 0.901% on the pre-r12 store; same 75 rows \u2014 63 genuine + 12 constructor false-WRONGS). NOT-DONE: criteria 1 (4,587 mislabelled rows remain r1-refused), 5 (one-way direction), 7 (1.388%) fail; criterion 2 strict reasonCode fails; the 60 genuine wrong rows remain.",
       "criterion1Note": "FAIL on the lane's own statement (4,587 mislabelled by_design rows: 4,542 symbol + 45 file); GAP=0 is a completeness claim, not a correctness claim.",
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.swift = .tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db (status complete, 157 files, built 2026-12-09)",
       "decidedDenominator": {
@@ -439,20 +439,18 @@
         "contractRate": 0.020123,
         "note": "SWIFT-NONCALLABLE-PROPERTY.md: decided 3,727 = 3,652 OK + 75 WRONG; examined/checkable 3,804. The stored `resolved` field holds the OK count (3,652), not decided (3,727); wrongRate 75/3,727 = 2.012% closes but the field is mislabelled."
       },
-      "decided": 8326,
-      "ok": 8251,
+      "decided": 5403,
+      "ok": 5328,
       "unverifiable": 0,
       "decidedClosure": "3652 OK + 75 WRONG = 3727 decided; unverifiable 77; examined 3804",
-      "measuredAt": "2026-12-15 (re-measured read-only; SWIFT-CERTIFICATION-RECONCILIATION.md, commits 4bc6923b9/d089965b8)",
+      "measuredAt": "2026-12-15 ~01:00 EST (round-12 narrow module-scope pass APPLIED to the live store; verifier 5,480 checkable = 5,328 OK + 75 WRONG + 77 NOT-SWIFT; 75/5,403 = 1.388%)",
       "corpusLabelNote": "the registry corpus label 'swift (Foundation/apple-platform)' was wrong; the store of record is the Alamofire corpus (.corpus3/swift-alamofire, 102 .swift files). Both the old 75/3,727 rate and the re-measured 75/8,326 are over that same Alamofire store.",
       "historicalRecorded": {
         "wrong": 75,
-        "resolved": 3652,
-        "decided": 3727,
-        "judged": 3804,
-        "wrongRate": 0.020123,
-        "measuredAt": "2026-12-10",
-        "note": "75/3,727 = 2.012% on the store before the 12-14/12-15 writes (1da221abd withdrew 17 false decorates; c1ce3f927 applied 1,399 dispositions); superseded."
+        "decided": 8326,
+        "wrongRate": 0.009008,
+        "measuredAt": "2026-12-15 morning reconciliation (pre-r12 live store)",
+        "note": "superseded: the r12 pass withdrew 3,501 unsound module-scope binds and bound 578 provable r1 rows; the same 75 wrong rows now sit over a 5,403-decided population (like the AFTER-copy measurement 75/5,403 = 1.388%)"
       },
       "population": 8326,
       "wrongScopeNote": "swift source-scoped, decided 8,326 = 8,251 OK + 75 WRONG (11,515 resolved - 3,189 contains = 8,326; bases: swift-module-scope 4,621 + structural-declared-both-ends 3,705). The 75: 63 genuine non-callable-property mis-binds + 12 class/struct constructor calls the callability rule miscounts (corrected 63/8,326 = 0.757%). Contract: 19,784 = 11,515 resolved + 2,009 external + 6,260 by_design + 0 GAP.",
@@ -493,14 +491,14 @@
         "2-no-unexplained": "PASS class-level (8,269/8,269 unresolved carry bindingPolicy) / FAIL strict per-row reasonCode: 4,682 of 8,269; the 3,587 without are 2,009 declared-external + 1,368 declined + 87 field + 70 xlang + 36 non-code + 17 attribute",
         "3-no-ambiguous": "PASS on the store flag (0 ambiguous basis) / NOT PROVEN: narrow round-12 found 3,493 of 4,621 bound module-scope rows fail the soundness rule (nested member access etc.) - wrongness, not an ambiguity flag",
         "4-no-absent": "PASS (0 dangling)",
-        "5-both-directions": "FAIL - resolved production->test is 0, but direction is one-way (test->production 2,823); production->test rows exist (30 refused-production-to-test-declaration, 1 Example->Tests resolved row)",
+        "5-both-directions": "FAIL after r12 \u2014 resolved production->test 0, but direction is one-way (test->production); the r1 r12 unbound rows are GAP/refused",
         "6-all-kinds": "PASS with residue (12 kinds; decorates/imports/references/renders resolved 0 by kind rule)",
-        "7-resolved-correctly": "FAIL on current rate (75/8,326 = 0.901%; 63 genuine = 0.757% after the 12 constructor false-WRONGS) and the arms were not re-run on this population (recorded 60/60, 40/40 from the 2.01% page)",
+        "7-resolved-correctly": "FAIL on the current (post-r12) rate: 75/5,403 = 1.388% (same 75 rows, denominator dropped 8,326 -> 5,403 after the 3,501 withdrawals); 63 genuine property-call + 12 constructor false-WRONGS (corrected 60/5,403 = 1.11% after 15 confirmed-false verdicts); falsifier 18/18 PASS after r12, falsifier arms not re-run on the 5,403 population",
         "8-no-regex": "PASS (0 regex literals in real-swift-analyzer.ts; M12 census names only ruby/r)",
         "9-best-perf": "PASS (recorded)",
         "10-coverage": "QUALIFIED: Swift-scoped RAW 11,515/19,784 = 58.2%, NET 11,515/17,775 = 64.8%; RAW would drop if the 4,587 moved to GAP"
       },
-      "storeResolved": 11515,
+      "storeResolved": 14809,
       "resolvedNote": "resolved was the store-resolved count 11,515; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure.",
       "criteriaVerdict": {
         "fail": [
@@ -520,6 +518,49 @@
           10
         ],
         "note": "swift-recon's ten-criteria table: criterion 1 FAIL (4,587), 5 FAIL (one-way direction), 7 FAIL (0.901% current rate; arms not re-run); 2 PASS class-level / FAIL strict; 3/4/6/8/9/10 met; criterion 10 qualified."
+      },
+      "r12": {
+        "applied": "2026-12-15 ~00:50 EST on the live store .tmp-un8/swift (backup .tmp-un8/pre-r12-backup.db)",
+        "liveRun": {
+          "scannedBound": 4621,
+          "keptBound": 1120,
+          "withdrawnBound": 3501,
+          "scannedUnbound": 4542,
+          "bound": 578,
+          "disposedDecorates": 700,
+          "leftUnbound": 3264,
+          "reasonCounts": {
+            "withdraw:nested-target": 3456,
+            "withdraw:module-visibility-invalid": 30,
+            "withdraw:leaf-not-on-row-line": 15,
+            "unbound:decorates-disposed-by-kind": 700,
+            "unbound:no-visible-top-level": 2901,
+            "unbound:member-access-mixed": 42,
+            "unbound:member-access-all-qual": 318,
+            "unbound:leaf-not-on-row-line": 3
+          }
+        },
+        "idempotentRun2": {
+          "keptBound": 1120,
+          "withdrawnBound": 0,
+          "bound": 0,
+          "disposedDecorates": 0
+        },
+        "liveBeforeAfter": {
+          "resolved": {
+            "before": 17732,
+            "after": 14809
+          },
+          "swiftSymbolResolved": {
+            "before": 11515,
+            "after": 8592
+          },
+          "r12Bound": 578,
+          "withdrawn": 3501,
+          "stalePremiseOnBound": 0
+        },
+        "liveContract": "swift-symbol 19,339 = 8,592 resolved + 1,621 external(declared-external) + 5,625 by_design + 3,501 GAP (closes); whole store resolved 14,809; 0 dangling",
+        "wired": "NOT wired into parallel-indexer.ts / apply-guards.ts (standalone pass applied by the Lead via run_swift_round12-style transaction)"
       }
     },
     "go": {
