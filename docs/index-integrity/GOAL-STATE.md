@@ -2445,3 +2445,41 @@ The measured verdict on each language differs from the recorded one:
 it applies, and a `_note2026_12_15` cross-cutting summary. The eight recorded CERTIFIED entries are
 now NOT-DONE (or certified only under the class-level reading), and QUOTABLE states are restricted to
 rate-only where the measurement is current.
+
+---
+
+## ROUND 30 — THE FIX ROUND: TEN DEFECT REPAIRS LANDED, NINE STORES MUTATED AND RE-MEASURED (2026-12-15 evening → 2026-12-16 01:00)
+
+Round 29 left every lane NOT-DONE with the wrong class named. Round 30 repaired them. Every store
+change was preceded by a `.backup` copy and followed by a re-measure with the lane's own
+instrument; every pass has a falsifier or a copy end-to-end proof.
+
+| language | repair applied to the LIVE store | wrong rate before → after (scoped) |
+|---|---|---:|
+| **go** | undo 8,495 wrong `go-same-package-scope` binds (`withdrawn-go-same-package-rebind-wrong`), fixed pass re-bound 3,085 | 4.03% pre-repair → **0.91%** (917/101,069 decided; was 1.005% recorded pre-rebind) |
+| **java** | `applyJavaUntypedReceiverRefusal` applied: 3,662 refused; java-symbol resolved 281,752 → 278,090 | pre-guard 44.02% → documented post-guard **26.27%** (copy); checker decided 196,029 |
+| **javascript** | `applyJsFileLevelSameFileRebind` applied: 12,705 rebound | **34.9% → 12.8%** (20,023 → 7,319 of 57,403) |
+| **python** | `applyPythonReceiverRootRefusal` applied: 89 withdrawn (`withdrawn-python-receiver-root`) | **3.010% → 0.133%** (93/3,090 → 4/3,001) |
+| **elixir** | owner-module check in the qualified-call pass + repair un-bound 10 | **0.354% → 0.101%** (14/3,960 → 4/3,950) |
+| **swift** | `applySwiftRound12Scope` applied: 3,501 withdrawn, 578 bound, 700 re-disposed | 0.901% (pre-r12) → **1.388%** (75/5,403; same 75 rows, smaller denominator) |
+| **typescript** | alias nested-pick repair: 32 rebound to module-level declarations | alias rows 415, nested-target 32 → **0**; checker decided 825,690 |
+| **r** | gap reasonCode backfill (empty-string + file-level branch): 77 rows | criterion 2 per-row 2,406/2,406 now carry a reasonCode (rate 8/1,286 = 0.622% unchanged) |
+| **r** | live regex removed at `real-r-analyzer.ts:1107`; HEAD census regenerated (4 usages, all ruby) | criterion 8 PASS |
+| — | fleet bracket fixes (`180bfe25e`), registry unification, `_quotableCount` → 7 | — |
+
+**What is still NOT-DONE after all this (honest floor):** no language meets all ten criteria. The
+remaining blockers are: partial stores (kotlin, csharp, r, typescript, javascript, dart, rust — 7 of
+15; `--post` cannot promote); criterion 2 literal `bindingPolicy` on GAP rows (0 GAP rows carry it
+anywhere → strict FAIL for every GAP>0 lane; the per-row `reasonCode` reading passes most);
+criterion 7 remains FAIL at its measured rate for javascript 12.8%, swift 1.388%, java 26.27%
+(pre-guard 44.02%), r 0.622%, elixir 0.101%, go 0.91%, python 0.133%, c 0.064%; cpp rate not
+computable (refutation-only checker); criterion 5 fails for python (4 decorates), swift (one-way),
+javascript (43), r, csharp; the 4,587 swift mislabelled r1 rows; csharp's 27 decorates
+`JsonConstructor` GAP rows (fix in flight); java's structural target-kind faults; the
+test-classification blind spot; readability of the checker artifacts (the Java source checker's 1
+flagged is a false positive; the TS alias checker is alias-blind at 336 rows).
+
+**Registry state after round 30:** QUOTABLE count 7 (4 top-15: ruby, python, c, cpp; 3 second-batch:
+clojure, solidity, scala). Every top-15 entry is `RECORDED-NOT-QUOTABLE` / `NOT-DONE` with the
+post-fix numbers, `historicalRecorded` for the superseded figures, and the repair block naming the
+pass/script, the backup, the counts and the criterion effect.
