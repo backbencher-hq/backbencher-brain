@@ -44,21 +44,98 @@
       "decisionStateReason": "the certification recorded 10/10 on a store whose own brain_index_status reads status='partial' on re-measurement 2026-12-15; QUOTABLE/decisionState 'CERTIFIED' is not honest while the recorded store's status is partial (the label is set by a full run; --post cannot promote it). Re-certify after the store is rebuilt to complete or the status question is settled with evidence."
     },
     "javascript": {
-      "wrongRate": 0.0461,
-      "wrong": 108,
-      "resolved": 2341,
-      "corpus": "lodash",
+      "wrongRate": 0.348815,
+      "wrong": 20023,
+      "resolved": 57403,
+      "corpus": "react (facebook/react.git|6ff2574); store .tmp-js-lane/bb-js-clean (repointed from bb-react-clean, same corpus, parse defect fixed)",
       "instrument": "validation/js-lane/verify_resolved.py",
       "storeStatus": "partial",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%.",
-      "partialReason": "measured 2026-12-15 in .tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db: status=partial, time_updated 2026-12-13T17:15:54Z, 12 errors across relationships/enrichment/gravity/health/integrity/contentFts (2 each); 1 run. Derived rows present (role rows 124,694 of 340,944; health row; FTS 56,542).",
+      "partialReason": "measured 2026-12-15 in .tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db: status=partial, time_updated 2026-12-13T17:15:54Z, 12 errors across relationships/enrichment/gravity/health/integrity/contentFts (2 each); 1 run. Derived rows present (role rows 124,694 of 340,944; health row; FTS 56,542). RE-MEASURED 2026-12-15: status partial, time_updated 2026-12-13T17:15:54Z, 12 phase errors from the 12-13 dist-rebuild incident; derived rows present (role 124,694 of 340,944; FTS 56,542; health row updated 12-15T08:36:38Z); --post cannot promote (0 updateIndexStatus in runPostProcessing 12425-15150).",
       "decidedDenominator": {
         "decided": 814,
         "ok": 706,
         "unverifiable": 1527,
         "contractRate": 0.132678,
         "note": "LODASH-REDERIVATION: 2,341 resolved = 706 OK + 108 WRONG + 1,527 unverifiable; wrong_rate = 108/814 = 13.27%, NOT 108/2,341 = 4.61% (the stored 4.61% is wrong/resolved). Also the store of record is the React store (codebase_git facebook/react.git), corpus lodash is the measured one."
+      },
+      "evidence": "validation/javascript-lane/JAVASCRIPT-CERTIFICATION-RECONCILIATION.md; validation/js-lane/verify_resolved_js.py",
+      "measuredAt": "2026-12-15 (re-measured read-only by the lane; Lead independently re-ran verify_resolved_js.py: 57403 = 37380 OK + 20023 WRONG + 0 unverifiable)",
+      "historicalLodash": {
+        "corpus": "lodash",
+        "wrong": 108,
+        "resolved": 2341,
+        "decided": 814,
+        "ok": 706,
+        "unverifiable": 1527,
+        "wrongRateOverDecided": 0.132678,
+        "measuredAt": "2026-12-10",
+        "note": "the 108/2,341 lodash measurement belongs to a DIFFERENT store/corpus; it must not stand for the React store of record. Also stored wrongRate 4.61% = wrong/resolved violated the contract (decided 814 -> 13.27%)."
+      },
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.javascript = .tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db (React, 3903 js files, status partial)",
+      "decided": 57403,
+      "judgedPopulation": 57403,
+      "ok": 37380,
+      "unverifiable": 0,
+      "population": 57403,
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "re-measured 2026-12-15: wrong rate = 20,023 of 57,403 decided = 34.9% (React, language-scoped; 37,380 OK + 20,023 WRONG + 0 unverifiable; Lead re-ran verify_resolved_js.py and got the identical totals). NOT-DONE: store status partial (12 phase errors 12-13, --post cannot promote); criteria FAIL: 1 no-unknown (GAP 19,300, 94.3% names nothing any symbol declares \u2014 @flow parse boundary), 3 ambiguous PARTIAL, 5 both-directions FAIL (43 resolved prod->test: 30 renders + 13 contains; 3 symbol + 40 file-level), 7 resolved-correctly FAIL (34.9%). Three registry/instrument defects recorded: (a) corpus lodash vs React store; (b) wrongRate over resolved not decided; (c) the fleet bracket printed the lodash rate on the React line. The 12,704 same-file-rebindable wrong rows are NOT implemented; the 275 @flow files remain a ruled grammar boundary.",
+      "currentStore": {
+        "edges": 310349,
+        "resolved": 57403,
+        "external": 46997,
+        "byDesign": 186649,
+        "gap": {
+          "total": 19300,
+          "byKind": {
+            "uses": 11521,
+            "calls": 4405,
+            "imports": 2832,
+            "renders": 117,
+            "contains": 1
+          },
+          "note": "94.3% names nothing any symbol declares; parse boundary 92.7% @flow files (275)"
+        },
+        "rawCoverage": 0.185,
+        "netCoverage": 0.218,
+        "wrongByType": {
+          "calls": 11814,
+          "uses": 6407,
+          "renders": 687,
+          "extends": 646,
+          "contains": 264,
+          "instantiates": 186,
+          "imports": 16,
+          "references": 3,
+          "exports": 0,
+          "overrides": 0
+        },
+        "wrongByReason": {
+          "unreachable-target-name-declared-elsewhere": 13373,
+          "unreachable-no-reachable-declaration": 6370,
+          "contains-line-not-declaration": 264,
+          "import-export-names-another": 16
+        },
+        "wrongByBasis": {
+          "r1-qualified-name": 18695,
+          "i13-ranked": 806,
+          "other": 522
+        },
+        "prodToTestResolved": 43,
+        "dangling": 0
+      },
+      "criterionStatus": {
+        "1-no-unknown": "FAIL (GAP 19,300; 94.3% names nothing any symbol declares)",
+        "2-no-unexplained": "PASS (contract closes 57,403+46,997+186,649+19,300=310,349; every non-GAP row carries a disposition)",
+        "3-no-ambiguous": "PARTIAL (basis recorded; 12,704 same-file-rebindable wrong rows contradict the r1 basis)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "FAIL (43 resolved prod->test: 30 renders + 13 contains; 3 symbol + 40 file-level)",
+        "6-all-kinds": "PASS (11 kinds emit)",
+        "7-resolved-correctly": "FAIL (20,023 of 57,403 wrong = 34.9%)",
+        "8-no-regex": "PASS (0 live regex in real-javascript-analyzer.ts)",
+        "9-best-perf": "PASS (7008 files, 0 error/timeout)",
+        "10-coverage": "PASS (RAW 18.5% / NET 21.8%)"
       }
     },
     "java": {
@@ -392,23 +469,23 @@
       "evidence": "validation/ruby-lane/RUBY-CERTIFICATION-RECONCILIATION.md; validation/ruby-lane/RUBY-WHOLE-POPULATION.md",
       "verifier": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "perType": {
-        "uses": "48.33% (246/509)",
-        "imports": "100.00% (21/21)",
-        "extends": "8.57%",
-        "contains": "5.78%",
-        "calls": "2.24%",
-        "overrides": "2.13%",
-        "references": "0.00%",
+        "calls": "0.00%",
+        "contains": "0.00%",
+        "uses": "0.00%",
         "instantiates": "0.00%",
-        "mixes_in": "0.00%",
-        "exports": "0.00%"
+        "exports": "0.00%",
+        "imports": "24.69% (20/81)",
+        "overrides": "0.00%",
+        "extends": "0.00%",
+        "references": "0.00%",
+        "mixes_in": "0.00%"
       },
       "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here. ROUND-8 CORRECTION: the 8.770% was a VERIFIER DEFECT, not a resolver defect. 379 of 424 wrong verdicts were the checker's own blind spots \u2014 chiefly enclosing_class() taking max-indent rather than the lexical frame (236 rows) and the store recording owners dotted (Stream.@front) while the model is ::-qualified (Sinatra::Helpers::Stream). Corrected 424/4,833 -> 45/4,833 = 0.931%, denominator unchanged. Nine defects enumerated in validation/ruby-lane/RUBY-RATE-AUDIT.md. The falsification control still returns WRONG on planted wrong claims (9/9), so blind spots were removed, not verdicts. TWO of the lane's earlier examples were themselves falsified \u2014 middleware_test.rb:30 binds MiddlewareTest.@app (its own class, correct), NOT Sinatra::Base.@app. Lead correction: the largest real group is labelled \"imports 21/21\" in the audit but the store has ZERO ruby imports rows \u2014 they are calls (12) and contains (3); the substance stands (a `require` naming a module is not a call to that name) but a fix must target calls.\n\nRE-MEASURED 2026-12-15 (RUBY-CERTIFICATION-RECONCILIATION.md): the recorded 0.931% (45/4,833 decided, 12-10) does NOT survive the 12-15 reindex. Current store, ruby source-scoped: 8,998 resolved = 4,576 OK + 20 WRONG + 4,402 unverifiable (48.92%); wrong_rate 0.435% (20/4,596 decided), all 20 in `imports` (a `require` bound to a same-named method: require 'uri' -> Helpers.uri, require 'logger' -> CustomLogger.logger, require 'nokogiri' -> Templates.nokogiri). THE 21/21 NOTE CORRECTION IS WITHDRAWN AND WAS WRONG IN BOTH HALVES: the audit store (9,281 resolved) DID hold 21 resolved `imports` rows (file-level, source_symbol_id NULL), and the rows at those require lines were imports 21 + references 21, calls 2, contains 0 - so 12+3=15 was never 21 and the fix targets `imports`, not calls. The 'imports rows = 0' observation is true only for symbol-sourced rows (fleet instrument joins via source_symbol_id, so it cannot see the 100 file-level imports rows). fleet16 filter (16,396 edges) vs ruby source-scoped (16,693): the 297-row difference is Rakefile/Gemfile file-level rows; the 189 GAP difference is those rows' GAP.",
       "measuredAt": "2026-12-15 (re-measured read-only on the current store; RUBY-CERTIFICATION-RECONCILIATION.md)",
       "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "storeStatus": "complete",
       "corpus": "ruby-sinatra",
-      "store": ".tmp-un3/ruby \u00b7 status complete \u00b7 17,877 edges \u00b7 9,281 resolved",
+      "store": ".tmp-un3/ruby/projects/5eeb0f616e19ccaf713e8eaeddc24f0ec1512b60/brain.db; ruby source-scoped 16,693 edges / 8,998 resolved (live 2026-12-15); whole store 17,877 / 9,790; fleet16 16,396 / 8,958",
       "resolved": 4596,
       "judgedPopulation": 4596,
       "historicalRecorded": {
@@ -432,7 +509,7 @@
       },
       "criterionStatus": {
         "1-no-unknown": "PASS (1,953 GAP itemised, 0 name a project symbol)",
-        "2-no-unexplained": "PASS (every unresolved row in external/by_design/GAP; unregisteredPolicySql = 0)",
+        "2-no-unexplained": "PASS with one named exception: every unresolved row is in external/by_design/GAP; unregisteredPolicySql returns ONE string on this store - contains-file-level-line-identified on 5 bound rows (no taxonomy entry; fleet-wide 6 strings / 7,596 rows).",
         "3-no-ambiguous": "PASS (ambiguous-name-only 0; the 217 were r's)",
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "PASS (prod->test resolved 0 symbol + 0 file)",
@@ -443,7 +520,9 @@
         "10-coverage": "PASS (scope + denominators stated: 16,693 ruby-scoped; RAW 53.90% / NET 71.47%)"
       },
       "decisionState": "NOT-DONE",
-      "decisionStateReason": "the recorded 0.931% (45/4,833, 12-10) was superseded by the 12-15 reindex; re-measured on the current store: 0.435% (20/4,596 decided). Still NOT-DONE: criterion 7's control-arm clause is PARTIAL under D12 (the three-arm triad not run for ruby, as in all second-lanes); 20 wrong `imports` rows remain (require bound to a same-named method, e.g. require 'uri' -> Helpers.uri); the 21/21 registry note is WITHDRAWN - the audit store HAD 21 resolved imports rows (file-level, source NULL) and the fix targets `imports`, not calls. The recorded 0.931% was re-measured as 0.435%; state QUOTABLE is restored on that measured figure, but certification is NOT claimed."
+      "decisionStateReason": "the recorded 0.931% (45/4,833, 12-10) was superseded by the 12-15 reindex; re-measured on the current store: 0.435% (20/4,596 decided). Still NOT-DONE: criterion 7's control-arm clause is PARTIAL under D12 (the three-arm triad not run for ruby, as in all second-lanes); 20 wrong `imports` rows remain (require bound to a same-named method, e.g. require 'uri' -> Helpers.uri); the 21/21 registry note is WITHDRAWN - the audit store HAD 21 resolved imports rows (file-level, source NULL) and the fix targets `imports`, not calls. The recorded 0.931% was re-measured as 0.435%; state QUOTABLE is restored on that measured figure, but certification is NOT claimed.",
+      "perTypeNote": "re-measured 2026-12-15 on the current store: all 20 wrongs are imports (a require bound to a same-named method); every other type 0.00%. The old pre-ROUND-8 table (uses 48.33%, imports 21/21) was the verifier-defect artefact and is superseded.",
+      "decidedResolved": 4596
     },
     "python": {
       "wrongRate": 0.0023,
