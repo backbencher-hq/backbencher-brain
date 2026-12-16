@@ -6,14 +6,15 @@ erlang STORE-BINDING oracle — criterion 4
 
   ARM 1 plant-target : 0 decided · 0 corpus include NOT bound to its file
       ARM 1 IS ABSENT, NOT WRONG: the store holds 281 include rows and ZERO are bound, because no .hrl carries a file-identity symbol to bind to (0 ordinary file-identity symbols among .hrl files). An include CANNOT be bound in this store's symbol space — absence, not error. Its 294 rows are counted undecidable and excluded from DECIDED.
-  ARM 2 plant-plant  : 6588 decided · 45 not bound + 1 bound to the WRONG symbol
+  ARM 2 plant-plant  : 1110 decided · 45 not bound + 1 bound to the WRONG symbol · 5478 WITHDRAWN, excluded from the denominator
+      (call sites visited: 6588 = 1110 decided + 5478 WITHDRAWN; trap 3)
   ARM 3 control-open : 7599 decided · 0 external call bound to a project symbol
       (ARM 3 discriminating population: 7599 rows where a call row existed at this line)
   ARM 4 self-contradiction (BOUND and isExternalTarget): 1 store-wide, 0 calls, 1 in corpus paths
   undecidable (excluded, not folded in): ARM1 294 · ARM2 800
 
   WITHDRAWN bucket (refused-r1-bare-leaf-unscoped — bound then WITHDRAWN, defect 4b):
-      reachable by these arms: ARM1 0 · ARM2 5478 · store-wide 7480 rows
+      reachable by these arms: ARM1 0 · ARM2 5478 · store-wide 7449 rows
       NOT scored as wrong and NOT in the denominator — a refusal is not a mis-binding.
 
   ARM 1 offending rows (showing 0 of 0):
@@ -32,49 +33,5 @@ erlang STORE-BINDING oracle — criterion 4
   ARM 3 offending rows (showing 0 of 0):
       (none)
 
-  DECIDED 14187 · WRONG 46 · wrong-rate 0.324% · WITHDRAWN 5478
-  VERDICT: 14187 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (5478) excluded and named.
-
-════════════════════════════════════════════════════════════════════════════════════════════════════
-RE-RUN AGAINST THE POST-FIX STORE — 2026-12-15 04:xx ET  (appended; the run above is the PREVIOUS store)
-════════════════════════════════════════════════════════════════════════════════════════════════════
-Store re-indexed at 04:03:04 ET; two analyzer fixes landed in it (ER-D51 builtin types, ER-D53 OTP
-behaviours). This section is the criterion-4 oracle re-run against THAT store.
-
-CURRENT STORE TRUTH (denominator.ts <db> erlang)
-  edges 36,560 = resolved 17,677 + external 2,243 + by_design 7,450 + residual-policy 0 + GAP 9,190
-  coverage 48.4% raw · 51.5% net of external (denominator 34,317, 2,243 external set aside)
-  contract: closes   cross-check: agrees   verdict: POPULATION-NOT-QUOTABLE (9,190 GAP)
-
-ORACLE ARM TABLE (current store) — compared to the previous run
-  ARM 1 plant-target : 0 decided  · 0 not bound                    [same — absent, not wrong; 294 undecidable]
-  ARM 2 plant-plant  : 6,588 decided · 45 not bound + 1 wrong-sym  [same]
-  ARM 3 control-open : 7,599 decided · 0 external bound to project  [same]
-  ARM 4 contradiction (BOUND ∧ isExternalTarget): 1 store-wide · 0 calls · 1 corpus  [same]
-  undecidable excluded: ARM1 294 · ARM2 800                        [same]
-  WITHDRAWN: ARM1 0 · ARM2 5,478 · store-wide 7,480 → 7,449       [MOVED −31]
-
-  DECIDED 14,187 · WRONG 46 · wrong-rate 0.324% · WITHDRAWN 5,478   [IDENTICAL to previous]
-
-WHY THE NUMBER DID NOT MOVE — and why that is the CORRECT result, not a stale read
-  The run DID read the new store: store-wide WITHDRAWN moved 7,480 → 7,449 (the only textual diff).
-  The 2,045 reclassified rows (2,025 erlang-builtin-type + 20 erlang-otp-behaviour) are
-  relationship_type references=2,025 / implements=20, ALL with a NULL target_symbol_id and ALL
-  carrying isExternalTarget. The arms score only `calls` (ARM 2, ARM 3) and `part_of` (ARM 1);
-  a query for those kinds among the 2,045 returns ZERO rows. So the 2,045 were never in DECIDED,
-  never in WRONG, and were never a GAP-side miss the oracle could charge. The prediction that
-  "DECIDED should DROP because 2,045 rows leave the denominator" did not hold because those rows
-  were not in this oracle's denominator in the first place — the moves they caused are in the
-  DENOMINATOR INSTRUMENT's buckets (GAP 10,916→9,190, external 198→2,243, both −/+2,045 is
-  directional, not the whole of it), not in this arm-scored set.
-
-  Criterion 4 SPECIFIC CHECK: are any of the 2,045 counted WRONG? NO —
-    · 0 of 2,045 are type calls/part_of (arm-scorable kinds)
-    · 0 of 2,045 carry a reasonCode (so none is silently in the WITHDRAWN bucket either)
-    · 0 of 2,045 have a target_symbol_id (so none is an ARM 4 contradiction)
-  They are legitimately external by claim, exactly as ER-D51/ER-D53 intend, and correctly invisible
-  to a store-BINDING oracle that scores call/include rows.
-
-VERDICT: UNCHANGED. Criterion 4 still holds at DECIDED 14,187 / WRONG 46 / 0.324%, now measured
-against the current store. The previous run was not stale in its conclusion (it was run pre-fix, but
-the fixes touched a row population outside this oracle's arms), so the quotable number stands.
+  DECIDED 8709 · WRONG 46 · wrong-rate 0.528% · WITHDRAWN 5478
+  VERDICT: 8709 decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (5478) excluded and named.

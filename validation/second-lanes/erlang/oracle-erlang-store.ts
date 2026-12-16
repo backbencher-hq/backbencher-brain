@@ -464,7 +464,13 @@ const contradictionCalls = contradictions.filter((r) => r.type === "calls")
 let contradictionsInCorpus = 0
 for (const c of contradictions) if (sourceFileOfRow(c.id)) contradictionsInCorpus++
 
-const decided = a1 + a2 + a3
+// TRAP 3's CONTRACT, MEASURED: a WITHDRAWN site is excluded from the denominator, and `a2++` runs at
+// the CALL SITE before scoreCall classifies it — so subtracting `a2With` is what makes the printed
+// DECIDED agree with the header's "excluded from both numerator and denominator". Without it the
+// quoted DECIDED counted 5,478 refused r1 sites as if they had been decided (14,187 vs 8,709).
+const a1Decided = a1 - a1With
+const a2Decided = a2 - a2With
+const decided = a1Decided + a2Decided + a3
 // A row bound to the WRONG symbol is wrong in the strongest sense — it is worse than unbound, because a
 // reader is given a confident answer to the wrong target. It must be in the numerator (an earlier draft
 // counted it in the BOUND bucket but forgot it here, which silently removed the one real mis-binding).
@@ -486,7 +492,8 @@ console.log(
     ? `      ARM 1 IS ABSENT, NOT WRONG: ${arm1AbsentReason} Its ${a1Un} rows are counted undecidable and excluded from DECIDED.`
     : `      (of those, ${a1Resolvable} name a string that DOES match a brain_file row — the binding step never ran)`,
 )
-console.log(`  ARM 2 plant-plant  : ${a2} decided · ${a2Miss} not bound + ${a2WrongTarget} bound to the WRONG symbol`)
+console.log(`  ARM 2 plant-plant  : ${a2Decided} decided · ${a2Miss} not bound + ${a2WrongTarget} bound to the WRONG symbol · ${a2With} WITHDRAWN, excluded from the denominator`)
+console.log(`      (call sites visited: ${a2} = ${a2Decided} decided + ${a2With} WITHDRAWN; trap 3)`)
 console.log(`  ARM 3 control-open : ${a3} decided · ${a3Wrong} external call bound to a project symbol`)
 console.log(`      (ARM 3 discriminating population: ${a3Discriminating} rows where a call row existed at this line)`)
 console.log(`  ARM 4 self-contradiction (BOUND and isExternalTarget): ${contradictions.length} store-wide, ${contradictionCalls.length} calls, ${contradictionsInCorpus} in corpus paths`)

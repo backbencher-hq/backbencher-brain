@@ -1870,11 +1870,17 @@ is a different pass (LEDGER §1.65)". An erlang store now exists (`.tmp-erlang-f
 `validation/second-lanes/erlang/oracle-erlang-store.ts`, which reuses that oracle's corrected SOURCE
 SCANNER verbatim (all nine instrument fixes; none rewritten) and asks the STORE what it actually bound.
 
-**STORE-BINDING: DECIDED 14,187 · WRONG 46 · wrong-rate 0.324%**, over the ≥500 decided floor. This is
+**STORE-BINDING: DECIDED 8,709 · WRONG 46 · wrong-rate 0.528%**, over the ≥500 decided floor. This is
 a **measurement** (LEDGER D11: criterion 4 asks for a wrong-rate measured, not a zero-wrong bar). It is
 measured on the store oracle's own **store-binding population**; the store-free corpus oracle's
 **14,365 decided / 33 wrong / 0.230%** is a *different population* (emission fidelity) and is reported
 beside it, never conflated with it.
+
+> **Corrected 2026-12-15.** The oracle's header contract says a WITHDRAWN row (`refused-r1-bare-leaf-unscoped`)
+> is excluded from **both** numerator and denominator, but `a2++` ran at the call site before `scoreCall`
+> classified it, so 5,478 refused r1 sites were being counted in DECIDED. The oracle now subtracts
+> `a2With`: 14,187 / 0.324% was that arithmetic error; the correct store-binding measurement is
+> **8,709 / 46 / 0.528%** (ARM 2 1,110 decided plus 5,478 WITHDRAWN excluded; ARM 3 7,599/0; ARM 1 absent).
 
 **Criterion 4 is PARTIAL, not MET, on the arm clause (LEDGER D12).** The PLAN's three arm names
 (plant-target / plant-text / control-open) are the registry's **falsification triad** — `plant-text`
@@ -1904,7 +1910,7 @@ population; it is not a wrong result.
 
 | oracle | reads | decided | wrong | rate | arms |
 |---|---|---|---|---|---|
-| `oracle-erlang-store.ts` (store-binding) | live store + corpus source scan | **14,187** | **46** | **0.324%** | ARM1 0 ABSENT · ARM2 6,588/46 · ARM3 7,599/0 · ARM4 1 · WITHDRAWN 5,478 reachable |
+| `oracle-erlang-store.ts` (store-binding) | live store + corpus source scan | **8,709** | **46** | **0.528%** | ARM1 0 ABSENT · ARM2 1,110/46 (5,478 WITHDRAWN excluded) · ARM3 7,599/0 · ARM4 1 · WITHDRAWN 5,478 reachable |
 | `oracle-erlang.ts` (store-free, emission fidelity) | corpus source scan only | **14,365** | **33** | **0.230%** | ARM1 150/0 · ARM2 6,607/33 · ARM3 7,608/0 |
 
 The store oracle re-read the post-fix store (re-indexed 04:03:04 ET): its store-wide WITHDRAWN bucket

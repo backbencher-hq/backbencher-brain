@@ -73,7 +73,7 @@ PARTIAL rather than MET.
 | lua | 963 | 41 | 4.258% | `oracle-lua.ts` | ARM 1 146/36 · ARM 2 808/2 · ARM 3 9/3 |
 | php | 9,204 | 7,089 | 77.021% | `oracle-php.ts` | all 7,089 wrong are r1-withdrawn refusals, 0 genuine mis-binds; ARM 3 0 wrong |
 | clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
-| erlang | 14,187 | 46 | 0.324% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed |
+| erlang | 8,709 | 46 | 0.528% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed; **corrected 2026-12-15**: was 14,187/0.324% because 5,478 WITHDRAWN r1 sites were counted in the denominator (oracle header says excluded) |
 | julia | 17,648 | 103 | 0.584% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566 |
 | objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, only 214 of 867 rows from this store (below the ≥500 floor), so criterion 4 is NOT MET under D21 |
 | scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). Measurement MET (D11); D12 arm clause NOT MET (D21 PARTIAL) |
@@ -106,7 +106,7 @@ PARTIAL rather than MET.
   49.1%/49.4%); the live partition is 17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%) and the page now
   carries it. Criterion 3 closes: live census causes sum 9,190 (remote-call-module-qualified 7,601 ·
   macro-undeclared-not-predefined 786 · type-reference-undeclared 483 · bare-name-undeclared 299 ·
-  record-shape-undeclared 21). The store oracle is 14,187/46/0.324% with ARM 1 **0 decided — ABSENT**
+  record-shape-undeclared 21). The store oracle is **8,709/46/0.528%** (was 14,187/0.324% before the withdrawn-denominator fix; the oracle's own header says WITHDRAWN is excluded from both numerator and denominator, but `a2++` ran before `scoreCall` classified the site) with ARM 1 **0 decided — ABSENT**
   (D14); the corpus oracle is 14,365/33/0.230% over a different population.
 - **objective-c — criterion 4 only (page and audit refreshed 2026-12-15, `402fae0e3`, `8634ca8e2`).**
   Criterion 4 is **NOT MET** under D21: of the 867 combined decided rows only **214** come from this
