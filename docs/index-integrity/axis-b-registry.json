@@ -471,16 +471,16 @@
       }
     },
     "go": {
-      "wrongRate": 0.01004571,
-      "wrong": 756,
-      "resolved": 75256,
+      "wrongRate": 0.009073,
+      "wrong": 917,
+      "resolved": 101069,
       "corpus": "nomad",
       "instrument": "validation/go-lane/verify-go-whole-population.py",
       "storeStatus": "complete",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "The largest single-language gain of the campaign. Six findings that were not dispositions: the 36,880 reconciliation (four hypotheses had misnamed the actor; diffing the store by policy settled it), go missing from the package-namespace list at parallel-indexer.ts:4580, 14 project symbols marked external (structs.AllocMetric etc), the unregistered taxonomy string, the alias hazard (log -> hclog in 110 files vs real log in 6), and typeExpression for 814 rows.",
       "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number.",
-      "judgedPopulation": 93131,
+      "judgedPopulation": 122118,
       "evidence": "validation/go-lane/GO-WHOLE-POPULATION.md",
       "perType": {
         "uses": "12.677% (572/4512)",
@@ -508,7 +508,7 @@
         "field_type_external": 165,
         "note": "FOUR OF SIX UNITS LANDED ON THEIR PREDICTED NUMBER TO THE ROW. Each was predicted before the run and reported unchanged after."
       },
-      "decisionStateReason": "go-same-package-scope rebind rows are wrong bindings. Measured 2026-12-15 on the nomad store: 15,210 rows carry metadata.bindingBasis='go-same-package-scope'; the repaired classifier finds 8,495 provably wrong (55.9%): 5,240 selector->member with no receiver evidence, 2,673 dotted qualifiedType not an imported package, 342 selector->package-scope from a value receiver, 219 bare->member, 21 prod->test; 23 admissible exceptions (22 X_test self-imports + 1 dot-import) and 6,692 sound. Sound fix (src/ast/go-same-package-rebind.ts) + undo script (script/m14/go-rebind-wrong-rows-repair.ts) + falsifier landed and Lead-verified on fresh copies: undo 8,495 un-bound idempotently; fixed pass then rebound 3,085 sound rows and 0 of the 8,495; falsifier PASS. The recorded wrong rate 1.005% (756/75,256) is from GO-WHOLE-POPULATION.md (2026-12-10, d61e672ad) and PRE-DATES the rebinds (2026-12-15T09:24:27Z and 13:38:48Z); GO-FINAL.md only repeats it. Production re-post and post-repair re-measure are pending the Lead; NOT-DONE until then.",
+      "decisionStateReason": "RE-MEASURED AFTER THE REPAIR 2026-12-15: go wrong rate 917 of 101,069 decided = 0.91% (OK 100,152, UNVERIFIABLE 21,049, examined 122,118) on the repaired store; pre-repost backup measured with the same verifier: 4,087 of 101,347 decided = 4.03% (the rebind wrongs). The recorded 1.005% (756/75,256, 12-10, pre-rebind) is superseded. Re-post executed on the live store: undo --apply un-bound 8,495 (policy withdrawn-go-same-package-rebind-wrong), fixed pass rebound 3,085 (basis-bound 9,800), 0 of the 8,495 re-bound; the undo classifier reads bound 9,800 wrong 0 admissible 24 sound 9,776. Store contract closes: go 312,849 = 122,118 resolved + 170,729 by_design + 12,634 external + 7,368 GAP. decisionState NOT-DONE because the remaining 917 wrong rows are old structural classes (member-access bound to package-level symbol 491+55+2, qualified-wrong-package 201+83+1, external-import 6+17, target-name-absent 61) not repaired here; criterion 5 has 1 resolved prod->test row (hcl_spec.proto protobuf is_test_file=1 artefact).",
       "quotationBlock": "recorded wrong rate (1.005%, GO-WHOLE-POPULATION.md, measured 2026-12-10) predates the same-package rebind rows written at 2026-12-15T09:24:27Z and 2026-12-15T13:38:48Z (UTC); it does not cover the current store population (15,210 rebind rows; provable wrong-candidate union 8,138 = 53.5%; plus 156 dotted-type-to-method rows in other bases). Re-measure after the repair.",
       "rebindDefect": {
         "rows": 15210,
@@ -539,25 +539,58 @@
           "2026-12-15T09:24:27Z",
           "2026-12-15T13:38:48Z"
         ],
-        "status": "sound fix + undo path + falsifier LANDED and Lead-verified on copies; production re-post/undo NOT YET RUN; wrong rate (1.005%, 12-10) pre-dates the rebinds and must be re-measured on the repaired store"
+        "status": "RE-POST EXECUTED 2026-12-15 21:45 EST and rate re-measured: 917/101,069 = 0.91% (was 4.03% before repair)",
+        "repost": {
+          "undoApplied": 8495,
+          "fixedPassRebound": 3085,
+          "withdrawnReBound": 0,
+          "basisBoundAfter": 9800,
+          "before": {
+            "resolved": 127528,
+            "by_design": 165319,
+            "external": 12634,
+            "gap": 7368,
+            "wrong": 4087,
+            "decided": 101347,
+            "rate": 0.0403
+          },
+          "after": {
+            "resolved": 122118,
+            "by_design": 170729,
+            "external": 12634,
+            "gap": 7368,
+            "wrong": 917,
+            "decided": 101069,
+            "rate": 0.0091
+          }
+        }
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.go = .tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db (status complete, 0 errors, time_updated 2026-12-10T08:48:56Z)",
-      "measuredAt": "2026-12-10 (GO-WHOLE-POPULATION.md, commit d61e672ad; the 1.005% wrong rate is over that 12-10 store population)",
-      "decided": 75256,
-      "ok": 74500,
-      "unverifiable": 17875,
+      "measuredAt": "2026-12-15 ~21:45 EST (re-measured on the repaired live store after the go re-post; results/go-whole-population-AFTER-REPOST-2026-12-15.txt)",
+      "decided": 101069,
+      "ok": 100152,
+      "unverifiable": 21049,
       "decidedClosure": "74500 OK + 756 WRONG = 75256 decided; unverifiable 17875; examined 93131",
       "criterionStatus": {
         "1-no-unknown": "NOT RE-MEASURED after the rebind (GAP 7,463 recorded 12-10, every row named); the 8,495 wrong bound rows are a wrongness class, not a gap",
         "2-no-unexplained": "NOT RE-MEASURED post-rebind; 0 GAP rows carry bindingPolicy (fleet-wide); GAP 7,463 all named by cause (per gap.note)",
         "3-no-ambiguous": "PASS on the recorded store (ambiguous field types 1,660 refused rather than resolved)",
         "4-no-absent": "NOT RE-MEASURED post-rebind",
-        "5-both-directions": "FAIL: 21 production->test binds among the rebind rows (all un-bound by the undo path)",
+        "5-both-directions": "1 resolved prod->test remains: plugins/shared/hclspec/hcl_spec.pb.go -> hcl_spec.proto (protobuf is_test_file=1 artefact, not a Go test file)",
         "6-all-kinds": "NOT RE-MEASURED post-rebind (10 kinds recorded)",
-        "7-resolved-correctly": "NOT RE-MEASURED post-rebind: recorded 756/75,256 = 1.005% predates the rebinds; 8,495 of 15,210 rebound rows are provably wrong; fix + undo landed, re-post + re-measure pending",
+        "7-resolved-correctly": "RE-MEASURED AFTER REPAIR: 917 WRONG of 101,069 decided = 0.91% (pre-repost backup 4,087/101,347 = 4.03%); the repaired basis has 0 provably wrong rows (bound 9,800 wrong 0); the remaining 917 are old structural classes not repaired here",
         "8-no-regex": "NOT RE-MEASURED here",
         "9-best-perf": "recorded 12-10 (0 errors)",
         "10-coverage": "STATED: RAW 50.9% / NET 52.0% (12-10 store; fleet16 314,300 edges / 128,823 resolved)"
+      },
+      "storeResolved": 122118,
+      "historicalRecorded": {
+        "wrong": 756,
+        "resolved": 75256,
+        "decided": 75256,
+        "wrongRate": 0.01004571,
+        "measuredAt": "2026-12-10",
+        "note": "superseded: measured on a pre-rebind population; the rebinds (2026-12-15 09:24Z and 13:38Z) then produced 8,495 wrong rows; after the re-post the rate is 917/101,069 = 0.91%"
       }
     },
     "rust": {
