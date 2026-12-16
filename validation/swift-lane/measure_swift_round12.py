@@ -127,3 +127,11 @@ print('prov by kind:',collections.Counter(r['rt'] for r,t in prov))
 print('withdraw by kind:',collections.Counter(r['rt'] for r,why in withdraw))
 json.dump({'prov':[(r['id'],r['rt'],r['leaf'],r['sp'],r['ln'],t['id'],t['name'],t['symbol_type'],t['relative_path'],t['line_start']) for r,t in prov],
            'withdraw':[(r['id'],r['rt'],r['leaf'],r['sp'],why) for r,why in withdraw]},open('tmp/swift-lane16/narrow_store.json','w'),indent=1)
+
+# NOTE (2026-12-16): this file is the earlier candidate-scan prototype kept for provenance. Its
+# `withdraw` list is 3,520 because it marks no-source-line rows WITHDRAW while the shipped r12
+# pass (`src/ast/swift-module-scope-r12.ts`) KEEPS 19 of them (instantiates with a class/struct
+# target and occShape none: TemporaryDirectory 4, Protected 6, Endpoint 3, Networking 2, others 4);
+# 3,520 - 19 = 3,501, the number the pass reports and the page quotes. The pass is authoritative;
+# the shipped pass also clears r1 premiseMismatch on bound/re-disposed rows and sets is_cross_file
+# from the source/target files, which this prototype does not model.
