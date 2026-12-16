@@ -1,0 +1,59 @@
+julia oracle falsification
+  store : <corpus-root>/mcp/backbencher-brain/.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+  corpus: <corpus-root>/mcp/backbencher-brain/.tmp-julia-stage
+  temp  : <corpus-root>/mcp/backbencher-brain/.tmp-julia-falsify-OCQeDV
+
+BASELINE — oracle output on the original store/corpus:
+  julia STORE-BINDING oracle — criterion 4
+    store: <corpus-root>/mcp/backbencher-brain/.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db
+    corpus: <corpus-root>/mcp/backbencher-brain/.tmp-julia-stage (1985 .jl on disk)
+    store window: 3117 brain_file (1970 julia) · 272269 relationships read
+    source file recovered from ROW ID (trap 1, no INNER JOIN): 272269 · via symbol join fallback: 0 · unrecoverable: 0
+    store paths present in BOTH corpus and brain_file: 1612/1985
+  
+    ARM 1 plant-target : 749 decided · 1 corpus include with no part_of row naming it
+        (of those found, 825 of 950 part_of rows store-wide carry a target symbol)
+    ARM 2 plant-plant  : 16742 decided · 92 source declaration with no symbol in its own file
+    ARM 3 control-open : 157 decided · 10 control import BOUND to a project symbol
+        (ARM 3 discriminating population: 157 import row(s) that existed and could have bound)
+  baseline: 103 WRONG of 17648 decided (0.584%), 17648 verdicts emitted (17541 ok)
+  recorded baseline (live store): 103 WRONG of 17648 decided · ARM 1 749 · ARM 2 16742 · ARM 3 157 · ARM 4 566
+  baseline matches record: PASS
+  OK verdicts: 17541 (by stratum: arm1=748 arm2=16646 arm3=147) · unverifiable=2
+
+  copies: db 886 MB, corpus x2 (0 MB each)
+
+CONTROL-OPEN — unplanted re-read on the copies
+  matched : 17648/17648 verdicts reproduce exactly
+  extra   : 0 verdicts not present in the baseline
+  result  : PASS
+
+PLANT-TEXT — 17541 OK verdicts whose cited source line was blanked in a corpus copy
+  lines blanked      : 17534 across 1310 files
+  stopped reading OK : 17541/17541 (0 wrong, 147 unverifiable, 17394 no longer decided)
+  STILL-OK           : 0  <- false passes
+  planted oracle     : DECIDED 282 · WRONG 131 (ARM 1 29 · ARM 2 96 · ARM 3 157 · ARM 4 566)
+  result             : PASS
+
+PLANT-TARGET — 17541 OK verdicts planted on the store object each verdict rests on (store copy)
+  rows changed       : part_of 751 (751 rows) · brain_symbol 19236 · imports bound 147
+  caught-as-WRONG    : 17541/17541
+  refused-as-UNVERIFIABLE: 0  (a refusal to vouch — neither catch nor pass)
+  STILL-OK           : 0  <- false passes
+  by arm             : arm1 n=748 caught=748 refused=0 falsePass=0 · arm2 n=16646 caught=16646 refused=0 falsePass=0 · arm3 n=147 caught=147 refused=0 falsePass=0
+  planted oracle     : DECIDED 17648 · WRONG 17644 (ARM 1 749 · ARM 2 16742 · ARM 3 157 · ARM 4 566)
+  result             : PASS
+
+ORIGINALS — store and corpus sha256 unchanged after all runs
+  store  before a6cf8ab7d46124786d3c678367b5a40ecb5fd65a53a4738ce9766ecd1311f8a1
+  store  after  a6cf8ab7d46124786d3c678367b5a40ecb5fd65a53a4738ce9766ecd1311f8a1
+  corpus before ea928349f7026de53fb8dffb6d691488d00b8080c397d0f3de30666243b9f07b
+  corpus after  ea928349f7026de53fb8dffb6d691488d00b8080c397d0f3de30666243b9f07b
+  result  : PASS
+
+ARMS FIRED: plant-target (n=17541, caught=17541, refused=0) · plant-text (n=17541, stopped=17541) · control-open (matched=17648/17648)
+==============================================================================
+FALSIFICATION: PASS  (target=PASS, text=PASS, control=PASS, baseline=PASS)
+==============================================================================
+artifact -> <corpus-root>/mcp/backbencher-brain/validation/second-lanes/julia/FALSIFICATION.json
+temp dir removed: <corpus-root>/mcp/backbencher-brain/.tmp-julia-falsify-OCQeDV

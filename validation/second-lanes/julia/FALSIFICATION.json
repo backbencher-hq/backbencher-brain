@@ -1,0 +1,109 @@
+{
+ "oracle": "validation/second-lanes/julia/oracle-julia-store.ts",
+ "store": "<corpus-root>/mcp/backbencher-brain/.tmp-julia/projects/1367a55298f0f06802ee7d4d2c39fdc7483318a0/brain.db",
+ "corpus": "<corpus-root>/mcp/backbencher-brain/.tmp-julia-stage",
+ "storeSha256": {
+  "before": "a6cf8ab7d46124786d3c678367b5a40ecb5fd65a53a4738ce9766ecd1311f8a1",
+  "after": "a6cf8ab7d46124786d3c678367b5a40ecb5fd65a53a4738ce9766ecd1311f8a1",
+  "unchanged": true
+ },
+ "corpusSha256": {
+  "before": "ea928349f7026de53fb8dffb6d691488d00b8080c397d0f3de30666243b9f07b",
+  "after": "ea928349f7026de53fb8dffb6d691488d00b8080c397d0f3de30666243b9f07b",
+  "unchanged": true
+ },
+ "baseline": {
+  "decided": 17648,
+  "wrong": 103,
+  "rate": 0.005836355394378967,
+  "arms": {
+   "arm1": 749,
+   "arm2": 16742,
+   "arm3": 157,
+   "arm4": 566
+  },
+  "verdictsEmitted": 17648,
+  "ok": 17541,
+  "okByStratum": {
+   "arm1": 748,
+   "arm2": 16646,
+   "arm3": 147
+  },
+  "unverifiable": 2,
+  "wrongVerdicts": 105,
+  "recorded": {
+   "decided": 17648,
+   "wrong": 103,
+   "arm1": 749,
+   "arm2": 16742,
+   "arm3": 157,
+   "arm4": 566
+  },
+  "matchesRecord": true
+ },
+ "plantTarget": {
+  "n": 17541,
+  "caught": 17541,
+  "refused": 0,
+  "falsePasses": 0,
+  "noVerdict": 0,
+  "skipped": 0,
+  "byArm": {
+   "arm1": {
+    "n": 748,
+    "caught": 748,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   },
+   "arm2": {
+    "n": 16646,
+    "caught": 16646,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   },
+   "arm3": {
+    "n": 147,
+    "caught": 147,
+    "refused": 0,
+    "falsePass": 0,
+    "missing": 0
+   }
+  },
+  "changed": {
+   "partOfRows": 751,
+   "symbolRows": 19236,
+   "importRows": 147
+  },
+  "storeChange": "rename metadata.partPath + target_external on the part_of hit rows; rename brain_symbol.name on every row of each OK (file,name) pair; bind each OK control imports row to a symbol in another file",
+  "note": "all three arms are repointable in the store; no OK row is unbound-only",
+  "pass": true
+ },
+ "plantText": {
+  "n": 17541,
+  "stopped": 17541,
+  "wrong": 0,
+  "unverifiable": 147,
+  "noLongerDecided": 17394,
+  "falsePasses": 0,
+  "skipped": 0,
+  "linesBlanked": 17534,
+  "filesEdited": 1310,
+  "note": "blanked the RAW line index the oracle's verdict block reads (byLineOf holds raw lines; clean-line indices can differ in julia/base/loading.jl)",
+  "pass": true
+ },
+ "controlOpen": {
+  "matched": 17648,
+  "of": 17648,
+  "extra": 0,
+  "pass": true
+ },
+ "originalsUnchanged": true,
+ "armsFired": [
+  "plant-target (n=17541, caught=17541, refused=0)",
+  "plant-text (n=17541, stopped=17541)",
+  "control-open (matched=17648/17648)"
+ ],
+ "pass": true
+}

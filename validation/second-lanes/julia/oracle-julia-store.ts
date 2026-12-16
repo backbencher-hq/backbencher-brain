@@ -55,7 +55,30 @@
 // source oracle, because these are properties of the SOURCE, not of the store.
 //
 // USAGE
-//   npx tsx validation/second-lanes/julia/oracle-julia-store.ts [brain.db] [corpus root]
+//   npx tsx validation/second-lanes/julia/oracle-julia-store.ts [brain.db] [corpus root] [--verdicts <out.json>]
+//
+// --verdicts writes ONE per-decision verdict (D12 falsification mode): a JSON object keyed by arm+site
+// (`arm1:`, `arm2:`, `arm3:` + a JSON tuple) with value "ok" | "wrong" | "unverifiable". It touches NO
+// scoring counter, aggregate, printed line or exit code; the falsifier (falsify-julia-oracle.ts) reads
+// it. An `ok` verdict requires the scoring arm's identity AND the cited source-line evidence:
+//   ARM 1: a part_of row naming the include (partPath or target leaf) AND the include line is non-blank
+//          and quotes the spec — a row whose part path/leaf is altered becomes WRONG.
+//   ARM 2: the symbol of that name exists in that file AND the cited declaration line is non-blank and
+//          names the declaration — renaming the store symbols (or blanking the line) is observable.
+//   ARM 3: the control import row is UNBOUND AND its cited import statement is non-blank and names the
+//          control root (a multi-line `using` continuation is joined, bounded) — binding the row becomes
+//          WRONG, blanking its cited line becomes UNVERIFIABLE.
+// A missing/blank cited line reads unverifiable, never ok. Note ARM 1 and ARM 2 are SITE populations
+// (the oracle scans the corpus), so their plantable objects are the part_of row and the file's symbol
+// inventory, not a row's target_symbol_id.
+//
+// MEASURED on the live store/corpus: 17,648 verdicts = 17,541 ok · 105 wrong · 2 unverifiable. The 2
+// unverifiable are ARM 2 sites whose cited clean-line index lands on a blank raw line
+// (`julia/base/loading.jl` 1922 CacheFlags / 2029 ImageTarget: the clean and raw line indices diverge
+// after a stripped backslash-newline). 103 of the 105 wrong verdicts are the scored wrong rows; the
+// other 2 are ARM 2 sites whose cited raw line does not name the declaration (loading.jl 2888
+// PkgOrigin / 3913 CacheHeaderIncludes, the same clean-raw shift). The falsifier plants exactly these
+// 17,541 ok verdicts and discloses the rest: falsify-julia-oracle.ts, FALSIFICATION.json.
 //
 // EXIT CODES   0 = scored · 2 = the store or the corpus is absent/not a bb store (NAMED reason, and no
 //              number is printed — an unmeasurable population must not read as a perfect score).
@@ -64,8 +87,16 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 
 const argv = process.argv.slice(2)
-const dbPath = argv[0] ?? ".tmp-julia/store/projects/089ae900aafda34503425827b708d01ca8cd0120/brain.db"
-const corpus = argv[1] ?? ".tmp-julia/corpus"
+const verdictIdx = argv.indexOf("--verdicts")
+const verdictsPath = verdictIdx >= 0 ? argv[verdictIdx + 1] : undefined
+if (verdictIdx >= 0 && (!verdictsPath || verdictsPath.startsWith("--"))) {
+  throw new Error("--verdicts requires an output path")
+}
+const positional = argv.filter(
+  (a, i) => !a.startsWith("--") && (verdictIdx < 0 || i !== verdictIdx + 1),
+)
+const dbPath = positional[0] ?? ".tmp-julia/store/projects/089ae900aafda34503425827b708d01ca8cd0120/brain.db"
+const corpus = positional[1] ?? ".tmp-julia/corpus"
 
 // ── EXIT 2, NAMED, BEFORE ANY WORK ─────────────────────────────────────────────────────────────────
 // A missing store is not a wrong-rate of 0%. Every check below is a reason the caller can act on.
@@ -326,6 +357,68 @@ const symsByFile = new Map<string, Map<string, string>>() // rel -> name -> symb
   }
 }
 
+// ── VERDICT MODE (D12 falsification): per-decision ok | wrong | unverifiable ─────────────────────
+// The scoring counters are NOT touched here; this block only records a verdict keyed by arm + site
+// (`arm1:`/`arm2:`/`arm3:` + a JSON object). `ok` requires the arm's identity AND the cited source
+// line evidence, so a repointed target, a renamed symbol or a blanked line is observable. Keys are
+// self-describing so the falsifier can plant exactly the object each verdict rests on:
+//   arm1 {file, line, spec}         the include site; its plantable object is the part_of row(s) of
+//                                   that file naming the spec (partPath / target leaf) — key is stable
+//                                   across hit/miss so a planted miss is observable under the same key
+//   arm2 {file, line, name}         the symbol inventory (file, name) the verdict rests on
+//   arm3 {file, line, target, rowId} rowId = the import row the verdict rests on (stable bound/unbound)
+type Verdict = "ok" | "wrong" | "unverifiable"
+const verdicts: Record<string, Verdict> = {}
+const decide = (key: string, v: Verdict): void => { verdicts[key] = v }
+const armKey = (arm: string, meta: Record<string, unknown>): string => arm + ":" + JSON.stringify(meta)
+// Character-scan word match (no regex literal): `name` occurs in `line` bounded by non-identifier
+// characters, so `C` does not match inside `Cat`. Same formula as the scala oracle.
+const isIdentChar = (c: string | undefined): boolean =>
+  c !== undefined &&
+  ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "$")
+function wordOccurs(line: string, name: string): boolean {
+  if (name.length === 0 || line.length < name.length) return false
+  let from = 0
+  for (;;) {
+    const at = line.indexOf(name, from)
+    if (at < 0) return false
+    const before = at > 0 ? line[at - 1] : undefined
+    const after = at + name.length < line.length ? line[at + name.length] : undefined
+    if (!isIdentChar(before) && !isIdentChar(after)) return true
+    from = at + 1
+  }
+}
+/** Raw (unstripped) line of a corpus file, 1-based; null when the file/line is absent. */
+function rawLineOf(file: string, lineNo: number | null | undefined): string | null {
+  const ls = byLineOf.get(file)
+  if (!ls) return null
+  const n = Number(lineNo)
+  if (!Number.isFinite(n) || n < 1 || n > ls.length) return null
+  return ls[n - 1]!
+}
+const lineIsBlank = (line: string | null): boolean => line === null || line.trim() === ""
+/** The import statement starting at a cited line, joining continuation lines while the current
+ *  line ends with "," (bounded). The analyzer records a multi-line `using` at its first line, so
+ *  the control name can sit on a continuation; joining is what makes the cited evidence check
+ *  honest. A blank cited line yields an empty string (never ok). */
+function stmtTextOf(file: string, lineNo: number | null | undefined): string | null {
+  const ls = byLineOf.get(file)
+  if (!ls) return null
+  const n = Number(lineNo)
+  if (!Number.isFinite(n) || n < 1 || n > ls.length) return null
+  let i = n - 1
+  let joined = ls[i]!
+  let guard = 0
+  while (guard++ < 60) {
+    const t = ls[i]!.trimEnd()
+    if (t.length === 0 || t[t.length - 1] !== ",") break
+    if (i + 1 >= ls.length) break
+    i++
+    joined += "\n" + ls[i]!
+  }
+  return joined
+}
+
 // ── bucket vocabulary ─────────────────────────────────────────────────────────────────────────────
 const b = { BOUND: 0, WRONG: 0, WITHDRAWN: 0, NEVER_BOUND: 0, UNBOUND_ROW: 0 }
 const bump = (k: keyof typeof b) => { b[k]++ }
@@ -377,11 +470,23 @@ for (const site of includeSites) {
     // Diagnostic only, never folded in: does the row's TARGET resolve to a project symbol?
     if (hit.target !== null) bump("BOUND")
     else bump("UNBOUND_ROW")
+    // Verdict mode: identity = the part_of row names the include (hit predicate above); evidence =
+    // the cited include line is non-blank and quotes the spec. A repointed/alterred part path lands
+    // in the miss branch; a blanked line reads unverifiable.
+    const rawInc = rawLineOf(site.file, site.line)
+    const a1Key = armKey("arm1", { file: site.file, line: site.line, spec: site.spec })
+    if (lineIsBlank(rawInc)) decide(a1Key, "unverifiable")
+    else if (!wordOccurs(rawInc!, site.spec)) decide(a1Key, "wrong")
+    else decide(a1Key, "ok")
     continue
   }
   if (partRows.some((r) => isWithdrawn(r))) { a1With++; bump("WITHDRAWN"); continue }
   a1Miss++
   bump(partRows.length === 0 ? "NEVER_BOUND" : "UNBOUND_ROW")
+  decide(
+    armKey("arm1", { file: site.file, line: site.line, spec: site.spec }),
+    lineIsBlank(rawLineOf(site.file, site.line)) ? "unverifiable" : "wrong",
+  )
   offenses.push({
     arm: 1,
     file: site.file,
@@ -410,6 +515,10 @@ for (const d of srcDecls) {
   a2++
   if (!syms.has(d.name)) {
     a2Miss++
+    decide(
+      armKey("arm2", { file: d.file, line: d.line, name: d.name }),
+      lineIsBlank(rawLineOf(d.file, d.line)) ? "unverifiable" : "wrong",
+    )
     offenses.push({
       arm: 2,
       file: d.file,
@@ -417,7 +526,16 @@ for (const d of srcDecls) {
       shape: `${d.kind} ${d.name}`,
       why: "no brain_symbol of that name in that file",
     })
+    continue
   }
+  // Verdict mode: identity = the file holds a brain_symbol of that name (syms.has above); evidence =
+  // the cited declaration line is non-blank and names the declaration. Renaming the store symbols or
+  // blanking the line makes the verdict observably non-ok.
+  const rawDeclLine = rawLineOf(d.file, d.line)
+  if (lineIsBlank(rawDeclLine)) decide(armKey("arm2", { file: d.file, line: d.line, name: d.name }), "unverifiable")
+  else if (!wordOccurs(rawDeclLine!, d.name))
+    decide(armKey("arm2", { file: d.file, line: d.line, name: d.name }), "wrong")
+  else decide(armKey("arm2", { file: d.file, line: d.line, name: d.name }), "ok")
 }
 
 // ══ ARM 3 — control-open: an import of a module the corpus does NOT declare must NOT be bound ═══════
@@ -443,6 +561,10 @@ for (const r of corpusFiles) {
     if (imp.target !== null && !isContradiction(imp)) {
       a3Wrong++
       bump("WRONG")
+      decide(
+        armKey("arm3", { file: r, line: imp.line ?? 0, target, rowId: imp.id }),
+        lineIsBlank(rawLineOf(r, imp.line ?? 0)) ? "unverifiable" : "wrong",
+      )
       offenses.push({
         arm: 3,
         file: r,
@@ -450,7 +572,20 @@ for (const r of corpusFiles) {
         shape: `import ${target}`,
         why: `control module ${root} BOUND to ${imp.tFile}:${imp.tName}`,
       })
-    } else bump("BOUND")
+    } else {
+      bump("BOUND")
+      // Verdict mode: identity = the control row is UNBOUND (or the contradiction case, which the
+      // scoring arm does not count wrong — its identity is bound, so it reads wrong, never ok);
+      // evidence = the cited import statement is non-blank and names the control root (joining a
+      // multi-line `using` continuation). Binding the row becomes WRONG, blanking its cited line
+      // becomes UNVERIFIABLE, a statement that does not name the control becomes WRONG.
+      const a3Key = armKey("arm3", { file: r, line: imp.line ?? 0, target, rowId: imp.id })
+      const rawImp = rawLineOf(r, imp.line ?? 0)
+      if (lineIsBlank(rawImp)) decide(a3Key, "unverifiable")
+      else if (imp.target !== null) decide(a3Key, "wrong")
+      else if (!wordOccurs(stmtTextOf(r, imp.line ?? 0) ?? "", root)) decide(a3Key, "wrong")
+      else decide(a3Key, "ok")
+    }
   }
 }
 
@@ -516,4 +651,5 @@ console.log(
     ? `  VERDICT: ${decided} decided STORE-BOUND rows CLEARS the >=500 floor and this IS a store-binding wrong-rate — criterion 4 is QUOTABLE, with the withdrawn bucket (${withdrawn}) excluded and named.`
     : `  VERDICT: NOT quotable — only ${decided} decided rows, the floor is >=500.`,
 )
+if (verdictsPath) fs.writeFileSync(verdictsPath, JSON.stringify(verdicts), "utf8")
 process.exit(0)
