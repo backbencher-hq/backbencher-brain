@@ -69,10 +69,11 @@ The per-row metadata keysets (none of the disposition fields in any of them):
 - the `junit` row: `relationshipType, isModuleDirective, isJavaModuleDirective, moduleName,
   isModuleRequires, isStatic, isTransitive, fileLevel, reasonCode, evidenceClass, scopeName`
 
-**No Java-scoped unresolved row carries `reasonCode` except the `junit` row.** An unresolved row with
-any `reasonCode` is one of the 8 stated; 7 of those 8 are `refused-*`/`by-design`-bucketed rows that
-never enter GAP (their `bindingPolicy` is set), and only the `junit` GAP row is among them. Store-wide
-GAP-with-reasonCode = 4 (1 `module_directive` + 3 `declared-import-path`, all outside Java's 17).
+**Of the 17 GAP rows, only the `junit` row carries `reasonCode`.** Measured precisely: Java-scoped
+rows with `reasonCode` = 143,263 (5,596 resolved + 137,667 unresolved), but **137,659 of the 137,667
+unresolved rows have a `bindingPolicy` set** and never enter GAP; **exactly 1 of the 17 GAP rows**
+carries `reasonCode` (the `junit` row, `module_directive`). Store-wide GAP-with-reasonCode = 4 (1
+`module_directive` + 3 `declared-import-path`, all outside Java's 17).
 
 ### 1.2 The composition — and where the certification page's §3 itemisation is wrong
 
@@ -171,7 +172,8 @@ it is honoured.** Three reasons, in order of weight:
    criterion that hides its own defects.
 3. **Class-level hides exactly the rows the campaign is about.** 16 of 17 GAP rows carry no disposition
    field at all. The campaign's own standard is that a "certified" language with a *measured,
-   fully-attributed* remainder is finished. Fifteen of sixteen unattributed rows are not that.
+   fully-attributed* remainder is finished. A remainder in which **16 of 17 rows have no attribution
+   field whatsoever** is not that.
 
 **The honest verdict for the record: Java is NOT 10/10 under the stated criterion.** It is 10/10 only
 under an unstated class-level reading, which the C# and R lanes have already recorded as a separate
@@ -332,11 +334,15 @@ on 2026-12-15:
 | exports | 53 | 53 | 0 | 0 |
 | **TOTAL** | **204,685** | **196,028** | **1** | **8,656** |
 
-decided 196,029 · wrong rate **0.001%** (5.1e-6) · **UNVERIFIABLE 4.23%**. The single WRONG is
-`android/guava-tests/.../reflect/TypeTokenTest.java:184` (`TypeToken<Interface1>.TypeSet types`),
-binding `TypeSet` (a nested class `TypeToken.TypeSet` at `TypeToken.java:681`) while the checker's
-source rule records its own `Interface1.TypeSet` as naming a different package — a checker artefact,
-not a store misbinding.
+decided 196,029 · wrong rate **0.001%** (5.1e-6) · **UNVERIFIABLE 4.23%**. The single WRONG is a
+**checker false positive**: `android/guava-tests/.../reflect/TypeTokenTest.java:184`
+(`TypeToken<Interface1>.TypeSet types = …`), where the store binds `TypeSet` to the project's
+`com.google.common.reflect.TypeToken.TypeSet` at `TypeToken.java:681` — the *correct* target
+(`Interface1` is a private interface of the test class at `TypeTokenTest.java:557`, and the member
+type is `TypeToken.TypeSet`). The checker's dot-access rule took the qualifier `Interface1` as naming
+`android/guava-tests/test/com/google/common/eventbus/outside` and flagged the package difference.
+So the **decided-row store wrong count in this checker is 0**, not 1 — but that is only the 7 source-
+decidable kinds; the `calls`/`instantiates` targets it cannot see are the ones in §4.4.
 
 Two limits that matter for criterion 7:
 
