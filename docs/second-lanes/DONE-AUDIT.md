@@ -24,29 +24,28 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ✅ 1,419/0 + triad PASS | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 17,648/103 + triad PASS | ❌ header-only oracle, one edge class, reads no store | ⚠️ meas ✅ / arm ❌ |
+| 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 (split 7,579 + 14 + 8) | ❌ 7,855 | ✅ 0 | ✅ 0 |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ✅ 1,419/0 + triad PASS | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ✅ 8,716/73 + triad PASS | ✅ 17,648/103 + triad PASS | ❌ header-only oracle, one edge class, reads no store | ⚠️ meas ✅ / arm ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-**Six lanes are 7/7: protobuf, lua, graphql, clojure, php and scala** — each carries a genuine D12 falsification
-triad (LEDGER D15–D19, D25: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
+**Seven lanes are 7/7: protobuf, lua, graphql, clojure, php, scala and erlang** — each carries a genuine D12 falsification
+triad (LEDGER D15–D19, D25, D27: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
-2,115/2,115 + 9,204/9,204; scala 12,811/12,811 + 14,781/14,781 + 16,367/16,367; all lead re-run).
-**julia joins the trio-bearing lanes on criterion 4 (D26)** — the three arms pass on the live store
-(plant-target 17,541/17,541, plant-text 17,541/17,541, control-open 17,648/17,648, originals unchanged),
-so julia is **6/7** with only criterion 3 (7,855 unexplained) open.
-**erlang is 6/7 with criterion 4 PARTIAL only** (measurement real; the arm clause is the D12 gap).
-**objective-c is 6/7 with criterion 4 NOT MET** (clang header oracle covers one edge class, emits no
+2,115/2,115 + 9,204/9,204; scala 12,811/12,811 + 14,781/14,781 + 16,367/16,367; erlang 1,055/1,055 +
+8,585/8,585 + 8,600/8,600; all lead re-run). **julia is 6/7** (crit 4 **MET** via the D12 triad, D26:
+plant-target 17,541/17,541 caught as WRONG, plant-text 17,541/17,541 stopped reading OK, control-open
+17,648/17,648 identical, originals unchanged, measurement 17,648 / 103 / 0.584%; crit 3 NOT MET — 7,855
+unexplained). **solidity is 6/7** (crit 4 MET via the D12 triad, D20; crit 3 and 5 MET after the census and
+helper-regex fixes; crit 2 NOT MET — 1,141 of 1,285 external rows unreasoned, 68 naming a project-declared
+target). **objective-c is 6/7 with criterion 4 NOT MET** (clang header oracle covers one edge class, emits no
 per-row verdict and reads no store, so the D12 triad cannot fire — recorded NOT MET rather than faked).
-**solidity is 6/7** (crit 4 MET via the D12 triad; crit 3 and 5 MET after the census and helper-regex fixes;
-crit 2 NOT MET — 1,141 of 1,285 external rows unreasoned) and **julia is 6/7** (crit 4 **MET** via the
-D12 triad, D26: plant-target 17,541/17,541 caught as WRONG, plant-text 17,541/17,541 stopped reading OK,
-control-open 17,648/17,648 identical, originals unchanged, measurement 17,648 / 103 / 0.584%; crit 3
-NOT MET — 7,855 unexplained; page rewritten to the live store). **scala is 7/7** (crit 4 MET: 16,367 decided / 1,586 wrong / 9.690% is a
-measurement and the D12 falsification triad passes, D25; the 182 wrongly bound rows remain open defect 4).
-**6 of 10 meet all seven criteria.**
+**scala is 7/7** (crit 4 MET: 16,367 decided / 1,586 wrong / 9.690% is a measurement and the D12 falsification
+triad passes, D25; the 182 wrongly bound rows remain open defect 4). **erlang is 7/7** (crit 4 MET under D27:
+strict baseline 8,716 decided / 73 wrong / 0.838% + triad PASS; crit 3 MET after the remote-call split
+7,579 + 14 + 8, GAP 9,190, unexplained 0; ARM 1 ABSENT per D14; 22 non-module-absent rows named as open defects).
+**7 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
@@ -78,7 +77,7 @@ PARTIAL rather than MET.
 | lua | 963 | 41 | 4.258% | `oracle-lua.ts` | ARM 1 146/36 · ARM 2 808/2 · ARM 3 9/3 |
 | php | 9,204 | 7,089 | 77.021% | `oracle-php.ts` | all 7,089 wrong are r1-withdrawn refusals, 0 genuine mis-binds; ARM 3 0 wrong |
 | clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
-| erlang | 8,709 | 46 | 0.528% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed; **corrected 2026-12-15**: was 14,187/0.324% because 5,478 WITHDRAWN r1 sites were counted in the denominator (oracle header says excluded) |
+| erlang | 8,716 | 73 | 0.838% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); ARM 2 1,132 decided (73 not bound: 15 row-unbound + 58 no-row = 25 off-line + 33 absent) · ARM 3 7,584/0 · ARM 4 1; corpus oracle reads 14,365/33/0.230% — different population, both disclosed. **Corrected twice**: 14,187/0.324% (withdrawn rows counted in the denominator despite the oracle's own contract; lead fix `59e64a2c5` → 8,709/46/0.528%) then strict same-line+signature mapping `5649f0588` → 8,716/73/0.838% (the old file-wide fallback made 1 false WRONG + 5 false OKs); D12 triad PASS (D27) |
 | julia | 17,648 | 103 | 0.584% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566 |
 | objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, only 214 of 867 rows from this store (below the ≥500 floor), so criterion 4 is NOT MET under D21 |
 | scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). Measurement MET (D11); D12 arm clause NOT MET (D21 PARTIAL) |
@@ -109,13 +108,22 @@ PARTIAL rather than MET.
   Criterion 2 is MET with 5 residual-policy rows (`calls-in-command-substitution-to-variable`, an
   unregistered policy — a taxonomy gap named in `criterion2-residual-policy.md`). Criterion 7 is
   **MET** (page rewritten against the live store).
-- **erlang — criterion 4 arm clause only (page and audit refreshed 2026-12-15, `402fae0e3`).** The page
+- **erlang — 7 of 7 MET (criterion 4 closed by D27, `8,709` -> `8,716`).** The page
   quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;
   49.1%/49.4%); the live partition is 17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%) and the page now
-  carries it. Criterion 3 closes: live census causes sum 9,190 (remote-call-module-qualified 7,601 ·
-  macro-undeclared-not-predefined 786 · type-reference-undeclared 483 · bare-name-undeclared 299 ·
-  record-shape-undeclared 21). The store oracle is **8,709/46/0.528%** (was 14,187/0.324% before the withdrawn-denominator fix; the oracle's own header says WITHDRAWN is excluded from both numerator and denominator, but `a2++` ran before `scoreCall` classified the site) with ARM 1 **0 decided — ABSENT**
-  (D14); the corpus oracle is 14,365/33/0.230% over a different population.
+  carries it. Criterion 3 closes: live census causes sum 9,190; the `remote-call-module-qualified`
+  bucket is split by corpus facts (`4eb948d5e`) into **7,579 module-absent + 14 corpus-declared-resolver-miss
+  + 8 corpus-module-lacks-declaration** (sum 7,601, agreeing with p2), plus macro-undeclared-not-predefined
+  786 · type-reference-undeclared 483 · bare-name-undeclared 299 · record-shape-undeclared 21, **unexplained 0**;
+  the 22 non-module-absent rows are named open defects. Criterion 4 is **MET**: store oracle **8,716 decided /
+  73 wrong / 0.838%** (ARM 1 **0 decided — ABSENT** per D14; ARM 2 1,132 decided = 73 not bound [15 row-unbound
++ 58 no-row = 25 off-line + 33 absent], 0 wrong target; ARM 3 7,584/0; ARM 4 1; WITHDRAWN 5,456 held out;
+the corpus oracle reads 14,365/33/0.230% over a different population). Baseline moved twice, both recorded:
+14,187/0.324% (withdrawn rows counted despite the oracle's contract; lead fix `59e64a2c5` -> 8,709/46/0.528%)
+then strict same-line+signature mapping `5649f0588` -> 8,716/73/0.838% (the file-wide fallback made 1 false
+WRONG at `r3_hex_api.erl:103` + 5 false OKs). **D12 triad PASS** (`falsify-erlang-oracle.ts`, exit 0,
+`FALSIFICATION.json`): plant-target 1,055/1,055 caught, plant-text 8,585/8,585 stopped, control-open
+8,600/8,600 identical, originals sha256 unchanged; 7,530 unbound ARM 3 rows disclosed as plant-text-only.
 - **objective-c — criterion 4 only (page and audit refreshed 2026-12-15, `402fae0e3`, `8634ca8e2`).**
   Criterion 4 is **NOT MET** under D21: of the 867 combined decided rows only **214** come from this
   store (afnetworking; below the ≥500 floor), the oracle covers header resolution only (ONE edge class),
@@ -160,17 +168,17 @@ PARTIAL rather than MET.
 1. **Give each oracle a falsification triad (D12)** — plant-target / plant-text / control-open on a copy
    of store+corpus, per `validation/solidity-lane/falsify_solidity_checker.py`. That is the only way
    criterion 4's arm clause closes; a measurement alone is not the PLAN's criterion. **protobuf (D15),
-   lua (D16), graphql (D17), clojure (D18), php (D19) and solidity (D20) now have it; erlang is pending;
-   objective-c's oracle reads no store and emits no per-row verdict, so no triad is possible without a
-   new store-binding oracle.**
+   lua (D16), graphql (D17), clojure (D18), php (D19), solidity (D20), scala (D25), julia (D26) and
+   erlang (D27) now have it; objective-c's oracle reads no store and emits no per-row verdict, so no
+   triad is possible without a new store-binding oracle.**
 2. **solidity criterion 2** — the 1,141 unreasoned external rows are classified by evidence, but **68 of
    them name a declaration the project itself declares**; that is a refusal/publishing defect, so no
    blanket `externalReason` was stamped. Closing it needs a scoped fix or an owner decision on the
    class-level stamp.
 3. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
    record criterion 3 NOT MET; rewrite the page (it says "never indexed" while the store exists).
-4. **erlang criterion 4** — a D12 falsification triad on the store oracle; its ARM 1 is
-   population-ABSENT (D14) but plant-text and control-open can still fire.
+4. **erlang criterion 4 — CLOSED (D27).** Triad PASS on the store oracle: plant-target 1,055/1,055,
+   plant-text 8,585/8,585, control-open 8,600/8,600; ARM 1 remains population-ABSENT (D14); erlang is 7/7.
 5. **objective-c criterion 4** — a store-binding oracle that reads `brain_relationship` and covers ≥500
    decided rows from this store (currently 214 header rows from one edge class), then a D12 triad.
 6. **scala defect 4** — the resolver arm to resolve the 182 wrongly bound rows; the D12 triad is in

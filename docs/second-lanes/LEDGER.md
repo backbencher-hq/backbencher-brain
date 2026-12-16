@@ -784,12 +784,22 @@ Both are now printed, raw first:
 | php | 42.3% | 44.6% |
 | scala | 0.5% | 0.5% (INVALID STORE) |
 
-### 1.78 NNE LANES CERTIFIED — and I DESTROYED THE TENTH LANE'S STORE WITH A TIMEOUT (2026-12-15)
+### 1.78 NNE LANES CERTIFIED — and I DESTROYED THE TENTH LANE'S STORE WITH A TIMEOUT (2026-12-15; SUPERSEDED — see correction note below)
 
 | analyzer | criteria | note |
 |---|---|---|
 | protobuf · graphql · solidity · lua · php · clojure · erlang · julia · objective-c | **7/7** | all nine stores verified intact |
 | scala | **5/7** | store was damaged by my timeout and **RECOVERED** — see below |
+
+> **SUPERSEDED 2026-12-15/16 (D21–D27).** This round's table is a claim made at that time and is kept for the record,
+> not as current state. The uniform criteria were then tightened — D21 (criterion 4 = measurement + D12 falsification
+> triad), D22 (criterion 3 = `unexplained = 0` over the lane's own GAP census), D23 (criterion 5 covers lane helpers),
+> D24 (criterion 2 reasons every exclusion) — and every lane was regraded against its live store: **protobuf, lua,
+> graphql, clojure, php, scala and erlang are 7/7 (D15–D19, D25, D27); julia is 6/7 (crit 4 MET via D26, crit 3 NOT
+> MET — 7,855 unexplained); solidity is 6/7 (crit 2 NOT MET: 1,141 of 1,285 external rows unreasoned); objective-c
+> is 6/7 (crit 4 NOT MET: D21 store floor — the clang header oracle reads no store). See D21–D27 and the per-lane
+> audits in `validation/second-lanes/*/DONE-AUDIT.md`; `INDEX.md` and the top-level `DONE-AUDIT.md` carry the current
+> tally. The nine-lane "7/7" line above was also wrong about solidity, erlang and julia on that very day.
 
 **Defect 2 was never blocked on a shared file, and I had been saying it was for many rounds.**
 
@@ -905,10 +915,18 @@ because the store is stale.
 **Neither the store nor the oracle could answer that.** Two facts that cost one command did: when the code landed,
 and when the store was written.
 
-### 1.76 ERLANG MEETS ALL SEVEN — and criterion 4 changed from a REFUSED claim to a QUOTABLE one (2026-12-15)
+### 1.76 ERLANG MEETS ALL SEVEN — and criterion 4 changed from a REFUSED claim to a QUOTABLE one (2026-12-15; ADJUSTED — see correction note below)
 
 **Seven of ten lanes now meet all seven criteria.** The interesting part is not the seventh lane; it is that
 erlang's criterion 4 was *refused* twice before it was earned.
+
+> **CORRECTED 2026-12-15/16 (D21, D27).** Two things in this entry were superseded the same day. (1) "Seven of ten
+> lanes" was true only under the old reading; when D21 re-opened criterion 4 until each oracle was falsified, erlang
+> went back to 6/7 (PARTIAL) and was re-closed by the D12 triad in D27 (`falsify-erlang-oracle.ts`: plant-target
+> 1,055/1,055 caught, plant-text 8,585/8,585 stopped, control-open 8,600/8,600 identical). (2) The baseline below
+> moved twice: 14,187/0.324% → **8,709/46/0.528%** (`59e64a2c5`, the withdrawn-denominator fix) → **8,716/73/0.838%**
+> (`5649f0588`, strict same-line+signature mapping — the old file-wide fallback made 1 false WRONG at
+> `r3_hex_api.erl:103` + 5 false OKs). The block below is the state at 8,709 and is kept as the record of that step.
 
 ```
 STORE-BINDING: DECIDED 8,709 · WRONG 46 · 0.528%   quotable
@@ -2903,6 +2921,7 @@ those are the top-15 lanes' live paths.
 | D24 | 2026-12-15 | **Criterion 2 has three conjuncts, applied to every lane identically.** (a) BOTH ratios are printed on one line with the **RAW** denominator first (`resolved / edges`) and the external-excluded one second; (b) every `external` row carries an `externalReason` (`c2-reason-check`: `extWithReason = external`) AND every `by_design` row carries a recognised `bindingPolicy` (`bdWithPolicy = byDesign`); (c) a row excluded as external must actually BE external — a row whose target the project itself declares is a refusal/publishing defect, not an external dependency, so stamping it with a reason to pass (b) is a false reason, not a closure. A residual-policy row is reasoned only when its policy is named and its origin is committed evidence; otherwise it is unexplained. | Lead re-ran `c2-reason-check.mts` and `denominator.ts` across all ten stores (2026-12-15): **nine meet (b) at 100%** — protobuf 10/10, graphql 3,579/3,579, lua 1,038/1,038, php 9,084/9,084, clojure 15,408/15,408, erlang 2,243/2,243, julia 4,718/4,718 (+5 residual named), objective-c 186/186, scala 17,024/17,024. **solidity fails (b)**: `extWithReason 144` of `external 1,285` — 1,141 rows carry no `externalReason`, and 68 of those name a declaration the project itself holds, so (c) forbids stamping them. Solidity criterion 2 is therefore **NOT MET** (the only failing criterion in the ten). |
 | D25 | 2026-12-15 | **scala is the seventh lane with a genuine D12 falsification triad: criterion 4 MET, the lane is 7 of 7.** `falsify-scala-oracle.ts` re-runs `oracle-scala.ts --verdicts` on copies of store + corpus and exits 0: plant-target **12,811/12,811 caught as WRONG** (638 ARM 1 + 12,173 ARM 2; 0 refused, 0 false passes, 0 skipped; 1,970 unbound OK ARM 3 control rows are plant-text-only — disclosed), plant-text **14,781/14,781 stopped reading OK** (13,582 unverifiable + 1,199 no longer decided; 0 false passes), control-open **16,367/16,367 verdicts identical** (0 extra); originals sha256 unchanged (store `945b3c6061e53dc7…`, corpus `b8daedb4dceb2008…`); baseline aggregates unchanged (DECIDED 16,367 · WRONG 1,586 · 9.690%; ARM 1 2,018 · ARM 2 12,197 · ARM 3 2,152 · ARM 4 0). The oracle's `--verdicts` mode checks the bound symbol's identity and the cited source line (multi-line brace imports and `extends` continuations joined, bounded), touching no scoring counter. | Lead re-ran it: exit 0, twice, artifact identical. The 182 wrongly bound rows (ARM 3) remain a real open defect (defect 4 — the resolver arm) but do not deny the measurement under D11/D21. scala's seven criteria are now all MET; the uniform rules D21–D24 are applied across the ten lanes. |
 | D26 | 2026-12-15 | **julia's criterion-4 arm clause is MET: the D12 falsification triad fires and the lane is 6 of 7 (criterion 3 only).** `falsify-julia-oracle.ts` re-runs `oracle-julia-store.ts --verdicts` on copies of store (SQLite `.backup`) + corpus and exits 0: plant-target **17,541/17,541 caught as WRONG** (748 ARM 1 + 16,646 ARM 2 + 147 ARM 3; 0 refused, 0 false passes, 0 skipped — all three arms are repointable here), plant-text **17,541/17,541 stopped reading OK** (147 unverifiable + 17,394 no longer decided; 0 false passes; 17,534 raw lines blanked across 1,310 files), control-open **17,648/17,648 verdicts identical** (0 extra); originals sha256 unchanged (store `a6cf8ab7d46124786d3c678367b5a40ecb5fd65a53a4738ce9766ecd1311f8a1`, corpus `ea928349f7026de53fb8dffb6d691488d00b8080c397d0f3de30666243b9f07b`); baseline aggregates unchanged (DECIDED 17,648 · WRONG 103 · 0.584%; ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566). The oracle's `--verdicts` mode (keys `armN:{json}`) checks the scoring arm's identity AND the cited source line, touches no scoring counter, and leaves no-flag stdout byte-identical to `oracle-julia-store-live.out.txt`. | Lead re-ran it: exit 0 (5m01s), all three arms PASS, artifact reproduced (only absolute-vs-relative path text differed, restored), sha256 unchanged. Disclosed and still open, not criterion gaps under D11/D21: 10 ARM 3 wrong control bindings, 566 ARM 4 self-contradiction rows (`strict-absent-restored-r2`: `typeof` 307 / `rethrow` 252 / `hasfield` 7), and the 2 unverifiable + 2 wrong `loading.jl` clean-vs-raw line-shift sites (clean/raw indices diverge after stripped backslash-newline). julia is 6/7 with only criterion 3 NOT MET (7,855 unexplained). Shared tables and `docs/analyzers/julia.md` reconciled to it. |
+| D27 | 2026-12-16 | **erlang's criterion-4 arm clause is MET: the D12 falsification triad fires and the lane is 7 of 7.** `falsify-erlang-oracle.ts` re-runs `oracle-erlang-store.ts --verdicts` on copies of store (SQLite backup) + corpus and exits 0: plant-target **1,055/1,055 caught as WRONG** (0 refused, 0 false passes; 7,530 unbound ARM 3 control rows disclosed as not repointable), plant-text **8,585/8,585 stopped reading OK** (0 false passes), control-open **8,600/8,600 verdicts identical** (0 extra); originals sha256 unchanged (store `3c99197face930179d7ec8f5318503747264dcb5ff6bbc215952f41cd0340038`, corpus `a2bc6992145b708d88a5afcef4f3065d15f97d5acf8fa010506760881715416a`); baseline aggregates unchanged (DECIDED 8,716 · WRONG 73 · 0.838% · WITHDRAWN 5,456; ARM 1 0 ABSENT per D14 · ARM 2 1,132 decided / 73 not bound · ARM 3 7,584/0 · ARM 4 1). The baseline moved twice and the full trail is committed: 14,187 / 0.324% (withdrawn rows counted inside DECIDED despite the stated contract — lead fix `59e64a2c5`) → **8,709 / 46 / 0.528%** → **8,716 / 73 / 0.838%** (lane strict same-line+signature mapping `5649f0588`: the old file-wide name fallback manufactured 1 FALSE WRONG at `r3_hex_api.erl:103` and 5 FALSE OKs; crosswalk `oracle-erlang-store.crosswalk.json`, `MAPPING-FIX-EVIDENCE.md`). The `remote-call-module-qualified` bucket is honestly split by corpus facts: 7,601 = **7,579 module-absent + 14 corpus-declared-resolver-miss + 8 corpus-module-lacks-declaration** (`p1-census.ts`, `4eb948d5e`), total still closes at GAP 9,190 with `unexplained = 0`; the 22 non-module-absent rows are named open defects. | Lead re-ran the oracle (stdout byte-identical to `oracle-erlang-store.out.txt`), the census (exit 0, split agrees 7,601 = 7,601), and the falsifier (exit 0, all three arms PASS, artifact restored after only relative-vs-absolute path text differed). Open defects disclosed, not criterion gaps under D11/D21: 15 row-unbound wrong rows, 58 analyzer row omissions, 22 remote-call rows (14 resolver + 8 analyzer), ARM 1 ABSENT (no `.hrl` file-identity symbol), 7,530 unbound ARM 3 rows plant-text-only. |
 
 
 
