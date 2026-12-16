@@ -1,7 +1,12 @@
 # SWIFT CERTIFICATION RECONCILIATION
 
-Status: IN PROGRESS (page written early per instruction; sections appended as measurements land).
+Status: COMPLETE (measured 2026-12-15, read-only on the live store; r12 pass run on a COPY).
 Author: swift-recon (delegated lane worker). Scope: `validation/swift-lane/` and swift-only modules under `src/ast/`.
+Commit: `4bc6923b9` (6 files: this page, `falsify_swift_round12.ts`, `run_swift_round12.ts`,
+`measure_swift_round12.py`, `measure_swift_narrow_candidates.py`, `src/ast/swift-module-scope-r12.ts`).
+No live-store write, no `bb index`/`--post`, no `git checkout`; live store db mtime 06:20Z, WAL 0.
+Corpus on disk: `.corpus3/swift-alamofire` (102 `.swift`; the store indexes 489 files of all
+languages = 102 swift + docs/JSON/HTML/JS/CSS/XML/TOML).
 
 Store under test (read-only): `.tmp-un8/swift/projects/89ff532a1af9dc06b45ce3a65de978b2530cc3b1/brain.db`
 (371,142,656 B; codebase_git Alamofire.git@e2b7fd...; 157 files).
@@ -230,7 +235,12 @@ Reason counts RUN1: `withdraw:nested-target` 3,456 · `withdraw:module-visibilit
 **578 newly bound rows** (all corpus-verified: 578/578 bare on their own line, 578/578 target
 top-level, 578/578 target file declares the name, 578/578 module-visibility valid): by kind
 instantiates 411 · calls 167; by target: `Completion` 395, `wait` 148, `Interceptor` 16,
-`Endpoint` 8, others 11.
+`Endpoint` 8, others 11. None targets its own source file (same-file 0; module pairs:
+AlamofireTests→AlamofireTests 562, AlamofireTests→Alamofire 11, Alamofire→Alamofire 5). All 11
+cross-module bound rows are `open` targets imported via `@testable import Alamofire` (11/11
+corpus `@testable`); the 1,120 kept bound rows are 1,120/1,120 with no cross-module
+non-public target (447 cross-module kept: 307 `public` + 140 `open`; 0 rely on `@testable`
+internal visibility).
 
 **Falsifier both directions** (`validation/swift-lane/falsify_swift_round12.ts`, on a fresh temp
 copy, exit 0, **14/14 PASS**):
@@ -263,4 +273,6 @@ Committed only this lane's files by explicit path (no live-store write, no `bb i
 `validation/swift-lane/falsify_swift_round12.ts`, `validation/swift-lane/run_swift_round12.ts`,
 `validation/swift-lane/measure_swift_round12.py`,
 `validation/swift-lane/measure_swift_narrow_candidates.py`,
-`src/ast/swift-module-scope-r12.ts`. Commit hash in the final report.
+`src/ast/swift-module-scope-r12.ts`. Commit `4bc6923b9` (6 files, 1,038 insertions); sibling
+`swift-owner` was handed an independent verification on a fresh copy and may append hardening
+notes in its own file `SWIFT-ROUND12-HARDENING-NOTES.md` (not owned by this page).
