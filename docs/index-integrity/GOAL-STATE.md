@@ -2400,17 +2400,17 @@ The measured verdict on each language differs from the recorded one:
 
 | language | store | recorded | measured 2026-12-15 | why |
 |---|---|---|---|---|
-| **java** | complete | CERTIFIED 10/10 | CERTIFIED only on the class-level criterion-2 reading; 17 GAP rows itemised | 0 GAP rows carry bindingPolicy anywhere |
+| **java** | complete | CERTIFIED 10/10 | **NOT-DONE** | strict criterion 1 & 2 FAIL (0/17 bindingPolicy, 16/17 no disposition field); criterion 7 FAIL/UNPROVEN (pre-guard 44.02%, 520 extends→constructor, 814 overrides→property, 48 this.* cross-owner, checker covers 7/10 kinds, no CONTROL-OPEN arm); page recommends strict reading |
 | **elixir** | complete | CERTIFIED 10/10 | **NOT-DONE** | rate was whole-store 4/4,062; current elixir-scoped **14/3,960 = 0.354%**; 10 new module-mismatch wrongs (basis `r2-module-qualified-call-resolved-through-its-own-module`); falsifier 31/31 |
-| **go** | complete | CERTIFIED 10/10 | **NOT-DONE** | 15,210 rebound rows, ~8,495 provably wrong; rate 1.005% pre-dates the rebind; repair + undo path in progress |
-| **swift** | complete | CERTIFIED 10/10 | **NOT-DONE** | own entry: 4,587 mislabelled (4,542+45); corpus label wrong (Alamofire); rate 75/3,727 is 12-10 |
+| **go** | complete | CERTIFIED 10/10 | **NOT-DONE** | 15,210 rebound rows, **8,495 provably wrong**; sound fix + undo script + falsifier landed (go-repair), production re-post pending; rate 1.005% pre-dates the rebind |
+| **swift** | complete | CERTIFIED 10/10 | **NOT-DONE** | 4,587 mislabelled (4,542+45); rate re-measured **75/8,326 = 0.901%** (was 75/3,727 = 2.01%; 12 constructor false-WRONGS → 63 gen = 0.757%); r12 narrow pass copy-tested: 3,501 withdrawn, 578 bound, 700 decorates re-disposed, GAP 0→3,501, falsifier 14/14, not wired |
 | **kotlin** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | ten criteria measured PASS, store partial; wrong rate 0/96,121 is pre-12-13-rebuild |
 | **csharp** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | criterion 5 FAIL on 2 rows (test-classification defect: 597/730 `Newtonsoft.Json.Tests` files `is_test_file=0`); 27 `decorates` GAP need attribute-suffix elision; store partial |
 | **r** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | criterion 2 FAIL strict (77/2,406 lack reasonCode) AND criterion 8 FAIL strict: 1 live regex at `real-r-analyzer.ts:1107` (census-confirmed); 8/1,286 = 0.622% |
-| **typescript** | **partial** | CERTIFIED 10/10 | certification page exists; store partial; criteria page pending reconciliation | derived data absent; 711 files absent |
+| **typescript** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | recorded 1/665,491 = 0.0002% stale; adjudicated **33/825,690 = 0.0040%** (32 alias nested picks over module-level exports, root cause `typescript-alias-rebind.ts:214-218 ORDER BY line_start`; naive checker 337/825,690 = 0.041%, 336 checker blind-spot); store partial, derived data absent, 711 files absent (designed boundary) |
 | **javascript** | **partial** | RECORDED-NOT-QUOTABLE | **measured React rate 34.9% (20,023/57,403)** | stored 4.61%/108 was a lodash rate on a React store, wrong/resolved not decided |
 | **ruby** | complete | QUOTABLE 0.931% | **0.435% (20/4,596)** | rate 12-10 superseded by 12-15 reindex; 21/21 note withdrawn |
-| **python** | complete | QUOTABLE 0.23% | **0.162% (5/3,090)** scoped | 0.23% was whole-store over resolved; 4 prod->test decorates rows fail criterion 5 |
+| **python** | complete | QUOTABLE 0.23% | **3.010% (93/3,090)**, criterion 7 FAIL | 0.23% was whole-store over resolved; automated check 5/3,090 + receiver-root audit **88 more** (134 dotted r1 rows: 89 wrong/45 right); 4 prod->test decorates rows fail criterion 5; 10 kinds not 11 |
 | **c** | complete | QUOTABLE 0.066% | **0.064% (60/93,796)** re-run clean, control 67/67 | GAP 7,662 is a named corpus boundary; no per-row bindingPolicy |
 | **cpp** | complete (2) | QUOTABLE 0.14% | **not computable** | refutation-only checker: OK=0, so rates are wrong/resolved not wrong/decided |
 | **dart** | partial | — | unquotable | 37 parse timeouts; @flow-like boundary |
@@ -2418,12 +2418,17 @@ The measured verdict on each language differs from the recorded one:
 **Cross-cutting defects found this round (recorded in the registry + DEFECT-LEDGER):**
 - **Wrong-rate denominator contract violated** in 4 entries (javascript 108/2,341 → 108/814 = 13.27%;
   python 9/3,947 → 9/3,575; dart 9,023/234,739 → 9,023/228,020; swift OK vs decided) and in cpp
-  (refutation-only: 0 OK).
+  (refutation-only: 0 OK → rate not computable). All fixed in the registry; `_bracketFix2026_12_15`
+  and `_denominatorAudit` record it.
 - **Corpus-identity mismatches**: javascript lodash-vs-React store; swift "Foundation/apple-platform"
   vs Alamofire; cpp nlohmann-vs-fmt STORES (two complete corpora); typescript git identity
-  vscode vs repo.
-- **Fleet instrument bracket** prints `wrong / (judgedPopulation ?? resolved)` (wrong/examined, not
-  wrong/decided): go line shows 0.812% of 93,131 where the contract rate is 1.005% of 75,256.
+  vscode vs repo; rust complete `.tmp-sa` page vs partial STORES store.
+- **Fleet instrument bracket** printed `wrong / (judgedPopulation ?? resolved)` (wrong/examined, not
+  wrong/decided): go line showed 0.812% of 93,131 where the contract rate is 1.005% of 75,256.
+  **FIXED** 2026-12-15 (commit `180bfe25e`): divides by `decided`, labels it, self-checks
+  `ok+wrong==decided`, falls back to `resolved, NOT decided` only with that label (cpp). Every
+  registry entry now carries `ok/decided/unverifiable/judgedPopulation`; `resolved` == `decided`
+  with `storeResolved` holding the store count.
 - **Test-classification blind spot**: `src/ast/test-classification.ts` matches directory segments by
   exact equality; `Newtonsoft.Json.Tests` (574), `integration_tests` (449), `guava-tests` (118),
   `test_driver` (21), `test-utils` (2) etc. are `is_test_file=0`. Recorded in DEFECT-LEDGER

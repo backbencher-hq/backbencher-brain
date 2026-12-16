@@ -1540,3 +1540,37 @@ re-stamp (the M57 gate is designed to force exactly that). The fix shape is a di
 that catches `*Tests`, `*-tests`, `*_tests`, `*_test`, `test-*`, `test_*` (with an allowlist for
 genuinely non-test shapes like `test-utils`/`test_driver`) — to be done with a deliberate re-index,
 not as an incidental change.
+
+---
+
+## CRITERION-7 — THE RECORDED WRONG RATES WERE STALE ON SIX STORES, AND THREE WERE MEASURED ON A DIFFERENT CORPUS THAN THE STORE OF RECORD (2026-12-15)
+
+Round-29 reconciliation re-measured the wrong rate of every top-15 language read-only on its current
+store. **The recorded rate was stale or corpus-mismatched on six, and the fleet bracket then printed
+the wrong denominator on all of them:**
+
+| language | recorded | re-measured (decided denominator) | the defect |
+|---|---|---|---|
+| typescript | 1/665,491 = 0.0002% | **33/825,690 = 0.0040%** (naive checker 337/825,690 = 0.041%) | recorded stale; 32 alias rows pick a nested member over a module-level export (`typescript-alias-rebind.ts:214-218 ORDER BY line_start LIMIT 1`); 336 of 337 naive wrongs are a checker blind spot (`import {X as Y}`) |
+| java | 1/196,029 | **FAIL/UNPROVEN** | shipped store predates the untyped-receiver guard: **44.02%** documented pre-guard rate (3,639/8,266 compared at 4.40% coverage); checker covers 7 of 10 kinds, no CONTROL-OPEN arm; 4 known-wrong jimfs Feature rows; 520 extends→constructor, 814 overrides→property, 56 super→field, 48 this.* cross-owner |
+| elixir | 4/4,062 = 0.10% | **14/3,960 = 0.354%** | old rate was a whole-store 12-09 figure; 10 new module-mismatch wrongs (`FilterPlug.call/2` → `Plug.StaticTest.call/2`), basis `r2-module-qualified-call-resolved-through-its-own-module` |
+| swift | 75/3,727 = 2.01% | **75/8,326 = 0.901%** (63 genuine = 0.757%) | stale; same 75 rows over a 2.23x larger decided population; 12 are constructor false-WRONGS |
+| python | 9/3,947 = 0.23% | **93/3,090 = 3.010%** | old rate was whole-store over resolved; receiver-root audit found 134 dotted r1 rows whose root is not imported — 89 wrong, 45 right (88 net new) |
+| javascript | 108/2,341 = 4.61% | **20,023/57,403 = 34.9%** | the 4.61% was a lodash-store rate printed beside a React store; the stored denominator was resolved, not decided |
+| c | 62/93,871 = 0.066% | **60/93,796 = 0.064%** (re-run, control 67/67) | fresh re-run on the current store (clean); GAP 7,662 remains a named corpus boundary |
+| cpp | 102/70,744 = 0.14% | **not computable** | refutation-only checker: OK = 0 by design, so the rate is wrong/resolved, not wrong/(ok+wrong) |
+| ruby | 45/4,833 = 0.931% | **20/4,596 = 0.435%** | rate 12-10 superseded by the 12-15 reindex; the 21/21 note was wrong in both halves and is withdrawn |
+| go | 756/75,256 = 1.005% | **(pre-rebind, stale)** | rate predates the rebind; ~8,495 of 15,210 rebound rows are provably wrong |
+
+**Fleet instrument bracket (FIXED 2026-12-15, commit `180bfe25e`).** `axis-b-type-coverage.ts:456`
+printed `wrong / (judgedPopulation ?? resolved)` — wrong/examined — so go read `0.812% of 93,131`
+where its contract rate is 756/75,256 = 1.005%. The bracket now divides by `decided`, labels it,
+self-checks `ok+wrong==decided`, and falls back to `resolved, NOT decided` only with that label
+(cpp). Every registry entry now carries `ok/decided/unverifiable/judgedPopulation`; `resolved` is
+kept equal to `decided` per the registry's own `_fieldNote` with `storeResolved` holding the store
+count.
+
+**Cross-cutting defects recorded in the registry:** the four wrong-rate denominator violations
+(`_denominatorAudit`), corpus-identity mismatches (javascript lodash-vs-React, swift
+Foundation-vs-Alamofire, cpp nlohmann-vs-fmt, rust complete `.tmp-sa` vs partial STORES store,
+typescript git-identity vscode), and the test-classification blind spot (DEFECT-LEDGER TEST-CLASS).
