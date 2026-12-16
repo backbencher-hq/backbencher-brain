@@ -41,7 +41,7 @@ one. See [`validation/second-lanes/objective-c/FINDING-826-unattributed.md`](../
 | **1 — a store** | **MET.** Store at `$BB_DATA_DIR/projects/51ea7a33…/brain.db`; run pre-verified in [`validation/second-lanes/objective-c/STORE-RUNBOOK.md`](../../validation/second-lanes/objective-c/STORE-RUNBOOK.md). | Recommended corpus `afnetworking` `d9f589c`: 120 indexable files (75 objective-c / 25 json / 6 markdown / 5 c / 4 swift / 4 yaml / 1 ruby). |
 | **2 — corpus** | met | `sdwebimage` `c3ad5e1`, `afnetworking` `d9f589c`, `clyde` `8fec41dd` — 329 routed files (see *Corpus validation*). First-store recommendation was **`afnetworking`** (0 unresolved oracle coverage, 0 symlinks, 3.5 MB). |
 | **3 — a GAP census** | **MEASURED ON THE LANE STORE — 2,613 GAP rows, CLOSES, 0 unexplained.** | `validation/second-lanes/objective-c/P1-CENSUS-LIVE.txt` — see the block above and the *GAP census* table below. |
-| **4 — an oracle with a decided denominator** | **PARTIAL (LEDGER D12 arm clause)** — clang header oracle adjudicates **header-dependency resolution only**, not the registry falsification triad | `script/second-lanes/objc-oracle.sh`; 867 decided / 0 unresolved on that class |
+| **4 — an oracle with a decided denominator** | **NOT MET (LEDGER D12)** — clang header oracle adjudicates **header-dependency resolution only** (one edge class), has **no per-row verdict**, and reads **no store**, so the registry falsification triad cannot fire | `script/second-lanes/objc-oracle.sh`; 867 decided / 0 unresolved on that class |
 
 ### The oracle: clang is this lane's toolchain, and it is installed
 
@@ -94,8 +94,11 @@ numbers reproduce to the row): `ORACLE-LIVE-afnetworking.txt`, `ORACLE-LIVE-sdwe
   oracle runs **measurement strata** (a quoted include resolves / a system include is external /
   an unresolved quoted include is wrong), **not** the registry falsification triad
   (plant-target / plant-text / control-open) that PLAN §P3 names. **Criterion 4 is therefore
-  PARTIAL on the arm clause (LEDGER D12)**, with the 867/0 header-oracle measurement recorded
-  beside it; no objective-c oracle has been falsified.
+  NOT MET (LEDGER D12)**, with the 867/0 header-oracle measurement recorded beside it. No
+  per-row verdict is emitted (only four aggregate counters), and the oracle reads **no
+  `brain.db`** — so `plant-target`'s store-copy repoint has no subject and the triad is
+  structurally inapplicable; no objective-c oracle has been falsified and no `FALSIFICATION`
+  artifact is claimed.
 - The clang control **does not parse** `afnetworking/Example/main.m` — expected for a
   partial corpus, since the example app's SDK headers are absent. It is noted and is
   **not** used as a floor.
