@@ -525,9 +525,9 @@
       "decidedResolved": 4596
     },
     "python": {
-      "wrongRate": 0.0023,
-      "wrong": 9,
-      "resolved": 3947,
+      "wrongRate": 0.001618,
+      "wrong": 5,
+      "resolved": 3090,
       "corpus": "flask",
       "instrument": "validation/python-lane/verify_resolved.py",
       "storeStatus": "complete",
@@ -539,6 +539,56 @@
         "unverifiable": 372,
         "contractRate": 0.002517,
         "note": "WRONG-RATE.md: 3,947 resolved = 3,566 OK + 9 WRONG + 372 UNVERIFIABLE; wrong_rate = 9/3,575 = 0.252%, NOT 9/3,947 = 0.23%."
+      },
+      "evidence": "validation/python-lane/PYTHON-CERTIFICATION-RECONCILIATION.md; validation/python-lane/WRONG-RATE.md",
+      "measuredAt": "2026-12-15 (re-measured read-only; PYTHON-CERTIFICATION-RECONCILIATION.md; verifier v2)",
+      "historicalWholeStore": {
+        "wrong": 9,
+        "resolved": 3947,
+        "decided": 3575,
+        "wrongRateOverDecided": 0.002517,
+        "measuredAt": "2026-12-09",
+        "note": "the recorded 0.23% = 9/3,947 was wrong/resolved over the WHOLE store (857 non-python rows: toml 384, yaml 326, xml 91, html 32, make 21). Superseded for python-scope quoting."
+      },
+      "decided": 3090,
+      "judgedPopulation": 3090,
+      "ok": 3085,
+      "unverifiable": 0,
+      "population": 3090,
+      "wrongScopeNote": "python source-scoped (source file is .py; no file-level rows in this store). Whole-store v2: 3,947 = 3,569 OK + 6 WRONG + 372 UNVERIFIABLE.",
+      "storePath": "script/m14/axis-b-type-coverage.ts STORES.python = .tmp-py-lane/bb-head/projects/7102b4a8b774bc99c0fff012f8d16f25368e893e/brain.db (status complete, 133 files, built 2026-12-09)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "re-measured 2026-12-15: scoped decided rate 5/3,090 = 0.162% (was 0.23% whole-store over resolved). NOT-DONE: criterion 5 FAILS on 4 resolved prod->test decorates rows (examples/celery/.../views.py -> post @ tests/test_views.py, the same 4 are decorates WRONGs); criterion 1 fails on 47 GAP rows with no reasonCode (1,017 of 1,064 classed); the store is dated 2026-12-09 (no 12-15 re-index); criterion 2 strict per-row reading fails as in every lane (0 GAP rows carry bindingPolicy).",
+      "criterionStatus": {
+        "1-no-unknown": "FAIL (47 of 1,064 GAP rows carry no reasonCode; the other 1,017 are classed by cause)",
+        "2-no-unexplained": "FAIL strict per-row (0 GAP rows carry bindingPolicy) / PASS class-level (every row in external/by_design/GAP; contract closes)",
+        "3-no-ambiguous": "PASS (bindingBasis ambiguous = 0)",
+        "4-no-absent": "PASS (0 dangling)",
+        "5-both-directions": "FAIL (4 resolved prod->test, all decorates views.py -> post @ tests/test_views.py)",
+        "6-all-kinds": "PASS (11 kinds; calls/uses/references/imports/decorates/extends carry named GAP)",
+        "7-resolved-correctly": "PASS on measurement: 5 WRONG of 3,090 decided = 0.162%; control 36 + plant3 66 detected; v1 30/30 control stands",
+        "8-no-regex": "PASS (0 regex literals/.test/.match/.exec/new RegExp in real-python-analyzer.ts; M12 census names only r/ruby/php)",
+        "9-best-perf": "PASS (recorded; 133 files, 0 errors)",
+        "10-coverage": "PASS (RAW 3,090/9,227 = 33.5%; NET 3,090/6,280 = 49.2%)"
+      },
+      "gap": {
+        "total": 1064,
+        "symbolLevel": 1064,
+        "fileLevel": 0,
+        "byReasonCode": {
+          "member-read": 461,
+          "dispatch-on-receiver": 364,
+          "external-member-call": 82,
+          "no-reasonCode": 47,
+          "dispatch-on-parameter": 35,
+          "annotation-type": 34,
+          "return-annotation": 19,
+          "bare-name-callee": 13,
+          "typevar-bound": 4,
+          "instanceof-check": 4,
+          "local-binding-target": 1
+        },
+        "note": "python-scoped symbol GAP 1,064 (fleet agrees). 0 carry bindingPolicy; 1,017 carry a reasonCode, 47 do not."
       }
     },
     "c": {
