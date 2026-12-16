@@ -30,17 +30,18 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-**Five lanes are 7/7: protobuf, lua, graphql, clojure and php** — each carries a genuine D12 falsification
-triad (LEDGER D15–D19: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
+**Six lanes are 7/7: protobuf, lua, graphql, clojure, php and scala** — each carries a genuine D12 falsification
+triad (LEDGER D15–D19, D25: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
-2,115/2,115 + 9,204/9,204; all lead re-run). **erlang is 6/7 with criterion 4 PARTIAL only** (measurement real; the arm clause is the D12 gap).
+2,115/2,115 + 9,204/9,204; scala 12,811/12,811 + 14,781/14,781 + 16,367/16,367; all lead re-run).
+**erlang is 6/7 with criterion 4 PARTIAL only** (measurement real; the arm clause is the D12 gap).
 **objective-c is 6/7 with criterion 4 NOT MET** (clang header oracle covers one edge class, emits no
 per-row verdict and reads no store, so the D12 triad cannot fire — recorded NOT MET rather than faked).
 **solidity is 6/7** (crit 4 MET via the D12 triad; crit 3 and 5 MET after the census and helper-regex fixes;
 crit 2 NOT MET — 1,141 of 1,285 external rows unreasoned) and **julia is 5/7** (crit 3 NOT MET, crit 4
-PARTIAL; page rewritten to the live store). **scala is 6/7** (crit 4 PARTIAL under D21: 16,367 decided / 1,586 wrong / 9.690% is a
-measurement; the D12 arm clause and the 182 wrongly bound rows keep it open). **5 of 10 meet all seven
-criteria.**
+PARTIAL; page rewritten to the live store). **scala is 7/7** (crit 4 MET: 16,367 decided / 1,586 wrong / 9.690% is a
+measurement and the D12 falsification triad passes, D25; the 182 wrongly bound rows remain open defect 4).
+**6 of 10 meet all seven criteria.**
 
 ## The live partition (lead re-run, `validation/second-lanes/DENOMINATOR-SWEEP-2026-12-15.txt`)
 
@@ -118,10 +119,13 @@ PARTIAL rather than MET.
   override-first-parent-guess 38 · field-invocation-kind-unknown 14). Criterion 7 now live: 32.8% RAW /
   33.6% net; external 186 all `objc-system-framework`; the self-contradictory "7 of 7" vs "Criterion 2
   is PARTIAL" header is removed.
-- **scala — criterion 4 PARTIAL under D21.** 16,367 decided · 1,586 wrong · 9.690% post-p5 is a measured
+- **scala — 7 of 7, criterion 4 MET (D25).** 16,367 decided · 1,586 wrong · 9.690% post-p5 is a measured
   wrong-rate over the store's own rows (measurement MET; the zero-wrong bar was withdrawn by D11), and the
-  D12 arm clause is NOT MET. **182 rows are wrongly bound** — a real open defect (defect 4, the resolver
-  arm), not a missing measurement. Defect 5 is CLOSED on the store of record (ARM 4 888 -> 0, bound rows
+  D12 falsification triad now passes (`falsify-scala-oracle.ts` exit 0, lead re-run): plant-target
+  12,811/12,811 caught as WRONG (1,970 unbound OK ARM 3 rows plant-text-only, disclosed), plant-text
+  14,781/14,781 stopped reading OK, control-open 16,367/16,367 identical, originals sha256 unchanged,
+  baseline unchanged. **182 rows are wrongly bound** — a real open defect (defect 4, the resolver arm),
+  not a missing measurement. Defect 5 is CLOSED on the store of record (ARM 4 888 -> 0, bound rows
   870,533 unchanged, 0 scala bound-and-external on re-check).
 - **protobuf** — row 4's verdict token is being made explicit; measurement 946/0 over `pb-reference`.
 
@@ -161,5 +165,5 @@ PARTIAL rather than MET.
    population-ABSENT (D14) but plant-text and control-open can still fire.
 5. **objective-c criterion 4** — a store-binding oracle that reads `brain_relationship` and covers ≥500
    decided rows from this store (currently 214 header rows from one edge class), then a D12 triad.
-6. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows, and a D12
-   falsification triad on `oracle-scala.ts`.
+6. **scala defect 4** — the resolver arm to resolve the 182 wrongly bound rows; the D12 triad is in
+   place (D25) so this is now an open defect on a 7/7 lane, not a criterion gap.

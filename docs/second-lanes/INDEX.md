@@ -15,7 +15,7 @@ file can go stale and the audits are re-derived from a store.
 
 ## Status
 
-**Five lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure and php** — each with a lead-re-run D12 falsification triad (D15–D19). **solidity is 6/7** (crit 4 MET via D20 triad: plant-target 1,321/1,321, plant-text 1,419/1,419, control-open 1,419/1,419; crit 2 NOT MET: 1,141 of 1,285 external rows unreasoned, 68 naming a project-declared target). **erlang, julia and scala are 6/7 or 5/7** — re-opened on criterion 4's arm clause (D21) and, for julia, criterion 3 (7,855 unexplained); **objective-c is 6/7 with criterion 4 NOT MET** (D21 store floor: only 214 of 867 decided rows from this store). The uniform rules are LEDGER D21 (crit 4), D22 (crit 3), D23 (crit 5), D24 (crit 2); every number is lead-measured, not an audit's own claim.
+**Six lanes are 7/7 on the PLAN's own standard: protobuf, lua, graphql, clojure, php and scala** — each with a lead-re-run D12 falsification triad (D15–D19, D25). **solidity is 6/7** (crit 4 MET via D20 triad: plant-target 1,321/1,321, plant-text 1,419/1,419, control-open 1,419/1,419; crit 2 NOT MET: 1,141 of 1,285 external rows unreasoned, 68 naming a project-declared target). **erlang (6/7) and julia (5/7)** are re-opened on criterion 4's arm clause (D21) and, for julia, criterion 3 (7,855 unexplained); **objective-c is 6/7 with criterion 4 NOT MET** (D21 store floor: only 214 of 867 decided rows from this store). The uniform rules are LEDGER D21 (crit 4), D22 (crit 3), D23 (crit 5), D24 (crit 2); every number is lead-measured, not an audit's own claim.
 
 | analyzer | criteria (2026-12-15) | audit |
 |---|---|---|
@@ -24,7 +24,7 @@ file can go stale and the audits are re-derived from a store.
 | lua | **7/7** (crit 4: 963/41 measurement + falsification triad PASS; crit 3 by own census) | `validation/second-lanes/lua/DONE-AUDIT.md` (page headline added 2026-12-15) |
 | php | **7/7** (crit 4: 9,204/7,089 measurement + falsification triad PASS; crit 5 regex regression fixed) | `validation/second-lanes/php/DONE-AUDIT.md` |
 | clojure | **7/7** (crit 4: 3,843/2,797 measurement + falsification triad PASS) | `validation/second-lanes/clojure/DONE-AUDIT.md` |
-| scala | 6/7, crit 4 **PARTIAL** (D21: measurement MET — 16,367 decided / 1,586 wrong / 9.690% post-p5; D12 arm clause NOT MET; 182 wrong binds, 1,379 not bound, 24 missed remain as defect 4) | `validation/second-lanes/scala/DONE-AUDIT.md` |
+| scala | **7/7** (crit 4 MET: measurement 16,367 / 1,586 / 9.690% post-p5 + D12 falsification triad PASS per D25; 182 wrong binds remain open defect 4) | `validation/second-lanes/scala/DONE-AUDIT.md` |
 | solidity | **6 of 7 met · 1 not met**: crit 3 MET (live census 53 = 51 test-code + 2 address-built-in); crit 4 MET (1,419 / 0 / 0.000% + D12 triad PASS: 1,321 + 1,419 + 1,419); crit 5 MET after replacing 6 helper regex literals; crit 2 NOT MET (1,141 of 1,285 external unreasoned; 68 name project-declared targets) | `validation/second-lanes/solidity/DONE-AUDIT.md` |
 | erlang | 6/7: page live (36,560 = 17,677 + 2,243 + 7,450 + 0 + 9,190; 48.4% RAW / 51.5% net); crit 4 PARTIAL (D21: measurement 14,187/46/0.324%; ARM 1 ABSENT per D14); D12 triad pending | `validation/second-lanes/erlang/DONE-AUDIT.md` |
 | julia | **5/7**: crit 3 NOT MET (7,855 unexplained); crit 4 PARTIAL (D21: measurement 17,648 / 103 / 0.584%; ARM4 566; D12 triad pending) | `validation/second-lanes/julia/DONE-AUDIT.md` |
