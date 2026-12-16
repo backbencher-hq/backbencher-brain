@@ -2,8 +2,8 @@
  "corpus": "flask",
  "receipt": {
   "table": 10126,
-  "resolved": 3947,
-  "examined": 3947
+  "resolved": 3858,
+  "examined": 3858
  },
  "byType": {
   "contains": {
@@ -17,9 +17,8 @@
    "OK": 263
   },
   "calls": {
-   "resolved": 441,
-   "OK": 439,
-   "WRONG": 2
+   "resolved": 401,
+   "OK": 401
   },
   "instantiates": {
    "resolved": 80,
@@ -31,9 +30,8 @@
    "UNVERIFIABLE": 1
   },
   "uses": {
-   "resolved": 586,
-   "OK": 581,
-   "WRONG": 2,
+   "resolved": 537,
+   "OK": 534,
    "UNVERIFIABLE": 3
   },
   "extends": {
@@ -68,22 +66,6 @@
     "reason": "contains line 10 is outside the member's declaration span 13-17"
    }
   ],
-  "uses": [
-   {
-    "file": "examples/celery/src/task_app/__init__.py",
-    "line": 25,
-    "target": "bp",
-    "targetFile": "examples/celery/src/task_app/views.py",
-    "reason": "no import path to the target's file; no reachable declaration of 'bp' either"
-   },
-   {
-    "file": "src/flask/cli.py",
-    "line": 1076,
-    "target": "methods",
-    "targetFile": "src/flask/views.py",
-    "reason": "no import path to the target's file; no reachable declaration of 'methods' either"
-   }
-  ],
   "decorates": [
    {
     "file": "examples/celery/src/task_app/views.py",
@@ -112,22 +94,6 @@
     "target": "post",
     "targetFile": "tests/test_views.py",
     "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
-   }
-  ],
-  "calls": [
-   {
-    "file": "examples/tutorial/flaskr/__init__.py",
-    "line": 21,
-    "target": "update",
-    "targetFile": "examples/tutorial/flaskr/blog.py",
-    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sessions.py']"
-   },
-   {
-    "file": "examples/tutorial/flaskr/__init__.py",
-    "line": 33,
-    "target": "init_app",
-    "targetFile": "examples/tutorial/flaskr/db.py",
-    "reason": "no import path to the target's file; no reachable declaration of 'init_app' either"
    }
   ]
  }

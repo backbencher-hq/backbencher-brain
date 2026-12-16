@@ -784,9 +784,9 @@
       "decidedResolved": 4596
     },
     "python": {
-      "wrongRate": 0.030097,
-      "wrong": 93,
-      "resolved": 3090,
+      "wrongRate": 0.001333,
+      "wrong": 4,
+      "resolved": 3001,
       "corpus": "flask",
       "instrument": "validation/python-lane/verify_resolved.py",
       "storeStatus": "complete",
@@ -799,8 +799,8 @@
         "contractRate": 0.002517,
         "note": "WRONG-RATE.md: 3,947 resolved = 3,566 OK + 9 WRONG + 372 UNVERIFIABLE; wrong_rate = 9/3,575 = 0.252%, NOT 9/3,947 = 0.23%."
       },
-      "evidence": "validation/python-lane/PYTHON-CERTIFICATION-RECONCILIATION.md; validation/python-lane/WRONG-RATE.md",
-      "measuredAt": "2026-12-15 (re-measured read-only; PYTHON-CERTIFICATION-RECONCILIATION.md; verifier v2)",
+      "evidence": "validation/python-lane/PYTHON-CERTIFICATION-RECONCILIATION.md; validation/python-lane/PYTHON-RECEIVER-ROOT-FIX.md; validation/python-lane/out/python-wrong-after-receiver-root-2026-12-15.txt",
+      "measuredAt": "2026-12-15 ~00:50 EST (receiver-root refusal applied to the live store; python-scoped 3,001 = 2,997 OK + 4 WRONG; whole-store verifier 3,858 = 3,481 OK + 5 WRONG + 372 UNVER)",
       "historicalWholeStore": {
         "wrong": 9,
         "resolved": 3947,
@@ -809,15 +809,15 @@
         "measuredAt": "2026-12-09",
         "note": "the recorded 0.23% = 9/3,947 was wrong/resolved over the WHOLE store (857 non-python rows: toml 384, yaml 326, xml 91, html 32, make 21). Superseded for python-scope quoting."
       },
-      "decided": 3090,
-      "judgedPopulation": 3090,
+      "decided": 3001,
+      "judgedPopulation": 3373,
       "ok": 2997,
-      "unverifiable": 0,
+      "unverifiable": 372,
       "population": 3090,
       "wrongScopeNote": "python source-scoped, decided 3,090 = 2,997 OK + 93 WRONG + 0 unverifiable. 93 = 5 from the automated reachability check (v2) + 88 net new from the receiver-root audit: 134 resolved r1-qualified-name rows whose receiver root is not imported from the target file \u2014 89 wrong, 45 right. Whole store (all languages): 3,947 resolved = 3,481 OK + 94 WRONG + 372 unverifiable; wrong rate 2.382% over resolved, 2.629% over the 3,575 decided.",
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.python = .tmp-py-lane/bb-head/projects/7102b4a8b774bc99c0fff012f8d16f25368e893e/brain.db (status complete, 133 files, built 2026-12-09)",
       "decisionState": "NOT-DONE",
-      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. Scoped decided rate 93/3,090 = 3.010% (was 0.23% whole-store over resolved; the automated check alone gives 5/3,090 = 0.162%). Criterion 7 FAILS: the receiver-root audit finds 88 more wrong rows \u2014 134 r1-qualified-name rows whose receiver root is not imported from the target file (89 wrong, 45 right), e.g. module.__name__ -> ConfigAttribute.__name__, dict.get -> _AppCtxGlobals.get, Request.blueprints -> blueprints module. Criterion 5 FAILS on 4 resolved prod->test decorates rows; criterion 1 on 47 GAP rows without reasonCode; criterion 2 strict per-row fails; store dated 2026-12-09 (no 12-15 re-index).",
+      "decisionStateReason": "re-measured 2026-12-15 after the receiver-root refusal applied to the live store: python wrong rate 93/3,090 -> 4/3,001 = 0.133% (whole-store verifier 3,858 = 3,481 OK + 5 WRONG + 372 UNVER; python-scoped 3,001 = 2,997 OK + 4 WRONG). The 89 withdrawn r1-qualified-name bindings are the receiver-root class; remaining 4 are decorates-to-test rows (celery views get/post -> tests/test_views.py, no import path). NOT-DONE: criterion 2 strict per-row still discusses 47 GAP rows without reasonCode (prior measure; not re-measured here), criterion 5 had 4 prod->test decorates; the producing SQL in parallel-indexer.ts was NOT changed (module standalone, to be wired after strategy 1).",
       "criterionStatus": {
         "1-no-unknown": "FAIL (47 of 1,064 GAP rows carry no reasonCode; the other 1,017 are classed by cause)",
         "2-no-unexplained": "FAIL strict per-row (0 GAP rows carry bindingPolicy) / PASS class-level (every row in external/by_design/GAP; contract closes)",
@@ -825,7 +825,7 @@
         "4-no-absent": "PASS (0 dangling)",
         "5-both-directions": "FAIL (4 resolved prod->test, all decorates views.py -> post @ tests/test_views.py)",
         "6-all-kinds": "PASS with named rungs/defects: 10 kinds for python sources; exports only on docs/Makefile (make); part_of is a defect (0 emitted, refuter fires), mixes_in is produced-and-zero, renders measured zero.",
-        "7-resolved-correctly": "FAIL: 93 WRONG of 3,090 decided = 3.010% (5 automated + 88 receiver-root audit); planted-row detection 30/30 control, 40/40 plant2, 60/60 plant3.",
+        "7-resolved-correctly": "PASS on the measurement after the receiver-root refusal: 4 WRONG of 3,001 python-scoped decided = 0.133% (was 93/3,090 = 3.010%); the 89 wrong r1-qualified-name bindings withdrawn (receiver-root audit wrong bound 89 -> 0, right 45 kept); falsifier 11/11 PASS. Remaining 4 are decorates rows (celery views post/get) + whole-store contains wrong in a docs SVG (not python-scoped)",
         "8-no-regex": "PASS (0 regex literals/.test/.match/.exec/new RegExp in real-python-analyzer.ts; M12 census names only r/ruby/php)",
         "9-best-perf": "PASS (recorded; 133 files, 0 errors)",
         "10-coverage": "PASS (RAW 3,090/9,227 = 33.5%; NET 3,090/6,280 = 49.2%)"
@@ -877,6 +877,40 @@
         },
         "instrument": "validation/python-lane/r1_receiver_audit.py; out/r1-receiver-audit.txt (133 groups/253 rows), out/r1-all-suspects.txt (134 dotted), out/r1-receiver-wrong.txt (89)",
         "note": "v1->v2 cleared 3 rows but only 2 are genuine fixes (views.bp, db.init_app); app.config.update at examples/tutorial/flaskr/__init__.py:21 is a false OK and is one of the 88."
+      },
+      "storeResolved": 3858,
+      "historicalRecorded": {
+        "wrong": 93,
+        "decided": 3090,
+        "wrongRate": 0.030097,
+        "measuredAt": "2026-12-15 morning reconciliation",
+        "note": "superseded by the receiver-root refusal: 89 wrong r1-qualified-name bindings withdrawn; python-scoped 93 -> 4 of 3,001 = 0.133%"
+      },
+      "receiverRootFix": {
+        "applied": "2026-12-15 ~00:50 EST on the live store .tmp-py-lane/bb-head (backup .tmp-py-lane/pre-receiver-root-backup.db)",
+        "module": "src/ast/python-receiver-root-refusal.ts (applyPythonReceiverRootRefusal) + script/m14/python-receiver-root-refusal.ts (dry-run default, --apply refuses live without --allow-live)",
+        "rule": "for dotted metadata.qualified r1-qualified-name rows, resolve the receiver root's TYPE (self/cls, def annotations, lambda params, locals/walrus/with/for, module annotations, class attrs) and walk the member chain through class members+superclasses; keep when the receiver class matches the target's owner (or ancestor/descendant), keep module-root rows whose imports reach the target file, withdraw otherwise (withdrawn-python-receiver-root + reasonCode)",
+        "liveRun": {
+          "scanned": 374,
+          "kept": 166,
+          "withdrawn": 89,
+          "byReason": {
+            "type-mismatch": 7,
+            "no-class-owner": 14,
+            "unknown-receiver": 68
+          },
+          "skipped": 119
+        },
+        "after": {
+          "resolved": 3858,
+          "r1-qualified-name": 285,
+          "receiverRootWrongBound": 0,
+          "receiverRootRightBound": 45,
+          "pythonScopedResolved": 3001,
+          "pythonScopedWrong": 4
+        },
+        "falsifier": "script/m14/python-receiver-root-refusal-falsify.ts \u2014 11 synthetic plants, FALSIFIER PASS (positives kept, negatives withdrawn, name-mismatch skipped, second run withdraws 0)",
+        "remainingWrong": "4 python-scoped: 4 decorates (examples/celery/src/task_app/views.py get/post -> tests/test_views.py \u2014 no import path) + the 1 automated contains wrong is docs/_static/flask-name.svg (not python-scoped) \u2014 hence whole-store 5 WRONG, python-scoped 4"
       }
     },
     "c": {

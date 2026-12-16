@@ -1,0 +1,31 @@
+[receipt] corpus=flask table total=10126 resolved rows=3858 examined=3858
+[receipt] OK — every resolved row was examined
+
+type            resolved       OK   WRONG    UNVER   NOSRC  wrong%
+------------------------------------------------------------------
+contains            2120     1751       1      368       0   0.05%
+uses                 537      534       0        3       0   0.00%
+calls                401      401       0        0       0   0.00%
+imports              263      263       0        0       0   0.00%
+references           256      255       0        1       0   0.00%
+decorates            104      100       4        0       0   3.85%
+instantiates          80       80       0        0       0   0.00%
+overrides             45       45       0        0       0   0.00%
+extends               43       43       0        0       0   0.00%
+implements             7        7       0        0       0   0.00%
+exports                2        2       0        0       0   0.00%
+------------------------------------------------------------------
+TOTAL               3858     3481       5      372       0   0.13%
+
+[receipt] OK+WRONG+UNVER+NOSRC = 3481+5+372+0 = 3858 (must equal 3858)
+
+=== WRONG — the shapes (sample of up to 12 per type) ===
+
+contains  (1 wrong)
+   docs/_static/flask-name.svg:10  -> 'g' @ docs/_static/flask-name.svg   [contains line 10 is outside the member's declaration span 13-17]
+
+decorates  (4 wrong)
+   examples/celery/src/task_app/views.py:10  -> 'get' @ tests/test_views.py   [no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/ctx.py', 'src/flask/sansio/scaffold.py']]
+   examples/celery/src/task_app/views.py:21  -> 'post' @ tests/test_views.py   [no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']]
+   examples/celery/src/task_app/views.py:29  -> 'post' @ tests/test_views.py   [no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']]
+   examples/celery/src/task_app/views.py:35  -> 'post' @ tests/test_views.py   [no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']]
