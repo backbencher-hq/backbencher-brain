@@ -1,0 +1,100 @@
+{
+ "corpus": "rr-fix-after",
+ "receipt": {
+  "table": 10126,
+  "resolved": 3858,
+  "examined": 3858
+ },
+ "byType": {
+  "contains": {
+   "resolved": 2120,
+   "OK": 1751,
+   "UNVERIFIABLE": 368,
+   "WRONG": 1
+  },
+  "imports": {
+   "resolved": 263,
+   "OK": 263
+  },
+  "calls": {
+   "resolved": 401,
+   "OK": 401
+  },
+  "instantiates": {
+   "resolved": 80,
+   "OK": 80
+  },
+  "references": {
+   "resolved": 256,
+   "OK": 255,
+   "UNVERIFIABLE": 1
+  },
+  "uses": {
+   "resolved": 537,
+   "OK": 534,
+   "UNVERIFIABLE": 3
+  },
+  "extends": {
+   "resolved": 43,
+   "OK": 43
+  },
+  "exports": {
+   "resolved": 2,
+   "OK": 2
+  },
+  "overrides": {
+   "resolved": 45,
+   "OK": 45
+  },
+  "decorates": {
+   "resolved": 104,
+   "OK": 100,
+   "WRONG": 4
+  },
+  "implements": {
+   "resolved": 7,
+   "OK": 7
+  }
+ },
+ "wrong": {
+  "contains": [
+   {
+    "file": "docs/_static/flask-name.svg",
+    "line": 10,
+    "target": "g",
+    "targetFile": "docs/_static/flask-name.svg",
+    "reason": "contains line 10 is outside the member's declaration span 13-17"
+   }
+  ],
+  "decorates": [
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 10,
+    "target": "get",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/ctx.py', 'src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 21,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 29,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 35,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   }
+  ]
+ }
+}
