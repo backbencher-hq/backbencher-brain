@@ -163,7 +163,7 @@ Corpus-verified audit of the 4,621 bound rows (reconstructed line + module/visib
 | target nested AND line writes bare | 91 | nested function `concurrentlyPerform` inside a test type |
 | target is top-level (column 0) | 1,165 | 1,158 bare + 6 no-occurrence-on-line (`super.init`) + 1 all-qualified (`extension Swift.Bool: Alamofire.EmptyResponse`) |
 | **module/visibility invalid** (within the above) | **768** | 675 cross-module internal target from test→Alamofire without `@testable`; 67 cross-module target with NO `import` of the target module (e.g. `Tests/DispatchQueue+AlamofireTests.swift` imports only `Dispatch`, bound to `Request.resume`); 23 same-module `private`/`fileprivate` cross-file; 2 cross-module private; 1 fileprivate. *(Earlier lead note says 710: that is the same audit with the 58 `notimported` rows whose target visibility is `public` not flagged — 768 − 58 = 710. The strict audit counts a public target still needing an import and is **768**; both splits are reported and the invariant holds: 710 + 58 = 768.)* |
-| **sound keep** under the narrow rule (top-level target, bare occurrence, valid module visibility, kind-compatible) | **1,120** | 1,114 bare + 6 `super.init` (no occurrence) |
+| **sound keep** under the narrow rule (top-level target, bare occurrence, valid module visibility, kind-compatible) | **1,120** | 1,114 bare + 6 `super.init` (no occurrence); 14 more are corpus-line-provable but source-span-withdrawn (see second conservatism below), so a corpus-backed reading is 1,134 |
 
 The 3,283 + 82 = 3,365 nested member-access binds are the **large unsound class** the lead
 flagged; every one is a name-coincidence publication (`continuation.resume()` → `Request.resume()`,
@@ -185,6 +185,18 @@ costs nothing: they are all same-module or public/open targets with a store impo
 cross-module (measured 578/578 valid under the store rule and under the corpus rule). Kept bound
 rows carry the old `why` reasonCode (`a-swift-module-is-one-flat-namespace...`) unchanged — it is
 still true of them (unique declaration in the module); only withdrawn/bound rows are re-worded.
+
+**Second conservatism (source-span):** 15 bound rows whose target is top-level, visible and
+kind-compatible were withdrawn as `leaf-not-on-row-line` because the source symbol's `source_text`
+does not span the row's line (the conformance sits in a type/extension body while the stored source
+symbol is a short declaration). The corpus line DOES contain the leaf for all 15; 14 of the 15
+would be kept under a corpus-line check (`EmptyResponse` at `Tests/ResponseSerializationTests.swift:615`
+was not in the broader candidate set). So a corpus-backed reading could keep 1,134 rather than 1,120;
+the store-only pass under-keeps and never over-binds. The 14 in candidate set are the difference
+between the broader candidate count (1,128 bound candidates) and the store-only kept count (1,120):
+1,128 − 14 = 1,114 = 1,120 − 6 (the 6 `super.init` no-occurrence rows that the candidate scan did
+not count because it lacked a bare occurrence). Both decompositions are shown here so neither is
+mistaken for a discrepancy.
 
 **Rule (store-only, deterministic, no filesystem):**
 1. *Withdraw* every existing `bindingBasis='swift-module-scope'` bind that fails the soundness rule:
