@@ -4,9 +4,10 @@ Store: `.tmp-objc/projects/51ea7a33867badeee4cc700e5215fec9c08a4bfa/brain.db`
 Corpus: `<corpus-root>/bb_tests/repositories/afnetworking` (`d9f589c`)
 
 **Verdict: 6 MET · 0 PARTIAL · 1 NOT MET.**
-Criteria 1, 2, 3, 5, 6 and 7 are **MET**. Criterion 4 is **NOT MET**: the clang header oracle is a
-real independent oracle and its 867-decided / 0-unresolved measurement stands as a **measurement**
-(LEDGER D11), but it has no per-row verdict and cannot take the PLAN's registry falsification triad
+Criteria 1, 2, 3, 5, 6 and 7 are **MET**. Criterion 4 is **NOT MET under LEDGER D21**: its measurement
+conjunct fails too — only **214** of the combined 867 decided rows come from **this store** (the other
+653 are the sdwebimage corpus, which the store does not hold), so the store population is below the ≥500
+floor; and the clang header oracle has no per-row verdict and cannot take the PLAN's registry falsification triad
 (plant-target / plant-text / control-open), and it adjudicates **header-dependency resolution only**
 (one edge class: the afnetworking run covers 214 of the store's 8,103 edges, all `imports`; the
 sdwebimage 653 are a second corpus not in this store). `plant-target` repoints a `brain_relationship` row; the
@@ -61,7 +62,7 @@ an unreasoned exclusion. The excluded arms are fully reasoned: 186 external rows
 | 1 | contract closes on an independent re-run | **MET** | `denominator.ts` exit 0; `8,103 = 2,660 + 186 + 2,644 + 0 + 2,613` exactly; both attribution arms agree; `unattributed: 0`; 0 of 826 file-level rows unparsed; `DENOMINATOR-LIVE.txt` |
 | 2 | coverage printed, every excluded row reasoned | **MET** | Both ratios print on one line and differ: **32.8% RAW (÷8,103) · 33.6% net of external (÷7,917, 186 set aside)**. Every **186** external row carries `externalReason: "objc-system-framework"` (62 `imports` + 62 `part_of` + 62 `references`); every **2,644** `by_design` row carries a `bindingPolicy` (`terminal-local-binding` 1,561 · `refused-r1-bare-leaf-unscoped` 1,053 · `refused-cross-language-leaf` 20 · `refused-non-code-target-language` 10). `C2-REASON-CHECK-LIVE.txt`: `external 186 / extWithReason 186`, `byDesign 2644 / bdWithPolicy 2644`. The 2,613 GAP rows are criterion 3's population (named and closed), not an unreasoned exclusion |
 | 3 | UNEXPLAINED = 0, or every GAP row named | **MET** | `p1-census.ts <db> objective-c` exit 0 → `P1-CENSUS-LIVE.txt`: GAP population **2,613 = 2,270 symbol-scoped + 343 file-level -> CLOSES**; **causes sum to 2,613 -> CLOSES**; **0 rows unexplained**. Live causes: message-send-dynamic-dispatch 1,247 (47.7%) · c-callee-not-in-unit 667 (25.5%) · value-read-scope-inference 187 (7.2%) · include-target-not-in-project 146 (5.6%) · quoted-include-unbound 121 (4.6%) · system-include-not-flagged-external 76 (2.9%) · superclass-or-protocol-outside-project 60 (2.3%) · allocator-receiver-unchecked 57 (2.2%) · override-first-parent-guess 38 (1.5%) · field-invocation-kind-unknown 14 (0.5%) |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** — measurement recorded, no D12 triad possible | **MEASUREMENT (D11, stands):** clang **18.1.3** header oracle, `script/second-lanes/objc-oracle.sh` — afnetworking limit 400: **214 decided = 108 resolved + 106 external + 0 unresolved + 0 unverifiable**; sdwebimage limit 250: **653 decided = 517 + 136 + 0 + 15 unverifiable**. Combined **867 DECIDED, 0 unresolved → wrong-rate 0.00%** on the **header-dependency class**; both contracts close (`ORACLE-LIVE-afnetworking.txt`, `ORACLE-LIVE-sdwebimage.txt`). **NOT MET (D12):** (a) the oracle emits **no per-row verdict file** (no OK/WRONG/UNVERIFIABLE per claim; only four aggregate counters) and no `--verdicts` mode; (b) `plant-target` has **no store row to repoint**: the oracle and its extractor read **no `brain.db`** (`grep -nE "sqlite|better-sqlite3|brain_relationship|brain\.db" script/second-lanes/objc-oracle.sh validation/second-lanes/instrument/objc-header-claims.ts` → no match, exit 1) — they re-parse the corpus and test file existence on the include path (`objc-oracle.sh:110`); (c) the oracle covers **one edge class** (`imports`, 214 of 8,103 edges; the store's 214 objc `imports` rows have **0** bound and **108** quoted rows carrying no `bindingPolicy`); a triad over that one class would be a thin one-class fabrication, so it is not built and no `FALSIFICATION` artifact is claimed. The 867/0 number is a real measurement; the "three control arms" certification does not exist |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** — measurement recorded, no D12 triad possible | **MEASUREMENT (D11, stands):** clang **18.1.3** header oracle, `script/second-lanes/objc-oracle.sh` — afnetworking limit 400: **214 decided = 108 resolved + 106 external + 0 unresolved + 0 unverifiable**; sdwebimage limit 250: **653 decided = 517 + 136 + 0 + 15 unverifiable**. Combined **867 DECIDED, 0 unresolved → wrong-rate 0.00%** on the **header-dependency class**; both contracts close (`ORACLE-LIVE-afnetworking.txt`, `ORACLE-LIVE-sdwebimage.txt`). **NOT MET (D12/D21):** (a) the oracle emits **no per-row verdict file** (no OK/WRONG/UNVERIFIABLE per claim; only four aggregate counters) and no `--verdicts` mode; (b) `plant-target` has **no store row to repoint**: the oracle and its extractor read **no `brain.db`** (`grep -nE "sqlite|better-sqlite3|brain_relationship|brain\.db" script/second-lanes/objc-oracle.sh validation/second-lanes/instrument/objc-header-claims.ts` → no match, exit 1) — they re-parse the corpus and test file existence on the include path (`objc-oracle.sh:110`); (c) the oracle covers **one edge class** (`imports`, 214 of 8,103 edges; of the store's 214 objc `imports` rows only **6** are bound — all system `@import` module rows — and the **108** quoted includes carry **0** bound and no `bindingPolicy`); (d) the **measurement conjunct also fails D21**: only 214 of the 867 decided rows are in this store (the afnetworking run), below the ≥500 floor, so the combined 867/0 is not a store wrong-rate; a triad over that one class would be a thin one-class fabrication, so it is not built and no `FALSIFICATION` artifact is claimed. The 867/0 number is a real measurement; the "three control arms" certification does not exist |
 | 5 | no regex added | **MET** | `git log --oneline -25 -- src/ast/real-objective-c-analyzer.ts`: 25 commits, **2,532 lines added / 305 deleted** (re-measured at HEAD). Added lines matching regex constructs: **0** in code (excluding `//`, `*`, `/*` prefixes) — every hit is a comment/docstring. The current file holds no `new RegExp` and no `.test()` |
 | 6 | mutant fails when the fix is reverted | **MET** | `validation/second-lanes/objective-c/calls-gap-falsifier.ts` exit **0**, **8/8 checks pass** (re-run). It is the lane's **only** falsifier file — no other `*falsif*.ts` exists for this lane. Observed RED: measured revert **5/8 (3 falsifiers RED)** with the fix removed, **8/8** restored, recorded in [`FINDING-calls-gap.md`](FINDING-calls-gap.md) §*Falsifiers and controls* |
 | 7 | docs match the code and the store | **MET (after the 2026-12-15 refresh)** | `docs/analyzers/objective-c.md` was stale against the post-re-index store (resolved 2,366, by_design 2,916, GAP 2,821, 29.2%/29.2%). It now carries the live `8,103 = 2,660 + 186 + 2,644 + 0 + 2,613`, `32.8% RAW / 33.6% net (186 set aside)`, the live GAP cause table summing to 2,613, external all 186 reasoned, and an oracle section stating what clang adjudicates (header-dependency resolution only, not the registry triad). `verify-system-framework.ts` re-run: 80 files, 124/124 claimed, controls OK, GREEN; store holds 186 `objc-system-framework` rows. Criterion 4 on the page reads NOT MET under D12 with the 867/0 measurement beside it |
@@ -113,7 +114,14 @@ Re-run 2026-12-15:
 - sdwebimage, limit 250 → **653 decided / 0 unresolved** (668 claims = 517 + 136 + 0 + 15 unverifiable)
 - **214 + 653 = 867 decided / 0 unresolved** on the header-dependency class.
 
-**Why criterion 4 is NOT MET (LEDGER D12; measured 2026-12-15):**
+**Why criterion 4 is NOT MET (LEDGER D12/D21; measured 2026-12-15):**
+
+0. **The measurement conjunct fails the store floor (D21).** Only **214** of the combined 867 decided
+   header rows are the store's own rows (afnetworking); the sdwebimage 653 are a second corpus the
+   store does not hold (`SELECT COUNT(*) FROM brain_file WHERE path LIKE '%sdwebimage%'` → 0). D21 asks
+   for a wrong-rate over ≥500 decided rows **drawn from the store's relationship population**, and this
+   oracle reads no store at all. So the lane fails criterion 4 on the measurement conjunct before the
+   arm clause is reached.
 
 1. **One edge class.** clang `-fsyntax-only` proves a translation unit parses and its headers
    resolve; it hands back no call graph. It cannot referee `calls`, `uses`, `contains`, `overrides`,
@@ -134,8 +142,9 @@ Re-run 2026-12-15:
    A store-copy plant would be invisible to the oracle — structurally inapplicable, not a catch.
 4. **Store cross-check (not a triad arm).** The store's 214 objective-c `imports` rows match the
    extractor's 214 claims (108 quoted / 106 system); 0 of the 108 quoted rows carry a
-   `target_symbol_id` or a `bindingPolicy` (the 6 bound rows are `@import` module rows), so even
-   had the oracle read the store there would be almost no bound OK row to repoint.
+   `target_symbol_id` or a `bindingPolicy` — the 6 bound rows are system `@import` module rows
+   (`isSystem: true`) — so even had the oracle read the store there would be almost no bound OK row to
+   repoint.
 5. **Not the registry triad.** The PLAN's criterion 4 names a *plant-target*, a *plant-text* and a
    *control-open* arm — the falsification triad in which `plant-text` blanks the row's cited
    evidence line and must stop it reading OK. The header oracle runs measurement strata instead

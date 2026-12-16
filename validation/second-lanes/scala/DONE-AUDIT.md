@@ -38,12 +38,13 @@ Every number produced by the lead against the live store.
 >   in scala to be unreasoned. **Holds.**
 > * **Criterion 3** — `p1-census.ts` exit 0: `GAP population 53578 (symbol-scoped 33676 + file-level 19902)`,
 >   `causes sum to 53578 -> CLOSES`, `UNEXPLAINED 0`. **Holds** — but the bucket count is **41, not 40**.
-> * **Criterion 4 (NOT MET, and PARTIAL on the D12 arm clause)** — after p5 was applied to the store of
+> * **Criterion 4 (PARTIAL — measurement met, D12 arm clause NOT met)** — after p5 was applied to the store of
 >   record the oracle reads **16,367 decided · 1,586 wrong · 9.690%**, ARM 1 2,018 (1,379 not bound · 1 wrong
 >   file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 **0** (was 888). This
->   supersedes the pre-p5 **17,255 / 2,474 / 14.338%** written below. Under LEDGER D11 the measurement stands;
->   under D12 the arm clause also fails — `oracle-scala.ts` runs measurement strata (plant-target /
->   plant-plant / control-open) plus ARM 4, none of which is the registry's *falsification* triad.
+>   supersedes the pre-p5 **17,255 / 2,474 / 14.338%** written below. Under LEDGER D11 the measurement is met
+>   (a wrong-rate above zero is not a failed measurement); under D12 the arm clause is not (the oracle runs
+>   measurement strata plus ARM 4, none of which is the registry's *falsification* triad). Per LEDGER D21 the
+>   criterion is therefore **PARTIAL**, not NOT MET — see §"Criterion 4 under the uniform rule (D21)".
 
 ```
 edges 912,818 = resolved 842,216 + external 17,024 + by_design 0 + residual-policy 0 + GAP 53,578
@@ -58,16 +59,24 @@ contract: closes    cross-check: agrees
 | 1 | contract closes on a **lead** re-run | **MET** | `denominator.ts scala` exit 0; buckets sum; both arms agree |
 | 2 | coverage printed, every excluded file reasoned | **MET** | **both** ratios on one line; 17,024 external all carry `externalReason` — **re-verified against the current store 2026-12-15 04:xx** with `reason-check.ts`: scala-attributed external **17,024 / 17,024 carry `externalReason` (`scala-stdlib`), 0 missing**; `by_design` **0 / 0** (scala has no by-design rows, so its `bindingPolicy` count is vacuously satisfied) |
 | 3 | UNEXPLAINED = 0 or every row named | **MET** | **41** named causes summing to 53,578 with an explicit `✓` (re-run 2026-12-15: GAP 53,578 = symbol-scoped 33,676 + file-level 19,902, `causes sum -> CLOSES`, `UNEXPLAINED 0`); every bucket's basis read from the analyzer's own metadata (`isImportDep`, `isScalaExport`, `isContained`, `isSelfType`). **This row said "40 named causes" — the census emits 41** |
-| 4 | wrong-rate ≥500 decided, 3 control arms | **NOT MET** (and **PARTIAL** on the D12 arm clause) | **16,367 decided · 1,586 wrong · 9.690%** on the store of record after p5 was applied (ARM 1 2,018: 1,379 not bound · 1 wrong file; ARM 2 12,197: 24 missed; ARM 3 2,152: **182 wrongly bound**; ARM 4 **0**, was 888). Unlike php/clojure this is **not** one refusal class — **182 rows are still WRONGLY bound**, so it fails even the measurement reading. Under D12 it also fails the arm clause: the oracle runs measurement strata plus ARM 4, not the registry's falsification triad. |
+| 4 | wrong-rate ≥500 decided, 3 control arms | **PARTIAL — measurement met (D11), D12 arm clause NOT met** | **16,367 decided · 1,586 wrong · 9.690%** on the store of record after p5 was applied (ARM 1 2,018: 1,379 not bound · 1 wrong file; ARM 2 12,197: 24 missed; ARM 3 2,152: **182 wrongly bound**; ARM 4 **0**, was 888). The measurement is MET: 16,367 decided is 32x the ≥500 floor and comes from the store's own relationship rows; per LEDGER D11 a wrong-rate above zero is not a failed measurement, so **182 rows still wrongly bound do not make the rate absent** — they are an open defect (defect 4), not a criterion-4 absence. The arm clause is NOT MET: the oracle runs measurement strata plus ARM 4, not the registry's D12 falsification triad. Per LEDGER D21 (uniform criterion-4 rule) the criterion is **PARTIAL**. |
 | 5 | no regex added | **MET** | `git show bfa01aeaa` adds **0** regex constructs; the 7 literals in the file are all present at the clean point `ba215f8ab` |
 | 6 | mutant fails when the fix is reverted | **MET** | Both landed-fix verifiers were re-run against a reverted pass (lead probe, 2026-12-15): `verify-stdlib-external.ts` with `certifyScalaStdlibExternals` commented out → **exit 1, 0/3 checks hold**; restored → **exit 0, 3/3**. `verify-jvm-namespace-promotion.ts` with `certifyJvmPlatformTargets` commented out → **exit 1, 3 failures**; restored → **exit 0**. The analyzer file was restored and is clean after each probe. **`verify-arm3-control.ts` is NOT this criterion's evidence**: it is a deliberate RED (exit 1) because the shared-file guard patch it tests is unlanded — a pre-patch red, not a mutant that fails when a fix is reverted; no landed scala fix backs it. |
-| 7 | docs match the code | **MET** | the page carries the criterion-4 finding and the ARM 4 contradiction (`docs/analyzers/scala.md` §"CRITERION 4 IS NOT MET — 9.690% wrong after p5 (was 14.338%)", committing `d5db7d3d2` and `aa2287f44`): heading reads the store's post-p5 number, the 888 -> 0 ARM 4 retirement is recorded, and the pre-C12 13.186% / 17,010 / 185 figures are marked superseded |
-| | | **6 of 7** | criterion 4 remains unmet (182 wrongly bound rows; 1,379 not bound; 24 missed) and is PARTIAL on the D12 arm clause |
+| 7 | docs match the code | **MET** | the page carries the criterion-4 finding and the ARM 4 contradiction (`docs/analyzers/scala.md` §"CRITERION 4 IS PARTIAL — measurement 9.690% wrong after p5 (was 14.338%); D12 arm clause NOT MET", committing `d5db7d3d2`, `aa2287f44` and the D21 re-grade): heading reads the store's post-p5 number and the D21 PARTIAL verdict, the 888 -> 0 ARM 4 retirement is recorded, and the pre-C12 13.186% / 17,010 / 185 figures are marked superseded |
+| | | **6 of 7** | criterion 4 is PARTIAL (measurement met — 16,367 decided / 1,586 wrong / 9.690%, of which 182 wrongly bound; D12 arm clause not met). 6 criteria are fully MET; the lane is not 7/7 |
 
-## Why criterion 4 is genuinely not met, unlike php's 77.021% and clojure's 72.782%
+## Criterion 4 under the uniform rule (D21) — PARTIAL, and why
 
-php and clojure were certified because their entire wrong-rate was **one named refusal class** with a proven
-patch and **zero genuine mis-binds**. scala is different in kind:
+Under LEDGER D21, criterion 4 has two conjuncts: a **measurement** (≥500 decided rows from the store, no
+zero-wrong bar — D11) and the **D12 falsification triad**. scala meets the measurement (16,367 decided /
+1,586 wrong / 9.690%) and does not meet the arm clause. That is **PARTIAL** — the same grade erlang and
+julia carry — not NOT MET. The 182 wrongly bound rows are a real open defect and are kept in full below;
+they are the reason the lane cannot be called clean, not the reason the measurement is denied. This
+section replaces the earlier "criterion 4 is genuinely not met" reading, which re-imported the zero-wrong
+bar D11 withdrew (D13: a verdict is not a standard).
+
+scala differs from php (77.021%) and clojure (72.782%) in kind, and the difference is a **defect** rather
+than a criterion-4 failure:
 
 - **182 rows are WRONGLY BOUND.** Not refused, not unbound — bound to the wrong declaration. A wrong binding is
   worse than no binding, and no refusal-class accounting excuses it. (Was **185** until the C12 oracle fix at
@@ -81,8 +90,8 @@ patch and **zero genuine mis-binds**. scala is different in kind:
   figure is superseded by that measurement.
 - What survives p5 is the **182 wrongly bound rows** (ARM 3) plus 1,379 not-bound and 24 missed (ARM 1/2).
   The 182 trace to **defect 4** of `PROPOSAL-indexer-plumbing.md` (the resolver arm that never runs, which
-  SQL cannot simulate), not to defect 5. **scala therefore cannot be certified on criterion 4 until defect 4
-  lands** — and that is the correct verdict, not a scheduling excuse.
+  SQL cannot simulate), not to defect 5. **scala cannot be called clean until defect 4 lands** — but under
+  D21 that is an open defect on a measured lane (criterion 4 PARTIAL), not a missing measurement.
 
 ## The JVM fix is real and its accounting is honest
 

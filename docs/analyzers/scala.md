@@ -661,13 +661,16 @@ own attempts at the class-disjointness control were themselves the defect they w
 
 ## ARM 3 control-open: 182 wrong bindings are RESOLVER-side (measured 2026-12-14, re-derived 2026-12-15)
 
-### ⚠ CRITERION 4 IS **NOT MET** — 9.690% wrong after p5 (was 14.338%); also PARTIAL on the LEDGER D12 arm clause
+### ⚠ CRITERION 4 IS **PARTIAL** — measurement 9.690% wrong after p5 (was 14.338%); D12 arm clause NOT MET
 
-> **Arm clause (LEDGER D11/D12, 2026-12-15).** Criterion 4's "three control arms" in the PLAN are the
-> registry's *falsification* triad (plant-target repoint / plant-text blank evidence / control-open clean
-> re-read). `oracle-scala.ts` runs measurement strata (plant-target / plant-plant / control-open) plus
-> ARM 4 self-contradiction — none of which is that falsification. So criterion 4 fails on **both** counts:
-> the measurement (182 wrongly bound rows) and the arm clause.
+> **Arm clause (LEDGER D11/D12/D21, 2026-12-15).** Criterion 4 has two conjuncts: a *measurement* (≥500
+> decided rows from the store, no zero-wrong bar) and the registry's *falsification* triad (plant-target
+> repoint / plant-text blank evidence / control-open clean re-read). `oracle-scala.ts` runs measurement
+> strata (plant-target / plant-plant / control-open) plus ARM 4 self-contradiction — none of which is that
+> falsification. The measurement is **met** (16,367 decided / 1,586 wrong / 9.690%): a wrong-rate above
+> zero is not a failed measurement (D11), so the 182 wrongly bound rows are an open defect, not an absent
+> measurement. The arm clause is **not met**. Under the uniform rule (D21) criterion 4 is therefore
+> **PARTIAL**, not NOT MET.
 
 **This is the finding the page most needs and least wants, so it is stated before the mechanism that
 explains it.** The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reads, against
@@ -691,7 +694,7 @@ DECIDED 16,367 · WRONG 1,586 · 9.690%      ARM 4 888 -> 0
 > to "declared": ARM 3 fell **185 → 182** (three rows were a CORRECT bind the oracle could not see) while
 > ARM 4 stayed **888**. Decided rose 17,240 → 17,255 and wrong 2,473 → 2,474, so the rate moved
 > 14.345% → **14.338%** — slightly *better*, for a reason that is an instrument correction rather than an
-> indexer improvement. The verdict is unchanged: scala is **NOT MET** on criterion 4 either way.
+> indexer improvement. Criterion 4 is **PARTIAL** under D21 either way (measurement met, arm clause not met).
 
 That is far above the ≥500-decided bar, and — unlike php (77.021%) and clojure (72.782%), which were
 certified because their entire wrong-rate was ONE named refusal class with a proven patch and **zero
@@ -699,7 +702,7 @@ genuine mis-binds** — scala's 2,474 are **two distinct defect classes, and nei
 
 | class | rows | what it is |
 | --- | --- | --- |
-| **ARM 3 — WRONGLY bound** | **182** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it. |
+| **ARM 3 — WRONGLY bound** | **182** | not refused, not unbound: bound to the **wrong declaration**. A wrong binding is worse than no binding, and no refusal-class accounting excuses it — but per D11/D21 a measured rate with wrong rows is a PARTIAL criterion 4, not a missing measurement. |
 | **ARM 4 — bound AND stamped external** | **888 → 0** | CLOSED by p5 on the store of record: each row's own binding refuted its own claim (`target_symbol_id IS NOT NULL` while stamped `isExternalTarget: 1`). The 888 is the pre-p5 figure. |
 
 **The ARM 4 contradiction is not an oracle artefact — it is in the store.** An independent store query
@@ -718,7 +721,8 @@ as an external platform spelling were then bound to a project symbol **by leaf n
 unmoved). **What remains is ARM 3's 182 wrongly bound rows, which trace to defect 4** of
 `PROPOSAL-indexer-plumbing.md`, carried by `APPLY-ALL-indexer-plumbing.patch` in **shared files this
 lane does not own** (`src/ast/import-resolution.ts`, `src/ast/parallel-indexer.ts`). **scala cannot be
-certified until that resolver patch lands** — that is the correct verdict, not a scheduling excuse.
+called clean until that resolver patch lands** — the lane's criterion 4 is PARTIAL (measurement met, arm
+clause not met), not NOT MET.
 
 **The JVM fix is real, and it made this number WORSE.** It moved `external 12,824 → 17,024` (+4,200,
 exactly the predicted reach) and `GAP 57,778 → 53,578`. Criterion 4 went **13.186% → 14.338%** in the
@@ -781,4 +785,5 @@ join-based language filter selects none of them — 196 rows and 0 ARM 4 in the 
 oracle's own C1 defect, and it is why the pass mirrors `oracle-scala.ts:rowFile`. Second, **9.690 % is
 not 0 %**: the pass removes a self-contradiction class and does not resolve anything, leaving ARM 1's
 1,379 not-bound + 1 wrong-file, ARM 2's 24 missed, and ARM 3's 182 wrong binds untouched. Criterion 4
-stays open behind those. Evidence: `validation/second-lanes/scala/P5-POSTINDEX.md`.
+stays **PARTIAL** behind those (measurement met, D12 arm clause not met). Evidence:
+`validation/second-lanes/scala/P5-POSTINDEX.md`.
