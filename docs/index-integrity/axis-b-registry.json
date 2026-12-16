@@ -565,7 +565,22 @@
       "decidedClosure": "16495 OK + 3 WRONG = 16498 decided; unverifiable 2245; examined 18743",
       "storeMismatch": "the rust evidence page (RUST-WHOLE-POPULATION.md) is measured on the COMPLETE store .tmp-sa/rust (157/157 files, codebase_git BurntSushi/ripgrep|3e85c6c1; 31,877 rust edges / 18,743 resolved; WRONG 3 of 16,498 decided = 0.018%), while STORES.rust in the fleet instrument is .tmp-small-langs/bb-data-rust (status PARTIAL, 156/157 files, 27,005 rust edges / 20,116 resolved, fleet16 27,799/20,731). So the registry's 3/16,498 = 0.018% is the complete store's rate; the fleet line shows the partial store's counts beside it. The page also says the published 1.36% (303/22,345) was measured on the partial store. Same class as cpp/js/swift: rate corpus != STORES corpus.",
       "storeResolved": 14687,
-      "resolvedNote": "resolved was the store-resolved count 14,687; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
+      "resolvedNote": "resolved was the store-resolved count 14,687; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure.",
+      "measuredAt": "2026-12-10 (evidence page; store .tmp-sa/rust COMPLETE; page git 53b2a038c)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "rate re-measured 12-10 on the complete .tmp-sa store: 3 WRONG of 16,498 decided = 0.018% (was 1.36% on the partial store); falsifier exists. NOT-DONE: the STORES.rust store (.tmp-small-langs/bb-data-rust) is PARTIAL (156/157 files, 1 parse error) and carries a different rate (fleet line 0.018% of 16,498 decided but 27,799 edges vs the complete store 31,877) -- rate corpus != STORES corpus; no ten-criteria row; the recorded 0.01% first figure was corrected after a checker repair.",
+      "criterionStatus": {
+        "1-no-unknown": "NOT MEASURED (GAP 3,255 on the partial STORES store; storeMismatch noted)",
+        "2-no-unexplained": "NOT MEASURED",
+        "3-no-ambiguous": "NOT MEASURED",
+        "4-no-absent": "NOT MEASURED",
+        "5-both-directions": "NOT MEASURED",
+        "6-all-kinds": "NOT MEASURED",
+        "7-resolved-correctly": "PARTIAL: 3 WRONG of 16,498 decided = 0.018% on the complete .tmp-sa store (falsifier present); the registry's rate is that store's, while STORES.rust is partial and reads 27,799 edges / 20,731 resolved",
+        "8-no-regex": "NOT MEASURED",
+        "9-best-perf": "NOT MEASURED",
+        "10-coverage": "STATED: 18,743 examined / 16,498 decided / 2,245 unverifiable (11.98%)"
+      }
     },
     "ruby": {
       "wrongRate": 0.004352,
@@ -874,7 +889,8 @@
         "9-best-perf": "NOT MEASURED",
         "10-coverage": "stated: fmt 26,850/32,674 = 82.2%; nlohmann 70,744/83,282 = 85.0%"
       },
-      "decided": null
+      "decided": null,
+      "evidence": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md; docs/index-integrity/measurements/CPP-SECOND-CORPUS.md; docs/index-integrity/measurements/CPP-LANE-STATE.md"
     },
     "csharp": {
       "wrongRate": 3.366e-05,
@@ -1056,7 +1072,23 @@
       "judgedPopulation": 234739,
       "decidedClosure": "218997 OK + 9023 WRONG = 228020 decided; unverifiable 6719; examined 234739",
       "storeResolved": 234739,
-      "resolvedNote": "resolved was the store-resolved count 234,739; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure."
+      "resolvedNote": "resolved was the store-resolved count 234,739; per _fieldNote it is the DECIDED denominator, so resolved=decided. storeResolved keeps the store figure.",
+      "evidence": "validation/dart-lane/QUOTABLE-DART-ROW.md; validation/dart-lane/ROUND8-FINAL.md; validation/dart-lane/CROSS-LANGUAGE-CORPUS-BOUNDARY.md",
+      "measuredAt": "2026-12-13/2026-12-15 (QUOTABLE-DART-ROW.md; page measured against .tmp-dart store dd460819, status partial)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "re-measured 2026-12-15: NOT-DONE. The wrong rate re-measured over the resolved population: 9,023 WRONG of 228,020 decided = 3.957% (was 3.84% = wrong/resolved 9,023/234,739). The store is partial (37 parse timeouts, health/integrity/FTS absent; the store's own QUOTABLE row states 63.5% coverage over 755,304 edges / 27,915 GAP); --post cannot promote. ROUND8-FINAL records the arm results (T2 identity 12,142 exact, T3 repointed 3,996 pairs 0 wrongly acceptable). Ten-criteria page and a corpus-scope statement are still owed.",
+      "criterionStatus": {
+        "1-no-unknown": "NOT MEASURED for the ten-criteria table (GAP 27,915 in the QUOTABLE row; 23,445 in the fleet16 line)",
+        "2-no-unexplained": "NOT MEASURED",
+        "3-no-ambiguous": "NOT MEASURED",
+        "4-no-absent": "NOT MEASURED",
+        "5-both-directions": "NOT MEASURED (dart prod->test resolved 18 in the TEST-CLASS scan; 599 files under test-shaped dirs is_test_file=0)",
+        "6-all-kinds": "NOT MEASURED",
+        "7-resolved-correctly": "measured 3.957% (9,023 of 228,020 decided) with the arm results in ROUND8-FINAL (T2 identity 12,142 exact / 0 wrong, T3 3,996 pairs 0 wrongly acceptable); no ten-criteria verdict",
+        "8-no-regex": "NOT MEASURED",
+        "9-best-perf": "PARTIAL: store partial with 37 parse timeouts",
+        "10-coverage": "STATED: RAW 63.5% over the 755,304-edge wide corpus; 5,465 of 5,467 files indexed"
+      }
     },
     "clojure": {
       "wrongRate": 0.00253144,
@@ -1085,7 +1117,19 @@
       "ok": 24430,
       "unverifiable": 3,
       "judgedPopulation": 24495,
-      "decidedClosure": "24430 OK + 62 WRONG = 24492 decided; unverifiable 3; examined 24495"
+      "decidedClosure": "24430 OK + 62 WRONG = 24492 decided; unverifiable 3; examined 24495",
+      "measuredAt": "2026-12-15 (second-lane DONE-AUDIT re-derivation, validation/second-lanes/clojure/DONE-AUDIT.md)",
+      "decisionState": "CERTIFIED",
+      "decisionStateReason": "seven-criterion DONE audit: 7 of 7 MET (criterion 4 closed on the D12 falsification triad 2026-12-15: plant-target 579/579 caught, plant-text 1,046/1,046 stopped, control-open 3,843/3,843 identical; measurement D11 3,843 decided / 2,797 wrong / 72.782%).",
+      "criterionStatus": {
+        "1": "MET - contract closes; both arms agree",
+        "2": "MET - both coverage ratios printed; 15,408 external carry externalReason; 3,783 by_design carry bindingPolicy",
+        "3": "MET - GAP 306 = 5 named causes summing exactly; UNEXPLAINED 0",
+        "4": "MET - measurement (D11) 3,843 decided / 2,797 wrong / 72.782% (>=500 floor) AND D12 falsification triad PASS (579/579, 1,046/1,046, 3,843/3,843)",
+        "5": "MET after fix (1 regex construct removed, replaced by char scan)",
+        "6": "MET - all four falsifiers exit 0, each observed RED when reverted",
+        "7": "MET after fixes"
+      }
     },
     "solidity": {
       "wrongRate": 0.00127921,
@@ -1114,7 +1158,19 @@
       "decided": 26579,
       "ok": 26545,
       "unverifiable": 383,
-      "decidedClosure": "26545 OK + 34 WRONG = 26579 decided; unverifiable 383; examined 26962"
+      "decidedClosure": "26545 OK + 34 WRONG = 26579 decided; unverifiable 383; examined 26962",
+      "measuredAt": "2026-12-15 (second-lane DONE-AUDIT re-derivation, validation/second-lanes/solidity/DONE-AUDIT.md)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "second-lane DONE audit (7-criteria, validation/second-lanes/solidity/DONE-AUDIT.md): 6 of 7 MET (criteria 1,3,4,5,6,7); criterion 2 NOT MET - 1,141 of 1,285 external rows carry no externalReason (1,033 no policy at all, 108 bindingPolicy=refused-external-claim). Criterion 4 closed on the D12 triad (plant-target 1321/1321, plant-text 1419/1419, control-open 1419/1419) with the second-lane oracle measurement 1,419 decided / 0 wrong / 0.000%. This entry's axis-b whole-population wrong rate is a separate measurement: 34 of 26,579 decided = 0.128% (SOLIDITY-WHOLE-POPULATION.md).",
+      "criterionStatus": {
+        "1": "MET - contract closes",
+        "2": "NOT MET - 1,141 unreasoned external rows",
+        "3": "MET (named) - GAP 53 = 51 test-code + 2 address .code built-in",
+        "4": "MET (triad) - measurement 1,419 decided / 0 wrong / 0.000% + D12 triad PASS (1321/1321, 1419/1419, 1419/1419)",
+        "5": "MET after fix (the 6 helper regex literals removed)",
+        "6": "MET - falsifiers exit 0, each observed RED when reverted",
+        "7": "MET - docs match"
+      }
     },
     "scala": {
       "wrongRate": 0.0001487,
@@ -1143,7 +1199,19 @@
       "decided": 6725,
       "ok": 6724,
       "unverifiable": 203,
-      "decidedClosure": "6724 OK + 1 WRONG = 6725 decided; unverifiable 203; examined 6928"
+      "decidedClosure": "6724 OK + 1 WRONG = 6725 decided; unverifiable 203; examined 6928",
+      "measuredAt": "2026-12-15 (second-lane DONE-AUDIT re-derivation, validation/second-lanes/scala/DONE-AUDIT.md)",
+      "decisionState": "NOT-DONE",
+      "decisionStateReason": "second-lane DONE audit (D21 uniform rule): 6 of 7 MET; criterion 4 PARTIAL (measurement met: 16,367 decided / 1,586 wrong / 9.690%, 182 wrongly bound; D12 arm clause not met). Store recovered after a killed --force (quick_check ok, bound 870,533); the registry's 6,725-decided rate is the small .tmp-scala-lane store, NOT the 20,463-file store.",
+      "criterionStatus": {
+        "1": "MET - contract closes (912,818 = 842,216 + 17,024 + 0 + 0 + GAP 53,578; 92.3% RAW / 94.0% net)",
+        "2": "MET - 17,024 external carry externalReason; by_design 0 (vacuously satisfied)",
+        "3": "MET - GAP 53,578 written as 41 named causes summing exactly; UNEXPLAINED 0",
+        "4": "PARTIAL - measurement met (16,367 decided / 1,586 wrong / 9.690%, 182 wrongly bound); D12 arm clause not met",
+        "5": "MET - 0 regex constructs added",
+        "6": "MET - both landed-fix verifiers red on revert, green restored",
+        "7": "MET - docs carry the criterion-4 finding"
+      }
     },
     "r": {
       "wrongRate": 0.00622084,
