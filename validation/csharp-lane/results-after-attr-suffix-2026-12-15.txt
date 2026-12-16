@@ -1,0 +1,19 @@
+store   : .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db
+corpus  : .corpus2/newtonsoft
+edges 111,194 · resolved 46,690
+examined, C#-source rows : 40,037
+
+type            resolved       OK   WRONG    UNVER   decided      rate
+contains           13791    13491       0      300     13491    0.000%
+calls               9514     9513       1        0      9514    0.011%
+references          6700     6700       0        0      6700    0.000%
+uses                4450     4450       0        0      4450    0.000%
+instantiates        2898     2898       0        0      2898    0.000%
+decorates           2071     2071       0        0      2071    0.000%
+overrides            332      332       0        0       332    0.000%
+extends              210        0       0      210         0       n/a
+implements            71        0       0       71         0       n/a
+--------------------------------------------------------------------------------
+TOTAL              40037    39455       1      581     39456    0.003%
+
+UNVERIFIABLE share: 1.45% — never counted as OK

@@ -1076,35 +1076,37 @@
       "evidence": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md; docs/index-integrity/measurements/CPP-SECOND-CORPUS.md; docs/index-integrity/measurements/CPP-LANE-STATE.md"
     },
     "csharp": {
-      "wrongRate": 3.366e-05,
+      "wrongRate": 2.534e-05,
       "wrong": 1,
-      "resolved": 29709,
+      "resolved": 39456,
       "corpus": "newtonsoft",
       "instrument": "validation/csharp-lane/verify_csharp_whole_population.py",
       "storeStatus": "partial",
       "state": "RECORDED-NOT-QUOTABLE",
       "note": "THE PREFIX TEST RETURNED 0 OF 2,763 -- C# does not share java's defect (the bare names are member-position: ConfigureAwait 260, Equal 181, base 111), and an assembly list buys ZERO because the corpus .csproj declares 13 packages while the GAP is BCL and test-framework types from FRAMEWORK REFERENCE ASSEMBLIES. Both are measured zeros. The BCL class was corrected twice: 84 -> 375 -> 369, because the 21 refutations were a NAME-EXISTENCE test when the correct test is VISIBILITY (the project's only Task class is in the Tests project and the caller has no using of it). Four self-corrections in one lane, each found by measuring before believing.",
-      "judgedPopulation": 30135,
-      "evidence": "validation/csharp-lane/CSHARP-CERTIFICATION-RECONCILIATION.md; validation/csharp-lane/CSHARP-WHOLE-POPULATION.md",
+      "judgedPopulation": 40037,
+      "evidence": "validation/csharp-lane/CSHARP-CERTIFICATION-RECONCILIATION.md; validation/csharp-lane/CSHARP-DECORATES-ATTRIBUTE-SUFFIX-FIX.md; validation/csharp-lane/results-after-attr-suffix-2026-12-15.txt; validation/csharp-lane/falsifier-after-attr-suffix-2026-12-15.txt",
       "perType": {
         "contains": "0.000% (0/13491)",
-        "calls": "0.016% (1/6377)",
-        "uses": "0.000% (0/4172)",
-        "references": "0.000% (0/4128)",
-        "instantiates": "0.000% (0/1115)",
+        "calls": "0.011% (1/9514)",
+        "uses": "0.000% (0/4450)",
+        "references": "0.000% (0/6700)",
+        "instantiates": "0.000% (0/2898)",
         "overrides": "0.000% (0/332)",
-        "decorates": "0.000% (0/94)"
+        "decorates": "0.000% (0/2071)",
+        "extends": "n/a (0/210 unverifiable)",
+        "implements": "n/a (0/71 unverifiable)"
       },
       "decisionState": "NOT-DONE",
       "gap": {
-        "total": 1959,
-        "symbolLevel": 1930,
+        "total": 1932,
+        "symbolLevel": 1903,
         "fileLevel": 29,
-        "note": "1,959 = 1,930 symbol + 29 file-level. Every class named: 1,902 calls receiver-typing/unreadable arity; 27 decorates target JsonConstructor (project declares JsonConstructorAttribute; suffix elision never applied); 1 instantiates; 29 file-level uses. Per-row metadata 2026-12-15: 0 carry bindingPolicy, 0 carry reasonCode, 1,930 carry evidenceClass only."
+        "note": "1,932 = 1,903 symbol + 29 file-level (was 1,959 = 1,930 + 29 before the attribute-suffix rebind bound 27 decorates rows). Remaining symbol classes: 1,902 calls receiver-typing/unreadable arity; 1 instantiates; 29 file-level uses. 0 GAP rows carry bindingPolicy or reasonCode."
       },
       "coverage": {
-        "raw": 0.408,
-        "net": 0.5274
+        "raw": 0.4082,
+        "net": 0.5275
       },
       "units": {
         "static_qualifier_rebind": 2460,
@@ -1114,59 +1116,77 @@
         "note": "677 and 369 both landed with delta-resolved == 677 EXACTLY and delta-resolved == 0 EXACTLY respectively. 2460 was the first measured win: delta-resolved == rebound exactly."
       },
       "partialReason": "measured 2026-12-15 in .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db: status=partial, time_updated 2026-12-12T02:43:36Z, 8 errors (enrichment/health/integrity/contentFts x2); last run counts totalFiles 991, processed 991, success 990, skippedFiles 1 (identity not yet recorded); derived rows present (health row updated 2026-12-15T13:57:36Z; FTS 42,375; role rows).",
-      "decisionStateReason": "measured 2026-12-15: status partial (time_updated 2026-12-11 21:43:36 EST, 8 errors: enrichment/health/integrity/contentFts x2, from a dist-race run; --post cannot promote: runPostProcessing 12425-14639 has 0 updateIndexStatus). Criteria: 8 pass under a stated reading, criterion 5 FAILS on 2 rows caused by a test-classification defect (597 of 730 files under Src/Newtonsoft.Json.Tests are is_test_file=0 although 187 carry [Test]/[Fact]/[Theory]; the path classifier src/ast/test-classification.ts:34 checks directory SEGMENTS and 'Newtonsoft.Json.Tests' is not one); criterion 8 passes with a declared source-reading exception (csharp-overload-arity-rebind.ts scans source for argument count); criteria 1/2 depend on the reading. Contract closes: 108,258 = 44,166 resolved + 12,924 external + 49,209 by_design + 1,959 GAP (symbol 101,831 = 40,010+10,839+49,052+1,930; file 6,427 = 4,156+2,085+157+29). RAW 40.80%, NET 52.74%, internal 46.33%. Two defects found, not fixed: (a) test classification misses Newtonsoft.Json.Tests; (b) decorates GAP 27 all target JsonConstructor while project declares JsonConstructorAttribute \u2014 attribute-suffix elision never applied on the decorates path. Skipped file identified: Src/Newtonsoft.Json.Tests/large.json 6,902,462 B > 5 MB gate (deliberate skip, not in indexing_errors).",
-      "measuredAt": "2026-12-15 (re-measured read-only; CSHARP-CERTIFICATION-RECONCILIATION.md)",
+      "decisionStateReason": "re-measured 2026-12-16 ~01:30 EST after the decorates attribute-suffix rebind applied to the live store: 27 decorates rows bound to JsonConstructorAttribute (26 namespace ancestor + 1 using alias), GAP 1,930 -> 1,903 symbol (1,959 -> 1,932 scoped); checker 40,037 examined = 39,455 OK + 1 WRONG + 581 UNVER, decided 39,456 = 0.003% (decorates 2,071/2,071 OK; checker decorates branch implements C# \u00a723.2.1, falsifier re-run PASS). Contract closes 108,258 = 44,193 resolved + 12,924 external + 49,209 by_design + 1,932 GAP (symbol 101,831 = 40,037 + 10,839 + 49,052 + 1,903; file 6,427 = 4,156 + 2,085 + 157 + 29); RAW 40.82% NET 52.75% internal 46.36%. NOT-DONE: store status partial (time_updated 2026-12-12T02:43:36Z, 8 errors; --post cannot promote); criterion 5 FAILS on 2 rows from the test-classification blind spot (Newtonsoft.Json.Tests not a segment; 597 of 730); criterion 2 literal per-row fails (0 GAP bindingPolicy); 1,902 calls GAP remain; the single WRONG row remains; the 27-row defect is closed.",
+      "measuredAt": "2026-12-16 ~01:30 EST (attribute-suffix rebind applied to the live store; checker re-run 40,037 examined = 39,455 OK + 1 WRONG + 581 UNVER)",
       "criterionStatus": {
         "1-no-unknown": "PASS (class-level: 1,959 GAP itemised, 0 name a project symbol)",
         "2-no-unexplained": "PASS class-level / FAIL literal per-row (1,959 GAP rows carry no bindingPolicy)",
         "3-no-ambiguous": "PASS (0 ambiguous markers; 677 arity rows by exact arg count, 2,460 unique class+member)",
         "4-no-absent": "PASS (0 dangling)",
-        "5-both-directions": "FAIL (2 decorates rows, mislabelled by test-classification defect)",
+        "5-both-directions": "FAIL \u2014 2 resolved rows (production Src/Newtonsoft.Json.Tests/Issues/Issue0198.cs decorates Test) caused by the test-classification blind spot: 597 of 730 files under Src/Newtonsoft.Json.Tests are is_test_file=0 because the segment matcher misses 'Newtonsoft.Json.Tests' (src/ast/test-classification.ts:34); NOT fixed here (M57 classifierEpoch).",
         "6-all-kinds": "PASS (11 kinds; GAP touches 3; named blockers)",
-        "7-resolved-correctly": "PASS on symbol scope (39,429 decided, 1 WRONG, 0.003%); file-level 4,156 resolved NOT judged",
+        "7-resolved-correctly": "PASS on the re-measured symbol scope: 1 WRONG of 39,456 decided = 0.003% (40,037 examined = 39,455 OK + 1 WRONG + 581 UNVER; decorates 2,071/2,071 OK after the \u00a723.2.1 branch; was 1/29,709 on 30,135 examined). The single wrong remains Src/Newtonsoft.Json.Tests/FuzzRegressionTests.cs:123 citation off-by-one. File-level 4,156 resolved not judged by the instrument.",
         "8-no-regex": "PASS with declared exception (overload-arity reads source for argument count)",
         "9-best-perf": "PASS with stale provenance (last post 456.6s, 11 phases ok)",
-        "10-coverage": "STATED (RAW 40.80% / NET 52.74% / internal 46.33%)"
+        "10-coverage": "STATED (RAW 40.80% / NET 52.74% / internal 46.33%)",
+        "1_noUnknown": "PASS (with the zero-hit test) \u2014 GAP 1,932 = 1,903 symbol + 29 file-level; every class named: 1,902 calls receiver-typing/unreadable arity, 1 instantiates, 29 file-level uses; the 27 decorates class is CLOSED (bound 27, 0 remain)",
+        "2_noUnexplained": "FAIL strict per-row (0 GAP rows carry bindingPolicy; 0 carry reasonCode); PASS class-level (every GAP class named). Criterion-2 wording remains an owner decision."
       },
       "currentMeasurement": {
         "edges": 108258,
-        "resolved": 44166,
+        "resolved": 44193,
         "external": 12924,
         "byDesign": 49209,
-        "gap": 1959,
-        "rawCoverage": 0.408,
-        "netCoverage": 0.5274,
-        "internalCoverage": 0.4633,
+        "gap": 1932,
+        "rawCoverage": 0.4082,
+        "netCoverage": 0.5276,
         "symbol": {
           "edges": 101831,
-          "resolved": 40010,
+          "resolved": 40037,
           "external": 10839,
           "byDesign": 49052,
-          "gap": 1930
+          "gap": 1903
         },
-        "fileLevel": {
+        "file": {
           "edges": 6427,
           "resolved": 4156,
           "external": 2085,
-          "byDesign": 157,
+          "byDesign": 2242,
           "gap": 29
         },
-        "danglingTargets": 0,
-        "prodToTestResolved": 2,
-        "skippedFile": "Src/Newtonsoft.Json.Tests/large.json 6,902,462 B > 5MB gate",
-        "wrong": {
-          "examined": 40010,
-          "decided": 39429,
-          "wrong": 1,
-          "unverifiable": 581,
-          "note": "checker joins via source_symbol_id: file-level 4,156 resolved resolved rows NOT judged"
-        }
+        "note": "scoped = csharp-symbol + file-level; RAW 40.82% NET 52.75%"
       },
       "storePath": "script/m14/axis-b-type-coverage.ts STORES.csharp = .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db (status partial; no lock)",
-      "decided": 29709,
-      "ok": 29708,
-      "unverifiable": 426,
-      "decidedClosure": "29708 OK + 1 WRONG = 29709 decided; unverifiable 426; examined 30135"
+      "decided": 39456,
+      "ok": 39455,
+      "unverifiable": 581,
+      "decidedClosure": "39455 OK + 1 WRONG = 39456 decided; unverifiable 581; examined 40037",
+      "storeResolved": 40037,
+      "historicalRecorded": {
+        "wrong": 1,
+        "decided": 29709,
+        "judgedPopulation": 30135,
+        "wrongRate": 3.366e-05,
+        "measuredAt": "2026-12-15 reconciliation",
+        "note": "superseded denominator: the re-measured checker now examines 40,037 C#-source resolved rows (was 30,135) and gates 27 correct decorates rows via the C# \u00a723.2.1 attribute-suffix branch; wrong stays 1, rate 1/39,456 = 0.003%"
+      },
+      "attrSuffixFix": {
+        "applied": "2026-12-16 ~01:30 EST on the live store .tmp-csharp-lane/bb-head (backup .tmp-csharp-lane/pre-attr-suffix-backup.db)",
+        "module": "src/ast/csharp-attribute-suffix-rebind.ts (applyCSharpAttributeSuffixRebind, basis csharp-attribute-suffix-rebind) + script/m14/csharp-attribute-suffix-rebind.ts",
+        "rule": "C# \u00a723.2.1 attribute resolution: written name then +Attribute; using alias honored first; attribute class = class whose super_types chain reaches Attribute (excludes the Documentation sample : TestFixtureBase); visibility = own/ancestor namespace or using; both spellings attribute classes = ambiguous refuse",
+        "liveRun": {
+          "scanned": 27,
+          "bound": 27,
+          "viaAlias": 1,
+          "noCandidate": 0,
+          "ambiguous": 0,
+          "notVisible": 0,
+          "idempotentSecondRun": 0
+        },
+        "postCheck": "all 27 bound to Src/Newtonsoft.Json/JsonConstructorAttribute.cs:JsonConstructorAttribute:33 (owner Newtonsoft.Json); csharp GAP 1,930 -> 1,903; 0 dangling",
+        "falsifier": "script/m14/csharp-attribute-suffix-rebind-falsify.ts \u2014 17/17 PASS (baseline, suffix, written-name-is-class, alias, non-attribute class, not-visible, no-candidate, ambiguous, idempotent)",
+        "checkerChange": "verify_csharp_whole_population.py decorates branch implements C# \u00a723.2.1 (accept the class name or its Attribute-stripped spelling on the line); checker falsifier re-run PASS (PLANT-TARGET 198 wrong/102 unver/0 still-ok; PLANT-TEXT 300 stopped-ok/0 false pass)"
+      }
     },
     "elixir": {
       "wrongRate": 0.001013,

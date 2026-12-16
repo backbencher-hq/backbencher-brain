@@ -151,6 +151,20 @@ def main():
                 mark(rid, st, "unverifiable", "not-an-import-line")
             continue
 
+        if rt == "decorates":
+            # C# §23.2.1: an ATTRIBUTE is written by its name, and the `Attribute` suffix is
+            # OPTIONAL in source — `[JsonConstructor]` names the class `JsonConstructorAttribute`.
+            # The generic name test would call that binding WRONG because the full class name is
+            # not on the line; the language rule is that the written name (or its suffix-elided
+            # form) IS the reference. Accept the target's class name OR, when the target ends in
+            # `Attribute`, the suffix-stripped spelling as an identifier on the line. A planted
+            # wrong decorates target still fails both spellings unless it is literally on the line.
+            spellings = [tname]
+            if tname.endswith("Attribute") and len(tname) > len("Attribute"):
+                spellings.append(tname[: -len("Attribute")])
+            if any(occurrences(L, sp) for sp in spellings):
+                mark(rid, st, "ok", "attribute-name-on-line"); continue
+
         occ = occurrences(L, tname)
         if not occ:
             prev = ls[line - 2] if line >= 2 else ""
