@@ -74,22 +74,18 @@ PARTIAL rather than MET.
 | clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
 | erlang | 14,187 | 46 | 0.324% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); corpus oracle reads 14,365/33/0.230% — different population, both disclosed |
 | julia | 17,648 | 103 | 0.584% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566 |
-| objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, so criterion 4 is ❌ under D12 |
-| scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). **Not MET on the measurement either** |
+| objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, only 214 of 867 rows from this store (below the ≥500 floor), so criterion 4 is NOT MET under D21 |
+| scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). Measurement MET (D11); D12 arm clause NOT MET (D21 PARTIAL) |
 
 ## The lane-specific re-openings (lead-measured)
 
-- **solidity — 4 of 7 met, criterion 2 and 5 NOT MET, criterion 4 PARTIAL (refreshed 2026-12-15).**
+- **solidity — 6 of 7 met, criterion 2 NOT MET only (refreshed 2026-12-15).**
   Criterion 2: of 1,285 solidity external rows only **144** carry `externalReason`; 1,141 are unreasoned
   (classified by evidence — 958 test-framework calls, 38 test-framework bases, 54 UDVT wrap/unwrap, 17
   address built-ins, 2 ABI, 4 fv-harness — and **68 of the 1,141 name a declaration the project itself
   declares**, so a blanket `externalReason` would paper over a publishing defect; no stamp written).
   Criterion 3 is **MET**: the live census closes GAP 53 = **51 `test-code`** (`metadata.isTestCode=1`) +
-  **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0`. Criterion 5 is **NOT MET**:
-  the lane's helper files carry 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in
-  `src/ast/solidity-remappings.ts` (`:80` ×2, `:94` matchAll, `:96`, `:125` split — `9eb58894b`) and 1 in
-  `src/ast/solidity-external-declaration.ts:113` (`023881c9c`); the analyzer file itself is 0. Criterion 4:
-  measurement 1,419 / 0 / 0.000%, arm clause PARTIAL (D12).
+  **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0` (lead re-ran `p1-census.ts`). Criterion 5 is **MET after a fix this round**: the lane's helper files had 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in `src/ast/solidity-remappings.ts` (`9eb58894b`) and 1 in `src/ast/solidity-external-declaration.ts:113` (`023881c9c`) — all replaced with character scans (`84fd814fc`); the analyzer file itself is 0 and a fresh lead scan of `src/ast/solidity-*.ts` returns 0. Criterion 4 is **MET**: measurement 1,419 / 0 / 0.000% and the D12 falsification triad PASS (`falsify-solidity-oracle.ts`, D20).
 - **julia — 5 of 7 MET · crit 4 PARTIAL · crit 3 NOT MET (refreshed 2026-12-15, `ac331f60e`).** The page
   is rewritten with the live store numbers (242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321; 70.7% RAW /
   72.1% net; "never been indexed" removed). Criterion 4 re-run on the live store after the 11:16 re-index:
@@ -152,20 +148,18 @@ PARTIAL rather than MET.
 1. **Give each oracle a falsification triad (D12)** — plant-target / plant-text / control-open on a copy
    of store+corpus, per `validation/solidity-lane/falsify_solidity_checker.py`. That is the only way
    criterion 4's arm clause closes; a measurement alone is not the PLAN's criterion. **protobuf (D15),
-   lua (D16), graphql (D17), clojure (D18), php (D19) and solidity (D20) now have it; erlang and
-   objective-c do not yet.**
+   lua (D16), graphql (D17), clojure (D18), php (D19) and solidity (D20) now have it; erlang is pending;
+   objective-c's oracle reads no store and emits no per-row verdict, so no triad is possible without a
+   new store-binding oracle.**
 2. **solidity criterion 2** — the 1,141 unreasoned external rows are classified by evidence, but **68 of
    them name a declaration the project itself declares**; that is a refusal/publishing defect, so no
    blanket `externalReason` was stamped. Closing it needs a scoped fix or an owner decision on the
    class-level stamp.
-3. **solidity criterion 5** — the 6 regex literals in `src/ast/solidity-remappings.ts` and
-   `src/ast/solidity-external-declaration.ts` must be replaced with character scans (or the census's
-   scope extended to helper files so it covers them); the analyzer file itself is 0.
-4. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
+3. **julia criterion 3** — assign the 7,855 unexplained rows named causes backed by committed evidence, or
    record criterion 3 NOT MET; rewrite the page (it says "never indexed" while the store exists).
-5. **erlang criterion 4** — a D12 falsification triad on the store oracle; its ARM 1 is
+4. **erlang criterion 4** — a D12 falsification triad on the store oracle; its ARM 1 is
    population-ABSENT (D14) but plant-text and control-open can still fire.
-6. **objective-c criterion 4** — a store-binding oracle that reads `brain_relationship` and covers ≥500
+5. **objective-c criterion 4** — a store-binding oracle that reads `brain_relationship` and covers ≥500
    decided rows from this store (currently 214 header rows from one edge class), then a D12 triad.
-7. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows, and a D12
+6. **scala criterion 4** — the resolver arm (defect 4) to resolve the 182 wrongly bound rows, and a D12
    falsification triad on `oracle-scala.ts`.
