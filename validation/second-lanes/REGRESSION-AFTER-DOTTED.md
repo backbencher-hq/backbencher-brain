@@ -33,7 +33,7 @@ independent attribution arm. **Nothing moved.**
 | lua | `oracle-lua.ts <db> <corpus>` over `plenary.nvim` | 963 / 41 / 4.258% | **963 / 41 / 4.258%** | **MATCH** |
 | php | `oracle-php.ts <db> <corpus>` over `phpmyadmin` | 9,204 / 7,089 / 77.021% | **9,204 / 7,089 / 77.021%** | **MATCH** |
 | clojure | `oracle-clojure.ts <db> <corpus>` over `.corpus3/clojure-clojurescript` | 3,843 / 2,797 / 72.782% | **3,843 / 2,797 / 72.782%** | **MATCH** |
-| erlang | `oracle-erlang-store.ts <db> <corpus>` over `rebar3` | 14,187 / 46 / 0.324% | **14,187 / 46 / 0.324%** | **MATCH** |
+| erlang | `oracle-erlang-store.ts <db> <corpus>` over `rebar3` | 14,187 / 46 / 0.324% | **14,187 / 46 / 0.324%** | **MATCH** (superseded — see note below) |
 | julia | `oracle-julia-store.ts <db> <corpus>` over `.tmp-julia/corpus` | 17,648 / 104 / 0.589% | **17,648 / 104 / 0.589%** | **MATCH** |
 | objective-c | `script/second-lanes/objc-oracle.sh <corpus> [limit]` — **corpus first, NOT a db** | 867 dec / 0 unresolved | **867 dec / 0 unresolved** | **MATCH** |
 
@@ -42,6 +42,17 @@ while their non-store siblings are `[corpus]` / `<emissions.json> <corpus>`; and
 never takes a store at all — it takes `(corpusDir, limit)` and reads claims from the analyzer via
 `objc-header-claims.ts`, so it re-derived 214 (afnetworking, limit 400) + 653 (sdwebimage, limit 250)
 independently of the `.tmp-objc` store.
+
+**erlang row superseded (2026-12-15).** 14,187 / 46 / 0.324% was the oracle's *arithmetic* before its
+withdrawn-denominator defect was fixed: `a2++` ran at the call site before `scoreCall` classified the
+site as WITHDRAWN, so 5,478 refused-r1 sites sat inside DECIDED although the header says they are
+excluded from both numerator and denominator. Fix `59e64a2c5` subtracted them → 8,709 / 46 / 0.528%;
+a later strict same-line+signature fix (`erlang` lane) retired the file-wide name fallback that had
+manufactured 1 false WRONG and 5 false OKs → **8,716 / 73 / 0.838%** (not self-contradicting the
+superseded figure: the correction trail is in the erlang audit and `docs/analyzers/erlang.md`). The
+snapshot's *purpose* — that read-only re-instrumentation on an un-re-indexed store reproduces the
+recorded number — still holds against whatever baseline is current; the 14,187 match was a match of
+an oracle whose own contract was wrong.
 
 `npx tsc --noEmit` → **exit 0** (unmasked).
 

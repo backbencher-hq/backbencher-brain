@@ -25,7 +25,7 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 | 1 | contract closes on a LEAD re-run | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2 | COVERAGE printed, every excluded file reasoned | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3 | UNEXPLAINED = 0 or every row named | ✅ 0 | ✅ 8 named | ✅ 53 named | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 | ❌ 7,855 | ✅ 0 | ✅ 0 |
-| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ✅ 1,419/0 + triad PASS | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ⚠️ meas ✅ / arm ❌ | ❌ header-only oracle, one edge class, reads no store | ⚠️ meas ✅ / arm ❌ |
+| 4 | wrong-rate on ≥500 DECIDED, 3 control arms | ✅ 946/0 + triad PASS | ✅ 5,496/0 + triad PASS | ✅ 1,419/0 + triad PASS | ✅ 963/41 + triad PASS | ✅ 9,204/7,089 + triad PASS | ✅ 3,843/2,797 + triad PASS | ⚠️ meas ✅ / arm ❌ | ✅ 17,648/103 + triad PASS | ❌ header-only oracle, one edge class, reads no store | ⚠️ meas ✅ / arm ❌ |
 | 5 | no regex added (R1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 6 | a mutant that fails when the fix is reverted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 7 | `docs/analyzers/<l>.md` matches the code | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -34,12 +34,17 @@ Legend: ✅ met and evidenced · ⚠️ partial (stated) · ❌ not met
 triad (LEDGER D15–D19, D25: protobuf 699/699 + 946/946 + 946/946; lua 356/356 + 922/922 + 963/963; graphql
 5,494/5,494 + 5,496/5,496 + 5,496/5,496; clojure 579/579 + 1,046/1,046 + 3,843/3,843; php 592/592 +
 2,115/2,115 + 9,204/9,204; scala 12,811/12,811 + 14,781/14,781 + 16,367/16,367; all lead re-run).
+**julia joins the trio-bearing lanes on criterion 4 (D26)** — the three arms pass on the live store
+(plant-target 17,541/17,541, plant-text 17,541/17,541, control-open 17,648/17,648, originals unchanged),
+so julia is **6/7** with only criterion 3 (7,855 unexplained) open.
 **erlang is 6/7 with criterion 4 PARTIAL only** (measurement real; the arm clause is the D12 gap).
 **objective-c is 6/7 with criterion 4 NOT MET** (clang header oracle covers one edge class, emits no
 per-row verdict and reads no store, so the D12 triad cannot fire — recorded NOT MET rather than faked).
 **solidity is 6/7** (crit 4 MET via the D12 triad; crit 3 and 5 MET after the census and helper-regex fixes;
-crit 2 NOT MET — 1,141 of 1,285 external rows unreasoned) and **julia is 5/7** (crit 3 NOT MET, crit 4
-PARTIAL; page rewritten to the live store). **scala is 7/7** (crit 4 MET: 16,367 decided / 1,586 wrong / 9.690% is a
+crit 2 NOT MET — 1,141 of 1,285 external rows unreasoned) and **julia is 6/7** (crit 4 **MET** via the
+D12 triad, D26: plant-target 17,541/17,541 caught as WRONG, plant-text 17,541/17,541 stopped reading OK,
+control-open 17,648/17,648 identical, originals unchanged, measurement 17,648 / 103 / 0.584%; crit 3
+NOT MET — 7,855 unexplained; page rewritten to the live store). **scala is 7/7** (crit 4 MET: 16,367 decided / 1,586 wrong / 9.690% is a
 measurement and the D12 falsification triad passes, D25; the 182 wrongly bound rows remain open defect 4).
 **6 of 10 meet all seven criteria.**
 
@@ -87,19 +92,22 @@ PARTIAL rather than MET.
   declares**, so a blanket `externalReason` would paper over a publishing defect; no stamp written).
   Criterion 3 is **MET**: the live census closes GAP 53 = **51 `test-code`** (`metadata.isTestCode=1`) +
   **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0` (lead re-ran `p1-census.ts`). Criterion 5 is **MET after a fix this round**: the lane's helper files had 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in `src/ast/solidity-remappings.ts` (`9eb58894b`) and 1 in `src/ast/solidity-external-declaration.ts:113` (`023881c9c`) — all replaced with character scans (`84fd814fc`); the analyzer file itself is 0 and a fresh lead scan of `src/ast/solidity-*.ts` returns 0. Criterion 4 is **MET**: measurement 1,419 / 0 / 0.000% and the D12 falsification triad PASS (`falsify-solidity-oracle.ts`, D20).
-- **julia — 5 of 7 MET · crit 4 PARTIAL · crit 3 NOT MET (refreshed 2026-12-15, `ac331f60e`).** The page
+- **julia — 6 of 7 MET · crit 4 MET (D26) · crit 3 NOT MET (refreshed 2026-12-15, `ac331f60e`, `6b26bd947`).** The page
   is rewritten with the live store numbers (242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321; 70.7% RAW /
   72.1% net; "never been indexed" removed). Criterion 4 re-run on the live store after the 11:16 re-index:
   **17,648 decided · 103 wrong · 0.584%** (ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · **ARM 4 566**
   `strict-absent-restored-r2` binds to `typeof` 307 / `rethrow` 252 / `hasfield` 7, disclosed, not scored;
-  was 104 / 0.589% / ARM 4 0 at the 05:08 artifact). Criterion 2 is MET with 5 residual-policy rows. Criterion 3 is **NOT MET**: the census closes
+  was 104 / 0.589% / ARM 4 0 at the 05:08 artifact). **Criterion 4 is MET under D21/D26**: the D12
+  falsification triad passes (`falsify-julia-oracle.ts`, exit 0, `validation/second-lanes/julia/FALSIFICATION.json`;
+  lead re-ran it: plant-target **17,541/17,541 caught as WRONG** (748 ARM1 + 16,646 ARM2 + 147 ARM3),
+  plant-text **17,541/17,541 stopped reading OK** (0 false passes), control-open **17,648/17,648 verdicts
+  identical**; originals sha256 unchanged; baseline aggregates unchanged). Criterion 2 is MET with 5 residual-policy rows. Criterion 3 is **NOT MET**: the census closes
   `GAP 14,321 = 10,447 symbol-scoped + 3,874 file-level` and causes sum to 14,321, but **7,855 rows
   (54.9%) are `unexplained`**; named causes are 6,466 (member-of-receiver 3,771 · foreign-c-symbol
   1,526 · module-qualified-reference 588 · macro-call 257 · supertype-outside-project 238 ·
   type-parameter 81 · owner-member-key-unbound 5); 0 of 7,855 target names exist in `brain_symbol`.
   Criterion 2 is MET with 5 residual-policy rows (`calls-in-command-substitution-to-variable`, an
-  unregistered policy — a taxonomy gap named in `criterion2-residual-policy.md`). Criterion 4
-  PARTIAL: store-binding 17,648 decided / 103 wrong / 0.584% (D11); no D12 triad. Criterion 7 is
+  unregistered policy — a taxonomy gap named in `criterion2-residual-policy.md`). Criterion 7 is
   **MET** (page rewritten against the live store).
 - **erlang — criterion 4 arm clause only (page and audit refreshed 2026-12-15, `402fae0e3`).** The page
   quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;
