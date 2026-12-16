@@ -2,15 +2,15 @@
   "store": ".tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db",
   "corpus": ".corpus3/elixir-plug",
   "edges": 5561,
-  "resolved": 4317,
-  "rows_judged": 4317,
+  "resolved": 4307,
+  "rows_judged": 4307,
   "per_type": {
     "calls": {
-      "rows": 1634,
+      "rows": 1624,
       "ok": 1620,
-      "wrong": 14,
+      "wrong": 4,
       "unverifiable": 0,
-      "wrong_rate": 0.008567931456548347
+      "wrong_rate": 0.0024630541871921183
     },
     "contains": {
       "rows": 1155,
@@ -78,10 +78,10 @@
   },
   "overall": {
     "ok": 4303,
-    "wrong": 14,
+    "wrong": 4,
     "unverifiable": 0,
-    "decided": 4317,
-    "wrong_rate": 0.0032429928190873293
+    "decided": 4307,
+    "wrong_rate": 0.0009287206872533086
   },
   "wrong_rows": [
     {
@@ -110,96 +110,6 @@
       "kind": "type",
       "spelling": "assigns",
       "reason": "calls edge targets a non-callable symbol kind 'type' ('assigns'); no function of that name exists"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/debugger_test.exs:380",
-      "tgt": "test/plug/debugger_test.exs:32",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.DebuggerTest.StyledRouter.call/2",
-      "reason": "callee module 'Plug.DebuggerTest.StyledRouter' != target module 'Plug.DebuggerTest.Router'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/debugger_test.exs:390",
-      "tgt": "test/plug/debugger_test.exs:32",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.DebuggerTest.StyledRouter.call/2",
-      "reason": "callee module 'Plug.DebuggerTest.StyledRouter' != target module 'Plug.DebuggerTest.Router'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:948",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.FilterPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.FilterPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:951",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.FilterPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.FilterPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:954",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.FilterPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.FilterPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:957",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.FilterPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.FilterPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:960",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.FilterPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.FilterPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:982",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.RaiseOnMissingOnlyPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.RaiseOnMissingOnlyPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:985",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.RaiseOnMissingOnlyPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.RaiseOnMissingOnlyPlug' != target module 'Plug.StaticTest'"
-    },
-    {
-      "type": "calls",
-      "src": "test/plug/static_test.exs:988",
-      "tgt": "test/plug/static_test.exs:13",
-      "symbol": "call",
-      "kind": "function",
-      "spelling": "Plug.StaticTest.RaiseOnMissingOnlyPlug.call/2",
-      "reason": "callee module 'Plug.StaticTest.RaiseOnMissingOnlyPlug' != target module 'Plug.StaticTest'"
     },
     {
       "type": "calls",

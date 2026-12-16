@@ -1,0 +1,37 @@
+store            : .tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db
+edges            : 5,561
+resolved         : 4,307  (77.5%)
+corpus root      : .corpus3/elixir-plug
+rows judged      : 4,307   (the WHOLE resolved population, no sampling)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+relationship     rows     OK  WRONG  UNVERIF   WRONG RATE    decided
+────────────────────────────────────────────────────────────────────────────────────────────────────
+calls            1624   1620      4        0        0.25%       1624
+contains         1155   1155      0        0        0.00%       1155
+uses              740    740      0        0        0.00%        740
+exports           431    431      0        0        0.00%        431
+references        124    124      0        0        0.00%        124
+instantiates       99     99      0        0        0.00%         99
+imports            55     55      0        0        0.00%         55
+overrides          36     36      0        0        0.00%         36
+mixes_in           34     34      0        0        0.00%         34
+implements          9      9      0        0        0.00%          9
+────────────────────────────────────────────────────────────────────────────────────────────────────
+TOTAL            4307   4303      4        0        0.09%       4307
+
+OVERALL WRONG RATE   0.09%   (4 wrong of 4307 decided rows)
+                     0 rows could not be judged (0.0% of the population) — never counted as OK
+POPULATION COVERAGE  4,307 of 4,307 resolved rows = 100.0%
+
+WRONG ROWS (4) — each one is a corpus fact, verify at source:
+  [calls] calls        lib/plug/test.ex:272 -> lib/plug/conn.ex:171 sym='req_cookies' (type) ext='req_cookies'
+          calls edge targets a non-callable symbol kind 'type' ('req_cookies'); no function of that name exists
+  [calls] calls        test/plug/builder_test.exs:101 -> lib/plug/conn.ex:169 sym='assigns' (type) ext='assigns'
+          calls edge targets a non-callable symbol kind 'type' ('assigns'); no function of that name exists
+  [calls] calls        test/plug/builder_test.exs:95 -> lib/plug/conn.ex:169 sym='assigns' (type) ext='assigns'
+          calls edge targets a non-callable symbol kind 'type' ('assigns'); no function of that name exists
+  [calls] calls        test/plug_test.exs:87 -> lib/plug/conn.ex:173 sym='halted' (type) ext='halted'
+          calls edge targets a non-callable symbol kind 'type' ('halted'); no function of that name exists
+
+machine-readable summary written to <corpus-root>/mcp/backbencher-brain/validation/elixir-lane/population-result.json
