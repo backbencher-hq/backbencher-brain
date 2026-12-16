@@ -2387,3 +2387,56 @@ contradicted by their own measurements; four (kotlin, csharp, r, typescript) res
 status is `partial`; two (java, elixir) survive only under the class-level criterion-2 reading. Six
 lanes are re-verifying each language on disjoint files (go-owner, kotlin-owner, r-owner,
 csharp-owner, typescript-owner, java-owner).
+
+---
+
+## ROUND 29 — the reconciliation round (2026-12-15 evening)
+
+Six lanes re-verified the eight "certified" languages and the remaining top-15 entries on disjoint
+files, read-only, while the Lead reconciled the registry. Every reconciliation page is in
+`validation/<lang>-lane/<LANG>-CERTIFICATION-RECONCILIATION.md` (kotlin, csharp, r, ruby, javascript,
+python, elixir written; go and swift in progress at the time of writing; c/cpp by the Lead).
+The measured verdict on each language differs from the recorded one:
+
+| language | store | recorded | measured 2026-12-15 | why |
+|---|---|---|---|---|
+| **java** | complete | CERTIFIED 10/10 | CERTIFIED only on the class-level criterion-2 reading; 17 GAP rows itemised | 0 GAP rows carry bindingPolicy anywhere |
+| **elixir** | complete | CERTIFIED 10/10 | **NOT-DONE** | rate was whole-store 4/4,062; current elixir-scoped **14/3,960 = 0.354%**; 10 new module-mismatch wrongs (basis `r2-module-qualified-call-resolved-through-its-own-module`); falsifier 31/31 |
+| **go** | complete | CERTIFIED 10/10 | **NOT-DONE** | 15,210 rebound rows, ~8,495 provably wrong; rate 1.005% pre-dates the rebind; repair + undo path in progress |
+| **swift** | complete | CERTIFIED 10/10 | **NOT-DONE** | own entry: 4,587 mislabelled (4,542+45); corpus label wrong (Alamofire); rate 75/3,727 is 12-10 |
+| **kotlin** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | ten criteria measured PASS, store partial; wrong rate 0/96,121 is pre-12-13-rebuild |
+| **csharp** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | criterion 5 FAIL on 2 rows (test-classification defect: 597/730 `Newtonsoft.Json.Tests` files `is_test_file=0`); 27 `decorates` GAP need attribute-suffix elision; store partial |
+| **r** | **partial** | CERTIFIED 10/10 | **NOT-DONE** | criterion 2 FAIL strict (77/2,406 lack reasonCode) AND criterion 8 FAIL strict: 1 live regex at `real-r-analyzer.ts:1107` (census-confirmed); 8/1,286 = 0.622% |
+| **typescript** | **partial** | CERTIFIED 10/10 | certification page exists; store partial; criteria page pending reconciliation | derived data absent; 711 files absent |
+| **javascript** | **partial** | RECORDED-NOT-QUOTABLE | **measured React rate 34.9% (20,023/57,403)** | stored 4.61%/108 was a lodash rate on a React store, wrong/resolved not decided |
+| **ruby** | complete | QUOTABLE 0.931% | **0.435% (20/4,596)** | rate 12-10 superseded by 12-15 reindex; 21/21 note withdrawn |
+| **python** | complete | QUOTABLE 0.23% | **0.162% (5/3,090)** scoped | 0.23% was whole-store over resolved; 4 prod->test decorates rows fail criterion 5 |
+| **c** | complete | QUOTABLE 0.066% | **0.064% (60/93,796)** re-run clean, control 67/67 | GAP 7,662 is a named corpus boundary; no per-row bindingPolicy |
+| **cpp** | complete (2) | QUOTABLE 0.14% | **not computable** | refutation-only checker: OK=0, so rates are wrong/resolved not wrong/decided |
+| **dart** | partial | — | unquotable | 37 parse timeouts; @flow-like boundary |
+
+**Cross-cutting defects found this round (recorded in the registry + DEFECT-LEDGER):**
+- **Wrong-rate denominator contract violated** in 4 entries (javascript 108/2,341 → 108/814 = 13.27%;
+  python 9/3,947 → 9/3,575; dart 9,023/234,739 → 9,023/228,020; swift OK vs decided) and in cpp
+  (refutation-only: 0 OK).
+- **Corpus-identity mismatches**: javascript lodash-vs-React store; swift "Foundation/apple-platform"
+  vs Alamofire; cpp nlohmann-reate-vs-fmt STORES (two complete corpora); typescript git identity
+  vscode vs repo.
+- **Fleet instrument bracket** prints `wrong / (judgedPopulation ?? resolved)` (wrong/examined, not
+  wrong/decided): go line shows 0.812% of 93,131 where the contract rate is 1.005% of 75,256.
+- **Test-classification blind spot**: `src/ast/test-classification.ts` matches directory segments by
+  exact equality; `Newtonsoft.Json.Tests` (574), `integration_tests` (449), `guava-tests` (118),
+  `test_driver` (21), `test-utils` (2) etc. are `is_test_file=0`. Recorded in DEFECT-LEDGER
+  TEST-CLASS; not fixed because changing the classifier changes the M57 `classifierEpoch` (T1/T4/T5
+  go RED until a re-index + re-stamp).
+- **`--post` cannot promote partial**: `runPostProcessing` (12425–15150) has 0 `updateIndexStatus`
+  calls; only the parse path writes the status word. So all 7 partial stores stay `partial`.
+- **criterion 2 wording**: 0 GAP rows carry `bindingPolicy` in any store; it is an open owner decision
+  (amend criterion to name `reasonCode`/disposition, or backfill `bindingPolicy`). R now FAILs
+  strict; csharp/flutter etc. depend on it.
+
+**Registry state after round 29:** each entry carries `criterionStatus`, `decisionState`,
+`decisionStateReason`, `currentMeasurement`/`coverage`/`gap`, a `decidedDenominator` correction where
+it applies, and a `_note2026_12_15` cross-cutting summary. The eight recorded CERTIFIED entries are
+now NOT-DONE (or certified only under the class-level reading), and QUOTABLE states are restricted to
+rate-only where the measurement is current.
