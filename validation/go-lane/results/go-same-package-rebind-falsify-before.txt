@@ -1,0 +1,81 @@
+GO same-package rebind — synthetic plants on a real store copy
+
+  PASS  all plants start UNBOUND                                               got=true want=true
+
+  pass: {"scanned":15,"rebound":13,"noSamePackageCandidate":1,"ambiguous":1}
+
+  PASS  pos_bare is BOUND                                                      got=true want=true
+  PASS  pos_bare carries the rebind policy                                     got=rebind-go-same-package want=rebind-go-same-package
+  PASS  pos_samefile is BOUND                                                  got=true want=true
+  PASS  pos_samefile carries the rebind policy                                 got=rebind-go-same-package want=rebind-go-same-package
+  PASS  pos_xtest is BOUND                                                     got=true want=true
+  PASS  pos_xtest carries the rebind policy                                    got=rebind-go-same-package want=rebind-go-same-package
+  PASS  pos_dotimp is BOUND                                                    got=true want=true
+  PASS  pos_dotimp carries the rebind policy                                   got=rebind-go-same-package want=rebind-go-same-package
+  FAIL  neg_dotted is still UNBOUND                                            got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:BareStruct:50 want=null
+  FAIL  neg_dotted keeps its original refusal policy                           got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_sel_pkg is still UNBOUND                                           got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:BareStruct:50 want=null
+  FAIL  neg_sel_pkg keeps its original refusal policy                          got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_sel_member is still UNBOUND                                        got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/members.go:MemberOnly:105 want=null
+  FAIL  neg_sel_member keeps its original refusal policy                       got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_bare_member_prop is still UNBOUND                                  got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/members.go:MemberOnly:105 want=null
+  FAIL  neg_bare_member_prop keeps its original refusal policy                 got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_bare_member_method is still UNBOUND                                got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/members.go:MethodOnly:106 want=null
+  FAIL  neg_bare_member_method keeps its original refusal policy               got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_nested_fn is still UNBOUND                                         got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/nested.go:NestedInFn:10 want=null
+  FAIL  neg_nested_fn keeps its original refusal policy                        got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_nested_method is still UNBOUND                                     got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/nested.go:NestedInMethod:40 want=null
+  FAIL  neg_nested_method keeps its original refusal policy                    got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_prodtest is still UNBOUND                                          got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/prodt/prod_test.go:ProdTestOnlyDecl:20 want=null
+  FAIL  neg_prodtest keeps its original refusal policy                         got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  FAIL  neg_pkgmismatch is still UNBOUND                                       got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/mism/mis.go:MisTarget:30 want=null
+  FAIL  neg_pkgmismatch keeps its original refusal policy                      got=rebind-go-same-package want=refused-r1-bare-leaf-unscoped
+  PASS  neg_ambiguous is still UNBOUND                                         got=null want=null
+  PASS  neg_ambiguous keeps its original refusal policy                        got=refused-r1-bare-leaf-unscoped want=refused-r1-bare-leaf-unscoped
+  PASS  neg_nocand is still UNBOUND                                            got=null want=null
+  PASS  neg_nocand keeps its original refusal policy                           got=refused-r1-bare-leaf-unscoped want=refused-r1-bare-leaf-unscoped
+  PASS  pos_bare -> BareStruct struct in base.go                               got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:BareStruct:50 want=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:BareStruct:50
+  PASS  pos_samefile -> SameFileStruct in same file                            got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:SameFileStruct:60 want=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/pkg/base.go:SameFileStruct:60
+  PASS  pos_xtest -> SelfTarget struct in impl.go                              got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/selfimp/impl.go:SelfTarget:30 want=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/selfimp/impl.go:SelfTarget:30
+  PASS  pos_dotimp -> DotTarget struct in impl.go                              got=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/dotimp/impl.go:DotTarget:30 want=a34162e6b12cabecb3e7286e0bce59652cbf1331:__goprobe__/dotimp/impl.go:DotTarget:30
+  FAIL  is_cross_file=1 for cross-file pos_bare                                got=0 want=1
+  PASS  is_cross_file=0 for same-file pos_samefile                             got=0 want=0
+  FAIL  is_cross_file=1 for cross-file pos_xtest                               got=0 want=1
+  FAIL  is_cross_file=1 for cross-file pos_dotimp                              got=0 want=1
+  FAIL  reboundNamedSelfImport = 1 (pos_xtest)                                 got=undefined want=1
+  FAIL  reboundDotImport = 1 (pos_dotimp)                                      got=undefined want=1
+  FAIL  reboundBare = 2 (pos_bare + pos_samefile)                              got=undefined want=2
+
+  PASS  IDEMPOTENT: second run rebounds nothing                                got=0 want=0
+  FAIL  IDEMPOTENT: plants unchanged                                           got=false want=true
+  PASS  UNDO: all 4 wrong synthetic rows classified wrong                      got=true want=true
+  PASS  UNDO: sound control (pos_bare) NOT classified wrong                    got=true want=true
+  PASS  UNDO: admissible control (pos_xtest) NOT classified wrong              got=true want=true
+  PASS  UNDO: applied == classified wrong                                      got=8508 want=8508
+  PASS  UNDO: undo_wrong_dotted target cleared                                 got=null want=null
+  PASS  UNDO: undo_wrong_dotted carries the withdrawn policy                   got=withdrawn-go-same-package-rebind-wrong want=withdrawn-go-same-package-rebind-wrong
+  PASS  UNDO: undo_wrong_dotted has bindingBasis removed                       got=undefined want=undefined
+  PASS  UNDO: undo_wrong_dotted has is_cross_file cleared to 0                 got=0 want=0
+  PASS  UNDO: undo_wrong_dotted names its reason                               got=true want=true
+  PASS  UNDO: undo_wrong_member target cleared                                 got=null want=null
+  PASS  UNDO: undo_wrong_member carries the withdrawn policy                   got=withdrawn-go-same-package-rebind-wrong want=withdrawn-go-same-package-rebind-wrong
+  PASS  UNDO: undo_wrong_member has bindingBasis removed                       got=undefined want=undefined
+  PASS  UNDO: undo_wrong_member has is_cross_file cleared to 0                 got=0 want=0
+  PASS  UNDO: undo_wrong_member names its reason                               got=true want=true
+  PASS  UNDO: undo_wrong_nested target cleared                                 got=null want=null
+  PASS  UNDO: undo_wrong_nested carries the withdrawn policy                   got=withdrawn-go-same-package-rebind-wrong want=withdrawn-go-same-package-rebind-wrong
+  PASS  UNDO: undo_wrong_nested has bindingBasis removed                       got=undefined want=undefined
+  PASS  UNDO: undo_wrong_nested has is_cross_file cleared to 0                 got=0 want=0
+  PASS  UNDO: undo_wrong_nested names its reason                               got=true want=true
+  PASS  UNDO: undo_wrong_prodtest target cleared                               got=null want=null
+  PASS  UNDO: undo_wrong_prodtest carries the withdrawn policy                 got=withdrawn-go-same-package-rebind-wrong want=withdrawn-go-same-package-rebind-wrong
+  PASS  UNDO: undo_wrong_prodtest has bindingBasis removed                     got=undefined want=undefined
+  PASS  UNDO: undo_wrong_prodtest has is_cross_file cleared to 0               got=0 want=0
+  PASS  UNDO: undo_wrong_prodtest names its reason                             got=true want=true
+  PASS  UNDO: pos_bare (sound) still bound                                     got=true want=true
+  PASS  UNDO: pos_xtest (admissible) still bound                               got=true want=true
+  PASS  UNDO: pos_xtest keeps rebind policy                                    got=rebind-go-same-package want=rebind-go-same-package
+  PASS  UNDO: re-classify finds 0 wrong                                        got=0 want=0
+  PASS  UNDO: second apply is a no-op                                          got=0 want=0
+
+RESULT: FAIL — 25 assertion(s)
