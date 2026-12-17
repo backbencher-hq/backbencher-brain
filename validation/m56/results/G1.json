@@ -8,11 +8,11 @@
   "failed": 0,
   "failures": [],
   "negativeCases": 16,
-  "trackedFilesScanned": 23071,
-  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "trackedFilesScanned": 23070,
+  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
   "verifierCommand": "npx tsx script/m56/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-17T17:00:26.109Z",
+  "generatedAt": "2026-12-17T23:43:38.855Z",
   "limitations": [
     "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design.",
     "Key patterns match OpenRouter and NVIDIA shapes; a new provider format must be added to KEY_PATTERNS.",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T17:00:26.112Z",
-    "contentSha256": "5c101eed3f0e533f0dce5c7ce941544c8a49b15f8934a2bd6271fb6fa870df83"
+    "sealedAt": "2026-12-17T23:43:38.855Z",
+    "contentSha256": "ba4bd465cbe08d53b427b1e2c45815f035c06625006cf60d865440306d838140"
   }
 }

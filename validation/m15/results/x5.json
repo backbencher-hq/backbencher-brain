@@ -4,17 +4,22 @@
   "tool": "bb_security",
   "title": "real-repository scan (optional corpus)",
   "verified": true,
-  "checks": 7,
-  "passed": 7,
+  "checks": 0,
+  "passed": 0,
   "failed": 0,
-  "positives": 7,
+  "positives": 0,
   "negatives": 0,
   "negativePassed": 0,
-  "skipped": [],
-  "generatedAt": "2026-12-17T22:51:34.625Z",
+  "skipped": [
+    {
+      "code": "X5",
+      "reason": "no corpus found. Set BB_SECURITY_CORPUS_ROOT to a bb_tests/repositories directory. Searched: <corpus-root>/bb_tests/repositories, /tmp/tmp.uUzdhkyRgx/bb_tests/repositories, <corpus-root>/mcp/backbencher-brain/bb_tests/repositories. This is an environment gap, not a tool defect."
+    }
+  ],
+  "generatedAt": "2026-12-17T23:45:03.166Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T22:51:34.625Z",
-    "contentSha256": "d3e5a1dfce42789c559af885da35460cc8bbbc395ceacd2017a62012a497574e"
+    "sealedAt": "2026-12-17T23:45:03.166Z",
+    "contentSha256": "96e9c7ae9be87fac1043591f25905667050e96bc7f0164e5f0d1d3e301585549"
   }
 }

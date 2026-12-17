@@ -29,11 +29,11 @@
       "detail": "caught"
     }
   ],
-  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
   "sourceFingerprint": "d965a442a02b4ff2ff4577dff027f7cf25db80553b53c99e35fd7cdb53ad79e3",
   "verifierCommand": "npx tsx script/m30/verify-rate-limit.ts",
   "evidenceFile": "Q1.json",
-  "generatedAt": "2026-12-17T16:45:36.746Z",
+  "generatedAt": "2026-12-17T23:30:12.408Z",
   "limitations": [
     "Backoff timing is tested with a 2.2s sleep against Retry-After: 1; jitter (<=500ms) is bounded and the window math is declared (cap 30s).",
     "The verifier proves the quality cliff is fixed (batch degrades, run continues), not wall-clock index time; 429 storms still slow indexing by design.",

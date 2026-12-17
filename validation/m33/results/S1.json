@@ -22,10 +22,10 @@
     }
   ],
   "version": "0.2.4",
-  "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
   "verifierCommand": "npx tsx script/m33/verify-version.ts",
   "evidenceFile": "S1.json",
-  "generatedAt": "2026-12-17T23:08:15.268Z",
+  "generatedAt": "2026-12-17T23:31:26.035Z",
   "limitations": [
     "Mutant probes run the mutated component in a child process (npx tsx); a broken tsx runtime would surface as survivor, not as a false pass.",
     "Version parity is pinned to package.json's version field; publishing without a version bump keeps the three forms consistent by construction."

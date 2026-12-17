@@ -8,19 +8,19 @@
   "failed": 0,
   "negativeCases": 4,
   "negativePassed": 4,
-  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
   "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m20/verify-security-flow-boundary.ts",
   "evidenceFile": "S1.json",
-  "generatedAt": "2026-12-17T17:01:36.396Z",
+  "generatedAt": "2026-12-17T23:44:40.413Z",
   "limitations": [
     "Fixture-level endpoint-state and evidence coverage; static taint remains heuristic and is not a runtime exploit proof.",
     "Real-repository security coverage is measured by the m15 corpus leg and validation/tools/bb_security/REAL-CORPUS.json."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T17:01:36.397Z",
-    "contentSha256": "0780b95848853a172708d4f80475ce6f3d5abe8bf9c3276e34db3811e9d2e974"
+    "sealedAt": "2026-12-17T23:44:40.413Z",
+    "contentSha256": "b4d881311c55ccd450a7ba02f8073feaf87b2b0c3231a7ddfe5990b2ad24433e"
   }
 }

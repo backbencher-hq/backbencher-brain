@@ -13,17 +13,17 @@
     {
       "name": "dependencies: is not an error",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts\",\n      \"depend"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mid.ts\",\n      \"depend"
     },
     {
       "name": "dependencies: JSON answer",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mi"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mi"
     },
     {
       "name": "dependencies: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
+      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
     },
     {
       "name": "dependencies: carries the freshness envelope",
@@ -73,17 +73,17 @@
     {
       "name": "test_mapping: is not an error",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\n      \"name\": \"leaf\",\n      \"symbolT"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/leaf.ts:leaf:1\",\n      \"name\": \"leaf\",\n      \"symbolT"
     },
     {
       "name": "test_mapping: JSON answer",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\n      \"name\": \"l"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/leaf.ts:leaf:1\",\n      \"name\": \"l"
     },
     {
       "name": "test_mapping: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"entries\":[{\"symbolId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\"name\":\"leaf\",\"symbolType\":\"function\",\"file\":\"src/leaf.ts\",\"line\":1,\"complexity\":1,\"gravity\":30.906976744186046,\"l"
+      "detail": "{\"entries\":[{\"symbolId\":\"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/leaf.ts:leaf:1\",\"name\":\"leaf\",\"symbolType\":\"function\",\"file\":\"src/leaf.ts\",\"line\":1,\"complexity\":1,\"gravity\":30.906976744186046,\"l"
     },
     {
       "name": "test_mapping: carries the freshness envelope",
@@ -93,17 +93,17 @@
     {
       "name": "test_gaps: is not an error",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
     },
     {
       "name": "test_gaps: JSON answer",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
     },
     {
       "name": "test_gaps: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"gaps\":[{\"symbolId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":62."
+      "detail": "{\"gaps\":[{\"symbolId\":\"a43bd65e239be1bf428ea8683c972ed4af8ce152:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":62."
     },
     {
       "name": "test_gaps: carries the freshness envelope",
@@ -446,5 +446,5 @@
     "Synthetic fixture; the reference-index latency leg lives in validation/tools/bb_analyze/LATENCY.json.",
     "`test_quality` excludes files whose bodies never parsed, so a fixture with an empty/zero-metric file can report 0 files; the fixture below is written to avoid that (see the file-count floor)."
   ],
-  "generatedAt": "2026-12-17T17:02:22.201Z"
+  "generatedAt": "2026-12-17T23:45:18.921Z"
 }
