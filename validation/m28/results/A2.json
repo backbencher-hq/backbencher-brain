@@ -60,7 +60,7 @@
       "output": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing"
     }
   ],
-  "currentCommit": "32f24d89215843ef1ccdcd7e1186a415301f378a",
+  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
   "sourceFingerprint": "ad02c1644291aa1041cf3ecdaeeef9c22886a12784282b84064ae91545a60cf5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -71,12 +71,12 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-annotation-ui.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-12-09T23:57:46.248Z",
+  "generatedAt": "2026-12-13T19:14:28.909Z",
   "claimLevel": "annotations render in the real editor hover (author-labeled) and ride bb/graph — verified for every executable leg; the in-editor leg is a declared blocked leg when no editor binary exists",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-09T23:57:46.249Z",
-    "contentSha256": "d9ec4d7da576d043ae60b56c3f9fccc39e3de35642c8919e16520c7d46b8f8c5"
+    "sealedAt": "2026-12-13T19:14:28.909Z",
+    "contentSha256": "99bb437b74913d651dec2c48c5fcfe285bbabce7768694ae218bde542b22a5e0"
   }
 }

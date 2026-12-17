@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 236,
+    "internal-record": 234,
     "per-tool-evidence": 73
   },
-  "total": 354,
+  "total": 352,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -192,16 +192,6 @@
     },
     {
       "path": "docs/IDE-LAUNCH-TEST-PLAN.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
-    },
-    {
-      "path": "docs/IDE-LSP-REMEDIATION-PLAN.md",
-      "cls": "internal-record",
-      "reason": "unshipped repository documentation"
-    },
-    {
-      "path": "docs/IDE-LSP-VERIFIED-REVIEW.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
     },
@@ -1873,7 +1863,7 @@
       ],
       "evidenceDir": "validation/tools/bb_analyze",
       "evidenceDirExists": true,
-      "filesNaming": 90
+      "filesNaming": 89
     },
     {
       "tool": "bb_doc",
@@ -1898,7 +1888,7 @@
       ],
       "evidenceDir": "validation/tools/bb_edit",
       "evidenceDirExists": true,
-      "filesNaming": 71
+      "filesNaming": 70
     },
     {
       "tool": "bb_index",
@@ -1926,7 +1916,7 @@
       ],
       "evidenceDir": "validation/tools/bb_graph",
       "evidenceDirExists": true,
-      "filesNaming": 145
+      "filesNaming": 144
     },
     {
       "tool": "bb_impact",
@@ -1958,7 +1948,7 @@
       ],
       "evidenceDir": "validation/tools/bb_annotate",
       "evidenceDirExists": true,
-      "filesNaming": 40
+      "filesNaming": 39
     },
     {
       "tool": "bb_annotations",
@@ -1969,7 +1959,7 @@
       ],
       "evidenceDir": "validation/tools/bb_annotations",
       "evidenceDirExists": true,
-      "filesNaming": 37
+      "filesNaming": 36
     }
   ]
 }
