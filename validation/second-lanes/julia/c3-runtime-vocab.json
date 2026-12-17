@@ -1,0 +1,2038 @@
+{
+ "commit": "63912639992190c6f56ad13286f292186513ab19",
+ "note": "C sources are NOT in the staged corpus (.tmp-julia-stage); provenance lines extracted by c3-runtime-vocab-provenance.py from the upstream checkout at the corpus commit.",
+ "entries": [
+  {
+   "name": "Any",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 5,
+   "snippet": "#abstract type Any <: Any end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "AnyType",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 6,
+   "snippet": "#abstract type AnyType end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeEq",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 7,
+   "snippet": "#struct TypeEq <: AnyType",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Type",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 10,
+   "snippet": "#const Type = TypeEq(T) where T",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeEgal",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 14,
+   "snippet": "#struct TypeEgal <: AnyType",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Vararg",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 18,
+   "snippet": "#abstract type Vararg{T} end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Symbol",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 20,
+   "snippet": "#mutable struct Symbol",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeName",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 24,
+   "snippet": "#mutable struct TypeName",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "DataType",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 28,
+   "snippet": "#mutable struct DataType <: AnyType",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Union",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 42,
+   "snippet": "#struct Union <: AnyType",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeVar",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 47,
+   "snippet": "#mutable struct TypeVar",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UnionAll",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 53,
+   "snippet": "#struct UnionAll <: AnyType",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Nothing",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 58,
+   "snippet": "#struct Nothing",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "nothing",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 60,
+   "snippet": "#const nothing = Nothing()",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "AbstractArray",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 62,
+   "snippet": "#abstract type AbstractArray{T,N} end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "DenseArray",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 63,
+   "snippet": "#abstract type DenseArray{T,N} <: AbstractArray{T,N} end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "AddrSpace",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 65,
+   "snippet": "#primitive type AddrSpace{Backend::Module} 8 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "CPU",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 66,
+   "snippet": "#const CPU = bitcast(AddrSpace{Core}, 0x00)",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "GenericMemory",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 68,
+   "snippet": "#struct GenericMemory{kind::Symbol, T, AS::AddrSpace}",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "GenericMemoryRef",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 77,
+   "snippet": "#struct GenericMemoryRef{kind::Symbol, T, AS::AddrSpace}",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Array",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 82,
+   "snippet": "#mutable struct Array{T,N} <: DenseArray{T,N}",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Module",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 87,
+   "snippet": "#mutable struct Module",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "SimpleVector",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 91,
+   "snippet": "#mutable struct SimpleVector",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "String",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 95,
+   "snippet": "#mutable struct String",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Method",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 99,
+   "snippet": "#mutable struct Method",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "MethodInstance",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 103,
+   "snippet": "#mutable struct MethodInstance",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "CodeInstance",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 107,
+   "snippet": "#mutable struct CodeInstance",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "CodeInfo",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 111,
+   "snippet": "#mutable struct CodeInfo",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeMapLevel",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 115,
+   "snippet": "#mutable struct TypeMapLevel",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "TypeMapEntry",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 119,
+   "snippet": "#mutable struct TypeMapEntry",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Ref",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 123,
+   "snippet": "#abstract type Ref{T} end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Ptr",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 124,
+   "snippet": "#primitive type Ptr{T} <: Ref{T} {32|64} end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Expr",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 128,
+   "snippet": "#mutable struct Expr",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "LineNumberNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 133,
+   "snippet": "#struct LineNumberNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "LegacyLineInfoNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 138,
+   "snippet": "#struct LegacyLineInfoNode end # only used internally during lowering",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "DebugInfo",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 140,
+   "snippet": "#struct DebugInfo",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "GotoNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 147,
+   "snippet": "#struct GotoNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "GotoIfNot",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 151,
+   "snippet": "#struct GotoIfNot",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "ReturnNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 156,
+   "snippet": "#struct ReturnNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "PiNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 160,
+   "snippet": "#struct PiNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "PhiNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 165,
+   "snippet": "#struct PhiNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "PhiCNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 170,
+   "snippet": "#struct PhiCNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UpsilonNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 174,
+   "snippet": "#struct UpsilonNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "QuoteNode",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 178,
+   "snippet": "#struct QuoteNode",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "GlobalRef",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 182,
+   "snippet": "#struct GlobalRef",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Task",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 187,
+   "snippet": "#mutable struct Task",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Bool",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 276,
+   "snippet": "#primitive type Bool <: Integer 8 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UInt8",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 281,
+   "snippet": "#primitive type UInt8   <: Unsigned 8 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UInt16",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 283,
+   "snippet": "#primitive type UInt16  <: Unsigned 16 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Int32",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 284,
+   "snippet": "#primitive type Int32   <: Signed   32 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UInt32",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 285,
+   "snippet": "#primitive type UInt32  <: Unsigned 32 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "Int64",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 286,
+   "snippet": "#primitive type Int64   <: Signed   64 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "UInt64",
+   "source": "boot.jl-commented",
+   "file": "base/boot.jl",
+   "line": 287,
+   "snippet": "#primitive type UInt64  <: Unsigned 64 end",
+   "rule": "commented-out declaration in base/boot.jl (implemented in C)"
+  },
+  {
+   "name": "OpaqueClosure",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 2998,
+   "snippet": "add_builtin(\"OpaqueClosure\", (jl_value_t*)jl_opaque_closure_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "IntrinsicFunction",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 2999,
+   "snippet": "add_builtin(\"IntrinsicFunction\", (jl_value_t*)jl_intrinsic_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Intersect",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3014,
+   "snippet": "add_builtin(\"Intersect\", (jl_value_t*)jl_intersect_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "TypeofBottom",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3015,
+   "snippet": "add_builtin(\"TypeofBottom\", (jl_value_t*)jl_typeofbottom_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Tuple",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3016,
+   "snippet": "add_builtin(\"Tuple\", (jl_value_t*)jl_anytuple_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "TypeofVararg",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3017,
+   "snippet": "add_builtin(\"TypeofVararg\", (jl_value_t*)jl_vararg_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "MethodTable",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3022,
+   "snippet": "add_builtin(\"MethodTable\", (jl_value_t*)jl_methtable_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "methodtable",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3023,
+   "snippet": "add_builtin(\"methodtable\", (jl_value_t*)jl_method_table);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "MethodCache",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3024,
+   "snippet": "add_builtin(\"MethodCache\", (jl_value_t*)jl_methcache_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "SSAValue",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3030,
+   "snippet": "add_builtin(\"SSAValue\", (jl_value_t*)jl_ssavalue_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "SlotNumber",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3031,
+   "snippet": "add_builtin(\"SlotNumber\", (jl_value_t*)jl_slotnumber_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Argument",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3032,
+   "snippet": "add_builtin(\"Argument\", (jl_value_t*)jl_argument_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "MethodMatch",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3033,
+   "snippet": "add_builtin(\"MethodMatch\", (jl_value_t*)jl_method_match_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Function",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3034,
+   "snippet": "add_builtin(\"Function\", (jl_value_t*)jl_function_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Builtin",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3035,
+   "snippet": "add_builtin(\"Builtin\", (jl_value_t*)jl_builtin_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "LLVMPtr",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3038,
+   "snippet": "add_builtin(\"LLVMPtr\", (jl_value_t*)jl_llvmpointer_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "CancellationTokenSource",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3040,
+   "snippet": "add_builtin(\"CancellationTokenSource\", (jl_value_t*)jl_cancel_source_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "WaitEntryN",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3041,
+   "snippet": "add_builtin(\"WaitEntryN\", (jl_value_t*)jl_wait_entry_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "EnterNode",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3059,
+   "snippet": "add_builtin(\"EnterNode\", (jl_value_t*)jl_enternode_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "NewvarNode",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3066,
+   "snippet": "add_builtin(\"NewvarNode\", (jl_value_t*)jl_newvarnode_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Binding",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3067,
+   "snippet": "add_builtin(\"Binding\", (jl_value_t*)jl_binding_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "BindingPartition",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3068,
+   "snippet": "add_builtin(\"BindingPartition\", (jl_value_t*)jl_binding_partition_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "NamedTuple",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3070,
+   "snippet": "add_builtin(\"NamedTuple\", (jl_value_t*)jl_namedtuple_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "Int",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3080,
+   "snippet": "add_builtin(\"Int\", (jl_value_t*)jl_int64_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "AbstractString",
+   "source": "builtins.c:add_builtin",
+   "file": "src/builtins.c",
+   "line": 3085,
+   "snippet": "add_builtin(\"AbstractString\", (jl_value_t*)jl_abstractstring_type);",
+   "rule": "add_builtin(\"<name>\") registration in jl_init_primitives"
+  },
+  {
+   "name": "_abstracttype",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 12,
+   "snippet": "XX(_abstracttype,\"_abstracttype\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_apply_iterate",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 13,
+   "snippet": "XX(_apply_iterate,\"_apply_iterate\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_call_in_world_total",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 14,
+   "snippet": "XX(_call_in_world_total,\"_call_in_world_total\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_compute_sparams",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 15,
+   "snippet": "XX(_compute_sparams,\"_compute_sparams\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_equiv_typedef",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 16,
+   "snippet": "XX(_equiv_typedef,\"_equiv_typedef\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_expr",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 17,
+   "snippet": "XX(_expr,\"_expr\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_import",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 18,
+   "snippet": "XX(_import, \"_import\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_new_cancel_source",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 19,
+   "snippet": "XX(_new_cancel_source,\"_new_cancel_source\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_primitivetype",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 20,
+   "snippet": "XX(_primitivetype,\"_primitivetype\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_setsuper!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 21,
+   "snippet": "XX(_setsuper,\"_setsuper!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_structtype",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 22,
+   "snippet": "XX(_structtype,\"_structtype\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_svec_len",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 23,
+   "snippet": "XX(_svec_len,\"_svec_len\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_svec_ref",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 24,
+   "snippet": "XX(_svec_ref,\"_svec_ref\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_task",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 25,
+   "snippet": "XX(_task,\"_task\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_typebody!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 26,
+   "snippet": "XX(_typebody,\"_typebody!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_typevar",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 27,
+   "snippet": "XX(_typevar,\"_typevar\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "_using",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 28,
+   "snippet": "XX(_using, \"_using\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "applicable",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 29,
+   "snippet": "XX(applicable,\"applicable\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "apply_type",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 30,
+   "snippet": "XX(apply_type,\"apply_type\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "cancellation_point!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 31,
+   "snippet": "XX(cancellation_point,\"cancellation_point!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "compilerbarrier",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 32,
+   "snippet": "XX(compilerbarrier,\"compilerbarrier\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "const_memoryrefget",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 33,
+   "snippet": "XX(const_memoryrefget,\"const_memoryrefget\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "current_scope",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 34,
+   "snippet": "XX(current_scope,\"current_scope\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "depwarn_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 35,
+   "snippet": "XX(depwarn_partition,\"depwarn_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "donotdelete",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 36,
+   "snippet": "XX(donotdelete,\"donotdelete\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "fieldtype",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 37,
+   "snippet": "XX(fieldtype,\"fieldtype\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "finalizer",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 38,
+   "snippet": "XX(finalizer,\"finalizer\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "get_binding_type",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 39,
+   "snippet": "XX(get_binding_type,\"get_binding_type\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "getfield",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 40,
+   "snippet": "XX(getfield,\"getfield\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "getglobal",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 41,
+   "snippet": "XX(getglobal,\"getglobal\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "getglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 42,
+   "snippet": "XX(getglobal_partition,\"getglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "declare_global",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 43,
+   "snippet": "XX(declare_global,\"declare_global\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "define_method",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 44,
+   "snippet": "XX(define_method,\"define_method\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "ifelse",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 45,
+   "snippet": "XX(ifelse,\"ifelse\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "intrinsic_call",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 46,
+   "snippet": "XX(intrinsic_call,\"intrinsic_call\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "invoke",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 47,
+   "snippet": "XX(invoke,\"invoke\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "invoke_in_world",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 48,
+   "snippet": "XX(invoke_in_world,\"invoke_in_world\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "invokelatest",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 49,
+   "snippet": "XX(invokelatest,\"invokelatest\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "===",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 50,
+   "snippet": "XX(is,\"===\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "isa",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 51,
+   "snippet": "XX(isa,\"isa\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "isdefined",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 52,
+   "snippet": "XX(isdefined,\"isdefined\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "isdefinedglobal",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 53,
+   "snippet": "XX(isdefinedglobal,\"isdefinedglobal\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "isdefinedglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 54,
+   "snippet": "XX(isdefinedglobal_partition,\"isdefinedglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "<:",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 55,
+   "snippet": "XX(issubtype,\"<:\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memorynew",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 56,
+   "snippet": "XX(memorynew,\"memorynew\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefnew",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 57,
+   "snippet": "XX(memoryrefnew,\"memoryrefnew\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryref_isassigned",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 58,
+   "snippet": "XX(memoryref_isassigned,\"memoryref_isassigned\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefget",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 59,
+   "snippet": "XX(memoryrefget,\"memoryrefget\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefmodify!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 60,
+   "snippet": "XX(memoryrefmodify,\"memoryrefmodify!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefoffset",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 61,
+   "snippet": "XX(memoryrefoffset,\"memoryrefoffset\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefreplace!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 62,
+   "snippet": "XX(memoryrefreplace,\"memoryrefreplace!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefset!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 63,
+   "snippet": "XX(memoryrefset,\"memoryrefset!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefsetonce!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 64,
+   "snippet": "XX(memoryrefsetonce,\"memoryrefsetonce!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefunset!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 65,
+   "snippet": "XX(memoryrefunset,\"memoryrefunset!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "memoryrefswap!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 66,
+   "snippet": "XX(memoryrefswap,\"memoryrefswap!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "modifyfield!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 67,
+   "snippet": "XX(modifyfield,\"modifyfield!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "modifyglobal!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 68,
+   "snippet": "XX(modifyglobal,\"modifyglobal!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "modifyglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 69,
+   "snippet": "XX(modifyglobal_partition,\"modifyglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "nfields",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 70,
+   "snippet": "XX(nfields,\"nfields\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "opaque_closure_call",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 71,
+   "snippet": "XX(opaque_closure_call,\"opaque_closure_call\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "replacefield!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 72,
+   "snippet": "XX(replacefield,\"replacefield!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "replaceglobal!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 73,
+   "snippet": "XX(replaceglobal,\"replaceglobal!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "replaceglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 74,
+   "snippet": "XX(replaceglobal_partition,\"replaceglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "declare_const",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 75,
+   "snippet": "XX(declare_const,\"declare_const\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setfield!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 76,
+   "snippet": "XX(setfield,\"setfield!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setfieldonce!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 77,
+   "snippet": "XX(setfieldonce,\"setfieldonce!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setglobal!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 78,
+   "snippet": "XX(setglobal,\"setglobal!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 79,
+   "snippet": "XX(setglobal_partition,\"setglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setglobalonce!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 80,
+   "snippet": "XX(setglobalonce,\"setglobalonce!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "setglobalonce_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 81,
+   "snippet": "XX(setglobalonce_partition,\"setglobalonce_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "bitsizeof",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 82,
+   "snippet": "XX(bitsizeof,\"bitsizeof\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "sizeof",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 83,
+   "snippet": "XX(sizeof,\"sizeof\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "svec",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 84,
+   "snippet": "XX(svec,\"svec\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "swapfield!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 85,
+   "snippet": "XX(swapfield,\"swapfield!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "swapglobal!",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 86,
+   "snippet": "XX(swapglobal,\"swapglobal!\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "swapglobal_partition",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 87,
+   "snippet": "XX(swapglobal_partition,\"swapglobal_partition\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "task_result_type",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 88,
+   "snippet": "XX(task_result_type,\"task_result_type\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "throw",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 89,
+   "snippet": "XX(throw,\"throw\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "throw_methoderror",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 90,
+   "snippet": "XX(throw_methoderror,\"throw_methoderror\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "tuple",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 91,
+   "snippet": "XX(tuple,\"tuple\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "typeassert",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 92,
+   "snippet": "XX(typeassert,\"typeassert\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "typeof",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 93,
+   "snippet": "XX(typeof,\"typeof\") \\",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "has_free_typevars",
+   "source": "builtin_proto.h:JL_BUILTIN_FUNCTIONS",
+   "file": "src/builtin_proto.h",
+   "line": 94,
+   "snippet": "XX(has_free_typevars,\"has_free_typevars\")",
+   "rule": "JL_BUILTIN_FUNCTIONS XX(cname,\"julia-name\") entry"
+  },
+  {
+   "name": "bitcast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 5,
+   "snippet": "ADD_I(bitcast, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "neg_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 7,
+   "snippet": "ADD_I(neg_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "add_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 8,
+   "snippet": "ADD_I(add_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sub_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 9,
+   "snippet": "ADD_I(sub_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "mul_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 10,
+   "snippet": "ADD_I(mul_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sdiv_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 11,
+   "snippet": "ADD_I(sdiv_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "udiv_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 12,
+   "snippet": "ADD_I(udiv_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "srem_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 13,
+   "snippet": "ADD_I(srem_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "urem_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 14,
+   "snippet": "ADD_I(urem_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "neg_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 15,
+   "snippet": "ADD_I(neg_float, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "add_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 16,
+   "snippet": "ADD_I(add_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sub_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 17,
+   "snippet": "ADD_I(sub_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "mul_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 18,
+   "snippet": "ADD_I(mul_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "div_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 19,
+   "snippet": "ADD_I(div_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "min_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 20,
+   "snippet": "ADD_I(min_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "max_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 21,
+   "snippet": "ADD_I(max_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fma_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 22,
+   "snippet": "ADD_I(fma_float, 3) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "muladd_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 23,
+   "snippet": "ADD_I(muladd_float, 3) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "neg_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 25,
+   "snippet": "ALIAS(neg_float_fast, neg_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "add_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 26,
+   "snippet": "ALIAS(add_float_fast, add_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sub_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 27,
+   "snippet": "ALIAS(sub_float_fast, sub_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "mul_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 28,
+   "snippet": "ALIAS(mul_float_fast, mul_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "div_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 29,
+   "snippet": "ALIAS(div_float_fast, div_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "min_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 30,
+   "snippet": "ALIAS(min_float_fast, min_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "max_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 31,
+   "snippet": "ALIAS(max_float_fast, max_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "eq_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 33,
+   "snippet": "ADD_I(eq_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ne_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 34,
+   "snippet": "ADD_I(ne_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "slt_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 35,
+   "snippet": "ADD_I(slt_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ult_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 36,
+   "snippet": "ADD_I(ult_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sle_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 37,
+   "snippet": "ADD_I(sle_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ule_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 38,
+   "snippet": "ADD_I(ule_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "eq_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 39,
+   "snippet": "ADD_I(eq_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ne_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 40,
+   "snippet": "ADD_I(ne_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "lt_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 41,
+   "snippet": "ADD_I(lt_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "le_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 42,
+   "snippet": "ADD_I(le_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "eq_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 43,
+   "snippet": "ALIAS(eq_float_fast, eq_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ne_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 44,
+   "snippet": "ALIAS(ne_float_fast, ne_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "lt_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 45,
+   "snippet": "ALIAS(lt_float_fast, lt_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "le_float_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 46,
+   "snippet": "ALIAS(le_float_fast, le_float) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fpiseq",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 47,
+   "snippet": "ADD_I(fpiseq, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "and_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 49,
+   "snippet": "ADD_I(and_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "or_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 50,
+   "snippet": "ADD_I(or_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "xor_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 51,
+   "snippet": "ADD_I(xor_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "not_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 52,
+   "snippet": "ADD_I(not_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "shl_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 53,
+   "snippet": "ADD_I(shl_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "lshr_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 54,
+   "snippet": "ADD_I(lshr_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ashr_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 55,
+   "snippet": "ADD_I(ashr_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "bswap_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 56,
+   "snippet": "ADD_I(bswap_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ctpop_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 57,
+   "snippet": "ADD_I(ctpop_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ctlz_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 58,
+   "snippet": "ADD_I(ctlz_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "cttz_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 59,
+   "snippet": "ADD_I(cttz_int, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sext_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 61,
+   "snippet": "ADD_I(sext_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "zext_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 62,
+   "snippet": "ADD_I(zext_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "trunc_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 63,
+   "snippet": "ADD_I(trunc_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fptoui",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 64,
+   "snippet": "ADD_I(fptoui, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fptosi",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 65,
+   "snippet": "ADD_I(fptosi, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "uitofp",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 66,
+   "snippet": "ADD_I(uitofp, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sitofp",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 67,
+   "snippet": "ADD_I(sitofp, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fptrunc",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 68,
+   "snippet": "ADD_I(fptrunc, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "fpext",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 69,
+   "snippet": "ADD_I(fpext, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_sadd_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 71,
+   "snippet": "ADD_I(checked_sadd_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_uadd_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 72,
+   "snippet": "ADD_I(checked_uadd_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_ssub_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 73,
+   "snippet": "ADD_I(checked_ssub_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_usub_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 74,
+   "snippet": "ADD_I(checked_usub_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_smul_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 75,
+   "snippet": "ADD_I(checked_smul_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_umul_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 76,
+   "snippet": "ADD_I(checked_umul_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_sdiv_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 77,
+   "snippet": "ADD_I(checked_sdiv_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_udiv_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 78,
+   "snippet": "ADD_I(checked_udiv_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_srem_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 79,
+   "snippet": "ADD_I(checked_srem_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "checked_urem_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 80,
+   "snippet": "ADD_I(checked_urem_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "abs_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 82,
+   "snippet": "ADD_I(abs_float, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "copysign_float",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 83,
+   "snippet": "ADD_I(copysign_float, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "flipsign_int",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 84,
+   "snippet": "ADD_I(flipsign_int, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "ceil_llvm",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 85,
+   "snippet": "ADD_I(ceil_llvm, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "floor_llvm",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 86,
+   "snippet": "ADD_I(floor_llvm, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "trunc_llvm",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 87,
+   "snippet": "ADD_I(trunc_llvm, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "rint_llvm",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 88,
+   "snippet": "ADD_I(rint_llvm, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sqrt_llvm",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 89,
+   "snippet": "ADD_I(sqrt_llvm, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sqrt_llvm_fast",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 90,
+   "snippet": "ADD_I(sqrt_llvm_fast, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "add_ptr",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 92,
+   "snippet": "ADD_I(add_ptr, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "sub_ptr",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 93,
+   "snippet": "ADD_I(sub_ptr, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "pointerref",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 95,
+   "snippet": "ADD_I(pointerref, 3) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "pointerset",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 96,
+   "snippet": "ADD_I(pointerset, 4) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_fence",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 98,
+   "snippet": "ADD_I(atomic_fence, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_pointerref",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 99,
+   "snippet": "ADD_I(atomic_pointerref, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_pointerset",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 100,
+   "snippet": "ADD_I(atomic_pointerset, 3) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_pointerswap",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 101,
+   "snippet": "ADD_I(atomic_pointerswap, 3) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_pointermodify",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 102,
+   "snippet": "ADD_I(atomic_pointermodify, 4) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "atomic_pointerreplace",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 103,
+   "snippet": "ADD_I(atomic_pointerreplace, 5) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "cglobal",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 105,
+   "snippet": "ADD_I(cglobal, 2) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "llvmcall",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 106,
+   "snippet": "ALIAS(llvmcall, llvmcall) \\",
+   "rule": "ALIAS(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "have_fma",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 108,
+   "snippet": "ADD_I(have_fma, 1) \\",
+   "rule": "ADD_I(name, nargs) intrinsic registration"
+  },
+  {
+   "name": "cglobal_auto",
+   "source": "intrinsics.h:INTRINSICS",
+   "file": "src/intrinsics.h",
+   "line": 110,
+   "snippet": "ADD_HIDDEN(cglobal_auto, 1)",
+   "rule": "ADD_HIDDEN(name, nargs) intrinsic registration"
+  }
+ ]
+}
