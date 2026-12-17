@@ -40,14 +40,14 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
         "verifierCommand": "npx tsx script/m25/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 85,
-        "failed": 1,
+        "passed": 83,
+        "failed": 3,
         "realFailed": 0,
         "negativeCases": 21,
-        "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit — the relevant tree was clean at measure time"
+        "blockedReason": "3 check(s) failed: G1: M24 bar — ledger closed with all 11 issues verified (mechanical); G1: M24 bar — M24 governance gate exits 0 at HEAD (spawned); G1: every non-planned ledger item has matching persisted evidence at the current commit — the relevant tree was clean at measure time"
       }
     },
     {
@@ -68,10 +68,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m25/verify-extension-skeleton.ts",
         "evidenceFile": "E1.json",
-        "passed": 46,
+        "passed": 53,
         "failed": 0,
         "mutantsCaught": 3,
         "mutantsTotal": 3,
@@ -98,10 +98,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m25/verify-auto-index.ts",
         "evidenceFile": "E2.json",
-        "passed": 43,
+        "passed": 52,
         "failed": 0,
         "negativeCases": 5,
         "mutantsCaught": 5,
@@ -128,10 +128,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m25/verify-status-surface.ts",
         "evidenceFile": "E3.json",
-        "passed": 32,
+        "passed": 35,
         "failed": 0,
         "negativeCases": 4,
         "mutantsCaught": 4,
@@ -256,7 +256,7 @@
       ],
       "evidence": {
         "status": "blocked",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m25/run-fork-e2e.mts",
         "evidenceFile": "F-CURSOR.json",
         "forks": {
@@ -346,7 +346,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m25/verify-listing.ts",
         "evidenceFile": "D1.json",
         "passed": 21,
@@ -390,7 +390,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:42:03.954Z",
-    "contentSha256": "72db56a63dcb52912523b5eec591f70b6176a5407dd3fbb9d64ca6fdfa75d1d1"
+    "sealedAt": "2026-12-17T23:19:14.648Z",
+    "contentSha256": "02e1da4452f1f38b691bf100f60411e882a2f69b68d72655ba35663d3bd0f4d6"
   }
 }

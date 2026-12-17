@@ -5,7 +5,7 @@
   "title": "Niche Intelligence Tools Correctness & Trust",
   "status": "open",
   "authority": "docs/m20/M20-MASTER-PLAN.md",
-  "updatedAt": "2026-11-04T04:41:19.463Z",
+  "updatedAt": "2026-12-17T23:18:50.770Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -39,12 +39,12 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "4cda8178afb1d46b76e5f3127abc5bcfc1f4b46d",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
+        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+        "sourceFingerprint": "36d62d6e5757cce0692b09e7f3c6e3fe9a06ea892cd1ae06a47d2404cd880803",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-governance.ts",
         "evidenceFile": "C1.json",
-        "generatedAt": "2026-11-04T04:41:19.364Z",
+        "generatedAt": "2026-12-17T23:18:24.753Z",
         "passed": 13,
         "failed": 2,
         "negativeCases": 5
@@ -97,12 +97,14 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
-        "workingTreeRelevantChanges": [],
+        "currentCommit": "unknown",
+        "sourceFingerprint": "703f410bf4f440ddd4a62e65ceac912e66d3eb0b27b13bdeb607e1f55a9d8889",
+        "workingTreeRelevantChanges": [
+          "git-status-unavailable"
+        ],
         "verifierCommand": "bun run script/m20/verify-migration-order.ts",
         "evidenceFile": "M1.json",
-        "generatedAt": "2026-11-04T04:33:49.473Z",
+        "generatedAt": "2026-12-13T08:45:29.112Z",
         "passed": 13,
         "failed": 0,
         "negativeCases": 3
@@ -126,12 +128,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
+        "currentCommit": "5a43adf3e46b6fd7f7962a188f890f19cb8398e6",
+        "sourceFingerprint": "aeb22159af512299d7e54c4d45f3eba46991b1f9c21c771c26ba17aa3911225d",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-methodology.ts",
         "evidenceFile": "M2.json",
-        "generatedAt": "2026-11-04T04:33:49.302Z",
+        "generatedAt": "2026-12-09T22:45:14.532Z",
         "passed": 17,
         "failed": 0,
         "negativeCases": 3
@@ -155,12 +157,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
+        "currentCommit": "5a43adf3e46b6fd7f7962a188f890f19cb8398e6",
+        "sourceFingerprint": "aeb22159af512299d7e54c4d45f3eba46991b1f9c21c771c26ba17aa3911225d",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-mappings.ts",
         "evidenceFile": "M3.json",
-        "generatedAt": "2026-11-04T04:33:49.114Z",
+        "generatedAt": "2026-12-09T22:45:25.861Z",
         "passed": 15,
         "failed": 0,
         "negativeCases": 5
@@ -170,7 +172,7 @@
       "code": "P1",
       "githubIssue": 433,
       "tool": "bb_patterns",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "complete parameter candidate scan",
       "acceptanceCriteria": [
         "all candidates evaluated",
@@ -183,13 +185,15 @@
         "scan-bound mutation"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "43bd7a2311a3c330f07dd6f9cc850f0ec32b102ad955723008684421cec58000",
-        "workingTreeRelevantChanges": [],
+        "status": "known-gap",
+        "currentCommit": "unknown",
+        "sourceFingerprint": "dd7e16daf0bf79788e11539093b786f66a03177e661fe950fd70d32046dfaabd",
+        "workingTreeRelevantChanges": [
+          "docs/tools/bb_patterns.md"
+        ],
         "verifierCommand": "bun run script/m20/verify-patterns-parameter-scan.ts",
         "evidenceFile": "P1.json",
-        "generatedAt": "2026-11-04T04:33:53.864Z",
+        "generatedAt": "2026-12-09T12:03:59.261Z",
         "passed": 7,
         "failed": 0,
         "negativeCases": 1
@@ -212,13 +216,15 @@
         "unknown dynamic cases"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "43bd7a2311a3c330f07dd6f9cc850f0ec32b102ad955723008684421cec58000",
-        "workingTreeRelevantChanges": [],
+        "status": "known-gap",
+        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "sourceFingerprint": "2579ee37cb4697a8da72b205b1dbff4908db1dd497d00a20421ad552b2bdcb05",
+        "workingTreeRelevantChanges": [
+          "package.json"
+        ],
         "verifierCommand": "bun run script/m20/verify-patterns-orphan-semantics.ts",
         "evidenceFile": "P2.json",
-        "generatedAt": "2026-11-04T04:33:50.610Z",
+        "generatedAt": "2026-11-20T05:58:48.957Z",
         "passed": 7,
         "failed": 0,
         "negativeCases": 1
@@ -242,12 +248,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "43bd7a2311a3c330f07dd6f9cc850f0ec32b102ad955723008684421cec58000",
+        "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+        "sourceFingerprint": "e848a4a098f19fd67617f7715e526e49917c691484b508c33eb34592f4cf618b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-pagination-history.ts",
         "evidenceFile": "P3.json",
-        "generatedAt": "2026-11-04T04:33:52.642Z",
+        "generatedAt": "2026-11-05T04:28:32.761Z",
         "passed": 9,
         "failed": 0,
         "negativeCases": 1
@@ -271,12 +277,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "b644fff40ad46b878088425b86bcff7fb982e5a826c77ce869d59c86d72caea9",
+        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-flow-boundary.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-11-04T04:33:56.922Z",
+        "generatedAt": "2026-12-17T17:01:36.396Z",
         "passed": 22,
         "failed": 0,
         "negativeCases": 4
@@ -300,12 +306,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "b644fff40ad46b878088425b86bcff7fb982e5a826c77ce869d59c86d72caea9",
+        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-adversarial.ts",
         "evidenceFile": "S2.json",
-        "generatedAt": "2026-11-04T04:33:55.705Z",
+        "generatedAt": "2026-12-17T17:01:42.878Z",
         "passed": 58,
         "failed": 0,
         "negativeCases": 15
@@ -315,7 +321,7 @@
       "code": "S3",
       "githubIssue": 438,
       "tool": "bb_security",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "history state persistence",
       "acceptanceCriteria": [
         "live observations visible",
@@ -329,15 +335,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "b644fff40ad46b878088425b86bcff7fb982e5a826c77ce869d59c86d72caea9",
+        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-history.ts",
         "evidenceFile": "S3.json",
-        "generatedAt": "2026-11-04T04:33:59.073Z",
-        "passed": 37,
+        "generatedAt": "2026-12-17T17:01:51.774Z",
+        "passed": 39,
         "failed": 0,
-        "negativeCases": 5
+        "negativeCases": 7
       }
     },
     {
@@ -357,13 +363,16 @@
         "JSON/Markdown parity"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "5ff20da8f86be854936d18a0995efe2608d3741168dc66d936decc2c207e19cf",
-        "workingTreeRelevantChanges": [],
+        "status": "known-gap",
+        "currentCommit": "unknown",
+        "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
+        "workingTreeRelevantChanges": [
+          "docs/BB_DOC.md",
+          "src/intelligence/documentation/doc-engine.ts"
+        ],
         "verifierCommand": "bun run script/m20/verify-doc-modes.ts",
         "evidenceFile": "D1.json",
-        "generatedAt": "2026-11-04T04:33:48.964Z",
+        "generatedAt": "2026-11-19T00:34:43.145Z",
         "passed": 34,
         "failed": 0,
         "negativeCases": 8
@@ -386,13 +395,16 @@
         "mutation evidence"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "5ff20da8f86be854936d18a0995efe2608d3741168dc66d936decc2c207e19cf",
-        "workingTreeRelevantChanges": [],
+        "status": "known-gap",
+        "currentCommit": "unknown",
+        "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
+        "workingTreeRelevantChanges": [
+          "docs/BB_DOC.md",
+          "src/intelligence/documentation/doc-engine.ts"
+        ],
         "verifierCommand": "bun run script/m20/verify-doc-citations.ts",
         "evidenceFile": "D2.json",
-        "generatedAt": "2026-11-04T04:33:45.580Z",
+        "generatedAt": "2026-11-19T00:35:43.114Z",
         "passed": 10,
         "failed": 0,
         "negativeCases": 3
@@ -416,12 +428,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
+        "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
         "sourceFingerprint": "5ff20da8f86be854936d18a0995efe2608d3741168dc66d936decc2c207e19cf",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-examples-diagrams.ts",
         "evidenceFile": "D3.json",
-        "generatedAt": "2026-11-04T04:33:47.038Z",
+        "generatedAt": "2026-11-05T04:28:26.072Z",
         "passed": 10,
         "failed": 0,
         "negativeCases": 3
@@ -445,12 +457,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "011cfcca5af3364758639c6fce5f1f0b4006a4d1",
-        "sourceFingerprint": "d3b67c2fe1e642a2997966e19a176348c17bcd84653754f7028d1a8a1ab9840c",
+        "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+        "sourceFingerprint": "152d58153052fadef3d7b1e37c8c6b6c88d2f809f148876a4eb49e86ce34fc81",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-cross-tool-parity.ts",
         "evidenceFile": "X1.json",
-        "generatedAt": "2026-11-04T04:33:44.252Z",
+        "generatedAt": "2026-11-05T04:28:23.576Z",
         "passed": 12,
         "failed": 0,
         "negativeCases": 4
@@ -517,7 +529,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-04T04:41:19.463Z",
-    "contentSha256": "48d3caef03bfa91dcda455181f786aed7fd112b0015e073b6925b294826d2c66"
+    "sealedAt": "2026-12-17T23:18:50.770Z",
+    "contentSha256": "86659fdd2ef5b758f4daec49fd2f8576b17a1260b869fd64d083eb10bc345e69"
   }
 }

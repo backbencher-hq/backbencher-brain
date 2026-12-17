@@ -3,7 +3,7 @@
   "milestone": "M27",
   "githubMilestone": 38,
   "title": "M27: Everywhere (JetBrains/Zed/Neovim/Helix)",
-  "status": "closed",
+  "status": "open",
   "authority": "docs/m27/M27-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "evidencePolicy": {
@@ -17,7 +17,7 @@
       "code": "G1",
       "githubIssue": 616,
       "tool": "governance",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Ledger, governance map, closure gate with mutation-proof rules, and the version-ladder audit: the M26 completion bar re-verified inside this gate before any M27 issue may close.",
       "acceptanceCriteria": [
         "Gate rejects planned-closure, missing evidence, stale-commit, mutant-survival, and forged evidence — each rejection proven by mutation",
@@ -29,21 +29,21 @@
         "Evidence persisted at validation/m27/results/G1.json with commit stamp"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "0b46b0e99223e2a52cb7172fb3e6f7414b2e370a",
+        "status": "known-gap",
+        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
         "verifierCommand": "npx tsx script/m27/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 71,
-        "failed": 0,
-        "negativeCases": 11,
-        "blockedReason": "not verified at 0b46b0e99223e2a52cb7172fb3e6f7414b2e370a: G1: every non-planned ledger item has matching persisted evidence at the current commit"
+        "failed": 2,
+        "negativeCases": 13,
+        "blockedReason": "not verified at ca413d271c6ebc1a6d8b9a6e03c6291f386399bd: G1: M26 bar — M26 governance gate exits 0 at HEAD (spawned) ; G1: every non-planned ledger item has matching persisted evidence at the current commit"
       }
     },
     {
       "code": "N1",
       "githubIssue": 617,
       "tool": "nvim-adapter",
-      "status": "verified",
+      "status": "blocked",
       "scope": "Neovim adapter (I3): nvim-lspconfig-style config, headless driver opening the shared fixture workspace, real LSP session assertions (tiered hover, staleness marker, definition, references, document symbols), mutation-gated.",
       "acceptanceCriteria": [
         "Real nvim --headless session drives bb_lsp over stdio (no mock transport)",
@@ -55,12 +55,12 @@
         "Evidence persisted at validation/m27/results/N1.json with commit stamp"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "1c92fad84abc968f5f2787df3e8566cf34b8785d",
+        "status": "blocked",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m27/verify-nvim.ts",
         "evidenceFile": "N1.json",
-        "passed": 31,
-        "failed": 0,
+        "passed": 0,
+        "failed": 1,
         "mutantsCaught": 4,
         "mutantsTotal": 4,
         "blockedReason": "nvim not provisioned in .tools/ (D-7 portable layout)"
@@ -203,8 +203,8 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:21:04.429Z",
-    "contentSha256": "130568fd1fa39d294f283088c631f598dacee3c1b27d40259ceecfc893004a4a"
+    "sealedAt": "2026-12-17T23:18:21.838Z",
+    "contentSha256": "47e6e64f34844f6db2d8f789175336dea04e8f3ea8fa96bb95b2aca631b0bde4"
   },
-  "updatedAt": "2026-11-09T10:21:04.429Z"
+  "updatedAt": "2026-12-17T23:18:21.838Z"
 }
