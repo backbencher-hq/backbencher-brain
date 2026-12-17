@@ -30,8 +30,8 @@
       "caught": true
     }
   ],
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "f2c4f9c05224c97d08fdf85725b1e95415e4b0dee16f2b21f4161e482a94a452",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "796a387d24e43e652a56def69363a3794af0bbfb2abaa3cf8eeeddfa20c1c100",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m27/verify-matrix.ts",
@@ -40,7 +40,7 @@
   ],
   "verifierCommand": "npx tsx script/m27/verify-matrix.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-11-09T08:38:53.423Z",
+  "generatedAt": "2026-12-17T05:23:38.596Z",
   "claimLevel": "n/a — this issue produces a truth table, not a claim",
   "limitations": [
     "The matrix's editor/column shape is declared (4 adapters + the VS Code baseline); every VALUE is generated from the ledger and evidence files.",
@@ -48,7 +48,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:38:53.423Z",
-    "contentSha256": "5ec4a5be9aea15831159c3a0ab4f2d16abdc83eff9246b3cdc9e9a50f05e6436"
+    "sealedAt": "2026-12-17T05:23:38.597Z",
+    "contentSha256": "e336f8ca9fb98c4a3377ab84632b5817f5b68d32f8403b35dd33e3c2cbe92f1b"
   }
 }

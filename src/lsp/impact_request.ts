@@ -109,6 +109,20 @@ export async function handleImpactRequest(
         `bb/impact: symbol "${params.symbol}" is not in the index — hover a symbol that was indexed (re-run \`bb index\` if it should be)`,
       )
     }
-    throw new ImpactRequestError(`bb/impact: ${message}`)
+    // C9, MEASURED DEFECT: this was a CATCH-ALL that turned ANY throw into an
+    // `ImpactRequestError` — a "declared refusal" of the request. A genuine bug
+    // (a TypeError from a bad row, a programming error, a corrupted payload) was
+    // therefore reported to the editor as a legitimate, EXPECTED answer: the user
+    // was told their request was refused, when in fact the handler had crashed.
+    // Deciding whether a symbol exists is a lookup; deciding that the code is fine
+    // because something threw is not. (Reproduced: a TypeError became
+    // `instanceof ImpactRequestError === true`.)
+    //
+    // A throw that is NOT one of the recognised not-found shapes is now RE-THROWN
+    // unchanged: the server's dispatch turns it into an internal error, which is
+    // the honest classification, and the stack survives for whoever debugs it. The
+    // declared-absence path above is untouched — this only stops a crash from
+    // masquerading as a refusal.
+    throw error
   }
 }

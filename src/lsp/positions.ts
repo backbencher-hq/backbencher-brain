@@ -63,38 +63,54 @@ export class PositionError extends Error {
 }
 
 /**
- * Resolve a symbol row's byte columns into the declared per-line convention
- * (1-based byte column within `line`), or null when the row cannot be
+ * Resolve a symbol row's stored offset into the 1-based per-line BYTE column
+ * that `PositionMapper.indexToLsp` consumes, or null when the row cannot be
  * converted honestly.
  *
- * WHY THIS EXISTS (found live by M25.E6): the index carries rows written by
- * two conventions. The analyzers' declared convention is 1-based byte columns
- * per line; the parallel indexer (storeResults) binds Tree-sitter's
- * file-absolute `startIndex`/`endIndex` directly. A file-absolute offset can
- * exceed a line's byte length (e.g. byte 57 on a 3-byte line), which the
- * strict converter correctly rejects — as a crash that killed fork sessions.
+ * ── THE UNIT DRIFT THIS REPLACES ─────────────────────────────────────────
  *
- * Classification (declared, mechanical — never a guess):
- *   fits  (byte <= lineByteLen + 1)  -> already per-line, use as-is
- *   shift (byte in (cumStart, cumEnd]) where the line is the one containing
- *         that absolute byte         -> file-absolute, subtract the line's
- *         cumulative byte start
- *   else                              -> not convertible: return null; callers
- *         must render declared-absence, never invent a position
+ * The store does NOT hold byte offsets. The parallel indexer binds
+ * Tree-sitter's `startIndex`/`endIndex` straight into `byte_start`/`byte_end`,
+ * and `startIndex` is a **UTF-16 code-unit** offset into the decoded text. The
+ * column is named "byte" but it is measured in code units.
  *
- * The `fits` case is ambiguous in principle (a per-line column can equal a
- * small absolute offset on line 1); rows on line 1 with byte <= len+1 convert
- * identically under both readings, so `fits` is safe there too.
+ * The previous rule read it as a UTF-8 BYTE offset: it discarded the (already
+ * correct) `line` argument, scanned for the line containing the value as a
+ * file-absolute byte, and returned a column on whatever line that landed on.
+ * On any file with non-ASCII text before a symbol the two units diverge, the
+ * scan overshoots, and the row is served at an EARLIER line. Measured on this
+ * repository: 56 of 56 declarations served above their own line, and
+ * `resolveRowByteColumns` picked the wrong line on 346 of 400 real rows, while
+ * `textDocument/documentSymbol` threw `-32603` on 38 of 120 sampled files.
  *
- * M55.T2 (issue #771) — the byte-0 hole. Per-line columns are 1-based, so a
- * stored 0 can NEVER be a per-line column: it is unambiguously the
- * file-absolute offset 0, the first byte of line 1 (the first declaration of a
- * file, which the parallel indexer stores as byte_start = 0). The pre-M55
- * guard (`byte < 1` -> null) therefore made every such row unconvertible, and
- * `prepareCallHierarchy` returned a declared absence for the first symbol of
- * every file — found live by the M55.T2 gate on a fixture whose symbols start
- * at offset 0. A 0 stored against any OTHER line is a row the indexer never
- * writes; it is inconsistent data and stays declared-unconvertible (null).
+ * ── THE CURRENT RULE (one reading, line-anchored) ────────────────────────
+ *
+ * `line` is AUTHORITATIVE and is never re-derived: `brain_symbol.line_start` is
+ * written by the same analyzer pass as the offset and is correct on a fresh
+ * index (script/m24/verify-real-index-positions.ts pins that with its C2
+ * control, so a future WRITER regression is attributed to the writer instead of
+ * being absorbed here).
+ *
+ *   col0_chars = stored - (code-unit offset of the start of `line`)
+ *   0 <= col0_chars <= line.length            -> a real position in this line
+ *   otherwise                                 -> null (declared absence)
+ *
+ * The result is then converted to the BYTE column the mapper expects, because
+ * `byteOffsetToUtf16Offset` is byte-based by contract. A position that lands
+ * inside a surrogate pair is not a character start: it returns null rather than
+ * snapping to a neighbour.
+ *
+ * ── THE LEGACY FALLBACK, AND WHY IT STAYS ────────────────────────────────
+ *
+ * A handful of call sites (and the hand-seeded fixtures of the M24/M55 suites)
+ * still write 1-based PER-LINE byte columns. When the line-anchored reading is
+ * impossible (negative, or past the end of the line) but the raw value fits
+ * within the line, it is the per-line reading and is used as-is. Production
+ * rows take the FIRST branch, because the parallel indexer always writes a
+ * file-absolute code-unit offset — so the fallback cannot mask a real drift;
+ * it only keeps legacy rows readable. A stored 0 can never be a per-line column
+ * (those are 1-based), so it resolves as "the first character of line 1" and is
+ * declared unconvertible on any other line — the M55.T2 byte-0 rule, preserved.
  */
 export function resolveRowByteColumns(
   sourceText: string,
@@ -107,34 +123,68 @@ export function resolveRowByteColumns(
    * split PER ROW (the hover's site collector: 2 calls/row × 38 rows on a 475 KiB file = 76 full splits, ~70 ms).
    * The split is the same for every row of a file, so the caller that already holds the text may hand in the
    * lines it built once. This is not a second conversion owner: the rules all stay in this function.
+   *
+   * NOTE: a caller that hands in lines MUST split with the same separator set the
+   * `PositionMapper` uses ({{/[\r\n|\r|\n]/}}), or the two line tables disagree on
+   * CRLF files. `sameLineTable()` below is the check, and a disagreement is
+   * refused rather than silently resolved in favour of one of them.
    */
   linesIn?: readonly string[],
 ): { line: number; column: number } | null {
   if (!Number.isInteger(line) || line < 1 || !Number.isInteger(byte) || byte < 0) return null
-  const lines = linesIn ?? sourceText.split("\n")
+  const lines = linesIn ?? splitSourceLines(sourceText)
   if (line > lines.length) return null
-  // Byte 0 is unambiguous (see the header): the file's first byte is line 1,
-  // column 1. Any other line claiming byte 0 is inconsistent -> declared null.
+
+  // Byte 0 is unambiguous: the file's first code unit is line 1, column 1.
+  // Any other line claiming 0 is inconsistent data -> declared unconvertible.
   if (byte === 0) return line === 1 ? { line: 1, column: 1 } : null
-  // byte -> 0-based offset within the line (per-line reading)
+
   const line0 = line - 1
-  const lineByteLen = Buffer.byteLength(lines[line0]!, "utf8")
-  if (byte <= lineByteLen + 1) return { line, column: byte }
-  // Absolute reading: find the line containing this file-absolute byte.
-  // Absolute offsets are 0-based here (Tree-sitter startIndex); a stored value
-  // v points into the line whose [cumStart, cumEnd) window contains it.
-  let cumStart = 0
-  for (let i = 0; i < lines.length; i++) {
-    const len = Buffer.byteLength(lines[i]!, "utf8") + 1 // +1 for the newline
-    if (byte >= cumStart && byte < cumStart + len) {
-      // Per-line column: 1-based byte column within that line.
-      const col = byte - cumStart + 1
-      if (col <= Buffer.byteLength(lines[i]!, "utf8") + 1) return { line: i + 1, column: col }
-      return null
+  const lineText = lines[line0] ?? ""
+
+  // Code-unit offset of the start of `line`, and the line's own terminator
+  // length — the same arithmetic the store's writer used.
+  let charAbs = 0
+  for (let i = 0; i < line0; i++) charAbs += (lines[i] ?? "").length + 1
+
+  // ── PRIMARY: a file-absolute code-unit offset anchored to this line ──
+  const col0Chars = byte - charAbs
+  if (col0Chars >= 0 && col0Chars <= lineText.length) {
+    // A column is a character START: a low surrogate here is mid-code-point.
+    if (col0Chars < lineText.length) {
+      const unit = lineText.charCodeAt(col0Chars)
+      if (unit >= 0xdc00 && unit <= 0xdfff) return null
     }
-    cumStart += len
+    // Convert code units -> the 1-based BYTE column `indexToLsp` expects.
+    const byteCol = Buffer.byteLength(lineText.slice(0, col0Chars), "utf8") + 1
+    return { line, column: byteCol }
   }
+
+  // ── LEGACY: a 1-based per-line byte column (hand-seeded fixtures) ────
+  const lineByteLen = Buffer.byteLength(lineText, "utf8")
+  if (byte <= lineByteLen + 1) return { line, column: byte }
+
   return null
+}
+
+/**
+ * THE line split for LSP position work — ONE owner, because two tables disagree.
+ *
+ * `PositionMapper` splits on `/[\r\n|\r|\n]/`, so on a CRLF file its line N
+ * excludes the trailing `\r`. A caller that hands `resolveRowByteColumns` a
+ * table built with `split("\n")` is measuring against lines that still CONTAIN
+ * the `\r`, which is one byte longer per line — so a per-line column drifts left
+ * by one per preceding line, and on a thin line it can resolve to a different
+ * line. `edgeLocationDetailed` did exactly this (it cached `split("\n")` and
+ * passed it in) while the SAME function built its mapper with the CRLF-aware
+ * split. Two tables, one file, two answers (A4).
+ *
+ * Anyone splitting source text for a position purpose calls this. The map to
+ * `PositionMapper`'s own array is exact, so a caller may cache the result and
+ * hand the same array to both.
+ */
+export function splitSourceLines(sourceText: string): readonly string[] {
+  return sourceText.split(/\r\n|\r|\n/)
 }
 
 export interface PositionConverter {
@@ -161,7 +211,7 @@ export class PositionMapper implements PositionConverter {
     // A trailing terminator produces a final empty "phantom" line — keep it:
     // both LSP and Tree-sitter allow positions on the line after the last
     // newline (e.g. an EOF node's endPosition).
-    this.lineTexts = sourceText.split(/\r\n|\r|\n/)
+    this.lineTexts = splitSourceLines(sourceText) as string[]
     this.lineUtf16Lengths = this.lineTexts.map((line) => line.length)
     this.lineByteLengths = this.lineTexts.map((line) => Buffer.byteLength(line, "utf8"))
   }

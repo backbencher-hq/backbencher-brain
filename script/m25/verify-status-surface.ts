@@ -117,6 +117,32 @@ try {
     check("law-failure: index missing carries an index-now action", noIndex.actions.some((a) => a.command === "bbLsp.indexNow"), JSON.stringify(noIndex.actions))
     const failed = renderStatus({ ...baseInput, index: { phase: "failed" } })
     check("law-failure: index failed carries an action", failed.actions.length > 0)
+    // ── E8: THE MESSAGE MUST NAME A SURFACE THAT EXISTS ──────────────────────
+    //
+    // Measured defect: the failed state said "see output channel for the honest
+    // error", and the extension has NO output channel at all (no
+    // createOutputChannel anywhere in ide/vscode/src). Telling the reader their
+    // answer is one click away when nothing is there is the same class of lie as a
+    // fabricated measurement. The tooltip must either state the reason it was
+    // given, or point at the status item itself (which IS clickable), and it must
+    // never name an output channel.
+    const failedText = failed.tooltipLines.join(" ")
+    check(
+      "E8: the failed-index tooltip does NOT point at an output channel the extension never creates",
+      !/output channel/i.test(failedText),
+      failedText,
+    )
+    const failedWithReason = renderStatus({ ...baseInput, index: { phase: "failed", error: "bb index exited 1 (ENOENT)" } })
+    check(
+      "E8: the failure REASON is rendered when the caller supplies it (no redirect needed)",
+      failedWithReason.tooltipLines.join(" ").includes("bb index exited 1"),
+      failedWithReason.tooltipLines.join(" | "),
+    )
+    check(
+      "E8: with no reason supplied the tooltip still names a surface that exists",
+      /click for details|Index now/i.test(failedText),
+      failedText,
+    )
 
     // law-identity
     const ready = renderStatus(baseInput)

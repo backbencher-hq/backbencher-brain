@@ -28,7 +28,7 @@
 // Evidence: validation/m44/results/U6.json (machine-emitted)
 
 import { execFileSync, spawn } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
@@ -81,6 +81,36 @@ async function main(): Promise<void> {
   check("R1: parse rejects a bare non-object", core.parseUsageFallbackArgs("x") === null, "")
   check("R1: parse rejects an empty symbol (no guessing)", core.parseUsageFallbackArgs({ ...fullArgs, symbol: "" }) === null, "")
   check("R1: parse rejects a fractional line", core.parseUsageFallbackArgs({ ...fullArgs, line: 1.5 }) === null, "")
+  // E3: THE SHAPE THE SERVER ACTUALLY SENDS.
+  //
+  // Every assertion above passes a plain OBJECT, which is one of the three shapes
+  // VS Code delivers — so the suite was green while `bb.showAllUsages` could never
+  // fire. The server encodes command-URI arguments as a JSON ARRAY
+  // (`encodeLocationArgs` → `[{file, line, character, symbol}]`, the spec-correct
+  // form for a multi-argument command). `typeof [] === "object"` passed the old
+  // guard, `a.file` was undefined, and the parser returned null for EVERY real
+  // link — leaving the handler only the legacy `reveal` branch. These legs assert
+  // the delivery shapes the editor and the server actually produce.
+  check(
+    "E3/R1: parse accepts the ARRAY delivery the server emits for command URIs",
+    core.parseUsageFallbackArgs([fullArgs]) !== null,
+    JSON.stringify([fullArgs]),
+  )
+  check(
+    "E3/R1: the array form yields the SAME args as the object form",
+    JSON.stringify(core.parseUsageFallbackArgs([fullArgs])) === JSON.stringify(core.parseUsageFallbackArgs(fullArgs)),
+    `${JSON.stringify(core.parseUsageFallbackArgs([fullArgs]))} vs ${JSON.stringify(core.parseUsageFallbackArgs(fullArgs))}`,
+  )
+  check(
+    "E3/R1: parse accepts the JSON-STRING delivery (serialized command args)",
+    core.parseUsageFallbackArgs(JSON.stringify([fullArgs])) !== null,
+    JSON.stringify(JSON.stringify([fullArgs])),
+  )
+  check(
+    "E3/R1: an array with no element is still refused (normalisation is not laxity)",
+    core.parseUsageFallbackArgs([]) === null,
+    "",
+  )
   check("R1: native ok stays PRIMARY (native-references)", core.resolveUsageFallback(core.parseUsageFallbackArgs(fullArgs), "ok").surface === "native-references", "")
   const fb = core.resolveUsageFallback(core.parseUsageFallbackArgs(fullArgs), "unavailable")
   check("R1: unavailable native → hub fallback for the symbol", fb.surface === "fallback-hub" && fb.symbol === "render", JSON.stringify(fb))
@@ -186,7 +216,64 @@ async function main(): Promise<void> {
   console.log("\nR3: handler wiring (structural, drift-gated)")
   const handlerSrc = readFileSync(HANDLER, "utf8")
   check("R3: the handler imports and calls the ONE pure core", handlerSrc.includes("resolveUsageFallback(args, handoff)"), "")
-  check("R3: native referencesTrigger is attempted FIRST (primary door)", handlerSrc.indexOf("editor.action.referencesTrigger") !== -1, "")
+  // E4: THE COMMAND ID MUST EXIST IN VS CODE, NOT MERELY APPEAR IN OUR SOURCE.
+  //
+  // This assertion used to be `handlerSrc.indexOf("editor.action.referencesTrigger") !== -1`
+  // — it asserted that OUR FILE contains OUR OWN STRING. It was green for the entire
+  // life of the defect, because `editor.action.referencesTrigger` DOES NOT EXIST in
+  // VS Code (checked against the shipped workbench bundle: zero occurrences of
+  // `referencesTrigger`, six of `editor.action.goToReferences`). The handoff threw on
+  // every click and the native references view — the feature's PRIMARY door — was
+  // never reachable. A gate that asserts a string is in our source cannot detect that
+  // the string means nothing to the editor.
+  const workbenchCandidates = [
+    "/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js",
+    "/usr/lib/code/resources/app/out/vs/workbench/workbench.desktop.main.js",
+    "/opt/visual-studio-code/resources/app/out/vs/workbench/workbench.desktop.main.js",
+  ]
+  const workbench = workbenchCandidates.find((p) => existsSync(p))
+  const nativeIds = [...handlerSrc.matchAll(/"(references?[-.][A-Za-z0-9.]+|editor\.action\.(?:goToReferences|referencesTrigger|findReferences))"/g)]
+    .map((m) => m[1]!)
+    .filter((id) => id.includes("eference"))
+  check(
+    "R3: the native references handoff is attempted (primary door present)",
+    nativeIds.length > 0,
+    "the handler attempts no native references command at all",
+  )
+  if (workbench !== undefined) {
+    const bundle = readFileSync(workbench, "utf8")
+    // A command id can live in the WORKBENCH bundle or in a BUILT-IN EXTENSION's
+    // own bundle (e.g. `references-view.findReferences`, contributed by the
+    // bundled `references-view` extension). Both are part of the installation, so
+    // both count as "exists"; searching only the workbench would report a real
+    // command as dead.
+    const builtinRoot = workbench.slice(0, workbench.indexOf("/out/vs/workbench/")) + "/extensions"
+    let builtinText = ""
+    if (existsSync(builtinRoot)) {
+      for (const dir of ["references-view", "typescript-language-features", "search-result"]) {
+        for (const rel of ["package.json", "dist/extension.js", "package.nls.json"]) {
+          const p = `${builtinRoot}/${dir}/${rel}`
+          if (existsSync(p)) builtinText += readFileSync(p, "utf8")
+        }
+      }
+    }
+    const haystack = bundle + builtinText
+    const dead = nativeIds.filter((id) => !haystack.includes(id))
+    check(
+      "E4: every native command id in the handler EXISTS in the installed VS Code",
+      dead.length === 0,
+      dead.length === 0
+        ? ""
+        : `${dead.join(", ")} — not found in the workbench bundle or the built-in extensions, so executeCommand throws and the native door is unreachable`,
+    )
+    check(
+      "E4/CONTROL: the workbench bundle was actually read (a vacuous pass is not a pass)",
+      bundle.length > 0 && bundle.includes("editor.action"),
+      `read ${bundle.length} workbench bytes + ${builtinText.length} builtin-extension bytes`,
+    )
+  } else {
+    console.log("  BLOCKED: E4: no VS Code workbench bundle found — command-id existence NOT measured (declared absence)")
+  }
   check("R3: the fallback opens the hub usages surface (renderHubForPanel)", handlerSrc.includes("renderHubForPanel"), "")
   check("R3: the message-only dead-end string is GONE", !handlerSrc.includes("no native references view"), "")
 

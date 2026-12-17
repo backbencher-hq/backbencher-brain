@@ -119,13 +119,18 @@ const FILE_PATH_REL = "fixture.ts"
 // pre-M55 fixture had it backwards (three `call` rows with greet as the
 // SOURCE and no target), so it asserted a usage count that was really greet's
 // own outgoing rows.
+// Offsets are in the PRODUCER's convention: file-absolute 0-based UTF-16
+// CODE-UNIT offsets (the parallel indexer binds tree-sitter's startIndex
+// directly). The pre-P0 table held 1-based per-line byte columns, a convention
+// the store never emits; L2's usage-count assertions were reading a coordinate
+// system the indexer does not write.
 const FIXTURE_SYMBOLS = [
-  { id: "sym-greeter", name: "Greeter", qualified_name: null, symbol_type: "class", line_start: 1, line_end: 11, byte_start: 1, byte_end: 2, return_type: null, parameters: null, visibility: null },
-  { id: "sym-ctor", name: "constructor", qualified_name: "Greeter.constructor", symbol_type: "method", line_start: 4, line_end: 6, byte_start: 3, byte_end: 4, return_type: "void", parameters: "message: string", visibility: "private" },
-  { id: "sym-greet", name: "greet", qualified_name: "Greeter.greet", symbol_type: "method", line_start: 8, line_end: 10, byte_start: 1, byte_end: 4, return_type: "string", parameters: "", visibility: "public" },
-  { id: "sym-caller-a", name: "callerA", qualified_name: "callerA", symbol_type: "function", line_start: 13, line_end: 16, byte_start: 1, byte_end: 8, return_type: "string", parameters: "", visibility: null },
-  { id: "sym-caller-b", name: "callerB", qualified_name: "callerB", symbol_type: "function", line_start: 18, line_end: 21, byte_start: 1, byte_end: 8, return_type: "string", parameters: "", visibility: null },
-  { id: "sym-caller-c", name: "callerC", qualified_name: "callerC", symbol_type: "function", line_start: 23, line_end: 26, byte_start: 1, byte_end: 8, return_type: "string", parameters: "", visibility: null },
+  { id: "sym-greeter", name: "Greeter", qualified_name: null, symbol_type: "class", line_start: 1, line_end: 11, byte_start: 6, byte_end: 160, return_type: null, parameters: null, visibility: null },
+  { id: "sym-ctor", name: "constructor", qualified_name: "Greeter.constructor", symbol_type: "method", line_start: 4, line_end: 6, byte_start: 46, byte_end: 108, return_type: "void", parameters: "message: string", visibility: "private" },
+  { id: "sym-greet", name: "greet", qualified_name: "Greeter.greet", symbol_type: "method", line_start: 8, line_end: 10, byte_start: 112, byte_end: 158, return_type: "string", parameters: "", visibility: "public" },
+  { id: "sym-caller-a", name: "callerA", qualified_name: "callerA", symbol_type: "function", line_start: 13, line_end: 16, byte_start: 171, byte_end: 240, return_type: "string", parameters: "", visibility: null },
+  { id: "sym-caller-b", name: "callerB", qualified_name: "callerB", symbol_type: "function", line_start: 18, line_end: 21, byte_start: 251, byte_end: 320, return_type: "string", parameters: "", visibility: null },
+  { id: "sym-caller-c", name: "callerC", qualified_name: "callerC", symbol_type: "function", line_start: 23, line_end: 26, byte_start: 331, byte_end: 400, return_type: "string", parameters: "", visibility: null },
 ]
 
 const FIXTURE_RELS = [
@@ -339,6 +344,32 @@ async function testHonesty(): Promise<void> {
     "G7: the source is still labeled bb_index on an absent answer (never a silent empty)",
     result2.provenance.source === "bb_index" && result2.provenance.engine.length > 0,
   )
+
+  // ── F4: A SHEBANG IS NOT A LANGUAGE ─────────────────────────────────────
+  //
+  // Measured defect: `languageFor` in the hover cache returned "lua" for ANY file
+  // starting with `#!`. A shebang is how every scripted language announces itself —
+  // this repository has 216 shebang-bearing src/ and script/ files — so all of them
+  // were classified as Lua and took the lua CACHE-BYPASS path, re-parsing on every
+  // hover. The interpreter is now READ, not assumed.
+  {
+    const hc = (await import("../../src/lsp/hover_cache.ts")) as unknown as {
+      languageFor: (f: string, c: string) => string | null
+    }
+    const cases: Array<[string, string, string | null, string]> = [
+      ["a.ts", "#!/usr/bin/env node\ncode", null, "node shebang"],
+      ["a.ts", "#!/bin/bash\ncode", null, "bash shebang"],
+      ["a.ts", "#!/usr/bin/env python3\ncode", null, "python shebang"],
+      ["a.lua", "#!/usr/bin/env lua\nprint(1)", "lua", "lua via env"],
+      ["a.lua", "print(1)", "lua", "plain .lua"],
+      ["a.ts", "#!/usr/bin/lua5.4\nx", "lua", "versioned lua"],
+    ]
+    for (const [f, c, want, label] of cases) {
+      const got = hc.languageFor(f, c) ?? null
+      check(`F4: ${label} -> ${want === null ? "not lua" : "lua"}`, got === want, `got ${String(got)}`)
+    }
+  }
+
   negative(
     "G7: UNREACHABLE-WORDING, stated as a fact — languageForPath maps an extension ONLY to a launch language, so hover()'s `${language} is not a launch language` wording cannot fire today",
     LAUNCH_EXTS.every((ext) => {
@@ -485,11 +516,21 @@ async function testPositions(): Promise<void> {
   const result = await hover(raw, { filePath: join(dir, FILE_PATH_REL), position: { line: 8, character: 2 } })
   check("G4: position inside symbol range resolves to the symbol", result.data?.name === "greet", JSON.stringify(result.data))
 
-  // Range conversion must come from P1: greet() spans index lines 8-10
-  // (1-based), byte cols 1-4 (end exclusive) → LSP 0-based range.
-  const { createPositionMapper } = await import(join(ROOT, "src", "lsp", "positions.ts"))
+  // Range conversion must come from P1. The stored row is a PRODUCER offset
+  // (file-absolute code units), so the expected range is the owner's resolution
+  // of that offset into a per-line column and then its conversion — the same two
+  // steps the component takes. Passing the raw offset straight to
+  // indexRangeToLsp was the pre-P0 habit and asserted a per-line column the row
+  // does not hold.
+  const { createPositionMapper, resolveRowByteColumns } = await import(join(ROOT, "src", "lsp", "positions.ts"))
   const mapper = createPositionMapper(FIXTURE_SOURCE)
-  const expected = mapper.indexRangeToLsp({ start: { line: 8, column: 1 }, end: { line: 10, column: 4 } })
+  const greetRow = FIXTURE_SYMBOLS.find((r) => r.id === "sym-greet")!
+  const greetStart = resolveRowByteColumns(FIXTURE_SOURCE, greetRow.line_start!, greetRow.byte_start!)!
+  const greetEnd = resolveRowByteColumns(FIXTURE_SOURCE, greetRow.line_end!, greetRow.byte_end!)!
+  const expected = mapper.indexRangeToLsp({
+    start: { line: greetStart.line, column: greetStart.column },
+    end: { line: greetEnd.line, column: greetEnd.column },
+  })
   check(
     "G4: hover range equals P1 conversion of indexed range",
     JSON.stringify(result.range) === JSON.stringify(expected),

@@ -3,13 +3,13 @@
   "code": "H6",
   "milestone": "M42",
   "status": "verified",
-  "checks": 38,
-  "passed": 38,
+  "checks": 46,
+  "passed": 46,
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "1db6a400b82682167098958b65d694dec6c4c7608e46b1b4e6776987c7d9b65c",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "2630ba760f4376d7ba6a042e3e1f17d9005f710323761124a95d7ddf9928ef0a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m42/verify-hub-navigation.ts",
@@ -21,7 +21,7 @@
   ],
   "verifierCommand": "npx tsx script/m42/verify-hub-navigation.ts",
   "evidenceFile": "H6.json",
-  "generatedAt": "2026-11-09T09:06:33.005Z",
+  "generatedAt": "2026-12-17T04:21:54.594Z",
   "docDriftGate": "docs/m42/HUB-PROTOCOL.md byte-identical to a fresh generation from src/lsp/hub_protocol.ts",
   "limitations": [
     "The full webview round trip (real acquireVsCodeApi postMessage in a live webview) is exercised in the E5 editor leg; this suite drives the SAME handler code headless with a stub editor.",
@@ -29,7 +29,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:06:33.005Z",
-    "contentSha256": "07482dda6da80ba92de701cd9fd5000457a442626455429e9a4ec79d077cdf00"
+    "sealedAt": "2026-12-17T04:21:54.594Z",
+    "contentSha256": "fa5cf35aa5030a2a984a8c8e3cae6be91d2396b9c3fdc7b0b4ad3d11530229dd"
   }
 }

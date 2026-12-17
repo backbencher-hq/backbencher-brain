@@ -342,7 +342,11 @@ async function main() {
     const fork = String(rec.fork)
     const status = String(rec.status)
     if (status === "blocked") {
-      lines.push(`| ${fork} | — | — | unset (blocked) | [${rec.evidenceFile}](../../validation/m25/results/${rec.evidenceFile}) | blocked: ${String(rec.reason).slice(0, 80)} |`)
+      // Two blocked shapes: a fork unavailable at preflight records `reason`, and a
+      // fork that launched but started no extension host records `blockedReason`.
+      // Reading only `reason` rendered that row as `blocked: undefined`.
+      const why = String(rec.reason ?? rec.blockedReason ?? "no reason recorded")
+      lines.push(`| ${fork} | — | — | unset (blocked) | [${rec.evidenceFile}](../../validation/m25/results/${rec.evidenceFile}) | blocked: ${why.slice(0, 80)} |`)
     } else {
       const claim = status === "verified" ? "I4 (verified in this fork)" : "unset (known-gap)"
       lines.push(`| ${fork} | ${String((rec.editor as any)?.version)} | ${String(rec.os)} | ${claim} | [${rec.evidenceFile}](../../validation/m25/results/${rec.evidenceFile}) | ${status} (${rec.checksPassed}/${rec.checksTotal}) |`)

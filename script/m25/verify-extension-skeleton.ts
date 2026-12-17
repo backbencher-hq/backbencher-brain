@@ -21,7 +21,7 @@
 // Run: npx tsx script/m25/verify-extension-skeleton.ts
 // Evidence: validation/m25/results/E1.json (machine-emitted)
 
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs"
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { execFileSync } from "node:child_process"
@@ -218,6 +218,161 @@ try {
     extSource.includes("VSCODE_LANGUAGE_ID: Record<LaunchLanguage, string>"),
     "the id map is not a total Record over LaunchLanguage, so a new language can be unmapped",
   )
+  // ── E1: THE IDS MUST EXIST IN VS CODE, NOT MERELY BE SPELLED OUT ──────────
+  //
+  // The check above is satisfied by any total map — including one whose values are
+  // ids VS Code has never heard of. That is exactly what shipped: `tsx`, `bash`
+  // and `make` are NOT VS Code language ids (the real ones are `typescriptreact`,
+  // `shellscript`, `makefile`), so `onLanguage:tsx` never fired and the extension
+  // never ACTIVATED for TypeScript React, Bash or Makefile. The old gate asserted
+  // the SOURCE EXPRESSION rather than the WORLD, which is the general failure this
+  // leg now closes: where a VS Code installation is readable, every id is checked
+  // against its own builtin language declarations.
+  {
+    const candidates = [
+      "/usr/share/code/resources/app/extensions",
+      "/usr/lib/code/resources/app/extensions",
+      "/opt/visual-studio-code/resources/app/extensions",
+    ]
+    const builtinRoot = candidates.find((c) => existsSync(c))
+    if (builtinRoot === undefined) {
+      // Declared absence, never a silent pass: without an installation this
+      // property cannot be measured and the gate says so instead of pretending.
+      console.log("  BLOCKED: E1: no VS Code installation found — language-id existence NOT measured (declared absence)")
+    } else {
+      const known = new Set<string>()
+      let read = 0
+      // The BUILTIN extensions root: every child directory is an extension.
+      // (The user extensions dir has a different layout, so it is searched only
+      // as a second pass with the same child-directory rule.)
+      for (const root of [builtinRoot, path.join(process.env.HOME ?? "", ".vscode", "extensions")]) {
+        if (!existsSync(root)) continue
+        let dirs: string[] = []
+        try {
+          dirs = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+        } catch {
+          continue
+        }
+        for (const d of dirs) {
+          const manifest = path.join(root, d, "package.json")
+          if (!existsSync(manifest)) continue
+          try {
+            const pkg = JSON.parse(readFileSync(manifest, "utf8")) as { contributes?: { languages?: Array<{ id?: string }> } }
+            const langs = pkg.contributes?.languages ?? []
+            if (langs.length > 0) read++
+            for (const l of langs) if (typeof l.id === "string") known.add(l.id)
+          } catch {}
+        }
+      }
+      // Parse the id table out of the extension source (it is a literal map).
+      const table = extSource.slice(extSource.indexOf("VSCODE_LANGUAGE_ID"), extSource.indexOf("} as const", extSource.indexOf("VSCODE_LANGUAGE_ID")))
+      const ids = [...table.matchAll(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*"([^"]+)"/gm)].map((m) => ({ lang: m[1]!, id: m[2]! }))
+      // THE IDS THAT MUST EXIST WITHOUT ANY MARKETPLACE EXTENSION are the ones
+      // VS Code ships a builtin for. Everything else (kotlin, scala, zig, vue,
+      // svelte, ...) is contributed by a marketplace extension the developer may
+      // not have installed, so its absence here is a DECLARED ABSENCE, not a
+      // failure — a gate that fails on it would be red on every clean machine.
+      //
+      // The three that DID break are builtin files, and that is why the defect was
+      // silent: VS Code declared a different id for the same extension.
+      const BUILTIN_MUST_MATCH: Array<{ lang: string; ext: string }> = [
+        { lang: "tsx", ext: ".tsx" },
+        { lang: "bash", ext: ".sh" },
+        { lang: "make", ext: ".mk" },
+      ]
+      const byExtension = new Map<string, string>()
+      for (const d of readdirSync(builtinRoot).filter((n) => existsSync(path.join(builtinRoot, n, "package.json")))) {
+        try {
+          const pkg = JSON.parse(readFileSync(path.join(builtinRoot, d, "package.json"), "utf8")) as {
+            contributes?: { languages?: Array<{ id?: string; extensions?: string[] }> }
+          }
+          for (const l of pkg.contributes?.languages ?? []) {
+            if (typeof l.id !== "string") continue
+            for (const e of l.extensions ?? []) if (!byExtension.has(e)) byExtension.set(e, l.id)
+          }
+        } catch {}
+      }
+      const wrong = BUILTIN_MUST_MATCH.filter(({ lang, ext }) => {
+        const actual = byExtension.get(ext)
+        const declared = ids.find((x) => x.lang === lang)?.id
+        return actual !== undefined && declared !== undefined && actual !== declared
+      })
+      check(
+        "E1: every language whose FILE TYPE VS Code ships a builtin for maps to VS Code's own id",
+        wrong.length === 0,
+        wrong.length === 0
+          ? ""
+          : wrong
+              .map(({ lang, ext }) => {
+                const actual = byExtension.get(ext)
+                const declared = ids.find((x) => x.lang === lang)?.id
+                return `${lang}: table says "${declared}" but VS Code declares "${actual}" for ${ext} — onLanguage/selector never match, so the extension never activates for it`
+              })
+              .join("; "),
+      )
+      check(
+        "E1/CONTROL: the VS Code id catalogue was actually read (a vacuous pass is not a pass)",
+        read > 0 && byExtension.size > 0 && ids.length > 0,
+        `read ${read} manifests, ${byExtension.size} extension->id mappings, ${ids.length} ids from the extension map`,
+      )
+      const unknown = ids.filter((x) => !known.has(x.id))
+      if (unknown.length > 0) {
+        console.log(
+          `  note: ${unknown.length} id(s) are contributed by marketplace extensions not installed here (declared absence, not a failure): ${unknown.map((u) => `${u.lang}->${u.id}`).join(", ")}`,
+        )
+      }
+    }
+  }
+  // ── E5: THE ACTIVATION BUDGET MUST BE A MEASUREMENT, NOT A RACE ──────────
+  //
+  // Measured defect: `await Promise.race([clientStart, new Promise((r) =>
+  // setTimeout(r, 0))])` resolves on the next MACROTASK regardless of whether the
+  // client start finished, so `activationMs` was one tick and `withinBudget` was
+  // ALWAYS true — then the status panel printed that single-digit number as a
+  // measured fact. The race is the defect, so the assertion is its absence.
+  // The defect is CODE, not prose: the fixed file still QUOTES the old race in its
+  // explanatory comment (that is how a future reader learns why it is gone), so
+  // comments and string literals are stripped before the pattern is applied.
+  const extCodeOnly = extSource
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
+    .join("\n")
+  check(
+    "E5: the activation window does not race the client start against a 0ms timer",
+    !/Promise\.race\(\s*\[?\s*clientStart/.test(extCodeOnly),
+    "extension.ts races clientStart against setTimeout(0), which makes activationMs a fabricated single-tick measurement",
+  )
+  check(
+    "E5: activationMs is measured BEFORE the client start is awaited (the budget is about getting out of the way)",
+    /report\.activationMs = Date\.now\(\) - startedAt[\s\S]{0,400}await clientStart/.test(extSource),
+    "the activation timestamp is not taken before awaiting the client start",
+  )
+  // ── E10: getText(undefined) RETURNS THE WHOLE DOCUMENT ───────────────────
+  //
+  // Measured defect: the graph command did
+  //   getText(selection.isEmpty ? getWordRangeAtPosition(at) : selection)
+  // and then guarded `word === undefined`. `getText(undefined)` returns the ENTIRE
+  // FILE TEXT, so on a cursor that is not on a word the whole document was passed
+  // as the symbol name — a multi-megabyte "symbol" — and the guard could never fire
+  // because `word` was a string. The property: the RANGE is validated, and getText
+  // is only called with a real range.
+  check(
+    "E10: getText is never called with a possibly-undefined range",
+    !/\.getText\(\s*selection\.isEmpty\s*\?/.test(extSource),
+    "getText(undefined) returns the whole document, so the whole file can be sent as a symbol name",
+  )
+  check(
+    "E10: the cursor word range is resolved and validated BEFORE reading text",
+    /const range = selection\.isEmpty[\s\S]{0,200}range === undefined/.test(extSource),
+    "the word range is not validated before use",
+  )
+  check(
+    "E5: the client start's own duration is reported separately",
+    extSource.includes("clientStartMs"),
+    "no clientStartMs field — the time the client start consumed would be unreported",
+  )
+
   const bannedProviderPatterns: Array<[RegExp, string]> = [
     [/registerCompletion/, "completion provider (contract §7.1 bans it)"],
     [/onDidChangeDiagnostics|createDiagnosticCollection/, "diagnostics provider (contract §7.1 bans it)"],

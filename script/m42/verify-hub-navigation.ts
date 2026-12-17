@@ -244,6 +244,82 @@ console.log("\nR4: real hub rows carry index-resolved click attrs")
   const rowDivs = [...html.matchAll(/<div class="bb-hub-row[^>]*>/g)].map((m) => m[0])
   check("H6/R4: rows carry data-file", rowDivs.every((d) => d.includes('data-file="/ws/')), rowDivs.join(" | ").slice(0, 240))
   check("H6/R4: rows carry integer data-line", rowDivs.every((d) => /data-line="\d+"/.test(d)), "")
+  // THE LINE BASE, ASSERTED IN BOTH DIRECTIONS.
+  //
+  // "integer data-line" was satisfied by the WRONG integer: the renderer wrote
+  // `line_start` (1-based) into an attribute the protocol declares 0-based
+  // (hub_protocol.ts:309), and `hub-navigation.ts` fed it to `vscode.Position`
+  // (0-based) with no conversion — so every hub click revealed one line BELOW
+  // its target, and one line PAST EOF on a file's last line. A gate that only
+  // proves the value parses cannot see a base error, which is why this now
+  // names the base it requires.
+  const renderedLines = [...html.matchAll(/data-line="(\d+)"/g)].map((m) => Number(m[1]))
+  const modelLines = [...(model as any).callers, ...(model as any).callees].map((e: any) => e.line)
+  check(
+    "H6/R4: data-line is the 0-BASED line the protocol declares (never the 1-based index line)",
+    renderedLines.length > 0 &&
+      renderedLines.length === modelLines.length &&
+      renderedLines.every((n, i) => n === modelLines[i] - 1),
+    `rendered=${JSON.stringify(renderedLines)} model line_start=${JSON.stringify(modelLines)}`,
+  )
+  // ── E12: EVERY MESSAGE TYPE MUST HAVE BOTH ENDS ──────────────────────────
+  //
+  // Measured defect: the generated bridge binds `[data-hub-refresh]` and posts
+  // `requestRefresh`, and `executeHubMessage` has a receiver for it — but NOTHING
+  // in the product emitted the attribute, so the door was unreachable and the
+  // message had no producer. A postMessage contract with a receiver and no sender
+  // is dead protocol: it passes every shape test while being unusable.
+  {
+    const panelSrc = readFileSync(path.join(ROOT, "ide/vscode/src/hub-panel.ts"), "utf8")
+    const bridgeSrc = proto.buildBridgeScript()
+    // ── E13: THE ACK MUST BE RECEIVED BY THE SIDE THAT ASKS ─────────────────
+    //
+    // Measured defect: the editor posts an ack for every message
+    // (wireWebviewMessages posts outcome.ack), and the generated bridge posted and
+    // FORGOT — it never listened for a reply. So an ackError (a fabricated path
+    // rejected, a stale schema, a root the file is not inside) was computed,
+    // validated, sent, and discarded. A click that failed was indistinguishable
+    // from one that did nothing.
+    check(
+      "E13: the webview bridge LISTENS for the editor's ack (a posted ack nobody receives is a silent dead end)",
+      bridgeSrc.includes('addEventListener("message"') && bridgeSrc.includes('msg.type !== "ack"'),
+      "the bridge posts messages but never listens for replies, so ackError is discarded",
+    )
+    check(
+      "E13: an error ack is SURFACED in the panel, not swallowed",
+      /msg\.ok === true[\s\S]{0,400}role[\s\S]{0,80}alert/.test(bridgeSrc) ||
+        /el\.setAttribute\("role",\s*"alert"\)/.test(bridgeSrc),
+      "the ack listener does not render the failure anywhere",
+    )
+    check(
+      "E13/CONTROL: a SUCCESSFUL ack renders nothing (there is nothing to report)",
+      /msg\.ok === true/.test(bridgeSrc),
+      "the bridge treats success and failure identically",
+    )
+    check(
+      "E12: the bridge still consumes [data-hub-refresh] and posts requestRefresh",
+      bridgeSrc.includes("[data-hub-refresh]") && bridgeSrc.includes("requestRefresh"),
+      "the bridge no longer wires the refresh control",
+    )
+    check(
+      "E12: the panel EMITS a [data-hub-refresh] control (a receiver with no sender is dead protocol)",
+      panelSrc.includes("data-hub-refresh="),
+      "no renderer emits data-hub-refresh, so requestRefresh can never be sent",
+    )
+    check(
+      "E12: the refresh control carries the symbol it re-queries",
+      panelSrc.includes("data-hub-refresh=\"${escapeHtmlAttr(outcome.symbol)}\"") ||
+        panelSrc.includes("outcome.symbol}") ,
+      "the refresh control does not carry a symbol, so the handler cannot re-query the same subject",
+    )
+  }
+
+  check(
+    "H6/R4: the DISPLAYED meta line stays 1-BASED (a reader compares it with the gutter)",
+    rowDivs.length === 0 ||
+      [...html.matchAll(/bb-hub-row-meta">([^<]*)</g)].every((m) => !/:(\d+)$/.test(m[1]) || Number(/:(\d+)$/.exec(m[1])![1]) >= 1),
+    "a meta line rendered as 0 means the human-facing number was decremented with the machine one",
+  )
   check("H6/R4: rows carry data-symbol-id (never a guess)", rowDivs.every((d) => /data-symbol-id="sym:main[AB]"/.test(d)), "")
   // The attrs a real render emits must translate into a message this module
   // validates (click → message → handler is one closed loop).

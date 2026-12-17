@@ -165,7 +165,7 @@ import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
 import { checkFileFreshness } from "../brain/freshness";
 import type { ProjectID } from "../project/schema";
-import { createPositionMapper, resolveRowByteColumns } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, splitSourceLines } from "./positions";
 // The launch set is read from its SINGLE owner (src/lsp/launch_languages.ts),
 // never through hover's re-export chain — the chain is a drift hazard, and a
 // caller hierarchy that answers "no callers" for a language the server does not
@@ -230,6 +230,26 @@ const KIND_MAP: Record<string, number> = {
   struct: 23,      // Struct
   trait: 24,       // Trait (LSP SymbolKind has no trait; closest is Interface)
   macro: 25,       // Macro
+  // ── DRIFT CLOSED (script/m65/verify-vocabulary-drift.ts D2) ───────────────
+  //
+  // Six symbol types the analyzers store had NO entry here, so `symbolKindFor`
+  // returned the declared fallback 2 ("Module") for all of them. Measured on a
+  // real index that was **90,142 stored symbols** reported to the editor as
+  // "Module": 76,427 `constant`, 13,408 `type`, 228 `enum_member`, 73 `namespace`,
+  // 5 `impl`, 1 `mixin`. An editor hover therefore said a constant was a module.
+  //
+  // The fallback is still there and still right for a type nobody has mapped — but
+  // it must never be the answer for a type the analyzers ACTUALLY WRITE. The drift
+  // gate now fails when one appears, so this table cannot quietly fall behind again.
+  module: 2,         // Module (2) — this is the FALLBACK value made EXPLICIT. It
+                     // was "correct" only by accident of the fallback being 2, and
+                     // an accidental correctness is one edit away from being a lie.
+  constant: 14,      // Constant (LSP SymbolKind 14)
+  enum_member: 22,   // EnumMember (22)
+  namespace: 3,      // Namespace (3)
+  type: 26,          // TypeParameter (26) — the closest kind LSP has for a type alias
+  impl: 23,          // Struct (23) — an impl block declares members, like a struct
+  mixin: 11,         // Interface (11) — a mixin is a contract other types adopt
 }
 // Override: variable -> 4 (Variable) is not in LSP SymbolKind; use 14 (Constant)
 // is also absent; LSP SymbolKind includes: File(1) Module(2) Namespace(3)
@@ -812,13 +832,48 @@ function isWordChar(ch: string | undefined): boolean {
   return ch !== undefined && WORD_CHAR.test(ch);
 }
 
-/** Strip a trailing line comment. Declared limitation: a `//` inside a string
- *  literal is not modelled — every resolved invocation is additionally checked
- *  against the caller's own declaration range, so a comment-only match cannot
- *  invent an edge on its own. */
-function codeBeforeComment(line: string): string {
-  const i = line.indexOf("//");
-  return i === -1 ? line : line.slice(0, i);
+/** Strip comments from one line, honouring BLOCK comments that open on an earlier
+ *  line.
+ *
+ *  C10, MEASURED DEFECT: this stripped only `//`. A call inside a block comment
+ *  (`/* greet() *​/`) therefore counted as a real invocation — reproduced: one
+ *  invocation reported for a line that is entirely comment. The function's own
+ *  docstring called the line-comment case a "declared limitation" while the
+ *  header of this module claimed block comments were excluded, so the code and its
+ *  documentation disagreed about which limitation even existed.
+ *
+ *  Block-comment state is threaded by the caller (`inBlock`), because the delimiter
+ *  can open and close on different lines. Returns the code before any comment and
+ *  the new state.
+ *
+ *  STILL DECLARED: a `//` or `/*` inside a STRING LITERAL is not modelled — lexing
+ *  strings here would need a real tokenizer, and every resolved invocation is
+ *  additionally validated against the caller's own source and range, so a
+ *  comment-only match cannot invent an edge by itself. That is the honest limit. */
+function codeBeforeComment(line: string, inBlock: boolean): { code: string; inBlock: boolean } {
+  let out = ""
+  let i = 0
+  let block = inBlock
+  while (i < line.length) {
+    if (block) {
+      const close = line.indexOf("*/", i)
+      if (close === -1) return { code: out, inBlock: true }
+      block = false
+      i = close + 2
+      continue
+    }
+    if (line.startsWith("//", i)) return { code: out, inBlock: false }
+    if (line.startsWith("/*", i)) {
+      // A block that opens AND closes on this line contributes nothing further.
+      const close = line.indexOf("*/", i + 2)
+      if (close === -1) return { code: out, inBlock: true }
+      i = close + 2
+      continue
+    }
+    out += line[i]
+    i++
+  }
+  return { code: out, inBlock: block }
 }
 
 /** The receiver text immediately before `at` ("" when unqualified). */
@@ -888,8 +943,13 @@ export function resolveInvocations(
   const out: ResolvedInvocation[] = [];
   const last = Math.min(callerLines0.end, mapper.lineTexts.length - 1);
   const excluded = skip === undefined ? skipDeclarations : [skip, ...skipDeclarations];
+  // C10: block-comment state carries ACROSS lines, so it is tracked here rather
+  // than assumed per line.
+  let inBlockComment = false
   for (let line0 = Math.max(0, callerLines0.start); line0 <= last; line0++) {
-    const line = codeBeforeComment(mapper.lineTexts[line0] ?? "");
+    const stripped = codeBeforeComment(mapper.lineTexts[line0] ?? "", inBlockComment)
+    inBlockComment = stripped.inBlock
+    const line = stripped.code;
     let from = 0;
     for (;;) {
       const at = line.indexOf(targetName, from);
@@ -955,15 +1015,32 @@ export function nameTokenRange(
   return null;
 }
 
+/**
+ * C6, MEASURED DEFECT: both helpers built a COMPLETE `PositionMapper` — which
+ * indexes every line of the file and precomputes a byte-length array — purely to
+ * read ONE line's text, and they are called once per item while composing a
+ * caller's range. A 10,000-line caller therefore paid ~7 full-file mapper builds
+ * per edge, measured at 1,363 ms for a single expand. The line's TEXT does not
+ * need an index; only the position CONVERSIONS do.
+ *
+ * `splitSourceLines` is the position owner's own line-splitting rule, so this stays
+ * on the one line table (a bare `split("\n")` here would disagree with the mapper
+ * on CRLF files — the A4 defect, in a second place).
+ */
+function lineAt(lines: readonly string[], line0: number): string {
+  if (!Number.isInteger(line0) || line0 < 0) return "";
+  return lines[line0] ?? "";
+}
+
 /** First non-space column of a line (the declaration's visible start). */
-function lineIndent(sourceText: string, line0: number): number {
-  const line = (createPositionMapper(sourceText).lineTexts[line0] ?? "");
+function lineIndent(lines: readonly string[], line0: number): number {
+  const line = lineAt(lines, line0);
   const m = /^(\s*)/.exec(line);
   return (m?.[1] ?? "").length;
 }
 
-function lineLength(sourceText: string, line0: number): number {
-  return (createPositionMapper(sourceText).lineTexts[line0] ?? "").length;
+function lineLength(lines: readonly string[], line0: number): number {
+  return lineAt(lines, line0).length;
 }
 
 /** Read a file once per expand call; a missing file is a declared null. */
@@ -1154,12 +1231,15 @@ function itemFromNode(
   const end0 = window === null ? 0 : window.end;
   let range: LspRange = unresolvableRange();
   let selectionRange: LspRange = range;
+  // ONE split per item (C6): the two helpers below previously each built a whole
+  // PositionMapper for a single line's text.
+  const sourceLines: readonly string[] = source === null ? [] : splitSourceLines(source);
   if (source !== null && window !== null) {
     // Visible declaration span (from the indentation to the end of the last
     // line) + the NAME token for the highlight.
     range = {
-      start: { line: start0, character: lineIndent(source, start0) },
-      end: { line: end0, character: lineLength(source, end0) },
+      start: { line: start0, character: lineIndent(sourceLines, start0) },
+      end: { line: end0, character: lineLength(sourceLines, end0) },
     };
     selectionRange = nameTokenRange(source, node.name, { start: start0, end: end0 }) ?? range;
   }
@@ -1335,9 +1415,29 @@ export async function expandCalls(
 
   for (const edge of edges) {
     const otherId = direction === "callers" ? edge.from : edge.to;
-    if (seenFrom.has(otherId)) continue;
+    // C3, MEASURED DEFECT: these two `continue`s dropped a stored edge BEFORE the
+    // census could see it, so `addressCrossCheck.edges` was a count of the rows
+    // that SURVIVED rendering rather than of the rows that were examined. The
+    // field's own contract says "Stored edges cross-checked (including the ones
+    // this surface drops)" — the code did the opposite, and a set of two stored
+    // rows that collapsed onto one caller reported `edges:1, droppedEdges:0`, i.e.
+    // the census asserted there was nothing to reconcile while a row had in fact
+    // been silently absorbed. That is a census lying in the direction that hides
+    // work, so both drops are tallied as examined-but-uncompared (`neither`),
+    // which is exactly what they are: nothing was compared for them.
+    if (seenFrom.has(otherId)) {
+      crossCheck.edges++;
+      crossCheck.neither++;
+      continue;
+    }
     const node = result.nodes[otherId];
-    if (node === undefined) continue;
+    if (node === undefined) {
+      // The engine returned an edge whose other end is not in `nodes`: the row was
+      // examined and could not be compared. Counted, never silently absorbed.
+      crossCheck.edges++;
+      crossCheck.neither++;
+      continue;
+    }
 
     const nodePath = node.filePath !== "" ? node.filePath : node.file;
     // §11.7: an edge into a file this server does not serve is DECLARED ABSENT
@@ -1538,14 +1638,39 @@ export async function expandCalls(
 
     const recursiveMarker = isSelfEdge ? " · recursive" : "";
     const unplaceable = callerLines0 === null && callerSource !== null;
-    const baseDetail = `${node.symbolType} · ${edge.relationshipType} · ${recursiveMarker ? "self" : "1 call site"}${recursiveMarker}`;
+    // C5, MEASURED DEFECT: the call-site count in this line was the LITERAL STRING
+    // "1 call site" for every caller, decided before `invocations` was even
+    // computed. A caller with two invocations rendered both `fromRanges` — the
+    // user saw two highlighted call sites — under a detail line asserting there was
+    // one. It also said "1 call site" for a caller whose invocation could not be
+    // found (zero real sites, an approximate fallback), which is the §15.1 defect
+    // of stating a count the surface does not have.
+    //
+    // The count is now taken from the ranges that are actually rendered, in the same
+    // place they are decided, so the sentence and the highlights cannot disagree.
+    // The detail is built AFTER the invocations are known (see `baseDetail` below).
+    const callerDetail = (siteCount: number): string => {
+      // The approximate disclosure is appended exactly once, by the caller that
+      // knows why (see `withPosition`), so the line never says "approximate"
+      // twice. Zero real sites with an approximate fallback is stated as
+      // "no resolvable call site" rather than "0 call sites" — a zero reads as a
+      // measured absence, and this is the weaker fact that we could not look.
+      if (recursiveMarker) return `${node.symbolType} · ${edge.relationshipType} · self`
+      if (siteCount === 0) return `${node.symbolType} · ${edge.relationshipType} · no resolvable call site`
+      const noun = siteCount === 1 ? "call site" : "call sites"
+      return `${node.symbolType} · ${edge.relationshipType} · ${siteCount} ${noun}`
+    }
     // The unplaceable-caller declaration rides on the item's own identity line
     // (declared, not silent): the stored declaration line could not be placed in
     // the caller's own source, so no call site could be read from it.
-    const detail = unplaceable
-      ? `${baseDetail} · caller declaration line unresolvable in its own source`
-      : baseDetail;
-    const expanded = itemFromNode(node, direction === "callers" ? callerSource : readSource(nodePath), detail);
+    // The declaration hint rides on the item's identity line; the call-site count is
+    // added below, once the rendered ranges are known.
+    const declarationHint = unplaceable ? " · caller declaration line unresolvable in its own source" : "";
+    const expanded = itemFromNode(
+      node,
+      direction === "callers" ? callerSource : readSource(nodePath),
+      `${callerDetail(0)}${declarationHint}`,
+    );
 
     // M55.T2: the call sites are the invocations found in the caller's source —
     // every occurrence, exactly positioned. A caller whose invocation cannot be
@@ -1563,9 +1688,17 @@ export async function expandCalls(
       callSitesApproximate += 1;
       approximateEntries++;
     }
-    const withPosition = invocations.length === 0
-      ? { ...expanded, detail: `${expanded.detail} · position approximate` }
-      : expanded;
+    // C5: the count in the sentence is the count of RENDERED ranges, computed here
+    // where those ranges are known — never a constant.
+    //
+    // The suffix `itemFromNode` already appended is PRESERVED, not rebuilt: it holds
+    // the declared-unresolvable disclosure, which is a different fact from the
+    // call-site count and must survive the count being filled in.
+    const trueDetail = `${callerDetail(invocations.length)}${declarationHint}`;
+    const carriedSuffix = String(expanded.detail).includes("position unresolvable")
+      ? " · position unresolvable (no readable source for this node)"
+      : "";
+    const withPosition = { ...expanded, detail: `${trueDetail}${carriedSuffix}${invocations.length === 0 ? " · position approximate" : ""}` };
 
     if (direction === "callers") {
       calls.push({ from: withPosition, fromRanges });
@@ -1655,4 +1788,9 @@ export async function expandCalls(
 
 // Re-export for response-layer convenience. Sourced from the launch-set OWNER
 // (src/lsp/launch_languages.ts), not from hover's re-export chain.
-export { languageForPath };
+// C14: a bare `export { languageForPath }` stood here. It was a DEAD re-export —
+// nothing in the repository imports `languageForPath` from call_hierarchy (its
+// consumers import it from ./launch_languages, the owner). A re-export that no one
+// uses is a second apparent door onto a symbol with one owner, and it invites a
+// future reader to import from the wrong module. Removed rather than kept "for
+// convenience": the launch-language owner is the only place that should be named.

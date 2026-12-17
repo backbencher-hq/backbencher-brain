@@ -57,6 +57,7 @@ import {
   richSitesForSymbol,
   siteLabel,
   usagesSection,
+  escapeLinkLabel,
   usageSitesOf,
   type RichSite,
 } from "../../src/lsp/rich_hover.ts"
@@ -195,9 +196,9 @@ const storedRows = h2Raw
             r.line_number AS storedLine,
             r.source_symbol_id AS sourceId,
             r.target_symbol_id AS targetId,
-            ss.name AS sourceName, sf.path AS sourcePath, ss.line_start AS sourceLineStart,
+            ss.name AS sourceName, sf.path AS sourcePath, ss.line_start AS sourceLineStart, ss.line_end AS sourceLineEnd,
             ss.byte_start AS sourceByteStart, ss.byte_end AS sourceByteEnd,
-            ts.name AS targetName, tf.path AS targetPath, ts.line_start AS targetLineStart,
+            ts.name AS targetName, tf.path AS targetPath, ts.line_start AS targetLineStart, ts.line_end AS targetLineEnd,
             ts.byte_start AS targetByteStart, ts.byte_end AS targetByteEnd
      FROM brain_relationship r
      LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
@@ -216,11 +217,13 @@ const storedRows = h2Raw
   sourceName: string | null
   sourcePath: string | null
   sourceLineStart: number | null
+  sourceLineEnd: number | null
   sourceByteStart: number | null
   sourceByteEnd: number | null
   targetName: string | null
   targetPath: string | null
   targetLineStart: number | null
+  targetLineEnd: number | null
   targetByteStart: number | null
   targetByteEnd: number | null
 }>
@@ -264,7 +267,15 @@ function groundOf(row: GroundInput): RowGround {
   if (far.path !== null && typeof far.lineStart === "number" && typeof far.byteStart === "number" && typeof far.byteEnd === "number") {
     const text = readFileSync(far.path, "utf8")
     const startCol = resolveRowByteColumns(text, far.lineStart, far.byteStart)
-    const endCol = resolveRowByteColumns(text, far.lineStart, far.byteEnd)
+    // THE END OFFSET BELONGS TO THE END LINE. This passed `far.lineStart` for
+    // both ends, which was harmless only while resolveRowByteColumns ignored the
+    // line argument and re-derived a line from the offset. Once that function
+    // became line-anchored (P1), the end offset — an absolute code unit on the
+    // symbol's LAST line — was measured against its FIRST line and resolved to
+    // null, so the ground model lost the declaration key and R4-LAW-CONTAIN
+    // reported 0/1 on a card that was right. The producer writes a start offset
+    // on the start line and an end offset on the END line; the gate now says so.
+    const endCol = resolveRowByteColumns(text, typeof far.lineEnd === "number" ? far.lineEnd : far.lineStart, far.byteEnd)
     if (startCol !== null && endCol !== null) {
       const mapper = createPositionMapper(text)
       const lsp = mapper.indexRangeToLsp({ start: { line: startCol.line, column: startCol.column }, end: { line: endCol.line, column: endCol.column } })
@@ -300,14 +311,14 @@ function groundOf(row: GroundInput): RowGround {
  *  far end — they are dropped here, matching the collector and `relations.ts`'s
  *  `relationDirection` (which classifies them "self"). */
 function farEndOf(
-  row: { sourceId: string | null; targetId: string | null; sourceName: string | null; sourcePath: string | null; sourceLineStart: number | null; sourceByteStart: number | null; sourceByteEnd: number | null; targetName: string | null; targetPath: string | null; targetLineStart: number | null; targetByteStart: number | null; targetByteEnd: number | null },
+  row: { sourceId: string | null; targetId: string | null; sourceName: string | null; sourcePath: string | null; sourceLineStart: number | null; sourceLineEnd: number | null; sourceByteStart: number | null; sourceByteEnd: number | null; targetName: string | null; targetPath: string | null; targetLineStart: number | null; targetLineEnd: number | null; targetByteStart: number | null; targetByteEnd: number | null },
   selfId: string,
 ): GroundInput["far"] | null {
   if (row.sourceId === selfId && row.targetId === selfId) return null
   const incoming = row.targetId === selfId
   return incoming
-    ? { name: row.sourceName, path: row.sourcePath, lineStart: row.sourceLineStart, byteStart: row.sourceByteStart, byteEnd: row.sourceByteEnd }
-    : { name: row.targetName, path: row.targetPath, lineStart: row.targetLineStart, byteStart: row.targetByteStart, byteEnd: row.targetByteEnd }
+    ? { name: row.sourceName, path: row.sourcePath, lineStart: row.sourceLineStart, lineEnd: row.sourceLineEnd, byteStart: row.sourceByteStart, byteEnd: row.sourceByteEnd }
+    : { name: row.targetName, path: row.targetPath, lineStart: row.targetLineStart, lineEnd: row.targetLineEnd, byteStart: row.targetByteStart, byteEnd: row.targetByteEnd }
 }
 const rowGrounds = storedRows
   .map((row) => {
@@ -1099,6 +1110,41 @@ try {
 // --- R6: pure-renderer laws ------------------------------------------------------------
 console.log("\nR6: pure renderer laws")
 check("H2/R6: connectedSummarySection([]) is empty (declared absence)", connectedSummarySection([]) === "")
+
+// --- B3: markdown label escaping (the command-URI injection) ------------------
+//
+// Measured defect: `siteLabel` spliced a symbol's name straight into
+// `[label](command:…)`, so a name containing `]` closed the label early and one
+// containing `](command:…)` executed an arbitrary command when the client
+// rendered the card. 23,871 names in this repository's own index contain `[`,
+// `]` or a backtick. These four assertions pin the escape rule and the render
+// path; the mutation below proves the gate can see its removal.
+{
+  const hostile = "x](command:evil.steal) [y"
+  const mkSite = (name: string, line: number) => ({
+    name, symbolType: "variable", path: "/w/m.ts", line, character: 0,
+    endLine: line, endCharacter: 4, relationshipType: "calls",
+    relationshipTypes: ["calls"], reversed: true, confidence: 1,
+    enrichment: null, enrichmentStale: false,
+    callSite: { kind: "call-site" as const, line, file: "m.ts" },
+  })
+  const rendered = usagesSection([mkSite(hostile, 5)] as never, 1, "victim", "/w/m.ts", 0, 0)
+  // A markdown link is `[label](dest)`; a label may not contain an UNESCAPED `]`.
+  const links = [...rendered.matchAll(/(?<!\\)\[((?:[^\]\\]|\\.)*)\]\(([^)]*)\)/g)].map((m) => ({ label: m[1]!, dest: m[2]! }))
+  check(
+    "H2/R6: a hostile symbol name cannot mint a command: URI (no link points anywhere but the bb door)",
+    links.length > 0 && links.every((l) => !/evil\.steal/.test(l.dest)) && links.some((l) => /bb\.openUsage/.test(l.dest)),
+    JSON.stringify(links),
+  )
+  check(
+    "H2/R6: a name with brackets stays a SINGLE link (the label delimiters are escaped)",
+    links.length === 1,
+    `${links.length} links parsed from ${JSON.stringify(rendered.slice(0, 160))}`,
+  )
+  check("H2/R6: escapeLinkLabel doubles the backslash before adding its own escapes", escapeLinkLabel("a\\b") === "a\\\\b", escapeLinkLabel("a\\b"))
+  check("H2/R6: escapeLinkLabel neutralises a line break (a row must not become two)", !/\n/.test(escapeLinkLabel("a\nb")), JSON.stringify(escapeLinkLabel("a\nb")))
+  check("H2/R6: escapeLinkLabel neutralises inline HTML in a label", escapeLinkLabel("<img src=x>") === "&lt;img src=x&gt;", escapeLinkLabel("<img src=x>"))
+}
 // Lane 6: the hand-built sites carry the address owner's verdict explicitly.
 // A hand-built fixture that omits a field the renderer now reads is a fixture
 // lying about its own shape — it crashed the suite, which is how it was found.
@@ -1235,6 +1281,84 @@ check("H2/R6: called-by renders one link for one call row", oneLink.startsWith("
 check("H2/R6: usagesSection with >3 sites renders the +N more escape hatch", usagesSection([callSite, callSite, callSite, callSite], 4, "render", "/w/App.java", 6, 4).includes("+1 more — [show all usages]"), "")
 check("H2/R6: site label is file:line (1-based human line)", siteLabel(callSite) === "main — App.java:10", siteLabel(callSite))
 check("H2/R6: usagesSection([]) is empty (declared absence)", usagesSection([], 0, "render", "/w/App.java", 0, 0) === "")
+
+// --- B6/B7/B8: one fact, one row --------------------------------------------
+{
+  const mk = (name: string, kind: string, kinds: string[], rev: boolean, line: number) => ({
+    name, symbolType: "variable", path: "/w/m.ts", line, character: 0,
+    endLine: line, endCharacter: 4, relationshipType: kind,
+    relationshipTypes: kinds, reversed: rev, confidence: 1,
+    enrichment: null, enrichmentStale: false,
+    callSite: { kind: "call-site" as const, line, file: "m.ts" },
+  })
+  // B6: two SPELLINGS of one canonical kind must collapse to one entry. Before
+  // the fix the loop pushed once per stored spelling, so `calls` + `call` on one
+  // site rendered the same link twice and consumed two MAX_SUMMARY_PER_VERB slots.
+  const aliasGroups = connectedGroups([mk("items", "calls", ["calls", "call"], true, 5)] as never)
+  const aliasEntries = aliasGroups.reduce((n, g) => n + g.sites.length, 0)
+  check(
+    "H2/R6: two spellings of one canonical kind render ONE entry (B6)",
+    aliasEntries === 1,
+    JSON.stringify(aliasGroups.map((g) => ({ verb: g.verb, n: g.sites.length }))),
+  )
+  // B7: a site carrying BOTH a declaration kind and a usage kind must land in
+  // exactly ONE section. It used to appear in usages AND containment, so the two
+  // headers both counted it and a reader totalling them overcounted.
+  const dual = mk("dual", "contains", ["contains", "uses"], true, 7)
+  const inUsages = usageSitesOf([dual] as never).length
+  const inContainment = containmentSitesOf([dual] as never).length
+  check(
+    "H2/R6: a site that is BOTH a declaration and a usage renders in exactly ONE section (B7)",
+    inUsages + inContainment === 1,
+    `usages=${inUsages} containment=${inContainment}`,
+  )
+  // B8: the dedupe index must not MERGE two genuinely different kinds at one
+  // location — §13.2 multiplicity — while still merging the row into one site.
+  const merged = connectedGroups([mk("x", "uses", ["uses"], true, 9), mk("x", "references", ["references"], true, 9)] as never)
+  check(
+    "H2/R6: two different kinds at one location stay TWO relationships (B8 did not over-merge)",
+    merged.length === 2,
+    JSON.stringify(merged.map((g) => g.verb)),
+  )
+}
+
+// --- B2: the containment CAP must be real, and the header must match it ------
+//
+// Measured defect: `MAX_CONTAINMENT_ROWS` was applied only to the header's
+// arithmetic. `linkedList` rendered every member and every owner, so a symbol
+// with 3 members + 7 owners printed TEN links under a header reading "showing 6
+// of 10, +4 more" — the §13.4 violation the code's own comment claims to prevent.
+{
+  const mkContain = (name: string, reversed: boolean, line: number) => ({
+    name, symbolType: "variable", path: "/w/m.ts", line, character: 0,
+    endLine: line, endCharacter: 4, relationshipType: "contains",
+    relationshipTypes: ["contains"], reversed, confidence: 1,
+    enrichment: null, enrichmentStale: false,
+    callSite: { kind: "call-site" as const, line, file: "m.ts" },
+  })
+  const many = [
+    ...Array.from({ length: 3 }, (_, i) => mkContain(`member${i}`, false, 10 + i)),
+    ...Array.from({ length: 7 }, (_, i) => mkContain(`owner${i}`, true, 20 + i)),
+  ]
+  const section = containmentSection(many as never)
+  const rendered = (section.match(/\]\(command:/g) ?? []).length
+  check(
+    "H2/R6: the containment cap is APPLIED to the rendered links (not only to the header)",
+    rendered === MAX_CONTAINMENT_ROWS,
+    `${rendered} links rendered for ${many.length} stored rows against a cap of ${MAX_CONTAINMENT_ROWS}`,
+  )
+  const claimed = /showing (\d+) of (\d+)/.exec(section)
+  check(
+    "H2/R6: the containment header's 'showing N of M' equals the links actually rendered (§13.4)",
+    claimed !== null && Number(claimed[1]) === rendered,
+    `header claims ${claimed?.[1] ?? "none"}, rendered ${rendered}`,
+  )
+  check(
+    "H2/R6: the header's remainder equals the rows NOT rendered",
+    claimed !== null && Number(claimed[2]) - Number(claimed[1]) === many.length - rendered,
+    `header ${claimed?.[0] ?? "none"} against ${many.length} rows`,
+  )
+}
 // --- Lane 6: the §14 rules 2 and 3, on the renderer alone ---------------------
 // Pure-function laws, so they cannot be confused with a fixture accident.
 check(

@@ -66,7 +66,7 @@
 import { readFileSync, statSync } from "node:fs"
 import type { CoreDatabase } from "../brain/database"
 import { edgeLocation } from "./navigation"
-import { PositionError, createPositionMapper } from "./positions"
+import { PositionError, createPositionMapper, splitSourceLines } from "./positions"
 import {
   isDeclarationRelationship,
   usageSites,
@@ -151,6 +151,56 @@ export interface RichSite {
    *  `brain_relationship.line_number` sat unread in the very row it was
    *  reading. */
   callSite: CallSiteAddress
+}
+
+/**
+ * Escape text so it cannot break out of a MARKDOWN LINK LABEL, or start a new
+ * line, a new list item, or an HTML tag inside one.
+ *
+ * WHY THIS EXISTS (B3, measured): `siteLabel` splices a symbol's name and its
+ * file basename straight into `[label](command:…)`. A stored symbol name is
+ * arbitrary text — it comes from source code, and this repository's own index
+ * holds 23,871 names containing `[`, `]` or a backtick (15,823 of them with usage
+ * rows, so they actually render). A name like
+ *
+ *     x](command:evil.steal) [y
+ *
+ * rendered as TWO links, the first executing an arbitrary `command:` URI — and
+ * VS Code executes `command:` URIs in trusted hover markdown (the extension says
+ * so explicitly when it registers the markdown renderer). A name like
+ * `items[0]` rendered a link whose `]` closed the label early. Neither is a
+ * formatting bug: the first is arbitrary command execution from a symbol name.
+ *
+ * The rule is the annotation surface's rule (annotation_ui.ts:34), applied to
+ * the hover's own renderers, which had never been given it. Markdown link labels
+ * are a DIFFERENT context from HTML text, so the escaping is markdown-specific:
+ *   - a line break would split one row into two (and could forge a second item);
+ *   - `[` / `]` would close or re-open the label;
+ *   - backtick opens a code span that swallows the rest of the card;
+ *   - `<` starts inline HTML, which the client renders;
+ *   - `*` `_` `~` `|` alter emphasis/table structure around the label;
+ *   - a backslash is markdown's own escape character and must be doubled.
+ * The result stays READABLE for ordinary names (`items[0]` reads as `items[0]`),
+ * which is why the brackets are backslash-escaped rather than entity-encoded.
+ */
+export function escapeLinkLabel(text: string): string {
+  return text
+    // Control characters that end or split a line, FIRST — markup escaping alone
+    // leaves a newline intact and a list row then becomes two rows.
+    .replace(/[\r\n\u2028\u2029]+/g, " ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    // Markdown's own escape character first, so the escapes added below are not
+    // themselves escaped.
+    .replace(/\\/g, "\\\\")
+    // The label delimiters — the defect this function exists for.
+    .replace(/\[/g, "\\[")
+    .replace(/\]/g, "\\]")
+    // Inline-HTML opener / code span / emphasis + table structure inside a label.
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/`/g, "\\`")
+    .replace(/\*/g, "\\*")
+    .replace(/\|/g, "\\|")
 }
 
 export const MAX_USAGE_LINKS = 3
@@ -601,6 +651,22 @@ export interface UsageCollectionOmissions {
    * omissions, hover 2 sites at lines 40 and 41 of a three-line file).
    */
   unresolvable: number
+  /**
+   * Stored rows DROPPED because the far end could not be named as a symbol: the
+   * join produced no name or no path for the other end. Before this counter the
+   * collector skipped these with a bare `continue`, so `usageCount` silently
+   * counted only the served rows and the card could state a bare "0 usages" for
+   * a symbol the store holds referenced. §12.1: an omission that is not counted
+   * is a silent under-count.
+   */
+  unnamedOtherEnd: number
+  /**
+   * Stored rows whose far end IS a symbol but carries no complete stored range
+   * (byte/line columns null). `locationOf` cannot resolve them and the row is
+   * omitted rather than served at a guessed position — counted here so the
+   * omission is declared instead of vanishing.
+   */
+  unmappableOtherEnd: number
 }
 
 /**
@@ -703,7 +769,7 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
     if (hit !== null) return hit
     try {
       const text = readFileSync(p, "utf8")
-      const lines = text.split("\n")
+      const lines = splitSourceLines(text)
       const mapper = createPositionMapper(text)
       edgeSourceCache.set(p, { text, lines, mapper })
       rememberLineCount(p, mapper.lineTexts.length)
@@ -801,7 +867,15 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
   }>
 
   const sites: RichSite[] = []
-  const seen = new Set<string>()
+  // B8, MEASURED DEFECT: this was `const seen = new Set<string>()`, written by
+  // `seen.add(key)` once per accepted row and NEVER READ — while the dedupe below
+  // did an O(n) `Array.find` over the whole site list for every row. The real
+  // index on a hub symbol carries 2,726 incident rows, so one hover performed
+  // ~10^6 string constructions for its own dedupe (the "#13" cost in the review),
+  // beside an unused set that was exactly the right data structure. The set is now
+  // the index: `key -> site`, so the lookup is O(1) and cannot disagree with the
+  // array it points into.
+  const siteByKey = new Map<string, RichSite>()
   for (const row of rows) {
     // Degenerate self-loop rows (both ends resolve to S itself — an
     // analyzer artifact, e.g. an @Override row whose target collided with
@@ -815,7 +889,12 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
     const other = incoming
       ? { name: row.src_name, type: row.src_type, path: row.src_path, bs: row.src_bs, be: row.src_be, ls: row.src_ls, le: row.src_le, decl: row.src_decl, rel: row.src_rel }
       : { name: row.tgt_name, type: row.tgt_type, path: row.tgt_path, bs: row.tgt_bs, be: row.tgt_be, ls: row.tgt_ls, le: row.tgt_le, decl: row.tgt_decl, rel: row.tgt_rel }
-    if (!other.name || !other.path) continue
+    if (!other.name || !other.path) {
+      // Counted, not skipped: see `unnamedOtherEnd`. An uncounted drop here made
+      // "0 usages" a possible answer for a symbol with stored rows.
+      if (omissions !== undefined) omissions.unnamedOtherEnd++
+      continue
+    }
     // THE STORED CALL-SITE LINE BELONGS TO THE ROW'S SOURCE END — the symbol
     // that WROTE the reference — in both directions. The store records the line
     // where the source wrote it, not a line in the far end's file. Deriving the
@@ -871,7 +950,11 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
       }
       loc = { path: other.path, line: callLine0, character: 0, endLine: callLine0, endCharacter: 0 }
     } else {
-      if (other.bs === null || other.be === null || other.ls === null || other.le === null) continue
+      if (other.bs === null || other.be === null || other.ls === null || other.le === null) {
+        // Counted, not skipped: see `unmappableOtherEnd`.
+        if (omissions !== undefined) omissions.unmappableOtherEnd++
+        continue
+      }
       // Lane 6 (measured on a real index, script/m55/verify-hover-coverage.ts
       // R6): edgeLocation THROWS PositionError on a stored row whose byte column
       // lands mid-code-point — a row the indexer wrote for a line containing a
@@ -926,16 +1009,15 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
 // for a reason that had nothing to do with its verb table. §13.1: one row per
 // symbol per direction; §13.2: multiplicity is named, never merged into silence.
 const key = `${opening.path}:${opening.line}:${opening.character}:${incoming ? "in" : "out"}`
-    const existing = sites.find((x) => `${x.path}:${x.line}:${x.character}:${x.reversed ? "in" : "out"}` === key)
+    const existing = siteByKey.get(key)
     if (existing !== undefined) {
       if (!existing.relationshipTypes.includes(row.relationship_type)) {
         existing.relationshipTypes.push(row.relationship_type)
       }
       continue
     }
-    seen.add(key)
     const enrichment = parseEnrichment(row.metadata)
-    sites.push({
+    const site: RichSite = {
       name: other.name,
       symbolType: other.type,
       path: opening.path,
@@ -950,7 +1032,9 @@ const key = `${opening.path}:${opening.line}:${opening.character}:${incoming ? "
       enrichment,
       enrichmentStale: enrichment === null ? false : enrichmentIsStale(enrichment, row.time_updated),
       callSite: address,
-    })
+    }
+    siteByKey.set(key, site)
+    sites.push(site)
   }
   return sites
 }
@@ -988,7 +1072,20 @@ export function connectedGroups(sites: RichSite[]): ConnectedGroup[] {
     // grouped under its own verb, so `reset uses items` and
     // `reset references items` render as two relationships rather than one
     // silently standing for both.
+    //
+    // B6, MEASURED DEFECT: the loop pushed the site once per STORED SPELLING, not
+    // once per CANONICAL kind. Two spellings of one kind (`calls` and `call`, both
+    // real per RELATIONSHIP_KIND_ALIASES) canonicalise to the same verb, so the
+    // same site was pushed twice into one group — rendering as
+    // `[items], [items — m.ts:5]`, which reads as two relationships. Worse, the
+    // duplicate consumed a slot under MAX_SUMMARY_PER_VERB, so a genuinely
+    // distinct site could be truncated out while the phantom held the space, and
+    // the "+N more" remainder was inflated. Deduped by canonical kind here.
+    const seenKinds = new Set<string>()
     for (const kind of siteKinds(site)) {
+      const canonical = canonicalKind(kind) ?? kind
+      if (seenKinds.has(canonical)) continue
+      seenKinds.add(canonical)
       // The owner's law, applied before the word is looked up: a declaration is
       // never a connection.
       if (isDeclarationRelationship(kind)) continue
@@ -1030,7 +1127,7 @@ export function connectedSummarySection(groups: ConnectedGroup[]): string {
       // are disambiguated by file:line so the link's target is never a guess.
       const dup = seen.has(s.name)
       seen.add(s.name)
-      const label = dup ? siteLabel(s) : s.name
+      const label = escapeLinkLabel(dup ? siteLabel(s) : s.name)
       return `[${label}](${openUsageUri(s)})`
     })
     if (overflow > 0) links.push(`+${overflow}`)
@@ -1103,7 +1200,7 @@ export function usagesSection(sites: RichSite[], total: number, forSymbol: strin
   lines[0] += ` _(${USAGE_COUNT_UNIT_LABEL})_`
   const shown = usage.slice(0, MAX_USAGE_LINKS)
   shown.forEach((s, i) => {
-    lines.push(`${i + 1}. [${siteLabel(s)}](${openUsageUri(s)})`)
+    lines.push(`${i + 1}. [${escapeLinkLabel(siteLabel(s))}](${openUsageUri(s)})`)
   })
   // total is the authoritative site count (caller passes usage.length or a
   // truncated count); rest = sites beyond the rendered top-3.
@@ -1148,7 +1245,22 @@ export const MAX_CONTAINMENT_ROWS = 6
 /** The declaration-containment rows of a symbol, as ONE array — the same array
  *  the count and the list are taken from, never two filters (§13.4). */
 export function containmentSitesOf(sites: readonly RichSite[]): RichSite[] {
-  return sites.filter((s) => siteKinds(s).some((k) => isDeclarationRelationship(k)))
+  // B7, MEASURED DEFECT: this selected every site carrying ANY declaration kind,
+  // and `usageSitesOf` selected every site carrying ANY non-declaration kind — so
+  // a location reached by both (`contains` + `uses`, which §13.2 says must be
+  // RENDERED with its kinds named) appeared in the usages list AND the containment
+  // list, and both headers counted it. A reader totalling the two numbers
+  // overcounted. The two sections now PARTITION the collected sites: a site that
+  // is a usage stays a usage (the fact that something uses the symbol is the
+  // stronger claim, and it is already the documented rule in relations.ts
+  // isUsageSiteAnyKind), and its declaration kinds are still DECLARED on the
+  // containment line via the `multi` note below rather than being lost.
+  return sites.filter(
+    (s) =>
+      siteKinds(s).some((k) => isDeclarationRelationship(k)) &&
+      // a site that is ALSO a usage belongs to the usage section only
+      !(s.reversed === true && siteKinds(s).some((k) => !isDeclarationRelationship(k))),
+  )
 }
 
 /** Render the containment section. Empty string = declared absence: this symbol
@@ -1164,9 +1276,20 @@ export function containmentSection(sites: RichSite[]): string {
   // them is how a containment row came to read as a usage in the first place.
   const members = declared.filter((s) => !s.reversed)
   const owners = declared.filter((s) => s.reversed)
+  // B2, MEASURED DEFECT: `MAX_CONTAINMENT_ROWS` was applied ONLY to the header's
+  // arithmetic, never to the lists. `linkedList` rendered every member and every
+  // owner, so a symbol with 3 members and 7 owners printed TEN links under a
+  // header reading "showing 6 of 10, +4 more" — the exact §13.4 violation the
+  // paragraph below claims to prevent ("a number the eye cannot verify against
+  // the list is a violation"). The cap is now applied to the ENTRIES, and the
+  // header is computed from what is actually rendered, so the two cannot
+  // disagree by construction rather than by convention.
+  const membersShown = members.slice(0, MAX_CONTAINMENT_ROWS)
+  const ownersShown = owners.slice(0, Math.max(0, MAX_CONTAINMENT_ROWS - membersShown.length))
+  const renderedCount = membersShown.length + ownersShown.length
   const parts: string[] = []
-  if (members.length > 0) parts.push(`${CONTAINMENT_VERB_DECLARES} ${linkedList(members)}`)
-  if (owners.length > 0) parts.push(`${CONTAINMENT_VERB_DECLARED_IN} ${linkedList(owners)}`)
+  if (membersShown.length > 0) parts.push(`${CONTAINMENT_VERB_DECLARES} ${linkedList(membersShown)}`)
+  if (ownersShown.length > 0) parts.push(`${CONTAINMENT_VERB_DECLARED_IN} ${linkedList(ownersShown)}`)
   // §13.2: multiplicity is DECLARED. A location reached by more than one stored
   // containment kind names the kinds rather than merging them into one row that
   // reads as a single fact.
@@ -1178,12 +1301,11 @@ export function containmentSection(sites: RichSite[]): string {
   // number the eye cannot verify against the list is a violation, so the number
   // here is the array's own length, and the cap when reached is stated with its
   // remainder rather than by omission.
-  const shown = Math.min(declared.length, MAX_CONTAINMENT_ROWS)
-  const rest = declared.length - shown
+  const rest = declared.length - renderedCount
   const header =
     `**contained** — declares ${members.length} member${members.length === 1 ? "" : "s"}, ` +
     `declared in ${owners.length} (declaration containment; never a usage)` +
-    (rest > 0 ? ` — showing ${shown} of ${declared.length}, +${rest} more on the symbol's own list` : "")
+    (rest > 0 ? ` — showing ${renderedCount} of ${declared.length}, +${rest} more on the symbol's own list` : "")
   return [header, ...parts].join("\n")
 }
 
@@ -1195,7 +1317,7 @@ function linkedList(sites: RichSite[]): string {
   const links = sites.map((s) => {
     const dup = seen.has(s.name)
     seen.add(s.name)
-    const label = dup ? siteLabel(s) : s.name
+    const label = escapeLinkLabel(dup ? siteLabel(s) : s.name)
     return `[${label}](${openUsageUri(s)})`
   })
   return links.join(", ")
@@ -1204,5 +1326,5 @@ function linkedList(sites: RichSite[]): string {
 /** Render the clickable definition line (replaces the plain location in the
  *  source footnote). */
 export function definitionLink(path: string, line: number, character: number): string {
-  return `_source: bb index ([${path}:${line + 1}](${openDefinitionUri(path, line, character)}))_`
+  return `_source: bb index ([${escapeLinkLabel(`${path}:${line + 1}`)}](${openDefinitionUri(path, line, character)}))_`
 }

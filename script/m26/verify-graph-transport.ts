@@ -134,6 +134,86 @@ async function main(): Promise<void> {
   // M42.H5: the usages-mode profile is pinned and validated.
   check("P2: bad mode rejected", await expectGraphError(handleGraphRequest({} as any, "p", { schemaVersion: GRAPH_SCHEMA_VERSION, symbol: "x", mode: "sideways" }), "params.mode"))
   check("P2: usages-mode depth cap is the W5 cap (5)", HUB_USAGES_MAX_DEPTH === 5 && GRAPH_MODE_USAGES === "usages")
+  // ── C8: THE CAP MUST BE APPLIED, NOT MERELY DECLARED ────────────────────
+  //
+  // The assertion above checks the CONSTANT. Measured defect: the cap was computed
+  // into a local (`requestedDepth`) and then thrown away — the traversal received
+  // `params.maxDepth`, which in usages mode is normally absent, so the walk fell
+  // back to the ENGINE's default depth while the response claimed the hub profile.
+  // The module's own comment says "the cap is enforced below, never trusted to the
+  // caller"; nothing enforced it. These legs assert the value the walk receives.
+  {
+    const resolver = (mod as unknown as { resolveRequestedDepth?: (p: unknown) => number | undefined }).resolveRequestedDepth
+    check(
+      "C8: a depth resolver exists (the cap has a single decision point)",
+      typeof resolver === "function",
+      "graph_request.ts exports no resolveRequestedDepth, so the cap can be computed and discarded again",
+    )
+    if (typeof resolver === "function") {
+      check(
+        "C8: usages mode with NO maxDepth resolves to the declared hub cap, not undefined",
+        resolver({ mode: GRAPH_MODE_USAGES, symbol: "s" }) === HUB_USAGES_MAX_DEPTH,
+        String(resolver({ mode: GRAPH_MODE_USAGES, symbol: "s" })),
+      )
+      check(
+        "C8: graph mode with no maxDepth stays undefined (the cap is a USAGES profile, not a global one)",
+        resolver({ mode: "graph", symbol: "s" }) === undefined,
+        String(resolver({ mode: "graph", symbol: "s" })),
+      )
+      check(
+        "C8: an explicit maxDepth is honoured in usages mode",
+        resolver({ mode: GRAPH_MODE_USAGES, symbol: "s", maxDepth: 2 }) === 2,
+        String(resolver({ mode: GRAPH_MODE_USAGES, symbol: "s", maxDepth: 2 })),
+      )
+      // THE WIRING, not only the resolver. The legs above would all pass while the
+      // traversal kept receiving `params.maxDepth` — the resolver would simply be a
+      // well-tested function nobody calls. That is precisely the C8 shape (a computed
+      // value that is discarded), so the assertion has to look at what the walk is
+      // GIVEN. The traversal options are built by `opts()` inside the request
+      // handler; this reads that construction.
+      const componentSource = readFileSync(COMPONENT, "utf8")
+      const optsBlock = componentSource.slice(
+        componentSource.indexOf("const opts = () =>"),
+        componentSource.indexOf("const opts = () =>") + 900,
+      )
+      // ── C13: A DECORATED NOT-FOUND IS STILL A DECLARED ERROR ────────────
+      //
+      // Measured defect: the not-found pattern was anchored at both ends
+      // (/^Symbol '.+' not found$/), so it matched ONLY the engine's exact current
+      // wording. Any qualifier — "(ambiguous)", "in project p" — escaped the branch
+      // UNPREFIXED, and the transport's contract ("every failure throws with the
+      // bb/graph: prefix") is exactly what clients match on to tell a declared
+      // answer from a bug. Narrow enough to stay: the literal phrase is still
+      // required, so a real crash cannot match.
+      {
+        const indexedDb = { prepare: () => ({ get: () => ({ n: 1 }), all: () => [] }) } as never
+        const runWith = async (msg: string) => {
+          try {
+            await (mod as any).handleGraphRequest(indexedDb, "pid",
+              { schemaVersion: (mod as any).GRAPH_SCHEMA_VERSION, mode: "graph", symbol: "ghost" },
+              { traverse: async () => { throw new Error(msg) } } as never)
+            return { threw: false, declared: false }
+          } catch (error) {
+            return { threw: true, declared: error instanceof (mod as any).GraphRequestError }
+          }
+        }
+        const exact = await runWith("Symbol 'ghost' not found")
+        const paren = await runWith("Symbol 'ghost' not found (ambiguous in 2 files)")
+        const suffix = await runWith("Symbol 'ghost' not found in project p")
+        const bug = await runWith("x is not a function")
+        check("C13: an exact not-found is a declared GraphRequestError", exact.threw && exact.declared, JSON.stringify(exact))
+        check("C13: a DECORATED not-found is STILL declared (no unclassifiable escape)", paren.threw && paren.declared, JSON.stringify(paren))
+        check("C13: a not-found with a trailing qualifier is STILL declared", suffix.threw && suffix.declared, JSON.stringify(suffix))
+        check("C13/CONTROL: a real bug is NOT relabelled as a declared error", bug.threw && !bug.declared, JSON.stringify(bug))
+      }
+
+      check(
+        "C8: the traversal options USE the resolved depth (a resolver nobody calls is the same defect)",
+        /maxDepth:\s*resolveRequestedDepth\(params\)/.test(optsBlock),
+        "opts() forwards params.maxDepth directly, so the usages cap is computed and discarded",
+      )
+    }
+  }
   check("P2: bad relationshipTypes rejected", await expectGraphError(handleGraphRequest({} as any, "p", { schemaVersion: GRAPH_SCHEMA_VERSION, symbol: "x", relationshipTypes: [42] }), "params.relationshipTypes"))
 
   // --- P3: unindexed workspace ---------------------------------------------

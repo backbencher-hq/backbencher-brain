@@ -879,7 +879,24 @@ function groupRow(entry: GroupedHubEntry, dir: "caller" | "callee", dom: GraphDo
   // navigates from these attrs, never from the display text (issue #654).
   const navigable = entry.file.length > 0
   if (navigable) el.setAttribute("data-file", entry.file)
-  el.setAttribute("data-line", String(entry.line))
+    // M62.A2/H6 — THE LINE BASE IS STATED, because two audiences read the same row.
+  //
+  // `entry.line` is `brain_symbol.line_start`: 1-BASED (the index convention), and
+  // that is what the human-readable meta text renders — "file.ts:37" must match
+  // what the editor's gutter shows.
+  //
+  // `data-line` is MACHINE-facing and the hub protocol declares it 0-BASED ("the
+  // index-resolved LSP line"). Until this fix the attribute carried the 1-based
+  // value, and `hub-navigation.ts` passed it straight into `vscode.Position`,
+  // which is 0-based — so EVERY hub click revealed one line BELOW the target, and
+  // landed past EOF on a file's last line. The conversion is the position
+  // owner's rule, not this renderer's: `addressLine0` (src/intelligence/graph/
+  // line-address.ts) is the ONE declared 1-based -> 0-based step, drift-gated
+  // against `positions.ts::indexToLsp` by the M62.A2 gate. This module is
+  // import-pure, so the rule is restated here in one line with the owner named
+  // rather than duplicated as a second derivation.
+  const machineLine0 = Number.isInteger(entry.line) && entry.line >= 1 ? entry.line - 1 : 0
+  el.setAttribute("data-line", String(machineLine0))
   el.setAttribute("data-symbol", entry.name)
   // U2 §13.3: the click affordance is DECLARED — data-clickable=1 iff the
   // bridge can actually navigate this row (file + line resolved). A clickable
@@ -1240,7 +1257,24 @@ function treeRow(
   el.setAttribute("data-callsite-kinds", callSiteKindsOfEntry(entry))
   const navigable = entry.file.length > 0
   if (navigable) el.setAttribute("data-file", entry.file)
-  el.setAttribute("data-line", String(entry.line))
+    // M62.A2/H6 — THE LINE BASE IS STATED, because two audiences read the same row.
+  //
+  // `entry.line` is `brain_symbol.line_start`: 1-BASED (the index convention), and
+  // that is what the human-readable meta text renders — "file.ts:37" must match
+  // what the editor's gutter shows.
+  //
+  // `data-line` is MACHINE-facing and the hub protocol declares it 0-BASED ("the
+  // index-resolved LSP line"). Until this fix the attribute carried the 1-based
+  // value, and `hub-navigation.ts` passed it straight into `vscode.Position`,
+  // which is 0-based — so EVERY hub click revealed one line BELOW the target, and
+  // landed past EOF on a file's last line. The conversion is the position
+  // owner's rule, not this renderer's: `addressLine0` (src/intelligence/graph/
+  // line-address.ts) is the ONE declared 1-based -> 0-based step, drift-gated
+  // against `positions.ts::indexToLsp` by the M62.A2 gate. This module is
+  // import-pure, so the rule is restated here in one line with the owner named
+  // rather than duplicated as a second derivation.
+  const machineLine0 = Number.isInteger(entry.line) && entry.line >= 1 ? entry.line - 1 : 0
+  el.setAttribute("data-line", String(machineLine0))
   el.setAttribute("data-symbol", entry.name)
   el.setAttribute("data-clickable", navigable ? "1" : "0")
   if (navigable) el.setAttribute("tabindex", "0")

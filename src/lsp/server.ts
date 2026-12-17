@@ -1169,7 +1169,22 @@ export function wireFeatures(server: BbLspServer): void {
     // is the component's own sentence about WHY, and it is now READ here rather
     // than dropped: previously a user in an unsupported language got a silent
     // null that reads as "nothing known about this symbol".
-    if (r.contents === null || r.range === null || r.data === null) {
+    // B5, MEASURED DEFECT: this was an OR over three fields, so a COMPLETE hover
+    // was thrown away whenever only its RANGE failed to place. Reproduced at the
+    // component layer: `contents` carried 1,818 characters of correct markdown,
+    // `data` carried the symbol and its usage count — and because `range` was
+    // null the user saw NOTHING and was told "no indexed symbol at this
+    // position". The content and the data are the answer; the range is only where
+    // the editor draws the underline. An absent range must not erase the answer.
+    //
+    // `range` is still required by the wire type (`Hover.range` is not optional in
+    // LSP 3.18), so a content-bearing hover with no placeable range is served with
+    // a ZERO-WIDTH range at the cursor position the client asked about: that is
+    // the position the client already knows, so it underlines nothing false and
+    // invents no stored coordinate. When `contents` or `data` is genuinely absent
+    // the declared-absence carrier still fires exactly as before.
+    const hoverHasNoContent = r.contents === null || r.data === null
+    if (hoverHasNoContent) {
       const limits = r.provenance?.limitations ?? []
       const notLaunched = limits.some((l) => l.includes("launch language set"))
       throw new DeclaredAbsenceThrow({
@@ -1190,9 +1205,16 @@ export function wireFeatures(server: BbLspServer): void {
         totalCount: null,
       })
     }
+    // A null range is the only field allowed to be missing on the wire, and it is
+    // replaced with the request's own cursor (see the note above) rather than
+    // rejecting the answer.
+    const requested = params.position
+    const range = r.range === null
+      ? { start: { line: requested.line, character: requested.character }, end: { line: requested.line, character: requested.character } }
+      : { start: { line: r.range.start.line, character: r.range.start.character }, end: { line: r.range.end.line, character: r.range.end.character } }
     return {
       contents: r.contents,
-      range: { start: r.range.start, end: r.range.end },
+      range,
       data: { provenance: r.provenance, symbol: r.data },
     }
   }, { absentable: true })

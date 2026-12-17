@@ -460,15 +460,49 @@ function directUsageRows(
       deferred.push(edge)
     }
   }
-  for (const edge of deferred) {
-    const parentId = direction === "caller" ? edge.to : edge.from
-    // A caller row whose target is an owner-cascade attribution is not a caller
-    // of the parent either. A callee row's source fold is legitimate at every
-    // depth (see the direction note above), so only the served parent matters.
-    const extendsServedChain = servedGroupIds.has(parentId) &&
-      (direction === "caller" ? edge.targetMatch !== "owner-cascade" : true)
-    if (extendsServedChain) rendered.push(edge)
-    else excluded.ownerFamilyRows++
+  // C1, MEASURED DEFECT: this was ONE unordered pass over `deferred`, so a row was
+  // admitted only if its parent happened to be served BEFORE the loop reached it.
+  // A transitive chain served A→B→C→D therefore rendered two levels and dropped the
+  // rest, because B (the parent of C) was itself still deferred when C was examined.
+  // The dropped rows were then counted as `ownerFamilyRows` — "not a usage" — which
+  // is the wrong reason for a row the traversal DID find (found at both edge orders
+  // in the review, so it is not an ordering coincidence).
+  //
+  // The chain relation is transitive and its input order is not meaningful, so the
+  // pass now runs to a FIXED POINT: keeping the newly-served ids means a child
+  // accepted at step N makes its own children admissible at step N+1. It terminates
+  // because `servedGroupIds` only grows and `deferred` is finite; the guard bounds it
+  // at len+1 rounds even if a future edit breaks that invariant.
+  let frontier = [...deferred]
+  const bound = frontier.length + 1
+  for (let round = 0; round < bound && frontier.length > 0; round++) {
+    const stillDeferred: typeof deferred = []
+    for (const edge of frontier) {
+      const parentId = direction === "caller" ? edge.to : edge.from
+      // A caller row whose target is an owner-cascade attribution is not a caller
+      // of the parent either. A callee row's source fold is legitimate at every
+      // depth (see the direction note above), so only the served parent matters.
+      const extendsServedChain = servedGroupIds.has(parentId) &&
+        (direction === "caller" ? edge.targetMatch !== "owner-cascade" : true)
+      if (!extendsServedChain) {
+        stillDeferred.push(edge)
+        continue
+      }
+      rendered.push(edge)
+      // The admitted edge EXTENDS the served chain, which is what makes its own
+      // children admissible on the next round. The set holds GROUP ids (the symbol
+      // a group keys on), not row ids — `groupOf` is the one function that decides
+      // that key, so the chain test and this admission cannot disagree about it.
+      servedGroupIds.add(groupOf(edge))
+    }
+    if (stillDeferred.length === frontier.length) {
+      // No progress: nothing further can be admitted, so the remainder is genuinely
+      // outside the served chain — and it is COUNTED as such, once.
+      excluded.ownerFamilyRows += stillDeferred.length
+      frontier = []
+      break
+    }
+    frontier = stillDeferred
   }
   return { rendered, excluded }
 }

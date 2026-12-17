@@ -317,6 +317,48 @@ async function main(): Promise<void> {
     // and E5 asserts it live in the editor.
     const panelSource = readFileSync(PANEL, "utf8")
     check("R3: the panel source pins the whole-panel marker (bb-stale-marker, data-stale, data-status)", panelSource.includes('class="bb-stale-marker"') && panelSource.includes('data-stale="true"') && panelSource.includes("data-status="), "marker template not found in hub-panel.ts")
+    // ── E7: AN UNANSWERABLE MARKER MUST NOT RENDER AS FRESH ────────────────
+    //
+    // Measured defect: `stale` was assigned only from a SUCCESSFUL marker; a
+    // rejected request set `staleStatus = "unknown"` and left `stale` at its
+    // initial `false`, so a file the panel could not check rendered FRESH — the
+    // exact inversion of §4.3 ("unknown counts as stale ... silence is guilt"),
+    // which src/brain/freshness.ts and status-model.ts both get right. A null
+    // marker did the same through Boolean(undefined).
+    //
+    // The panel is not headless-importable (it imports vscode), so this reads its
+    // source: every path that cannot obtain a marker must assign `stale = true`,
+    // and no path may leave `let stale = false` as the outcome of a failure.
+    // Anchor on the MARKER block, not on the file's first `catch` — the panel has
+    // several, and slicing from the wrong one measures unrelated code. The block is
+    // checked by SLICE, not by a nested-quantifier regex: the failure branch carries
+    // an explanatory comment between `catch` and the assignment, which a tight
+    // regex mis-handles.
+    const markerIndex = panelSource.indexOf("STALENESS_METHOD")
+    const markerEnd = markerIndex === -1 ? -1 : panelSource.indexOf("const render =", markerIndex)
+    const markerBlock = markerIndex === -1 || markerEnd === -1 ? "" : panelSource.slice(markerIndex, markerEnd)
+    const catchIndex = markerBlock.lastIndexOf("} catch")
+    const catchBody = catchIndex === -1 ? "" : markerBlock.slice(catchIndex, catchIndex + 400)
+    check(
+      "E7: a failed bb/staleness request marks the panel STALE, not fresh",
+      catchIndex !== -1 && /stale\s*=\s*true/.test(catchBody),
+      markerIndex === -1
+        ? "no bb/staleness request found in the panel"
+        : catchIndex === -1
+          ? "the marker request has no catch — an unhandled rejection is not a declared absence"
+          : "the catch block leaves stale=false — unanswerable freshness renders as fresh",
+    )
+    check(
+      "E7: an ABSENT marker (null/undefined) also counts as stale",
+      /marker === null \|\| marker === undefined[\s\S]{0,120}stale = true/.test(panelSource) ||
+        /stale = marker\.stale === false[^\n]*\?\s*false\s*:\s*true/.test(panelSource),
+      "no absent-marker branch, so Boolean(undefined) would render fresh",
+    )
+    check(
+      "E7: staleness and its status are derived together (they cannot disagree)",
+      panelSource.includes('staleStatus = "unknown"') && panelSource.includes("stale = true"),
+      "stale and staleStatus are assigned independently, which is how they drifted apart",
+    )
 
     // --- R4: the laws CAN FAIL (mutants planted in the real core) -----------
     console.log("\nR4: the header + legend laws CAN FAIL (mutants planted in the real core)")

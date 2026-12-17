@@ -3,17 +3,17 @@
   "code": "E3",
   "milestone": "M25",
   "status": "verified",
-  "checks": 32,
-  "passed": 32,
+  "checks": 35,
+  "passed": 35,
   "failed": 0,
   "mutantsCaught": 4,
   "mutantsTotal": 4,
   "negativeCases": 4,
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
   "verifierCommand": "npx tsx script/m25/verify-status-surface.ts",
   "evidenceFile": "E3.json",
   "renderCapture": "validation/m25/results/E3-render-capture.txt",
-  "generatedAt": "2026-11-19T06:40:25.371Z",
+  "generatedAt": "2026-12-17T04:21:35.285Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -25,7 +25,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:40:25.372Z",
-    "contentSha256": "206a31bb2a845104ce8da27377fff35a905594901a899bba0a422d8f71bd1674"
+    "sealedAt": "2026-12-17T04:21:35.285Z",
+    "contentSha256": "8543458304df0af8cf36e1f9f5d0d506eac16999f9664eefe1ab69df990acab2"
   }
 }

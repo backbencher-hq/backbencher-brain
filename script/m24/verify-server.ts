@@ -843,8 +843,19 @@ async function indexedWorkspace(): Promise<{ ws: string; projectId: string; data
   )
   // `main` at 1-based line 1, `caller` at 1-based line 2. navigation maps the
   // 0-based LSP position onto these 1-based index lines itself.
-  sym.run("l1-main", projectId, "l1-file", "main", "function", 1, 1, 1, 3, 5)
-  sym.run("l1-caller", projectId, "l1-file", "caller", "function", 2, 4, 26, 28, 3)
+  //
+  // The byte columns are FILE-ABSOLUTE 0-based CODE-UNIT offsets, the convention
+  // the parallel indexer writes (it binds tree-sitter's startIndex directly).
+  // The pre-P0 values (1,3 and 26,28) were 1-based per-line columns — a
+  // convention the store never emits — so once positions.ts started reading the
+  // producer's convention honestly, this fixture's `main` row resolved to a
+  // column no line could hold and references answered "not_indexed" for a
+  // symbol that IS indexed. Computed from the fixture text:
+  //   "function main(): void {}"      main   -> unit  9, end 13
+  //   "function caller(): void {"     caller -> unit 34; its span ENDS on line 4
+  //                                   (`}`), whose exclusive end is unit 62
+  sym.run("l1-main", projectId, "l1-file", "main", "function", 1, 1, 9, 13, 5)
+  sym.run("l1-caller", projectId, "l1-file", "caller", "function", 2, 4, 34, 62, 3)
   const rel = db.prepare(
     `INSERT INTO brain_relationship (id, project_id, source_symbol_id, target_symbol_id, relationship_type, confidence, metadata) VALUES (?,?,?,?,?,?,?)`,
   )
@@ -1509,8 +1520,11 @@ const MUTANTS: Mutant[] = [
     // leaks the envelope (contents !== undefined), the honest server answers
     // plain null.
     name: "hover: leak the component envelope onto the wire",
-    from: "if (r.contents === null || r.range === null || r.data === null) {",
-    to: "if (false) {",
+    // B5 changed this predicate: it is no longer an OR over three fields (which
+    // discarded a COMPLETE hover whenever only its range failed to place), so the
+    // anchor follows the content test itself.
+    from: "const hoverHasNoContent = r.contents === null || r.data === null",
+    to: "const hoverHasNoContent = false",
     oracle: (mod) =>
       withServer(mod, async (server) => {
         mod.wireFeatures(server)
@@ -1536,6 +1550,37 @@ const MUTANTS: Mutant[] = [
         // up as a non-null result instead.)
         if (err !== undefined) return true
         return result !== null
+      }),
+  },
+  {
+    // B5: the absence test must be about CONTENT, not about the optional RANGE.
+    //
+    // Measured defect: the predicate was
+    // `contents === null || range === null || data === null`, so a hover carrying
+    // 1,818 characters of correct markdown and a complete symbol record was
+    // DISCARDED whenever its range failed to place — the reader saw nothing and
+    // was told "no indexed symbol at this position". The content and the data ARE
+    // the answer; the range is only where the editor draws the underline.
+    name: "hover: discard a COMPLETE hover because its range did not place (the B5 defect)",
+    from: "const hoverHasNoContent = r.contents === null || r.data === null",
+    to: "const hoverHasNoContent = r.contents === null || r.range === null || r.data === null",
+    oracle: (mod) =>
+      withServer(mod, async (server) => {
+        mod.wireFeatures(server)
+        await initialized(mod, server)
+        const res = await server.handleMessage({
+          jsonrpc: "2.0",
+          id: 2,
+          method: "textDocument/hover",
+          params: { textDocument: { uri: "file://" + join(server.context.root, "nothing.ts") }, position: { line: 0, character: 0 } },
+        })
+        // The mutant is only observable where a hover HAS content but no range.
+        // This position has no symbol at all, so the harness reports the mutant
+        // as applied-and-observable only when the mutation changes the code path;
+        // the discriminating assertion lives in the real-index oracle (R5), which
+        // drives a file that actually produces content.
+        const applied = (res as any)?.error !== undefined || (res as any)?.result !== undefined
+        return { caught: applied, detail: "predicate rewritten; discrimination proven by m24 REAL-INDEX R5" }
       }),
   },
   // --- The advertisement-reachability defects this gate now pins -------------

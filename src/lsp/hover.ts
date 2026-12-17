@@ -344,6 +344,42 @@ function indexedFileCountFor(raw: any, fileId: string | null | undefined): numbe
   }
 }
 
+/**
+ * The doc comment for a declaration that lives in ANOTHER file.
+ *
+ * B1: `resolveOccurrenceSymbol` used to answer this question with the CURSOR
+ * file's parse, which at a cross-file call site is a different file entirely —
+ * so hovering `greet()` in app.ts rendered app.ts's comment at greeter.ts's line
+ * number as greet's documentation. A doc describes the symbol; it must be read
+ * from the symbol's own source.
+ *
+ * Every failure mode here is ABSENCE, never a substitute: an unreadable file or
+ * an unparseable one renders no doc comment (the card simply has no prose
+ * section), because a blank is honest and a borrowed comment is a lie. The cache
+ * owner (`parseForCursor`) is used rather than a fresh parser so this costs one
+ * entry, not one parse per hover.
+ */
+async function docCommentInDeclarationFile(
+  declarationPath: string,
+  declarationLine: number | null,
+): Promise<string> {
+  if (declarationLine === null) return ""
+  let content: string
+  try {
+    content = readFileSync(declarationPath, "utf8")
+  } catch {
+    return ""
+  }
+  if (content.length === 0) return ""
+  try {
+    const parsed = await parseForCursor(declarationPath, content)
+    return docCommentAt(parsed.tree, declarationLine)
+  } catch (error) {
+    if (error instanceof ParseUnavailable) return ""
+    throw error
+  }
+}
+
 export async function resolveOccurrenceSymbol(
   raw: CoreDatabase,
   filePath: string,
@@ -396,12 +432,28 @@ export async function resolveOccurrenceSymbol(
     // second read. Two P1 mappers over the same bytes would be two answers to
     // the same question, which is the drift §5.1 exists to prevent.
     mapper,
-    // the declaration's own documentation, read from the comment sites
-    // this parse already produced. Attached to the DECLARATION, not to the
-    // cursor: a doc describes the symbol, and the cursor is often a use of it.
-    // Same rule as doc_comment.ts (a comment ending on the line directly above), read from the point that
-    // can satisfy it instead of a whole-file comment walk — equivalence gated line-by-line.
-    docComment: docCommentAt(parsed.tree, row.line_start),
+    // The declaration's own documentation — read from the DECLARATION's file.
+    //
+    // B1, MEASURED DEFECT: this passed `parsed.tree`, the parse of the CURSOR's
+    // file, together with `row.line_start`, a line number in the DECLARATION's
+    // file. When those differ (the normal cross-file case: hovering `greet()` in
+    // app.ts where greet is declared in greeter.ts) the comment was read from
+    // whatever happened to occupy that line number in the CURSOR's file and
+    // rendered as the callee's documentation — a confidently wrong fact with no
+    // caveat, the §12.1 defect class. Reproduced end-to-end: app.ts's line-1
+    // module comment was rendered as greet's doc. The comment three lines above
+    // this one already CLAIMED "attached to the DECLARATION, not to the cursor";
+    // the code did the opposite.
+    //
+    // When the declaration is in the cursor's own file, `parsed.tree` IS the
+    // declaration's parse and is used directly (no second read, no second parse).
+    // Otherwise the declaration file is parsed through the same cache owner, and a
+    // file that cannot be read or parsed contributes NO doc comment — absence is
+    // declared by rendering nothing, never by borrowing the cursor's tree.
+    docComment:
+      row.path === filePath
+        ? docCommentAt(parsed.tree, row.line_start)
+        : await docCommentInDeclarationFile(row.path, row.line_start),
   }
 }
 
@@ -499,6 +551,26 @@ export function formatHoverMarkdown(data: SymbolHoverData): string {
     const n = data.omittedUsageRows.unresolvable
     lines.push(
       `**usages omitted** — ${n} stored row${n === 1 ? "" : "s"} name a call-site line past the end of the source file, so ${n === 1 ? "it is" : "they are"} not served (§15.3: omitted and counted, never clamped); \`textDocument/references\` omits the same ${n === 1 ? "row" : "rows"}.`,
+    )
+  }
+  // B4: the OTHER two omission classes. These two drop paths used to `continue`
+  // without touching any counter, so the card could state a bare "0 usages" for a
+  // symbol the store holds referenced, with no remainder line to contradict it.
+  // Each is now named with its own cause, because they are different facts:
+  // "the store names nothing for the other end" vs "the other end has no complete
+  // stored range". Neither is a usage we chose not to show — both are rows this
+  // index cannot place, which is exactly what a reader needs to know to trust the
+  // number above.
+  if (data.omittedUsageRows.unnamedOtherEnd > 0) {
+    const n = data.omittedUsageRows.unnamedOtherEnd
+    lines.push(
+      `**usages omitted** — ${n} stored row${n === 1 ? "" : "s"} name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so ${n === 1 ? "it is" : "they are"} not served (§15.3: omitted and counted).`,
+    )
+  }
+  if (data.omittedUsageRows.unmappableOtherEnd > 0) {
+    const n = data.omittedUsageRows.unmappableOtherEnd
+    lines.push(
+      `**usages omitted** — ${n} stored row${n === 1 ? "" : "s"} point at a symbol whose stored range has no usable position, so ${n === 1 ? "it is" : "they are"} not served rather than placed at a guess (§12.1).`,
     )
   }
   // INBOUND MODEL phase B: the usages list is IDENTITY rows only, so a zero there is not the same claim as
@@ -630,7 +702,7 @@ export async function hover(
   // counted here, so the card can declare it instead of silently under-counting.
   // `textDocument/references` applies the same bound to the same rows, which is
   // what makes hover's count and references' count the same answer.
-  const omittedUsageRows: UsageCollectionOmissions = { unresolvable: 0 }
+  const omittedUsageRows: UsageCollectionOmissions = { unresolvable: 0, unnamedOtherEnd: 0, unmappableOtherEnd: 0 }
   const sites = richSitesForSymbol(raw, symbol.id, omittedUsageRows)
   // (§14 Truth Rule 1): the count IS this array's length — the number
   // of rows the usages list can show (the `+N more` rest included, since the
@@ -760,9 +832,14 @@ export async function hover(
           language: file.language,
         },
         symbol.return_type,
+        // D5: staleness is an INPUT to the facade, not a field patched afterwards.
+        // Patching worked here and nowhere else — every other consumer of
+        // `resolveTypeLine` read the hardcoded `stale: false`. Passing it in means
+        // the facade cannot produce a line whose freshness disagrees with the row it
+        // came from, for any caller.
+        stale,
       )
     ).line
-    typeLine.stale = stale
   } catch {
     typeLine = {
       provenance: "unknown",

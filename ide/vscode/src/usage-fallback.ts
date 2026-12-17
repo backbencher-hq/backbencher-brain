@@ -8,7 +8,7 @@
 //
 // Contract (declared, never guessed):
 //   native:   the editor's references surface is PRIMARY where it works. The
-//             handler tries `editor.action.referencesTrigger` first and only
+//             handler tries `editor.action.goToReferences` first and only
 //             consults this core when the handoff is unavailable (command
 //             missing, executes to false, or THROWS).
 //   fallback: when the native handoff fails, the hub usages surface for the
@@ -25,6 +25,11 @@
 //                          fallback (reveal-only without a name is still a
 //                          declared outcome, never a bare message).
 //   "error"              — malformed input: loud declared failure.
+
+// The ONE args normaliser (object | JSON string | first element of an args
+// array). Imported rather than restated: the E3 defect was precisely that this
+// module had its own idea of the shape VS Code delivers.
+import { normalizeArgs } from "./hover-action-args"
 
 /** Args the fallback decision needs. The hover's `show all usages` link
  *  carries the SERVER-RESOLVED identity {file, line, character, symbol}
@@ -52,8 +57,20 @@ export type NativeHandoffResult = "ok" | "unavailable" | "threw"
 /** Strict parse of the command args. Null = malformed (the handler surfaces
  *  a loud declared error, never a silent no-op). */
 export function parseUsageFallbackArgs(raw: unknown): UsageFallbackArgs | null {
-  if (raw === null || typeof raw !== "object") return null
-  const a = raw as Record<string, unknown>
+  // E3, MEASURED DEFECT: this was the ONE args parser in the extension that did
+  // not call `normalizeArgs`, and the server encodes command-URI arguments as a
+  // JSON ARRAY (`[{file, line, character, symbol}]` — see the server's
+  // `encodeLocationArgs`, which documents the array as the only spec-correct form
+  // for multi-argument commands). `typeof [] === "object"` is true, so `[]`
+  // passed the guard, `a.file` was `undefined`, and this returned null for EVERY
+  // CURRENT LINK. The handler's only remaining branch was the legacy `reveal`, so
+  // `bb.showAllUsages` could never reach either documented surface: no native
+  // references view and no hub fallback — the exact message-only dead end the
+  // module's own header says it exists to eliminate. Every sibling parser
+  // (parseHoverLinkArgs, parseActionArgs) normalizes first; this one now does too.
+  const normalized = normalizeArgs(raw)
+  if (normalized === null) return null
+  const a = normalized
   if (typeof a.file !== "string" || a.file.length === 0) return null
   if (typeof a.line !== "number" || !Number.isInteger(a.line) || a.line < 0) return null
   if (typeof a.character !== "number" || !Number.isInteger(a.character) || a.character < 0) return null
@@ -62,7 +79,7 @@ export function parseUsageFallbackArgs(raw: unknown): UsageFallbackArgs | null {
 }
 
 /** The ONE fallback decision (issue #693). `handoff` is the EXECUTED result
- *  of the native referencesTrigger attempt, decided by the caller's executor
+ *  of the native references attempt, decided by the caller's executor
  *  wrapper:
  *    ok           → native-references (the primary door worked).
  *    unavailable  → the command does not exist / executed to false.

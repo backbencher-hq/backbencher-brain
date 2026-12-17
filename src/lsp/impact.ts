@@ -954,7 +954,15 @@ export function countImpactDependents(
       skipped: false,
       depths,
       parents,
-      cascade: classifyCascade(db, projectId, [...found], opened),
+      // C11, MEASURED DEFECT: this called `classifyCascade(db, projectId, [...found],
+      // opened)` — a full batched owner lookup over the ENTIRE closure — and the
+      // result was never read. The published `cascade` is computed later from the
+      // ANSWER's own rows (`entry.via`, which counts exact/member/rangeFolded on the
+      // entries actually returned); classifying the pre-budget closure produced a
+      // second, unused, differently-shaped answer at real query cost. The field
+      // stays `null` here, meaning "this measurement does not classify cascade",
+      // which is the truth — the counter's job is `total` and `direct`.
+      cascade: null,
     }
   } catch {
     // Unreadable index: the declared unknown, never a guess. `failed` keeps the
@@ -976,56 +984,15 @@ export function countImpactDependents(
   }
 }
 
-/** Split a dependent set by HOW each member is a dependent.
- *
- *  The walk asked about every symbol it opened. So a found target is:
- *  `exact`      — the walk asked about the target itself;
- *  `member`     — the walk asked about the target's OWNER (the owner cascade
- *                  working as declared);
- *  `range-folded` — neither, and the target is here only because some opened
- *                  symbol's cascade RANGE covered the target's owner without
- *                  naming it. The range runs from a symbol id to the same id
- *                  with its last colon replaced by `;`, so a member widens the
- *                  range to its whole container and every sibling comes with
- *                  it (see `ImpactDependent.via` for the measurement).
- *
- *  One indexed lookup per batch of target ids, after the walk rather than
- *  inside it, so the walk's own statement keeps the shape that was measured to
- *  be fast. A refusal is `null` — a third thing, not zero. */
-function classifyCascade(
-  db: ImpactDb,
-  projectId: string,
-  targets: string[],
-  opened: Set<string>,
-): { exact: number; member: number; rangeFolded: number } | null {
-  if (targets.length === 0) return { exact: 0, member: 0, rangeFolded: 0 }
-  const ownerById = new Map<string, string | null>()
-  try {
-    for (let i = 0; i < targets.length; i += 400) {
-      const slice = targets.slice(i, i + 400)
-      for (const row of db
-        .prepare("SELECT id AS id, owner_symbol_id AS owner FROM brain_symbol WHERE project_id = ? AND id IN (" + slice.map(() => "?").join(",") + ")")
-        .all(projectId, ...slice) as Array<{ id: string; owner: string | null }>) {
-        ownerById.set(row.id, row.owner ?? null)
-      }
-    }
-  } catch {
-    return null
-  }
-  let exact = 0
-  let member = 0
-  let rangeFolded = 0
-  for (const id of targets) {
-    if (opened.has(id)) {
-      exact++
-      continue
-    }
-    const owner = ownerById.get(id) ?? null
-    if (owner !== null && opened.has(owner)) member++
-    else rangeFolded++
-  }
-  return { exact, member, rangeFolded }
-}
+/* C11: `classifyCascade(db, projectId, targets, opened)` LIVED HERE. It walked the
+   whole closure's owner table (one batched lookup per 400 ids) to count
+   exact/member/rangeFolded, and its result was DISCARDED — the published
+   `ImpactResult.cascade` is computed later from the returned rows' own `via` field,
+   which is the only classification the answer can be held to. Removing the function
+   removes the query, and removes the second, conflicting definition of "cascade
+   composition" that a future reader could have wired up by mistake. Its contract
+   (exact/member/rangeFolded, null on refusal) is unchanged and still served — by
+   the code that actually populates the field. */
 
 /** Bounded reverse-dependency impact for one symbol. Throws (declared error)
  *  when the root cannot be resolved — an unknown symbol has no impact set,
@@ -1233,14 +1200,26 @@ export async function computeImpact(
 
   const edges = [...result.callers].sort((a, b) => a.depth - b.depth)
   for (const edge of edges) {
+    // C4, MEASURED DEFECT: the budget was tested at the TOP of the loop, before
+    // the two `continue`s that reject the root and already-seen rows. So once the
+    // budget was reached, the very next EDGE — even one representing no new node —
+    // set `truncated = true` and stopped. A complete set whose final rows happened
+    // to be duplicates of nodes already collected was therefore stamped
+    // `truncated: true` with reason "impact-node-budget-exhausted", telling the
+    // caller its answer was a PREFIX of the truth when it was in fact the whole of
+    // it. (Reproduced: 200 distinct nodes followed by duplicate rows.)
+    //
+    // The budget counts NODES, so it is now tested exactly where a node would be
+    // added — after the rejections — and the loop keeps walking otherwise-skippable
+    // rows instead of treating them as evidence of truncation.
+    const nodeId = edge.from
+    if (nodeId === result.root.id) continue
+    if (seen.has(nodeId)) continue
     if (impact.length >= IMPACT_BUDGET.maxNodes) {
       truncated = true
       truncationReason = "impact-node-budget-exhausted"
       break
     }
-    const nodeId = edge.from
-    if (nodeId === result.root.id) continue
-    if (seen.has(nodeId)) continue
     seen.add(nodeId)
     const node = result.nodes[nodeId] as GraphNode | undefined
     impact.push({
@@ -1584,6 +1563,16 @@ export async function computeImpact(
     truncationReason = truncationReason === null ? clause : `${truncationReason} (${clause})`
   }
   if (countSkipped) {
+    // C12, MEASURED DEFECT: this branch wrote a truncation CLAUSE but never set
+    // `truncated = true` — while the `timedOut` branch directly above sets both. So
+    // a skipped count produced a payload whose prose said "this answer is not
+    // reproducible" beside `truncated: false`, i.e. two vocabularies contradicting
+    // each other about the same fact. A client that renders the flag (the machine
+    // contract) showed a complete answer; a client that renders the reason showed a
+    // caveat. Both cannot be true, and the flag is the one consumers branch on.
+    //
+    // The two branches are now the same shape: set the flag, then state the clause.
+    truncated = true
     const clause = "count: skipped for the call deadline — this answer is not reproducible"
     truncationReason = truncationReason === null ? clause : `${truncationReason} (${clause})`
   }
@@ -1702,24 +1691,44 @@ export async function computeImpact(
       "the calibration population could not be measured for this answer, so no claim is made about how many of these confidences are trustworthy",
   }
   try {
+    // C7, MEASURED DEFECT (N+1 AFTER THE DEADLINE): the cross-language test ran a
+    // JOIN query PER high-confidence entry, and it runs after the walk's own
+    // deadline check — so a 200-node answer performed up to 200 unbounded queries
+    // (measured 0.145 ms/row) on top of a budget the caller had already been told
+    // was exhausted. The declared deadline did not bound the answer's real cost.
+    //
+    // One BATCHED query now resolves every entry's file languages: the row ids are
+    // collected first, then a single statement with an IN list. The result is
+    // identical (same join, same comparison) at one round trip instead of N.
     let high = 0
     let highCrossLanguage = 0
+    const highRowIds: string[] = []
     for (const entry of impact) {
       const confidence = typeof entry.confidence === "number" ? entry.confidence : null
       if (confidence === null || confidence < 0.99) continue
       high++
-      const row = db
-        .prepare(
-          `SELECT sf.language AS srcLang, tf.language AS tgtLang
-             FROM brain_relationship r
-             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-             JOIN brain_file sf   ON sf.id = ss.file_id
-             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
-             JOIN brain_file tf   ON tf.id = ts.file_id
-            WHERE r.id = ?`,
-        )
-        .get(entry.rowId ?? "") as { srcLang?: string | null; tgtLang?: string | null } | undefined
-      if (row && row.srcLang && row.tgtLang && row.srcLang !== row.tgtLang) highCrossLanguage++
+      if (typeof entry.rowId === "string" && entry.rowId.length > 0) highRowIds.push(entry.rowId)
+    }
+    if (highRowIds.length > 0) {
+      // Chunked so a very large answer cannot exceed SQLite's variable limit.
+      const CHUNK = 400
+      for (let i = 0; i < highRowIds.length; i += CHUNK) {
+        const slice = highRowIds.slice(i, i + CHUNK)
+        const rows = db
+          .prepare(
+            `SELECT sf.language AS srcLang, tf.language AS tgtLang
+               FROM brain_relationship r
+               JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+               JOIN brain_file sf   ON sf.id = ss.file_id
+               JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+               JOIN brain_file tf   ON tf.id = ts.file_id
+              WHERE r.id IN (${slice.map(() => "?").join(",")})`,
+          )
+          .all(...slice) as Array<{ srcLang?: string | null; tgtLang?: string | null }>
+        for (const row of rows) {
+          if (row.srcLang && row.tgtLang && row.srcLang !== row.tgtLang) highCrossLanguage++
+        }
+      }
     }
     confidenceCalibration = {
       meaning:
@@ -2018,11 +2027,24 @@ function boundaryHasDependents(
   const boundary = impact.filter((entry) => entry.depth === lastDepth).map((entry) => entry.id)
   if (boundary.length === 0) return false
   const placeholders = relationshipTypes.map(() => "?").join(",")
+  // C2, MEASURED DEFECT: this asked the FORWARD question on a REVERSE walk.
+  //
+  // Impact walks dependents-of-dependents, so a node's dependents are the rows
+  // whose TARGET is that node (the same direction the walk itself uses at
+  // `WHERE project_id = ? AND target_symbol_id = ?` above). This query instead
+  // matched `r.source_symbol_id IN (boundary)` — the rows the boundary node CALLS
+  // — which is the opposite edge. On a real graph a leaf at the depth boundary
+  // almost never calls anything deeper, so the probe answered "no dependents" for
+  // boundaries that DID have dependents, `countVerification.ran` stayed
+  // permanently false, and the client was never told whether its impact set was
+  // complete or a prefix. The declared completeness signal was dead code.
+  //
+  // The join is to the TARGET symbol now, matching the walk's own direction.
   const row = db
     .prepare(
-      "SELECT 1 AS any FROM brain_relationship r JOIN brain_symbol s ON s.id = r.source_symbol_id AND s.project_id = r.project_id " +
+      "SELECT 1 AS any FROM brain_relationship r JOIN brain_symbol s ON s.id = r.target_symbol_id AND s.project_id = r.project_id " +
         "WHERE r.project_id = ? AND r.relationship_type IN (" + placeholders + ") " +
-        "AND r.source_symbol_id IN (" + boundary.map(() => "?").join(",") + ") LIMIT 1",
+        "AND r.target_symbol_id IN (" + boundary.map(() => "?").join(",") + ") LIMIT 1",
     )
     .get(projectId, ...relationshipTypes, ...boundary) as { any: number } | undefined
   return row !== undefined

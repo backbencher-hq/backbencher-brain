@@ -187,6 +187,13 @@ export interface TypeLine {
    *  whether the stored type was explicit or inferred. Measured true for the
    *  majority of stored types; declared on the wire rather than hidden. */
   storedProvenanceUnknown: boolean
+  /** D4: present ONLY when the engine's own inference was consulted and disagreed
+   *  with the stored type. The stored value still wins (§15.1); this is the
+   *  machine-readable record the contract promised and previously never produced.
+   *  Absent means either "the engine agreed" or "the engine could not be asked" —
+   *  the two are deliberately not distinguished here, because neither is a
+   *  disagreement and inventing a reason for them would be the same defect. */
+  engineDisagreement?: { reason: WithheldReason; text: string }
   /** The file's freshness status at the moment this line was decided. Contract
    *  §4.3: a stale result shown without a stale marker is a defect of the same
    *  severity as a wrong result, so the marker rides ON THE LINE and not only
@@ -374,6 +381,21 @@ function locateByStoredRange(callables: any[], lineStart: number, lineEnd: numbe
   return best
 }
 
+/**
+ * Compare two type spellings for DISAGREEMENT without being defeated by trivia.
+ * Whitespace, a trailing `;`, and the stored column's `| null`/`| undefined`
+ * nullability are not differences of opinion — they are formatting. Comparing raw
+ * strings would report a disagreement on nearly every optional type, which is
+ * worse than reporting none: a signal that fires on formatting is noise.
+ */
+function normalizeTypeText(text: string): string {
+  return text
+    .replace(/\s+/g, "")
+    .replace(/[;,]+$/, "")
+    .replace(/(\|null|\|undefined)+$/gi, "")
+    .toLowerCase()
+}
+
 /** The stored value, verbatim, or null when the index stored none. */
 function storedReturnType(raw: string | null | undefined): string | null {
   const t = (raw ?? "").trim()
@@ -390,7 +412,7 @@ function unknownLine(reason: string, withheld: WithheldReason, engine: EngineAns
     withheld,
     withheldText: engine === null ? null : engine.name,
     storedProvenanceUnknown: false,
-    stale: false,
+    stale: false, // the declared-absence line is not derived from a row at all
     witness,
   }
 }
@@ -433,6 +455,23 @@ export async function resolveTypeLine(
   content: string,
   symbol: TypeSurfaceSymbol,
   raw: string | null | undefined,
+  /**
+   * D5: the FRESHNESS of the row this type came from.
+   *
+   * MEASURED DEFECT: every `TypeLine` this facade produced carried a hardcoded
+   * `stale: false`, and the only thing that ever set it truthfully was the HOVER
+   * patching the field after the call (`typeLine.stale = stale`). Every other
+   * consumer of the facade — the wire bytes, the evidence record, any future
+   * surface — therefore read `stale: false` for a type derived from a STALE row.
+   * A facade that cannot express staleness forces its callers to lie by omission
+   * or to patch its output, and patching is how one caller got it right while the
+   * others silently did not. The value is now an INPUT, which is the only shape
+   * that cannot drift.
+   *
+   * Defaults to `false` so an existing caller that genuinely has no freshness
+   * information does not have to invent one.
+   */
+  stale = false,
 ): Promise<TypeSurfaceResult> {
   const stored = storedReturnType(raw)
   const language = symbol.language ?? null
@@ -457,20 +496,52 @@ export async function resolveTypeLine(
   // The STORED type always wins. The engine is still run so the disagreement is
   // recorded, but it can never change what a human reads (§15.1).
   if (stored !== null) {
+    // ── D4: THE DISAGREEMENT WAS NEVER ACTUALLY RECORDED ──────────────────
+    //
+    // The comment above says "The engine is still run so the disagreement is
+    // recorded". It was NOT: this branch returned `engine: null` immediately, and
+    // the `WithheldReason` `"engine-disagrees-with-stored-type"` was therefore
+    // DECLARED IN THE TYPE and PRODUCED NOWHERE (grep: one occurrence, the type
+    // itself). So a symbol whose stored return type contradicted the engine's answer
+    // rendered the stored value — correctly, per §15.1 — with no machine-readable
+    // record that the two sources disagreed, while the contract promised one.
+    //
+    // The engine is now genuinely consulted. It still cannot change what a human
+    // reads (§15.1: stored always wins); it only supplies the disagreement record.
+    // Every failure of that probe is silent by design — an engine that cannot parse
+    // the file is not a disagreement, and must not fabricate one.
+    let disagreement: { reason: WithheldReason; text: string } | null = null
+    try {
+      const probed = await inferWithWitness(filePath, content, symbol, language, symbol.line_start, symbol.line_end, stale)
+      const engineText = probed.engine?.name ?? null
+      if (engineText !== null && normalizeTypeText(engineText) !== normalizeTypeText(stored)) {
+        disagreement = {
+          reason: "engine-disagrees-with-stored-type",
+          text: engineText,
+        }
+      }
+    } catch {
+      // An unparseable file is not a disagreement. Recorded as nothing.
+    }
     return {
       line: {
         provenance: "stored",
         text: stored,
         confidence: null,
-        reason:
-          "type as stored in the index; the index records no marker of whether the analyzer read it from an explicit annotation or inferred it, so its own provenance is unstated",
+        reason: disagreement === null
+          ? "type as stored in the index; the index records no marker of whether the analyzer read it from an explicit annotation or inferred it, so its own provenance is unstated"
+          : `type as stored in the index, which WINS (§15.1); the engine's own inference disagreed and proposed ${JSON.stringify(disagreement.text)}, recorded here rather than rendered as a second answer`,
         withheld: null,
         withheldText: null,
         // Declared, measured: the column mixes explicit and inferred values
         // indistinguishably. Reported on the wire, never resolved by guessing.
         storedProvenanceUnknown: true,
-        stale: false,
+        // D5: the STORED branch is the one derived from a ROW, so it carries the
+        // row's freshness instead of a hardcoded false.
+        stale,
         witness: null,
+        // D4: the machine-readable disagreement record the contract promised.
+        ...(disagreement === null ? {} : { engineDisagreement: disagreement }),
       },
       engine: null,
       engineCoverage: { language: language ?? "unknown", covered: false, matchedNodeTypes: [] },
@@ -480,7 +551,7 @@ export async function resolveTypeLine(
   // The stored line range is passed as RESOLVED numbers: this function never
   // re-reads it and never widens it to nullable, so the witness can only ever
   // be located at a range the caller proved present.
-  return await inferWithWitness(filePath, content, symbol, language, symbol.line_start, symbol.line_end)
+  return await inferWithWitness(filePath, content, symbol, language, symbol.line_start, symbol.line_end, stale)
 }
 
 /** Symbol types the index writes for a callable. Mirrors signature.ts's
@@ -497,6 +568,11 @@ async function inferWithWitness(
   language: string | null,
   symStart: number,
   symEnd: number,
+  // D5: an INFERRED type is still derived from a ROW (it is anchored to the
+  // symbol's stored line range), so it carries that row's freshness too. Leaving
+  // this hardcoded meant the hover had to patch the field, and every other caller
+  // read `stale: false` for an inference from a stale row.
+  stale = false,
 ): Promise<TypeSurfaceResult> {
   let facts: TreeFacts | null = null
   let engineTypes: Map<string, TypeInference.TypeInfo> | null = null
@@ -623,7 +699,7 @@ async function inferWithWitness(
           withheld: null,
           withheldText: null,
           storedProvenanceUnknown: false,
-          stale: false,
+          stale,
           witness,
         },
         engine: answer,
@@ -686,7 +762,10 @@ async function inferWithWitness(
         withheld: null,
         withheldText: null,
         storedProvenanceUnknown: false,
-        stale: false,
+        // D5: the SECOND inferred return path — easy to miss, and missing it is
+        // exactly how one branch kept lying about freshness while the other told the
+        // truth. Every TypeLine derived from a row reads the input now.
+        stale,
         witness,
       },
       engine: answer,

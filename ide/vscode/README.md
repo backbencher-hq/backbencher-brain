@@ -108,10 +108,11 @@ rust-analyzer, tsserver, jdtls, …) and never competes with them:
 
 ## Limitations (declared, contract §1)
 
-- **14 launch languages** (java, groovy, kotlin, scala, typescript, javascript, python, zig, go, rust, c, cpp, vue, svelte — the single owner is `src/lsp/launch_languages.ts`, contract §9).
-  Other languages are declared absent — the server reports no declared claim
-  level and offers no features for them rather than guessing.
-- **VS Code activation gap:** the extension currently activates on only 7 languages (java, groovy, kotlin, scala, typescript, javascript, python — per `package.json` activationEvents and `extension.ts` documentSelector). The remaining 7 launch languages (zig, go, rust, c, cpp, vue, svelte) are served by the server but do not activate the extension in VS Code. This is a functional defect tracked in task-4 for the vscode-client lane.
+- **52 launch languages.** The launch set has a single owner,
+  `src/lsp/launch_languages.ts`. `activationEvents` and the document selector are derived from it
+  through the declared VS Code language-id table in `src/extension.ts`, and the extension build
+  fails if `package.json` drifts from that owner. A file outside the set is declared absent — the
+  server reports no claim level and offers no features for it rather than guessing.
 - **Claim level I1 on the shipped surface.** The features pass the protocol and
   runtime verifiers, and in-editor and fork runs exist as recorded evidence — but
   none of those runs is verified, so the shipped trust labels stop at I1 and the

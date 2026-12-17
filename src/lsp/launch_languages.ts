@@ -15,6 +15,8 @@
 // fails the gate.
 
 import path from "node:path"
+// D3: the ONE owner of the .m ambiguity (matlab vs objective-c).
+import { detectLanguageFromPath } from "../ast/language-detection"
 
 /** The launch set: languages bb_lsp serves with real index-backed features.
  *  Extension order: M24 launch five, M29 wave 1 (javascript, python),
@@ -89,8 +91,17 @@ export function isLaunchLanguage(language: string | null): boolean {
 
 /** Language for a file path (extension-based; L1 scope is extension-level).
  *  path.extname semantics: dotfiles (".gitignore") have no extension. */
-export function languageForPath(filePath: string): string | null {
+export function languageForPath(filePath: string, content?: string): string | null {
   const ext = path.extname(filePath).toLowerCase()
+  // D3: `.m` is BOTH matlab and objective-c, and the router owns that decision
+  // (it sniffs `function `/`classdef `). Delegating here means the launch set and
+  // the router cannot disagree about a `.m` file. Without content the ambiguity is
+  // genuinely undecidable, so it stays a declared absence rather than a guess.
+  if (ext === ".m") {
+    if (content === undefined || content.length === 0) return null
+    const detected = detectLanguageFromPath(filePath, content)
+    return detected === "matlab" || detected === "objective-c" ? detected : null
+  }
   const map: Record<string, string> = {
     ".java": "java",
     ".groovy": "groovy",
@@ -117,8 +128,16 @@ export function languageForPath(filePath: string): string | null {
     ".vue": "vue",
     ".svelte": "svelte",
     // M29 wave 3 — extension-level identity for the onboarded languages.
-    // Deliberately ABSENT: ".m" (objc and matlab share it, so it resolves to
-    // neither until content sniffing lands — a declared absence, not a guess).
+    //
+    // D3, MEASURED DEFECT: this said ".m resolves to NEITHER until content sniffing
+    // lands — a declared absence, not a guess", and the declared absence was the
+    // bug. The router ALREADY sniffs `.m` (language-detection.ts:405-407: `function `
+    // or `classdef ` ⇒ matlab, else objective-c), so content sniffing had landed; it
+    // simply was not consulted here. Meanwhile `matlab` IS in LAUNCH_LANGUAGES — so
+    // the launch set advertised a language the LSP could never reach, and every
+    // matlab file answered "not in the launch set" for a language that is launched.
+    // `.m` is resolved by the router's own sniffer below (see `languageForPath`),
+    // which keeps ONE owner for the ambiguity instead of a second guess here.
     ".tsx": "tsx",
     ".html": "html",
     ".htm": "html",

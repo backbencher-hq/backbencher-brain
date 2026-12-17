@@ -48,6 +48,9 @@ export type HubRenderOutcome =
       stateJson: string
       staleMarkup: string
       counts: { callers: number; callees: number }
+      /** E12: the symbol this render is ABOUT, so the UI can address the same
+       *  subject again (the refresh control posts it back). */
+      symbol: string
       /** M55.T1 (Truth Rule 2): present when the server rooted a MEMBER target
        *  through its owning declaration. The panel title and the render both
        *  state it — a substitution the user cannot see is a defect. The shape
@@ -100,9 +103,27 @@ export async function renderHubForPanel(
         | { stale: boolean; status: string }
         | null
         | undefined
-      stale = Boolean(marker?.stale)
-      staleStatus = marker?.status ?? "unknown"
+      // E7, MEASURED DEFECT: `stale` was set only from a SUCCESSFUL marker. On a
+      // rejected request the catch set `staleStatus = "unknown"` and left `stale`
+      // at its initial `false`, so the panel rendered a file it could not check as
+      // FRESH — the exact inversion of the contract's §4.3 rule ("unknown counts as
+      // stale: we cannot claim freshness for a file we cannot check. Silence is
+      // guilt"), which src/brain/freshness.ts and status-model.ts both implement
+      // correctly. A missing marker (`null`/`undefined`) had the same effect via
+      // `Boolean(undefined)`.
+      //
+      // The two fields are now derived together so they cannot disagree: anything
+      // other than an explicit `stale:false` with a known status counts as stale.
+      if (marker === null || marker === undefined) {
+        stale = true
+        staleStatus = "unknown"
+      } else {
+        staleStatus = marker.status ?? "unknown"
+        stale = marker.stale === false && staleStatus !== "unknown" ? false : true
+      }
     } catch {
+      // Unanswerable is not fresh. Same rule as an absent marker.
+      stale = true
       staleStatus = "unknown"
     }
   }
@@ -157,7 +178,7 @@ export async function renderHubForPanel(
     staleStatus,
     ...(resolution ? { resolution } : {}),
   })
-  return { ok: true, markup, stateJson, staleMarkup, counts, ...(resolution ? { resolution } : {}) }
+  return { ok: true, markup, stateJson, staleMarkup, counts, symbol: rootName, ...(resolution ? { resolution } : {}) }
 }
 
 function serializeAttr(v: string): string {
@@ -251,14 +272,30 @@ const TOGGLE_SCRIPT = `
 })()
 `
 
+/** Minimal HTML-attribute escaper for a value that came from the index. */
+function escapeHtmlAttr(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+}
+
 function buildHubHtml(outcome: HubRenderOutcome, cspSource: string): string {
   if (outcome.ok) {
     const shell = buildWebviewHtml({ cspSource, stateJson: outcome.stateJson, bodyMarkup: outcome.markup })
+    // E12, MEASURED DEFECT: the protocol owner generates a `requestRefresh`
+    // binding that looks for `[data-hub-refresh]` buttons and posts a
+    // `requestRefresh` message, and `executeHubMessage` has a receiver for it — but
+    // NOTHING in the product ever emitted that attribute (repo-wide grep found the
+    // binding and the receiver, and no sender). So the refresh door was unreachable
+    // from the UI and `requestRefresh` was a message with no producer.
+    //
+    // The control is emitted here, which is the renderer that owns the controls row.
+    // `data-hub-refresh` carries the symbol the panel is showing, so the handler can
+    // re-query the same subject without the webview inventing an identity.
     const controls =
       '<div class="bb-hub-controls">' +
       '<button type="button" data-hub-target="list:file">List (by file)</button>' +
       '<button type="button" data-hub-target="list:caller">List (by caller)</button>' +
       '<button type="button" data-hub-target="tree:none">Call tree</button>' +
+      `<button type="button" data-hub-refresh="${escapeHtmlAttr(outcome.symbol)}">Refresh</button>` +
       "</div>" +
       outcome.staleMarkup
     const withControls = shell.html.replace('<div id="bb-graph-root">', `<div id="bb-graph-root">${controls}`)

@@ -104,9 +104,18 @@ export const VSCODE_LANGUAGE_ID: Record<LaunchLanguage, string> = {
   cpp: "cpp",
   vue: "vue",
   svelte: "svelte",
-  // M29 wave 3 (owner-approved 2026-11-08): VS Code language ids are identity
-  // mappings for these languages, so each maps to itself.
-  tsx: "tsx",
+  // E1, MEASURED DEFECT: the three ids below were identity-mapped ("VS Code
+  // language ids are identity mappings for these languages"), and that premise is
+  // FALSE for exactly these three. Read from the installed VS Code's own builtin
+  // declarations (/usr/share/code/resources/app/extensions/):
+  //   typescript-basics : .tsx -> "typescriptreact"   (NOT "tsx")
+  //   shellscript       : .sh  -> "shellscript"       (NOT "bash")
+  //   make              : .mk  -> "makefile"          (NOT "make")
+  // Because `activationEvents` mirrors this table, `onLanguage:tsx` / `:bash` /
+  // `:make` never fired and the documentSelector never matched: the extension
+  // never ACTIVATED for TypeScript React, Bash or Makefile files, so every bb
+  // feature was absent for three launch languages.
+  tsx: "typescriptreact",
   html: "html",
   css: "css",
   scss: "scss",
@@ -129,9 +138,9 @@ export const VSCODE_LANGUAGE_ID: Record<LaunchLanguage, string> = {
   clojure: "clojure",
   julia: "julia",
   r: "r",
-  bash: "bash",
+  bash: "shellscript",
   powershell: "powershell",
-  make: "make",
+  make: "makefile",
   swift: "swift",
   dart: "dart",
   csharp: "csharp",
@@ -149,6 +158,8 @@ export const VSCODE_LANGUAGE_ID: Record<LaunchLanguage, string> = {
 export type ActivationReport = {
   /** activate() → control returned to the editor (§7.3 regime), ms. */
   activationMs: number
+  /** E5: how long the client start itself took (previously unmeasured). */
+  clientStartMs?: number
   /** activate() → client fully handshaken with the server, ms. */
   handshakeMs?: number
   /** Declared budget from settings at activation time. */
@@ -337,8 +348,9 @@ function workspaceRootOrNull(): string | null {
   return folders[0]!.uri.fsPath
 }
 
-/** Format the honest launch line for the status surface (E3 renders it later;
- *  E1 keeps it as text and in the output channel). */
+/** Format the honest launch line for the status surface (E3 renders it as the
+ *  status item's tooltip). E8 correction: there is no output channel in this
+ *  extension, so that half of the claim is removed rather than left standing. */
 export function describeLaunch(launch: ServerLaunch): string {
   const label: Record<ServerLaunch["kind"], string> = {
     "dist-workspace": "compiled dist (workspace)",
@@ -386,7 +398,8 @@ async function startClient(context: ExtensionContext, report: ActivationReport):
     // Crash evidence, never silence: record WHY the connection closed before
     // delegating to the default handler's semantics. E5's editor leg showed
     // the client stopping mid-session with zero diagnostics — the default
-    // handler swallows the reason into an output channel nobody reads.
+    // handler swallows the reason silently. (E8 correction: this extension has no
+    // output channel, so the reason is surfaced through the status item instead.)
     errorHandler: {
       error: (error, message, count) => {
         const report = activationReport
@@ -469,8 +482,25 @@ export async function activate(context: ExtensionContext): Promise<unknown> {
       return
     }
     const selection = editor.selection
-    const word = editor.document.getText(selection.isEmpty ? editor.document.getWordRangeAtPosition(selection.active) : selection)
-    if (word === undefined || word.length === 0) {
+    // E10, MEASURED DEFECT: `getText(range?)` — when the range argument is
+    // `undefined`, VS Code returns the WHOLE DOCUMENT, not undefined. So on a
+    // cursor that is not on a word, `getWordRangeAtPosition` yields undefined and
+    // this passed the ENTIRE FILE TEXT as the symbol name to the graph panel. The
+    // guard below could not catch it: it tested `word === undefined`, but `word`
+    // was a string (the whole file), so the check was unreachable for the case it
+    // was written for. On a large file that is a multi-megabyte symbol name sent
+    // to the server, and every such click reported "symbol not found" for a reason
+    // nobody could see.
+    //
+    // The range is resolved FIRST and the emptiness test is on the RANGE; text is
+    // only read when there is a real range to read.
+    const range = selection.isEmpty ? editor.document.getWordRangeAtPosition(selection.active) : selection
+    if (range === undefined) {
+      void window.showErrorMessage("Backbencher Graph: place the cursor on a symbol first.")
+      return
+    }
+    const word = editor.document.getText(range)
+    if (word.length === 0) {
       void window.showErrorMessage("Backbencher Graph: place the cursor on a symbol first.")
       return
     }
@@ -556,12 +586,32 @@ export async function activate(context: ExtensionContext): Promise<unknown> {
   // handshake completes asynchronously and is surfaced separately as
   // handshakeMs — the user can act on the editor immediately either way
   // (E2 auto-index runs strictly after this point, non-blocking).
+  //
+  // E5, MEASURED DEFECT: this was
+  //   await Promise.race([clientStart, new Promise((r) => setTimeout(r, 0))])
+  // which resolves on the NEXT MACROTASK regardless of whether `clientStart`
+  // completed. So `activationMs` measured one tick — single-digit milliseconds —
+  // and `withinBudget` was ALWAYS true. The status panel then printed that number
+  // as a measured fact ("activation: 3ms (declared budget 250ms)"): a fabricated
+  // measurement presented as an honest one, which is the §14 Truth Rule 1 defect
+  // in the surface that exists to report truth.
+  //
+  // What §7.3 actually claims is the cost of getting the extension out of the way,
+  // so BOTH halves are now measured and reported separately:
+  //   activationMs  — synchronous work up to the moment control returns to the
+  //                   editor, with the client start NOT awaited (this is the
+  //                   number the budget is about);
+  //   clientStartMs — how long the client start actually took;
+  //   handshakeMs   — when the server handshake completed.
+  // The budget verdict uses `activationMs`, which is now a real elapsed
+  // measurement rather than a race the timer always won.
   const clientStart = startClient(context, report)
-  await Promise.race([clientStart, new Promise((r) => setTimeout(r, 0))])
   report.activationMs = Date.now() - startedAt
   report.withinBudget = report.activationMs <= budgetMs
+  const clientStartBeganAt = Date.now()
   await clientStart.catch(() => {})
   report.handshakeMs = Date.now() - startedAt
+  report.clientStartMs = report.handshakeMs - (clientStartBeganAt - startedAt)
 
   if (report.launch !== null && report.versionOk) {
     statusItem.text = "$(check) bb"
@@ -635,7 +685,12 @@ export function refreshStatus(): void {
     budget: activationReport
       ? { activationMs: activationReport.activationMs, declaredBudgetMs: activationReport.declaredBudgetMs, withinBudget: activationReport.withinBudget }
       : null,
-    index: { phase: autoIndex?.state.phase ?? "no-index" },
+    // E8: carry the failure REASON through, so the tooltip can state it rather
+    // than redirecting the reader to an output channel that was never built.
+    index: {
+      phase: autoIndex?.state.phase ?? "no-index",
+      ...(autoIndex?.state.phase === "failed" ? { error: autoIndex.state.error } : {}),
+    },
     staleness: lastStaleness,
     language: window.activeTextEditor?.document.languageId ?? null,
   }
@@ -664,7 +719,12 @@ export async function showStatusPanel(context?: ExtensionContext): Promise<void>
     budget: activationReport
       ? { activationMs: activationReport.activationMs, declaredBudgetMs: activationReport.declaredBudgetMs, withinBudget: activationReport.withinBudget }
       : null,
-    index: { phase: autoIndex?.state.phase ?? "no-index" },
+    // E8: carry the failure REASON through, so the tooltip can state it rather
+    // than redirecting the reader to an output channel that was never built.
+    index: {
+      phase: autoIndex?.state.phase ?? "no-index",
+      ...(autoIndex?.state.phase === "failed" ? { error: autoIndex.state.error } : {}),
+    },
     staleness: lastStaleness,
     language: window.activeTextEditor?.document.languageId ?? null,
   }

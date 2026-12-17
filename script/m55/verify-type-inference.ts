@@ -137,6 +137,7 @@ const facade = (await import(FACADE)) as {
     f: string, c: string,
     s: { name: string; symbol_type: string; return_type: string | null; line_start: number | null; line_end: number | null; language: string | null },
     r: string | null,
+    stale?: boolean,
   ) => Promise<any>
   ENGINE_CONFIDENCE_FLOOR: number
   MAX_WITNESS_BYTES: number
@@ -505,6 +506,64 @@ await withFacade(
 )
 
 dropScratch()
+
+// ── D4: THE STORED-vs-ENGINE DISAGREEMENT MUST BE RECORDED ────────────────
+//
+// `WithheldReason` declared `"engine-disagrees-with-stored-type"` and NOTHING ever
+// produced it (grep: one occurrence, the type itself). The contract above promises
+// "when the engine disagrees with a stored type ... the disagreement is recorded
+// machine-readably"; the stored branch returned `engine: null` immediately and never
+// ran the engine. A stored type that contradicts the source therefore rendered with
+// no record that two sources disagreed.
+{
+  const d4src = "export function greet(): string {\n  return 'hi'\n}\n"
+  const d4sym = { name: "greet", symbol_type: "function", line_start: 1, line_end: 3, language: "typescript" }
+  const contradicted: any = await facade.resolveTypeLine("/w/f.ts", d4src, d4sym as any, "number")
+  const agreed: any = await facade.resolveTypeLine("/w/f.ts", d4src, d4sym as any, "string")
+  check(
+    "D4: a stored type the engine contradicts still WINS (§15.1)",
+    contradicted?.line?.text === "number" && contradicted?.line?.provenance === "stored",
+    JSON.stringify({ text: contradicted?.line?.text, provenance: contradicted?.line?.provenance }),
+  )
+  check(
+    "D4: and the disagreement is RECORDED with the engine's proposal",
+    contradicted?.line?.engineDisagreement?.reason === "engine-disagrees-with-stored-type" &&
+      typeof contradicted?.line?.engineDisagreement?.text === "string",
+    JSON.stringify(contradicted?.line?.engineDisagreement ?? null),
+  )
+  // ── D5: STALENESS IS AN INPUT, NOT A FIELD ONE CALLER PATCHES ────────────
+  //
+  // Measured defect: every TypeLine carried a hardcoded `stale: false`, and the only
+  // place that ever set it truthfully was the HOVER patching the field after the
+  // call. Every other consumer read `stale: false` for a type derived from a STALE
+  // row. Both row-derived branches (stored AND inferred) must now carry the input —
+  // the inferred path has TWO returns, which is how one of them kept lying.
+  {
+    const d5sym = { name: "greet", symbol_type: "function", line_start: 1, line_end: 3, language: "typescript" }
+    const d5src = "export function greet(): string {\n  return 'hi'\n}\n"
+    const storedStale: any = await facade.resolveTypeLine("/w/f.ts", d5src, d5sym as any, "string", true)
+    const storedFresh: any = await facade.resolveTypeLine("/w/f.ts", d5src, d5sym as any, "string", false)
+    const inferredStale: any = await facade.resolveTypeLine("/w/f.ts", d5src, d5sym as any, null, true)
+    check("D5: a STORED type from a stale row reports stale=true", storedStale?.line?.stale === true, String(storedStale?.line?.stale))
+    check("D5: a STORED type from a fresh row reports stale=false", storedFresh?.line?.stale === false, String(storedFresh?.line?.stale))
+    check(
+      "D5: an INFERRED type from a stale row reports stale=true (both return paths honour it)",
+      inferredStale?.line?.stale === true,
+      String(inferredStale?.line?.stale),
+    )
+    check(
+      "D5: the hover no longer PATCHES the field after the call (patching is how the others stayed wrong)",
+      !readFileSync(path.join(ROOT, "src/lsp/hover.ts"), "utf8").includes("typeLine.stale = stale"),
+      "hover.ts still assigns typeLine.stale after resolveTypeLine",
+    )
+  }
+
+  check(
+    "D4: agreement produces NO disagreement record (the signal is not permanently on)",
+    (agreed?.line?.engineDisagreement ?? null) === null,
+    JSON.stringify(agreed?.line?.engineDisagreement ?? null),
+  )
+}
 
 // --- evidence -------------------------------------------------------------------
 const failed = checks - passed

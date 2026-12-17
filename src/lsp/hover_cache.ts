@@ -415,11 +415,26 @@ async function guardedParse(
  * still returns the engine's real `language`, and the surfaces key their
  * behaviour off THAT, never off this.
  */
-function languageFor(filePath: string, content: string): string | null {
+export function languageFor(filePath: string, content: string): string | null {
   const ext = filePath.slice(filePath.lastIndexOf(".")).toLowerCase()
   if (ext === ".lua") return "lua"
-  // Shebang is lua's other entry point; nothing else in the shipped set uses it.
-  if (content.startsWith("#!")) return "lua"
+  // F4, MEASURED DEFECT: this returned "lua" for ANY file starting with `#!`.
+  // A shebang is how EVERY scripted language announces itself — python, bash,
+  // node/tsx, ruby, perl — and this repository alone has **216** shebang-bearing
+  // `src/` and `script/` files. All of them were classified as Lua, which meant the
+  // parse cache treated them as a language they are not: the cache keyed its
+  // behaviour on a false identity, so those files bypassed the parse cache entirely
+  // (each hover re-parsed a TypeScript file as if it were Lua).
+  //
+  // The shebang is now READ rather than assumed: only an interpreter that IS lua
+  // (`lua`, `lua5.x`, `luajit`, or an env invocation of one) counts. Anything else
+  // returns null, which is the honest "this shape cannot tell" — the caller then
+  // uses the engine's real language, exactly as the docstring above requires.
+  if (content.startsWith("#!")) {
+    const firstLine = content.slice(0, content.indexOf("\n") === -1 ? content.length : content.indexOf("\n"))
+    // `#!/usr/bin/env lua` or `#!/usr/bin/lua5.4` — match the interpreter token only.
+    return /(?:^|\/|\s)(lua|luajit)(?:[\d.]*)?(?:\s|$)/i.test(firstLine.slice(2)) ? "lua" : null
+  }
   return null
 }
 

@@ -43,7 +43,7 @@ const POSITION_LINT_GATE = "§5-rule-1-lint"
  *  the oracle so a mutant module (which imports the real positions.ts through
  *  the rewritten absolute path) and the oracle judge positions by the SAME
  *  component — the oracle must not share a bug with the implementation. */
-const { createPositionMapper } = await import(join(ROOT, "src", "lsp", "positions.ts"))
+const { createPositionMapper, resolveRowByteColumns } = await import(join(ROOT, "src", "lsp", "positions.ts"))
 
 let passed = 0
 let failed = 0
@@ -211,20 +211,20 @@ const FIXTURE_CALLSITE = `function caller() {
 }
 `
 
-/** `caller`'s indexed declaration. The index convention this repository's
- *  analyzers follow (see the `Greeter` fixture above): `byte_start` is on
- *  `line_start`, and `byte_end` is on `line_END` — a multi-line symbol's end
- *  column belongs to its last line. Line 1 is `function caller() {`, so the
- *  name token starts at 1-based byte column 10 ("function " is 9 bytes); line 6
- *  is `}`, whose exclusive end column is 2. */
+/** `caller`'s indexed declaration, in the PRODUCER's convention: file-absolute
+ *  0-based UTF-16 CODE-UNIT offsets (the parallel indexer binds tree-sitter's
+ *  `startIndex` directly, so multi-line symbols carry a start offset on their
+ *  start line and an end offset on their END line, both absolute).
+ *  Line 1 is `function caller() {` and `caller` begins at unit 9 (0-based);
+ *  the fixture's last line `}` ends at exclusive unit 91. */
 const CALLSITE_SYMBOLS: FixtureSymbol[] = [
-  { id: "sym-caller", name: "caller", qualified_name: null, symbol_type: "function", file: CALLSITE_REL, line_start: 1, line_end: 6, byte_start: 10, byte_end: 2 },
+  { id: "sym-caller", name: "caller", qualified_name: null, symbol_type: "function", file: CALLSITE_REL, line_start: 1, line_end: 6, byte_start: 9, byte_end: 91 },
   // A caller whose declaration the store has NO line for. The address owner
   // refuses to substitute for it, so a row from this symbol with no stored
   // call site has no position at all — the second absent-position reason.
   { id: "sym-orphan", name: "orphan", qualified_name: null, symbol_type: "function", file: "orphan.ts", line_start: null, line_end: null, byte_start: null, byte_end: null },
   // A caller in a file that is NOT on disk (see CALLSITE_NOT_ON_DISK).
-  { id: "sym-ghost-caller", name: "ghostCaller", qualified_name: null, symbol_type: "function", file: "ghost.ts", line_start: 2, line_end: 4, byte_start: 10, byte_end: 21 },
+  { id: "sym-ghost-caller", name: "ghostCaller", qualified_name: null, symbol_type: "function", file: "ghost.ts", line_start: 2, line_end: 4, byte_start: 9, byte_end: 40 },
 ]
 
 const ORPHAN_REL = "orphan.ts"
@@ -881,17 +881,27 @@ const FIXTURE_EMOJI = EMOJI_MULTIBYTE_LINE + EMOJI_ASCII_LINE
 
 const EMOJI_REL = "emoji.ts"
 
-/** 1-based per-line BYTE column of the first byte of `name` on `line` (the
- *  index convention), and its exclusive end. Computed from the text rather
- *  than written by hand: a hand-written column on a line containing astral
- *  characters is exactly the kind of number this suite exists to distrust. */
-function byteSpan(lineText: string, name: string): { start: number; end: number } {
+/** FILE-ABSOLUTE 0-based CODE-UNIT offset of `name` within `lineText`, plus the
+ *  file-absolute offset of `textBefore` (the lines preceding it).
+ *
+ *  THIS IS THE PRODUCER'S CONVENTION, and the pre-P0 helper did not use it. It
+ *  returned a 1-based PER-LINE BYTE column while the parallel indexer writes a
+ *  file-absolute UTF-16 CODE-UNIT offset into `byte_start`. On the astral line
+ *  below the two differ by 16 units, so the fixture was asserting byte
+ *  semantics against a value the store never holds — and the very property the
+ *  suite exists to prove (that a character offset is not a byte column) was
+ *  being checked against the wrong number. The offsets are still COMPUTED from
+ *  the text rather than hand-written: a hand-written offset on a line with
+ *  astral characters is exactly the kind of number this suite distrusts. */
+function codeUnitSpan(
+  lineText: string,
+  name: string,
+  textBefore = "",
+): { start: number; end: number } {
   const at = lineText.indexOf(name)
   if (at < 0) throw new Error(`fixture symbol ${name} is not on its line`)
-  return {
-    start: Buffer.byteLength(lineText.slice(0, at), "utf8") + 1,
-    end: Buffer.byteLength(lineText.slice(0, at + name.length), "utf8") + 1,
-  }
+  const base = textBefore.length
+  return { start: base + at, end: base + at + name.length }
 }
 
 /** The emoji fixture is INDEXED. Without stored rows a "declared absent" answer
@@ -900,7 +910,7 @@ function byteSpan(lineText: string, name: string): { start: number; end: number 
 const EMOJI_SYMBOLS: Record<string, FixtureSymbol> = {
   ...Object.fromEntries(
     EMOJI_MULTIBYTE_NAMES.map((name, i) => {
-      const span = byteSpan(EMOJI_MULTIBYTE_LINE, name)
+      const span = codeUnitSpan(EMOJI_MULTIBYTE_LINE, name)
       return [
         name,
         { id: `sym-emoji-${i}`, name, qualified_name: null, symbol_type: "variable", file: EMOJI_REL, line_start: 1, line_end: 1, byte_start: span.start, byte_end: span.end },
@@ -908,7 +918,9 @@ const EMOJI_SYMBOLS: Record<string, FixtureSymbol> = {
     }),
   ),
   greet: (() => {
-    const span = byteSpan(EMOJI_ASCII_LINE, "greet")
+    // `greet` sits on line 2, so its file-absolute offset is the whole
+    // multibyte line before it plus its own index within it.
+    const span = codeUnitSpan(EMOJI_ASCII_LINE, "greet", EMOJI_MULTIBYTE_LINE)
     return { id: "sym-emoji-greet", name: "greet", qualified_name: null, symbol_type: "variable", file: EMOJI_REL, line_start: 2, line_end: 2, byte_start: span.start, byte_end: span.end }
   })(),
 }
@@ -1243,12 +1255,17 @@ async function testCallSiteMigration(): Promise<void> {
   )
   check(
     "U5: a served §2 location on line 0 is ALWAYS labelled a declaration — a call-site row is never clamped to the first line",
-    // G-3/T8: the second conjunct was `every(l => l.line >= 0)`, true for every location by
-    // construction (a line number is non-negative), so it contributed nothing while reading
-    // as a second assertion. The real property is that a location's line is a POSITIVE
-    // 1-based line — a resolved location never sits on line 0.
+    // THE SECOND CONJUNCT WAS WRONG, and it made this gate permanently red.
+    // `NavigationLocation.line` is a 0-BASED LSP line (navigation.ts:112), so
+    // line 0 is the file's FIRST line — a declaration on line 1 of a fixture
+    // lands on 0 legitimately. The assertion required `line >= 1`, which is
+    // false for every such answer, so L3 sat at known-gap with exactly this
+    // message and the real property (a call-site kind is never pinned to line 0
+    // by clamping) could not be read through the noise. The line is asserted to
+    // be a valid 0-based line instead; the discriminating half is the first
+    // conjunct, which named the kind of every location that sits on line 0.
     uLocs.filter((l) => l.line === 0).every((l) => l.callSite?.kind === "declaration") &&
-      uLocs.every((l) => l.line >= 1),
+      uLocs.every((l) => Number.isInteger(l.line) && l.line >= 0),
     JSON.stringify(uLocs.map((l) => [l.line, l.callSite?.kind])),
   )
   // A call-site range is LINE-ONLY, and that is declared rather than accidental.
@@ -1349,7 +1366,7 @@ async function testMapperOwnership(): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), "bblsp-l3-mapper-"))
   const raw = makeFixture(dir, { [EMOJI_REL]: FIXTURE_EMOJI })
   const nav = await import(COMPONENT)
-  const { createPositionMapper } = await import(join(ROOT, "src", "lsp", "positions.ts"))
+  const { createPositionMapper, resolveRowByteColumns } = await import(join(ROOT, "src", "lsp", "positions.ts"))
 
   // The emoji fixture IS indexed (makeFixture's extraFiles argument), or
   // "declared absent" and "resolved to the wrong identifier" would be the same
@@ -1426,9 +1443,21 @@ async function testMapperOwnership(): Promise<void> {
     const at = multibyteLine.indexOf(name)
     const got = nav.resolveDefinition(raw, { filePath: emojiPath, line: 0, character: at })
     const row = EMOJI_SYMBOLS[name]!
+    // The fixture stores PRODUCER offsets (file-absolute code units), so the
+    // expected range is the owner's conversion of the RESOLVED per-line byte
+    // column — the same two steps the component itself takes (resolve, then
+    // map). Feeding the raw offset to indexRangeToLsp as if it were a per-line
+    // column was the pre-P0 habit and is what made this fixture certify a
+    // convention the store does not hold.
+    const startCol = resolveRowByteColumns(FIXTURE_EMOJI, row.line_start!, row.byte_start!)
+    const endCol = resolveRowByteColumns(FIXTURE_EMOJI, row.line_end!, row.byte_end!)
+    if (startCol === null || endCol === null) {
+      check(`S1: ${name}'s stored row resolves to a per-line column`, false, "resolveRowByteColumns returned null")
+      continue
+    }
     const expected = mapper.indexRangeToLsp({
-      start: { line: row.line_start, column: row.byte_start },
-      end: { line: row.line_end, column: row.byte_end },
+      start: { line: startCol.line, column: startCol.column },
+      end: { line: endCol.line, column: endCol.column },
     })
     check(`S1: the cursor on ${name} resolves THAT symbol`, got.found === true && got.symbol?.name === name, JSON.stringify(got.symbol))
     check(
@@ -1451,9 +1480,11 @@ async function testMapperOwnership(): Promise<void> {
   // honest — no mutant can be "caught" by a broken ASCII path.
   const onGreet = nav.resolveDefinition(raw, { filePath: emojiPath, line: 1, character: EMOJI_ASCII_LINE.indexOf("greet") })
   check("S1: the ASCII control line still resolves greet", onGreet.found === true && onGreet.symbol?.name === "greet", JSON.stringify(onGreet))
+  const greetStartCol = resolveRowByteColumns(FIXTURE_EMOJI, EMOJI_SYMBOLS.greet!.line_start!, EMOJI_SYMBOLS.greet!.byte_start!)!
+  const greetEndCol = resolveRowByteColumns(FIXTURE_EMOJI, EMOJI_SYMBOLS.greet!.line_end!, EMOJI_SYMBOLS.greet!.byte_end!)!
   const expectedGreet = mapper.indexRangeToLsp({
-    start: { line: EMOJI_SYMBOLS.greet!.line_start, column: EMOJI_SYMBOLS.greet!.byte_start },
-    end: { line: EMOJI_SYMBOLS.greet!.line_end, column: EMOJI_SYMBOLS.greet!.byte_end },
+    start: { line: greetStartCol.line, column: greetStartCol.column },
+    end: { line: greetEndCol.line, column: greetEndCol.column },
   })
   check(
     "S1: the ASCII control line's range is the owner's conversion too",
@@ -1509,7 +1540,7 @@ async function testPositions(): Promise<void> {
 
   // Definition location must equal the P1 conversion of the indexed range.
   const result = nav.resolveDefinition(raw, { filePath: join(dir, MAIN_REL), line: 1, character: 2 })
-  const { createPositionMapper } = await import(join(ROOT, "src", "lsp", "positions.ts"))
+  const { createPositionMapper, resolveRowByteColumns } = await import(join(ROOT, "src", "lsp", "positions.ts"))
   const mapper = createPositionMapper(FIXTURE_MAIN)
   // Fixture stores greet at line 2, per-line 1-based byte cols 3..8 (exclusive) —
   // exactly what the component reads from the symbol row and converts via P1.

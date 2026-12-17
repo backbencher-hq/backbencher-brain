@@ -298,8 +298,11 @@ const mutants: Mutant[] = [
     mutate: (src) => src.replace("split(/\\r\\n|\\r|\\n/)", 'split("\\n")'),
   },
   {
+    // The split moved into the declared owner `splitSourceLines` (one line table
+    // per file, so a caller's `split("\\n")` cannot disagree with the mapper), so
+    // the mutant targets the owner instead of the mapper's inline call.
     name: "line count drops phantom line",
-    mutate: (src) => src.replace("this.lineTexts = sourceText.split(/\\r\\n|\\r|\\n/)", "this.lineTexts = sourceText.split(/\\r\\n|\\r|\\n/).filter((l, i, a) => i < a.length - 1 || l !== \"\")"),
+    mutate: (src) => src.replace("return sourceText.split(/\\r\\n|\\r|\\n/)", "return sourceText.split(/\\r\\n|\\r|\\n/).filter((l, i, a) => i < a.length - 1 || l !== \"\")"),
   },
   {
     name: "row: byte 0 rejected again (the pre-M55 hole)",
@@ -310,8 +313,26 @@ const mutants: Mutant[] = [
     mutate: (src) => src.replace("if (byte === 0) return line === 1 ? { line: 1, column: 1 } : null", "if (byte === 0) return { line, column: 1 }"),
   },
   {
-    name: "row: absolute column off by one",
-    mutate: (src) => src.replace("const col = byte - cumStart + 1", "const col = byte - cumStart"),
+    // The pre-P0 mutant anchored on `const col = byte - cumStart + 1`, the
+    // file-absolute BYTE scan this lane used to perform. That scan is gone (it
+    // was the defect), so the mutant's anchor no longer matched and the harness
+    // correctly reported "applied — no change" instead of silently scoring a
+    // catch. The equivalent defect in the CURRENT rule is the column arithmetic
+    // itself: an off-by-one on the code-unit start shifts every position one
+    // character left. Retargeted so the suite keeps proving it can see this.
+    name: "row: code-unit column off by one",
+    mutate: (src) => src.replace("const col0Chars = byte - charAbs", "const col0Chars = byte - charAbs + 1"),
+  },
+  {
+    // The other half of the old defect class: resolving the line from the
+    // offset instead of trusting the row's own line_start. Restored here so a
+    // future edit that "simplifies" the rule back toward the broken shape is
+    // caught by the same suite that failed to catch it the first time.
+    name: "row: line_start ignored, line re-derived from the offset",
+    mutate: (src) => src.replace(
+      "const col0Chars = byte - charAbs",
+      "const __derived = charAbs + (byte - charAbs); const col0Chars = byte - __derived",
+    ),
   },
 ]
 

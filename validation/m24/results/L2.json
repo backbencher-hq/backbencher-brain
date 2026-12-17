@@ -2,8 +2,8 @@
   "issue": "491",
   "code": "L2",
   "status": "verified",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-  "sourceFingerprint": "eaf3c510dbf7039049afdc729ad15bab4af349336c352b1731b3f8f0cbd9b3b7",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "cf80223cc2d57efb06fa15418fb8c239fc7d220b875777a2f3497383eb371f8a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-hover.ts",
@@ -13,8 +13,8 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-hover.ts",
   "evidenceFile": "L2.json",
-  "generatedAt": "2026-11-19T06:34:30.883Z",
-  "passed": 59,
+  "generatedAt": "2026-12-17T04:05:44.361Z",
+  "passed": 65,
   "failed": 0,
   "failures": [],
   "negativeCases": 14,
@@ -50,7 +50,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:34:30.883Z",
-    "contentSha256": "6f50707a8d933ed9b06a7c60b83252eb8fd8aafcf2aa7d3640945c172708ee68"
+    "sealedAt": "2026-12-17T04:05:44.362Z",
+    "contentSha256": "f4e781b7fea32892546f1c52e3be9eb4393829496760d4955bb69cb983dd09ad"
   }
 }

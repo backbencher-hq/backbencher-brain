@@ -156,12 +156,31 @@ export function writeT3Workspace(dir: string): void {
 
 /** Byte column (1-based, per-line convention) of `name`'s first byte on its
  *  line — computed from the source, never hand-picked. */
-function byteColumn(symbol: T3Symbol): number {
-  const lines = T3_SOURCES[symbol.file]!.split("\n")
+/**
+ * FILE-ABSOLUTE 0-based CODE-UNIT offset of the symbol's name — the convention
+ * the parallel indexer actually writes (it binds tree-sitter's `startIndex`,
+ * a UTF-16 code-unit offset, straight into `byte_start`).
+ *
+ * This returned a 1-based PER-LINE BYTE column, which is a different coordinate
+ * system that the store never emits. While `resolveRowByteColumns` was reading
+ * offsets as file-absolute bytes the two conventions happened to agree closely
+ * enough on ASCII fixtures, so the mismatch was invisible; once the resolver
+ * became line-anchored and correct (P1), every row in this fixture resolved to
+ * the wrong column and the usage-site assertions went red. The fixture was
+ * describing a store that does not exist.
+ *
+ * The offset is still COMPUTED from the text, never hand-written, and a missing
+ * name still throws rather than silently returning a plausible number.
+ */
+function codeUnitOffset(symbol: T3Symbol): number {
+  const source = T3_SOURCES[symbol.file]!
+  const lines = source.split("\n")
   const line = lines[symbol.line - 1]!
   const at = line.indexOf(symbol.name)
   if (at === -1) throw new Error(`t3 fixture: "${symbol.name}" not on ${symbol.file}:${symbol.line}`)
-  return Buffer.byteLength(line.slice(0, at), "utf8") + 1
+  let charAbs = 0
+  for (let i = 0; i < symbol.line - 1; i++) charAbs += lines[i]!.length + 1
+  return charAbs + at
 }
 
 /**
@@ -197,8 +216,18 @@ export async function seedT3Db(
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   )
   for (const s of T3_SYMBOLS) {
-    const bs = s.unresolvable ? null : byteColumn(s)
-    const be = bs === null ? null : bs + Buffer.byteLength(s.name, "utf8")
+    const bs = s.unresolvable ? null : codeUnitOffset(s)
+    // end offset, in the same unit, on the symbol's END line. These fixture spans
+    // are within one line, so the name's own length is the correct advance; the
+    // unit is code units, not bytes.
+    const endLine = s.line + s.span - 1
+    let endBase = bs
+    if (bs !== null && endLine !== s.line) {
+      const srcLines = T3_SOURCES[s.file]!.split("\n")
+      endBase = 0
+      for (let i = 0; i < endLine - 1; i++) endBase += srcLines[i]!.length + 1
+    }
+    const be = bs === null ? null : endBase! + (endLine === s.line ? s.name.length : 0)
     insSym.run(
       s.id,
       projectId,

@@ -3,10 +3,10 @@
   "code": "P1",
   "milestone": "M24",
   "status": "verified",
-  "checks": 48,
-  "passed": 48,
+  "checks": 49,
+  "passed": 49,
   "failed": 0,
-  "negativeCases": 11,
+  "negativeCases": 12,
   "mutants": [
     {
       "name": "off-by-one line (indexToLsp)",
@@ -59,9 +59,14 @@
       "detail": "caught: byte 0 claimed on a line that is not line 1 (inconsistent row): want null, got {\"line\":2,\"column\":1}"
     },
     {
-      "name": "row: absolute column off by one",
+      "name": "row: code-unit column off by one",
       "caught": true,
-      "detail": "caught: absolute offset inside a later line: want {\"line\":3,\"column\":1}, got {\"line\":3,\"column\":0}"
+      "detail": "caught: absolute offset inside a later line: want {\"line\":3,\"column\":1}, got {\"line\":3,\"column\":2}"
+    },
+    {
+      "name": "row: line_start ignored, line re-derived from the offset",
+      "caught": true,
+      "detail": "caught: per-line column on a later line: want {\"line\":2,\"column\":3}, got {\"line\":2,\"column\":1}"
     }
   ],
   "portability": {
@@ -79,12 +84,12 @@
     "declaredAbsentOses": [
       "win32"
     ],
-    "filesScanned": 190,
-    "spawnSitesJudged": 707,
+    "filesScanned": 191,
+    "spawnSitesJudged": 710,
     "spawnSitesByReach": {
-      "directCallSitesResolvedByName": 285,
-      "localWrapperCallSitesArgumentScanned": 372,
-      "commandComputedAtRuntimeNotJudgedByName": 50
+      "directCallSitesResolvedByName": 286,
+      "localWrapperCallSitesArgumentScanned": 373,
+      "commandComputedAtRuntimeNotJudgedByName": 51
     },
     "findings": [],
     "plantedDefectsCaught": 14,
@@ -93,52 +98,52 @@
       {
         "name": "planted execFileSync sha256sum (the defect that killed this gate)",
         "caught": true,
-        "detail": "caught at line 1394 (non-portable-binary: sha256sum)"
+        "detail": "caught at line 1435 (non-portable-binary: sha256sum)"
       },
       {
         "name": "planted execSync shell sha256sum",
         "caught": true,
-        "detail": "caught at line 1394 (non-portable-binary: sha256sum)"
+        "detail": "caught at line 1435 (non-portable-binary: sha256sum)"
       },
       {
         "name": "planted spawnSync md5sum",
         "caught": true,
-        "detail": "caught at line 1394 (non-portable-binary: md5sum)"
+        "detail": "caught at line 1435 (non-portable-binary: md5sum)"
       },
       {
         "name": "planted spawn of an absent-on-darwin coreutils binary (timeout)",
         "caught": true,
-        "detail": "caught at line 1394 (non-portable-binary: timeout)"
+        "detail": "caught at line 1435 (non-portable-binary: timeout)"
       },
       {
         "name": "planted /proc read inside a shell spawn",
         "caught": true,
-        "detail": "caught at line 1394 (platform-only-path: /proc)"
+        "detail": "caught at line 1435 (platform-only-path: /proc)"
       },
       {
         "name": "planted GNU-only stat -c",
         "caught": true,
-        "detail": "caught at line 1394 (gnu-only-command-form: stat -c)"
+        "detail": "caught at line 1435 (gnu-only-command-form: stat -c)"
       },
       {
         "name": "planted GNU-only sort -V (accepted-but-ignored on BSD)",
         "caught": true,
-        "detail": "caught at line 1394 (gnu-only-command-form: sort -V)"
+        "detail": "caught at line 1435 (gnu-only-command-form: sort -V)"
       },
       {
         "name": "planted GNU-only grep -P",
         "caught": true,
-        "detail": "caught at line 1394 (gnu-only-command-form: grep -P)"
+        "detail": "caught at line 1435 (gnu-only-command-form: grep -P)"
       },
       {
         "name": "planted GNU-only sed -i in-place form (argv shape)",
         "caught": true,
-        "detail": "caught at line 1394 (gnu-only-command-form: sed -i (GNU form))"
+        "detail": "caught at line 1435 (gnu-only-command-form: sed -i (GNU form))"
       },
       {
         "name": "planted sha256sum laundered through a local spawn wrapper",
         "caught": true,
-        "detail": "caught at line 1395 (denylisted-binary-in-spawned-command: sha256sum)"
+        "detail": "caught at line 1436 (denylisted-binary-in-spawned-command: sha256sum)"
       },
       {
         "name": "PRECISION: the same spawn text inside a string literal is not a spawn",
@@ -178,7 +183,7 @@
       },
       {
         "file": "script/m14/elixir-declaration.ts",
-        "line": 224,
+        "line": 228,
         "kind": "gnu-only-command-form",
         "matched": "stat -c",
         "api": "execFileSync",
@@ -193,8 +198,16 @@
         "reason": "GNU stat's --format/-c; BSD stat has no -c (measured: `stat: illegal option -- c`)."
       },
       {
+        "file": "script/m14/powershell-withheld-claim-census.ts",
+        "line": 80,
+        "kind": "gnu-only-command-form",
+        "matched": "stat -c",
+        "api": "execFileSync",
+        "reason": "GNU stat's --format/-c; BSD stat has no -c (measured: `stat: illegal option -- c`)."
+      },
+      {
         "file": "script/m14/tmp/c-audit/census.ts",
-        "line": 445,
+        "line": 446,
         "kind": "non-portable-binary",
         "matched": "nproc",
         "api": "execSync",
@@ -210,7 +223,7 @@
       },
       {
         "file": "script/m30/verify-first-run-hook.ts",
-        "line": 453,
+        "line": 465,
         "kind": "non-portable-binary",
         "matched": "sha256sum",
         "api": "execFileSync",
@@ -218,7 +231,7 @@
       },
       {
         "file": "script/m30/verify-honesty-docs.ts",
-        "line": 240,
+        "line": 261,
         "kind": "non-portable-binary",
         "matched": "sha256sum",
         "api": "execFileSync",
@@ -251,8 +264,8 @@
     ],
     "ok": true
   },
-  "currentCommit": "6351091d3691742cb32cb895767b3d2a39042cb8",
-  "sourceFingerprint": "3ffbd5c625e16383dc9eddca674a9ed6ddf2492212fa2247ec92474330743d25",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "ae7ef5bb37485e975d633d33d50663c21d85829fce43d610a49ccbf516310712",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-positions.ts",
@@ -262,7 +275,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-positions.ts",
   "evidenceFile": "P1.json",
-  "generatedAt": "2026-11-22T22:47:46.623Z",
+  "generatedAt": "2026-12-17T04:05:59.931Z",
   "limitations": [
     "Fixture-based; does not exercise real analyzer output end-to-end (covered by the V1 harness).",
     "resolveRowByteColumns: a file-absolute row whose offset also fits the target line's byte length is still read as per-line (the pre-existing declared ambiguity in the function header). Only byte 0 — impossible as a 1-based per-line column — is disambiguated. Removing the ambiguity for real rows needs a writer-side convention flag (indexer lane); found and reported by M55.T2.",
@@ -276,7 +289,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-22T22:47:46.624Z",
-    "contentSha256": "053f8669db59d9d22ea8cf63ba0e3a735faed2886aed6a53303e4119a14e1666"
+    "sealedAt": "2026-12-17T04:05:59.931Z",
+    "contentSha256": "eed25ce7d19aaa593a6e0cc1a9be4f09296230c920ba9f9acc887a934c78c8ff"
   }
 }

@@ -65,7 +65,7 @@
 import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
 import { checkFileFreshness } from "../brain/freshness";
-import { createPositionMapper, resolveRowByteColumns } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, PositionError, type LspRange } from "./positions";
 import {
   LAUNCH_LANGUAGES,
   isLaunchLanguage,
@@ -394,10 +394,27 @@ function symbolRanges(
   const endCol = resolveRowByteColumns(sourceText, row.line_end, row.byte_end);
   if (startCol === null || endCol === null) return null;
   const mapper = createPositionMapper(sourceText);
-  const selection = mapper.indexRangeToLsp({
-    start: { line: startCol.line, column: startCol.column },
-    end: { line: endCol.line, column: endCol.column },
-  });
+  let selection: LspRange;
+  try {
+    selection = mapper.indexRangeToLsp({
+      start: { line: startCol.line, column: startCol.column },
+      end: { line: endCol.line, column: endCol.column },
+    });
+  } catch (error) {
+    // A CONVERSION THAT THROWS MUST NOT KILL THE WHOLE DOCUMENT SYMBOL ANSWER.
+    //
+    // `indexRangeToLsp` refuses a column that lands inside a surrogate pair (by
+    // design — it will not snap to a neighbour). Before this guard the
+    // PositionError escaped `symbolRanges` -> `documentSymbols` -> dispatch and
+    // the client received JSON-RPC -32603 InternalError, i.e. the file's ENTIRE
+    // symbol tree disappeared because ONE row's column was unplaceable. Measured
+    // at ce2f3e0f4: 38 of 120 sampled real files failed this way.
+    //
+    // The row is not fabricated and not guessed: it becomes a declared omission,
+    // which is the §15.3 rule the caller already implements for this same case.
+    if (error instanceof PositionError) return null;
+    throw error;
+  }
   const range: SymbolRange = {
     line: selection.start.line,
     character: selection.start.character,

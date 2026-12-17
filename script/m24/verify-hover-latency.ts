@@ -31,8 +31,13 @@ import { execSync, spawn } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import * as os from "node:os"
+import { fileURLToPath } from "node:url"
 
-const ROOT = path.resolve(import.meta.dir, "..", "..")
+// `import.meta.dir` is a Bun/module-shim convenience that is `undefined` under
+// tsx, so `path.resolve(undefined, ...)` threw ERR_INVALID_ARG_TYPE before this
+// gate could run a single check. `import.meta.dirname` is Node-native and
+// tsx-safe; the fileURLToPath form is the same owner every sibling gate uses.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const SCRATCH = path.join(ROOT, ".tmp-lead", "hover-latency")
 const KEEP = process.argv.includes("--keep")
 const QUICK = process.argv.includes("--quick")

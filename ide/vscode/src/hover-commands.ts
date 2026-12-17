@@ -195,12 +195,33 @@ function register(ctx: vscode.ExtensionContext, deps: HoverActionDeps): void {
       await revealLocation(args)
       // Three-way native handoff (primary): the editor's own references view
       // takes the click where it works.
-      let handoff: NativeHandoffResult = "ok"
-      try {
-        const taken = await vscode.commands.executeCommand("editor.action.referencesTrigger")
-        if (taken === false) handoff = "unavailable"
-      } catch {
-        handoff = "threw"
+      //
+      // E4, MEASURED DEFECT: this called `editor.action.referencesTrigger`, which
+      // VS CODE DOES NOT HAVE. Checked against the installed workbench bundle
+      // (/usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js):
+      // `editor.action.referencesTrigger` appears ZERO times; `editor.action.goToReferences`
+      // appears six. So the handoff threw on every click, `handoff` was "threw", and
+      // the native references view was never reached — the feature's PRIMARY door was
+      // dead code on every machine, leaving only the fallback.
+      //
+      // The resolved command list is tried in preference order so an editor whose
+      // build ships a different id still gets a native surface; the loop is what
+      // makes "unavailable" truthful rather than assumed.
+      const REFERENCES_COMMANDS = ["editor.action.goToReferences", "references-view.findReferences"]
+      let handoff: NativeHandoffResult = "unavailable"
+      for (const commandId of REFERENCES_COMMANDS) {
+        try {
+          // Executing without throwing means the door EXISTS and took the click.
+          // A `false` return means the command ran and declined (no references at
+          // this position) — still a real answer, not an unavailable door, so the
+          // return value is deliberately not consulted. Only a throw means the id
+          // is unknown here.
+          await vscode.commands.executeCommand(commandId)
+          handoff = "ok"
+          break
+        } catch {
+          handoff = "threw"
+        }
       }
       const resolved = resolveUsageFallback(args, handoff)
       if (resolved.surface === "native-references") {

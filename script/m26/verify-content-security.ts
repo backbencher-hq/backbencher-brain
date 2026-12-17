@@ -75,6 +75,49 @@ async function main(): Promise<void> {
   }
   // Zero executable script tags in the emitted document (nonce-less script
   // tags are blocked by CSP; there are none at all in the shell).
+  // ── E6: THE STATE BLOCK MUST BE READABLE JSON, AND UNBREAKABLE ──────────────
+  //
+  // Measured defect: the payload was `escapeHtml(stateJson)` inside
+  // `<script type="application/json">`, so it rendered as `{&quot;…` and NO JSON
+  // parser could read it — the "auditable state" slot in every panel was dead.
+  // The correct rule is JSON-unicode escaping of `<`, `>` and `&` only: the payload
+  // stays valid JSON, and a `</script>` inside a stored string cannot close the
+  // element. Both halves are asserted, because either alone is a bug.
+  {
+    const stateJson = JSON.stringify({ symbol: "greet", n: 3 })
+    const { html } = buildWebviewHtml({ cspSource: "vscode-webview://test", stateJson })
+    const block = /<script[^>]*id="bb-state"[^>]*>([\s\S]*?)<\/script>/.exec(html)
+    let parsed: unknown = null
+    let parseError = ""
+    try {
+      parsed = block === null ? null : JSON.parse(block[1]!)
+    } catch (error) {
+      parseError = (error as Error).message
+    }
+    check(
+      "E6: the panel's state block is PARSEABLE JSON (the auditable slot a consumer can actually read)",
+      block !== null && parsed !== null && parseError === "",
+      parseError === "" ? "no id=bb-state block found" : parseError,
+    )
+    // The hostile payload: a stored symbol name that tries to end the script block.
+    const hostile = JSON.stringify({ symbol: "</script><img src=x onerror=alert(1)>" })
+    const hostileHtml = buildWebviewHtml({ cspSource: "vscode-webview://test", stateJson: hostile }).html
+    const hostileBlocks = [...hostileHtml.matchAll(/<script[^>]*id="bb-state"[^>]*>([\s\S]*?)<\/script>/g)]
+    let hostileParsed: { symbol?: string } | null = null
+    try {
+      hostileParsed = hostileBlocks[0] === undefined ? null : (JSON.parse(hostileBlocks[0][1]!) as { symbol?: string })
+    } catch {}
+    check(
+      "E6: a `</script>` inside a stored string cannot terminate the state block",
+      hostileBlocks.length === 1 && !hostileHtml.includes("<img src=x"),
+      `${hostileBlocks.length} state blocks; injected markup present=${hostileHtml.includes("<img src=x")}`,
+    )
+    check(
+      "E6: and the hostile string still ROUND-TRIPS through the state block (escaping is lossless)",
+      hostileParsed?.symbol === "</script><img src=x onerror=alert(1)>",
+      JSON.stringify(hostileParsed),
+    )
+  }
   const { html: docHtml, nonce, csp: docCsp } = buildWebviewHtml({ cspSource: "vscode-webview://test", stateJson: "{}" })
   check("G2: no script-executable payload in the shell (JSON-state script only)", (docHtml.match(/<script/g) ?? []).length === 1 && docHtml.includes('type="application/json"'))
   check("G3: nonce is per-render and wired into CSP + script tag", docCsp.includes(`'nonce-${nonce}'`) && docHtml.includes(`nonce="${nonce}"`))
@@ -104,9 +147,13 @@ async function main(): Promise<void> {
       probe: (m) => m.cspFor("n", "x").includes("unsafe-inline") || m.cspFor("n", "x").includes("default-src *"),
     },
     {
-      name: "M3 raw markdown injection",
-      from: "  const safeState = escapeHtml(options.stateJson)",
-      to: "  const safeState = options.stateJson",
+      // E6 changed how the payload is escaped (JSON unicode escapes for <, > and &
+      // instead of HTML entities, which are meaningless inside a script element and
+      // made the block unparseable). The mutant's PURPOSE is unchanged: embed the
+      // payload RAW so a breakout sequence survives into the document.
+      name: "M3 raw state injection (payload embedded unescaped)",
+      from: '    return options.stateJson\n      .replace(/</g, "\\\\u003c")\n      .replace(/>/g, "\\\\u003e")\n      .replace(/&/g, "\\\\u0026")',
+      to: "    return options.stateJson",
       probe: (m) => {
         const { html } = m.buildWebviewHtml({ cspSource: "x", stateJson: JSON.stringify({ hover: "**<img src=x onerror=alert(1)>**" }) })
         return html.includes("<img src=x onerror=alert(1)>") // raw payload embedded

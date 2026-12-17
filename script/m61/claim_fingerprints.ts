@@ -135,6 +135,12 @@ export const CLAIM_COVERAGE: Readonly<Record<string, ClaimDeclaration>> = {
   "m24.P1": { covers: ["script/m24/verify-positions.ts", "src/lsp/positions.ts", "script/m24/portability.ts", "script/m24/verify-hover.ts"] },
   "m24.P2": { covers: ["script/m24/verify-freshness.ts", "src/brain/freshness.ts", "src/lsp/freshness.ts", "script/m24/portability.ts"] },
   "m24.POSITION-OWNERSHIP": { covers: ["script/m24/verify-position-arithmetic.ts", "src/lsp/navigation.ts", "script/m24/no-inline-position-arithmetic.ts"] },
+  // The REAL-INDEX oracle exists because every other gate in this lane seeds its
+  // own fixtures with Buffer.byteLength offsets (the byte convention) while the
+  // parallel indexer writes UTF-16 code-unit offsets. A gate that constructs its
+  // inputs in the wrong unit cannot fail on a unit error, so this claim's subject
+  // matter is deliberately the PRODUCER and the WIRE, not a hand-seeded table.
+  "m24.REAL-INDEX-POSITIONS": { covers: ["script/m24/verify-real-index-positions.ts", "src/lsp/positions.ts", "src/lsp/server.ts"] },
   "m24.V1": { covers: ["script/m24/verify-harness.ts", "src/lsp/server.ts", "script/m24/lsp_harness.ts"] },
   "m24.X1": { covers: ["script/m24/verify-closure.ts", "docs/m24/TOOL-DOC.md", "script/m24/verify-call-hierarchy.ts", "script/m24/verify-docs.ts", "script/m24/verify-freshness.ts", "script/m24/verify-harness.ts", "script/m24/verify-hover.ts", "script/m24/verify-navigation.ts", "script/m24/verify-positions.ts", "script/m24/verify-server.ts", "script/m24/verify-symbols.ts"] },
   "m26.A1": { covers: ["script/m26/verify-polyglot-e2e.ts", "src/ast/parallel-indexer.ts", "src/cli/index.ts", "src/lsp/cross_language_hover.ts"] },

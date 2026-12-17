@@ -65,7 +65,7 @@
 
 import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
-import { createPositionMapper, resolveRowByteColumns, PositionError } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, splitSourceLines, PositionError } from "./positions";
 // M62 §2: the ONE owner of what a stored call-site line IS. This module does
 // not classify a stored line, does not decide whether it may be shown, and
 // does not convert its line base — it reads the column exactly once, hands the
@@ -727,7 +727,7 @@ export function edgeLocationDetailed(
   } else {
     try {
       sourceText = readFileSync(path, "utf8");
-      const lines = sourceText.split("\n");
+      const lines = splitSourceLines(sourceText);
       sourceCache?.set(path, { text: sourceText, lines })
     } catch (error) {
       sourceCache?.set(path, { readError: (error as Error).message })
@@ -745,7 +745,7 @@ export function edgeLocationDetailed(
       };
     }
   }
-  const lines = cachedLines ?? sourceText.split("\n");
+  const lines = cachedLines ?? splitSourceLines(sourceText);
   const startCol = resolveRowByteColumns(sourceText, lineStart, byteStart, lines);
   const endCol = resolveRowByteColumns(sourceText, lineEnd, byteEnd, lines);
   if (startCol === null || endCol === null) {
@@ -809,7 +809,31 @@ export function resolveReferences(
   if (languageGate !== null) {
     return referencesAbsent(languageGate, limit);
   }
-  const symbol = findIndexedSymbol(raw, request.filePath, request.line, request.character);
+  // THE SAME RESOLVER ORDER AS `textDocument/definition` (A5).
+  //
+  // Definition resolves REFERENCE-FIRST: the symbol NAMED at the cursor, falling
+  // back to the enclosing indexed symbol. References used to resolve
+  // CONTAINMENT-FIRST (`findIndexedSymbol` alone), so on `g.greet(` the two
+  // surfaces disagreed about which symbol the cursor was even on — definition
+  // opened `greet` while references listed `main`'s references. Worse, when
+  // containment found nothing but a workspace-unique symbol was named under the
+  // cursor, references answered `not_indexed` with an empty list: an answer that
+  // reads as "this symbol has no references" when the true fact is "we resolved
+  // a different symbol". One cursor, one symbol, both surfaces.
+  // THE SAME RESOLVER ORDER AS `textDocument/definition` (A5).
+  //
+  // Definition resolves REFERENCE-FIRST: the symbol NAMED at the cursor, falling
+  // back to the enclosing indexed symbol. References used to resolve
+  // CONTAINMENT-FIRST (`findIndexedSymbol` alone), so on `g.greet(` the two
+  // surfaces disagreed about which symbol the cursor was even on — definition
+  // opened `greet` while references listed `main`'s references. Worse, when
+  // containment found nothing but a workspace-unique symbol was named under the
+  // cursor, references answered `not_indexed` with an empty list: an answer that
+  // reads as "this symbol has no references" when the true fact is "we resolved
+  // a different symbol". One cursor, one symbol, both surfaces.
+  const symbol =
+    findNamedSymbolAtPosition(raw, request.filePath, request.line, request.character) ??
+    findIndexedSymbol(raw, request.filePath, request.line, request.character);
   if (symbol === null) {
     return referencesAbsent({ ...notIndexedAbsence(request.filePath), totalCount: 0 }, limit);
   }

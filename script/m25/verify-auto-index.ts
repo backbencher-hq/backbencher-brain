@@ -68,6 +68,7 @@ const {
   bucketFor,
   SCALE_SCAN_CAP,
   createAutoIndexMachine,
+  resolveIndexEntry,
   realRunner,
 } = mod as {
   projectIdForRoot: (root: string) => string
@@ -323,6 +324,88 @@ try {
   check("G9: consent dialog requires an explicit grant (no indexing on dismissal)", extSource.includes('choice !== "Index now"') && extSource.includes("no indexing without explicit consent"))
   check("G9: progress surface wires a working cancel", extSource.includes("onCancellationRequested") && extSource.includes("machine.cancel()"))
 
+    // ── E9: THE CONSENT COUNT MUST BE DERIVED, NOT A HAND LIST ─────────────
+    //
+    // Measured defect: `LAUNCH_LANGUAGE_EXTS` was nine hand-written extensions
+    // against a fifty-two-language launch set, and the consent prompt presents the
+    // resulting file count as the scale of the index being approved — so the number
+    // was wrong by roughly 5x on any polyglot repo, and it under-counted the cost of
+    // the action being consented to. The fix delegates to the launch-set OWNER
+    // (`languageForPath`), so a language added there is counted here with no second
+    // list, and the count cannot drift from what bb actually indexes.
+    check(
+      "E9: the auto-index extension test delegates to the launch-set owner (no second list)",
+      readFileSync(SRC, "utf8").includes("languageForPath("),
+      "auto-index.ts carries its own extension list instead of asking the owner",
+    )
+    check(
+      "E9: a polyglot sample the old nine-extension list MISSED is now counted",
+      ["py", "rs", "go", "rb", "php", "lua", "ex", "dart", "swift", "r", "sql"].every((ext) =>
+        (mod as { isIndexableFile: (n: string) => boolean }).isIndexableFile(`a.${ext}`),
+      ),
+      "a launch language is not counted by the indexability predicate",
+    )
+    check(
+      "E9: a NON-launch extension is still refused (the predicate is not just 'any file')",
+      !(mod as { isIndexableFile: (n: string) => boolean }).isIndexableFile("a.exe") &&
+        !(mod as { isIndexableFile: (n: string) => boolean }).isIndexableFile("README"),
+      "the predicate accepts files the index would not take",
+    )
+
+  // --- E2: THE SPAWN TARGET MUST EXIST -------------------------------------
+  //
+  // The flow below is proven with an INJECTED runner, which cannot see the one
+  // thing that made the shipped feature useless: the machine spawned
+  // `path.join(__dirname, "index.js")` and the extension build never produces
+  // that file (it writes dist/extension.js, dist/server/**, dist/wasm/**,
+  // dist/test/**). `spawn` therefore failed on every real install and "Index
+  // now" could not index anything, reporting only "bb index exited unknown".
+  // These legs test the RESOLVER that decides what to spawn, including the
+  // declared-absence path.
+  {
+    const present = (p: string): boolean =>
+      p.endsWith("/dist/cli/index.js") || p.endsWith("/.bb/bin/bb") || p === "/opt/bb"
+    const nothing = (): boolean => false
+    const a = resolveIndexEntry({ extensionDistDir: "/ext/dist", configuredCliPath: "/opt/bb", workspaceRoot: "/ws" }, present)
+    check(
+      "E2: a configured bb.cliPath is preferred (the user's own install wins)",
+      a !== null && a.kind === "script" && (a as { path: string }).path === "/opt/bb",
+      JSON.stringify(a),
+    )
+    const b = resolveIndexEntry({ extensionDistDir: "/ext/dist", workspaceRoot: "/ws" }, present)
+    check(
+      "E2: the BUNDLED CLI is found at <ext>/dist/cli/index.js",
+      b !== null && b.kind === "script" && (b as { path: string }).path.endsWith("/dist/cli/index.js"),
+      JSON.stringify(b),
+    )
+    const c = resolveIndexEntry({ extensionDistDir: "/ext/dist", workspaceRoot: "/ws" }, nothing)
+    check(
+      "E2: with no bundled CLI the resolver degrades to `bb` on PATH — never to a path that cannot exist",
+      c !== null && c.kind === "path-bin" && (c as { bin: string }).bin === "bb",
+      JSON.stringify(c),
+    )
+    check(
+      "E2: the OLD target (`<ext>/dist/index.js`) is never resolved as a script",
+      !(c !== null && c.kind === "script" && (c as { path: string }).path === "/ext/dist/index.js"),
+      JSON.stringify(c),
+    )
+    // THE WIRING, not only the resolver. The legs above prove `resolveIndexEntry`
+    // behaves; they cannot see whether the MACHINE actually calls it. This
+    // assertion is the one that fails if the machine regresses to the original
+    // spawn target, which is the defect that shipped.
+    const machineSrc = readFileSync(SRC, "utf8")
+    check(
+      "E2: the machine RESOLVES its index entry instead of hard-coding __dirname/index.js",
+      machineSrc.includes("resolveIndexEntry(") && !/realRunner\(path\.join\(__dirname, "index\.js"\)\)/.test(machineSrc),
+      "auto-index.ts still spawns ${__dirname}/index.js, which the extension build never produces",
+    )
+    check(
+      "E2: an unresolvable entry is DECLARED, never spawned as a missing path",
+      machineSrc.includes("No bb index entry could be resolved"),
+      "the machine has no declared-absence branch for a missing index entry",
+    )
+  }
+
   // --- G8: mutants (the suite can fail) -------------------------------------
   // Each probe is serialized into a child process. It must be self-contained:
   // every dependency arrives via the serialized PRELUDE (workspace path,
@@ -417,7 +500,16 @@ try {
       continue
     }
     const mutantPath = path.join(tmp, `auto-index.mutant.${mutantsTotal}.ts`)
-    writeFileSync(mutantPath, mutated)
+    // The clone lives in a temp dir, so a RELATIVE import that resolves from
+    // ide/vscode/src no longer resolves from there — and a module that fails to
+    // load is silently scored as "SURVIVED" (empty stdout), which would hide a real
+    // caught mutant. Every relative import is rewritten to its absolute ROOT path
+    // before the clone is written.
+    const mutatedResolved = mutated.replace(/from "(\.[^"]+)"/g, (whole, spec: string) => {
+      const abs = path.resolve(path.dirname(SRC), spec)
+      return `from ${JSON.stringify(abs)}`
+    })
+    writeFileSync(mutantPath, mutatedResolved)
     const probeScript = path.join(tmp, `probe.${mutantsTotal}.mts`)
     writeFileSync(
       probeScript,

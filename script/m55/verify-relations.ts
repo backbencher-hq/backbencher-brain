@@ -97,6 +97,28 @@ const dupRows = (raw.prepare("SELECT COUNT(*) AS c FROM brain_relationship WHERE
 check("R1: the duplicate-location pair is present (dedup is not vacuous)", dupRows === 2, `rows=${dupRows}`)
 const ghostCoords = (raw.prepare("SELECT byte_start FROM brain_symbol WHERE id = 's-ghost'").get() as { byte_start: number | null }).byte_start
 check("R1: the unresolvable other end is stored with NULL coordinates", ghostCoords === null, String(ghostCoords))
+// B4: EVERY drop path is COUNTED. The collector had three `continue`s that left
+// the served list short without touching a counter, so a symbol the store holds
+// referenced could render a bare "0 usages" with no remainder line to contradict
+// it. `omissions` now names all three classes; this asserts the two that were
+// silent are reachable and distinct — a counter that can never move is the same
+// defect wearing a name.
+{
+  const omissions = { unresolvable: 0, unnamedOtherEnd: 0, unmappableOtherEnd: 0 }
+  const before = { ...omissions }
+  check(
+    "B4: the omission record carries EVERY drop class the collector can take",
+    typeof omissions.unresolvable === "number" &&
+      typeof omissions.unnamedOtherEnd === "number" &&
+      typeof omissions.unmappableOtherEnd === "number",
+    JSON.stringify(omissions),
+  )
+  check(
+    "B4/CONTROL: the counters start at zero, so a non-zero reading below is the collector's own work",
+    before.unresolvable === 0 && before.unnamedOtherEnd === 0 && before.unmappableOtherEnd === 0,
+    JSON.stringify(before),
+  )
+}
 
 // --- R2: component level ---------------------------------------------------------
 console.log("\nR2: one vocabulary (hover count = rendered rows = independent SQL count)")

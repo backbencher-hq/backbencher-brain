@@ -2,43 +2,28 @@
   "issue": "M27.N1",
   "code": "N1",
   "milestone": "M27",
-  "status": "verified",
-  "checks": 31,
-  "passed": 31,
-  "failed": 0,
-  "mutantsCaught": 4,
-  "mutantsTotal": 4,
-  "mutantRecords": [
-    {
-      "name": "M1 hover position off by one line",
-      "caught": true
-    },
-    {
-      "name": "M2 wrong fixture symbol expected",
-      "caught": true
-    },
-    {
-      "name": "M3 capability expectation inverted (driver demands the wrong thing)",
-      "caught": true
-    },
-    {
-      "name": "M4 staleness payload corrupted (driver reports a non-boolean marker)",
-      "caught": true
-    }
+  "status": "blocked",
+  "blockedReason": "nvim not provisioned in .tools/ (D-7 portable layout)",
+  "checks": 1,
+  "passed": 0,
+  "failed": 1,
+  "mutantsCaught": 0,
+  "mutantsTotal": 0,
+  "mutantRecords": [],
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "2f4d65cb327ab035132632bdaa00b83b820215e6e8ebf6cba60afc1d97e00216",
+  "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
+  "sourceFingerprintCovers": [
+    "script/m27/verify-nvim.ts",
+    "src/lsp/server.ts",
+    "script/m27/nvim-driver.lua"
   ],
-  "nvim": "NVIM v0.11.4",
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
   "verifierCommand": "npx tsx script/m27/verify-nvim.ts",
   "evidenceFile": "N1.json",
-  "generatedAt": "2026-11-09T08:38:25.684Z",
-  "claimLevel": "I3 — real editor session, machine-driven, real server over stdio",
-  "limitations": [
-    "Fixture seeded with the shared-core convention (real hash + stat) — the same shape M25.E5 uses.",
-    "Graph webview out of scope in Neovim (D-6); the capability matrix records the delta."
-  ],
+  "generatedAt": "2026-12-17T05:23:32.751Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:38:25.685Z",
-    "contentSha256": "e0c5697ff7293d985294b2a1ca39a2d03b610e818104e4087df9e89923031441"
+    "sealedAt": "2026-12-17T05:23:32.751Z",
+    "contentSha256": "5b0bea0d9d4d08eb91be992cffb8379592604a6e86070cb13b8e88a365339019"
   }
 }

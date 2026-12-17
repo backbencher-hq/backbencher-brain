@@ -3,14 +3,14 @@
   "code": "U4",
   "milestone": "M44",
   "status": "verified",
-  "checks": 25,
-  "passed": 25,
+  "checks": 28,
+  "passed": 28,
   "failed": 0,
   "failures": [],
   "mutantsCaught": 4,
   "mutantsTotal": 4,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "ab5b5be5792fbde88c0b0693de0ebf6f7175bc51268f6383b9e8ae65fa59a76d",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "a2e7a6efef6adec8ca38965334e487cb7053b66be837cb946c031f62449af83a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m44/verify-legend.ts",
@@ -25,7 +25,7 @@
   ],
   "verifierCommand": "npx tsx script/m44/verify-legend.ts",
   "evidenceFile": "U4.json",
-  "generatedAt": "2026-11-09T09:06:43.750Z",
+  "generatedAt": "2026-12-17T04:22:06.171Z",
   "fixture": {
     "root": "Widget (file-1:Widget)",
     "duplicated": "make -> Widget carries calls + instantiates (3 caller rows, 2 caller groups)"
@@ -44,7 +44,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:06:43.750Z",
-    "contentSha256": "916c1eb53c9f82a19cf95c9878498dddee86807de71cfb631aba3b3a271b189c"
+    "sealedAt": "2026-12-17T04:22:06.172Z",
+    "contentSha256": "e8f489d50db95925f38adf3c1aedf84456d74b74a699118ce859854fbe7ac04b"
   }
 }

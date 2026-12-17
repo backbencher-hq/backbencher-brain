@@ -67,6 +67,20 @@ export const GRAPH_MODE_GRAPH = "graph"
 export const GRAPH_MODE_USAGES = "usages"
 export const HUB_USAGES_MAX_DEPTH = 5
 
+/**
+ * The depth a request will ACTUALLY traverse at.
+ *
+ * C8: the usages (hub) profile declares `HUB_USAGES_MAX_DEPTH`, and a caller that
+ * omits `maxDepth` gets that cap — not whatever the engine defaults to. Written as
+ * a function because the value has two consumers (the walk, and the response's
+ * declaration of what was asked for); a computed-then-discarded local is how the
+ * two drifted apart in the first place.
+ */
+export function resolveRequestedDepth(params: GraphRequestParams): number | undefined {
+  if (typeof params.maxDepth === "number") return params.maxDepth
+  return params.mode === GRAPH_MODE_USAGES ? HUB_USAGES_MAX_DEPTH : undefined
+}
+
 /** Declared graph-request failure. The `bb/graph:` prefix is the machine
  *  contract: clients match on it to distinguish declared errors from bugs. */
 export class GraphRequestError extends Error {
@@ -130,7 +144,15 @@ async function resolveTraversalRoot(
   const file = typeof params.file === "string" && params.file.length > 0 ? params.file : undefined
   const opts = () => ({
     direction: (params.direction as "callers" | "callees" | "both" | undefined) ?? (params.mode === GRAPH_MODE_USAGES ? "both" : undefined),
-    maxDepth: params.maxDepth as number | undefined,
+    // C8, MEASURED DEFECT: this forwarded `params.maxDepth` alone. In USAGES mode
+    // the caller normally sends no maxDepth (the hub wants its profile), so the walk
+    // received `undefined` and used the ENGINE's default depth — while
+    // `computeRequestedDepth()` below computed the declared hub cap of 5 and threw
+    // it away. The module's own comment says "the cap is enforced below, never
+    // trusted to the caller", and nothing enforced it: a hub query could walk to
+    // the engine's default depth on a dense graph. The resolved depth is now the
+    // single source, so the profile cannot be bypassed by omitting a field.
+    maxDepth: resolveRequestedDepth(params),
     relationshipTypes: params.relationshipTypes as string[] | undefined,
     includeCrossLanguage: params.includeCrossLanguage as boolean | undefined,
   })
@@ -172,7 +194,23 @@ async function resolveTraversalRoot(
       // wrapped: any other engine failure is still thrown untouched, because
       // prefixing a real bug would mislabel it as expected behaviour.
       const detail = error instanceof Error ? error.message : String(error)
-      if (/^Symbol '.+' not found$/.test(detail)) {
+      // C13, MEASURED DEFECT: the pattern was ANCHORED AT BOTH ENDS
+      // (`/^Symbol '.+' not found$/`), so it matched only the engine's exact current
+      // wording. Any DECORATED variant — `Symbol 'x' not found (ambiguous)`,
+      // `Symbol 'x' not found in project p`, a trailing hint added later — escaped
+      // this branch UNPREFIXED, and the transport doc's promise ("every failure
+      // throws with the `bb/graph:` prefix") is exactly what clients match on to
+      // tell a declared answer from a bug. The one message form that exists today
+      // is the reason it has not bitten yet: the first time the engine adds a
+      // qualifier, a declared not-found silently becomes unclassifiable.
+      //
+      // The shape is now matched anywhere in the message, which is still narrow
+      // enough to be safe: it requires the literal `Symbol '<name>' not found`
+      // phrase, so a TypeError or an assertion failure cannot match it. The
+      // "never wrap a real bug" property is preserved by that literality, not by
+      // the end-anchor. (`.+?` keeps the quote pairing tight so a message
+      // containing two such phrases still matches as one.)
+      if (/Symbol '.+?' not found/.test(detail)) {
         throw new GraphRequestError(
           `bb/graph: symbol '${params.symbol}' not found — no graph exists (declared error; run \`bb index\` or check the name)`,
         )
@@ -217,7 +255,8 @@ export async function handleGraphRequest(
   // unless the caller overrides, depth capped at the W5 impact cap. The cap
   // is enforced below, never trusted to the caller.
   const effectiveDirection = (params.direction as "callers" | "callees" | "both" | undefined) ?? (params.mode === GRAPH_MODE_USAGES ? "both" : undefined)
-  const requestedDepth = params.maxDepth === undefined && params.mode === GRAPH_MODE_USAGES ? HUB_USAGES_MAX_DEPTH : (params.maxDepth as number | undefined)
+  // (the depth this request will actually use is `resolveRequestedDepth(params)`,
+  // called by the traversal options above — one decision, not two)
   if (
     params.maxDepth !== undefined &&
     (typeof params.maxDepth !== "number" || !Number.isInteger(params.maxDepth) || params.maxDepth < 1 || params.maxDepth > 10)

@@ -99,6 +99,9 @@ export interface StatusInput {
     phase: "idle" | "ready" | "awaiting-consent" | "estimating" | "indexing" | "cancelled" | "failed" | "no-index"
     filesDone?: number
     filesTotal?: number
+    /** E8: the failure reason, so the tooltip can state it instead of pointing at
+     *  a surface that does not exist. */
+    error?: string
   }
   /** staleness of the active file; null when no active editor */
   staleness: StaleMarkerInput | null
@@ -180,7 +183,22 @@ export function renderStatus(input: StatusInput): StatusView {
       actions.push({ title: "Index now", command: "bbLsp.indexNow" })
       break
     case "failed":
-      tooltipLines.push("index: FAILED — see output channel for the honest error")
+      // E8, MEASURED DEFECT: this said "see output channel for the honest error",
+      // and NO OUTPUT CHANNEL EXISTS in the extension (no createOutputChannel
+      // anywhere in ide/vscode/src). It pointed the reader at a surface that has
+      // never been built, which is the same class of lie as a fabricated number:
+      // the user is told their answer is one click away when it is nowhere.
+      //
+      // The honest statement names a surface that DOES exist and carries the
+      // reason: the status item is clickable (`bbLsp.showStatusPanel`) and the
+      // failure was already surfaced as an error notification when it happened.
+      // `index.error` is included when the caller supplies it, so the tooltip can
+      // carry the actual cause instead of redirecting.
+      tooltipLines.push(
+        input.index.error !== undefined && input.index.error.length > 0
+          ? `index: FAILED — ${input.index.error}`
+          : "index: FAILED — click for details, or run “Index now” to retry",
+      )
       actions.push({ title: "Index now", command: "bbLsp.indexNow" })
       break
   }

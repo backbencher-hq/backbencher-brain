@@ -192,7 +192,42 @@ if (existsSync(serverDist)) {
   const launchLanguages = launchMatch ? [...launchMatch[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1]) : []
   if (launchLanguages.length === 0) throw new Error("could not derive LAUNCH_LANGUAGES from src/lsp/launch_languages.ts — keep the derivation in sync")
 
-  // Lockstep with the manifest: package.json cannot import TS, so its
+  // E2: stage the CLI alongside the server, so `resolveIndexEntry` has a REAL
+// bundled target. The auto-index machine used to spawn `${__dirname}/index.js`,
+// a file this build never produces (it writes dist/extension.js, dist/server/**,
+// dist/wasm/** and dist/test/**), so "Index now" failed on every machine with an
+// opaque exit code. Staging dist/cli/index.js (and its chunk closure) makes the
+// bundled option real; the machine still falls back to `bb` on PATH, and still
+// DECLARES the absence when neither exists.
+{
+  const cliEntry = path.join(repoRoot, "dist", "cli", "index.js")
+  if (existsSync(cliEntry)) {
+    const distRoot = path.join(repoRoot, "dist")
+    const seen = new Set()
+    const queue = [cliEntry]
+    while (queue.length > 0) {
+      const file = queue.shift()
+      if (seen.has(file)) continue
+      seen.add(file)
+      const text = readFileSync(file, "utf8")
+      for (const m of text.matchAll(/from\s+"(\.{1,2}\/[^"]+)"/g)) {
+        const resolved = path.resolve(path.dirname(file), m[1])
+        if (existsSync(resolved)) queue.push(resolved)
+      }
+    }
+    for (const file of seen) {
+      const rel = path.relative(distRoot, file)
+      const dest = path.join(here, "dist", "cli", rel.startsWith("cli") ? rel.slice(4) : path.join("..", rel))
+      mkdirSync(path.dirname(dest), { recursive: true })
+      copyFileSync(file, dest)
+    }
+    console.log(`[esbuild-extension] staged the CLI closure for auto-index (${seen.size} files)`)
+  } else {
+    console.warn("[esbuild-extension] dist/cli/index.js missing — auto-index will fall back to `bb` on PATH")
+  }
+}
+
+// Lockstep with the manifest: package.json cannot import TS, so its
   // activationEvents are asserted against the single launch-set owner and the
   // build FAILS on drift. A language missing from activationEvents is a
   // language the extension never activates on (the 7-vs-14 defect).

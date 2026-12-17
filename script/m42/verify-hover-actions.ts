@@ -332,6 +332,45 @@ const makeDom = () => {
   const big = { ...renderImpactResult, impact: renderImpactResult.impact.slice(0, 1), shownCount: 1, totalCountIfKnown: 2, truncated: true, truncationReason: "impact-node-budget-exhausted" }
   ;(core as any).renderImpact(big, dT)
   const marker = dT.el.find("bb-impact-truncation-marker")
+  // ── C9: A CRASH MUST NOT BE RELABELLED AS A DECLARED REFUSAL ────────────
+  //
+  // Measured defect: `handleImpactRequest`'s catch-all wrapped ANY throw in
+  // `ImpactRequestError`, so a TypeError or a programming error was reported to the
+  // editor as an EXPECTED, declared refusal of the request. Deciding a symbol is
+  // absent is a lookup; deciding the code is fine because something threw is not.
+  {
+    const impactMod = await import(path.join(ROOT, "src/lsp/impact_request.ts"))
+    const runWith = async (compute: () => Promise<unknown>) => {
+      try {
+        await (impactMod as any).handleImpactRequest(
+          {} as never,
+          "pid",
+          { schemaVersion: (impactMod as any).IMPACT_SCHEMA_VERSION, symbol: "render" },
+          { compute } as never,
+        )
+        return { threw: false, wrapped: false }
+      } catch (error) {
+        return { threw: true, wrapped: error instanceof (impactMod as any).ImpactRequestError }
+      }
+    }
+    const crash = await runWith(() => {
+      throw new TypeError("x is not a function")
+    })
+    const notFound = await runWith(() => {
+      throw new Error("symbol not found")
+    })
+    check(
+      "C9: a genuine CRASH propagates unwrapped (a bug is not a declared refusal)",
+      crash.threw && !crash.wrapped,
+      JSON.stringify(crash),
+    )
+    check(
+      "C9/CONTROL: a real not-found is STILL a declared ImpactRequestError",
+      notFound.threw && notFound.wrapped,
+      JSON.stringify(notFound),
+    )
+  }
+
   check("H4/R4: truncated set renders a visible marker with real counts", marker !== null && marker!.attrs["data-shown"] === "1" && marker!.attrs["data-total-if-known"] === "2", "")
   // Unknown total: honesty over fabrication.
   const dU = makeDom()

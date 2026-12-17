@@ -3,21 +3,21 @@
   "code": "W5",
   "milestone": "M26",
   "status": "verified",
-  "checks": 29,
-  "passed": 29,
+  "checks": 30,
+  "passed": 30,
   "failed": 0,
   "mutantsCaught": 20,
   "mutantsTotal": 20,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
   "verifierCommand": "npx tsx script/m26/verify-impact-mode.ts",
-  "sourceFingerprint": "5d2c22ac08a6c3c2e5e79297c4ebe2b245b5dc6448a02b1c0ad7bc742216708e",
+  "sourceFingerprint": "d0cdf88c927e673a318eb95514bcf3f4d0e2fbeedef250231d888194bab1cfc1",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-impact-mode.ts",
     "src/lsp/impact.ts"
   ],
   "evidenceFile": "W5.json",
-  "generatedAt": "2026-11-09T08:37:13.208Z",
+  "generatedAt": "2026-12-17T04:21:45.577Z",
   "differential": {
     "sampling": "all reverse-dependency edges of the fixture root (the fixture IS the sample, none skipped); L3 answers usage sites since M55.T3 (incoming, non-declaration) — no direction correction needed; containment delta verified separately",
     "l3TotalCount": 4,
@@ -32,7 +32,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:37:13.209Z",
-    "contentSha256": "d223bf0f75d47ab501527419c4ba6cbbedc1bae63a654a6aaabe5aff2df67be8"
+    "sealedAt": "2026-12-17T04:21:45.578Z",
+    "contentSha256": "ac44ecf08975f886294c8dc02cc23c8835c3ba1fcf4eb3207056ca01b95ac32d"
   }
 }

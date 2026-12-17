@@ -288,6 +288,39 @@ export function buildBridgeScript(): string {
       post({ schemaVersion: VERSION, type: "requestRefresh", symbol: symbol })
     })
   })
+  // E13, MEASURED DEFECT: the editor posts an ack for EVERY message
+  // (wireWebviewMessages posts outcome.ack), and this bridge never listened for a
+  // reply — it posted and forgot. So ackError was computed, validated, sent, and
+  // dropped on the floor: a click that FAILED (a fabricated path rejected, a stale
+  // schema, a root the file is not inside) was indistinguishable from one that did
+  // nothing, which is the silent dead end the ack discipline exists to prevent.
+  //
+  // The failure is now SURFACED in the panel, not swallowed. It is written into a
+  // status element the shell styles, and announced through the same aria-live
+  // channel a screen reader uses — an error nobody can see is still an error
+  // nobody receives. A successful ack renders nothing (there is nothing to report).
+  window.addEventListener("message", function (ev) {
+    var msg = ev && ev.data
+    if (msg === null || typeof msg !== "object") return
+    if (msg.type !== "ack") return
+    if (msg.ok === true) {
+      var okEl = document.getElementById("bb-ack")
+      if (okEl !== null) { okEl.textContent = ""; okEl.removeAttribute("data-error") }
+      return
+    }
+    var text = typeof msg.error === "string" && msg.error.length > 0 ? msg.error : "the editor rejected this action"
+    var el = document.getElementById("bb-ack")
+    if (el === null) {
+      el = document.createElement("p")
+      el.id = "bb-ack"
+      el.setAttribute("role", "alert")
+      el.setAttribute("aria-live", "assertive")
+      var host = document.getElementById("bb-graph-root") || document.body
+      host.insertBefore(el, host.firstChild)
+    }
+    el.setAttribute("data-error", "1")
+    el.textContent = text
+  })
 })()
 `
 }

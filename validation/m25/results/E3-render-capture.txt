@@ -1,5 +1,5 @@
 # E3 render capture — canonical rendered states (log evidence)
-# generated: 2026-11-19T06:40:22.213Z
+# generated: 2026-12-17T04:21:32.340Z
 
 ## state: ready + fresh file
 badge: $(check) bb
@@ -75,7 +75,7 @@ actions: Index now -> bbLsp.indexNow
 badge: $(error) bb: index failed
 tooltip:
   | server: running (0.3.1)
-  | index: FAILED — see output channel for the honest error
+  | index: FAILED — click for details, or run “Index now” to retry
 staleBadge: (none)
 actions: Index now -> bbLsp.indexNow
 

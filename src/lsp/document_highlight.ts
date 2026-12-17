@@ -59,6 +59,7 @@ import { evidenceTiersFor } from "./hover"
 import { checkFileFreshness } from "../brain/freshness"
 import { parseForSafety } from "../ast/safety-primitives"
 import { PositionMapper, resolveRowByteColumns, PositionError } from "./positions"
+import { isLaunchLanguage, languageForPath } from "./launch_languages"
 
 export interface HighlightRequest {
   filePath: string
@@ -164,6 +165,46 @@ export async function documentHighlight(
     symbol: null,
   })
 
+  // ── D2: THE LANGUAGE IS DECIDED FROM THE LAUNCH SET, FIRST ────────────────
+  //
+  // MEASURED DEFECT: this surface never consulted the launch set at all. It
+  // discovered "can I parse this?" by attempting the parse and interpreting the
+  // THROW — and the language a file belongs to was effectively decided by whatever
+  // the AST router happened to do. The two tables are not the same set (the router
+  // claims languages the launch set does not, e.g. perl; the launch set claims
+  // languages the router does not, e.g. matlab), so the SAME position on the SAME
+  // file produced DIFFERENT reasons from sibling surfaces: hover says
+  // `language_not_launched`, this said `unsupported_language`.
+  //
+  // Asking the owner up front makes the reason a function of the launch set, which
+  // is the vocabulary every other surface uses — one cursor, one answer about why.
+  const language = languageForPath(request.filePath)
+  if (!isLaunchLanguage(language)) {
+    return absence("unsupported_language")
+  }
+
+  // ── D2 (second half): THE CURSOR IS VALIDATED BEFORE THE PARSE ───────────
+  //
+  // MEASURED DEFECT: the position was converted AFTER `parseForSafety`, so an
+  // impossible cursor (a line past EOF, a column in a surrogate pair) paid for a
+  // FULL tree-sitter parse — plus the six security-derived extractions — before
+  // being rejected. On a large file that is hundreds of milliseconds for a
+  // position that can be refused in microseconds, and it is the wrong ORDER: the
+  // cheapest falsification of a request comes first. An editor sends a stale
+  // cursor routinely (a keystroke arriving after the document changed), so this is
+  // the common path, not an edge case.
+  //
+  // `mapper.lspToIndex` is the position owner, so this asks the same question the
+  // conversion below would ask — it just asks it before any parsing is paid for.
+  // A `PositionError` is DECLARED ABSENCE (the H1 contract), not an error.
+  let indexPos
+  try {
+    indexPos = mapper.lspToIndex({ line: request.line, character: request.character })
+  } catch (e) {
+    if (e instanceof PositionError) return absence("not_indexed")
+    throw e
+  }
+
   // Layer 1: AST-identity occurrences (comments/strings already excluded).
   //
   // A file whose language the router cannot claim makes ASTEngine.parseTree
@@ -186,8 +227,26 @@ export async function documentHighlight(
       const parsed = await parseForSafety(request.filePath, content)
       rememberSafety(request.filePath, content, parsed)
       safety = parsed
-    } catch {
-      return absence("unsupported_language")
+    } catch (error) {
+      // ── D1: NOT EVERY THROW MEANS "THIS LANGUAGE IS UNSUPPORTED" ──────────
+      //
+      // MEASURED DEFECT: this was a bare `catch { return absence("unsupported_language") }`,
+      // so EVERY failure of the parse was reported as "the language is outside the
+      // set" — including a PARSER TIMEOUT, a grammar that failed to load, and an
+      // out-of-memory on a huge file. For a file the router DOES route and the index
+      // DOES hold, the client was told "bb never looked at this file", which is a
+      // false statement about the highlighter's own behaviour and the one shape the
+      // contract calls a lie (§12.1: an answer must describe what happened).
+      //
+      // The distinguishable case is named explicitly: the engine throws
+      // "Unsupported file type: <path>" for a file it has no grammar for, which is
+      // the only throw that genuinely means "wrong kind of file". Everything else is
+      // an unreadable-input problem — a real failure to look, reported as
+      // `not_indexed` with the same honesty the rest of this module uses for an
+      // unreadable file, and never as a claim about the file's language.
+      const message = error instanceof Error ? error.message : String(error)
+      if (/^Unsupported file type:/.test(message)) return absence("unsupported_language")
+      return absence("not_indexed")
     }
   }
 
@@ -195,13 +254,6 @@ export async function documentHighlight(
   // An impossible cursor (past EOF, etc.) is declared absence, not an
   // exception: the P1 mapper throws PositionError for out-of-range lines and
   // the H1 contract (declared absence, never an error) governs here.
-  let indexPos
-  try {
-    indexPos = mapper.lspToIndex({ line: request.line, character: request.character })
-  } catch (e) {
-    if (e instanceof PositionError) return absence("not_indexed")
-    throw e
-  }
   const cursorOcc = safety.occurrences.find(
     (o) =>
       o.startLine === indexPos.line &&

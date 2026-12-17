@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "real_index_position_oracle",
+  "issue": "M24-P0",
+  "code": "REAL-INDEX-POSITIONS",
+  "status": "verified",
+  "checks": 23,
+  "passed": 23,
+  "failed": 0,
+  "failures": [],
+  "nonVacuityMin": 16,
+  "maxFixtureDivergence": 95,
+  "storedRows": 6,
+  "probes": {
+    "r1DefinitionRoundTrip": [
+      {
+        "file": "lib.ts",
+        "symbol": "Alpha",
+        "expectedLine": 6,
+        "servedLine": 6,
+        "delta": 0,
+        "ok": true
+      },
+      {
+        "file": "lib.ts",
+        "symbol": "beta",
+        "expectedLine": 12,
+        "servedLine": 12,
+        "delta": 0,
+        "ok": true
+      },
+      {
+        "file": "lib.ts",
+        "symbol": "gamma",
+        "expectedLine": 16,
+        "servedLine": 16,
+        "delta": 0,
+        "ok": true
+      },
+      {
+        "file": "app.ts",
+        "symbol": "entry",
+        "expectedLine": 6,
+        "servedLine": 6,
+        "delta": 0,
+        "ok": true
+      }
+    ]
+  },
+  "whatThisGateIsFor": "The M24 position fixtures seed Buffer.byteLength offsets (the byte convention) while the parallel indexer writes UTF-16 code-unit offsets. This gate uses the REAL indexer on a REAL non-ASCII project and asks the REAL compiled server, so the two conventions cannot both be satisfied by accident.",
+  "limitations": [
+    "Drives the COMPILED server (dist/lsp/server.js): it tests the artifact an editor launches, and will not see an unbuilt source change.",
+    "Fixture is TypeScript; per-language fixture evidence for java/groovy/kotlin/scala remains M26+ scope.",
+    "R4 asserts the hover RANGE lies inside the stored span; it does not assert the range is exactly the identifier, which is a separate precision claim owned by script/m55/verify-signatures.ts.",
+    "M1 compares resolution RULES on the fixture's stored rows rather than driving a mutated server end to end (the compiled artifact cannot be patched); the equivalence it tests is the one the defect consists of."
+  ],
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "sourceFingerprint": "f22d8c48160d749b692b9db9198fb0490caaa5ba9978b9d0afb1daf951681ff1",
+  "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
+  "sourceFingerprintCovers": [
+    "script/m24/verify-real-index-positions.ts",
+    "src/lsp/positions.ts",
+    "src/lsp/server.ts"
+  ],
+  "verifierCommand": "npx tsx script/m24/verify-real-index-positions.ts",
+  "evidenceFile": "REAL-INDEX-POSITIONS.json",
+  "generatedAt": "2026-12-17T04:03:06.518Z",
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-17T04:03:06.518Z",
+    "contentSha256": "899ad1272fb73761a9c4f9f7ddf5a0caba4ed47c6d19cf0037e6cb86b3dcf075"
+  }
+}

@@ -2,8 +2,8 @@
   "issue": "M24.lane4-position-ownership",
   "code": "POSITION-OWNERSHIP",
   "status": "verified",
-  "currentCommit": "5253fc535f040ce29e4169d4fc5be69e9bbb8d94",
-  "sourceFingerprint": "148e9ccf5031c7da87406caf344ef7938dab64444dc98c879750bd329429fd0b",
+  "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+  "sourceFingerprint": "adfc9cd4de35857b146f0034072512039bf3a25e32bcb25da76ea4d775fcca81",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-position-arithmetic.ts",
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-position-arithmetic.ts",
   "evidenceFile": "POSITION-OWNERSHIP.json",
-  "generatedAt": "2026-11-01T23:02:38.493Z",
+  "generatedAt": "2026-12-13T19:06:35.450Z",
   "passed": 7,
   "failed": 0,
   "failures": [],
@@ -63,21 +63,21 @@
   "reportedElsewhere": [
     {
       "file": "src/lsp/hover_cache.ts",
-      "line": 321,
+      "line": 322,
       "rule": "P1",
       "law": "byte arithmetic (Buffer.byteLength) belongs to the position mapper; feature code reads positions through it",
       "text": "const bytes = Buffer.byteLength(content, \"utf8\")"
     },
     {
       "file": "src/lsp/type_inference_surface.ts",
-      "line": 509,
+      "line": 510,
       "rule": "P1",
       "law": "byte arithmetic (Buffer.byteLength) belongs to the position mapper; feature code reads positions through it",
       "text": "if (Buffer.byteLength(content, \"utf8\") > MAX_WITNESS_BYTES) {"
     },
     {
       "file": "src/lsp/type_inference_surface.ts",
-      "line": 510,
+      "line": 511,
       "rule": "P1",
       "law": "byte arithmetic (Buffer.byteLength) belongs to the position mapper; feature code reads positions through it",
       "text": "const kib = (Buffer.byteLength(content, \"utf8\") / 1024).toFixed(0)"
@@ -100,7 +100,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-01T23:02:38.494Z",
-    "contentSha256": "c821d493712504ea05582069ce1f2352adad533911a5dd7bf2c67f72cff2dc2f"
+    "sealedAt": "2026-12-13T19:06:35.451Z",
+    "contentSha256": "5e96eab22c3fffe8f891df211b6117ef0d52f99894a067aed4e4be699cf24e64"
   }
 }

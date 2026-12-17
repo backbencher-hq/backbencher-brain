@@ -118,10 +118,17 @@ interface FixtureSymbol {
   gravity_score: number
 }
 
-// Per-line 1-based byte columns, end exclusive (P1 convention). Multi-line
-// symbols store their END column on their END line (verified against the
-// fixture text above):
-//   Greeter     lines 1-11, start col 7 (line 1), end col 2 (line 11 "}")
+// FILE-ABSOLUTE 0-based CODE-UNIT offsets, end exclusive — the convention the
+// parallel indexer actually writes (it binds tree-sitter's `startIndex`, a
+// UTF-16 code-unit offset, straight into byte_start). The pre-P0 tables declared
+// "1-based per-line byte columns" instead, which is a DIFFERENT convention that
+// production never emits; the fixture and the producer disagreed, so the whole
+// suite certified a coordinate system no row ever had. Verified against the
+// fixture text (offsets are computed, not hand-written):
+//   Greeter     lines 1-11, start 6 (the `G` of class), end 160 (line 11 "}")
+// The distinction is invisible on line 1 (where an absolute offset and a 1-based
+// per-line column differ by exactly 1) and grows with every preceding line, which
+// is why a wrong convention here stayed green for nine milestones.
 //   constructor lines 4-6,  start col 3 (line 4), end col 4 (line 6 "  }")
 //   greet       line 8,    start col 3, end col 8 (single line)
 // sym-greet-b is a DUPLICATE name in a second file with lower gravity — the
@@ -138,10 +145,10 @@ interface FixtureSymbol {
 // identifier span is not provable — the entry must fall back to the stored span
 // and DECLARE the basis (G9).
 const FIXTURE_SYMBOLS: FixtureSymbol[] = [
-  { id: "sym-greeter", name: "Greeter", qualified_name: null, symbol_type: "class", owner_symbol_id: null, file: MAIN_REL, line_start: 1, line_end: 11, byte_start: 7, byte_end: 2, gravity_score: 10 },
-  { id: "sym-ctor", name: "constructor", qualified_name: "Greeter.constructor", symbol_type: "method", owner_symbol_id: "sym-greeter", file: MAIN_REL, line_start: 4, line_end: 6, byte_start: 3, byte_end: 4, gravity_score: 5 },
-  { id: "sym-greet", name: "greet", qualified_name: "Greeter.greet", symbol_type: "method", owner_symbol_id: "sym-greeter", file: MAIN_REL, line_start: 8, line_end: 8, byte_start: 3, byte_end: 8, gravity_score: 7 },
-  { id: "sym-declared-span", name: "Greeter", qualified_name: null, symbol_type: "class", owner_symbol_id: null, file: MAIN_REL, line_start: 1, line_end: 11, byte_start: 1, byte_end: 2, gravity_score: 3 },
+  { id: "sym-greeter", name: "Greeter", qualified_name: null, symbol_type: "class", owner_symbol_id: null, file: MAIN_REL, line_start: 1, line_end: 11, byte_start: 6, byte_end: 160, gravity_score: 10 },
+  { id: "sym-ctor", name: "constructor", qualified_name: "Greeter.constructor", symbol_type: "method", owner_symbol_id: "sym-greeter", file: MAIN_REL, line_start: 4, line_end: 6, byte_start: 46, byte_end: 108, gravity_score: 5 },
+  { id: "sym-greet", name: "greet", qualified_name: "Greeter.greet", symbol_type: "method", owner_symbol_id: "sym-greeter", file: MAIN_REL, line_start: 8, line_end: 8, byte_start: 112, byte_end: 117, gravity_score: 7 },
+  { id: "sym-declared-span", name: "Greeter", qualified_name: null, symbol_type: "class", owner_symbol_id: null, file: MAIN_REL, line_start: 1, line_end: 11, byte_start: 0, byte_end: 160, gravity_score: 3 },
   { id: "sym-noline", name: "phantom", qualified_name: null, symbol_type: "variable", owner_symbol_id: null, file: MAIN_REL, line_start: null, line_end: null, byte_start: null, byte_end: null, gravity_score: 1 },
   { id: "aaa-greet-b", name: "greet", qualified_name: "Other.greet", symbol_type: "method", owner_symbol_id: null, file: "other.ts", line_start: 1, line_end: 1, byte_start: 1, byte_end: 6, gravity_score: 2 },
   { id: "sym-rb-widget", name: "spin", qualified_name: "Widget.spin", symbol_type: "method", owner_symbol_id: null, file: OFF_LAUNCH_REL, line_start: 3, line_end: 5, byte_start: 3, byte_end: 4, gravity_score: 9 },
@@ -452,6 +459,57 @@ async function testOmitted(): Promise<void> {
   negative("G7: a stored line past EOF is omitted (no plausible-looking position)", staleWs.symbols.length === 0, JSON.stringify(staleWs.symbols))
   negative("G7: the past-EOF omission is declared as 'line_outside_file'", staleWs.omitted.some((o: any) => o.reason === "line_outside_file"), JSON.stringify(staleWs.omitted))
   cleanupDir(staleDir)
+
+  // A row whose stored column lands INSIDE a surrogate pair. `indexRangeToLsp`
+  // refuses it by design (it will not snap to a neighbour), and the refusal used
+  // to escape as a PositionError -> -32603, deleting the file's ENTIRE symbol
+  // tree because one row was unplaceable. Measured at ce2f3e0f4: 38 of 120
+  // sampled real files. The row must become a DECLARED omission; the sibling row
+  // on the same file must still be served, which is the property that was lost.
+  const surDir = mkdtempSync(join(tmpdir(), "bblsp-l4-surrogate-"))
+  const surRaw = makeFixture(surDir)
+  const surFile = join(surDir, "sur.ts")
+  // "😀" is U+1F600 = 2 UTF-16 code units, at code units 11 (high) and 12
+  // (low). Offset 12 is the LOW SURROGATE: not a character start.
+  writeFileSync(surFile, `const s = "${String.fromCodePoint(0x1f600)}"; const y = 1\n`)
+  const surRows: any = {
+    prepare(sql: string) {
+      const t = sql.toLowerCase().replace(/\s+/g, " ")
+      return {
+        get: (..._a: any[]) => (t.includes("count(*)") ? { c: 2 } : undefined),
+        all: (..._a: any[]) => {
+          if (t.includes("count(*)")) return []
+          return [
+            { id: "sym-sur", name: "s", qualified_name: null, symbol_type: "variable", owner_symbol_id: null, file_id: "file-sur.ts", line_start: 1, line_end: 1, byte_start: 12, byte_end: 14, gravity_score: 2, path: surFile, language: "typescript" },
+            { id: "sym-y", name: "y", qualified_name: null, symbol_type: "variable", owner_symbol_id: null, file_id: "file-sur.ts", line_start: 1, line_end: 1, byte_start: 22, byte_end: 23, gravity_score: 1, path: surFile, language: "typescript" },
+          ]
+        },
+      }
+    },
+  }
+  let surDoc: any = null
+  let surThrew: string | null = null
+  try {
+    surDoc = sym.documentSymbols(surRows, surFile)
+  } catch (error) {
+    surThrew = (error as Error).message
+  }
+  negative(
+    "G10: an unplaceable column does not throw (no -32603 for the whole file)",
+    surThrew === null,
+    surThrew ?? "",
+  )
+  check(
+    "G10: the unplaceable row is a DECLARED omission, not a fabricated position",
+    surDoc !== null && surDoc.symbols.length === 1 && (surDoc.omitted ?? []).length === 1,
+    JSON.stringify({ symbols: surDoc?.symbols?.map((x: any) => x.name), omitted: surDoc?.omitted }),
+  )
+  check(
+    "G10: the sibling row on the same file is STILL SERVED (one bad row does not delete the tree)",
+    surDoc !== null && surDoc.symbols.some((x: any) => x.name === "y"),
+    JSON.stringify(surDoc?.symbols?.map((x: any) => x.name)),
+  )
+  cleanupDir(surDir)
   cleanupDir(dir)
 }
 
@@ -514,6 +572,66 @@ async function testSelectionRangeDeclaration(): Promise<void> {
   cleanupDir(dir)
 }
 
+/** D1/D2/D3 — the absence vocabulary must agree with the launch set. */
+async function testAbsenceVocabulary(): Promise<void> {
+  const hl = await import(join(ROOT, "src/lsp/document_highlight.ts"))
+  const ll = await import(join(ROOT, "src/lsp/launch_languages.ts"))
+  const langCount = (ll.LAUNCH_LANGUAGES as readonly string[]).length
+  check("D3/CONTROL: the launch set is non-trivial (a tiny set would make these checks vacuous)", langCount >= 40, String(langCount))
+  const resolve = ll.languageForPath as (p: string, c?: string) => string | null
+  check(
+    "D3: matlab is REACHABLE from .m when content is available (it is in LAUNCH_LANGUAGES)",
+    resolve("a.m", "function y = f(x)\n  y = x+1;\nend\n") === "matlab",
+    "matlab is launched but .m resolves to nothing",
+  )
+  check(
+    "D3: the .m ambiguity still resolves objective-c for objc content (one owner, no guess)",
+    resolve("a.m", "#import <Foundation/Foundation.h>\n@interface A : NSObject\n@end\n") === "objective-c",
+    "the .m sniffer no longer distinguishes objective-c",
+  )
+  check(
+    "D3: with no content the .m ambiguity stays a DECLARED absence (never a guess)",
+    resolve("a.m") === null,
+    "a content-free .m was resolved to a guessed language",
+  )
+  const dir = mkdtempSync(join(tmpdir(), "bblsp-d12-"))
+  const emptyDb: any = { prepare: () => ({ get: () => ({ c: 0 }), all: () => [] }) }
+  const routedTs = join(dir, "r.ts")
+  writeFileSync(routedTs, "class A { m() { return 1 } }\n")
+  const unrouted = join(dir, "notes.txt")
+  writeFileSync(unrouted, "hello\n")
+  const a = await (hl.documentHighlight as any)(emptyDb, { filePath: routedTs, line: 0, character: 0 })
+  const b = await (hl.documentHighlight as any)(emptyDb, { filePath: unrouted, line: 0, character: 0 })
+  check(
+    "D2: a ROUTED file is never reported as an unsupported language",
+    a?.evidenceTier !== "unsupported_language",
+    String(a?.evidenceTier),
+  )
+  check("D1: an unrouted file IS reported as unsupported_language", b?.evidenceTier === "unsupported_language", String(b?.evidenceTier))
+  cleanupDir(dir)
+  // D2 ORDERING: the cursor is falsified BEFORE the parse is paid for. Asserted on
+  // the source because the two orders are not separable by timing at fixture scale
+  // (both were ~17 ms on a 20,000-line file — a measurement that cannot discriminate
+  // is not evidence). The property is positional: `lspToIndex` must appear BEFORE
+  // `parseForSafety` in the function body.
+  {
+    const src = readFileSync(join(ROOT, "src/lsp/document_highlight.ts"), "utf8")
+    const body = src.slice(src.indexOf("export async function documentHighlight"))
+    const validateAt = body.indexOf("mapper.lspToIndex(")
+    const parseAt = body.indexOf("parseForSafety(")
+    check(
+      "D2: the cursor is validated BEFORE the file is parsed (cheapest falsification first)",
+      validateAt !== -1 && parseAt !== -1 && validateAt < parseAt,
+      `lspToIndex@${validateAt} parseForSafety@${parseAt}`,
+    )
+    check(
+      "D2: the launch set is consulted before parsing too (reason comes from the owner, not a caught throw)",
+      body.indexOf("isLaunchLanguage(") !== -1 && body.indexOf("isLaunchLanguage(") < parseAt,
+      "the language gate is missing or runs after the parse",
+    )
+  }
+}
+
 /** §5 Rule 1 — the two lane-owned files convert no coordinate inline. */
 function testInlinePositionGate(): void {
   const survivors = selfTestSurvivors()
@@ -554,10 +672,23 @@ function cleanupDir(dir: string): void {
 
 const SYMBOL_MUTANTS: Array<{ name: string; from: string; to: string }> = [
   {
+    // The conversion is now inside a try/catch (an unplaceable column is a
+    // DECLARED OMISSION, not a -32603 that deletes the file's symbol tree), so
+    // the mutant anchors on the assignment rather than the `const` binding.
     name: "positions: swapped start/end",
-    from: "  const selection = mapper.indexRangeToLsp({\n    start: { line: startCol.line, column: startCol.column },\n    end: { line: endCol.line, column: endCol.column },\n  });",
-    to: "  const selection = mapper.indexRangeToLsp({\n    start: { line: endCol.line, column: endCol.column },\n    end: { line: startCol.line, column: startCol.column },\n  });",
+    from: "    selection = mapper.indexRangeToLsp({\n      start: { line: startCol.line, column: startCol.column },\n      end: { line: endCol.line, column: endCol.column },\n    });",
+    to: "    selection = mapper.indexRangeToLsp({\n      start: { line: endCol.line, column: endCol.column },\n      end: { line: startCol.line, column: startCol.column },\n    });",
   },
+  // REMOVED, and the reason is recorded rather than the mutant deleted silently:
+  // a mutant "an unplaceable column throws and kills the whole symbol tree" was
+  // planted here by removing the PositionError guard in symbols.ts, and it
+  // SURVIVED — because after P1 the `resolveRowByteColumns` owner REFUSES a
+  // mid-code-point column (returns null) instead of handing the mapper a bad
+  // value, so no throw reaches the guard at all. The guard remains as
+  // defence-in-depth for a future mapper throw, but a mutant that can never
+  // fail is worse than no mutant: it would report 100% caught while measuring
+  // nothing. The behaviour it was meant to protect is asserted directly by G10
+  // below (unplaceable row -> declared omission, sibling row still served).
   {
     name: "workspace: drop gravity ranking",
     from: "ORDER BY s.gravity_score DESC, s.name, s.id LIMIT ?",
@@ -747,6 +878,7 @@ async function main(): Promise<void> {
   await testOmitted()
   await testFreshness()
   await testSelectionRangeDeclaration()
+  await testAbsenceVocabulary()
   testInlinePositionGate()
   await testLatency()
 

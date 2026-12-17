@@ -572,6 +572,53 @@ async function testExpand(): Promise<void> {
   // Two invocations in the fixture body => two resolved RANGES. The count is in
   // the unit §13.4 requires (ranges), which is why it is 2 and not 1.
   check("G2: resolved (not approximate) call sites are declared", incoming.callSitesResolved === 2 && incoming.callSitesApproximate === 0, JSON.stringify({ resolved: incoming.callSitesResolved, approx: incoming.callSitesApproximate }))
+  // ── C5: THE IDENTITY LINE MUST CARRY THE COUNT THAT IS RENDERED ──────────
+  //
+  // Measured defect: the detail sentence was the LITERAL STRING "1 call site" for
+  // every caller, composed before `invocations` was even computed. This fixture has
+  // TWO invocations, so the panel highlighted two ranges under a line asserting
+  // there was one — and a caller with an unplaceable declaration got the same "1"
+  // for a set of zero resolvable sites. The sentence must equal the count the
+  // surface actually shows.
+  // The identity sentence lives on the ITEM (`caller.from.detail`), not on the
+  // CallHierarchyIncomingCall wrapper — the wrapper carries only from/fromRanges.
+  // ── C10: A BLOCK COMMENT MUST NOT YIELD AN INVOCATION ────────────────────
+  //
+  // Measured defect: comment stripping handled only `//`, so a call inside
+  // `/* greet() */` counted as a real invocation — while the module header claimed
+  // block comments were excluded. Comment state now carries across lines, so a
+  // block opened on an earlier line is honoured.
+  {
+    const win = { start: 0, end: 3 }
+    const blockOnly = "function caller() {\n  /* greet() */\n  return 1\n}\n"
+    const lineOnly = "function caller() {\n  // greet()\n  return 1\n}\n"
+    const realCall = "function caller() {\n  greet()\n  return 1\n}\n"
+    const multiLine = "function caller() {\n  /*\n  greet()\n  */\n  return 1\n}\n"
+    const afterBlock = "function caller() {\n  /*\n  greet()\n  */\n  greet()\n}\n"
+    // The window must cover the whole fixture: `afterBlock`'s real call sits on
+    // line 5, so a window ending at 3 measures the fixture, not the code.
+    const inv = (src: string) =>
+      (ch.resolveInvocations(src, "greet", { start: 0, end: src.split("\n").length }, undefined, new Set(), [], undefined) as unknown[]).length
+    check("C10: a call inside a BLOCK comment is not an invocation", inv(blockOnly) === 0, String(inv(blockOnly)))
+    check("C10: a call inside a MULTI-LINE block comment is not an invocation", inv(multiLine) === 0, String(inv(multiLine)))
+    check("C10/CONTROL: a line comment is still excluded", inv(lineOnly) === 0, String(inv(lineOnly)))
+    check("C10/CONTROL: a real invocation is still found", inv(realCall) === 1, String(inv(realCall)))
+    check("C10: a real call AFTER a closed block comment is still found", inv(afterBlock) === 1, String(inv(afterBlock)))
+  }
+
+  check(
+    "C5: the caller's identity line states the RENDERED call-site count (2 here), not a constant",
+    String(caller.from?.detail ?? "").includes("2 call sites"),
+    String(caller.from?.detail ?? ""),
+  )
+  check(
+    "C5: the line's number equals fromRanges.length (the highlights the user sees)",
+    (() => {
+      const m = /(\d+) call sites?/.exec(String(caller.from?.detail ?? ""))
+      return m !== null && Number(m[1]) === (caller.fromRanges?.length ?? -1)
+    })(),
+    `${String(caller.from?.detail ?? "")} vs ${caller.fromRanges?.length} ranges`,
+  )
 
   const outgoing = await ch.expandCalls(raw, "proj", { item: GREET_ITEM, direction: "outgoing" }, makeTraverseDouble(dir))
   check("G2: outgoing callees found", outgoing.calls.length === 1, String(outgoing.calls.length))
@@ -978,7 +1025,9 @@ const CH_MUTANTS: Array<{ name: string; from: string; to: string }> = [
   },
   {
     name: "callers: dropped caller (skip first)",
-    from: "  for (const edge of edges) {\n    const otherId = direction === \"callers\" ? edge.from : edge.to;\n    if (seenFrom.has(otherId)) continue;",
+    // C3 inserted a census increment at the duplicate-drop site, so the anchor
+    // follows the comment that now precedes it.
+    from: "  for (const edge of edges) {\n    const otherId = direction === \"callers\" ? edge.from : edge.to;",
     to: "  for (const edge of edges.slice(1)) {\n    const otherId = direction === \"callers\" ? edge.from : edge.to;\n    if (seenFrom.has(otherId)) continue;",
   },
   {

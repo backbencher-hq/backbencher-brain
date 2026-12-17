@@ -57,6 +57,67 @@ export interface FreshnessMonitor {
   drain(): Promise<void>
 }
 
+/**
+ * Directories the freshness watcher must NEVER traverse.
+ *
+ * F1, MEASURED DEFECT: `watch(projectPath, { recursive: true })` was started over the
+ * whole project root with NO exclusions. On this repository that is a recursive walk of
+ * **44,799 directories / 233,692 files** before the first `bb/staleness` answer lands
+ * (measured 5.1 s), and it stays subscribed to all of it — so every `npm install`,
+ * every `git gc`, every build's chunk rewrite flooded the debouncer with events that
+ * could never correspond to an indexed source file.
+ *
+ * The rule is not "everything that is big": it is everything the INDEXER ITSELF refuses
+ * to index, plus the dependency/build trees whose contents are never source. A directory
+ * excluded here is one whose files cannot appear in `brain_file`, so a change inside it
+ * can never make the index stale — which is precisely the question this watcher exists
+ * to answer. Excluding more than that would be a lie in the other direction (a real
+ * source change we stop noticing).
+ */
+const WATCH_EXCLUDED_DIRS: ReadonlySet<string> = new Set([
+  // dependency + build output: never source of THIS project
+  "node_modules", ".git", ".hg", ".svn", "dist", "build", "out", "target",
+  "vendor", "__pycache__", ".venv", "venv", ".tox", ".gradle", ".m2",
+  // this toolchain's own caches and scratch
+  ".next", ".turbo", ".cache", "coverage", ".nyc_output",
+  // bb's own derived data (F2: see `isWatchExcluded`)
+  ".bb", ".bb-data", ".review-fleet", ".tools", ".agentb",
+])
+
+/**
+ * True when `absPath` (or any ancestor) is a directory this watcher must ignore.
+ *
+ * F2, MEASURED DEFECT: when `BB_DATA_DIR` lives INSIDE the project, the watcher spanned
+ * it — so the indexer's own writes (brain.db, its WAL, every derived artefact) generated
+ * watch events, which the debouncer turned into a reindex, which wrote more rows, which
+ * generated more events. One write inside the data dir was measured triggering a reindex
+ * of the very directory it had just written to. `dataDir`, when supplied, is excluded by
+ * exact path in addition to the name-based rules, because a data dir can be given any
+ * name by the environment.
+ */
+export function isWatchExcluded(absPath: string, projectPath: string, dataDir?: string): boolean {
+  const normalized = absPath.replace(/\\/g, "/")
+  if (dataDir !== undefined && dataDir.length > 0) {
+    const dataNormalized = dataDir.replace(/\\/g, "/")
+    if (normalized === dataNormalized || normalized.startsWith(dataNormalized.replace(/\/+$/, "") + "/")) {
+      return true
+    }
+  }
+  const root = projectPath.replace(/\\/g, "/").replace(/\/+$/, "")
+  const rel = normalized.startsWith(root + "/") ? normalized.slice(root.length + 1) : normalized
+  const segments = rel.split("/")
+  return segments.some((segment, index) => {
+    // Only DIRECTORY segments are considered: the final segment is a file name, and a
+    // file literally called `build` is a legitimate source file.
+    if (index === segments.length - 1) return false
+    if (segment.length === 0 || segment === ".") return false
+    if (WATCH_EXCLUDED_DIRS.has(segment)) return true
+    // bb's data directory is stored as `.bb-data/projects/<hash>` under any root name;
+    // a `.bb-data`-shaped segment is caught by the set above.
+    return false
+  })
+}
+
 export interface FreshnessMonitorDeps {
   projectId: string
   projectPath: string
@@ -64,6 +125,9 @@ export interface FreshnessMonitorDeps {
   raw: CoreDatabase
   /** file ids indexed by absolute path (from brain_file) */
   fileIdForPath(path: string): string | null
+  /** F2: the resolved data directory, when it lives inside the project. Excluded by
+   *  exact path so the watcher never subscribes to the index's own writes. */
+  dataDir?: string
   /** incremental reindex primitive (existing parallel-indexer) */
   reindex(changes: Array<{ path: string; type: "modified" | "deleted" }>): Promise<{ indexed: number; deleted: number; errors: number }>
   log?: (msg: string, meta?: Record<string, unknown>) => void
@@ -142,7 +206,16 @@ export function createFreshnessMonitor(deps: FreshnessMonitorDeps): FreshnessMon
             void this.fullScan()
             return
           }
-          onWatchEvent(join(projectPath, filename))
+          // F1/F2: an event from an excluded directory is dropped HERE, before it can
+          // reach the debouncer. `fs.watch` cannot be told to skip subtrees on every
+          // platform (its recursive mode is the only portable form), so filtering at
+          // the callback is what turns "subscribed to 233,692 files" into "subscribed
+          // to the files that can affect this index". Without this, a build or an
+          // `npm install` scheduled a reindex of files bb would never index — and the
+          // indexer's OWN writes (F2) did the same thing recursively.
+          const changed = join(projectPath, filename)
+          if (isWatchExcluded(changed, projectPath, deps.dataDir)) return
+          onWatchEvent(changed)
         })
         watcher.on("error", (err) => {
           log("freshness: watcher error, falling back to scan-on-read", { error: String(err) })

@@ -181,6 +181,9 @@ mixed into the canonical set.
 - [`GRAPH_ENGINE.md`](./GRAPH_ENGINE.md) — the relationship graph: what each edge means and how it is resolved
 - [`../EMBEDDINGS.md`](../EMBEDDINGS.md) — the shipped embeddings guide (vector spaces, coverage, retrieval)
 - [`IDE-HONESTY-CONTRACT.md`](./IDE-HONESTY-CONTRACT.md) — what the IDE integration promises and does not
+- [`IDE-PROGRAM-DECISIONS.md`](./IDE-PROGRAM-DECISIONS.md) — the decision record that binds the editor work
+- [`LSP-VERIFICATION.md`](./LSP-VERIFICATION.md) — the LSP and editor defect ledger, gate ladder, and what is not proved
+- [`LSP-COUPLING-AUDIT.md`](./LSP-COUPLING-AUDIT.md) — the analyzer/tool ↔ LSP coupling guarantee
 - [`TOOL-REGISTRY.md`](./TOOL-REGISTRY.md) and [`TOOLS_OVERVIEW.md`](./TOOLS_OVERVIEW.md) — registry and surface overview
 
 ## Records and evidence

@@ -3,16 +3,16 @@
   "code": "E1",
   "milestone": "M25",
   "status": "verified",
-  "checks": 46,
-  "passed": 46,
+  "checks": 53,
+  "passed": 53,
   "failed": 0,
   "mutantsCaught": 3,
   "mutantsTotal": 3,
   "negativeCases": 0,
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
   "verifierCommand": "npx tsx script/m25/verify-extension-skeleton.ts",
   "evidenceFile": "E1.json",
-  "generatedAt": "2026-11-19T06:40:10.304Z",
+  "generatedAt": "2026-12-17T04:21:31.603Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:40:10.305Z",
-    "contentSha256": "410489a23ca05bc807d2b66ea8d3be6ec3beb3b71373c56b39fb26b8e19c1da4"
+    "sealedAt": "2026-12-17T04:21:31.604Z",
+    "contentSha256": "1a1e0d56804507c95c44e5f8af70e98057b41d94067bb80c9d6daf58c8f6bc9b"
   }
 }

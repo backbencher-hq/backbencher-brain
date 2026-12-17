@@ -33,13 +33,22 @@
  * Exit:  0 every contract holds, 1 otherwise.
  */
 import { spawn } from "node:child_process"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
+import { fileURLToPath } from "node:url"
 import { Database } from "bun:sqlite"
 
-const ROOT = path.resolve(import.meta.dir, "..", "..")
+// `import.meta.dir` is undefined under tsx (see script/m24/verify-hover-latency.ts);
+// it made this gate die with ERR_INVALID_ARG_TYPE before its first check.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const SCRATCH = path.join(ROOT, ".tmp-lead", "inbound-basis")
+// The CLI entry is TypeScript source, so it can only be run by a TS-capable
+// runtime. This gate used `process.execPath` (plain node) on a `.ts` path, which
+// can never parse — the spawn exited non-zero and the two checks below it were
+// therefore permanently red for a reason unrelated to what the gate measures.
 const CLI = path.join(ROOT, "src", "cli", "index.ts")
+/** tsx's CLI shim: `node <tsx>/cli.mjs <ts-entry> ...` */
+const TSX_CLI = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs")
 const KEEP = process.argv.includes("--keep")
 
 let failures = 0
@@ -53,7 +62,7 @@ function writeFile(dir: string, name: string, body: string) {
 }
 function runCli(projectDir: string, dataDir: string): Promise<{ code: number | null; out: string }> {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [CLI, "index", projectDir, "--no-setup"], {
+    const child = spawn(process.execPath, [TSX_CLI, CLI, "index", projectDir, "--no-setup"], {
       cwd: ROOT,
       env: { ...process.env, BB_DATA_DIR: dataDir },
       stdio: ["ignore", "pipe", "pipe"],
@@ -67,7 +76,7 @@ function runCli(projectDir: string, dataDir: string): Promise<{ code: number | n
 function dbPathOf(dataDir: string): string | null {
   const p = path.join(dataDir, "projects")
   try {
-    const dirs = (require("node:fs").readdirSync(p) as string[])
+    const dirs = (readdirSync(p) as string[])
     return dirs.length ? path.join(p, dirs[0], "brain.db") : null
   } catch { return null }
 }
@@ -88,13 +97,13 @@ async function main() {
   check("the fixture indexes successfully", run.code === 0, `exit ${run.code}`)
 
   const dbPath = dbPathOf(dataDir)
-  check("brain.db was created", !!dbPath && require("node:fs").existsSync(dbPath!), dbPath ?? "none")
+  check("brain.db was created", !!dbPath && existsSync(dbPath!), dbPath ?? "none")
   // Open through the PRODUCT layer first: the migration must run on the pre-existing-DB path (the one every
   // editor opens), not only on fresh-DB creation.
   process.env.BB_DATA_DIR = dataDir
   const { BrainDatabase } = await import("../../src/brain/database")
   const projectsRoot = path.join(dataDir, "projects")
-  const projectId = (require("node:fs").readdirSync(projectsRoot) as string[])[0]
+  const projectId = (readdirSync(projectsRoot) as string[])[0]
   const raw = await BrainDatabase.getRawInstance(projectId as any)
 
   // B1 exists + idempotent

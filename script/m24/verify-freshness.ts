@@ -676,6 +676,48 @@ async function main() {
   }
 
   check("P2: every planted defect was caught", mutantResults.every((m) => m.caught))
+  // ── F1/F2: THE WATCHER MUST NOT TRAVERSE WHAT THE INDEXER REFUSES ────────
+  //
+  // Measured defect: `watch(projectPath, { recursive: true })` subscribed to the WHOLE
+  // tree with no exclusions — 44,799 directories / 233,692 files on this repository,
+  // 5.1 s to the first staleness answer. Worse (F2), when BB_DATA_DIR lives inside the
+  // project the watcher spanned it, so the INDEXER'S OWN WRITES generated watch events
+  // → reindex → more writes → more events.
+  {
+    // `mod` is scoped to the mutant loop above; import the module directly here.
+    const fmod = (await import(COMPONENT)) as unknown as { isWatchExcluded?: (p: string, root: string, dataDir?: string) => boolean }
+    const isExcluded = fmod.isWatchExcluded
+    check(
+      "F1: the watcher exclusion rule is a declared, importable owner",
+      typeof isExcluded === "function",
+      "freshness.ts exports no isWatchExcluded, so exclusions cannot be tested or reused",
+    )
+    if (typeof isExcluded === "function") {
+      const root = "/proj"
+      const cases: Array<[string, boolean, string]> = [
+        ["/proj/src/lsp/freshness.ts", false, "a real source file"],
+        ["/proj/node_modules/x/index.js", true, "node_modules"],
+        ["/proj/.git/HEAD", true, ".git"],
+        ["/proj/dist/chunk.js", true, "dist"],
+        ["/proj/target/debug/x", true, "target"],
+        ["/proj/.bb-data/projects/p/brain.db", true, "the DATA DIR (F2)"],
+      ]
+      for (const [p, want, label] of cases) {
+        check(`F1/F2: ${want ? "EXCLUDES" : "includes"} ${label}`, isExcluded(p, root, "/proj/.bb-data") === want, p)
+      }
+      check(
+        "F2: the data dir is excluded by EXACT PATH even under an unconventional name",
+        isExcluded("/proj/weird-store/brain.db", root, "/proj/weird-store") === true,
+        "a data dir named something other than .bb-data was not excluded",
+      )
+      check(
+        "F1/CONTROL: a file literally named `build` is still watched (the rule is about DIRECTORIES)",
+        isExcluded("/proj/src/build", root, undefined) === false,
+        "a source file named build was excluded as if it were a directory",
+      )
+    }
+  }
+
   check("P2: all functional guarantees hold on the real component", functionalFailedBefore === 0, failures.slice(0, 3).join("; "))
 
   // Verdict: the real component must pass every functional guarantee, and

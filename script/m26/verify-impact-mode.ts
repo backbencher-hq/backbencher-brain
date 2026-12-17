@@ -338,9 +338,26 @@ async function main(): Promise<void> {
     const wideResult = await impact.computeImpact(fx.raw, fx.projectId, "wideFn")
     const twice = wideResult.impact.find((d: any) => d.id === "sym:twice")
     const twiceShape = twice ? `${twice.name}@${twice.depth}/ev@${twice.evidenceAtDepth}/cross=${twice.isCrossLanguage}` : "ABSENT"
+    // C4 CORRECTION: this expected EXACTLY "impact-node-budget-exhausted", and that
+    // expectation was an artefact of the defect. Before the fix the node budget was
+    // tested at the top of the loop, BEFORE the root/already-seen rejections, so it
+    // fired on an edge that represented no new node — and that spurious firing
+    // happened to be the FIRST reason recorded, masking the real one. With the budget
+    // tested where a node is actually added, the traversal's OWN bound is what
+    // truncated this fixture: the engine reports `caller-site-limit` (its per-symbol
+    // site clip, graph-engine.ts:1368), which is the truthful cause and a stronger
+    // statement than a node budget — the pipe was cut, not the answer capped.
+    //
+    // The properties that matter are unchanged, so they are what is asserted: the
+    // answer is a PREFIX (truncated), it declares the TRUE size, and it names a
+    // reason that is a real traversal bound rather than silence.
     check(
       "R5: a root whose site limit cut a real dependent declares a prefix and the true size",
-      wideResult.totalCountIfKnown === 202 && wideResult.truncated === true && wideResult.truncationReason === "impact-node-budget-exhausted",
+      wideResult.totalCountIfKnown === 202 &&
+        wideResult.truncated === true &&
+        typeof wideResult.truncationReason === "string" &&
+        (wideResult.truncationReason === "impact-node-budget-exhausted" ||
+          wideResult.truncationReason.startsWith("traversal: ")),
       "fixture/wideFn",
       `shown=${wideResult.shownCount} total=${wideResult.totalCountIfKnown} reason=${wideResult.truncationReason}`,
     )
@@ -351,6 +368,53 @@ async function main(): Promise<void> {
     check("R5: the dependent is reported at its SHORTEST path, not the engine's first trace", twice !== undefined && twice.depth === 0, "fixture/wideFn", twiceShape)
     check("R5: the evidence is the row at the reported depth, so a longer path's flag is not quoted", twice !== undefined && twice.isCrossLanguage === false, "fixture/wideFn", twiceShape)
     check("R5: the answer says which path the quoted evidence is on", twice !== undefined && twice.evidenceAtDepth === twice.depth, "fixture/wideFn", twiceShape)
+
+    // ── C4: THE NODE BUDGET MUST COUNT NODES ────────────────────────────────
+    //
+    // Measured defect: the budget was tested at the TOP of the loop, before the
+    // root/already-seen rejections, so once the budget was reached the very next
+    // EDGE — even one importing no new node — stamped `truncated: true`. A COMPLETE
+    // set whose trailing rows were duplicates was therefore reported as a PREFIX of
+    // the truth. Budget counts nodes, so the test belongs where a node is added.
+    {
+      const budget = (impact as unknown as { IMPACT_BUDGET: { maxNodes: number } }).IMPACT_BUDGET.maxNodes
+      const cs2 = (l: number) => ({ kind: "call-site" as const, file: "m.ts", line: l })
+      const mkNode2 = (id: string) => ({ id, name: id, symbolType: "function", file: "/w/m.ts", line: 1, isExternal: false })
+      const c4Nodes: any = {}
+      const c4Callers: any[] = []
+      for (let i = 0; i < budget; i++) {
+        const id = `c4n${i}`
+        c4Nodes[id] = mkNode2(id)
+        c4Callers.push({ from: id, to: "c4ROOT", relationshipType: "calls", confidence: 1, isCrossLanguage: false, callSite: cs2(i + 1), depth: 1, rowId: `c4r${i}` })
+      }
+      // Trailing DUPLICATE edges for nodes already collected: they add no node.
+      for (let i = 0; i < 5; i++) {
+        c4Callers.push({ from: `c4n${i}`, to: "c4ROOT", relationshipType: "calls", confidence: 1, isCrossLanguage: false, callSite: cs2(i + 1), depth: 1, rowId: `c4dup${i}` })
+      }
+      c4Nodes["c4ROOT"] = mkNode2("c4ROOT")
+      const c4Traverse = (async (_db: any, _pid: any, name: string) => ({
+        root: { id: "c4ROOT", name, symbolType: "function", file: "/w/m.ts", line: 1 },
+        nodes: c4Nodes,
+        callers: c4Callers,
+        callees: [],
+        summary: { truncated: false, truncationReason: "", totalCallers: c4Callers.length, totalCallees: 0 },
+      })) as never
+      const c4Db: any = {
+        prepare() {
+          return {
+            get: () => ({ id: "c4ROOT", name: "rootFn", symbol_type: "function", path: "/w/m.ts", line_start: 1, line_end: 1, byte_start: 0, byte_end: 3 }),
+            all: () => [{ srcLang: "typescript", tgtLang: "typescript" }],
+            run: () => ({}),
+          }
+        },
+      }
+      const c4Result: any = await impact.computeImpact(c4Db, "p", "rootFn", { traverse: c4Traverse })
+      check(
+        "C4: a COMPLETE set is not truncated when its trailing rows are duplicates (the budget counts NODES)",
+        c4Result.shownCount === budget && c4Result.truncated === false && c4Result.truncationReason === null,
+        `shown=${c4Result.shownCount} of budget ${budget}, truncated=${c4Result.truncated}, reason=${c4Result.truncationReason}`,
+      )
+    }
 
     // --- R1: real engine + differential vs L3 --------------------------------
     const result = await impact.computeImpact(fx.raw, fx.projectId, "rootFn")

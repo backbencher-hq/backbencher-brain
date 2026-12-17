@@ -3,8 +3,8 @@
   "code": "U6",
   "milestone": "M44",
   "status": "verified",
-  "checks": 31,
-  "passed": 31,
+  "checks": 37,
+  "passed": 37,
   "failed": 0,
   "negativeCases": 2,
   "mutantsCaught": 6,
@@ -22,11 +22,16 @@
     "note": "A mutant whose module will not import exercises no §13.6 path. This gate booked that as a catch — PROVEN twice: a mutant whose replacement was a bare syntax error printed 'mutant caught', and M4 (the hover-link mutant, written to validation/m44/ where src/lsp/rich_hover.ts's relative imports do not resolve) could never load at all, so the one mutant that proves the link carries the symbol had ZERO coverage while the record read 4/4. Mutants are now written beside the module they mutate, and an unevaluable mutant, a probe that cannot run, and an anchor that no longer matches are all FAILURES (§8.3 silence is guilt)."
   },
   "failures": [],
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "workingTreeRelevantChanges": [],
+  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "workingTreeRelevantChanges": [
+    "M ide/vscode/src/hover-commands.ts",
+    "M ide/vscode/src/usage-fallback.ts",
+    "M script/m44/verify-usages-fallback.ts",
+    "M src/lsp/rich_hover.ts"
+  ],
   "verifierCommand": "npx tsx script/m44/verify-usages-fallback.ts",
   "evidenceFile": "U6.json",
-  "generatedAt": "2026-11-09T09:06:55.398Z",
+  "generatedAt": "2026-12-17T04:22:11.330Z",
   "fixture": {
     "root": "<corpus-root>/mcp/backbencher-brain/.tools/m44-u6-fixture",
     "files": [
@@ -56,7 +61,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:06:55.399Z",
-    "contentSha256": "4345df7d5378d7d74a1545fac8002cd8d0f6e68cbb4f48d46f89520167af5a75"
+    "sealedAt": "2026-12-17T04:22:11.330Z",
+    "contentSha256": "aba81af4caf09e91a171bf0e98010c54470b6147d3d3bf5525cf7d95067a2414"
   }
 }
