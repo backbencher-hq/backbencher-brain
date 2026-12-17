@@ -19,8 +19,8 @@ open an indexed project.
 
 Per-editor **verification status** is recorded with evidence under `docs/m25/INSTALL.md` (the Linux runs and the
 `validation/m25/results/` artifacts); an editor without a pinned run there is declared unverified, not claimed.
-Editor integration work is tracked in `docs/IDE-PROGRAM-STATUS.md`, `docs/IDE-PROGRAM-DECISIONS.md` and
-`docs/IDE-OWNER-TEST-PLAN.md`.
+The IDE program's decision record is `docs/IDE-PROGRAM-DECISIONS.md`; the honesty contract that governs what
+these surfaces may claim is `docs/IDE-HONESTY-CONTRACT.md`.
 
 The published editor guidance used by the website is generated from these configurations
 (`script/m56/generate-editors.ts`) and checked by `script/m56/verify-published-paths.ts`.
