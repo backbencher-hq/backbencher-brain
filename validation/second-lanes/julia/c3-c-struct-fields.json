@@ -1,0 +1,27 @@
+{
+ "commit": "63912639992190c6f56ad13286f292186513ab19",
+ "note": "C runtime struct fields accessed from Julia via field reads; the C sources are not in the staged corpus (julia/src holds only gen_sysimg_symtab.jl).",
+ "entries": [
+  {
+   "name": "primary_world",
+   "file": "src/julia.h",
+   "line": 441,
+   "snippet": "_Atomic(size_t) primary_world;",
+   "struct": "_jl_method_t"
+  },
+  {
+   "name": "lb",
+   "file": "src/julia.h",
+   "line": 631,
+   "snippet": "jl_value_t *JL_NONNULL lb;   // lower bound",
+   "struct": "jl_tvar_t"
+  },
+  {
+   "name": "ub",
+   "file": "src/julia.h",
+   "line": 632,
+   "snippet": "jl_value_t *JL_NONNULL ub;   // upper bound",
+   "struct": "jl_tvar_t"
+  }
+ ]
+}

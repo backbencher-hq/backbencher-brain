@@ -1,0 +1,695 @@
+{
+ "commit": "63912639992190c6f56ad13286f292186513ab19",
+ "note": "generated build artifacts: the generated julia files (base/file_constants.jl, base/version_git.jl) are NOT in the staged corpus; provenance lines are from the upstream checkout at the corpus commit.",
+ "entries": [
+  {
+   "name": "JL_O_WRONLY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 6,
+   "snippet": "const JL_O_WRONLY      = O_WRONLY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RDONLY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 7,
+   "snippet": "const JL_O_RDONLY      = O_RDONLY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RDWR",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 8,
+   "snippet": "const JL_O_RDWR        = O_RDWR",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_APPEND",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 9,
+   "snippet": "const JL_O_APPEND      = O_APPEND",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_CREAT",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 10,
+   "snippet": "const JL_O_CREAT       = O_CREAT",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_EXCL",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 11,
+   "snippet": "const JL_O_EXCL        = O_EXCL",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_TRUNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 12,
+   "snippet": "const JL_O_TRUNC       = O_TRUNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_TEMPORARY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 14,
+   "snippet": "const JL_O_TEMPORARY = O_TEMPORARY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_TEMPORARY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 16,
+   "snippet": "const JL_O_TEMPORARY = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SHORT_LIVED",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 19,
+   "snippet": "const JL_O_SHORT_LIVED = O_SHORT_LIVED",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SHORT_LIVED",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 21,
+   "snippet": "const JL_O_SHORT_LIVED = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SEQUENTIAL",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 24,
+   "snippet": "const JL_O_SEQUENTIAL = O_SEQUENTIAL",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SEQUENTIAL",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 26,
+   "snippet": "const JL_O_SEQUENTIAL = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RANDOM",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 29,
+   "snippet": "const JL_O_RANDOM = O_RANDOM",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RANDOM",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 31,
+   "snippet": "const JL_O_RANDOM = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOCTTY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 34,
+   "snippet": "const JL_O_NOCTTY = O_NOCTTY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOCTTY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 36,
+   "snippet": "const JL_O_NOCTTY = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NONBLOCK",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 39,
+   "snippet": "const JL_O_NONBLOCK = O_NONBLOCK",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NONBLOCK",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 41,
+   "snippet": "const JL_O_NONBLOCK = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NDELAY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 44,
+   "snippet": "const JL_O_NDELAY = O_NDELAY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NDELAY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 46,
+   "snippet": "const JL_O_NDELAY = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 49,
+   "snippet": "const JL_O_SYNC = O_SYNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_SYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 51,
+   "snippet": "const JL_O_SYNC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_FSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 54,
+   "snippet": "const JL_O_FSYNC = O_FSYNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_FSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 56,
+   "snippet": "const JL_O_FSYNC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_ASYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 59,
+   "snippet": "const JL_O_ASYNC = O_ASYNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_ASYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 61,
+   "snippet": "const JL_O_ASYNC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_LARGEFILE",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 64,
+   "snippet": "const JL_O_LARGEFILE = O_LARGEFILE",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_LARGEFILE",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 66,
+   "snippet": "const JL_O_LARGEFILE = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DIRECTORY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 69,
+   "snippet": "const JL_O_DIRECTORY = O_DIRECTORY",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DIRECTORY",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 71,
+   "snippet": "const JL_O_DIRECTORY = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOFOLLOW",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 74,
+   "snippet": "const JL_O_NOFOLLOW = O_NOFOLLOW",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOFOLLOW",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 76,
+   "snippet": "const JL_O_NOFOLLOW = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_CLOEXEC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 79,
+   "snippet": "const JL_O_CLOEXEC = O_CLOEXEC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_CLOEXEC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 81,
+   "snippet": "const JL_O_CLOEXEC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DIRECT",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 84,
+   "snippet": "const JL_O_DIRECT = O_DIRECT",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DIRECT",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 86,
+   "snippet": "const JL_O_DIRECT = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOATIME",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 89,
+   "snippet": "const JL_O_NOATIME = O_NOATIME",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_NOATIME",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 91,
+   "snippet": "const JL_O_NOATIME = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_PATH",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 94,
+   "snippet": "const JL_O_PATH = O_PATH",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_PATH",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 96,
+   "snippet": "const JL_O_PATH = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_TMPFILE",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 99,
+   "snippet": "const JL_O_TMPFILE = O_TMPFILE",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_TMPFILE",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 101,
+   "snippet": "const JL_O_TMPFILE = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 104,
+   "snippet": "const JL_O_DSYNC = O_DSYNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_DSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 106,
+   "snippet": "const JL_O_DSYNC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 109,
+   "snippet": "const JL_O_RSYNC = O_RSYNC",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "JL_O_RSYNC",
+   "kind": "file_constants_const",
+   "file": "src/file_constants.h",
+   "line": 111,
+   "snippet": "const JL_O_RSYNC = 0x0000",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 43,
+    "snippet": "$(BUILDDIR)/file_constants.jl: $(SRCDIR)/../src/file_constants.h"
+   },
+   "note": "generated into $(BUILDDIR)/file_constants.jl; generated file is absent from the staged corpus"
+  },
+  {
+   "name": "commit_short_raw",
+   "kind": "version_git_struct_field",
+   "file": "base/version_git.sh",
+   "line": 9,
+   "snippet": "echo \"    commit_short_raw::String\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "version_git.sh writes base/version_git.jl (struct GitVersionInfo); generated file is absent from the staged corpus"
+  },
+  {
+   "name": "date_string",
+   "kind": "version_git_struct_field",
+   "file": "base/version_git.sh",
+   "line": 12,
+   "snippet": "echo \"    date_string::String\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "version_git.sh writes base/version_git.jl (struct GitVersionInfo); generated file is absent from the staged corpus"
+  },
+  {
+   "name": "tagged_commit",
+   "kind": "version_git_struct_field",
+   "file": "base/version_git.sh",
+   "line": 13,
+   "snippet": "echo \"    tagged_commit::Bool\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "version_git.sh writes base/version_git.jl (struct GitVersionInfo); generated file is absent from the staged corpus"
+  },
+  {
+   "name": "fork_master_distance",
+   "kind": "version_git_struct_field",
+   "file": "base/version_git.sh",
+   "line": 14,
+   "snippet": "echo \"    fork_master_distance::Int\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "version_git.sh writes base/version_git.jl (struct GitVersionInfo); generated file is absent from the staged corpus"
+  },
+  {
+   "name": "fork_master_timestamp",
+   "kind": "version_git_struct_field",
+   "file": "base/version_git.sh",
+   "line": 15,
+   "snippet": "echo \"    fork_master_timestamp::Float64\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "version_git.sh writes base/version_git.jl (struct GitVersionInfo); generated file is absent from the staged corpus"
+  },
+  {
+   "name": "commit_short",
+   "kind": "version_git_getproperty_property",
+   "file": "base/version_git.sh",
+   "line": 21,
+   "snippet": "echo \"    if s === :commit_short\"",
+   "generator": {
+    "file": "base/Makefile",
+    "line": 101,
+    "snippet": "$(BUILDDIR)/version_git.jl.phony: $(SRCDIR)/version_git.sh"
+   },
+   "note": "getproperty(::GitVersionInfo, ::Symbol) computes commit_short from commit_short_raw"
+  }
+ ]
+}

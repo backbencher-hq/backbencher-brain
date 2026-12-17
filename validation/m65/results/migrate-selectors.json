@@ -1,0 +1,51 @@
+{
+  "issue": "M65.MIGRATE-SELECTORS",
+  "code": "M65",
+  "tool": "bb_migrate",
+  "title": "bb_migrate: every documented selector, and the combination rules, executed end to end",
+  "command": "bun run script/m65/verify-migrate-selectors.ts",
+  "status": "verified",
+  "checks": 15,
+  "passed": 15,
+  "failed": 0,
+  "negativeCases": 2,
+  "measurements": {
+    "fixture": "gql-gqlgen/api",
+    "totals": {
+      "symbols": 361,
+      "relationships": 687
+    },
+    "chosen": {
+      "id": "9984990e82d7c4a065c465b42cc520d980c70e3e:generate.go:generate:53",
+      "name": "generate",
+      "file": "generate.go"
+    },
+    "baselineSymbolId": "9984990e82d7c4a065c465b42cc520d980c70e3e:generate.go:generate:53",
+    "unknownRefusal": {
+      "symbolName": "0000000000000000000000000000000000000000:no/such/file.go:missing:1",
+      "reason": "no indexed symbol carries the id \"0000000000000000000000000000000000000000:no/such/file.go:missing:1\"",
+      "unsupportedReason": "missing-symbol"
+    },
+    "ambiguity": {
+      "name": "model",
+      "candidates": 27,
+      "plannedByCandidate": "9984990e82d7c4a065c465b42cc520d980c70e3e:testdata/batchresolver_followschema/graph/model/doc.go:model:1"
+    },
+    "handler": {
+      "singularPlans": 1,
+      "unknownIsError": true,
+      "absoluteEqualsRelative": true,
+      "outsideRefused": true
+    }
+  },
+  "corpusRoot": "<corpus-root>/bb_tests/repositories",
+  "dataDir": "/tmp/m65-migrate-selectors-Kygukf",
+  "before": "symbolIds was documented, registered, implemented and pointed at by the ambiguity refusal, and no gate ever called it; the union/de-duplication rules and the unknown-id refusal were prose only",
+  "contract": "symbolName, symbolNames, symbolIds and paths each name components; the selectors union and de-duplicate by symbol id; an unknown id is a named refusal (an error at the handler); an ambiguous refusal's candidate ids resolve; an absolute path inside the project equals its relative spelling and a path outside it is refused",
+  "note": "asserted through the production engine and the real MCP handler on corpus code; the index is built in a temp BB_DATA_DIR and discarded",
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-17T05:41:17.652Z",
+    "contentSha256": "b1de1c8631f5e85c2d112ac6cd12080c89dff3fb1ff3c122bcb38a095236d831"
+  }
+}

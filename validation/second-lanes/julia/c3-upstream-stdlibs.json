@@ -1,0 +1,321 @@
+{
+ "commit": "63912639992190c6f56ad13286f292186513ab19",
+ "note": "upstream stdlib directory listing at the corpus commit; a stdlib whose directory is absent from the staged corpus has no source in the lane corpus. LazyArtifacts/DelimitedFiles/etc. appear only via their .version stub in upstream stdlib/.",
+ "stdlibs": [
+  {
+   "name": "Artifacts",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Base64",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "CRC32c",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "CompilerSupportLibraries_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Dates",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "FileWatching",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Future",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "GMP_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "InteractiveUtils",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LLD_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LLVMLibUnwind_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibCURL_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibGit2",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibGit2_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibSSH2_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibUV_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "LibUnwind_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Libdl",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Logging",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "MPFR_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Makefile",
+   "presentInStage": false,
+   "versionStub": false
+  },
+  {
+   "name": "Markdown",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Mmap",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "MozillaCACerts_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "OpenBLAS_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "OpenLibm_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "OpenSSL_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "PCRE2_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Printf",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Profile",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "REPL",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Random",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Serialization",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "SharedArrays",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Sockets",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "SuiteSparse_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "TOML",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Test",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "UUIDs",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Unicode",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Zlib_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "Zstd_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "dSFMT_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "libLLVM_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "libblastrampoline_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "nghttp2_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "p7zip_jll",
+   "presentInStage": true,
+   "versionStub": false
+  },
+  {
+   "name": "ArgTools",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "DelimitedFiles",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "Distributed",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "Downloads",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "JuliaSyntaxHighlighting",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "LazyArtifacts",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "LibCURL",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "LinearAlgebra",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "NetworkOptions",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "Pkg",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "SHA",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "SparseArrays",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "Statistics",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "StyledStrings",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "SuiteSparse",
+   "presentInStage": false,
+   "versionStub": true
+  },
+  {
+   "name": "Tar",
+   "presentInStage": false,
+   "versionStub": true
+  }
+ ]
+}
