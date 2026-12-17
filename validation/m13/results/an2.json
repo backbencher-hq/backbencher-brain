@@ -108,12 +108,12 @@
     {
       "name": "validation refuses a retired mode at the boundary",
       "pass": true,
-      "detail": "bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\""
+      "detail": "bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\",\"dire"
     },
     {
       "name": "the retired-mode refusal names the sibling, not the bare enum",
       "pass": true,
-      "detail": "bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_g"
+      "detail": "bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Us"
     },
     {
       "name": "handler registry answers bb_analyze",
@@ -139,5 +139,5 @@
   "limitations": [
     "Dispatch behaviour is exercised by An1 (verify-analyze-modes); this gate is the contract layer."
   ],
-  "generatedAt": "2026-12-15T01:38:20.335Z"
+  "generatedAt": "2026-12-17T17:02:24.593Z"
 }

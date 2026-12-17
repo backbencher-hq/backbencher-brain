@@ -1,211 +1,126 @@
 {
-  "issue": "M61.V5 claim pins (issue #846)",
+  "issue": "M61.V5",
   "code": "V5",
   "milestone": "M61",
-  "status": "known-gap",
-  "checks": 37,
-  "passed": 34,
-  "failed": 3,
-  "realFailed": 3,
-  "failures": [
-    "C2: no published claim has drifted from its ledger — m25-issues: published 0 row(s), expected \"| v1 | M25 | The Extension | **CLOSED** (10/11 verified)\" | m44-x1: published 0 row(s), expected \"closure gate X1 53/53 at HEAD\" | m26-mutants: published 0 row(s), expected \"75 mutants caught across 11 suites | [m26 ledger]\" | m27-mutants: published 0 row(s), expected \"22 mutants caught across 5 suites | [m27 ledger]\"",
-    "M: stale-row (a stale row beside a correct one is drift, not a passing pin) — outcome=drifted published=0 mismatched=0",
-    "M: stale-row-blind — the mutant did NOT manifest the defect — the suite could not fail"
+  "status": "verified",
+  "checks": 15,
+  "passed": 15,
+  "failed": 0,
+  "realFailed": 0,
+  "negativeCases": 11,
+  "mutantsTotal": 11,
+  "mutantsCaught": 11,
+  "mutantRecords": [
+    {
+      "name": "M1: a NEW undeclared orphan is reported by the inventory predicate",
+      "caught": true
+    },
+    {
+      "name": "M2: a declared orphan that is actually wired is reported (the list cannot rot into an allowlist)",
+      "caught": true
+    },
+    {
+      "name": "M3: an absent verify:m55 is reported by the C6 predicate",
+      "caught": true
+    },
+    {
+      "name": "M4: the root scan is load-bearing — a root-less core leaves the delegated gate unwired",
+      "caught": true
+    },
+    {
+      "name": "M5: an extra root (a closure-gate body) opens a dependency the npm scripts do not",
+      "caught": true
+    },
+    {
+      "name": "M6: a source-named, unwired, undeclared verifier is reported by the protection predicate",
+      "caught": true
+    },
+    {
+      "name": "M6b: the same verifier stops being reported once it is wired (the check is not unconditional)",
+      "caught": true
+    },
+    {
+      "name": "M7: an empty reason is reported by the triage predicate",
+      "caught": true
+    },
+    {
+      "name": "M7b: a real stated reason is not reported (the triage is not unconditional)",
+      "caught": true
+    },
+    {
+      "name": "M8: only the verified-over-non-verified pair drifts (the predicate discriminates)",
+      "caught": true
+    },
+    {
+      "name": "M9: a REAL planted orphan file is seen by the live census and refused by G1",
+      "caught": true
+    }
   ],
-  "checksList": [
-    "ok: C0: no registry problems",
-    "ok: C0: the registry pins a non-trivial number of claims",
-    "ok: C0: the registry covers at least one published doc",
-    "ok: C0: more than one derivation kind is exercised",
-    "ok: C1: no claim is blocked (every cited source resolves)",
-    "ok: C1: every claim's derivation yields numbers",
-    "FAIL: C2: no published claim has drifted from its ledger — m25-issues: published 0 row(s), expected \"| v1 | M25 | The Extension | **CLOSED** (10/11 verified)\" | m44-x1: published 0 row(s), expected \"closure gate X1 53/53 at HEAD\" | m26-mutants: published 0 row(s), expected \"75 mutants caught across 11 suites | [m26 ledger]\" | m27-mutants: published 0 row(s), expected \"22 mutants caught across 5 suites | [m27 ledger]\"",
-    "ok: C2: the pins are live (at least one row was found for every claim)",
-    "ok: C3: every declared doc exists and honors its coverage status",
-    "ok: C3: the audit set covers README, the website and the docs end to end",
-    "ok: C3: the pinned doc really publishes lane counts (the scan is live, not vacuous)",
-    "ok: C3: the coverage set declares a pinned doc and at least one enforced exclusion",
-    "ok: core: render substitutes every declared key",
-    "ok: core: render leaves an unknown key literal",
-    "ok: core: classify — a blocked derivation is blocked, whatever else is true",
-    "ok: core: classify — an unfilled template is blocked, never compared",
-    "ok: core: classify — a found row is pinned",
-    "ok: core: classify — no found row is drift",
-    "ok: core: classify — a stale row beside a correct one is drift",
-    "ok: core: claimAnchor — the longest literal segment no other claim shares",
-    "ok: core: claimAnchor — a segment shared with another claim is never the anchor",
-    "ok: core: claimAnchor — an all-placeholder template has no anchor",
-    "ok: core: claimAnchor — no unique segment means no anchor",
-    "ok: core: claimAnchor — short segments are never anchors",
-    "ok: core: claimAnchor — the most specific candidate wins over the longest",
-    "ok: M: pin-blind (a doc that no longer states the claim reports as drifted)",
-    "FAIL: M: stale-row (a stale row beside a correct one is drift, not a passing pin) — outcome=drifted published=0 mismatched=0",
-    "ok: M: pin-blind",
-    "FAIL: M: stale-row-blind — the mutant did NOT manifest the defect — the suite could not fail",
-    "ok: M: blocked-as-ok",
-    "ok: M: unfilled-as-ok",
-    "ok: M: render-blind",
-    "ok: M: registry-blind",
-    "ok: M: scan-blind",
-    "ok: M: coverage-blind",
-    "ok: M: unpinned-blind",
-    "ok: R: this verifier's own evidence is a sealed record"
-  ],
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
-  "verifierCommand": "npx tsx script/m61/verify-claims.ts",
+  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "verifierCommand": "npx tsx script/m61/verify-orphan-gates.ts",
   "evidenceFile": "V5.json",
-  "generatedAt": "2026-11-09T10:40:03.943Z",
-  "claims": [
-    {
-      "id": "m25-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "| v1 | M25 | The Extension | **CLOSED** (10/11 verified)",
-      "published": 0,
-      "reason": "published row does not match the ledger: expected to find \"| v1 | M25 | The Extension | **CLOSED** (10/11 verified)\""
-    },
-    {
-      "id": "m26-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "pinned",
-      "rendered": "| v2 | M26 | The Graph | **CLOSED** (11/11 verified)",
-      "published": 1
-    },
-    {
-      "id": "m27-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "pinned",
-      "rendered": "| v3 | M27 | Everywhere (JetBrains/Zed/Neovim/Helix) | **CLOSED** (7/7 verified)",
-      "published": 1
-    },
-    {
-      "id": "m28-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "pinned",
-      "rendered": "| v4 | M28 | The Union (MCP + agent) | **CLOSED** (7/7 verified)",
-      "published": 1
-    },
-    {
-      "id": "m29-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "pinned",
-      "rendered": "| v5 | M29 | Precision Waves | **CLOSED** (9/9 verified)",
-      "published": 1
-    },
-    {
-      "id": "m42-issues",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "pinned",
-      "rendered": "| v6 | M42 | The Interactive Hover | **CLOSED** (8/8 verified)",
-      "published": 1
-    },
-    {
-      "id": "m44-x1",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "closure gate X1 53/53 at HEAD",
-      "published": 0,
-      "reason": "published row does not match the ledger: expected to find \"closure gate X1 53/53 at HEAD\""
-    },
-    {
-      "id": "m26-mutants",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "75 mutants caught across 11 suites | [m26 ledger]",
-      "published": 0,
-      "reason": "published row does not match the ledger: expected to find \"75 mutants caught across 11 suites | [m26 ledger]\""
-    },
-    {
-      "id": "m27-mutants",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "22 mutants caught across 5 suites | [m27 ledger]",
-      "published": 0,
-      "reason": "published row does not match the ledger: expected to find \"22 mutants caught across 5 suites | [m27 ledger]\""
-    },
-    {
-      "id": "m28-mutants",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "28 mutants caught across 6 suites | [m28 ledger]",
-      "published": 0,
-      "reason": "published row does not match the ledger: expected to find \"28 mutants caught across 6 suites | [m28 ledger]\""
-    },
-    {
-      "id": "m26-timeline",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "M26 closed: 11/11 issues verified",
-      "published": 0,
-      "reason": "1 published row(s) state the claim (\"M26 closed: \") without the ledger's numbers: expected \"M26 closed: 11/11 issues verified\""
-    },
-    {
-      "id": "m26-x1",
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "outcome": "drifted",
-      "rendered": "X1 closure gate 50/50 with per-mutant records",
-      "published": 0,
-      "reason": "1 published row(s) state the claim (\" with per-mutant records\") without the ledger's numbers: expected \"X1 closure gate 50/50 with per-mutant records\""
-    }
-  ],
-  "coverage": [
-    {
-      "doc": "docs/IDE-PROGRAM-STATUS.md",
-      "status": "pinned",
-      "published": 19,
-      "pinned": 12
-    },
-    {
-      "doc": "README.md",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "website/src/app/editors/page.tsx",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "website/src/app/docs/page.tsx",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "docs/website/TOOLS.md",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "website/faq.md",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "website/index-commands.md",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    },
-    {
-      "doc": "website/README.md",
-      "status": "out-of-scope",
-      "published": 0,
-      "pinned": 0
-    }
-  ],
+  "generatedAt": "2026-12-17T20:07:24.404Z",
+  "census": {
+    "verifiers": 803,
+    "wiredByNpmScripts": 489,
+    "wiredIncludingClosureGateBodies": 504,
+    "orphans": 299,
+    "declaredOrphans": 299,
+    "verifiersNamedBySource": 164,
+    "unprotectedBySource": 39,
+    "declaredSourceNamed": 39,
+    "undeclaredSourceNamed": []
+  },
+  "ledgerDrift": [],
+  "sourceNamedExemptions": {
+    "script/a3-relationship-enrichment/verify-embedding-integrity.ts": "co-agent A3 relationship-enrichment workstream gate — no milestone ledger in validation/ claims it and its lane owns the wiring decision (lane a3-relationship-enrichment)",
+    "script/m-fix/verify-receiver-evidence.ts": "Named as the mutation gate by src/ast/go-receiver-types.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m12/verify-analyzer.ts": "Named as the mutation gate by src/ast/real-groovy-analyzer.ts, src/ast/real-groovy-analyzer.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m13/verify-patterns-handler-contract.ts": "Named as the mutation gate by src/mcp/tools/bb_patterns/handler.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m14/tmp/c-audit/verify-c-lane.ts": "scratch probe under script/m14/tmp named from src/ast/real-c-analyzer.ts; it is an ad-hoc investigation file, not a promoted gate — M14 owns delete-or-promote (lane m14)",
+    "script/m14/verify-dart-references.ts": "co-agent M14 per-language analyzer oracle gate, invoked by M14's wave harness rather than by this repo's npm chains (lane m14)",
+    "script/m14/verify-erlang-identity.ts": "named as a gate by src/ast/real-erlang-analyzer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m14)",
+    "script/m14/verify-erlang-qualified-type.ts": "Named as the mutation gate by src/ast/real-erlang-analyzer.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m14/verify-haskell-lane.ts": "Named as the mutation gate by src/ast/real-haskell-analyzer.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m14/verify-import-alias.ts": "Does an import alias survive to brain_import.imported_as, on BOTH paths?; named as a gate by src/ast/parallel-indexer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m14)",
+    "script/m14/verify-js-source-attribution.ts": "M14 JS-source-attribution verifier — the gate src/ast/parallel-indexer.ts names for its NULL-source row classification; run from M14's evidence pipeline rather than this repo's npm chains (lane m14)",
+    "script/m14/verify-store-path-parity.ts": "JAVASCRIPT lane — STORE PATH PARITY: a full index and an incremental re-index of the SAME source must leave the SAME stored graph; named as a gate by src/ast/binding-resolution.ts, src/ast/import-resolution.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m14)",
+    "script/m14/verify-withdraw-equivalence.ts": "named as the equivalence proof by src/ast/member-owner-resolution.ts — requires a real <brain.db> snapshot path, so it runs from the m14 lane's own ladder, not an npm script (lane m14)",
+    "script/m20/verify-doc-truth.ts": "the M20 lane's doc-truth verifier — a lane gate whose entry point is its own ladder, not this repo's npm scripts (`orphans` declares it for that reason); src/intelligence/documentation/doc-engine.ts names it as the gate that found bb_doc's budget loop measuring a smaller object than it shipped, so the path in that comment has to resolve to something a reader can run (lane m20)",
+    "script/m20/verify-migration-dictionary.ts": "Named as the mutation gate by src/ast/cross-language-migration-assistant.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m21/verify-embedding-provider.ts": "co-agent M21 (Tools) embedding-provider gate; M21's own ladder is its entry point (lane m21)",
+    "script/m21/verify-index-resume.ts": "Named as the mutation gate by src/ast/parallel-indexer.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m21/verify-w1-worker-lifecycle.ts": "co-agent M21 worker-lifecycle gate; M21's own ladder is its entry point (lane m21)",
+    "script/m22/verify-e1-mcp.ts": "Named as the mutation gate by src/mcp/tools/bb_index/handler.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m24/verify-hover-latency.ts": "Named as the mutation gate by src/lsp/hover_cache.ts, src/lsp/hover_cache.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m26/verify-graph-transport.ts": "M26.W2 verifier + mutation suite; named as a gate by src/lsp/server.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m26)",
+    "script/m42/verify-rich-hover.ts": "M42.H2 verifier + mutation suite (issue #650); named as a gate by src/lsp/rich_hover.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m42)",
+    "script/m48/verify-d1-doc-truth.ts": "Named as the mutation gate by src/lsp/call_hierarchy.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m57/verify-p02-name-binding.ts": "Named as the mutation gate by src/ast/parallel-indexer.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m59/verify-865-metadata-survival.ts": "co-agent M59 (Call-Site Truth) metadata-survival gate; M59's own entry point runs it (lane m59)",
+    "script/m59/verify-legacy-zero-heal.ts": "named as a gate by src/ast/parallel-indexer.ts, src/ast/parallel-indexer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m59)",
+    "script/m59/verify-rel-multiplicity.ts": "co-agent M59 relationship-multiplicity gate; M59's own entry point runs it (lane m59)",
+    "script/m60/verify-lua-dedupe-invariant.ts": "M60 LUA-53 — proof that removing the dead `dedupe` flag changed nothing; named as a gate by src/ast/real-lua-analyzer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m60)",
+    "script/m60/verify-lua-stdlib-external.mts": "named as a gate by src/ast/real-lua-analyzer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane m60)",
+    "script/m60/verify-vue-no-regex.ts": "co-agent M60 (grammar migration) Vue no-regex gate; M60's survey/preflight scripts are its entry point (lane m60)",
+    "script/m65/verify-graph-plan.ts": "Named as the mutation gate by src/intelligence/graph/graph-engine.ts, src/mcp/tools/bb_graph/handler.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m65/verify-migrate-latency.ts": "Named as the mutation gate by src/intelligence/migration/migration-engine.ts, src/intelligence/migration/migration-source.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m65/verify-migrate-selectors.ts": "Named as the mutation gate by src/intelligence/migration/migration-engine.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m71/verify-refactor-safety.ts": "Named as the mutation gate by src/intelligence/edit/refactor-safety.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/m72/verify-security-matrix.ts": "Named as the mutation gate by src/intelligence/security/rebuild/registry.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
+    "script/perf/verify-scaling-linear.ts": "verify-scaling-linear.ts — the gate: cross-file relationship resolution must not grow superlinearly in file count; named as a gate by src/ast/parallel-indexer.ts, src/ast/parallel-indexer.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane perf)",
+    "script/perf/verify-space-reclaim.ts": "verify-space-reclaim.ts — the wipe-path reclaim must actually reclaim, and it must decide AFTER it checkpoints; named as a gate by src/ast/index-space.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane perf)",
+    "script/perf/verify-store-failure-honesty.ts": "verify-store-failure-honesty.ts — does a run that could not store its files say so?; named as a gate by src/ast/parallel-indexer.ts, src/cli/index.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane perf)",
+    "script/perf/verify-watchdog-policy.ts": "verify-watchdog-policy.ts — the per-file watchdog must not kill healthy workers for a window the PARENT spent blocked; named as a gate by src/ast/watchdog-policy.ts — its lane runs it from its own ladder, not from this repo's npm scripts, and the pointer in the source has to resolve to something a reader can run (lane perf)"
+  },
   "limitations": [
-    "The tool pins the claims DECLARED in script/m61/claims.json, and coverage (#846's audit set: README + website + docs) is enforced by the scan — an out-of-scope doc that publishes a lane count fails. The residue on the pinned doc is reported as the `coverage` census rather than hidden: a count-claim line not covered by a pin is visible in the record and is the registry's next extension.",
-    "Byte-gated REGENERATION is the D1 pattern already owned by the generated docs (docs/m26/GRAPH.md via verify-graph-docs, docs/m29/* via verify-m29-docs). The claims doc pinned here is hand-written, so it is PINNED rather than regenerated: the pin fails the moment the prose and the ledger disagree, which is the same protection without rewriting the doc body.",
-    "Derivations read the records' own fields; a claim whose source stops exposing a field BLOCKS (loudly) rather than comparing against a silent zero."
+    "Reachability is derived by parsing package.json script strings and closure-gate source text for `script/…` references. A gate invoked by a mechanism this parser does not model (a shell script, a CI workflow file, a Makefile, a `.mjs` runner that spawns by computed path) would be reported as an orphan. Every declared orphan in the baseline therefore carries a stated reason, and the baseline is the review surface for that judgement.",
+    "The G5 ledger-vs-disk check reads `status` from each record; a lane whose governance gate never writes its manifest is only reported, not corrected, by this gate.",
+    "This gate reports; it does not repair. Wiring a gate into package.json and projecting a ledger are lane-owner actions."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:40:03.943Z",
-    "contentSha256": "532aeb23286d3691737580284580f3fcd326341b317cf483ee9fc9e1d218e884"
+    "sealedAt": "2026-12-17T20:07:24.405Z",
+    "contentSha256": "d99bcb900d763fbc242b6137b3311b4e2a51f11cc0a7b178cbf53fe7227216bb"
   }
 }

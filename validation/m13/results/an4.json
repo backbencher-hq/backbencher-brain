@@ -13,7 +13,7 @@
     {
       "name": "generated page exists",
       "pass": true,
-      "detail": "len=20614"
+      "detail": "len=20362"
     },
     {
       "name": "generated page carries the author header",
@@ -31,9 +31,9 @@
       "detail": "missing mode"
     },
     {
-      "name": "page presents the four retired modes as retired",
+      "name": "page names the four retired modes and points each at its sibling door",
       "pass": true,
-      "detail": "retired modes unmentioned"
+      "detail": "retired modes unmentioned or not pointed at their sibling"
     },
     {
       "name": "page carries the real per-mode limit defaults",
@@ -86,7 +86,7 @@
     {
       "name": "docs: single-tool generator check passes",
       "pass": true,
-      "detail": "TOOL DOCS: PASS (16 public tools, 1 artifacts)\n"
+      "detail": "TOOL DOCS: PASS (16 public tools, 1 artifacts; 12-section template and 4 voice rules enforced)\n"
     },
     {
       "name": "evidence: an1.json verified",
@@ -123,5 +123,5 @@
   "limitations": [
     "Covers bb_analyze only."
   ],
-  "generatedAt": "2026-12-15T01:38:24.328Z"
+  "generatedAt": "2026-12-17T17:02:27.524Z"
 }

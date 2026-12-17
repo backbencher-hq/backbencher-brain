@@ -13,16 +13,11 @@
     "caught": 8
   },
   "anchorDrift": 0,
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
-  "workingTreeRelevantChanges": [
-    "script/m55/t3-fixture.ts",
-    "script/m55/verify-relations.ts",
-    "script/m55/verify-type-inference.ts",
-    "src/lsp/type_inference_surface.ts"
-  ],
+  "currentCommit": "3d9f7995888f54bedbac605984174e7145e05a12",
+  "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-type-inference.ts",
   "evidenceFile": "T6.json",
-  "generatedAt": "2026-12-17T05:04:19.058Z",
+  "generatedAt": "2026-12-17T23:05:35.826Z",
   "volatileFields": [
     "generatedAt — the wall clock of the run",
     "bbSeal — seals generatedAt, so it moves with it",
@@ -32,8 +27,8 @@
     "machine.loadavg — the machine's load at run time"
   ],
   "fixture": {
-    "workspace": "/tmp/m55-t6-ws-W5wE5S",
-    "projectId": "641d92d38604f053e4764675a782fa1f4723d5db",
+    "workspace": "/tmp/m55-t6-ws-tgx52V",
+    "projectId": "959de572ab7491697f9d1e9ca61d40207f4d1543",
     "symbols": 10
   },
   "observed": {
@@ -350,40 +345,40 @@
   "latency": {
     "perShape": {
       "ts-literal": {
-        "p95": 6.273874000002252,
-        "p50": 4.366359999999986,
+        "p95": 6.934612000000925,
+        "p50": 4.470559999997931,
         "n": 200
       },
       "ts-void": {
-        "p95": 6.567960000000312,
-        "p50": 4.526567999997496,
+        "p95": 6.287101999998413,
+        "p50": 4.056917999998404,
         "n": 200
       },
       "scala": {
-        "p95": 7.42573600000469,
-        "p50": 4.775400999998965,
+        "p95": 6.348965000004682,
+        "p50": 4.5010970000003,
         "n": 200
       },
       "kotlin": {
-        "p95": 6.410252999994555,
-        "p50": 4.556217999997898,
+        "p95": 6.826670999995258,
+        "p50": 4.248557999999321,
         "n": 200
       },
       "over-ceiling": {
-        "p95": 7.897731999997632,
-        "p50": 4.573699000000488,
+        "p95": 6.074257999993279,
+        "p50": 4.28218699998979,
         "n": 200
       }
     },
     "loadAtStart": [
-      2.02,
-      2.36,
-      2.51
+      3.01,
+      4.23,
+      4.34
     ],
     "loadAtEnd": [
-      2.9,
-      2.57,
-      2.57
+      2.82,
+      3.93,
+      4.22
     ]
   },
   "machine": {
@@ -392,9 +387,9 @@
     "cpus": 8,
     "ramGB": 16.6,
     "loadavg": [
-      2.9,
-      2.57,
-      2.57
+      2.82,
+      3.93,
+      4.22
     ]
   },
   "failures": [],
@@ -408,7 +403,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T05:04:19.095Z",
-    "contentSha256": "393d84b7aca4a4a219b977aaa16ec57539588d3b56b9f2854aad391fd8790153"
+    "sealedAt": "2026-12-17T23:05:35.869Z",
+    "contentSha256": "44d51139884cece8a84a693ee380cd08853623d59db55845d80902dd13c1dbb4"
   }
 }

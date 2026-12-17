@@ -264,7 +264,7 @@
     ],
     "ok": true
   },
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
   "sourceFingerprint": "ae7ef5bb37485e975d633d33d50663c21d85829fce43d610a49ccbf516310712",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -275,7 +275,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-positions.ts",
   "evidenceFile": "P1.json",
-  "generatedAt": "2026-12-17T04:05:59.931Z",
+  "generatedAt": "2026-12-17T16:58:03.983Z",
   "limitations": [
     "Fixture-based; does not exercise real analyzer output end-to-end (covered by the V1 harness).",
     "resolveRowByteColumns: a file-absolute row whose offset also fits the target line's byte length is still read as per-line (the pre-existing declared ambiguity in the function header). Only byte 0 — impossible as a 1-based per-line column — is disambiguated. Removing the ambiguity for real rows needs a writer-side convention flag (indexer lane); found and reported by M55.T2.",
@@ -289,7 +289,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:05:59.931Z",
-    "contentSha256": "eed25ce7d19aaa593a6e0cc1a9be4f09296230c920ba9f9acc887a934c78c8ff"
+    "sealedAt": "2026-12-17T16:58:03.983Z",
+    "contentSha256": "4e815bc4656ff801299e087fb863b7ef830d662fde500ddde199c684f1935cbb"
   }
 }

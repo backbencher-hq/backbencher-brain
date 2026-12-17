@@ -11,10 +11,10 @@
   "negatives": 7,
   "negativePassed": 7,
   "skipped": [],
-  "generatedAt": "2026-11-22T22:53:30.561Z",
+  "generatedAt": "2026-12-17T22:51:36.541Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-22T22:53:30.561Z",
-    "contentSha256": "478b7280c89677e226ccac0cf96021f6c1847832327f0fb761c755c35afe1da1"
+    "sealedAt": "2026-12-17T22:51:36.541Z",
+    "contentSha256": "2cf93e810070a41bcfc2190c889578f56380c29b40fe7ae0bb0c37042847f0f1"
   }
 }

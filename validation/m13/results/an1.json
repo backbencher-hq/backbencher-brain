@@ -13,17 +13,17 @@
     {
       "name": "dependencies: is not an error",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts\",\n      \"depend"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts\",\n      \"depend"
     },
     {
       "name": "dependencies: JSON answer",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mi"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mi"
     },
     {
       "name": "dependencies: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
+      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
     },
     {
       "name": "dependencies: carries the freshness envelope",
@@ -73,17 +73,17 @@
     {
       "name": "test_mapping: is not an error",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\n      \"name\": \"top\",\n      \"symbolType"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\n      \"name\": \"leaf\",\n      \"symbolT"
     },
     {
       "name": "test_mapping: JSON answer",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\n      \"name\": \"top"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\n      \"name\": \"l"
     },
     {
       "name": "test_mapping: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"entries\":[{\"symbolId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\"name\":\"top\",\"symbolType\":\"function\",\"file\":\"src/top.ts\",\"line\":2,\"complexity\":1,\"gravity\":30.906976744186046,\"links"
+      "detail": "{\"entries\":[{\"symbolId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/leaf.ts:leaf:1\",\"name\":\"leaf\",\"symbolType\":\"function\",\"file\":\"src/leaf.ts\",\"line\":1,\"complexity\":1,\"gravity\":30.906976744186046,\"l"
     },
     {
       "name": "test_mapping: carries the freshness envelope",
@@ -93,17 +93,17 @@
     {
       "name": "test_gaps: is not an error",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
     },
     {
       "name": "test_gaps: JSON answer",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
     },
     {
       "name": "test_gaps: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"gaps\":[{\"symbolId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":62."
+      "detail": "{\"gaps\":[{\"symbolId\":\"1221c3fc63ad90a9f6b303853658650f325a9061:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":62."
     },
     {
       "name": "test_gaps: carries the freshness envelope",
@@ -153,17 +153,17 @@
     {
       "name": "retired mode \"callers\" is still refused",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+      "detail": "threw: bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph wi"
     },
     {
       "name": "retired mode \"callers\" names its sibling door (bb_graph)",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callers\"} instead, which answer"
+      "detail": "threw: bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callers\"} instead. Why th"
     },
     {
-      "name": "retired mode \"callers\" declares the retirement (ANLZ-016)",
+      "name": "retired mode \"callers\" refusal names the sibling door itself",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"dir"
+      "detail": "threw: bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>"
     },
     {
       "name": "retired mode \"callers\" is absent from the descriptor's mode list",
@@ -173,17 +173,17 @@
     {
       "name": "retired mode \"callees\" is still refused",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+      "detail": "threw: bb_analyze: mode \"callees\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph wi"
     },
     {
       "name": "retired mode \"callees\" names its sibling door (bb_graph)",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callees\"} instead, which answer"
+      "detail": "threw: bb_analyze: mode \"callees\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callees\"} instead. Why th"
     },
     {
-      "name": "retired mode \"callees\" declares the retirement (ANLZ-016)",
+      "name": "retired mode \"callees\" refusal names the sibling door itself",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"dir"
+      "detail": "threw: bb_analyze: mode \"callees\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>"
     },
     {
       "name": "retired mode \"callees\" is absent from the descriptor's mode list",
@@ -193,17 +193,17 @@
     {
       "name": "retired mode \"trace\" is still refused",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"sym"
+      "detail": "threw: bb_analyze: mode \"trace\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with"
     },
     {
       "name": "retired mode \"trace\" names its sibling door (bb_graph)",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"both\"} instead, which answers the"
+      "detail": "threw: bb_analyze: mode \"trace\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"both\"} instead. Why that to"
     },
     {
-      "name": "retired mode \"trace\" declares the retirement (ANLZ-016)",
+      "name": "retired mode \"trace\" refusal names the sibling door itself",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direc"
+      "detail": "threw: bb_analyze: mode \"trace\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\","
     },
     {
       "name": "retired mode \"trace\" is absent from the descriptor's mode list",
@@ -213,17 +213,17 @@
     {
       "name": "retired mode \"impact\" is still refused",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"s"
+      "detail": "threw: bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact wi"
     },
     {
       "name": "retired mode \"impact\" names its sibling door (bb_impact)",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"symbol\":\"<name>\"} instead, which answers the same question wi"
+      "detail": "threw: bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"symbol\":\"<name>\"} instead. Why that tool wins the quest"
     },
     {
-      "name": "retired mode \"impact\" declares the retirement (ANLZ-016)",
+      "name": "retired mode \"impact\" refusal names the sibling door itself",
       "pass": true,
-      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"symbol\":\"<name>\"} ins"
+      "detail": "threw: bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"symbol\":\"<name>"
     },
     {
       "name": "retired mode \"impact\" is absent from the descriptor's mode list",
@@ -446,5 +446,5 @@
     "Synthetic fixture; the reference-index latency leg lives in validation/tools/bb_analyze/LATENCY.json.",
     "`test_quality` excludes files whose bodies never parsed, so a fixture with an empty/zero-metric file can report 0 files; the fixture below is written to avoid that (see the file-count floor)."
   ],
-  "generatedAt": "2026-12-15T02:16:35.236Z"
+  "generatedAt": "2026-12-17T17:02:22.201Z"
 }

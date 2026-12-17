@@ -302,16 +302,16 @@
   "measured": {
     "regime": "warm",
     "samples": 200,
-    "p50Ms": 6.01,
-    "p95Ms": 8.58,
-    "maxMs": 31.12,
-    "meanMs": 6.32,
+    "p50Ms": 6.73,
+    "p95Ms": 9.68,
+    "maxMs": 34.72,
+    "meanMs": 7.09,
     "budgetMs": 50,
-    "coldMs": 75.87,
+    "coldMs": 72.08,
     "note": "A real p95 over a stated sample set. The pre-lane check was a MEAN over 40 compared against this budget and reported as a p95; the substitution was named as a limitation in KNOWN-GAPS.json for three waves instead of being fixed."
   },
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
-  "sourceFingerprint": "1deded74cf46c7dc49f899118aeff0076609e2218baa1f7fdb9a50cf0661d457",
+  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "sourceFingerprint": "c2545d2e93645777124db69bd9ed1f72f2602b9c2e6cbcba131260ba9bf2850f",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m42/verify-rich-hover.ts",
@@ -324,7 +324,7 @@
   ],
   "verifierCommand": "npx tsx script/m42/verify-rich-hover.ts",
   "evidenceFile": "H2.json",
-  "generatedAt": "2026-12-17T04:22:02.642Z",
+  "generatedAt": "2026-12-17T06:24:44.286Z",
   "supersededExpectations": [
     {
       "was": "H2/R4: the hover's call-site links DIFFER from the L3 reference lines, and the card states the difference",
@@ -421,7 +421,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:22:02.642Z",
-    "contentSha256": "0143ca09b56e0af27368c989e3a4b111132c1ef09e1891270f46f5494cae1fe6"
+    "sealedAt": "2026-12-17T06:24:44.286Z",
+    "contentSha256": "4d27d4a0700d60337b8301761b3592c844446a96def722e78d7f5019906f8b68"
   }
 }

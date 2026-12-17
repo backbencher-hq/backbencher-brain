@@ -34,11 +34,15 @@
         "status": "known-gap",
         "verifierCommand": "npx tsx script/m62/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 7,
-        "failed": 4,
-        "realFailed": 4,
+        "passed": 21,
+        "failed": 2,
+        "realFailed": 2,
         "negativeCases": 8,
-        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1"
+        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
+        "mutantsCaught": 0,
+        "mutantsTotal": 0,
+        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "blockedReason": "The bar re-audit re-executes the M62 gates; the lane's deeper suites (m24/m26/m42/m44/m55) are re-earned by X1's lane audit and recorded in its evidence."
       }
     },
     {
@@ -73,14 +77,16 @@
         "mutantsTotal": 9,
         "negativeCases": 9,
         "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
-        "recordSealedAt": "2026-12-13T19:22:28.902Z"
+        "recordSealedAt": "2026-12-13T19:22:28.902Z",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "blockedReason": "The fixture seeds stored rows with the analyzer storage vocabulary; real per-language emission is M59's lane and is measured by script/m62/verify-arrival.ts (A3)."
       }
     },
     {
       "code": "A2",
       "githubIssue": 876,
       "tool": "m62-consumers",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "consumer adoption: the engine, the hub payload, bb_graph, the webview mirror and the declared kinds; the permanence lint",
       "acceptanceCriteria": [
         "no surface shows an unlabeled substitute or a fabricated position; the engine has no positional fallback",
@@ -99,17 +105,19 @@
         "script/m62/verify-consumers.ts"
       ],
       "evidence": {
-        "status": "known-gap",
+        "status": "verified",
         "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
         "evidenceFile": "A2.json",
-        "passed": 30,
-        "failed": 3,
+        "passed": 33,
+        "failed": 0,
         "realFailed": 0,
         "mutantsCaught": 8,
         "mutantsTotal": 8,
         "negativeCases": 8,
         "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
-        "recordSealedAt": "2026-12-13T19:24:14.016Z"
+        "recordSealedAt": "2026-12-13T19:24:14.016Z",
+        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "blockedReason": "The webview mirror is drift-gated, not shared (graph-core keeps its zero-import law W1)."
       }
     },
     {
@@ -143,14 +151,16 @@
         "mutantsTotal": 2,
         "negativeCases": 2,
         "recordCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
-        "recordSealedAt": "2026-11-09T10:22:56.495Z"
+        "recordSealedAt": "2026-11-09T10:22:56.495Z",
+        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "blockedReason": "The fixture seeds stored rows directly (analyzer storage vocabulary); real per-language emission is measured in M59's lane."
       }
     },
     {
       "code": "X1",
       "githubIssue": 878,
       "tool": "m62-closure",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "the lane closure audit: M62 plus the IDE lane re-audited at one HEAD, with generated packs",
       "acceptanceCriteria": [
         "the audit requires the m62 ledger closed, every M62 gate re-executed in the same run, and the lane bars fresh by relevance",
@@ -167,20 +177,24 @@
         "validation/m62/results/KNOWN-GAPS.md"
       ],
       "evidence": {
-        "status": "verified",
+        "status": "known-gap",
         "verifierCommand": "npx tsx script/m62/verify-closure.ts",
         "evidenceFile": "X1.json",
-        "passed": 22,
-        "failed": 10,
-        "realFailed": 10,
+        "passed": 26,
+        "failed": 7,
+        "realFailed": 7,
         "negativeCases": 10,
-        "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3"
+        "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "mutantsCaught": 0,
+        "mutantsTotal": 0,
+        "currentCommit": "c963bb3a86002ca4160c0e162a4ce5c327ebf416",
+        "blockedReason": "The lane bars are re-read (verified + fresh by relevance); each lane's own closure gate re-earns its bar, which this audit requires rather than re-runs."
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-17T16:44:38.243Z",
-    "contentSha256": "4c17ec865594492a03e717b1459f072eb4c4263f858c4f7ca8e00e6b4fa9841d"
+    "sealedAt": "2026-12-17T13:54:49.055Z",
+    "contentSha256": "d272cc2c8f85e802c35b94d8128900d2e7a3c5f3b1e628f450fd58cab310f6c3"
   }
 }

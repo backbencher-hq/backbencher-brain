@@ -19,7 +19,7 @@
     {
       "name": "P4b answering limit:500 costs no more than ~2x limit:2 (the page is sliced, not re-measured)",
       "pass": true,
-      "detail": "limit:2 64 ms vs limit:500 59 ms -> ratio 0.91"
+      "detail": "limit:2 57 ms vs limit:500 67 ms -> ratio 1.17"
     },
     {
       "name": "P4c the census does not move with the page size (a page-dependent census) [negative]",
@@ -30,13 +30,13 @@
     {
       "name": "P4d a 1 ms ceiling returns without completing the scan",
       "pass": true,
-      "detail": "budgeted 18 ms against unbudgeted 64 ms"
+      "detail": "budgeted 1 ms against unbudgeted 57 ms"
     },
     {
       "name": "P4e the budgeted answer DECLARES that no candidate set was produced (not a silent zero) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: usageChannels, nameChannel, fileCoverage, callResolution, referenc"
+      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso"
     },
     {
       "name": "P4f timeBudgetMs:0 reports a COMPLETE scan, not a permanent partial [negative]",
@@ -66,12 +66,12 @@
       "name": "P4k a 1 ms ceiling costs a small fraction of the unbudgeted scan (no ungated block) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 ms ceiling 17 ms vs unbudgeted 64 ms (26%)"
+      "detail": "1 ms ceiling 3 ms vs unbudgeted 57 ms (5%)"
     },
     {
       "name": "P4l the budgeted answer names importResolution among the channels it did not run",
       "pass": true,
-      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: usageChannels, nameChannel, fileCoverage, callResolution, referenc"
+      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso"
     },
     {
       "name": "P4m0 the PATT-015 project produced a candidate page (a shared id would silently test another project)",
@@ -136,5 +136,5 @@
     "A ratio cannot distinguish 'bounded' from 'uniformly slow'; the absolute budget check is what prices the work, and it is a safety net rather than a 5,000 ms target because this gate runs on a shared host.",
     "The fixture is synthetic. It reproduces the population shape that made the scan expensive, not a real repository's edge cases, which the other patterns gates cover."
   ],
-  "generatedAt": "2026-12-09T12:05:54.975Z"
+  "generatedAt": "2026-12-17T14:02:04.527Z"
 }

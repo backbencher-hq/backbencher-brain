@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 7,
   "mutantsTotal": 7,
-  "currentCommit": "f5ea4bc00bf544d82e61674910fad835fd104708",
+  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
   "verifierCommand": "npx tsx script/m29/verify-wave-protocol.ts",
   "sourceFingerprint": "3fcaa518e55f0f0b898e3ce9a47aaf3175c2a5d7281490a38483cd81a2c87895",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -18,7 +18,7 @@
     "script/m29/wave-protocol.ts"
   ],
   "evidenceFile": "R1.json",
-  "generatedAt": "2026-12-15T01:13:41.127Z",
+  "generatedAt": "2026-12-17T17:00:09.355Z",
   "limitations": [
     "S5 (per-language server leg) and S6 (in-editor leg) are R2 execution work; in the dry-run they are declared blockers that cap at I1.",
     "The SPEC conformance read is machine-read from the committed ledger; re-running the SPEC itself is M14's wave machinery, not R1's.",
@@ -26,7 +26,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-15T01:13:41.128Z",
-    "contentSha256": "fbfd446cb032a1c333909537d3c6a93348bf756346af3e4ec41dc646d3b01499"
+    "sealedAt": "2026-12-17T17:00:09.356Z",
+    "contentSha256": "4846c4342aeff0a6051e5e624a058e8df3806339463419d1c31ec3b7bc1ee7c8"
   }
 }

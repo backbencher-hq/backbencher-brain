@@ -10,10 +10,10 @@
   "negatives": 8,
   "negativePassed": 8,
   "defect": "A7",
-  "generatedAt": "2026-11-22T22:50:15.787Z",
+  "generatedAt": "2026-12-17T17:00:37.936Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-22T22:50:15.787Z",
-    "contentSha256": "2293cfe3d56a59d67f043d02ba2e8f06bd819bf29957b3cffaf277e46592f267"
+    "sealedAt": "2026-12-17T17:00:37.936Z",
+    "contentSha256": "63050db066c123cfb1308e368c961e5dbd1fd2af0a8e819775b34886e87c7767"
   }
 }
