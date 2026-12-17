@@ -308,3 +308,10 @@ validation/tools/bb_edit/work/gocache-cold2/
 validation/tools/bb_edit/fixtures/*/race-ready
 validation/tools/bb_edit/fixtures/*/race-go
 validation/tools/bb_edit/fixtures/sweep/src/sealed/
+
+# Run-time mutant scratch files: both gates write one into their own gate
+# directory and rmSync it in a finally block, so a tracked copy disappears
+# after every green run and `git status` reports a deletion that is not a change.
+# The gate that writes them is the only owner; they must never be tracked.
+script/m61/.mutant-lint-*.ts
+validation/m24/.freshness-mutant.ts

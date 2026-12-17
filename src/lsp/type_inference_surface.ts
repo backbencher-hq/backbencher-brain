@@ -389,11 +389,21 @@ function locateByStoredRange(callables: any[], lineStart: number, lineEnd: numbe
  * worse than reporting none: a signal that fires on formatting is noise.
  */
 function normalizeTypeText(text: string): string {
-  return text
-    .replace(/\s+/g, "")
-    .replace(/[;,]+$/, "")
-    .replace(/(\|null|\|undefined)+$/gi, "")
-    .toLowerCase()
+  // Drop all whitespace, then trailing `;`/`,`, then trailing nullability suffixes
+  // (`| null`, `| undefined`, repeated), then case-fold.
+  let out = ""
+  for (const ch of text) {
+    if (ch !== " " && ch !== "\t" && ch !== "\n" && ch !== "\r" && ch !== "\f" && ch !== "\v") out += ch
+  }
+  while (out.endsWith(";") || out.endsWith(",")) out = out.slice(0, -1)
+  const lower = out.toLowerCase()
+  let end = lower.length
+  for (;;) {
+    if (end >= 7 && lower.slice(end - 7, end) === "|null") { end -= 7; continue }
+    if (end >= 12 && lower.slice(end - 12, end) === "|undefined") { end -= 12; continue }
+    break
+  }
+  return lower.slice(0, end)
 }
 
 /** The stored value, verbatim, or null when the index stored none. */

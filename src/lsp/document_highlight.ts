@@ -245,7 +245,7 @@ export async function documentHighlight(
       // `not_indexed` with the same honesty the rest of this module uses for an
       // unreadable file, and never as a claim about the file's language.
       const message = error instanceof Error ? error.message : String(error)
-      if (/^Unsupported file type:/.test(message)) return absence("unsupported_language")
+      if (message.startsWith("Unsupported file type:")) return absence("unsupported_language")
       return absence("not_indexed")
     }
   }

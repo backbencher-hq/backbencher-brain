@@ -76,6 +76,26 @@ export const HUB_USAGES_MAX_DEPTH = 5
  * declaration of what was asked for); a computed-then-discarded local is how the
  * two drifted apart in the first place.
  */
+/**
+ * True when `message` carries the engine's declared not-found phrase:
+ * `Symbol '<name>' not found`, anywhere in the message. The name is non-empty and
+ * enclosed in single quotes, so a message with two such phrases still counts and
+ * a TypeError or assertion failure cannot match.
+ */
+function isSymbolNotFoundMessage(message: string): boolean {
+  const prefix = "Symbol '"
+  const suffix = "' not found"
+  let from = 0
+  for (;;) {
+    const at = message.indexOf(prefix, from)
+    if (at < 0) return false
+    const close = message.indexOf(suffix, at + prefix.length)
+    // A closing quote must exist, and a non-empty name must sit between the quotes.
+    if (close > at + prefix.length && message.slice(at + prefix.length, close).indexOf("'") < 0) return true
+    from = at + prefix.length
+  }
+}
+
 export function resolveRequestedDepth(params: GraphRequestParams): number | undefined {
   if (typeof params.maxDepth === "number") return params.maxDepth
   return params.mode === GRAPH_MODE_USAGES ? HUB_USAGES_MAX_DEPTH : undefined
@@ -208,9 +228,8 @@ async function resolveTraversalRoot(
       // enough to be safe: it requires the literal `Symbol '<name>' not found`
       // phrase, so a TypeError or an assertion failure cannot match it. The
       // "never wrap a real bug" property is preserved by that literality, not by
-      // the end-anchor. (`.+?` keeps the quote pairing tight so a message
-      // containing two such phrases still matches as one.)
-      if (/Symbol '.+?' not found/.test(detail)) {
+      // the end-anchor.
+      if (isSymbolNotFoundMessage(detail)) {
         throw new GraphRequestError(
           `bb/graph: symbol '${params.symbol}' not found — no graph exists (declared error; run \`bb index\` or check the name)`,
         )

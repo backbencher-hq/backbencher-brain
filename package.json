@@ -145,8 +145,8 @@
     "test:orphans-wired": "npx tsx script/verify-cli-index-flags.ts && npx tsx script/verify-index-discovery-matrix.ts && npx tsx script/verify-index-file-scope.ts && npx tsx script/verify-package-install.ts && npx tsx script/verify-sqlite-tuning.ts",
     "test:orphan-gate": "npx tsx script/m61/verify-orphan-gates.ts",
     "verify:tool-examples": "npx tsx script/verify-tool-examples.ts",
-    "prebuild": "./script/build-lock.sh build-start",
-    "postbuild": "./script/build-lock.sh build-end"
+    "prebuild": "node script/build-lock.mjs build-start",
+    "postbuild": "node script/build-lock.mjs build-end"
   },
   "dependencies": {
     "@backbencher/brain": "^0.1.5",

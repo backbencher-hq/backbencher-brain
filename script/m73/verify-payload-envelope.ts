@@ -153,9 +153,14 @@ async function main(): Promise<void> {
     // cannot fail.
     const retiredAnalyze = await raw("bb_analyze", { mode: "impact", target: "hub" })
     const retiredText = retiredAnalyze.text
+    // The wording is a teaching refusal, not the word "RETIRED" (that word was dropped from
+    // user-facing text in 42645612a — a refusal should tell the caller what to do next, not
+    // name an internal ticket state). What must hold is that the mode IS refused, the refusal
+    // names the sibling door that answers the question, and it does NOT mention the retired
+    // ticket code.
     check(
       "A4: the retired bb_analyze impact mode is REFUSED and names bb_impact (ANLZ-016)",
-      /RETIRED/.test(retiredText) && /bb_impact/.test(retiredText),
+      /is not a mode of this tool/.test(retiredText) && /bb_impact/.test(retiredText) && !/ANLZ-016|RETIRED/.test(retiredText),
       head(retiredText, 160),
     )
     // A1 above already parses the bb_impact answer; reuse it rather than re-calling,

@@ -131,8 +131,17 @@ export function reconcilePhpTypeTargets(rawDb: any, projectId: string): PhpTypeR
           : row.relationship_type === 'extends' ? candidate.kind === row.source_kind
           : true
       )
-      // An import binds a class-like declaration only.
-      const importOk = candidate && isImport && candidate.kind === 'class'
+      // An import binds ANY class-like declaration a PHP `use` can name — a class, an
+      // interface, a trait or an enum. This first shipped as `candidate.kind === 'class'`
+      // beside a comment that said "class-like declaration only", and the divergence was
+      // not cosmetic: PHP `use RightSide\Contract;` / `use RightSide\Mix;` are ordinary
+      // imports of an interface/trait, and the class-only test LEFT THEM UNBOUND
+      // (measured on verify-php-type-identities: the `RightSide\Interface` and
+      // `RightSide\Mix` import targets were NULL where the identity channel had bound
+      // them before this leaf fallback existed). The kinds are the same set the symbol
+      // scan above admits (`class,interface,trait,enum`), so an import can never bind to
+      // a symbol kind the pass did not index.
+      const importOk = candidate && isImport && (candidate.kind === 'class' || candidate.kind === 'interface' || candidate.kind === 'trait' || candidate.kind === 'enum')
       const selfHeritage = (row.relationship_type === 'extends' || row.relationship_type === 'implements') && candidate?.id === row.source_symbol_id
       const target = (isImport ? importOk : validKind) && !selfHeritage ? candidate : undefined
       const targetId = target?.id ?? null

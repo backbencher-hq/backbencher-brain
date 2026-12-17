@@ -360,6 +360,19 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // BOTH a missing key and a non-string one - json_type() covers both, and a JSON null must also
     // count as absent, so it is excluded explicitly.
     //
+    // SQL THREE-VALUED LOGIC, AND WHY THE FIRST VERSION MISSED THE MOST COMMON ROW (2026-12-17):
+    // `json_type(metadata, '$.ownerIdentity')` returns NULL when the key is ABSENT, so
+    // `NOT (NULL = 'text' AND ...)` evaluates to NULL — and a WHERE predicate that is NULL does not
+    // match. The absent-key row is the DOMINANT shape (a receiver-carrying php row with no proven
+    // identity at all), so the first set-based version withdrew only rows that carried an EMPTY or
+    // null `ownerIdentity` and silently kept every absent one — measured on the
+    // `verify-php-trait-receivers` fixture: probeSelf/probeThis/probeScope/probeStatic/probeParent/
+    // probeClosure stayed bound to First, where the JS loop withdrew them (NULL). The fix is the
+    // NULL-SAFE spelling: COALESCE both operands to a value that cannot satisfy the match, so
+    // "absent" becomes TRUE rather than NULL. `verify-withdraw-equivalence.ts` compares the two
+    // predicates over every row of the store and catches this class; its absent-key case is what
+    // failed here, which is why the prover now has a data-free self-test with that row in it.
+    //
     // EXHAUSTIVE EQUIVALENCE, not an argument: script/m14/verify-withdraw-equivalence.ts runs this
     // predicate and the original JS predicate over EVERY row of the store and compares the two id
     // sets. Recorded below with the row counts it produced.
@@ -367,8 +380,8 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         AND (
           (json_extract(metadata, '$.phpSpecific') = 1
              AND json_extract(metadata, '$.phpMemberReference') = 1
-             AND NOT (json_type(metadata, '$.ownerIdentity') = 'text'
-                      AND length(json_extract(metadata, '$.ownerIdentity')) > 0))
+             AND NOT (COALESCE(json_type(metadata, '$.ownerIdentity'), '') = 'text'
+                      AND COALESCE(length(json_extract(metadata, '$.ownerIdentity')), 0) > 0))
           OR json_extract(metadata, '$.typescriptUnresolvedReceiver') = 1
           OR json_extract(metadata, '$.javascriptUnresolvedReceiver') = 1
         )`

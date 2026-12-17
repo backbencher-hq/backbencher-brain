@@ -431,11 +431,48 @@ export function languageFor(filePath: string, content: string): string | null {
   // returns null, which is the honest "this shape cannot tell" — the caller then
   // uses the engine's real language, exactly as the docstring above requires.
   if (content.startsWith("#!")) {
-    const firstLine = content.slice(0, content.indexOf("\n") === -1 ? content.length : content.indexOf("\n"))
-    // `#!/usr/bin/env lua` or `#!/usr/bin/lua5.4` — match the interpreter token only.
-    return /(?:^|\/|\s)(lua|luajit)(?:[\d.]*)?(?:\s|$)/i.test(firstLine.slice(2)) ? "lua" : null
+    const nl = content.indexOf("\n")
+    const firstLine = nl === -1 ? content : content.slice(0, nl)
+    // `#!/usr/bin/env lua` or `#!/usr/bin/lua5.4` — read the interpreter token only.
+    return shebangIsLua(firstLine.slice(2)) ? "lua" : null
   }
   return null
+}
+
+/** A whitespace character in a shebang line (space or tab). */
+function isShebangSpace(ch: string): boolean {
+  return ch === " " || ch === "\t"
+}
+
+/** True when a shebang interpreter token names lua or luajit, with an optional version. */
+function luaVersionSuffix(rest: string): boolean {
+  for (const ch of rest) {
+    if (!((ch >= "0" && ch <= "9") || ch === ".")) return false
+  }
+  return true
+}
+
+/**
+ * True when the body after `#!` invokes a lua interpreter: `lua`, `lua5.4`, `luajit`,
+ * `luajit2.1`, either as the interpreter itself or as an argument to `env`/`-S`.
+ * The token is read, not pattern-matched: dot segments before the basename and version
+ * suffixes after it are both allowed.
+ */
+function shebangIsLua(body: string): boolean {
+  let i = 0
+  while (i < body.length) {
+    while (i < body.length && isShebangSpace(body[i]!)) i++
+    let j = i
+    while (j < body.length && !isShebangSpace(body[j]!)) j++
+    const token = body.slice(i, j)
+    i = j
+    if (token.length === 0) continue
+    const slash = token.lastIndexOf("/")
+    const base = (slash >= 0 ? token.slice(slash + 1) : token).toLowerCase()
+    if (base.startsWith("luajit") && luaVersionSuffix(base.slice("luajit".length))) return true
+    if (base.startsWith("lua") && luaVersionSuffix(base.slice("lua".length))) return true
+  }
+  return false
 }
 
 // ---------------------------------------------------------------------------

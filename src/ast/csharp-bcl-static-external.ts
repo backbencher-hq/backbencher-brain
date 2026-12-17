@@ -32,7 +32,7 @@
  * A CORRECTION TO THIS LANE'S OWN R14/R15 FIGURE, RECORDED BECAUSE IT MATTERS
  *
  * R14 reported 84 (a 12-name list). R15 widened to 26 names and reported 375 refuted by 21, giving
- * 354 — and the lead set `Δexternal == 354` as the acceptance on that basis.
+ * 354 — and the lead set `delta external == 354` as the acceptance on that basis.
  *
  * THE 354 WAS WRONG. All 21 of those refutations were `Task`, and they do not hold:
  * the project's only `Task` class is declared in `Src/Newtonsoft.Json.Tests/Schema/` under namespace

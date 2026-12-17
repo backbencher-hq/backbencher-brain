@@ -123,7 +123,15 @@ harness.check("validation rejects conflicting alias and canonical", !/accepted/.
 // question moved, so asserting the generic enum message would demand the
 // unhelpful form the contract deliberately replaced.
 const retiredProbe = probe({ mode: "callers", target: "mid" })
-harness.check("validation refuses a retired mode at the boundary", /RETIRED/.test(retiredProbe) && /bb_graph/.test(retiredProbe), retiredProbe.slice(0, 160))
+// The refusal is a teaching message, not campaign bookkeeping: it states the boundary
+// ("is not a mode of this tool"), names the sibling door, and carries no internal
+// tracker id. An earlier assertion required the word "RETIRED", which was removed from
+// user-facing text when the campaign ids were taken out of the runtime strings.
+harness.check(
+  "validation refuses a retired mode at the boundary",
+  /is not a mode of this tool/.test(retiredProbe) && /bb_graph/.test(retiredProbe) && !/ANLZ-016|RETIRED/.test(retiredProbe),
+  retiredProbe.slice(0, 160),
+)
 // ...and it must NOT be the bare enum refusal, which would mean the helpful
 // pointer regressed to "mode must be one of: …".
 harness.check("the retired-mode refusal names the sibling, not the bare enum", !/mode must be one of/.test(retiredProbe), retiredProbe.slice(0, 120))

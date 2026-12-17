@@ -144,6 +144,77 @@ writeRows(2, true)
   )
 }
 
+// ── 2b. The SEARCH coverage count (semantic-search.ts) — a sparse `tfidf-v1` row
+//     carries a NON-empty JSON token list, so a predicate that only says
+//     "embedding_vector is not empty" counts it as readable coverage. The model
+//     LABEL is the dense/sparse discriminator, and the count must use it in BOTH
+//     directions: the sparse row excluded, the readable dense row retained, and a
+//     dense row with no vector at all (no blob, empty JSON) excluded too.
+console.log("")
+console.log("SEM-2 — semantic-search coverage counts readable dense rows only")
+{
+  // No provider: the comparison is still measured, and nothing touches the network.
+  process.env.BB_EMBEDDING_DISABLED = "1"
+  process.env.BB_DATA_DIR = dataDir
+  const { semanticVectorSearch } = await import("../../src/intelligence/search/semantic-search")
+  const libraryCount = async () => {
+    const r: any = await semanticVectorSearch(pid as string, "handler input", { maxResults: 5 })
+    return Number(r?.comparison?.libraryEmbeddings ?? -1)
+  }
+
+  // (a) the six unreadable sparse rows currently in the store: none is readable
+  raw.prepare("DELETE FROM brain_semantic_embedding WHERE project_id = ?").run(pid)
+  writeRows(6, false)
+  const onlyUnreadable = await libraryCount()
+  check(
+    "a store with only sparse `tfidf-v1` rows has 0 readable embeddings",
+    onlyUnreadable === 0,
+    `libraryEmbeddings=${onlyUnreadable} — a non-empty sparse token list is NOT a readable dense vector`,
+  )
+
+  // (b) two real dense rows are readable coverage
+  writeRows(2, true)
+  const withReadable = await libraryCount()
+  check(
+    "the readable dense rows ARE counted (the fix did not write the count off)",
+    withReadable === 2,
+    `libraryEmbeddings=${withReadable}, expected 2`,
+  )
+
+  // (c) adding a sparse row whose vector is a real token list must NOT move the count
+  raw
+    .prepare(
+      `INSERT OR REPLACE INTO brain_semantic_embedding
+         (id, project_id, entity_id, entity_type, embedding_model, embedding_vector,
+          embedding_blob, vector_dimension, content_hash, last_updated)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    )
+    .run("sparse-extra", pid, "entity-sparse", "symbol", "tfidf-v1", JSON.stringify([{ token: "x", weight: 1 }]), null, 1, "h", Date.now())
+  const afterSparse = await libraryCount()
+  check(
+    "a sparse row carrying a non-empty JSON token list is not added to coverage",
+    afterSparse === 2,
+    `libraryEmbeddings=${afterSparse}, expected 2 (the sparse row must not move it)`,
+  )
+
+  // (d) a dense-labelled row with NO vector at all (no blob, empty JSON) is not coverage
+  raw
+    .prepare(
+      `INSERT OR REPLACE INTO brain_semantic_embedding
+         (id, project_id, entity_id, entity_type, embedding_model, embedding_vector,
+          embedding_blob, vector_dimension, content_hash, last_updated)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    )
+    .run("empty-dense", pid, "entity-empty", "symbol", "fixture-model-v1", "", null, 8, "h", Date.now())
+  const afterEmpty = await libraryCount()
+  check(
+    "a dense-labelled row holding no vector is not counted as readable",
+    afterEmpty === 2,
+    `libraryEmbeddings=${afterEmpty}, expected 2`,
+  )
+  delete process.env.BB_EMBEDDING_DISABLED
+}
+
 // ── 3. The source sites: no count may omit the readability test ────────────
 console.log("")
 console.log("SEM-2 — every embedding count in the tree tests readability")
@@ -167,10 +238,46 @@ console.log("SEM-2 — every embedding count in the tree tests readability")
     // semantic-search.ts:317 does, explaining what the retired count used to be) is not a
     // query, and flagging it would train the reader to ignore this check.
     const src = rawSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/[^\n]*/g, "$1")
+    // NAMED PREDICATES RESOLVE. A shared predicate held in a named constant IS the fix
+    // (count and scan must use the same one), so the scan must see THROUGH the name rather
+    // than requiring the literal SQL text at every site. Bindings are read off the file's
+    // own declarations: literal strings/templates are captured, ternary selections are
+    // followed by identifier, recursively — and the test must resolve to the readability
+    // literal at the end of that chain.
+    const bindings = new Map<string, string>()
+    for (const m of src.matchAll(/(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)) {
+      const name = m[1]!
+      let i = (m.index ?? 0) + m[0].length
+      while (i < src.length && (src[i] === " " || src[i] === "\t" || src[i] === "\n")) i++
+      const ch = src[i]
+      if (ch === "`") {
+        const end = src.indexOf("`", i + 1)
+        if (end > i) bindings.set(name, src.slice(i, end + 1))
+      } else if (ch === '"' || ch === "'") {
+        const end = src.indexOf(ch, i + 1)
+        if (end > i) bindings.set(name, src.slice(i, end + 1))
+      } else {
+        const end = src.indexOf("\n", i)
+        bindings.set(name, src.slice(i, end === -1 ? src.length : end))
+      }
+    }
+    const readabilityResolves = (name: string, seen: Set<string> = new Set()): boolean => {
+      if (seen.has(name)) return false
+      seen.add(name)
+      const rhs = bindings.get(name)
+      if (rhs === undefined) return false
+      if (/embedding_blob IS NOT NULL/.test(rhs) || /embedding_blob IS NULL/.test(rhs)) return true
+      for (const id of rhs.matchAll(/[A-Za-z_$][\w$]*/g)) {
+        if (id[0] !== name && readabilityResolves(id[0], seen)) return true
+      }
+      return false
+    }
     const offenders: string[] = []
     for (const m of src.matchAll(/(SELECT[^`"']*?(?:COUNT\(\*\)|COUNT\(DISTINCT[^)]*\))[^`"']*?FROM brain_semantic_embedding[^`"']*)/g)) {
       const sql = m[1]!
-      if (!/embedding_blob IS NOT NULL/.test(sql) && !/embedding_blob IS NULL/.test(sql)) {
+      const direct = /embedding_blob IS NOT NULL/.test(sql) || /embedding_blob IS NULL/.test(sql)
+      const viaNamed = [...sql.matchAll(/\$\{([A-Za-z_$][\w$]*)\}/g)].some((nm) => readabilityResolves(nm[1]!))
+      if (!direct && !viaNamed) {
         offenders.push(sql.replace(/\s+/g, " ").slice(0, 120))
       }
     }

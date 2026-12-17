@@ -84,6 +84,18 @@ const WATCH_EXCLUDED_DIRS: ReadonlySet<string> = new Set([
   ".bb", ".bb-data", ".review-fleet", ".tools", ".agentb",
 ])
 
+/** Windows separators to `/` — the one path spelling every comparison below uses. */
+function toPosixPath(value: string): string {
+  return value.split("\\").join("/")
+}
+
+/** Drop trailing `/` characters; a root path keeps its single leading slash. */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length
+  while (end > 1 && value.charCodeAt(end - 1) === 0x2f) end--
+  return value.slice(0, end)
+}
+
 /**
  * True when `absPath` (or any ancestor) is a directory this watcher must ignore.
  *
@@ -96,14 +108,14 @@ const WATCH_EXCLUDED_DIRS: ReadonlySet<string> = new Set([
  * name by the environment.
  */
 export function isWatchExcluded(absPath: string, projectPath: string, dataDir?: string): boolean {
-  const normalized = absPath.replace(/\\/g, "/")
+  const normalized = toPosixPath(absPath)
   if (dataDir !== undefined && dataDir.length > 0) {
-    const dataNormalized = dataDir.replace(/\\/g, "/")
-    if (normalized === dataNormalized || normalized.startsWith(dataNormalized.replace(/\/+$/, "") + "/")) {
+    const dataNormalized = toPosixPath(dataDir)
+    if (normalized === dataNormalized || normalized.startsWith(stripTrailingSlashes(dataNormalized) + "/")) {
       return true
     }
   }
-  const root = projectPath.replace(/\\/g, "/").replace(/\/+$/, "")
+  const root = stripTrailingSlashes(toPosixPath(projectPath))
   const rel = normalized.startsWith(root + "/") ? normalized.slice(root.length + 1) : normalized
   const segments = rel.split("/")
   return segments.some((segment, index) => {

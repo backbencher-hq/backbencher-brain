@@ -134,16 +134,32 @@ console.log("EN-4 — ordering uses real evidence, not a constant")
 {
   const hover = readFileSync(join(ROOT, "src/lsp/rich_hover.ts"), "utf8")
   const nav = readFileSync(join(ROOT, "src/lsp/navigation.ts"), "utf8")
+  const bq = readFileSync(join(ROOT, "src/brain/binding-quality.ts"), "utf8")
+  // The ordering is now two keys split across a shared helper: binding quality (the derived
+  // `metadata.bindingBasis` tier, computed inline by `bindingQualitySql` so a pre-`binding_quality`
+  // index is still readable) LEADS, and confidence is the late tiebreak. The old assertion pinned
+  // the CASE text inline in both files; the rule it was checking is the SAME, now owned once.
+  const qualityLeads = /ORDER BY \(\$\{bindingQualitySql\("r\.metadata"\)\}\) ASC,\s*\n\s*r\.confidence DESC,\s*\n\s*r\.id/
   for (const [name, src] of [
     ["rich_hover.ts", hover],
     ["navigation.ts", nav],
   ] as const) {
     check(
-      `${name} orders by confidence AND the binding basis`,
-      /ORDER BY r\.confidence DESC,\s*\n\s*CASE COALESCE\(json_extract\(r\.metadata, '\$\.bindingBasis'\)/.test(src),
-      "the binding-basis tiebreak is missing — the order is still decided by the id string",
+      `${name} orders by the binding-quality tier, then confidence`,
+      qualityLeads.test(src),
+      "binding quality no longer leads the order — confidence is first again, or the tiebreak is gone",
+    )
+    check(
+      `${name} derives the tier from the shared helper, not a second CASE copy`,
+      src.includes('from "../brain/binding-quality"') && src.includes("bindingQualitySql("),
+      "the shared binding-quality helper is not imported/used",
     )
   }
+  check(
+    "the helper maps metadata.bindingBasis to a numeric tier (the CASE the order sorts on)",
+    bq.includes("json_extract(${metaExpr}, '$.bindingBasis')") && bq.includes("BINDING_QUALITY_UNKNOWN"),
+    "bindingQualitySql no longer reads metadata.bindingBasis / an unclassified basis no longer sorts last",
+  )
   // The correction: these ARE consumers. Asserting it keeps the row honest.
   check(
     "the board's claim that 'no consumer ranks on confidence' was wrong and is now recorded",

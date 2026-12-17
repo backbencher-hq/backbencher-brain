@@ -184,7 +184,14 @@ check(
 )
 check(
   "witness: the refusal precedes the embedding-row query",
-  src.indexOf("spacePlan.compareModel === null") < src.indexOf("FROM brain_semantic_embedding \" +\n    \"WHERE project_id"),
+  // Anchor on the scan's own query construction (`runScan` builds `from`), not on a
+  // verbatim layout that a refactor may reflow. Both sites must be present, and the
+  // refusal must come first.
+  (() => {
+    const refusalAt = src.search(/spacePlan\.compareModel === null/)
+    const scanAt = src.search(/const from\s*=\s*\n\s*"FROM brain_semantic_embedding "/)
+    return refusalAt >= 0 && scanAt >= 0 && refusalAt < scanAt
+  })(),
 )
 
 // ── 4. no-vector-above-threshold keeps its true meaning ────────────────────

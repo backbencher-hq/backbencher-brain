@@ -184,23 +184,38 @@ export interface RichSite {
  * which is why the brackets are backslash-escaped rather than entity-encoded.
  */
 export function escapeLinkLabel(text: string): string {
-  return text
-    // Control characters that end or split a line, FIRST — markup escaping alone
-    // leaves a newline intact and a list row then becomes two rows.
-    .replace(/[\r\n\u2028\u2029]+/g, " ")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    // Markdown's own escape character first, so the escapes added below are not
-    // themselves escaped.
-    .replace(/\\/g, "\\\\")
-    // The label delimiters — the defect this function exists for.
-    .replace(/\[/g, "\\[")
-    .replace(/\]/g, "\\]")
-    // Inline-HTML opener / code span / emphasis + table structure inside a label.
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/`/g, "\\`")
-    .replace(/\*/g, "\\*")
-    .replace(/\|/g, "\\|")
+  let out = ""
+  let lastWasBreak = false
+  for (const ch of text) {
+    const code = ch.codePointAt(0)!
+    // Line breaks (and the two Unicode line/paragraph separators) collapse to a
+    // single space, FIRST — markup escaping alone leaves a newline intact and a
+    // list row then becomes two rows. A run of breaks is one space.
+    if (ch === "\r" || ch === "\n" || ch === "\u2028" || ch === "\u2029") {
+      if (!lastWasBreak) out += " "
+      lastWasBreak = true
+      continue
+    }
+    lastWasBreak = false
+    // Other C0 control characters and DEL are removed; tab is kept.
+    if (code === 0x7f || (code < 0x20 && code !== 0x09)) continue
+    switch (ch) {
+      // Markdown's own escape character first, so the escapes added below are
+      // not themselves escaped.
+      case "\\": out += "\\\\"; break
+      // The label delimiters — the defect this function exists for.
+      case "[": out += "\\["; break
+      case "]": out += "\\]"; break
+      // Inline-HTML opener / code span / emphasis + table structure inside a label.
+      case "<": out += "&lt;"; break
+      case ">": out += "&gt;"; break
+      case "`": out += "\\`"; break
+      case "*": out += "\\*"; break
+      case "|": out += "\\|"; break
+      default: out += ch
+    }
+  }
+  return out
 }
 
 export const MAX_USAGE_LINKS = 3

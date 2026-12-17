@@ -330,7 +330,7 @@ async function measureCounts(
   let comparableEmbeddings = 0
   try {
     librarySymbols = ((raw.prepare("SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ?").get(projectId) as any)?.c ?? 0)
-    // SEM-2 fixed, then OVER-CORRECTED, now right (SYS-007 follow-on, 2026-12-10).
+    // SEM-2 fixed, then OVER-CORRECTED, then corrected again (SYS-007 follow-on, 2026-12-10).
     //
     // The original defect was real: retired `tfidf-v1` sparse rows have a NULL blob and
     // no read path can use them, so counting them inflated `libraryCoverage`. The repair
@@ -341,11 +341,16 @@ async function measureCounts(
     // a coverage count that disagreed with what the scan actually compared
     // (`comparable=3 scanned=4`), which is the one thing this triple exists to measure.
     //
-    // The readable test is: a DENSE row carrying a usable vector in EITHER representation.
-    // Sparse/retired rows are excluded by their own MODEL LABEL, exactly as the comment
-    // said the rule was — one population, one predicate, and it is the predicate the scan
-    // uses, so the count and the comparison cannot drift apart again.
-    const DENSE_READABLE = "(embedding_blob IS NOT NULL OR embedding_vector IS NOT NULL)"
+    // The 2026-12-10 repair used `(embedding_blob IS NOT NULL OR embedding_vector IS NOT NULL)`.
+    // `embedding_vector` is NOT NULL by schema (`schema-ddl.ts`), so that OR was a tautology:
+    // it counted EVERY row again, including the `tfidf-v1` sparse rows it claims to exclude
+    // "by their model label" (measured: 262 tfidf rows counted as readable coverage across the
+    // local stores). The readable test is a DENSE row carrying a vector in EITHER
+    // representation: a blob, or a non-empty JSON vector for a model that is not sparse.
+    // `DENSE_READABLE_SQL` is the SAME predicate `scanWhere` uses, so the count and the scan
+    // cannot drift apart (and it degrades to `DENSE_READABLE_JSON_ONLY_SQL` when the lazy blob
+    // column is absent, as it is on an index not yet opened read-write).
+    const DENSE_READABLE = hasBlobColumn(raw) ? DENSE_READABLE_SQL : DENSE_READABLE_JSON_ONLY_SQL
     libraryEmbeddings = ((raw.prepare(`SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND ${DENSE_READABLE}`).get(projectId) as any)?.c ?? 0)
     if (model !== null) {
       // Same predicate as the scan and as `libraryEmbeddings`, so this count is the
@@ -400,6 +405,27 @@ function hasBlobColumn(raw: any): boolean {
   blobColumnByHandle.set(raw, has)
   return has
 }
+
+/**
+ * SQL predicate for "this row holds a usable DENSE vector".
+ *
+ * The SEM-2 coverage counts and the vector SCAN must describe ONE population. Written
+ * separately they drifted twice: the count first required `embedding_blob IS NOT NULL`
+ * (the lazy accelerator), then over-corrected to `embedding_vector IS NOT NULL`, which is
+ * a tautology because that column is NOT NULL by schema — it counted retired `tfidf-v1`
+ * sparse rows as readable coverage again.
+ *
+ * `embedding_model <> 'tfidf-v1'` is the sparse exclusion (the model LABEL, never the
+ * width). A dense row is readable when it has a blob OR a non-empty JSON vector — the two
+ * representations `readRowVector` accepts. `DENSE_READABLE_JSON_ONLY_SQL` covers the blob
+ * column being absent (an index not yet opened read-write, or the M50 M2 mutation) so the
+ * predicate reduces to the JSON arm instead of throwing on an unknown column.
+ * The constants are top-level so `script/xl/verify-sem2-all-sites.ts` can resolve the
+ * named predicate at every count site — a named predicate is the fix, and the gate must
+ * still be able to see the readability test through it.
+ */
+export const DENSE_READABLE_SQL = "(embedding_model <> 'tfidf-v1' AND (embedding_blob IS NOT NULL OR embedding_vector <> ''))"
+export const DENSE_READABLE_JSON_ONLY_SQL = "(embedding_model <> 'tfidf-v1' AND embedding_vector <> '')"
 
 type SymbolRow = {
   id: string
@@ -714,8 +740,25 @@ export async function semanticVectorSearch(
   const codeLanguagesSql = CODE_LANGUAGES.map((l) => `'${l}'`).join(",")
   const codeFilterJoin =
     "JOIN brain_symbol s ON s.id = brain_semantic_embedding.entity_id JOIN brain_file f ON f.id = s.file_id "
-  const scanWhere =
-    "WHERE brain_semantic_embedding.project_id = ? AND brain_semantic_embedding.embedding_model = ? AND brain_semantic_embedding.vector_dimension = ? "
+  // The scan pool is the same DENSE-READABLE population `measureCounts` reports, so
+  // `comparableEmbeddings` and the rows the scan walks are one predicate, not two.
+  // (The model/width predicates already exclude `tfidf-v1` rows — the sparse rows have
+  // their own width — but the readable arm keeps a corrupt/empty dense row out of the
+  // pool too, and keeps the SQL text identical to what the coverage count counts.)
+  //
+  // The WHERE is a FUNCTION of the blob column's presence, not a constant: the column is
+  // detected once per handle, and a handle opened before the column was dropped (the M50
+  // M2 mutation, or a byte-read-only open racing a migration) holds a stale "true". When
+  // the blob query throws on the missing column, the retry must rebuild the WHERE with
+  // the JSON-only arm too — otherwise the retry would fail on the very column it is
+  // avoiding.
+  // NAMED CONSTANTS, NOT A TEMPLATE EXPRESSION, so `script/xl/verify-sem2-all-sites.ts`
+  // resolves the readability arm through the name: the gate reads `${IDENT}` and follows the
+  // binding to the predicate literal, and a CALL interpolation (`${scanWhereFor(x)}`) is not a
+  // name it can follow — the SQL text would look like a count with no readability test.
+  const SCAN_WHERE_BLOB = `WHERE brain_semantic_embedding.project_id = ? AND brain_semantic_embedding.embedding_model = ? AND brain_semantic_embedding.vector_dimension = ? AND ${DENSE_READABLE_SQL} `
+  const SCAN_WHERE_JSON = `WHERE brain_semantic_embedding.project_id = ? AND brain_semantic_embedding.embedding_model = ? AND brain_semantic_embedding.vector_dimension = ? AND ${DENSE_READABLE_JSON_ONLY_SQL} `
+  const scanWhereFor = (blobColumn: boolean): string => (blobColumn ? SCAN_WHERE_BLOB : SCAN_WHERE_JSON)
   // OR binds looser than the ANDs above, so the parenthesised disjunction is what
   // keeps the model/width predicates in force. Getting that wrong would scan every
   // space in the table.
@@ -780,49 +823,60 @@ export async function semanticVectorSearch(
    * window function the plan would then have to materialise.
    */
   const runScan = (codeOnly: boolean): { rows: EmbeddingRow[]; poolRows: number; langOnlyRows: number } => {
-    const from =
+    // Build the full FROM/WHERE for a given blob-column state. Rebuilt on the retry
+    // below so the JSON-only predicate and the JSON-only column list travel together.
+    const fromFor = (blobColumn: boolean): string =>
       "FROM brain_semantic_embedding " +
       (codeOnly ? codeFilterJoin : "") +
-      scanWhere +
+      scanWhereFor(blobColumn) +
       (codeOnly ? codePoolWhere : "") +
       (scanOrder === "hash"
         ? "ORDER BY (brain_semantic_embedding.rowid * 2654435761) % 4294967296 LIMIT ?"
         : "ORDER BY brain_semantic_embedding.entity_id LIMIT ?")
-    let poolRows = 0
-    try {
-      poolRows = Number(
-        (raw.prepare(`SELECT COUNT(*) AS c ${from.replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0,
-      )
-    } catch { poolRows = 0 }
+    const countPool = (blobColumn: boolean): number => {
+      try {
+        return Number((raw.prepare(`SELECT COUNT(*) AS c ${fromFor(blobColumn).replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0)
+      } catch {
+        return 0
+      }
+    }
     // ASK-014: count the pool with the LANGUAGE filter only, so the number the
     // KIND filter removed is measurable rather than asserted. Without this the
     // answer could state a pool size but never the filter's effect on it. Only
     // meaningful for the code pool; 0 (absent) otherwise.
-    let langOnlyRows = 0
-    if (codeOnly) {
+    const countLangOnly = (blobColumn: boolean): number => {
+      if (!codeOnly) return 0
+      // A NAMED local keeps the readability arm resolvable to the sem2 gate (a call
+      // interpolation is not a name it follows — see SCAN_WHERE_BLOB).
+      const scanWhere = blobColumn ? SCAN_WHERE_BLOB : SCAN_WHERE_JSON
       try {
-        langOnlyRows = Number(
+        return Number(
           (raw
             .prepare(`SELECT COUNT(*) AS c FROM brain_semantic_embedding ${codeFilterJoin} ${scanWhere} AND f.language IN (${codeLanguagesSql}) `)
             .get(projectId, queryModel, dimension) as any)?.c ?? 0,
         )
-      } catch { langOnlyRows = 0 }
+      } catch {
+        return 0
+      }
     }
     const bind = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
+    let blobColumn = hasBlobColumn(raw)
     let rows: EmbeddingRow[]
-    if (hasBlobColumn(raw)) {
+    if (blobColumn) {
       try {
-        rows = raw.prepare(columnsBlob + from).all(...bind) as EmbeddingRow[]
+        rows = raw.prepare(columnsBlob + fromFor(true)).all(...bind) as EmbeddingRow[]
       } catch {
-        // The column vanished under a cached handle: degrade to the JSON column
-        // instead of failing the query, and remember the answer for this handle.
+        // The column vanished under a cached handle: degrade to the JSON column AND
+        // the JSON-only predicate instead of failing the query, and remember the
+        // answer for this handle.
         blobColumnByHandle.set(raw, false)
-        rows = raw.prepare(columnsJson + from).all(...bind) as EmbeddingRow[]
+        blobColumn = false
+        rows = raw.prepare(columnsJson + fromFor(false)).all(...bind) as EmbeddingRow[]
       }
     } else {
-      rows = raw.prepare(columnsJson + from).all(...bind) as EmbeddingRow[]
+      rows = raw.prepare(columnsJson + fromFor(false)).all(...bind) as EmbeddingRow[]
     }
-    return { rows, poolRows, langOnlyRows }
+    return { rows, poolRows: countPool(blobColumn), langOnlyRows: countLangOnly(blobColumn) }
   }
 
   // Same scoring math as before, on float32 buffers: the blob path becomes a

@@ -62,7 +62,14 @@ if (registry) {
     ["dependencies", "stats", "complexity", "test_mapping", "test_gaps", "test_impact", "test_quality"].every((mode) => doc.includes(mode)),
     "missing mode",
   )
-  harness.check("page presents the four retired modes as retired", ["callers", "callees", "trace", "impact"].every((mode) => doc.includes(mode)) && /RETIRED/.test(doc), "retired modes unmentioned")
+  harness.check(
+    "page names the four retired modes and points each at its sibling door",
+    ["callers", "callees", "trace", "impact"].every((mode) => doc.includes(mode)) &&
+      doc.includes("bb_graph") &&
+      doc.includes("bb_impact") &&
+      doc.includes("does not answer call-graph questions"),
+    "retired modes unmentioned or not pointed at their sibling",
+  )
   const defaults: any = registry.documentation.defaults
   // The graph modes' "25 edges per direction" default went with the graph modes.
   harness.check("page carries the real per-mode limit defaults", typeof defaults?.limit === "string" && doc.includes("test_quality") && doc.includes("50"), JSON.stringify(defaults).slice(0, 140))

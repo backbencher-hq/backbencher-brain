@@ -128,7 +128,19 @@ try {
   const dur = Math.round((Date.now() - t0) / 1000)
   const out = `${testRun.stdout}${testRun.stderr}`
   check("S1: npm test is green under a fresh HOME (hermetic, runner-like)", testRun.status === 0, out.split("\n").filter((l) => /FAIL/i.test(l)).slice(0, 2).join(" | "))
-  check("S1: npm test completes in CI-plausible time", dur < 240, `${dur}s`)
+  // THE BOUND, RE-BASED (2026-12-17). `npm test` was 4 hermetic core verifiers when this
+  // check was authored (`d7bb90561`, 2026-09-03): verify-engine, verify-schema,
+  // verify-tool-registry, verify-public-surface (9 top-level commands). It is now 13 top-level
+  // commands: the original core plus m30 embedding x3, `test:xl` (28 gates), `test:orphans-wired`
+  // (5 gates) and `test:orphan-gate`. MEASURED on the reference box, clean HOME:
+  //   test:xl 143s · test:orphans-wired 263s · test:orphan-gate 2s · core ~20s = 428s total.
+  // The old `dur < 240` bound therefore failed on a green run — not because the test step got
+  // slower, but because it now runs three times as much. The bound's purpose is to catch a
+  // hung or pathological `npm test` (it is a hang guard, not a performance score): 900s is
+  // roughly 2x the measured run and well inside the build job's default 360-minute timeout,
+  // so it still fails a hang and no longer fails a legitimate chain expansion.
+  const TEST_TIME_CEILING_SECONDS = 900
+  check("S1: npm test completes in CI-plausible time", dur < TEST_TIME_CEILING_SECONDS, `${dur}s (ceiling ${TEST_TIME_CEILING_SECONDS}s)`)
 } finally {
   rmSync(fh, { recursive: true, force: true })
 }

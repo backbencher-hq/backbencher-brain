@@ -1413,7 +1413,6 @@ export function resolveNameTargets(
           FROM brain_relationship r
          WHERE r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
            AND r.project_id = '${projectId}'${scopeClause}
-           AND ${moduleSpecifierSameFileSql("r", "c.file_id")}
       )
       UPDATE brain_relationship
       SET target_symbol_id = (
@@ -1438,6 +1437,7 @@ export function resolveNameTargets(
                WHERE src.rid = brain_relationship.id
                  AND c.name = brain_relationship.target_external
                  AND c.file_id = src.fid
+                 AND ${moduleSpecifierSameFileSql("brain_relationship", "c.file_id")}
             )
     `)
 

@@ -15,6 +15,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, not a shallow clone: `npm test` runs script/verify-board.ts,
+          # which resolves every FIXED/PARTIAL row's `fix_commit` with `git cat-file`.
+          # A depth-1 checkout reports those (older) commits as nonexistent and the
+          # board gate fails before any test code runs. Same reason the `verify` job
+          # fetches full depth.
+          fetch-depth: 0
 
       - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4

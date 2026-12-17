@@ -149,7 +149,11 @@ try {
   for (const [mode, sibling] of RETIRED) {
     const r: any = await client.callTool({ name: "bb_analyze", arguments: { mode, target: "a" } })
     const text = (r?.content ?? []).map((c: any) => c.text ?? "").join("\n")
-    harness.check(`MCP retired ${mode}: refused with a pointer to ${sibling}`, r?.isError === true && /RETIRED/.test(text) && text.includes(sibling), text.slice(0, 140))
+    harness.check(
+      `MCP retired ${mode}: refused with a pointer to ${sibling}`,
+      r?.isError === true && /is not a mode of this tool/.test(text) && text.includes(sibling) && !/ANLZ-016|RETIRED/.test(text),
+      text.slice(0, 140),
+    )
   }
   const refused: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "coupling" } })
   harness.negative("MCP: a refused call carries isError:true", refused?.isError === true, JSON.stringify(refused?.content?.[0]?.text ?? "").slice(0, 120))

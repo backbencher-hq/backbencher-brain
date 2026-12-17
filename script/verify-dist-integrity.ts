@@ -37,6 +37,16 @@ export interface DistIntegrityResult {
   missing: Array<{ file: string; missing: string }>
 }
 
+/**
+ * A relative `./<chunk>.js` module reference at MODULE POSITION.
+ *
+ * Matches the four forms esbuild/tsup emit: `from "./x.js"`, `import "./x.js"` (side-effect
+ * import), `import("./x.js")` (dynamic) and `require("./x.js")` (CJS interop). A quoted
+ * string that merely looks like a path is data and is NOT a module load — the bundled
+ * `"./a.js"` self-test string used to be reported as a broken chunk.
+ */
+const MODULE_RELATIVE_REF = /(?:\bfrom\s*|\bimport\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)["']\.\/([A-Za-z0-9_.-]+\.js)["']/g
+
 export interface DistIntegrityVerdict {
   ok: boolean
   distDir: string
@@ -48,7 +58,14 @@ export interface DistIntegrityVerdict {
   reasons: string[]
 }
 
-/** Every relative `./<chunk>.js` reference must resolve inside the same dist dir. */
+/** Every relative `./<chunk>.js` reference must resolve inside the same dist dir.
+ *
+ *  The reference is matched at MODULE POSITION only (`from "./x.js"`, `import "./x.js"`,
+ *  `import("./x.js")`, `require("./x.js")`) — not any quoted string that happens to look
+ *  like a relative JS path. A bare string literal is data, not a module load: the
+ *  self-test text `"./a.js"` inside a bundled source file once matched the loose form
+ *  and reported a broken chunk that the build had never emitted.
+ */
 export function verifyDistDir(distDir: string): DistIntegrityResult {
   const result: DistIntegrityResult = { distDir, files: 0, references: 0, missing: [] }
   if (!existsSync(distDir)) {
@@ -58,7 +75,7 @@ export function verifyDistDir(distDir: string): DistIntegrityResult {
   const files = readdirSync(distDir).filter((name) => name.endsWith(".js"))
   result.files = files.length
   const present = new Set(files)
-  const relativeModule = /["']\.\/([A-Za-z0-9_.-]+\.js)["']/g
+  const relativeModule = MODULE_RELATIVE_REF
   for (const file of files) {
     const source = readFileSync(path.join(distDir, file), "utf8")
     for (const match of source.matchAll(relativeModule)) {
@@ -118,7 +135,7 @@ export interface SelfTestCheck {
 function firstReferencedChunk(distDir: string): string | null {
   for (const file of readdirSync(distDir).filter((name) => name.endsWith(".js"))) {
     const source = readFileSync(path.join(distDir, file), "utf8")
-    for (const match of source.matchAll(/["']\.\/([A-Za-z0-9_.-]+\.js)["']/g)) {
+    for (const match of source.matchAll(MODULE_RELATIVE_REF)) {
       if (match[1] !== file) return match[1]!
     }
   }
@@ -134,6 +151,24 @@ export function selfTestDistIntegrity(realDist: string): { ok: boolean; checks: 
     cpSync(realDist, copy, { recursive: true })
     const clean = checkDistTree(copy)
     checks.push({ label: "control: an exact copy of dist passes", ok: clean.ok, detail: clean.reasons.join("; ") || "clean" })
+
+    // control 2: a BARE STRING literal that looks like a relative path is data, not a
+    // module load. The loose form matched `"./a.js"` inside a bundled selftest string and
+    // reported a broken chunk the build had never emitted. A file that merely MENTIONS a
+    // path is clean; only a module-position reference is a load.
+    const stringVictim = readdirSync(copy).find((name) => name.endsWith(".js"))
+    if (stringVictim) {
+      const stringVictimPath = path.join(copy, stringVictim)
+      const original = readFileSync(stringVictimPath, "utf8")
+      writeFileSync(stringVictimPath, original + '\nconst _selftest_control = "./a.js";\n')
+      const inert = checkDistTree(copy)
+      checks.push({
+        label: "control 2: a bare string literal that looks like a path is not reported",
+        ok: inert.ok,
+        detail: inert.reasons.join("; ") || "clean: no module-position reference, so no load to resolve",
+      })
+      writeFileSync(stringVictimPath, original)
+    }
 
     // corruption 1: a file references a chunk that does not exist — the
     // `database-HE6EE3VA.js` class (stale reference to a previous build's chunk).
