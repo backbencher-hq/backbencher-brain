@@ -981,6 +981,18 @@ wrong-target bind is the worst kind and is now counted.
 | **scala** | **5/7** | criterion 4 genuinely unmet: 185 wrong binds + 888 contradictions |
 | objective-c | — | criteria 5 and 7 closed; store still one command away |
 
+> **SUPERSEDED 2026-12-15/16 (D21–D27).** This table is the state at that round and is kept for the record, not as
+> current state. The uniform criteria were tightened after it — D21 (criterion 4 = measurement + D12 falsification
+> triad), D22 (criterion 3 = `unexplained = 0` over the lane's own GAP census), D23 (criterion 5 covers lane helpers),
+> D24 (criterion 2 must reason every external row) — and every lane was regraded against its live store:
+> **protobuf, lua, graphql, clojure, php, scala and erlang are 7/7 (D15–D19, D25, D27); julia is 6/7 (crit 4 MET via
+> D26; crit 3 NOT MET — `unexplained` 7,855 = 54.9% of 14,321 GAP); solidity is 6/7 (crit 2 NOT MET — 1,141 of 1,285
+> external rows carry no `externalReason`, 68 naming a project-declared target, D24); objective-c is 6/7 (crit 4 NOT
+> MET — the clang header oracle reads no store and the decided store population is neither measured nor triad-fired).**
+> In particular the `solidity · 7/7` cell above and the `julia · 3/7 + 2 PARTIAL` cell are both superseded; see D21–D27,
+> the per-lane audits in `validation/second-lanes/*/DONE-AUDIT.md`, and the top-level `DONE-AUDIT.md` for the current
+> tally. (The same correction note sits under §1.78, whose nine-lane 7/7 line made the identical overclaim.)
+
 **Erlang's jump from nothing to 6/7 is the round's real result**, and the way it happened is the point: a store
 was produced, then its GAP was attacked class by class, and three classes reached three DIFFERENT conclusions —
 one real fix (1,706 builtin types), one proven null (0 of 12 macros recoverable), and one 99.7%-correct class

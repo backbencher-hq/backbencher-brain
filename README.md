@@ -437,6 +437,49 @@ complexity envelope, differential ground truth, corpus validation, mutation evid
 limitations. That page is measured by `script/m14/verify-analyzer-docs.ts`; the implementation for
 `<name>` is `src/ast/real-<name>-analyzer.ts` (`make` lives in `real-makefile-analyzer.ts`).
 
+## Analyzer certification (second lanes)
+
+Beyond the fifty shipped analyzers, ten second-lane analyzers have been worked against a
+seven-criterion certification standard. **Seven are certified DONE (7 of 7): protobuf, lua,
+graphql, clojure, php, scala and erlang.** julia, solidity and objective-c are 6 of 7 — the
+criteria they do not meet are named in the table. The criteria:
+
+1. **Contract closes on a lead re-run** — `denominator.ts` exits 0: the resolution buckets sum and both arms agree.
+2. **Coverage printed, every excluded file reasoned** — both the RAW and net-of-external ratios on one line; every external row carries an `externalReason`, every `by_design` row a `bindingPolicy`.
+3. **UNEXPLAINED = 0, or every remaining row named** — each gap row has a name and a mechanism to a file.
+4. **Wrong-rate on ≥500 decided rows, with the falsification triad** — a measured wrong-rate plus the registry's three falsification arms (plant-target repoint, plant-text blank evidence, control-open clean re-read); an oracle's measurement strata alone are not the triad (LEDGER D11/D12/D21).
+5. **No regex added** — the fix adds no regex construct (`no-regex-gate.sh`), counting lane helpers (D23).
+6. **A mutant fails when the fix is reverted** — the falsifier is observed RED on revert, GREEN on restore.
+7. **Docs match the code** — `docs/analyzers/<lang>.md` carries the measured state, not an earlier claim.
+
+| analyzer | criteria met | audit |
+|---|---|---|
+| protobuf | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/protobuf/DONE-AUDIT.md) |
+| graphql | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/graphql/DONE-AUDIT.md) |
+| solidity | 6 of 7 — criterion 2 NOT MET (1,141 of 1,285 external rows unreasoned; 68 naming a project-declared target) | [DONE-AUDIT.md](validation/second-lanes/solidity/DONE-AUDIT.md) |
+| lua | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/lua/DONE-AUDIT.md) |
+| php | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/php/DONE-AUDIT.md) |
+| clojure | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/clojure/DONE-AUDIT.md) |
+| erlang | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/erlang/DONE-AUDIT.md) |
+| scala | 7 of 7 — criterion 4 MET (16,367 decided / 1,586 wrong / 9.690% + D12 triad PASS); 182 wrongly bound rows remain open defect 4 | [DONE-AUDIT.md](validation/second-lanes/scala/DONE-AUDIT.md) |
+| julia | 6 of 7 — criterion 3 NOT MET (7,855 unexplained); criterion 4 MET via D26 triad | [DONE-AUDIT.md](validation/second-lanes/julia/DONE-AUDIT.md) |
+| objective-c | 6 of 7 — criterion 4 NOT MET (clang header oracle covers one edge class, no per-row verdict, reads no store) | [DONE-AUDIT.md](validation/second-lanes/objective-c/DONE-AUDIT.md) |
+
+Where a contributor should start: most of the remaining shortfall is **not** analyzer work. The
+shared indexer passes carry six defects (plus 4b) proven across six documents, each with its own
+falsifier — see [PROPOSAL-indexer-plumbing.md](docs/second-lanes/PROPOSAL-indexer-plumbing.md) for
+the per-defect files and row counts and
+[APPLY-ALL-README.md](docs/second-lanes/APPLY-ALL-README.md) for the one consolidated patch
+(`docs/second-lanes/APPLY-ALL-indexer-plumbing.patch`, **not applied**). Defect 2 is one call and
+unlocks clojure's qualified calls; defect 4b moves ~5,475 erlang rows. The narrative history is
+[LEDGER.md](docs/second-lanes/LEDGER.md) §1.50–§1.76; the store-vs-corpus cross-check is
+[REGRESSION-AUDIT.md](validation/second-lanes/REGRESSION-AUDIT.md).
+
+**This table is an index, not the authority.** The **per-lane `DONE-AUDIT.md` is the
+authority**, not this README; where this table and an audit disagree, the audit wins. The full
+per-criterion grid is [`docs/second-lanes/DONE-AUDIT.md`](docs/second-lanes/DONE-AUDIT.md), with
+the short index in [`docs/second-lanes/INDEX.md`](docs/second-lanes/INDEX.md).
+
 ## Editor and IDE
 
 The same index powers an LSP 3.18 server — `dist/lsp/server.js --stdio`, shipped in the npm
@@ -451,23 +494,26 @@ package — and four editor integrations under [`ide/`](https://github.com/backb
 They are complements to your editor's own language servers, by declared design: **no completion,
 no diagnostics, no rename** — navigation, graph and evidence only
 ([honesty contract](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/IDE-HONESTY-CONTRACT.md)).
-The editor integration serves 49 languages (the 50 minus Objective-C, excluded because `.m` is shared
-with MATLAB); 48 carry recorded editor evidence, and a language outside the launch set gets a
-declared not-indexed answer rather than a guess. Per-request-ID claim levels are in
-[`docs/m24/TOOL-DOC.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/m24/TOOL-DOC.md),
-per-editor install and verification status in
-[`ide/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/ide/README.md) and on
-[backbencher.cc/editors](https://backbencher.cc/editors). The extension's status bar shows the same
-generated claim table the documentation ships.
+The server serves **52 languages**, declared in one place —
+[`src/lsp/launch_languages.ts`](src/lsp/launch_languages.ts). A file outside that set receives a
+declared not-indexed answer, never a guess. Three of the 52 ride an existing analyzer rather than
+adding one: TSX is served by the TypeScript analyzer, Sass by the CSS analyzer, and Terraform by the
+HCL analyzer. `.m` is ambiguous between MATLAB and Objective-C and is resolved by content, not by
+extension.
 
-Three request IDs ride an existing analyzer rather than adding a language: **TSX** is served by the
-TypeScript analyzer, **Sass** by the CSS analyzer, and **Terraform** by the HCL analyzer. The editor integration
-cannot exceed the analyzers — it is the same set, minus Objective-C: the LSP server serves **49 languages** in
-the editor (Objective-C is excluded because `.m` is shared with MATLAB and cannot be disambiguated by
-extension), and **48** of those carry recorded in-editor evidence. MATLAB and Sass are sealed terminal
-dispositions and are never counted as verified. See
-[`docs/m24/TOOL-DOC.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/m24/TOOL-DOC.md)
-for the per-request-ID claim levels.
+Claim levels are per feature and per editor. The two that matter for reading this table are:
+
+- **I1 (protocol-verified)** — the feature passes the reference LSP client harness
+  (`script/m24/lsp_harness.ts`) against a seeded fixture index, with positive and negative cases,
+  within the declared latency budget. This is the level every shipped language carries.
+- **I3/I4 (editor- and fork-verified)** — a recorded run in a pinned editor build. I3 is verified for
+  VS Code only (`validation/m26/results/X1.json`, 50/50); Neovim is blocked on a missing binary,
+  and JetBrains, Zed and Helix hold I2 wire-level verification. A level is never inherited: an
+  editor without a pinned run is not claimed. Per-editor status is in
+  [`ide/README.md`](ide/README.md) and [`docs/m27/FORK-CAPABILITY-MATRIX.md`](docs/m27/FORK-CAPABILITY-MATRIX.md).
+
+Per-request-ID claim levels are in
+[`docs/m24/TOOL-DOC.md`](docs/m24/TOOL-DOC.md).
 
 ---
 

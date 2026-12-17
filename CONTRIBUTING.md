@@ -145,6 +145,18 @@ to submit it) under the project's licence. There is no CLA. Keep the commit mess
 yours: do not add tool or agent attribution trailers — the author is the person who
 submitted the change.
 
+A commit message states what changed, in the imperative, and stops there:
+
+```
+fix(lsp): read byte_start as a UTF-16 code unit
+```
+
+Do not narrate the work in the message. No recounting of what the code used to do wrong, no
+account of the investigation, no step-by-step reasoning, no progress notes, and no references to
+a conversation, a session, or a plan. That material belongs in the commit's diff and in its
+tests. A message that needs a paragraph to explain itself is usually a change that needed a
+smaller diff.
+
 Contributions are accepted under the MIT licence (see [LICENSE](LICENSE)). Third-party
 grammars and vendored assets keep their own upstream licences; a contributed grammar
 must carry its licence file and attribution, and must be recorded where the grammar
