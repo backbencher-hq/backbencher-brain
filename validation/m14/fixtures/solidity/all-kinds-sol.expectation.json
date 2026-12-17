@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "fixture": "solidity/all-kinds-sol.sol",
   "authoredFrom": "The ontology. Every relationship kind the universal ontology declares, exercised in ONE file so that no kind can be implemented and ungated. Authored 2026-09-30 from the analyzer's measured output. The sibling lanes learned this the hard way: PowerShell's `implements` was emitted by live code with ZERO fixture rows and ZERO mutants, so deleting the loop that produced it would have left every gate in the repository green.",
-  "note": "The ten kinds are calls, extends, implements, instantiates, uses, references, contains, overrides, exports, imports. `imports` IS NOW ITS OWN KIND — and this note previously said the opposite. The earlier text read: “`imports` has NO construct in Solidity and is modelled as an import-annotated `references` edge (`metadata.import: true`) … the exclusion is written down rather than left as a silence.” That was the settled convention until SOL-? landed the emission site: the analyzer now mints ONE `imports` edge per import PATH (`src/ast/real-solidity-analyzer.ts:2714`, target = the specifier, `metadata.import: true` + `importPath`), because a dependency is on a FILE, not a name — the braced form names two things and earns ONE dependency, which the count pin below asserts. The `references` rows are kept: a named import is BOTH a file dependency and a name reference, and the two are different facts. Measured whole population (`firing-check.ts --files 1000000 solidity`, 421/421 files, 0 degraded): imports 932, and the section-B inventory row now reports it as EMITTED while the contract row omits it — the pin below is the fixture half of that fix. `extends` and `implements` are both present but on DIFFERENT declarations: `Feed is IFeed` resolves to `implements` because `IFeed` is an `interface_declaration` in this file (SOL-5), and `Feeder`'s `Math`-style contract base is not here, so the `extends` row is carried by `extends` on the interface row below being ABSENT — see the count.",
+  "note": "The ten kinds are calls, extends, implements, instantiates, uses, references, contains, overrides, exports, imports. `imports` IS NOW ITS OWN KIND — and this note previously said the opposite. The earlier text read: “`imports` has NO construct in Solidity and is modelled as an import-annotated `references` edge (`metadata.import: true`) … the exclusion is written down rather than left as a silence.” That was the settled convention until SOL-? landed the emission site: the analyzer now mints ONE `imports` edge per import PATH (`src/ast/real-solidity-analyzer.ts:2714`, target = the specifier, `metadata.import: true` + `importPath`), because a dependency is on a FILE, not a name — the braced form names two things and earns ONE dependency, which the count pin below asserts. The `references` rows are kept: a named import is BOTH a file dependency and a name reference, and the two are different facts. Measured whole population (`firing-check.ts --files 1000000 solidity`, 421/421 files, 0 degraded): imports 932, and the section-B inventory row now reports it as EMITTED while the contract row omits it — the pin below is the fixture half of that fix. `extends` and `implements` are both present but on DIFFERENT declarations: `Feed is IFeed` resolves to `implements` because `IFeed` is an `interface_declaration` in this file (SOL-5), and `Feeder`'s `Math`-style contract base is not here, so the `extends` row is carried by `extends` on the interface row below being ABSENT — see the count. SOL-31/SOL-32 (2026-12-13): the synthesised getter is the identifier `oracle` (the display spelling is forbidden); and the `imports` payload is an `ASTEngine.ImportInfo` (`module`/`items`/`isDefault`/`alias`), not the retired `{source, imported}` shape — the cast that wrote the old shape left brain_import rows empty and dropped every import in the store.",
   "expectSymbols": [
     {
       "name": "all-kinds-sol.sol",
@@ -55,10 +55,11 @@
       "meta.getterSynthesised": true
     },
     {
-      "name": "oracle()",
+      "name": "oracle",
       "kind": "method",
       "ownerName": "Feed",
-      "meta.isSynthesisedGetter": true
+      "meta.isSynthesisedGetter": true,
+      "meta.getterFor": "oracle"
     },
     {
       "name": "impl",
@@ -145,6 +146,10 @@
     {
       "name": "global",
       "comment": "SOL-1. See module-owner-sol1."
+    },
+    {
+      "name": "oracle()",
+      "comment": "The SOL-31-retired display spelling of the synthesised getter. `()` is a call, not part of a Solidity identifier."
     }
   ],
   "expectRelationships": [
@@ -338,7 +343,7 @@
     {
       "type": "references",
       "from": "oracle",
-      "target": "oracle()",
+      "target": "oracle",
       "line_number": 22,
       "meta.isGetterFor": true,
       "meta.getterOfVariable": "oracle",
@@ -450,7 +455,7 @@
     {
       "type": "references",
       "equals": 4,
-      "comment": "Four: two named imports, the `using SafeMath` directive, and the `oracle -> oracle()` getter link. The bare `import \"./Bare.sol\";` deliberately contributes NO edge - it binds no name, and the only string available to name is a path the F9 gate refuses - so this count is what distinguishes three import forms HANDLED from three import forms INVENTED."
+      "comment": "Four: two named imports, the `using SafeMath` directive, and the `oracle -> oracle` getter link (SOL-31: identifier, not display spelling). The bare `import \"./Bare.sol\";` deliberately contributes NO edge - it binds no name, and the only string available to name is a path the F9 gate refuses - so this count is what distinguishes three import forms HANDLED from three import forms INVENTED."
     },
     {
       "type": "imports",
@@ -460,16 +465,23 @@
   ],
   "expectImports": [
     {
-      "source": "./IERC20.sol",
-      "imported": "IERC20"
+      "module": "./IERC20.sol",
+      "items": [
+        "IERC20"
+      ]
     },
     {
-      "source": "./Utils.sol",
-      "imported": "Utils"
+      "module": "./Utils.sol",
+      "items": [
+        "*"
+      ],
+      "alias": "Utils"
     },
     {
-      "source": "./Bare.sol",
-      "imported": "./Bare.sol",
+      "module": "./Bare.sol",
+      "items": [
+        "*"
+      ],
       "isDefault": true
     }
   ]

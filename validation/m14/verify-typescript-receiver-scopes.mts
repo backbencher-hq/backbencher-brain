@@ -41,10 +41,15 @@ if (process.argv.includes("--mutate-storage"))
     setup(build) {
       build.onLoad({ filter: /member-owner-resolution\.ts$/ }, ({ path }) => {
         const source = readFileSync(path, "utf8");
-        const before = "metadata.typescriptUnresolvedReceiver !== true";
+        // The withdraw arm is a set-based SQL UPDATE now (c64a5954a replaced the per-row JS
+        // loop whose predicate this mutation used to patch: `metadata.typescriptUnresolvedReceiver
+        // !== true`). Mutate the SQL arm that carries the same decision: drop the
+        // typescriptUnresolvedReceiver clause, so the storage withdrawal stops treating an
+        // unresolved TS receiver as withdrawable.
+        const before = "OR json_extract(metadata, '$.typescriptUnresolvedReceiver') = 1";
         assert.ok(source.includes(before));
         console.log("APPLIED receiver storage mutation");
-        return { contents: source.replace(before, "true"), loader: "ts" };
+        return { contents: source.replace(before, "OR 0"), loader: "ts" };
       });
     },
   });

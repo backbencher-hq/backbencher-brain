@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "fixture": "solidity/yul-subset-sol.sol",
  "authoredFrom": "Yul — Solidity's inline assembly, analysed as a first-class sub-language. Authored 2026-09-30 from the analyzer's measured output. The lane handoff said 'the corpus under-represents Yul' and proposed deciding whether to handle it or rule it out; the census REFUTED the premise (2,800 yul_function_call, 2,819 yul_identifier, 2,640 yul_path, 447 assembly_statement over the 389 production files), so ruling Yul out would have removed more edges than the entire contract layer's call graph. Building it in was the only defensible answer.",
- "note": "Yul variables and functions are contained by the Solidity FUNCTION that lexically encloses the `assembly` block, because the function is the nearest declaration container — Yul has no declaration of its own in the symbol graph's terms. `twice` is a Yul function: declared, given an owner, and called. `keccak256`, `shl`, `mstore`, `sstore`, `add`, `lt`, `gt`, `sub`, `iszero` are EVM OPCODES and are silent by SOL-8; the skip is lossless because the lexer always spells a bare `add` as the builtin, so a user-defined Yul function can never carry that name. `break` and `iszero(r)` inside the loop body are silent for the same reason.",
+ "note": "Yul variables and functions are contained by the Solidity FUNCTION that lexically encloses the `assembly` block, because the function is the nearest declaration container — Yul has no declaration of its own in the symbol graph's terms. `twice` is a Yul function: declared, given an owner, and called. `keccak256`, `shl`, `mstore`, `sstore`, `add`, `lt`, `gt`, `sub`, `iszero` are EVM OPCODES and are silent by SOL-8; the skip is lossless because the lexer always spells a bare `add` as the builtin, so a user-defined Yul function can never carry that name. `break` and `iszero(r)` inside the loop body are silent for the same reason. SOL-31 (2026-12-13): the synthesised getter is the IDENTIFIER `slot`, not `slot()` — the retired display spelling is forbidden.",
  "expectSymbols": [
   {
    "name": "yul-subset-sol.sol",
@@ -19,10 +19,11 @@
    "ownerName": "Assembler"
   },
   {
-   "name": "slot()",
+   "name": "slot",
    "kind": "method",
    "ownerName": "Assembler",
-   "meta.isSynthesisedGetter": true
+   "meta.isSynthesisedGetter": true,
+   "meta.getterFor": "slot"
   },
   {
    "name": "compute",
@@ -70,6 +71,10 @@
   {
    "name": "sstore",
    "comment": "SOL-8: an EVM opcode."
+  },
+  {
+   "name": "slot()",
+   "comment": "SOL-31: the retired display spelling of the synthesised getter. A pair of parens is a call, not part of a Solidity identifier; the getter is published as `slot` (kind method) beside the property."
   }
  ],
  "expectRelationships": [
@@ -174,7 +179,7 @@
   {
    "type": "references",
    "from": "slot",
-   "target": "slot()",
+   "target": "slot",
    "line_number": 5,
    "meta.isGetterFor": true,
    "meta.getterOfVariable": "slot",
@@ -183,7 +188,7 @@
   {
    "type": "contains",
    "from": "Assembler",
-   "target": "slot()",
+   "target": "slot",
    "line_number": 5,
    "meta.isSynthesisedGetter": true,
    "meta.getterOfVariable": "slot",

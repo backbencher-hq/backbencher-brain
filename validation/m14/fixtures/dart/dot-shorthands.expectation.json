@@ -9,7 +9,7 @@
     { "name": "red", "kind": "enum_member", "ownerName": "Color" },
     { "name": "blue", "kind": "enum_member", "ownerName": "Color" },
     { "name": "Box", "kind": "class" },
-    { "name": "constructor", "kind": "constructor", "ownerName": "Box" },
+    { "name": "fromRGB", "kind": "constructor", "ownerName": "Box", "meta.isNamed": true, "meta.namedSegment": "fromRGB" },
     { "name": "make", "kind": "method", "ownerName": "Box" },
     { "name": "use", "kind": "function" }
   ],

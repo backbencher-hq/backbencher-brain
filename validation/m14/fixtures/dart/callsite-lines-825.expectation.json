@@ -14,7 +14,7 @@
     { "name": "perimeter", "kind": "method", "ownerName": "Figure" },
     { "name": "total", "kind": "property", "ownerName": "Figure" },
     { "name": "Counter", "kind": "class" },
-    { "name": "constructor", "kind": "constructor", "ownerName": "Counter" },
+    { "name": "named", "kind": "constructor", "ownerName": "Counter", "meta.isNamed": true, "meta.namedSegment": "named" },
     { "name": "value", "kind": "property", "ownerName": "Counter" },
     { "name": "Reporter", "kind": "class" },
     { "name": "_Reporter", "kind": "class" },
@@ -101,9 +101,9 @@
     {
       "type": "contains",
       "from": "Counter",
-      "target": "Counter.constructor",
+      "target": "Counter.named",
       "line_number": 61,
-      "comment": "`constructor` is a SYNTHESISED name (no such spelling in the file); its line is the declaration's (61)"
+      "comment": "`named` is the NAMED CONSTRUCTOR's real segment (2026-12-13: commit 4c2a203ad — every Dart constructor used to publish under the synthesised name `constructor`, so a call to `Counter.named(2)` could never bind; the symbol is now `Counter.named` and its line is the declaration's (61))"
     },
     {
       "type": "instantiates",

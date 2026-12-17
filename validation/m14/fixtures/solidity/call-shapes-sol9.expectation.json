@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "fixture": "solidity/call-shapes-sol9.sol",
  "authoredFrom": "SOL-9 and SOL-10 \u2014 what a Solidity call target can actually BE. Authored 2026-09-30 from the analyzer's measured output, and it exists because writing it found a defect that no corpus run could see.",
- "note": "THE DEFECT. `t.call{value: 1, gas: 100}(\"\")` published NO edge at all. Two independent causes met on one line. (1) `call`, `balance` and `delegatecall` are EVM OPCODE TOKENS and they are also members of Solidity's built-in types, so the reserved-token rule \u2014 correct for a BARE call \u2014 deleted the member call as well. (2) The member flag came from a SECOND traversal (`isMemberLike` over the callee's DIRECT children) which cannot see a `member_expression` nested under the `struct_expression`'s `type:` field, which is where this call's callee actually lives. So the resolver found the name `call` and a different function then failed to say where it came from. The name and that fact now come from one function and cannot disagree. The surface measure could not report the loss, because the edge never existed to be counted \u2014 which is what makes this fixture the only instrument that could see it.",
+ "note": "THE DEFECT. `t.call{value: 1, gas: 100}(\"\")` published NO edge at all. Two independent causes met on one line. (1) `call`, `balance` and `delegatecall` are EVM OPCODE TOKENS and they are also members of Solidity's built-in types, so the reserved-token rule \u2014 correct for a BARE call \u2014 deleted the member call as well. (2) The member flag came from a SECOND traversal (`isMemberLike` over the callee's DIRECT children) which cannot see a `member_expression` nested under the `struct_expression`'s `type:` field, which is where this call's callee actually lives. So the resolver found the name `call` and a different function then failed to say where it came from. The name and that fact now come from one function and cannot disagree. The surface measure could not report the loss, because the edge never existed to be counted \u2014 which is what makes this fixture the only instrument that could see it. SOL-31 (2026-12-13): the synthesised getter is the IDENTIFIER `value`, not the display spelling `value()` — so the retired spelling is forbidden and both getter rows now name `value` with their distinct metadata.",
  "expectSymbols": [
   {
    "name": "call-shapes-sol9.sol",
@@ -34,10 +34,11 @@
    "ownerName": "Shapes"
   },
   {
-   "name": "value()",
+   "name": "value",
    "kind": "method",
    "ownerName": "Shapes",
-   "meta.isSynthesisedGetter": true
+   "meta.isSynthesisedGetter": true,
+   "meta.getterFor": "value"
   },
   {
    "name": "everyShape",
@@ -63,6 +64,12 @@
    "name": "z",
    "kind": "variable",
    "ownerName": "everyShape"
+  }
+ ],
+ "forbidSymbols": [
+  {
+   "name": "value()",
+   "comment": "The SOL-31-retired display spelling. A pair of parens is a CALL, not a name a Solidity identifier can carry; the getter is published under its identifier."
   }
  ],
  "expectRelationships": [
@@ -182,7 +189,7 @@
   {
    "type": "references",
    "from": "value",
-   "target": "value()",
+   "target": "value",
    "line_number": 6,
    "meta.isGetterFor": true,
    "meta.getterOfVariable": "value",
@@ -191,7 +198,7 @@
   {
    "type": "contains",
    "from": "Shapes",
-   "target": "value()",
+   "target": "value",
    "line_number": 6,
    "meta.isSynthesisedGetter": true,
    "meta.getterOfVariable": "value",

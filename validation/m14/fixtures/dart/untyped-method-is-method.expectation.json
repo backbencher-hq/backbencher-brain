@@ -13,7 +13,32 @@
     {
       "name": "constructor",
       "kind": "constructor",
-      "ownerName": "RealOwner"
+      "ownerName": "RealOwner",
+      "meta.isNamed": false
+    },
+    {
+      "name": "named",
+      "kind": "constructor",
+      "ownerName": "RealOwner",
+      "meta.isNamed": true
+    },
+    {
+      "name": "redirect",
+      "kind": "constructor",
+      "ownerName": "RealOwner",
+      "meta.isFactory": true
+    },
+    {
+      "name": "constant",
+      "kind": "constructor",
+      "ownerName": "RealOwner",
+      "meta.isConst": true
+    },
+    {
+      "name": "new",
+      "kind": "constructor",
+      "ownerName": "RealOwner",
+      "meta.isNamed": true
     },
     {
       "name": "Untyped",
@@ -132,18 +157,22 @@
   ],
   "expectSymbolCount": [
     {
-      "comment": "RealOwner declares five constructors \u2014 `RealOwner()`, `RealOwner.named(int)`, the redirecting factory, `const RealOwner.constant()`, and `new()`. The `.new` spelling is a REAL constructor: `new` is not the owner name, so a name-equality test without the `new` clause deletes a constructor the corpus really contains (ServerSetClientCapabilitiesHandler.new, SuggestionCollector.new, LoadedLibrariesImpl.new).",
+      "comment": "RealOwner declares five constructors \u2014 `RealOwner()`, `RealOwner.named(int)`, the redirecting factory, `const RealOwner.constant()`, and `new()`. The `.new` spelling is a REAL constructor: `new` is not the owner name, so a name-equality test without the `new` clause deletes a constructor the corpus really contains (ServerSetClientCapabilitiesHandler.new, SuggestionCollector.new, LoadedLibrariesImpl.new). NAMES since 2026-12-13 (commit 4c2a203ad): the unnamed one is still `constructor`; the named ones publish their REAL segment (named / redirect / constant / new) so a call to `RealOwner.named(1)` can bind \u2014 before that commit all five published as `constructor`.",
       "name": "constructor",
       "kind": "constructor",
       "ownerName": "RealOwner",
-      "equals": 5
+      "equals": 1
     },
     {
-      "comment": "Six constructors in total: RealOwner's five plus G's. The population is what the defect moved \u2014 before DARTD22 this file published 10 constructor symbols, five of which were untyped methods.",
+      "comment": "Six constructors in total, now counted PER NAME rather than by kind: before 2026-12-13 every one of them was named `constructor` (6), which is the collapse commit 4c2a203ad fixed. Post-fix population: `constructor` x2 (RealOwner's unnamed + G's), `named` x1, `redirect` x1, `constant` x1, `new` x1 = 6. The population is what the defect moved \u2014 before DARTD22 this file published 10 constructor symbols, five of which were untyped methods.",
       "name": "constructor",
       "kind": "constructor",
-      "equals": 6
+      "equals": 2
     },
+    { "name": "named", "kind": "constructor", "equals": 1 },
+    { "name": "redirect", "kind": "constructor", "equals": 1 },
+    { "name": "constant", "kind": "constructor", "equals": 1 },
+    { "name": "new", "kind": "constructor", "equals": 1 },
     {
       "name": "constructor",
       "kind": "method",

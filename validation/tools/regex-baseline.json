@@ -241,12 +241,6 @@
     {
       "file": "src/intelligence/search/semantic-search.ts",
       "kind": "literal",
-      "source": "/^AND /",
-      "firstSeenCommit": "f2b13e492fd98bce4f3635673ad6babcf687e975"
-    },
-    {
-      "file": "src/intelligence/search/semantic-search.ts",
-      "kind": "literal",
       "source": "/ORDER BY[\\s\\S]*$/",
       "firstSeenCommit": "f2b13e492fd98bce4f3635673ad6babcf687e975"
     },
@@ -5168,12 +5162,6 @@
       "file": "src/lsp/enrichment.ts",
       "kind": "literal",
       "source": "/^one_of_(\\d+)$/",
-      "firstSeenCommit": "f2b13e492fd98bce4f3635673ad6babcf687e975"
-    },
-    {
-      "file": "src/lsp/graph_request.ts",
-      "kind": "literal",
-      "source": "/^Symbol '.+' not found$/",
       "firstSeenCommit": "f2b13e492fd98bce4f3635673ad6babcf687e975"
     },
     {

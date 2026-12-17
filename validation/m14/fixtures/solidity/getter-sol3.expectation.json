@@ -2,43 +2,48 @@
   "schemaVersion": 1,
   "fixture": "solidity/getter-sol3.sol",
   "authoredFrom": "SOL-3 — the public state-variable getter. Authored 2026-09-30 from the analyzer's measured output. This fixture exists because the lane's FIRST decision about this construct was falsified by measurement rather than argued.",
-  "note": "THE DECISION AND ITS REVERSAL. `uint256 public balance;` makes the compiler synthesise a `balance()` getter that appears nowhere in the source. The first draft recorded the fact in the symbol's `metadata` and published nothing, on the reasoning that a second symbol named `balance` would collide invisibly with the state variable. Measurement killed it: `parseFile` returns every symbol with `metadata: undefined`, because pool-worker.ts drops the whole object at the worker boundary — the same seam that cost the PowerShell lane its `is_static = 0` and its `annotations = null`. So 'record it in metadata' was a decision the store never received, which is structurally the same failure as a pin record claiming 8 patches against bytes containing 7. What ships: the getter is a real symbol named with its EXTERNAL SIGNATURE, `balance()`, which a Solidity identifier cannot collide with because it cannot contain `(`. `hidden` and `secret` are internal and private and get NO getter — the count below is what makes that visible.",
+  "note": "THE DECISION AND ITS REVERSAL, TWICE. `uint256 public balance;` makes the compiler synthesise a getter that appears nowhere in the source. The first draft recorded the fact in the symbol's `metadata` and published nothing, on the reasoning that a second symbol named `balance` would collide invisibly with the state variable. Measurement killed it: `parseFile` returns every symbol with `metadata: undefined`, because pool-worker.ts drops the whole object at the worker boundary — the same seam that cost the PowerShell lane its `is_static = 0` and its `annotations = null`. So 'record it in metadata' was a decision the store never received. What shipped next was a getter symbol named with its EXTERNAL SIGNATURE, `balance()` — a string no Solidity identifier can collide with because a Solidity identifier cannot contain `(`. SOL-31 (2026-12-13) REVERSED THAT NAME, and it is the same lesson as the first reversal: `()` is a CALL, not a NAME. Measured on the OpenZeppelin store: 84 symbols whose name ended in `()`, and no consumer can resolve one (not a declaration name; `extends`/`implements`/`imports` targets can never match it; every page prints `ADMIN_ROLE()` as though the function were named that way). The getter IS a real method on the contract, so the symbol stays; only its NAME is the identifier, and the CALL-SHAPE lives where it belongs, on the reader's side. `hidden` and `secret` are internal and private and get NO getter — the forbid rows and the count below are what make that visible. Because the getter now SHARES the identifier with its variable, the two symbols are told apart by KIND (`property` vs `method`) and by the getter's metadata, which is the shape SOL-31 records as the replacement.",
   "expectSymbols": [
     { "name": "getter-sol3.sol", "kind": "module" },
     { "name": "Vault", "kind": "class", "ownerName": "getter-sol3.sol" },
     { "name": "balance", "kind": "property", "ownerName": "Vault", "meta.getterSynthesised": true },
-    { "name": "balance()", "kind": "method", "ownerName": "Vault", "meta.isSynthesisedGetter": true, "meta.getterFor": "balance" },
+    { "name": "balance", "kind": "method", "ownerName": "Vault", "meta.isSynthesisedGetter": true, "meta.getterFor": "balance", "meta.visibility": "public" },
     { "name": "hidden", "kind": "property", "ownerName": "Vault" },
     { "name": "secret", "kind": "property", "ownerName": "Vault" },
     { "name": "owner", "kind": "property", "ownerName": "Vault", "meta.getterSynthesised": true },
-    { "name": "owner()", "kind": "method", "ownerName": "Vault", "meta.isSynthesisedGetter": true, "meta.getterFor": "owner" },
+    { "name": "owner", "kind": "method", "ownerName": "Vault", "meta.isSynthesisedGetter": true, "meta.getterFor": "owner", "meta.visibility": "public" },
     { "name": "total", "kind": "method", "ownerName": "Vault" }
   ],
   "forbidSymbols": [
     {
-      "name": "balance",
-      "kind": "method",
-      "comment": "THE SHAPE THE FIRST DRAFT AVOIDED, forbidden to pin the shape that replaced it. Publishing a method named `balance` alongside the property named `balance` gives two rows that both resolve and that nobody can tell apart, and `bb_graph` would answer a question about which one. The published getter is named `balance()`."
+      "name": "balance()",
+      "comment": "THE SHAPE SOL-31 RETIRED, forbidden to pin the shape that replaced it. A synthesised getter published as a DISPLAY spelling is a name no consumer can resolve: `()` is a call, not part of a Solidity identifier. The getter is published under the variable's own identifier, and the call-shape belongs to the reader."
+    },
+    {
+      "name": "owner()",
+      "comment": "As above, for the second synthesised getter in the file."
     }
   ],
   "expectRelationships": [
-    { "type": "contains", "from": "Vault", "target": "balance", "line_number": 5, "meta.evidenceClass": "structural" },
-    { "type": "contains", "from": "Vault", "target": "balance()", "line_number": 5, "comment": "The getter is CONTAINED by the contract at the variable's declaration line, so it appears in the contract's surface at the position a reader expects rather than at the end of the member list.", "meta.evidenceClass": "structural" },
-    { "type": "references", "from": "balance", "target": "balance()", "line_number": 5, "comment": "The pair is a WALK, not two adjacent rows: without this edge a graph query from the state variable cannot reach its getter, and the getter is a leaf of the call graph (a public getter has no in-repo caller unless the repo calls it), so nothing else would connect them.", "meta.isGetterFor": true, "meta.getterOfVariable": "balance", "meta.evidenceClass": "usage_contextual" },
+    { "type": "contains", "from": "Vault", "target": "balance", "line_number": 5, "comment": "ONE containment row names `balance` at line 5, not two. The getter's containment is emitted BEFORE `declareSymbol` publishes the property, so its key (source=op, type, target, line) is the one `addRel`'s dedupe keeps — and the row therefore carries `isSynthesisedGetter`. That is the measured SOL-31 consequence written down in the commit: 'relationships 6,302 -> 6,293 (nine self-edges gone now that owner and getter share a name)'. The contract's surface still contains `balance` at its declaration line, which is what this edge promises.", "meta.isSynthesisedGetter": true, "meta.getterOfVariable": "balance", "meta.evidenceClass": "structural" },
+    { "type": "references", "from": "balance", "target": "balance", "line_number": 5, "comment": "The pair is a WALK, not two adjacent rows: without this edge a graph query from the state variable cannot reach its getter, and the getter is a leaf of the call graph (a public getter has no in-repo caller unless the repo calls it), so nothing else would connect them. SOL-31: the source and target SHARE the identifier and are distinguished by KIND, and `isGetterFor` marks the edge as the variable-to-getter link rather than a self-read.", "meta.isGetterFor": true, "meta.getterOfVariable": "balance", "meta.evidenceClass": "usage_contextual" },
     { "type": "contains", "from": "Vault", "target": "hidden", "line_number": 6, "meta.evidenceClass": "structural" },
     { "type": "contains", "from": "Vault", "target": "secret", "line_number": 7, "meta.evidenceClass": "structural" },
     { "type": "contains", "from": "Vault", "target": "owner", "line_number": 8, "meta.evidenceClass": "structural" },
-    { "type": "contains", "from": "Vault", "target": "owner()", "line_number": 8, "meta.evidenceClass": "structural" },
-    { "type": "references", "from": "owner", "target": "owner()", "line_number": 8, "meta.isGetterFor": true, "meta.getterOfVariable": "owner", "meta.evidenceClass": "usage_contextual" },
+    { "type": "contains", "from": "Vault", "target": "owner", "line_number": 8, "meta.isSynthesisedGetter": true, "meta.getterOfVariable": "owner", "meta.evidenceClass": "structural" },
+    { "type": "references", "from": "owner", "target": "owner", "line_number": 8, "meta.isGetterFor": true, "meta.getterOfVariable": "owner", "meta.evidenceClass": "usage_contextual" },
     { "type": "contains", "from": "Vault", "target": "total", "line_number": 10, "meta.evidenceClass": "structural" }
   ],
   "forbidRelationships": [
-    { "type": "contains", "from": "Vault", "target": "hidden()", "comment": "`uint256 internal hidden` gets NO getter. Solidity synthesises a getter only for `public` state variables, so the count below (2, not 4) is what proves the rule reads visibility rather than 'every state variable'." },
+    { "type": "contains", "from": "Vault", "target": "hidden()", "comment": "`uint256 internal hidden` gets NO getter. Solidity synthesises a getter only for `public` state variables, so the count below (2 getter contains rows, not 4) is what proves the rule reads visibility rather than 'every state variable'." },
     { "type": "contains", "from": "Vault", "target": "secret()", "comment": "As above for the private variable." },
-    { "type": "references", "from": "hidden", "target": "hidden()", "comment": "No getter to link to, so no edge." }
+    { "type": "references", "from": "hidden", "target": "hidden()", "comment": "No getter to link to, so no edge." },
+    { "type": "references", "from": "balance", "target": "balance()", "comment": "The SOL-31-retired spelling of the getter target." },
+    { "type": "references", "from": "owner", "target": "owner()", "comment": "The SOL-31-retired spelling of the getter target." }
   ],
   "expectRelationshipCount": [
-    { "type": "references", "from": "balance", "target": "balance()", "equals": 1 },
-    { "type": "references", "from": "owner", "target": "owner()", "equals": 1 }
+    { "type": "contains", "from": "Vault", "target": "balance", "equals": 1, "comment": "ONE containment row names `balance` at line 5 (SOL-31 dedupe: getter and property share the identifier, so the property's containment row is the one dropped). A rule that stopped emitting the getter's row would leave zero here — the expectRelationships row above is what pins that it is the GETTER'S row that survives." },
+    { "type": "references", "from": "balance", "target": "balance", "equals": 1 },
+    { "type": "references", "from": "owner", "target": "owner", "equals": 1 }
   ]
 }

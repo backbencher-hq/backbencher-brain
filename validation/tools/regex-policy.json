@@ -1,16 +1,14 @@
 {
   "schemaVersion": 1,
   "status": "verified",
-  "currentCommit": "ea3675d2fb9d861fbdefce3a059e6723755a22de",
-  "scannedFiles": 172,
-  "regexUses": 904,
+  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "scannedFiles": 173,
+  "regexUses": 903,
   "allowlisted": 26,
-  "baselinedDebt": 878,
+  "baselinedDebt": 877,
   "newUses": [],
   "staleAllow": [],
   "allowWithoutTest": [],
-  "staleBaseline": [
-    "src/intelligence/search/semantic-search.ts::literal::/^AND /"
-  ],
-  "generatedAt": "2026-12-12T00:48:52.018Z"
+  "staleBaseline": [],
+  "generatedAt": "2026-12-17T22:29:50.682Z"
 }

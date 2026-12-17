@@ -7,7 +7,7 @@
   "passed": 21,
   "failed": 0,
   "negativeCases": 12,
-  "generatedAt": "2026-12-13T07:56:01.083Z",
+  "generatedAt": "2026-12-17T14:02:55.504Z",
   "notes": "asserts the coverage declaration distinguishes ANALYSED+LEADS, ANALYSED+CLEAN and NOT ANALYSED per language",
   "rows": [
     {

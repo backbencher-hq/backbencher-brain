@@ -59,10 +59,11 @@
       "ownerName": "Feed"
     },
     {
-      "name": "counter()",
+      "name": "counter",
       "kind": "method",
       "ownerName": "Feed",
-      "meta.isSynthesisedGetter": true
+      "meta.isSynthesisedGetter": true,
+      "meta.getterFor": "counter"
     },
     {
       "name": "constructor",
@@ -89,6 +90,12 @@
     {
       "name": "super",
       "comment": "`super.latest()` resolves the PROPERTY as the call target, and `super` is a global object rather than a project member, so SOL-7 silences it as a member read."
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "counter()",
+      "comment": "SOL-31: the retired display spelling of the synthesised getter. A pair of parens is a call, not part of a Solidity identifier; the getter is published as `counter` (kind method) beside the property, and the getter's containment row arrives first so the property's row is the one `addRel` dedupes."
     }
   ],
   "expectRelationships": [
@@ -240,13 +247,6 @@
       "from": "Feed",
       "target": "counter",
       "line_number": 22,
-      "meta.evidenceClass": "structural"
-    },
-    {
-      "type": "contains",
-      "from": "Feed",
-      "target": "counter()",
-      "line_number": 22,
       "meta.isSynthesisedGetter": true,
       "meta.getterOfVariable": "counter",
       "meta.evidenceClass": "structural"
@@ -254,7 +254,7 @@
     {
       "type": "references",
       "from": "counter",
-      "target": "counter()",
+      "target": "counter",
       "line_number": 22,
       "meta.isGetterFor": true,
       "meta.getterOfVariable": "counter",
