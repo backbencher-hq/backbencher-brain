@@ -34,7 +34,7 @@ independent attribution arm. **Nothing moved.**
 | php | `oracle-php.ts <db> <corpus>` over `phpmyadmin` | 9,204 / 7,089 / 77.021% | **9,204 / 7,089 / 77.021%** | **MATCH** |
 | clojure | `oracle-clojure.ts <db> <corpus>` over `.corpus3/clojure-clojurescript` | 3,843 / 2,797 / 72.782% | **3,843 / 2,797 / 72.782%** | **MATCH** |
 | erlang | `oracle-erlang-store.ts <db> <corpus>` over `rebar3` | 14,187 / 46 / 0.324% | **14,187 / 46 / 0.324%** | **MATCH** (superseded — see note below) |
-| julia | `oracle-julia-store.ts <db> <corpus>` over `.tmp-julia/corpus` | 17,648 / 104 / 0.589% | **17,648 / 104 / 0.589%** | **MATCH** |
+| julia | `oracle-julia-store.ts <db> <corpus>` over `.tmp-julia/corpus` | 17,648 / 104 / 0.589% | **17,648 / 104 / 0.589%** | **MATCH** (pre-re-index baseline; current store reads 103 / 0.584% — see note) |
 | objective-c | `script/second-lanes/objc-oracle.sh <corpus> [limit]` — **corpus first, NOT a db** | 867 dec / 0 unresolved | **867 dec / 0 unresolved** | **MATCH** |
 
 Two signature notes that cost other rounds: the erlang and julia **store** oracles are `<db> <corpus>`
@@ -53,6 +53,12 @@ superseded figure: the correction trail is in the erlang audit and `docs/analyze
 snapshot's *purpose* — that read-only re-instrumentation on an un-re-indexed store reproduces the
 recorded number — still holds against whatever baseline is current; the 14,187 match was a match of
 an oracle whose own contract was wrong.
+
+**julia row superseded (2026-12-15 re-index).** 17,648 / 104 / 0.589% was the pre-re-index store's
+reading (`oracle-julia-store.out.txt`, ARM4 0). The re-indexed live store (`.tmp-julia/projects/1367a552…`)
+reads **17,648 / 103 / 0.584%** with ARM4 566 (`oracle-julia-store-live.out.txt`; D26/audit). The MATCH
+above is a match of the older snapshot and is retained only as that record; the current criterion-4
+baseline is 103 / 0.584%.
 
 `npx tsc --noEmit` → **exit 0** (unmasked).
 

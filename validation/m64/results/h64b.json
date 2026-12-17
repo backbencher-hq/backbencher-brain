@@ -162,6 +162,175 @@
       "detail": "indexShortfall=1 runSkippedFiles=1"
     },
     {
+      "name": "IDX-013 control: on an agreeing store the count line carries NO qualifier",
+      "pass": true,
+      "detail": "files=12 symbols=12 relationships=12 imports=0 syntaxErrors=0"
+    },
+    {
+      "name": "IDX-013 control: and no population/partial finding is raised [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "warnings=[]"
+    },
+    {
+      "name": "IDX-013: a record claiming MORE files than the store holds raises INDEX_POPULATION_MISMATCH",
+      "pass": true,
+      "detail": "files=8 recorded=12 warnings=[\"INDEX_POPULATION_MISMATCH\"]"
+    },
+    {
+      "name": "IDX-013: the finding names BOTH populations, not just the disagreement",
+      "pass": true,
+      "detail": "the index status record claims 12 file(s) written, but the index HOLDS 8 — 4 file row(s) the record counts are not in the store. The counts on the count line describe the 8 files t"
+    },
+    {
+      "name": "IDX-013: the COUNT line itself is qualified, so it cannot be read as a census",
+      "pass": true,
+      "detail": "files=8 symbols=8 relationships=12 imports=0 syntaxErrors=0 — a census of the 8 file(s) the index HOLDS — the stored record claims 12 written, 4 more than exist (see INDEX_POPULATION_MISMATCH)"
+    },
+    {
+      "name": "IDX-013: the STATUS line says the two populations differ",
+      "pass": true,
+      "detail": ": version=v1.0.0 indexedFiles=12/12 status=complete errors=0 — THE TWO POPULATIONS DIFFER: the counters above are the RECORD's (12 written); the counts on the files= line are what the store HOLDS (8)."
+    },
+    {
+      "name": "IDX-013: it is NOT escalated to an error (recoverable churn must not fail bb health) [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "warning"
+    },
+    {
+      "name": "IDX-013: the indexer's own status=partial is a finding, not a silent word",
+      "pass": true,
+      "detail": "warnings=[\"INDEX_STATUS_PARTIAL\"]"
+    },
+    {
+      "name": "IDX-013: and the count line names it as a census of what was written so far",
+      "pass": true,
+      "detail": "files=8 symbols=8 relationships=12 imports=0 syntaxErrors=0 — a census of the 8 file(s) written so far, NOT the project — the indexer recorded status=\"partial\" (see INDEX_STATUS_PARTIAL)"
+    },
+    {
+      "name": "IDX-013: a KNOWN-incomplete store cannot read `undetermined` (quieter than unknown)",
+      "pass": true,
+      "detail": "healthStatus=unhealthy"
+    },
+    {
+      "name": "IDX-013: an incremental record (fewer written than held) is NOT accused [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "recorded=5 holds=8 warnings=[\"INCOMPLETE_INDEX\"]"
+    },
+    {
+      "name": "SYS-014: the report carries a measurement moment as DATA",
+      "pass": true,
+      "detail": "{\"takenAt\":1797151051957,\"indexWrittenAt\":1797151051920,\"indexAgeMs\":37,\"driftCaveat\":\"this report was computed 0s after the index it describes was last written — the counts are a census of the INDEX at that moment, not of the tree now. A source file edited since then is invisible here (freshness is a separate, sampled check), and any before/after comparison must name this moment.\"}"
+    },
+    {
+      "name": "SYS-014: takenAt IS the report timestamp (one clock, not two readings)",
+      "pass": true,
+      "detail": "takenAt=1797151051957 timestamp=1797151051957"
+    },
+    {
+      "name": "SYS-014: the default TEXT states when it was measured",
+      "pass": true,
+      "detail": "measured: 2026-12-13 08:37:31Z — the index it describes was last written 0s earlier. Quote this moment with any figure taken from this report."
+    },
+    {
+      "name": "SYS-014: and it names the index age it measured, as data",
+      "pass": true,
+      "detail": "indexAgeMs=37"
+    },
+    {
+      "name": "SYS-014: with no recorded index time the age is null, NOT zero",
+      "pass": true,
+      "detail": "indexAgeMs=null"
+    },
+    {
+      "name": "SYS-014: and the text says UNKNOWN rather than printing a fake age",
+      "pass": true,
+      "detail": "measured: 2026-12-13 08:37:31Z — the store records no index write time, so how old the measured index already was is UNKNOWN (not zero). Quote this moment with any figure"
+    },
+    {
+      "name": "SYS-014: it never prints a fabricated 0s age for an unrecorded index [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "measured: 2026-12-13 08:37:31Z — the store records no index write time, so how old the measured index already was is UNKNOWN (not zero). Quo"
+    },
+    {
+      "name": "SYS-014: an index older than a minute is flagged STALE-AGE, not silently dated",
+      "pass": true,
+      "detail": "indexAgeMs=600003 line=measured: 2026-12-13 08:37:31Z — the index it describes was last written 600s earlier (STALE-AGE: a source change since then is invisible to every cou"
+    },
+    {
+      "name": "HLTH-012: the embedding-chain line is rendered by the SHARED helper, not a private ternary",
+      "pass": true,
+      "detail": "lines.push(`embedding chain: ${embeddingChainVerdict(report.embeddingChain)}`)"
+    },
+    {
+      "name": "HLTH-012: and the collapsed two-state ternary is GONE from that line [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "lines.push(`embedding chain: ${embeddingChainVerdict(report.embeddingChain)}`)"
+    },
+    {
+      "name": "HLTH-012 behavioural: the RENDERED line names the cause \"auth rejected\"",
+      "pass": true,
+      "detail": "embedding chain: keyword-only (provider rejected the key) — run bb setup"
+    },
+    {
+      "name": "HLTH-012 behavioural: and \"auth rejected\" is never rendered as a bare \"remote NOT usable\" [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "embedding chain: keyword-only (provider rejected the key) — run bb setup"
+    },
+    {
+      "name": "HLTH-012 behavioural: the RENDERED line names the cause \"404 model/URL\"",
+      "pass": true,
+      "detail": "embedding chain: keyword-only (endpoint or model name not found) — check BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL"
+    },
+    {
+      "name": "HLTH-012 behavioural: and \"404 model/URL\" is never rendered as a bare \"remote NOT usable\" [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "embedding chain: keyword-only (endpoint or model name not found) — check BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL"
+    },
+    {
+      "name": "HLTH-012 behavioural: the RENDERED line names the cause \"timeout\"",
+      "pass": true,
+      "detail": "embedding chain: keyword-only (provider timed out)"
+    },
+    {
+      "name": "HLTH-012 behavioural: and \"timeout\" is never rendered as a bare \"remote NOT usable\" [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "embedding chain: keyword-only (provider timed out)"
+    },
+    {
+      "name": "HLTH-012 behavioural: the RENDERED line names the cause \"no key\"",
+      "pass": true,
+      "detail": "embedding chain: keyword-only (no key) — fully supported; run bb setup to add one"
+    },
+    {
+      "name": "HLTH-012 behavioural: and \"no key\" is never rendered as a bare \"remote NOT usable\" [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "embedding chain: keyword-only (no key) — fully supported; run bb setup to add one"
+    },
+    {
+      "name": "HLTH-012: the helper names FOUR distinct causes, so delegating to it is the fix",
+      "pass": true,
+      "detail": "[\"keyword-only (provider rejected the key) — run bb setup\",\"keyword-only (provider timed out)\",\"keyword-only (endpoint or model name not found) — check BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL\",\"keyword-only (no key) — fully supported; run bb setup to add one\"]"
+    },
+    {
+      "name": "HLTH-012: an auth rejection is never reported as 'not reachable'",
+      "pass": true,
+      "detail": "keyword-only (provider rejected the key) — run bb setup"
+    },
+    {
+      "name": "HLTH-012: a 404 points at the base URL / model, not at the key",
+      "pass": true,
+      "detail": "keyword-only (endpoint or model name not found) — check BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL"
+    },
+    {
       "name": "two simultaneous detached refreshes both return without throwing",
       "pass": true,
       "detail": "a=false b=false"
@@ -191,7 +360,7 @@
     {
       "name": "a waited refresh racing a detached one still completes",
       "pass": true,
-      "detail": "refresh: completed force=false wait=true durationMs=1064 derived=skipped-unchanged (unchanged — derived data still consistent)"
+      "detail": "refresh: completed force=false wait=true durationMs=2470 derived=skipped-unchanged (unchanged — derived data still consistent)"
     },
     {
       "name": "and the index is whole afterwards",
@@ -212,12 +381,12 @@
     {
       "name": "selection is not the bottleneck at 264k files",
       "pass": true,
-      "detail": "76ms to rank 264,000 ids (the first implementation of this same selection took 2,448ms here — it sorted the whole set; the warm-bb_health budget is 2,000ms)"
+      "detail": "57ms to rank 264,000 ids (the first implementation of this same selection took 2,448ms here — it sorted the whole set; the warm-bb_health budget is 2,000ms)"
     },
     {
       "name": "cost per file does not grow with corpus size (no superlinear blow-up)",
       "pass": true,
-      "detail": "ns/file: 3000.0, 560.0, 310.0, 287.9"
+      "detail": "ns/file: 3000.0, 240.0, 230.0, 215.9"
     },
     {
       "name": "the fast path selects EXACTLY the same files a stable sort would",
@@ -348,7 +517,7 @@
     {
       "name": "the history payload is the documented JSON shape",
       "pass": true,
-      "detail": "{\\n  \"health\": {\\n    \"projectId\": \"fe0aab"
+      "detail": "{\\n  \"health\": {\\n    \"projectId\": \"b243f0"
     },
     {
       "name": "a clean-cheap-path store in history mode declines to certify without a battery",
@@ -386,10 +555,10 @@
       "detail": "return persisted analysis history (default false). CHANGES THE OUTPUT SHAPE: this mode answers with a JSON object { health, history, healthy, healthStatus } ins"
     }
   ],
-  "negativeCases": 9,
+  "negativeCases": 18,
   "summary": {
-    "total": 73,
-    "passed": 73,
+    "total": 105,
+    "passed": 105,
     "failed": 0
   },
   "decisions": {
@@ -402,5 +571,5 @@
     "The multi-model case is proven by direct table manipulation, not by running a second embedding provider — the fixture cannot produce a second model without one.",
     "The concurrency checks are single-process. Cross-process serialization is the index lock's job (script/m43/verify-p1-index-lock.ts), not this gate's."
   ],
-  "generatedAt": "2026-12-09T10:30:13.054Z"
+  "generatedAt": "2026-12-13T08:37:49.059Z"
 }

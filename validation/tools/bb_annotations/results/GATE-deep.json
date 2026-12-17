@@ -3,9 +3,9 @@
   "tool": "bb_annotations",
   "gate": "deep",
   "status": "verified",
-  "currentCommit": "cdb95abf0e8d294850a751f2714a971c32259f12",
+  "currentCommit": "bf07c89866726208eac5ef0755b364fbe649ccc8",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_annotations/verify-annotations-deep.ts",
-  "generatedAt": "2026-12-09T23:50:12.797Z",
+  "generatedAt": "2026-12-13T09:10:11.407Z",
   "fixtures": {
     "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_annotations/fixtures/deep",
     "projectId": "fb2c2486ee36f6185c8fa5492b2fc8eb99960af5",

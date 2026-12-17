@@ -1,86 +1,86 @@
 {
-  "measuredAt": "2026-12-12T06:51:04.775Z",
+  "measuredAt": "2026-12-13T11:24:57.628Z",
   "corpus": "<corpus-root>/bettercap",
   "method": "compiled node bin/bb; work = wall - startup(median of 5, same batch)",
-  "startupMs": 890,
+  "startupMs": 1600,
   "startupRuns": [
-    880,
-    880,
-    890,
-    894,
-    950
+    1451,
+    1538,
+    1600,
+    1642,
+    1847
   ],
-  "loadBefore": 3.12,
-  "loadAfter": 2.96,
+  "loadBefore": 9.13,
+  "loadAfter": 10.56,
   "caveat": "ONE run per tool. This answers 'is any read tool over its ceiling', not a percentile.",
   "rows": [
     {
       "tool": "bb_search",
-      "wallMs": 997,
-      "workMs": 107,
+      "wallMs": 1936,
+      "workMs": 336,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_graph",
-      "wallMs": 1078,
-      "workMs": 188,
+      "wallMs": 1863,
+      "workMs": 263,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_impact",
-      "wallMs": 967,
-      "workMs": 77,
+      "wallMs": 1678,
+      "workMs": 78,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_health",
-      "wallMs": 1010,
-      "workMs": 120,
+      "wallMs": 2699,
+      "workMs": 1099,
       "budgetMs": 2000,
       "withinBudget": true
     },
     {
       "tool": "bb_cross_language",
-      "wallMs": 1020,
-      "workMs": 130,
+      "wallMs": 2453,
+      "workMs": 853,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_analyze",
-      "wallMs": 1113,
-      "workMs": 223,
+      "wallMs": 2270,
+      "workMs": 670,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_doc",
-      "wallMs": 971,
-      "workMs": 81,
+      "wallMs": 1774,
+      "workMs": 174,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_visualize",
-      "wallMs": 1117,
-      "workMs": 227,
+      "wallMs": 2576,
+      "workMs": 976,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_patterns",
-      "wallMs": 1868,
-      "workMs": 978,
+      "wallMs": 4078,
+      "workMs": 2478,
       "budgetMs": 5000,
       "withinBudget": true
     },
     {
       "tool": "bb_ask",
-      "wallMs": 1714,
-      "workMs": 824,
+      "wallMs": 3674,
+      "workMs": 2074,
       "budgetMs": 5000,
       "withinBudget": true
     }

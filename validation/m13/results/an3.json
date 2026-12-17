@@ -12,54 +12,24 @@
   ],
   "checks": [
     {
-      "name": "CLI callers: answers through the source door",
-      "pass": true,
-      "detail": "len=5797"
-    },
-    {
-      "name": "CLI callers: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:b:2\",\n    \"name\": \"b\",\n"
-    },
-    {
-      "name": "CLI callees: answers through the source door",
-      "pass": true,
-      "detail": "len=5797"
-    },
-    {
-      "name": "CLI callees: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n    \"name\": \"a\",\n"
-    },
-    {
-      "name": "CLI trace: answers through the source door",
-      "pass": true,
-      "detail": "len=5795"
-    },
-    {
-      "name": "CLI trace: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n    \"name\": \"a\",\n"
-    },
-    {
       "name": "CLI dependencies: answers through the source door",
       "pass": true,
-      "detail": "len=1868"
+      "detail": "len=2407"
     },
     {
       "name": "CLI dependencies: JSON answer",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"bca2e5c66bcbbe951bca0bf63d2"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"15aeae6cd4be9add3b91c9d9a3b"
     },
     {
       "name": "CLI stats: answers through the source door",
       "pass": true,
-      "detail": "len=1570"
+      "detail": "len=1669"
     },
     {
       "name": "CLI stats: JSON answer",
       "pass": true,
-      "detail": "{\n  \"files\": 2,\n  \"linesOfCode\": 2,\n  \"avgFileSize\": 78,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": "
+      "detail": "{\n  \"files\": 2,\n  \"linesOfCode\": 4,\n  \"avgFileSize\": 78,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": "
     },
     {
       "name": "CLI complexity: answers through the source door",
@@ -72,39 +42,29 @@
       "detail": "{\n  \"target\": \"src\",\n  \"scope\": \"file\",\n  \"metrics\": {\n    \"cyclomaticAvg\": {\n      \"value\": 1,\n    "
     },
     {
-      "name": "CLI impact: answers through the source door",
-      "pass": true,
-      "detail": "len=1384"
-    },
-    {
-      "name": "CLI impact: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"target\": \"a\",\n  \"found\": true,\n  \"root\": {\n    \"name\": \"a\",\n    \"symbolType\": \"function\",\n    \""
-    },
-    {
       "name": "CLI test_mapping: answers through the source door",
       "pass": true,
-      "detail": "len=2021"
+      "detail": "len=2183"
     },
     {
       "name": "CLI test_mapping: JSON answer",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"15aeae6cd4be9add3b91c9d9a3bbf23e1785a4d9:src/app.ts:a:1\",\n"
     },
     {
       "name": "CLI test_gaps: answers through the source door",
       "pass": true,
-      "detail": "len=1770"
+      "detail": "len=1852"
     },
     {
       "name": "CLI test_gaps: JSON answer",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n   "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"15aeae6cd4be9add3b91c9d9a3bbf23e1785a4d9:src/app.ts:a:1\",\n   "
     },
     {
       "name": "CLI test_impact: answers through the source door",
       "pass": true,
-      "detail": "len=1183"
+      "detail": "len=1241"
     },
     {
       "name": "CLI test_impact: JSON answer",
@@ -114,12 +74,12 @@
     {
       "name": "CLI test_quality: answers through the source door",
       "pass": true,
-      "detail": "len=2917"
+      "detail": "len=3300"
     },
     {
       "name": "CLI test_quality: JSON answer",
       "pass": true,
-      "detail": "{\n  \"files\": [\n    {\n      \"relativePath\": \"test/app.test.ts\",\n      \"overall\": 0.044444444444444446"
+      "detail": "{\n  \"files\": [\n    {\n      \"relativePath\": \"test/app.test.ts\",\n      \"overall\": 0.10123456790123457,"
     },
     {
       "name": "CLI: a refused call exits non-zero [negative]",
@@ -139,34 +99,24 @@
       "detail": "missing"
     },
     {
-      "name": "MCP: the advertised schema carries all 11 modes",
+      "name": "MCP: the advertised schema carries every surviving mode",
       "pass": true,
-      "detail": "11"
+      "detail": "7 vs 7"
     },
     {
-      "name": "MCP callers: answers with JSON and isError=false",
+      "name": "MCP: the advertised schema offers no retired mode",
       "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:b:2\",\n    \"name\": \"b\",\n    \"symbolType\": \"f"
-    },
-    {
-      "name": "MCP callees: answers with JSON and isError=false",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n    \"name\": \"a\",\n    \"symbolType\": \"f"
-    },
-    {
-      "name": "MCP trace: answers with JSON and isError=false",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n    \"name\": \"a\",\n    \"symbolType\": \"f"
+      "detail": "dependencies,stats,complexity,test_mapping,test_gaps,test_impact,test_quality"
     },
     {
       "name": "MCP dependencies: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/ap"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"15aeae6cd4be9add3b91c9d9a3bbf23e1785a4d9:src/ap"
     },
     {
       "name": "MCP stats: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"files\": 2,\n  \"linesOfCode\": 2,\n  \"avgFileSize\": 78,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 2,\n  \"symbolsWithCom"
+      "detail": "{\n  \"files\": 2,\n  \"linesOfCode\": 4,\n  \"avgFileSize\": 78,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 2,\n  \"symbolsWithCom"
     },
     {
       "name": "MCP complexity: answers with JSON and isError=false",
@@ -174,19 +124,14 @@
       "detail": "{\n  \"target\": \"src\",\n  \"scope\": \"file\",\n  \"metrics\": {\n    \"cyclomaticAvg\": {\n      \"value\": 1,\n      \"available\": true\n"
     },
     {
-      "name": "MCP impact: answers with JSON and isError=false",
-      "pass": true,
-      "detail": "{\n  \"target\": \"a\",\n  \"found\": true,\n  \"root\": {\n    \"name\": \"a\",\n    \"symbolType\": \"function\",\n    \"file\": \"src/app.ts\","
-    },
-    {
       "name": "MCP test_mapping: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n      \"name\": \"a\",\n "
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"15aeae6cd4be9add3b91c9d9a3bbf23e1785a4d9:src/app.ts:a:1\",\n      \"name\": \"a\",\n "
     },
     {
       "name": "MCP test_gaps: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bca2e5c66bcbbe951bca0bf63d2a8ee3d6de883a:src/app.ts:a:1\",\n      \"name\": \"a\",\n    "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"15aeae6cd4be9add3b91c9d9a3bbf23e1785a4d9:src/app.ts:a:1\",\n      \"name\": \"a\",\n    "
     },
     {
       "name": "MCP test_impact: answers with JSON and isError=false",
@@ -196,18 +141,38 @@
     {
       "name": "MCP test_quality: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"files\": [\n    {\n      \"relativePath\": \"test/app.test.ts\",\n      \"overall\": 0.044444444444444446,\n      \"dimensions\""
+      "detail": "{\n  \"files\": [\n    {\n      \"relativePath\": \"test/app.test.ts\",\n      \"overall\": 0.10123456790123457,\n      \"dimensions\":"
+    },
+    {
+      "name": "MCP retired callers: refused with a pointer to bb_graph",
+      "pass": true,
+      "detail": "error: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+    },
+    {
+      "name": "MCP retired callees: refused with a pointer to bb_graph",
+      "pass": true,
+      "detail": "error: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+    },
+    {
+      "name": "MCP retired trace: refused with a pointer to bb_graph",
+      "pass": true,
+      "detail": "error: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"sym"
+    },
+    {
+      "name": "MCP retired impact: refused with a pointer to bb_impact",
+      "pass": true,
+      "detail": "error: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"s"
     },
     {
       "name": "MCP: a refused call carries isError:true [negative]",
       "pass": true,
       "negative": true,
-      "detail": "\"bb_analyze callers requires a non-empty target\""
+      "detail": "\"error: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_qua"
     },
     {
       "name": "corpus rake stats: answers on a real repo",
       "pass": true,
-      "detail": "len=1623"
+      "detail": "len=1722"
     },
     {
       "name": "corpus rake complexity: answers on a real repo",
@@ -217,7 +182,7 @@
     {
       "name": "corpus graphql-js stats: answers on a real repo",
       "pass": true,
-      "detail": "len=1751"
+      "detail": "len=1850"
     },
     {
       "name": "corpus graphql-js complexity: answers on a real repo",
@@ -227,8 +192,8 @@
   ],
   "negativeCases": 3,
   "summary": {
-    "total": 42,
-    "passed": 42,
+    "total": 35,
+    "passed": 35,
     "failed": 0
   },
   "decisions": {
@@ -238,5 +203,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-11-05T04:04:47.381Z"
+  "generatedAt": "2026-12-14T19:42:20.488Z"
 }

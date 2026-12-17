@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tool": "bb_annotations",
   "door": "real MCP stdio (bb mcp over StdioClientTransport)",
-  "generatedAt": "2026-12-09T23:50:51.121Z",
+  "generatedAt": "2026-12-13T09:11:04.320Z",
   "fixture": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_annotations/fixtures/deep",
   "projectId": "fb2c2486ee36f6185c8fa5492b2fc8eb99960af5",
   "checks": 25,

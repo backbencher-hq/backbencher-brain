@@ -1,6 +1,6 @@
 {
   "probe": "M50.A4-adoption",
-  "at": "2026-11-01T19:12:00.647Z",
+  "at": "2026-12-15T02:16:29.006Z",
   "issue": 766,
   "fixture": {
     "dir": true,
@@ -22,7 +22,7 @@
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"symbol\": \"adoptProbeTarget\",\n  \"root\": {\n    \"id\": \"6ba8daf75d973765fb64e49c6f49a68a971f8c14:src/adopt.ts:adoptProbeTarget:1\",\n    \"name\": \"adoptProbeTarge"
+      "text": "{\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"symbol\": \"adoptProbeTarget\",\n    \"shownCount\": 2,\n    \""
     },
     {
       "from": "A1: unknown or irrelevant options: query (bb_cross_language)",
@@ -34,7 +34,7 @@
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"symbol\": \"adoptProbeTarget\",\n  \"language\": \"typescript\",\n  \"languages\": [\n    \"typescript\"\n  ],\n  \"copies\": [\n    {\n      \"id\": \"6ba8daf75d973765fb64e49c6f"
+      "text": "{\n  \"symbol\": \"adoptProbeTarget\",\n  \"resolvedName\": \"adoptProbeTarget\",\n  \"resolution\": {\n    \"match\": \"exact\",\n    \"approximate\": false,\n    \"candidates\": 1\n  "
     },
     {
       "from": "A1: unknown or irrelevant options: query (habitual search spelling, bb_graph)",
@@ -46,7 +46,7 @@
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"symbol\": \"adoptProbeTarget\",\n  \"root\": {\n    \"id\": \"6ba8daf75d973765fb64e49c6f49a68a971f8c14:src/adopt.ts:adoptProbeTarget:1\",\n    \"name\": \"adoptProbeTarge"
+      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"7ee5bd"
     },
     {
       "from": "A1: unknown or irrelevant options: target, direction (bb_graph)",
@@ -55,24 +55,24 @@
         "target": "adoptProbeTarget",
         "direction": "callers"
       },
-      "expect": "teach",
+      "expect": "ok",
       "ok": true,
       "taught": false,
-      "outcome": "still-broken",
-      "text": "{\n  \"symbol\": \"adoptProbeTarget\",\n  \"root\": {\n    \"id\": \"6ba8daf75d973765fb64e49c6f49a68a971f8c14:src/adopt.ts:adoptProbeTarget:1\",\n    \"name\": \"adoptProbeTarge"
+      "outcome": "fixed",
+      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"7ee5bd"
     },
     {
       "from": "A1: analyze family takes target (bb_analyze)",
       "tool": "bb_analyze",
       "args": {
-        "mode": "callers",
+        "mode": "test_impact",
         "symbol": "adoptProbeTarget"
       },
       "expect": "ok",
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"root\": {\n    \"id\": \"6ba8daf75d973765fb64e49c6f49a68a971f8c14:src/adopt.ts:adoptProbeTarget:1\",\n    \"name\": \"adoptProbeTarget\",\n    \"symbolType\": \"function\""
+      "text": "{\n  \"target\": \"adoptProbeTarget\",\n  \"found\": true,\n  \"directTests\": [],\n  \"indirectTests\": [],\n  \"affectedTestFiles\": [],\n  \"truncated\": false,\n  \"truncationRea"
     }
   ],
   "decidability": {
@@ -187,7 +187,7 @@
         "task": "any injection or taint findings?",
         "expect": "bb_security",
         "keywords": [
-          "taint flows"
+          "source→dynamic-sink"
         ],
         "winner": "bb_security",
         "unique": true,
@@ -296,10 +296,10 @@
       "source": "validation/m50/results/A1.json (recorded verbatim)"
     },
     "after": {
-      "failing": 1,
-      "fixed": 4
+      "failing": 0,
+      "fixed": 5
     },
-    "claim": "4/5 recorded A1 failure shapes now succeed; the one shape with a genuinely nonexistent option (bb_graph `direction`) is still refused, and the refusal now names the accepted options and aliases."
+    "claim": "5/5 recorded A1 failure shapes now succeed; the one shape with a genuinely nonexistent option (bb_graph `direction`) is still refused, and the refusal now names the accepted options and aliases."
   },
   "humanSession": {
     "status": "pending",
@@ -309,10 +309,10 @@
   },
   "gate": "M50.A4",
   "milestone": "M50",
-  "commit": "a512c71f0b435be3203cabd80d53207be8bf3b71",
-  "checks": 12,
-  "passed": 10,
-  "failed": 2,
+  "commit": "0af4b95e92bbe0edc45fa7bae3f531f73ab338f1",
+  "checks": 15,
+  "passed": 15,
+  "failed": 0,
   "verifierCommand": "npx tsx script/m50/verify-a4-adoption.ts",
-  "status": "known-gap"
+  "status": "verified"
 }

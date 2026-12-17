@@ -24,8 +24,8 @@
     "enrichmentReadOverheadP95Ms": 5,
     "hoverP95Ms": 55
   },
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "4d8a95d6342c0e0b0ba25d35d262407187c1f86aa55c77fb4dbb3a91f61c1b12",
+  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+  "sourceFingerprint": "1c805c7cddb46130f09fac71fd7be7f62a40fce6df9e2eb07fb9a261c85e9c86",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m42/verify-enrichment-surface.ts",
@@ -34,7 +34,7 @@
   ],
   "verifierCommand": "npx tsx script/m42/verify-enrichment-surface.ts",
   "evidenceFile": "H3.json",
-  "generatedAt": "2026-11-09T09:06:18.017Z",
+  "generatedAt": "2026-12-13T19:17:57.014Z",
   "limitations": [
     "Enrichment presence depends on the index enrichment pass running (bb index runs it); an index built with enrichment disabled would show honest absence.",
     "Multi-site verb groups render no per-site hover annotation by design (bounded hover); per-edge enrichment always surfaces on graph edges.",
@@ -42,7 +42,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:06:18.018Z",
-    "contentSha256": "5d3198eb34a14469a0984578c91bd653f86b118da38f8098a1342f07d6b12400"
+    "sealedAt": "2026-12-13T19:17:57.016Z",
+    "contentSha256": "48988464a5901815acd3de0a5fb2e7af368dc991d55ddff4f22c7d8b03a5b68e"
   }
 }

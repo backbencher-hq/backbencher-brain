@@ -1,23 +1,20 @@
 {
-  "status": "known-gap",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "status": "verified",
+  "currentCommit": "4d218850f28fad9fbdfa36d09f67719607ff1133",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p2-honesty-fields.ts",
   "evidenceFile": "P2.json",
-  "generatedAt": "2026-11-20T05:58:22.286Z",
-  "passed": 19,
-  "failed": 2,
+  "generatedAt": "2026-12-14T00:32:01.841Z",
+  "passed": 21,
+  "failed": 0,
   "negativeCases": 7,
-  "failures": [
-    "P1 evidence verified (proves truncated can be true on a real fixture)",
-    "missing P1 evidence would fail the cross-ref [negative] — P1.json missing or not verified"
-  ],
+  "failures": [],
   "buildersAudited": 35,
   "discoveredHandlers": 16,
-  "watchlistAssignments": 80,
+  "watchlistAssignments": 111,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-20T05:58:22.286Z",
-    "contentSha256": "343c218df6973bcd0d6bcf5347e5080ec1ba1ee539e09e2af201c48e86604866"
+    "sealedAt": "2026-12-14T00:32:01.841Z",
+    "contentSha256": "9fa142774a5aaf1a036ac3c5724fbbc82bd9ab8036130d6e6da5d9211625be8a"
   }
 }

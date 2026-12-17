@@ -29,3 +29,16 @@ export const getXuser = 2
 export function UNICODE_ΣΊΣΥΦΟΣ(): string {
   return "greek"
 }
+
+// SRCH-011 gate fixture: a NAME match for "shadowTarget" (so the name phase
+// fills the candidate set) and a DIFFERENT symbol whose BODY contains the same
+// token while its own name does not. Without the four-field phase the second
+// symbol is unreachable, which is exactly the pre-fix behaviour.
+export function shadowTargetEntry(): number {
+  return 1
+}
+
+export function bodyCarrier(): number {
+  const shadowTarget = 7
+  return shadowTarget
+}

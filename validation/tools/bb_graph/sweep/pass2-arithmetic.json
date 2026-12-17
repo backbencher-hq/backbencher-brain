@@ -3,7 +3,7 @@
   "tool": "bb_graph",
   "corpus": "<corpus-root>/bettercap",
   "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
-  "generatedAt": "2026-12-13T06:19:38.541Z",
+  "generatedAt": "2026-12-13T11:51:04.798Z",
   "rows": [
     {
       "case": "default",
@@ -68,22 +68,20 @@
       },
       "exactCallers": 1,
       "cascadedCallers": 0,
-      "deeperCallers": 329,
-      "totalCallers": 330,
+      "deeperCallers": 0,
+      "totalCallers": 1,
       "exactCallees": 0,
       "cascadedCallees": 0,
       "deeperCallees": 0,
       "totalCallees": 0,
-      "returnedCallers": 167,
+      "returnedCallers": 1,
       "returnedCallees": 0,
-      "returnedEdges": 167,
-      "deliveredCallers": 167,
+      "returnedEdges": 1,
+      "deliveredCallers": 1,
       "deliveredCallees": 0,
       "totalsAreLowerBounds": true,
       "truncationReasons": [
-        "walk-time-budget-exhausted",
-        "caller-budget-exhausted",
-        "payload-byte-budget-exhausted"
+        "walk-time-budget-exhausted"
       ]
     },
     {

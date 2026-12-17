@@ -10,8 +10,8 @@
   "mutantsCaught": 11,
   "mutantsTotal": 11,
   "negatives": 0,
-  "currentCommit": "01917660d010a1b9f02a5b90c39dc557b915e29f",
-  "sourceFingerprint": "e3b7ee609b0f25bb6f5336795bc203c4bfffab4ac4e437ccb32b8c83a56ed200",
+  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+  "sourceFingerprint": "28ad3d8600b0a29f29f620a22bd053c064e4f63eedac9ed822b8cbedd686e19b",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m55/verify-status-panel.ts",
@@ -19,19 +19,17 @@
     "ide/vscode/src/extension.ts",
     "ide/vscode/src/status-markup.ts"
   ],
-  "workingTreeRelevantChanges": [
-    "ide/vscode/README.md"
-  ],
+  "workingTreeRelevantChanges": [],
   "foundBy": "the V1 rig's own frame: validation/m55/frames/live-7/7-status.png (the visible content was the single line 'launch: compiled dist (bundled) — …')",
   "owner": "ide/vscode/src/status-markup.ts (pure markup) + ide/vscode/src/extension.ts (panel + reuse)",
   "modelOwner": "ide/vscode/src/status-model.ts (unchanged; gated by script/m25/verify-status-surface.ts)",
   "verifierCommand": "npx tsx script/m55/verify-status-panel.ts",
   "evidenceFile": "V1-status-panel.json",
-  "generatedAt": "2026-11-05T14:25:43.861Z",
+  "generatedAt": "2026-12-13T19:21:33.070Z",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-05T14:25:43.861Z",
-    "contentSha256": "b5c426e32f5940cc4066bc519a4dddb7779734ee0f0160f0c3119f367766850b"
+    "sealedAt": "2026-12-13T19:21:33.070Z",
+    "contentSha256": "577ea7ca0ae1e3d706708723d5e28885b34dae69c3502089309182e2023d6355"
   }
 }

@@ -9,10 +9,10 @@
   "failures": [],
   "mutantsCaught": 9,
   "mutantsTotal": 9,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+  "currentCommit": "e70fd853b602605d4b31ae4eef668c4aa7aad77a",
   "verifierCommand": "npx tsx script/m44/verify-hub-tree.ts",
   "evidenceFile": "U3.json",
-  "generatedAt": "2026-11-09T09:06:40.060Z",
+  "generatedAt": "2026-12-14T00:33:06.573Z",
   "fixture": {
     "root": "Widget (file-1:Widget)",
     "nesting": "callers: render -> make -> Widget; callees: Widget -> util -> deep; external callee push"
@@ -36,7 +36,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:06:40.060Z",
-    "contentSha256": "07c14f06d4d17aa31e53487bb12b5f1516f1dadb02d594d9f40cc40eb7ee653d"
+    "sealedAt": "2026-12-14T00:33:06.573Z",
+    "contentSha256": "e2ec7abf837f140b5df3d78886451a626f2345ed76d2845faedf94384ed46836"
   }
 }

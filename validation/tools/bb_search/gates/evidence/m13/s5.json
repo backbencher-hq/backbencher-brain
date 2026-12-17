@@ -5,7 +5,7 @@
   "code": "S5",
   "tool": "bb_search",
   "title": "bb_search: docs + evidence + release gate",
-  "verifiedState": "verified",
+  "verifiedState": "known-gap",
   "layers": [
     "unit",
     "e2e"
@@ -78,8 +78,8 @@
     },
     {
       "name": "evidence: s4.json exists, validates, verified",
-      "pass": true,
-      "detail": "verified"
+      "pass": false,
+      "detail": "known-gap"
     },
     {
       "name": "evidence: all 4 S-issues claim verified with negatives",
@@ -137,8 +137,8 @@
   "negativeCases": 2,
   "summary": {
     "total": 24,
-    "passed": 24,
-    "failed": 0
+    "passed": 23,
+    "failed": 1
   },
   "decisions": {
     "docsAuthority": "src/mcp/tool-registry.ts + script/verify-tool-docs.ts (curated doc) are the single source; docs/tools/bb_search.md is a generated artifact",
@@ -149,5 +149,5 @@
     "Docs byte-freshness is proven by the generator's own verify mode, not by a duplicated render.",
     "This gate covers bb_search only; other tools have their own issues in M13."
   ],
-  "generatedAt": "2026-12-09T04:53:23.113Z"
+  "generatedAt": "2026-12-13T08:05:54.492Z"
 }

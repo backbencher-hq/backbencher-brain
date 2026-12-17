@@ -136,7 +136,7 @@
     {
       "name": "a SAMPLED breakdown says it is a sample",
       "pass": true,
-      "detail": "freshness why: 2 fresh by mtime+size only (file not read — a same-size edit preserving the mtime reads as fresh); 1 stale: content changed (reindex th"
+      "detail": "freshness why: 4 fresh by mtime+size only (file not read — a same-size edit preserving the mtime reads as fresh) — over the 4-file SAMPLE, not the pro"
     },
     {
       "name": "and a complete one does not claim to be a sample",
@@ -175,5 +175,5 @@
   "limitations": [
     "The unreadable case is produced with chmod, which does not restrict root — on a runner that ignores file modes the case degrades to a read that succeeds. The gate asserts the category is REACHABLE, not that it occurs on every platform."
   ],
-  "generatedAt": "2026-12-09T10:30:36.289Z"
+  "generatedAt": "2026-12-12T01:34:03.540Z"
 }

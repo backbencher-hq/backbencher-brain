@@ -10,7 +10,7 @@
   "negativeCases": 3,
   "mutantsCaught": 0,
   "mutantsTotal": 0,
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+  "currentCommit": "5f0c34af203ca1a071a34b5be80c85ae05066512",
   "sourceFingerprint": "d7a40adfdd76e6c95facb509395477f18449056ffd75ca2732876fa81f67310a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -21,7 +21,7 @@
   ],
   "verifierCommand": "npx tsx script/m62/verify-docs.ts",
   "evidenceFile": "D1.json",
-  "generatedAt": "2026-11-09T10:22:58.552Z",
+  "generatedAt": "2026-12-13T19:24:35.571Z",
   "schemaVersion": 1,
   "doc": "docs/m62/LINE-ADDRESS.md",
   "limitations": [
@@ -29,7 +29,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:22:58.553Z",
-    "contentSha256": "aeb6a97ce570ff0999e138be8abf4d1b60769691bda1cb582d934d7d1e216a30"
+    "sealedAt": "2026-12-13T19:24:35.572Z",
+    "contentSha256": "b5faedf1894f715b81c4b4e75ea017159b31b4ba24411e79e5532e1f8b34df97"
   }
 }

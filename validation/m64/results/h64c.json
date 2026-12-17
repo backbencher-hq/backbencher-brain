@@ -155,7 +155,7 @@
       "name": "and no UNINDEXED_FILES warning is invented [negative]",
       "pass": true,
       "negative": true,
-      "detail": "warnings=[\"EMBEDDING_RUN_INCOMPLETE\"]"
+      "detail": "warnings=[\"EMBEDDINGS_BACKFILL_PENDING\"]"
     },
     {
       "name": "a failed walk yields null, never an empty result",
@@ -165,7 +165,7 @@
     {
       "name": "and raises UNINDEXED_SCAN_FAILED",
       "pass": true,
-      "detail": "could not compare the index against disk: ENOENT: no such file or directory, statx '/tmp/bb-h64c-vanish-TZdJA5'. Whether"
+      "detail": "could not compare the index against disk: ENOENT: no such file or directory, stat '/tmp/bb-h64c-vanish-KZuOHN'. Whether "
     },
     {
       "name": "whose message says completeness is UNKNOWN, not verified",
@@ -204,5 +204,5 @@
   "limitations": [
     "The >5MB size skip and the shell-shebang gate are properties of the indexer's discovery; this gate proves they are SHARED by asserting a >5MB file is excluded, but does not re-derive the threshold."
   ],
-  "generatedAt": "2026-12-09T10:31:04.103Z"
+  "generatedAt": "2026-12-12T01:40:02.233Z"
 }

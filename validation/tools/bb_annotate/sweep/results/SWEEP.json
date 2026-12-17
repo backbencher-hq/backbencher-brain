@@ -3,7 +3,7 @@
   "tool": "bb_annotate+bb_annotations",
   "suite": "independent-sweep",
   "status": "verified",
-  "currentCommit": "bf07c89866726208eac5ef0755b364fbe649ccc8",
+  "currentCommit": "3ef08f56acbc6ce529c525748dd81428a5ba9396",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_annotate/sweep/verify-annotate-sweep.ts",
   "checks": 107,
   "passed": 107,
@@ -134,5 +134,5 @@
       }
     }
   ],
-  "generatedAt": "2026-12-13T09:09:41.186Z"
+  "generatedAt": "2026-12-13T09:13:38.350Z"
 }

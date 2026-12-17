@@ -6,60 +6,60 @@
     "files": [
       {
         "band": "16 KiB",
-        "rel": "src/intelligence/analysis/complexity.ts",
-        "sizeBytes": 15784
+        "rel": "src/ast/js-same-file-preference.ts",
+        "sizeBytes": 16552
       },
       {
         "band": "32 KiB",
-        "rel": "src/ast/service-topology-builder.ts",
-        "sizeBytes": 32448
+        "rel": "src/mcp/tools/shared.ts",
+        "sizeBytes": 33000
       },
       {
         "band": "64 KiB",
-        "rel": "src/ast/patterns.ts",
-        "sizeBytes": 62962
+        "rel": "src/intelligence/contracts.ts",
+        "sizeBytes": 67711
       },
       {
         "band": "128 KiB",
         "rel": "src/ast/real-scss-analyzer.ts",
-        "sizeBytes": 130333
+        "sizeBytes": 130905
       },
       {
         "band": "256 KiB",
-        "rel": "src/ast/real-kotlin-analyzer.ts",
-        "sizeBytes": 259919
+        "rel": "src/ast/real-sql-analyzer.ts",
+        "sizeBytes": 258955
       },
       {
         "band": "512 KiB",
-        "rel": "src/ast/parallel-indexer.ts",
-        "sizeBytes": 475211
+        "rel": "src/ast/real-c-analyzer.ts",
+        "sizeBytes": 527831
       }
     ]
   },
-  "indexMs": 9677,
+  "indexMs": 21881,
   "warmBudgetMs": 50,
   "coldBudgetMs": 250,
   "load": {
-    "start": 3.3,
-    "end": 3.26
+    "start": 8.32,
+    "end": 9.07
   },
   "bands": [
     {
       "band": "16 KiB",
       "targetBytes": 16384,
-      "rel": "src/intelligence/analysis/complexity.ts",
-      "sizeBytes": 15784,
-      "positions": 23,
+      "rel": "src/ast/js-same-file-preference.ts",
+      "sizeBytes": 16552,
+      "positions": 24,
       "samples": 60,
-      "p50": 3.475819000001138,
-      "p95": 18.452511999999842,
-      "max": 21.17748500000016,
-      "coldMs": 3.922665000000052,
+      "p50": 28.72899999999936,
+      "p95": 36.33412200000021,
+      "max": 46.02310700000089,
+      "coldMs": 21.812644000001455,
       "budgetMs": 50,
-      "answersNonNull": 23,
-      "answersExpected": 23,
+      "answersNonNull": 24,
+      "answersExpected": 24,
       "pass": true,
-      "loadAvg1": 3.3,
+      "loadAvg1": 8.3,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -71,19 +71,19 @@
     {
       "band": "32 KiB",
       "targetBytes": 32768,
-      "rel": "src/ast/service-topology-builder.ts",
-      "sizeBytes": 32448,
-      "positions": 23,
+      "rel": "src/mcp/tools/shared.ts",
+      "sizeBytes": 33000,
+      "positions": 22,
       "samples": 60,
-      "p50": 3.2327600000007806,
-      "p95": 13.57556300000033,
-      "max": 14.834541999998692,
-      "coldMs": 0.9645089999994525,
+      "p50": 50.80466099999467,
+      "p95": 69.85275499999989,
+      "max": 81.895500000006,
+      "coldMs": 3.7663900000006834,
       "budgetMs": 50,
-      "answersNonNull": 23,
-      "answersExpected": 23,
-      "pass": true,
-      "loadAvg1": 3.3,
+      "answersNonNull": 22,
+      "answersExpected": 22,
+      "pass": false,
+      "loadAvg1": 8.11,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -95,19 +95,19 @@
     {
       "band": "64 KiB",
       "targetBytes": 65536,
-      "rel": "src/ast/patterns.ts",
-      "sizeBytes": 62962,
+      "rel": "src/intelligence/contracts.ts",
+      "sizeBytes": 67711,
       "positions": 23,
       "samples": 60,
-      "p50": 4.512783000000127,
-      "p95": 16.739564999999857,
-      "max": 22.746452999999747,
-      "coldMs": 2.8564709999991464,
+      "p50": 12.619040999998106,
+      "p95": 16.399084999997285,
+      "max": 48.702231999996,
+      "coldMs": 6.704775999998674,
       "budgetMs": 50,
       "answersNonNull": 23,
       "answersExpected": 23,
       "pass": true,
-      "loadAvg1": 3.3,
+      "loadAvg1": 7.94,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -120,18 +120,18 @@
       "band": "128 KiB",
       "targetBytes": 131072,
       "rel": "src/ast/real-scss-analyzer.ts",
-      "sizeBytes": 130333,
+      "sizeBytes": 130905,
       "positions": 23,
       "samples": 60,
-      "p50": 6.969567000000097,
-      "p95": 11.153147999999419,
-      "max": 21.503748999999516,
-      "coldMs": 1.891750000000684,
+      "p50": 18.948530000001483,
+      "p95": 48.104112000000896,
+      "max": 64.76837299999897,
+      "coldMs": 6.165865000002668,
       "budgetMs": 50,
       "answersNonNull": 23,
       "answersExpected": 23,
       "pass": true,
-      "loadAvg1": 3.3,
+      "loadAvg1": 7.94,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -143,19 +143,19 @@
     {
       "band": "256 KiB",
       "targetBytes": 262144,
-      "rel": "src/ast/real-kotlin-analyzer.ts",
-      "sizeBytes": 259919,
-      "positions": 24,
+      "rel": "src/ast/real-sql-analyzer.ts",
+      "sizeBytes": 258955,
+      "positions": 23,
       "samples": 60,
-      "p50": 13.417513000000326,
-      "p95": 23.722608000000037,
-      "max": 26.24542499999916,
-      "coldMs": 11.772634999999354,
+      "p50": 49.21485799999937,
+      "p95": 88.38502400000289,
+      "max": 116.31339999999909,
+      "coldMs": 13.801557999999204,
       "budgetMs": 50,
-      "answersNonNull": 24,
-      "answersExpected": 24,
-      "pass": true,
-      "loadAvg1": 3.28,
+      "answersNonNull": 23,
+      "answersExpected": 23,
+      "pass": false,
+      "loadAvg1": 8.04,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -167,19 +167,19 @@
     {
       "band": "512 KiB",
       "targetBytes": 524288,
-      "rel": "src/ast/parallel-indexer.ts",
-      "sizeBytes": 475211,
-      "positions": 23,
+      "rel": "src/ast/real-c-analyzer.ts",
+      "sizeBytes": 527831,
+      "positions": 24,
       "samples": 60,
-      "p50": 20.49854899999991,
-      "p95": 49.4667300000001,
-      "max": 73.73578400000042,
-      "coldMs": 10.367772999998124,
+      "p50": 92.36383499999647,
+      "p95": 177.82168900000397,
+      "max": 266.35180999999284,
+      "coldMs": 45.04830899999797,
       "budgetMs": 50,
-      "answersNonNull": 23,
-      "answersExpected": 23,
-      "pass": true,
-      "loadAvg1": 3.26,
+      "answersNonNull": 24,
+      "answersExpected": 24,
+      "pass": false,
+      "loadAvg1": 9.07,
       "hub": {
         "count": 0,
         "threshold": 200,
@@ -190,9 +190,9 @@
     }
   ],
   "equivalence": {
-    "occurrenceProbes": 12159,
+    "occurrenceProbes": 12713,
     "occurrenceDisagreements": 0,
-    "docLines": 19564,
+    "docLines": 19829,
     "docDisagreements": 0
   },
   "cache": {
@@ -200,7 +200,7 @@
     "retainedBytes": 0,
     "byteCeiling": 4194304,
     "entryCeiling": 8,
-    "hits": 650,
+    "hits": 690,
     "misses": 8,
     "bypasses": 0,
     "evictionsBytes": 0,
@@ -209,6 +209,6 @@
       "lua": "ASTEngine.parseRaw gives lua a private parser and grammar per parse so external-scanner state cannot leak between files (engine.ts parseRaw); a retained lua tree would carry that state into the next request"
     }
   },
-  "measuredAt": "2026-11-01T09:17:15.874Z",
-  "commit": "50560d5b8fd0f6881b0916eec7ff31ab612db167"
+  "measuredAt": "2026-12-15T03:09:56.467Z",
+  "commit": "1d65e000e5b7c57255fa43ea65742df3fc05e12b"
 }

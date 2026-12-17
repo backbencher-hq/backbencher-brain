@@ -12,7 +12,7 @@
     "total": 4,
     "caught": 4
   },
-  "currentCommit": "5a113cbf30940e4787103a78dd70d6c128e9ae4b",
+  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
   "sourceFingerprint": "9335e02b3e03c0a9b23bd177de6875ee060295ea80bf2606a7d07b242f7e9d66",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -24,10 +24,10 @@
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-signatures.ts",
   "evidenceFile": "T4.json",
-  "generatedAt": "2026-11-09T05:22:57.547Z",
+  "generatedAt": "2026-12-13T19:21:37.315Z",
   "fixture": {
-    "workspace": "<corpus-root>/mcp/backbencher-brain/.tools/tmp/m55-t4-ws-tQUmnZ",
-    "projectId": "262c9c56ca0d6b786d288d051c6bfc7a17aea493",
+    "workspace": "/tmp/m55-t4-ws-VBmy9o",
+    "projectId": "c2a87efe7dfc44fe817109abcdbde3d6633bbcca",
     "symbols": 10,
     "storedShapes": [
       "null",
@@ -75,7 +75,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T05:22:57.548Z",
-    "contentSha256": "f275dc3f4f257ff3bf8d52ca704e8f1726696219b0adf7f124f7955a74f2b7e7"
+    "sealedAt": "2026-12-13T19:21:37.320Z",
+    "contentSha256": "41a075316336f066b7005640076f9a3173b4aebc717bc8c299d7ef6dd99d34f6"
   }
 }

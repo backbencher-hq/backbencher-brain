@@ -5,8 +5,9 @@
   "title": "mode coverage — status + refresh modes",
   "verified": true,
   "checks": 5,
+  "negativeChecks": 0,
   "passed": 5,
   "failed": 0,
   "negatives": 0,
-  "generatedAt": "2026-11-05T04:23:13.938Z"
+  "generatedAt": "2026-12-13T09:30:56.692Z"
 }

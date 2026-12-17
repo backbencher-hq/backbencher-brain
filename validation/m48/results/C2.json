@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "currentCommit": "b2ea6dab58abfd4732dffd8d2e7359969a6322c6",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-c2-edge-mutations.ts",
   "evidenceFile": "C2.json",
-  "generatedAt": "2026-11-05T04:31:48.376Z",
+  "generatedAt": "2026-12-14T19:42:47.419Z",
   "passed": 73,
   "failed": 0,
   "negativeCases": 3,
@@ -15,7 +15,7 @@
       "src/index.ts"
     ],
     "dataDir": "temp-private",
-    "indexSeconds": 0.75
+    "indexSeconds": 1.55
   },
   "rejections": [
     {

@@ -16,6 +16,22 @@
       "origin": "fixture (W3 suite, seeded)"
     },
     {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "088b203c1e20bc17ed7f915d679822f7d258bc89",
+      "origin": "real project index"
+    },
+    {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "155adaf85a42cfb73943791961b99a74f6ba24a2",
+      "origin": "real project index"
+    },
+    {
       "source": "c",
       "target": "cpp",
       "edgeCount": 1,
@@ -32,6 +48,46 @@
       "origin": "real project index"
     },
     {
+      "source": "go",
+      "target": "javascript",
+      "edgeCount": 113,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "origin": "real project index"
+    },
+    {
+      "source": "html",
+      "target": "go",
+      "edgeCount": 6,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "origin": "real project index"
+    },
+    {
+      "source": "javascript",
+      "target": "go",
+      "edgeCount": 4,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "origin": "real project index"
+    },
+    {
+      "source": "scss",
+      "target": "go",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "origin": "real project index"
+    },
+    {
+      "source": "scss",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "origin": "real project index"
+    },
+    {
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
@@ -48,11 +104,35 @@
       "origin": "real project index"
     },
     {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 10,
+      "sampleBridge": "name-resolution",
+      "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a",
+      "origin": "real project index"
+    },
+    {
       "source": "groovy",
       "target": "java",
       "edgeCount": 1,
       "sampleBridge": "name-resolution",
       "database": "5beed1b97e35797710f9e6bed37356d751da06be",
+      "origin": "real project index"
+    },
+    {
+      "source": "javascript",
+      "target": "python",
+      "edgeCount": 2,
+      "sampleBridge": "subprocess",
+      "database": "7baab08fedaf7aa67a927f3908243a282e890c15",
+      "origin": "real project index"
+    },
+    {
+      "source": "python",
+      "target": "javascript",
+      "edgeCount": 2,
+      "sampleBridge": "subprocess",
+      "database": "7baab08fedaf7aa67a927f3908243a282e890c15",
       "origin": "real project index"
     },
     {
@@ -72,15 +152,69 @@
       "origin": "real project index"
     },
     {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 3,
+      "sampleBridge": "include-chain",
+      "database": "ab3a6f31a1321393c40e83d2129a85eaaab1df16",
+      "origin": "real project index"
+    },
+    {
       "source": "typescript",
       "target": "json",
       "edgeCount": 361,
       "sampleBridge": "name-resolution",
       "database": "b750c2644e0f50449cd827105bcd2a22fce791dd",
       "origin": "real project index"
+    },
+    {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 905,
+      "sampleBridge": "include-chain",
+      "database": "c5afae0c03be51447161b2dd36e59d49e4484f5d",
+      "origin": "real project index"
+    },
+    {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 10,
+      "sampleBridge": "name-resolution",
+      "database": "e2c4e6634655a582a1ad298f0debf69be7d34b39",
+      "origin": "real project index"
+    },
+    {
+      "source": "dart",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "e48c1655e9593ede883de89fb734afbc4f12df7b",
+      "origin": "real project index"
+    },
+    {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "f5c74c63ba6e0bda11b3925be552e77099c190b1",
+      "origin": "real project index"
     }
   ],
   "realPairRows": [
+    {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "088b203c1e20bc17ed7f915d679822f7d258bc89"
+    },
+    {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "155adaf85a42cfb73943791961b99a74f6ba24a2"
+    },
     {
       "source": "c",
       "target": "cpp",
@@ -96,6 +230,41 @@
       "database": "3cc416747a0082a80b42b89928cb8c909e09e371"
     },
     {
+      "source": "go",
+      "target": "javascript",
+      "edgeCount": 113,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+    },
+    {
+      "source": "html",
+      "target": "go",
+      "edgeCount": 6,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+    },
+    {
+      "source": "javascript",
+      "target": "go",
+      "edgeCount": 4,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+    },
+    {
+      "source": "scss",
+      "target": "go",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+    },
+    {
+      "source": "scss",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+    },
+    {
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
@@ -110,11 +279,32 @@
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9"
     },
     {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 10,
+      "sampleBridge": "name-resolution",
+      "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a"
+    },
+    {
       "source": "groovy",
       "target": "java",
       "edgeCount": 1,
       "sampleBridge": "name-resolution",
       "database": "5beed1b97e35797710f9e6bed37356d751da06be"
+    },
+    {
+      "source": "javascript",
+      "target": "python",
+      "edgeCount": 2,
+      "sampleBridge": "subprocess",
+      "database": "7baab08fedaf7aa67a927f3908243a282e890c15"
+    },
+    {
+      "source": "python",
+      "target": "javascript",
+      "edgeCount": 2,
+      "sampleBridge": "subprocess",
+      "database": "7baab08fedaf7aa67a927f3908243a282e890c15"
     },
     {
       "source": "go",
@@ -131,23 +321,58 @@
       "database": "9984990e82d7c4a065c465b42cc520d980c70e3e"
     },
     {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 3,
+      "sampleBridge": "include-chain",
+      "database": "ab3a6f31a1321393c40e83d2129a85eaaab1df16"
+    },
+    {
       "source": "typescript",
       "target": "json",
       "edgeCount": 361,
       "sampleBridge": "name-resolution",
       "database": "b750c2644e0f50449cd827105bcd2a22fce791dd"
+    },
+    {
+      "source": "cpp",
+      "target": "c",
+      "edgeCount": 905,
+      "sampleBridge": "include-chain",
+      "database": "c5afae0c03be51447161b2dd36e59d49e4484f5d"
+    },
+    {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 10,
+      "sampleBridge": "name-resolution",
+      "database": "e2c4e6634655a582a1ad298f0debf69be7d34b39"
+    },
+    {
+      "source": "dart",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "name-resolution",
+      "database": "e48c1655e9593ede883de89fb734afbc4f12df7b"
+    },
+    {
+      "source": "typescript",
+      "target": "javascript",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
+      "database": "f5c74c63ba6e0bda11b3925be552e77099c190b1"
     }
   ],
   "machineReality": {
     "dir": "<corpus-root>/.bb/projects",
     "present": true,
-    "scanned": 949,
-    "skipped": 31
+    "scanned": 1003,
+    "skipped": 72
   },
-  "generatedAt": "2026-11-09T08:37:08.272Z",
+  "generatedAt": "2026-12-13T19:10:25.275Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:37:08.275Z",
-    "contentSha256": "e9417bf63d5914e6a0ac1b0319fc6d028a2ca2692265ae72a91037abac68bc9b"
+    "sealedAt": "2026-12-13T19:10:25.279Z",
+    "contentSha256": "9a1897d787619f498aa6d5d35397615567cd42d8e65834664614fdff05155fc0"
   }
 }

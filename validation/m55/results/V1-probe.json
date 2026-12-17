@@ -4,11 +4,11 @@
   "serverPath": "<corpus-root>/mcp/backbencher-brain/dist/lsp/server.js",
   "blockedFlows": [],
   "flows": {},
-  "generatedAt": "2026-11-05T05:08:27.392Z",
+  "generatedAt": "2026-12-13T19:20:43.695Z",
   "reason": "declared fixture workspace is absent: <corpus-root>/bb-demo-hub",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-05T05:08:27.392Z",
-    "contentSha256": "6a8b9fc1ec336f5c852fc177cec48ff75a5024ca2791ec06df05689b34d2058d"
+    "sealedAt": "2026-12-13T19:20:43.698Z",
+    "contentSha256": "c3a3e10f98d6611553ba8f8253f7e8978c9134745bce28a1e13ef72bc556e6d7"
   }
 }

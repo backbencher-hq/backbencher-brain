@@ -2,14 +2,14 @@
   "status": "verified",
   "milestone": "M32",
   "issue": "G1",
-  "currentCommit": "6351091d3691742cb32cb895767b3d2a39042cb8",
+  "currentCommit": "9e054ae3480cbd6c065b0933e4551ec2a76e7732",
   "verifierCommand": "npx tsx script/m32/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-11-22T22:36:40.041Z",
+  "generatedAt": "2026-12-16T04:37:31.824Z",
   "passed": 27,
   "failed": 0,
   "negativeCases": 10,
-  "trackedFilesScanned": 16522,
+  "trackedFilesScanned": 23026,
   "keyPatternsChecked": [
     "openrouter",
     "nvidia"

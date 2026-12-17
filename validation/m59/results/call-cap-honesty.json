@@ -1,7 +1,7 @@
 {
   "gate": "M59.A12 — the per-symbol site cap is declared, true-total-bearing, deterministic and falsifiable",
   "issue": "#888",
-  "at": "2026-10-17T18:01:40.204Z",
+  "at": "2026-12-13T11:51:18.053Z",
   "command": "npx tsx script/m59/verify-call-cap-honesty.ts",
   "fixture": {
     "hotRequested": 260,
@@ -48,7 +48,7 @@
     {
       "name": "capped: returned count is labelled a floor",
       "ok": true,
-      "detail": "totalsAreLowerBounds=false (declared, not silent)"
+      "detail": "totalsAreLowerBounds=true (declared, not silent)"
     },
     {
       "name": "uncapped: answers all sites",
@@ -66,6 +66,11 @@
       "detail": "cappedQueries=0"
     },
     {
+      "name": "uncapped: is NOT labelled a floor",
+      "ok": true,
+      "detail": "totalsAreLowerBounds=false (an uncapped answer has no bound to floor)"
+    },
+    {
       "name": "uncapped: the filter that scoped this answer is declared as a FILTER, not as truncation",
       "ok": true,
       "detail": "filterNarrowed=true filterReason=relationshipTypes:calls truncated=false reason=null"
@@ -73,12 +78,12 @@
     {
       "name": "fixture: the default-filter check is non-vacuous (a non-call row is stored against cold)",
       "ok": true,
-      "detail": "stored kinds=[\"calls\",\"exports\"]"
+      "detail": "stored kinds=[\"calls\",\"implements\"]"
     },
     {
-      "name": "default filter: the un-narrowed answer applies every stored kind and returns every visible row",
+      "name": "default filter: the un-narrowed answer applies every stored kind and loses no visible row",
       "ok": true,
-      "detail": "applied=[\"calls\",\"extends\",\"implements\",\"uses\",\"instantiates\",\"overrides\",\"contains\",\"references\",\"imports\",\"exports\"] storedKinds=[\"calls\",\"exports\"] edges=4 visible(all kinds)=4"
+      "detail": "applied=[\"calls\",\"extends\",\"implements\",\"uses\",\"instantiates\",\"overrides\",\"contains\",\"references\",\"imports\",\"exports\",\"decorates\",\"renders\",\"mixes_in\",\"part_of\"] storedKinds=[\"calls\",\"implements\"] edges=5 visible(all kinds)=4"
     },
     {
       "name": "uncapped: truncated is FALSE (the flag can be false)",
@@ -111,9 +116,9 @@
       "detail": "edges=200 total=260"
     },
     {
-      "name": "raiseable: edgeLimit=1000 returns EVERY site, and the site cap no longer fires",
+      "name": "raiseable: edgeLimit=1000 returns MORE than the default page, and any remaining bound is declared",
       "ok": true,
-      "detail": "edges=260 edgeLimit=1000 reason=caller-budget-exhausted"
+      "detail": "edges=260 of 260 edgeLimit=1000 reason=caller-budget-exhausted"
     },
     {
       "name": "raiseable: the traversal budget is still declared as its own reason",

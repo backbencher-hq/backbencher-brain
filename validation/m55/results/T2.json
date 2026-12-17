@@ -103,8 +103,8 @@
       "./symbols"
     ]
   },
-  "currentCommit": "5a113cbf30940e4787103a78dd70d6c128e9ae4b",
-  "sourceFingerprint": "04f69f929621192ff644f4f6d088ad85b84193adb0f4201e91e416a5e6268709",
+  "currentCommit": "1fe8385ae7aa2e6394bc42c9286104fb6ff1c9a8",
+  "sourceFingerprint": "937d03368e04dab8e9322ba874e975def8da54a57b134835386764ae41f6cc33",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m55/verify-call-hierarchy.ts",
@@ -113,7 +113,9 @@
     "src/util/project-id.ts",
     "script/m55/t2-fixture.ts"
   ],
-  "workingTreeRelevantChanges": [],
+  "workingTreeRelevantChanges": [
+    "src/lsp/positions.ts"
+  ],
   "volatileFields": [
     "generatedAt",
     "bbSeal.sealedAt",
@@ -122,7 +124,7 @@
   ],
   "verifierCommand": "npx tsx script/m55/verify-call-hierarchy.ts",
   "evidenceFile": "T2.json",
-  "generatedAt": "2026-11-09T05:24:20.255Z",
+  "generatedAt": "2026-12-14T00:54:22.514Z",
   "fixture": {
     "root": "<corpus-root>/mcp/backbencher-brain/validation/m55/fixtures/t2-workspace",
     "files": [
@@ -176,7 +178,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T05:24:20.255Z",
-    "contentSha256": "8fdb7b131e46d862afe04940c92c4a9871a910d06a9e75145f647ae434796a81"
+    "sealedAt": "2026-12-14T00:54:22.515Z",
+    "contentSha256": "d9c65c748f3e6d911543500875a4f000edd42b9aba73cbdda2e957c6dd0feda6"
   }
 }

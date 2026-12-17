@@ -34,27 +34,27 @@
     {
       "name": "the sampled mode (the indexer's hot path) declares itself an ESTIMATE",
       "pass": true,
-      "detail": "43 of 200 sampled files have changed on disk since indexing (estimated 54 total). ESTIMATE"
+      "detail": "40 of 200 sampled files have changed on disk since indexing (estimated 50 total). ESTIMATE"
     },
     {
       "name": "and is still reproducible",
       "pass": true,
-      "detail": "43 both times"
+      "detail": "40 both times"
     },
     {
       "name": "the sampled mode is within 3 standard errors of the exact rate",
       "pass": true,
-      "detail": "sampled 21.5% vs true 20.0% (3 SE = 8.5pp at n=200; the old +/-2pp band was under 1 SE, so it failed at random)"
+      "detail": "sampled 20.0% vs true 20.0% (3 SE = 8.5pp at n=200; the old +/-2pp band was under 1 SE, so it failed at random)"
     },
     {
       "name": "and its verdict on a drifting project agrees with the exact scan's",
       "pass": true,
-      "detail": "sampled=error at 21.5%, exact=error at 20.0% (threshold: >10% is an error)"
+      "detail": "sampled=error at 20.0%, exact=error at 20.0% (threshold: >10% is an error)"
     },
     {
       "name": "it extrapolates the sample's own rate to the population, and says so",
       "pass": true,
-      "detail": "description states estimated 54 total; 43/200 of 250 is 54"
+      "detail": "description states estimated 50 total; 40/200 of 250 is 50"
     },
     {
       "name": "Files Missing from Disk describes its own method honestly",
@@ -235,12 +235,12 @@
     {
       "name": "a present status record still reports real values",
       "pass": true,
-      "detail": "index: version=v1.0.0 indexedFiles=6/6 status=partial errors=0"
+      "detail": "index: version=v1.0.0 indexedFiles=6/6 status=partial errors=0 — THE TWO POPULATIONS DIFFER: the counters above are the "
     },
     {
       "name": "and the warning is gone once the record is back",
       "pass": true,
-      "detail": "warnings=[]"
+      "detail": "warnings=[\"INDEX_STATUS_PARTIAL\"]"
     },
     {
       "name": "the coverage line names both operands, not a bare percentage",
@@ -435,23 +435,23 @@
     {
       "name": "HLTH-004: the freshness line carries a CONFIDENCE INTERVAL",
       "pass": true,
-      "detail": "freshness: 195 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 5 missing (200/600 checked, sampled — SAMPLE, not a census)"
+      "detail": "freshness: 194 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 6 missing (200/600 checked, sampled — SAMPLE, not a census)"
     },
     {
       "name": "HLTH-004: and no longer prints a bare extrapolated point estimate [negative]",
       "pass": true,
       "negative": true,
-      "detail": "freshness: 195 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 5 missing (200/600 checked, sampled — SAMPLE, not a census)"
+      "detail": "freshness: 194 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 6 missing (200/600 checked, sampled — SAMPLE, not a census)"
     },
     {
       "name": "HLTH-004: it states the measured RATE",
       "pass": true,
-      "detail": "freshness: 195 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 5 missing (200/600 checked, sampled — SAMPLE, not a census)"
+      "detail": "freshness: 194 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 6 missing (200/600 checked, sampled — SAMPLE, not a census)"
     },
     {
       "name": "HLTH-004: the interval brackets the rate on the LINE",
       "pass": true,
-      "detail": "freshness: 195 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 5 missing (200/600 checked, sampled — SAMPLE, not a census)"
+      "detail": "freshness: 194 fresh / 0 of 200 sampled stale (0%; 95% CI 0–1.9% ≈ 0–12 of 600) / 6 missing (200/600 checked, sampled — SAMPLE, not a census)"
     },
     {
       "name": "HLTH-004: the interval is on the wire as data, not only prose",
@@ -668,7 +668,7 @@
     {
       "name": "HLTH-011b: a DEFAULT call on 400 symbols stays under 5 s",
       "pass": true,
-      "detail": "9 ms"
+      "detail": "17 ms"
     },
     {
       "name": "HLTH-011b: a default call publishes an EMPTY kind census",
@@ -697,5 +697,5 @@
   "limitations": [
     "Real-index measurements were taken against this repo's own index; a re-measurement of the complete-scan wall time was blocked by concurrent machine load, so the controlled synthetic comparison is the perf evidence."
   ],
-  "generatedAt": "2026-12-09T10:43:33.443Z"
+  "generatedAt": "2026-12-12T01:29:19.034Z"
 }

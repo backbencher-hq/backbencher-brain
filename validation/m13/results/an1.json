@@ -4,106 +4,46 @@
   "issue": "M13.51",
   "code": "An1",
   "tool": "bb_analyze",
-  "title": "bb_analyze: all 11 modes answer with their own fields, and every declared refusal refuses",
+  "title": "bb_analyze: all 7 surviving modes answer with their own fields, every declared refusal refuses, and every retired mode is refused by name",
   "verifiedState": "verified",
   "layers": [
     "unit"
   ],
   "checks": [
     {
-      "name": "callers: is not an error",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\": \"function\",\n    \"f"
-    },
-    {
-      "name": "callers: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\""
-    },
-    {
-      "name": "callers: returns the fields it exists to return",
-      "pass": true,
-      "detail": "{\"root\":{\"id\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"lineEnd\":2,\"language\":\"typescript\",\"complexity\":1,\"isExtern"
-    },
-    {
-      "name": "callers: carries the freshness envelope",
-      "pass": true,
-      "detail": "{\"fresh\":2,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
-    },
-    {
-      "name": "callees: is not an error",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\": \"function\",\n    \"f"
-    },
-    {
-      "name": "callees: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\""
-    },
-    {
-      "name": "callees: returns the fields it exists to return",
-      "pass": true,
-      "detail": "{\"root\":{\"id\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"lineEnd\":2,\"language\":\"typescript\",\"complexity\":1,\"isExtern"
-    },
-    {
-      "name": "callees: carries the freshness envelope",
-      "pass": true,
-      "detail": "{\"fresh\":2,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
-    },
-    {
-      "name": "trace: is not an error",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\": \"function\",\n    \"f"
-    },
-    {
-      "name": "trace: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mid\",\n    \"symbolType\""
-    },
-    {
-      "name": "trace: returns the fields it exists to return",
-      "pass": true,
-      "detail": "{\"root\":{\"id\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"lineEnd\":2,\"language\":\"typescript\",\"complexity\":1,\"isExtern"
-    },
-    {
-      "name": "trace: carries the freshness envelope",
-      "pass": true,
-      "detail": "{\"fresh\":3,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
-    },
-    {
       "name": "dependencies: is not an error",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts\",\n      \"depend"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts\",\n      \"depend"
     },
     {
       "name": "dependencies: JSON answer",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mi"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/mid.ts\",\n      \"fileId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mi"
     },
     {
       "name": "dependencies: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
+      "detail": "{\"dependencies\":[{\"file\":\"src/mid.ts\",\"fileId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts\",\"dependencies\":[{\"path\":\"src/leaf.ts\",\"external\":false,\"resolution\":\"resolved\",\"stale\":false}],\"dep"
     },
     {
       "name": "dependencies: carries the freshness envelope",
       "pass": true,
-      "detail": "{\"fresh\":7,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
+      "detail": "{\"fresh\":5,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
     },
     {
       "name": "stats: is not an error",
       "pass": true,
-      "detail": "{\n  \"files\": 7,\n  \"linesOfCode\": 8,\n  \"avgFileSize\": 78.57142857142857,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 7,\n  \"symbolsWithComplexi"
+      "detail": "{\n  \"files\": 7,\n  \"linesOfCode\": 12,\n  \"avgFileSize\": 78.57142857142857,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 7,\n  \"symbolsWithComplex"
     },
     {
       "name": "stats: JSON answer",
       "pass": true,
-      "detail": "{\n  \"files\": 7,\n  \"linesOfCode\": 8,\n  \"avgFileSize\": 78.57142857142857,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 7,\n  "
+      "detail": "{\n  \"files\": 7,\n  \"linesOfCode\": 12,\n  \"avgFileSize\": 78.57142857142857,\n  \"avgFileSizeUnit\": \"bytes\",\n  \"symbols\": 7,\n "
     },
     {
       "name": "stats: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"files\":7,\"linesOfCode\":8,\"avgFileSize\":78.57142857142857,\"avgFileSizeUnit\":\"bytes\",\"symbols\":7,\"symbolsWithComplexity\":7,\"avgComplexity\":1,\"relationships\":25,\"callEdges\":17,\"couplingRelationshipType"
+      "detail": "{\"files\":7,\"linesOfCode\":12,\"avgFileSize\":78.57142857142857,\"avgFileSizeUnit\":\"bytes\",\"symbols\":7,\"symbolsWithComplexity\":7,\"avgComplexity\":1,\"relationships\":24,\"callEdges\":17,\"couplingRelationshipTyp"
     },
     {
       "name": "stats: carries the freshness envelope",
@@ -131,39 +71,19 @@
       "detail": "{\"fresh\":5,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
     },
     {
-      "name": "impact: is not an error",
-      "pass": true,
-      "detail": "{\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"target\": \"leaf\",\n    \"found\": true,"
-    },
-    {
-      "name": "impact: JSON answer",
-      "pass": true,
-      "detail": "{\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"target\": \"leaf\""
-    },
-    {
-      "name": "impact: returns the fields it exists to return",
-      "pass": true,
-      "detail": "{\"target\":\"leaf\",\"found\":true,\"root\":{\"name\":\"leaf\",\"symbolType\":\"function\",\"file\":\"src/leaf.ts\",\"line\":1,\"candidates\":1,\"match\":\"exact\"},\"scope\":\"transitive\",\"directSymbols\":1,\"affectedFiles\":[{\"file"
-    },
-    {
-      "name": "impact: carries the freshness envelope",
-      "pass": true,
-      "detail": "{\"fresh\":2,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
-    },
-    {
       "name": "test_mapping: is not an error",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/top.ts:top:2\",\n      \"name\": \"top\",\n      \"symbolType"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\n      \"name\": \"top\",\n      \"symbolType"
     },
     {
       "name": "test_mapping: JSON answer",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/top.ts:top:2\",\n      \"name\": \"top"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\n      \"name\": \"top"
     },
     {
       "name": "test_mapping: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"entries\":[{\"symbolId\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/top.ts:top:2\",\"name\":\"top\",\"symbolType\":\"function\",\"file\":\"src/top.ts\",\"line\":2,\"complexity\":1,\"gravity\":33,\"links\":[],\"strongestE"
+      "detail": "{\"entries\":[{\"symbolId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/top.ts:top:2\",\"name\":\"top\",\"symbolType\":\"function\",\"file\":\"src/top.ts\",\"line\":2,\"complexity\":1,\"gravity\":30.906976744186046,\"links"
     },
     {
       "name": "test_mapping: carries the freshness envelope",
@@ -173,17 +93,17 @@
     {
       "name": "test_gaps: is not an error",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n      \"symbolType\": "
     },
     {
       "name": "test_gaps: JSON answer",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\n      \"name\": \"mid\",\n"
     },
     {
       "name": "test_gaps: returns the fields it exists to return",
       "pass": true,
-      "detail": "{\"gaps\":[{\"symbolId\":\"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":73,"
+      "detail": "{\"gaps\":[{\"symbolId\":\"bc9ac6f31357b91999862e5c09668f7f45cd96b6:src/mid.ts:mid:2\",\"name\":\"mid\",\"symbolType\":\"function\",\"file\":\"src/mid.ts\",\"line\":2,\"category\":\"no_evidence\",\"complexity\":1,\"gravity\":62."
     },
     {
       "name": "test_gaps: carries the freshness envelope",
@@ -231,6 +151,91 @@
       "detail": "{\"fresh\":2,\"stale\":0,\"missing\":0,\"staleRatio\":0,\"mode\":\"complete\",\"remediation\":\"\"}"
     },
     {
+      "name": "retired mode \"callers\" is still refused",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+    },
+    {
+      "name": "retired mode \"callers\" names its sibling door (bb_graph)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callers\"} instead, which answer"
+    },
+    {
+      "name": "retired mode \"callers\" declares the retirement (ANLZ-016)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"dir"
+    },
+    {
+      "name": "retired mode \"callers\" is absent from the descriptor's mode list",
+      "pass": true,
+      "detail": "[\"dependencies\",\"stats\",\"complexity\",\"test_mapping\",\"test_gaps\",\"test_impact\",\"test_quality\"]"
+    },
+    {
+      "name": "retired mode \"callees\" is still refused",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"s"
+    },
+    {
+      "name": "retired mode \"callees\" names its sibling door (bb_graph)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callees\"} instead, which answer"
+    },
+    {
+      "name": "retired mode \"callees\" declares the retirement (ANLZ-016)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"dir"
+    },
+    {
+      "name": "retired mode \"callees\" is absent from the descriptor's mode list",
+      "pass": true,
+      "detail": "[\"dependencies\",\"stats\",\"complexity\",\"test_mapping\",\"test_gaps\",\"test_impact\",\"test_quality\"]"
+    },
+    {
+      "name": "retired mode \"trace\" is still refused",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"sym"
+    },
+    {
+      "name": "retired mode \"trace\" names its sibling door (bb_graph)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"both\"} instead, which answers the"
+    },
+    {
+      "name": "retired mode \"trace\" declares the retirement (ANLZ-016)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direc"
+    },
+    {
+      "name": "retired mode \"trace\" is absent from the descriptor's mode list",
+      "pass": true,
+      "detail": "[\"dependencies\",\"stats\",\"complexity\",\"test_mapping\",\"test_gaps\",\"test_impact\",\"test_quality\"]"
+    },
+    {
+      "name": "retired mode \"impact\" is still refused",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"s"
+    },
+    {
+      "name": "retired mode \"impact\" names its sibling door (bb_impact)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"symbol\":\"<name>\"} instead, which answers the same question wi"
+    },
+    {
+      "name": "retired mode \"impact\" declares the retirement (ANLZ-016)",
+      "pass": true,
+      "detail": "threw: bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"symbol\":\"<name>\"} ins"
+    },
+    {
+      "name": "retired mode \"impact\" is absent from the descriptor's mode list",
+      "pass": true,
+      "detail": "[\"dependencies\",\"stats\",\"complexity\",\"test_mapping\",\"test_gaps\",\"test_impact\",\"test_quality\"]"
+    },
+    {
+      "name": "ANALYZE_MODES and RETIRED_MODES are disjoint",
+      "pass": true,
+      "detail": "live=dependencies,stats,complexity,test_mapping,test_gaps,test_impact,test_quality retired=callers,callees,trace,impact"
+    },
+    {
       "name": "missing mode refused by validation, not by the dispatch fallback [negative]",
       "pass": true,
       "negative": true,
@@ -240,37 +245,37 @@
       "name": "unknown option is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, limit (aliases acc"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, includeTests, limi"
     },
     {
       "name": "unknown option names the rule (unknown or irrelevant options) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, limit (aliases accepted: symbol, symbolName, query)"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, includeTests, limit (aliases accepted: symbol, symbolName,"
     },
     {
       "name": "unknown mode is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: mode must be one of: callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, "
+      "detail": "threw: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_qual"
     },
     {
       "name": "unknown mode names the rule (mode must be one of) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: mode must be one of: callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, test_gaps, test_impact, test_quality"
+      "detail": "threw: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality"
     },
     {
       "name": "blank mode is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: mode must be one of: callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, "
+      "detail": "threw: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_qual"
     },
     {
       "name": "blank mode names the rule (mode must be one of) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "threw: bb_analyze: mode must be one of: callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, test_gaps, test_impact, test_quality"
+      "detail": "threw: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality"
     },
     {
       "name": "limit: 0 is refused [negative]",
@@ -285,40 +290,28 @@
       "detail": "bb_analyze dependencies: limit must be at least 1 — limit 0 returns an empty result that is indistinguishable from a real answer"
     },
     {
-      "name": "limit over the graph ceiling is refused [negative]",
-      "pass": true,
-      "negative": true,
-      "detail": "bb_analyze callers: limit must be between 1 and 5000 — refused rather than clamped, so a returned page always means the "
-    },
-    {
-      "name": "limit over the graph ceiling names the rule (limit must be between 1 and 5000) [negative]",
-      "pass": true,
-      "negative": true,
-      "detail": "bb_analyze callers: limit must be between 1 and 5000 — refused rather than clamped, so a returned page always means the page asked for. Above this the answer st"
-    },
-    {
       "name": "limit over the collection ceiling is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze dependencies: limit must be between 1 and 2000 — refused rather than clamped, so a returned page always means"
+      "detail": "bb_analyze dependencies: limit must be between 1 and 2000 (files) — refused rather than clamped, so a returned page alwa"
     },
     {
       "name": "limit over the collection ceiling names the rule (limit must be between 1 and 2000) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze dependencies: limit must be between 1 and 2000 — refused rather than clamped, so a returned page always means the page asked for. Above this the answ"
+      "detail": "bb_analyze dependencies: limit must be between 1 and 2000 (files) — refused rather than clamped, so a returned page always means the page asked for."
     },
     {
       "name": "limit on a mode it does not bound is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze stats: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test"
+      "detail": "bb_analyze stats: limit does not apply to this mode — stats is a fixed-shape project inventory with no collection to pag"
     },
     {
       "name": "limit on a mode it does not bound names the rule (limit does not apply to this mode) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze stats: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality) — refusing it ra"
+      "detail": "bb_analyze stats: limit does not apply to this mode — stats is a fixed-shape project inventory with no collection to page. It bounds: dependencies (files), test"
     },
     {
       "name": "target on a mode that has no target is refused [negative]",
@@ -333,28 +326,28 @@
       "detail": "bb_analyze stats: irrelevant options: target"
     },
     {
-      "name": "filePath on a mode that has no file scope is refused [negative]",
+      "name": "retired parameter maxDepth is refused is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze callers: irrelevant options: filePath"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: maxDepth — accepted options: mode, target, filePath, includeTests, lim"
     },
     {
-      "name": "filePath on a mode that has no file scope names the rule (irrelevant options: filePath) [negative]",
+      "name": "retired parameter maxDepth is refused names the rule (irrelevant options) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze callers: irrelevant options: filePath"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: maxDepth — accepted options: mode, target, filePath, includeTests, limit (aliases accepted: symbol, symbolName"
     },
     {
-      "name": "blank target for a target mode is refused [negative]",
+      "name": "retired parameter file is refused is refused [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze callers requires a non-empty target"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: file — accepted options: mode, target, filePath, includeTests, limit ("
     },
     {
-      "name": "blank target for a target mode names the rule (requires a non-empty target) [negative]",
+      "name": "retired parameter file is refused names the rule (irrelevant options) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_analyze callers requires a non-empty target"
+      "detail": "threw: bb_analyze: unknown or irrelevant options: file — accepted options: mode, target, filePath, includeTests, limit (aliases accepted: symbol, symbolName, qu"
     },
     {
       "name": "complexity refuses a symbol name is refused [negative]",
@@ -395,27 +388,12 @@
     {
       "name": "alias symbol= is accepted and identical",
       "pass": true,
-      "detail": "{\n  \"root\": {\n    \"id\": \"ea59b8796b62eb605299cf5da7093271cf6b5ef1:src/mid.ts:mid:2\",\n    \"name\": \"mi"
+      "detail": "{\n  \"target\": \"leaf\",\n  \"found\": true,\n  \"directTests\": [],\n  \"indirectTests\": [],\n  \"affectedTestFi"
     },
     {
-      "name": "descriptor lists 11 modes",
+      "name": "descriptor lists 7 modes",
       "pass": true,
-      "detail": "11"
-    },
-    {
-      "name": "descriptor registers mode callers",
-      "pass": true,
-      "detail": "missing"
-    },
-    {
-      "name": "descriptor registers mode callees",
-      "pass": true,
-      "detail": "missing"
-    },
-    {
-      "name": "descriptor registers mode trace",
-      "pass": true,
-      "detail": "missing"
+      "detail": "7 vs 7"
     },
     {
       "name": "descriptor registers mode dependencies",
@@ -429,11 +407,6 @@
     },
     {
       "name": "descriptor registers mode complexity",
-      "pass": true,
-      "detail": "missing"
-    },
-    {
-      "name": "descriptor registers mode impact",
       "pass": true,
       "detail": "missing"
     },
@@ -458,18 +431,20 @@
       "detail": "missing"
     }
   ],
-  "negativeCases": 27,
+  "negativeCases": 25,
   "summary": {
-    "total": 84,
-    "passed": 84,
+    "total": 79,
+    "passed": 79,
     "failed": 0
   },
   "decisions": {
     "perMode": "each mode is asked for an argument IT accepts and must return a field only that mode produces",
-    "refusals": "refusals are asserted as isError:true plus a message that names the rule"
+    "refusals": "refusals are asserted as isError:true plus a message that names the rule",
+    "retired": "modes ANLZ-016 removed are asserted REFUSED and pointed at the sibling door, not merely absent"
   },
   "limitations": [
-    "Synthetic fixture; the reference-index latency leg lives in validation/tools/bb_analyze/LATENCY.json."
+    "Synthetic fixture; the reference-index latency leg lives in validation/tools/bb_analyze/LATENCY.json.",
+    "`test_quality` excludes files whose bodies never parsed, so a fixture with an empty/zero-metric file can report 0 files; the fixture below is written to avoid that (see the file-count floor)."
   ],
-  "generatedAt": "2026-11-20T06:00:37.535Z"
+  "generatedAt": "2026-12-15T02:16:35.236Z"
 }

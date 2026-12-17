@@ -5,8 +5,9 @@
   "title": "measured time complexity",
   "verified": true,
   "checks": 2,
+  "negativeChecks": 0,
   "passed": 2,
   "failed": 0,
   "negatives": 0,
-  "generatedAt": "2026-11-05T04:21:25.530Z"
+  "generatedAt": "2026-12-13T09:27:25.299Z"
 }

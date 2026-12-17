@@ -105,6 +105,16 @@
     {
       "name": "a description containing a decimal renders in full",
       "pass": true,
+      "detail": "0.47 relationships per symbol."
+    },
+    {
+      "name": "and the sentence stops after the decimal-bearing sentence, not mid-number",
+      "pass": true,
+      "detail": "0.47 relationships per symbol."
+    },
+    {
+      "name": "when a non-ok check carries a ratio, its decimal also survives rendering",
+      "pass": true,
       "detail": "  WARN  Relationship Density: 0.31 relationships per symbol."
     },
     {
@@ -162,12 +172,12 @@
     {
       "name": "a call reports its own cost",
       "pass": true,
-      "detail": "totalMs=6"
+      "detail": "totalMs=8"
     },
     {
       "name": "every phase is a number, not null/NaN",
       "pass": true,
-      "detail": "{\"totalMs\":6,\"aggregatesMs\":1,\"freshnessMs\":1,\"integrityMs\":0,\"refreshMs\":0,\"pathsMs\":0,\"unindexedMs\":0}"
+      "detail": "{\"totalMs\":8,\"aggregatesMs\":1,\"freshnessMs\":1,\"integrityMs\":0,\"refreshMs\":0,\"pathsMs\":0,\"unindexedMs\":0}"
     },
     {
       "name": "a call that did NOT run integrity reports integrityMs=0",
@@ -182,23 +192,23 @@
     {
       "name": "the phases do not exceed the total (no double counting)",
       "pass": true,
-      "detail": "phases=2 total=6"
+      "detail": "phases=2 total=8"
     },
     {
       "name": "the text form prints this call's cost",
       "pass": true,
-      "detail": "this call: total=6ms (freshness=1ms aggregates=1ms)"
+      "detail": "this call: total=8ms (freshness=1ms aggregates=1ms)"
     },
     {
       "name": "a warm default call omits the zero phases [negative]",
       "pass": true,
       "negative": true,
-      "detail": "this call: total=6ms (freshness=1ms aggregates=1ms)"
+      "detail": "this call: total=8ms (freshness=1ms aggregates=1ms)"
     },
     {
       "name": "the index run's cost is labelled as the index run, not as perf of this call",
       "pass": true,
-      "detail": "index run: schemaVersion=1 runs=1 latestWallMs=2499 (the last INDEX RUN, not this call)"
+      "detail": "index run: schemaVersion=1 runs=1 latestWallMs=1781 (the last INDEX RUN, not this call)"
     },
     {
       "name": "the ambiguous bare `perf:` label is gone [negative]",
@@ -209,17 +219,17 @@
     {
       "name": "running integrity makes its phase non-zero and visible",
       "pass": true,
-      "detail": "integrityMs=4"
+      "detail": "integrityMs=10"
     },
     {
       "name": "and the line shows it",
       "pass": true,
-      "detail": "this call: total=7ms (integrity=4ms aggregates=2ms)"
+      "detail": "this call: total=15ms (integrity=10ms freshness=1ms aggregates=1ms)"
     },
     {
       "name": "the freshness phase is wired (non-zero where there is real work)",
       "pass": true,
-      "detail": "freshnessMs=4 over 400 files"
+      "detail": "freshnessMs=23 over 400 files"
     },
     {
       "name": "the battery REUSES the freshness verdicts rather than re-reading the corpus",
@@ -229,7 +239,7 @@
     {
       "name": "the battery is handed the scan it would otherwise repeat, and says so",
       "pass": true,
-      "detail": "Hash Drift claims the SAME verdicts; Files Missing says its counts come from the scan this report already ran. Measured: integrity=7ms vs freshness=4ms over 400 files — reported, not asserted: at this fixture size the two phases are the same order of magnitude and an ordering assertion is decided by contention, not by the code"
+      "detail": "Hash Drift claims the SAME verdicts; Files Missing says its counts come from the scan this report already ran. Measured: integrity=11ms vs freshness=23ms over 400 files — reported, not asserted: at this fixture size the two phases are the same order of magnitude and an ordering assertion is decided by contention, not by the code"
     },
     {
       "name": "Files Missing reuses them too",
@@ -269,8 +279,8 @@
   ],
   "negativeCases": 6,
   "summary": {
-    "total": 50,
-    "passed": 50,
+    "total": 52,
+    "passed": 52,
     "failed": 0
   },
   "decisions": {
@@ -283,5 +293,5 @@
   "limitations": [
     "Phase timings are wall-clock on a shared machine and are asserted for STRUCTURE (present, non-negative, ordered, non-zero only when the phase ran) rather than for a duration, which no gate can pin."
   ],
-  "generatedAt": "2026-12-10T01:43:43.960Z"
+  "generatedAt": "2026-12-13T09:00:46.460Z"
 }

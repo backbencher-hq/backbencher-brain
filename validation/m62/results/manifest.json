@@ -72,8 +72,8 @@
         "mutantsCaught": 9,
         "mutantsTotal": 9,
         "negativeCases": 9,
-        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
-        "recordSealedAt": "2026-12-03T21:42:21.392Z"
+        "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "recordSealedAt": "2026-12-13T19:22:28.902Z"
       }
     },
     {
@@ -102,14 +102,14 @@
         "status": "known-gap",
         "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
         "evidenceFile": "A2.json",
-        "passed": 32,
-        "failed": 1,
+        "passed": 30,
+        "failed": 3,
         "realFailed": 0,
         "mutantsCaught": 8,
         "mutantsTotal": 8,
         "negativeCases": 8,
-        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
-        "recordSealedAt": "2026-12-03T21:42:52.623Z"
+        "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "recordSealedAt": "2026-12-13T19:24:14.016Z"
       }
     },
     {
@@ -150,7 +150,7 @@
       "code": "X1",
       "githubIssue": 878,
       "tool": "m62-closure",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "the lane closure audit: M62 plus the IDE lane re-audited at one HEAD, with generated packs",
       "acceptanceCriteria": [
         "the audit requires the m62 ledger closed, every M62 gate re-executed in the same run, and the lane bars fresh by relevance",
@@ -170,11 +170,11 @@
         "status": "verified",
         "verifierCommand": "npx tsx script/m62/verify-closure.ts",
         "evidenceFile": "X1.json",
-        "passed": 25,
-        "failed": 7,
-        "realFailed": 7,
+        "passed": 22,
+        "failed": 10,
+        "realFailed": 10,
         "negativeCases": 10,
-        "recordCommit": "c963bb3a86002ca4160c0e162a4ce5c327ebf416"
+        "recordCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3"
       }
     }
   ],

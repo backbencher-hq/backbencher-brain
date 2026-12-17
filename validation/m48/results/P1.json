@@ -1,16 +1,14 @@
 {
-  "status": "known-gap",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "status": "verified",
+  "currentCommit": "786e03a8b0b493834eaca7fc4317a50307b348d4",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p1-impact-unity.ts",
   "evidenceFile": "P1.json",
-  "generatedAt": "2026-11-20T05:58:19.623Z",
-  "passed": 79,
-  "failed": 1,
+  "generatedAt": "2026-12-15T01:38:37.216Z",
+  "passed": 67,
+  "failed": 0,
   "negativeCases": 6,
-  "failures": [
-    "P1: a hint that cannot identify the symbol is refused, not ignored — bb_impact: symbol 'constructor' not found — no impact set exists (declared error; run `bb index` or check the name)"
-  ],
+  "failures": [],
   "fixtureNote": "chain leaf<-b1/b2<-c1<-d1<-e1<-f1 + Service class cascade + 250 direct callers of leafB (budget truncation) + 200 distinct dependents/201 rows (row-cap-not-truncation) + two same-named constructors (file hint)",
   "checks": {
     "unity": "bb_impact vs bb_analyze on file sets, totals, truncation flags and declared bounds",

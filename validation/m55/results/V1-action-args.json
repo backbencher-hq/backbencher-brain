@@ -10,8 +10,8 @@
   "mutantsCaught": 7,
   "mutantsTotal": 7,
   "negatives": 23,
-  "currentCommit": "01917660d010a1b9f02a5b90c39dc557b915e29f",
-  "sourceFingerprint": "c290f812265d879af7f4e9ae00bdfb278eb81a4e0d43547ec306b8ab41f5d533",
+  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+  "sourceFingerprint": "a9f9490aeb572d49a4118191b3b176df8078f48cfb5da92923b61675d8e07118",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m55/verify-action-args.ts",
@@ -19,18 +19,16 @@
     "ide/vscode/src/hover-commands.ts",
     "src/lsp/rich_hover.ts"
   ],
-  "workingTreeRelevantChanges": [
-    "ide/vscode/README.md"
-  ],
+  "workingTreeRelevantChanges": [],
   "foundBy": "the V1 rig's own frames (flows 4 and 5 captured the error toast: validation/m55/frames/live-6/4-open-in-graph.png, 5-impact.png)",
   "owner": "ide/vscode/src/hover-action-args.ts (pure) + ide/vscode/src/hover-commands.ts (IO)",
   "verifierCommand": "npx tsx script/m55/verify-action-args.ts",
   "evidenceFile": "V1-action-args.json",
-  "generatedAt": "2026-11-05T14:25:45.880Z",
+  "generatedAt": "2026-12-13T19:19:04.051Z",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-05T14:25:45.880Z",
-    "contentSha256": "d4979f501a5500a2926773a078ea9aa7f46f742a36829f9a319b962550901a97"
+    "sealedAt": "2026-12-13T19:19:04.052Z",
+    "contentSha256": "a7f08e2d36e65bd83eaec6e4b6130d9054fb4340096ede9f5844ce21096dd428"
   }
 }

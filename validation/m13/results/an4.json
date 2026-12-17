@@ -13,7 +13,7 @@
     {
       "name": "generated page exists",
       "pass": true,
-      "detail": "len=21459"
+      "detail": "len=20614"
     },
     {
       "name": "generated page carries the author header",
@@ -23,17 +23,27 @@
     {
       "name": "page description matches the descriptor",
       "pass": true,
-      "detail": "Unified evidence-backed analysis over graph relationships, d"
+      "detail": "missing"
     },
     {
-      "name": "page lists all 11 modes",
+      "name": "page lists all 7 surviving modes",
       "pass": true,
       "detail": "missing mode"
     },
     {
+      "name": "page presents the four retired modes as retired",
+      "pass": true,
+      "detail": "retired modes unmentioned"
+    },
+    {
       "name": "page carries the real per-mode limit defaults",
       "pass": true,
-      "detail": "{\"limit\":\"25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quali"
+      "detail": "{\"limit\":\"20 files (dependencies); 50 entries (test_mapping); 50 entries (test_gaps); 50 files (test_quality)\",\"target\":\"required for test_i"
+    },
+    {
+      "name": "page does not quote a retired graph-mode default",
+      "pass": true,
+      "detail": "stale 25-edge default present"
     },
     {
       "name": "page cites no unrunnable bb_tests path [negative]",
@@ -102,8 +112,8 @@
   ],
   "negativeCases": 4,
   "summary": {
-    "total": 17,
-    "passed": 17,
+    "total": 19,
+    "passed": 19,
     "failed": 0
   },
   "decisions": {
@@ -113,5 +123,5 @@
   "limitations": [
     "Covers bb_analyze only."
   ],
-  "generatedAt": "2026-12-09T23:41:20.328Z"
+  "generatedAt": "2026-12-15T01:38:24.328Z"
 }

@@ -54,11 +54,11 @@
     "detail": "BB_M30_LIVE_KEYS=1 + --live not set; live provider validation not exercised (mock coverage only). This is recorded, not hidden.",
     "providers": []
   },
-  "currentCommit": "6351091d3691742cb32cb895767b3d2a39042cb8",
-  "sourceFingerprint": "76699eb7e7846ef780ff5065dadf64c658cc51f30bc1637f8baeb290d1ea4dc1",
+  "currentCommit": "9e054ae3480cbd6c065b0933e4551ec2a76e7732",
+  "sourceFingerprint": "b0e99d746999829f3b9b766ea7ab96fd3064bf6790be3f274aab3db492c231ba",
   "verifierCommand": "npx tsx script/m30/verify-key-validation.ts",
   "evidenceFile": "S3.json",
-  "generatedAt": "2026-11-22T22:35:37.124Z",
+  "generatedAt": "2026-12-16T04:37:07.092Z",
   "limitations": [
     "Live provider tests run only when BB_M30_LIVE_KEYS=1, --live is passed, and provider keys are in env; without them this suite covers mock paths only and records live: blocked.",
     "Live-call budget is 1 request per provider per run; free-tier rate limits are respected and 429 soft-pass is accepted as a valid outcome.",

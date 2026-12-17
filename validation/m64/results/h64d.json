@@ -120,7 +120,7 @@
     {
       "name": "every spelling of one file resolves to the same indexed row",
       "pass": true,
-      "detail": "src/a.ts -> src/a.ts:fresh | ./src/a.ts -> src/a.ts:fresh | src//a.ts -> src/a.ts:fresh | src/./a.ts -> src/a.ts:fresh | /tmp/bb-h64d-paths-EXjqNz/src/a.ts -> src/a.ts:fresh"
+      "detail": "src/a.ts -> src/a.ts:fresh | ./src/a.ts -> src/a.ts:fresh | src//a.ts -> src/a.ts:fresh | src/./a.ts -> src/a.ts:fresh | /tmp/bb-h64d-paths-OTpJeZ/src/a.ts -> src/a.ts:fresh"
     },
     {
       "name": "and they all normalise to one project-relative path",
@@ -206,7 +206,7 @@
     {
       "name": "and its own cost is measured and reported separately from the corpus scan",
       "pass": true,
-      "detail": "pathsMs=1 (the named path) vs freshnessMs=0 (the project scan it did not replace) — both reported, neither asserted to be ordered"
+      "detail": "pathsMs=3 (the named path) vs freshnessMs=0 (the project scan it did not replace) — both reported, neither asserted to be ordered"
     }
   ],
   "negativeCases": 3,
@@ -224,5 +224,5 @@
   "limitations": [
     "The `absent` case is asserted with a path that does not exist. A caller who misspells an EXISTING file gets `not-indexed` rather than `absent`, because the two are genuinely indistinguishable from the filesystem alone; the reason string says which case it is."
   ],
-  "generatedAt": "2026-12-09T10:31:09.684Z"
+  "generatedAt": "2026-12-12T01:40:46.356Z"
 }

@@ -1,12 +1,12 @@
 {
   "probe": "m72-security-engine",
   "what": "runs engine-core's own unit matrix (script/m72/engine/run.ts) when present; a declared skip with a path+reason when absent",
-  "generatedAt": "2026-12-09T15:06:37.666Z",
-  "head": "6e3a8cec3900c397175418d0b631d7f3e3eaff60",
+  "generatedAt": "2026-12-13T07:49:38.202Z",
+  "head": "unknown",
   "status": "ran",
   "command": "npx tsx script/m72/engine/run.ts",
   "exitCode": 0,
-  "stdoutTail": "M72 security engine — matcher/flow/engine assertion suite (m72-security-engine/1)\n37 checks, 37 passed, 0 failed\nOK — every assertion passed",
+  "stdoutTail": "M72 security engine — matcher/flow/engine assertion suite (m72-security-engine/1)\n38 checks, 38 passed, 0 failed\nOK — every assertion passed",
   "engineSources": {
     "src/intelligence/security/rebuild/matcher.ts": true,
     "src/intelligence/security/rebuild/flow.ts": true,
