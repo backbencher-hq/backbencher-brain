@@ -423,8 +423,20 @@ async function main() {
   // source_external + the line intact (verified by direct query: src=null,
   // se="String", te="P", ln=9). The symbol JOIN above cannot see such rows,
   // so this pin addresses the row by its external shape.
-  const cljImpl = count(`SELECT COUNT(*) c FROM brain_relationship WHERE relationship_type = 'implements' AND source_external = 'String' AND target_external = 'P' AND line_number = 9`)
-  expect(cljImpl >= 1, `clojure extend-protocol implements persisted with its line (got ${cljImpl}, want >=1: String → P at line 9, external source)`)
+  // THE SOURCE SPELLING IS `java.lang.String`, NOT `String` (CLJ-D70, 2026-11-29).
+  //
+  // Clojure imports `java.lang.*` into every namespace, so a bare capitalised class name in a
+  // Clojure file names a `java.lang` class unless the file imported its own. The analyzer used
+  // to publish such names exactly as written and now publishes the qualified form, on measured
+  // evidence: across 586 files / 234 distinct bare names, BOTH `java.lang` names and names from
+  // other packages appear, so a blanket rule would mint a wrong package on 100+ real rows — the
+  // list of `java.lang` classes is closed and only its members are qualified. This pin still
+  // spelled the pre-CLJ-D70 form, so it failed against a row that is more correct than it was.
+  //
+  // The assertion is unchanged in substance: the edge survives the pipeline, keeps its line,
+  // and keeps its external source. Only the qualified name it expects moved.
+  const cljImpl = count(`SELECT COUNT(*) c FROM brain_relationship WHERE relationship_type = 'implements' AND source_external = 'java.lang.String' AND target_external = 'P' AND line_number = 9`)
+  expect(cljImpl >= 1, `clojure extend-protocol implements persisted with its line (got ${cljImpl}, want >=1: java.lang.String → P at line 9, external source)`)
 
 
   // HTML seam (M14 #288): the payloads the identity rewrite introduced, measured

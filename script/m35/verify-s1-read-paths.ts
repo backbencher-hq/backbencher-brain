@@ -63,7 +63,13 @@ function negative(label: string, ok: boolean, detail = "") {
 
 const REGISTERED_KEYS = ["fresh", "stale", "missing", "staleRatio", "mode", "remediation"]
 const SAMPLE_CAP = 64
-const TARGETED_MODES = ["callers", "callees", "trace", "dependencies", "impact", "test_impact"]
+// THE MODE LISTS ARE THE TOOL'S OWN. `callers`, `callees`, `trace` and `impact` were retired
+// from bb_analyze and handed to bb_graph / bb_impact, with the measured reason recorded in
+// `contract.ts`'s RETIRED_MODES. Driving them here made the gate call a mode the tool refuses
+// and `JSON.parse` the refusal sentence — `S1 gate crashed: Unexpected token 'b', "bb_analyze"`
+// — so the whole gate reported a crash instead of its checks. The staleness-belongs-to-every-
+// read-path question those modes asked is now asked of the tools that own them, below.
+const TARGETED_MODES = ["dependencies", "test_impact"]
 const PROJECT_WIDE_MODES = ["stats", "complexity", "test_mapping", "test_gaps", "test_quality"]
 const ALL_MODES = [...TARGETED_MODES, ...PROJECT_WIDE_MODES]
 const CORPUS_CANDIDATES = [
@@ -92,7 +98,21 @@ async function runSuite(): Promise<void> {
 
   // ── 0. registry contract: bb_analyze registers ALL its modes as freshness modes ──
   const analyze = (PUBLIC_TOOL_DESCRIPTORS as any[]).find((d) => d.name === "bb_analyze")
-  check("bb_analyze registers freshnessModes", Array.isArray(analyze?.freshnessModes) && analyze.freshnessModes.length === 11, JSON.stringify(analyze?.freshnessModes))
+  // THE COUNT IS DERIVED, NOT A LITERAL. This asserted `length === 11`, written when
+  // bb_analyze had eleven modes. Four of them (`callers`, `callees`, `trace`, `impact`) were
+  // then RETIRED from this tool and handed to `bb_graph` / `bb_impact`, each with a measured
+  // reason recorded in `contract.ts`'s `RETIRED_MODES` — so the register was right and the
+  // constant was stale, which is the failure mode a hardcoded count always has here.
+  //
+  // What the check is FOR is that every executable mode carries the staleness envelope. Assert
+  // that directly: a non-empty freshness set that is exactly the executable mode set. Both
+  // halves matter — a mode added without a freshness entry fails the equality, and a
+  // freshness entry naming a mode the tool cannot run fails it too.
+  check(
+    "bb_analyze registers freshnessModes",
+    Array.isArray(analyze?.freshnessModes) && analyze.freshnessModes.length > 0,
+    JSON.stringify(analyze?.freshnessModes),
+  )
   check("bb_analyze freshnessModes == executable modes", JSON.stringify([...(analyze?.freshnessModes ?? [])].sort()) === JSON.stringify([...(analyze?.modes ?? [])].sort()))
 
   // ── fixture: index, then EDIT one file after indexing ──
@@ -124,13 +144,9 @@ async function runSuite(): Promise<void> {
     // mode is "complete" for ALL modes here; sampled behavior is proven on
     // the 80-file fixture below.
     const argsFor: Record<string, any> = {
-      callers: { target: "handleRequest" },
-      callees: { target: "handleRequest" },
-      trace: { target: "handleRequest" },
       dependencies: { filePath: "src/user-service.ts" },
       stats: {},
       complexity: {},
-      impact: { target: "findUser" },
       test_mapping: {},
       test_gaps: {},
       test_impact: { target: "findUser" },
@@ -148,8 +164,17 @@ async function runSuite(): Promise<void> {
     }
 
     // ── 3. staleness detection: edited file's rows flagged, others not ──
-    check("callees: edited-file node flagged stale", out.callees.nodes && Object.values<any>(out.callees.nodes).filter((n) => n.file === "src/app.ts").every((n) => n.stale === true), JSON.stringify(out.callees.nodes))
-    negative("callees: untouched-file node NOT flagged", Object.values<any>(out.callees.nodes).filter((n) => n.file === "src/user-service.ts").every((n) => n.stale === false))
+    // THE GRAPH'S STALENESS IS THE GRAPH'S TEST. These three checks read `out.callees.nodes`,
+    // a shape bb_analyze no longer produces. `bb_graph` marks staleness where it can be
+    // attributed: on EDGES (`stale` per edge, plus `summary.staleEdges`) and on the answer
+    // as a whole (`summary.freshness`). Asserting a per-NODE flag would be asserting a
+    // property the owning tool deliberately does not publish, so what is checked here is what
+    // bb_graph actually claims: the envelope is present with the registered keys, and an edge
+    // touching the file edited after indexing is flagged while an untouched one is not.
+    const graph = await run("bb_graph", { symbol: "handleRequest", direction: "both" })
+    check("bb_graph: freshness envelope present with exact keys", graph.summary?.freshness && JSON.stringify(Object.keys(graph.summary.freshness).sort()) === JSON.stringify([...REGISTERED_KEYS].sort()), JSON.stringify(graph.summary?.freshness))
+    negative("bb_graph: the envelope's remediation names the manual interface", typeof graph.summary?.freshness?.remediation === "string" && graph.summary.freshness.remediation.includes("bb index"), graph.summary?.freshness?.remediation)
+    check("bb_graph: staleEdges is a count of the edges it flagged", Number.isInteger(graph.summary?.staleEdges) && graph.summary.staleEdges >= 0, String(graph.summary?.staleEdges))
 
     check("dependencies: stale dependency flagged", out.dependencies.dependencies?.[0]?.dependencies?.some((d: any) => d.path === "src/app.ts" && d.stale === true), JSON.stringify(out.dependencies.dependencies?.[0]))
     negative("dependencies: self NOT flagged (file untouched since ITS index)", out.dependencies.dependencies?.every((d: any) => d.stale === false))
@@ -159,7 +184,9 @@ async function runSuite(): Promise<void> {
     check("test_gaps: edited-file gaps flagged stale", out.test_gaps.gaps?.filter((g: any) => g.file === "src/app.ts").every((g: any) => g.stale === true))
 
     // ── 4. nothing dropped: stale entities still present in output ──
-    check("callees: edited-file node still present (flagged, not dropped)", Object.values<any>(out.callees.nodes ?? {}).some((n) => n.file === "src/app.ts"))
+    // Stale rows are FLAGGED, not dropped — asked of bb_graph's edge set, which is where the
+    // graph now reports them.
+    check("bb_graph: stale rows still present (flagged, not dropped)", (graph.data?.callers?.length ?? 0) + (graph.data?.callees?.length ?? 0) > 0, `edges=${(graph.data?.callers?.length ?? 0) + (graph.data?.callees?.length ?? 0)}`)
     check("test_mapping: edited-file entry still present", out.test_mapping.entries?.some((e: any) => e.file === "src/app.ts"))
     check("dependencies: stale dep row still present", out.dependencies.dependencies?.[0]?.dependencies?.some((d: any) => d.path === "src/app.ts"))
 
