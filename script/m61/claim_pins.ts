@@ -45,8 +45,24 @@ export type Claim = {
  * must have claims in the registry; `out-of-scope` docs must publish NO lane
  * count at all (a number that appears there is unpinned prose). The declaration
  * is what makes the scope visible — an undeclared doc is a doc nobody checks.
+ *
+ * `relocated` is for a doc that LEFT this repository, and it exists because the
+ * alternative was a registry that could not be honest. `29a579243` (2026-11-16,
+ * "Remove website/ and skills/ — each has its own repository now") deleted the
+ * website tree, and five coverage entries still pointed into it. The two statuses
+ * available then were both wrong: keeping them `out-of-scope` meant the gate
+ * reported `doc does not exist` on every run, and DELETING them would have
+ * silently dropped those documents from the audit set — the audit would have
+ * shrunk without anyone deciding it should.
+ *
+ * So the third status says what happened, and stays FALSIFIABLE: it requires a
+ * `repo` naming where the doc went, and it FAILS if the path ever exists here
+ * again (the declaration would then be false, and the doc must be re-declared as
+ * pinned or out-of-scope and audited in this tree).
  */
-export type CoverageSpec = { doc: string; status: "pinned" | "out-of-scope"; reason?: string }
+export type CoverageSpec =
+  | { doc: string; status: "pinned" | "out-of-scope"; reason?: string }
+  | { doc: string; status: "relocated"; repo: string; reason?: string }
 
 export type Registry = { schemaVersion: number; claims: Claim[]; coverage?: CoverageSpec[] }
 
@@ -163,7 +179,17 @@ export function coverageFindings(registry: Registry, docs?: Record<string, strin
   const declared = registry.coverage ?? []
   if (declared.length === 0) out.push("coverage: the registry declares no coverage set — the scan cannot say which docs it audits")
   for (const c of declared) {
-    const text = docs?.[c.doc] ?? (existsSync(path.join(ROOT, c.doc)) ? readFileSync(path.join(ROOT, c.doc), "utf8") : null)
+    const onDisk = docs?.[c.doc] ?? (existsSync(path.join(ROOT, c.doc)) ? readFileSync(path.join(ROOT, c.doc), "utf8") : null)
+    if (c.status === "relocated") {
+      // A relocated doc is audited BY ITS NEW HOME, not by this scan. The claim is falsifiable in
+      // the one direction that matters: if the path reappears here, this declaration is a lie and
+      // the doc is back in scope for this tree.
+      if (onDisk !== null) {
+        out.push(`coverage: ${c.doc} is declared relocated to ${c.repo} but the path EXISTS in this tree — declare it pinned or out-of-scope and audit it here`)
+      }
+      continue
+    }
+    const text = onDisk
     if (text === null) {
       out.push(`coverage: declared doc does not exist: ${c.doc}`)
       continue
@@ -322,9 +348,10 @@ export function registryProblems(registry: Registry): string[] {
     else {
       if (seen.has(c.doc)) problems.push(`duplicate coverage entry: ${c.doc}`)
       seen.add(c.doc)
-      if (!existsSync(path.join(ROOT, c.doc))) problems.push(`coverage: doc does not exist: ${c.doc}`)
+      if (c.status !== "relocated" && !existsSync(path.join(ROOT, c.doc))) problems.push(`coverage: doc does not exist: ${c.doc}`)
     }
-    if (c.status !== "pinned" && c.status !== "out-of-scope") problems.push(`coverage: ${c.doc ?? "?"} has no status`)
+    if (c.status !== "pinned" && c.status !== "out-of-scope" && c.status !== "relocated") problems.push(`coverage: ${c.doc ?? "?"} has no status`)
+    if (c.status === "relocated" && (!("repo" in c) || !c.repo)) problems.push(`coverage: ${c.doc ?? "?"} is relocated with no repo named`)
     if (c.status === "out-of-scope" && !c.reason) problems.push(`coverage: ${c.doc ?? "?"} is out-of-scope with no reason`)
   }
   return problems
