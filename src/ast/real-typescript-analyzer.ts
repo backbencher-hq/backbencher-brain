@@ -8147,6 +8147,28 @@ class TypeScriptAnalysisRunner {
         ].includes(nameNode.type)
       )
         continue
+      // A CLASS'S DECLARED MEMBERS INCLUDE ITS FIELDS, not only its methods.
+      //
+      // `classMemberNames` is the proof that a receiver names THIS class's member rather than
+      // a same-named thing elsewhere, and it was populated ONLY from method-shaped nodes. So a
+      // class with `private name = "x"` reported the member set `{greet}` and every
+      // `this.name` read was refused: measured on the `#816` fixture, `Greeter.greet`'s
+      // `this.name` row carried `typescriptUnresolvedReceiver` and was withdrawn
+      // `withdrawn-unproven-receiver` even though the class declares the field one line up.
+      //
+      // Static and instance members go to the SAME set, which is deliberate: the set answers
+      // "does this class declare this member", and the instance-vs-static distinction is
+      // carried by the caller's own check (`enclosingClassForThis` reports `isStatic` and the
+      // C8 branch already required the member to exist). What the set must NOT do is accept a
+      // name the class does not declare at all, which is the precision this set exists for.
+      {
+        const fieldOwner = this.enclosingTypeName(n)
+        if (fieldOwner) {
+          const members = classMemberNames.get(fieldOwner) ?? new Set<string>()
+          members.add(nameNode.text)
+          classMemberNames.set(fieldOwner, members)
+        }
+      }
       const value = n.childForFieldName("value")
       const enumType = value ? this.enumMemberType(value, enumMembers) : null
       const type = this.typeAnnotationNode(n)
@@ -9315,6 +9337,54 @@ class TypeScriptAnalysisRunner {
     return false
   }
 
+  /**
+   * THE CLASS A `this` REFERS TO, for a receiver whose object node is the `this` KEYWORD.
+   *
+   * WHY THIS IS A SEPARATE WALK AND NOT `enclosingTypeName`. That helper stops at
+   * `method_definition` on purpose — it answers "which type DECLARES this node", and a method
+   * body does not declare anything. A `this` inside a method body is the case it was built to
+   * refuse. The walk here is `thisFieldOwner`'s, which already solved exactly this question for
+   * FIELD types (`this.<field>` elsewhere in this file is keyed by the same class), including
+   * the boundary that matters: a `this` inside a nested non-arrow `function` is a DIFFERENT
+   * `this`, so that walk must fail rather than climb past it.
+   *
+   * Returns the class's declared NAME and whether the position is static, because
+   * `classMemberNames` is keyed by name. `undefined` means "no enclosing class", which for a
+   * `this` receiver is the honest answer at module scope or inside a plain function.
+   */
+  private enclosingClassForThis(node: Node): { type: string; isStatic: boolean } | undefined {
+    let isStatic = false
+    for (let current: Node | null = node; current; current = current.parent) {
+      if (
+        current.type === "class_declaration" ||
+        current.type === "abstract_class_declaration" ||
+        current.type === "class"
+      ) {
+        const name = current.childForFieldName("name") ?? current.namedChild(0)
+        if (!name || (name.type !== "type_identifier" && name.type !== "identifier")) {
+          return undefined
+        }
+        return { type: name.text, isStatic }
+      }
+      if (current.type === "method_definition") {
+        if (current.parent?.type !== "class_body") return undefined
+        isStatic = extractModifiersFromNode(current).isStatic
+      } else if (current.type === "public_field_definition") {
+        isStatic = extractModifiersFromNode(current).isStatic
+      } else if (current.type === "class_static_block") {
+        isStatic = true
+      } else if (
+        RECEIVER_FUNCTION_SCOPES.has(current.type) &&
+        current.type !== "arrow_function"
+      ) {
+        // A non-arrow function establishes its own `this`; climbing past it would attribute
+        // the receiver to a class the row is not about.
+        return undefined
+      }
+    }
+    return undefined
+  }
+
   /** `this` is lexical through arrows, but ordinary functions and object methods rebind it. */
   private thisFieldOwner(node: Node): string | null {
     let isStatic = false
@@ -9535,6 +9605,34 @@ class TypeScriptAnalysisRunner {
       callee.childForFieldName("object") ?? callee.namedChild(0),
     )
     if (!object) return undefined
+    // C12 THE `this` RECEIVER — `this.name`, `this.repo.save()`.
+    //
+    // THE GAP THIS CLOSES, measured on the `#816` fixture. A tree-sitter-typescript parse of
+    // `class Greeter { private name = "x"; greet() { return this.name } }` gives the receiver
+    // object node the type `this` — a DEDICATED node type, not an `identifier`. So every branch
+    // below declined, `receiverOwnerType` returned undefined, and the row was stamped
+    // `typescriptUnresolvedReceiver` and WITHDRAWN (`withdrawn-unproven-receiver`): a `uses` row
+    // from `Greeter.greet` whose owner the syntax states outright.
+    //
+    // The proof is `classMemberNames`, the SAME set the C8 class-static branch uses: the
+    // enclosing class must DECLARE that member, so a `this` read of a name the class does not
+    // declare keeps no owner (precision over coverage — the store acts on the owner).
+    if (object.type === "this") {
+      const prop =
+        callee.childForFieldName("property") ?? callee.namedChild(callee.namedChildCount - 1)
+      const owner = this.enclosingClassForThis(callee)
+      if (
+        owner &&
+        prop &&
+        (prop.type === "property_identifier" ||
+          prop.type === "identifier" ||
+          prop.type === "private_property_identifier")
+      ) {
+        const members = facts.classMemberNames.get(owner.type)
+        if (members?.has(prop.text)) return { type: owner.type, evidence: "this" }
+      }
+      return undefined
+    }
     if (object.type === "identifier") {
       // THE SCOPED LOOKUP. The binding of this name VISIBLE FROM THE ROW'S OWN SCOPE — a name
       // bound in a SIBLING function is not this row's binding, and reading it would state a
