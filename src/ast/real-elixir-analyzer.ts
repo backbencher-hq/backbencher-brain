@@ -2785,8 +2785,24 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     // look for the struct's documentation.
     const structMeta = currentScope.symbol?.metadata as Record<string, unknown> | undefined
     if (structMeta !== undefined) {
-      if (node.type === "defexception") structMeta.isException = true
-      else structMeta.hasStruct = true
+      // WHICH MACRO THIS IS COMES FROM THE CALL TARGET, NOT FROM `node.type`. `defstruct` and
+      // `defexception` are KERNEL MACROS, so the grammar has no node type for either: the pinned
+      // tree-sitter-elixir.wasm (235 node types) declares `call`, `identifier` and `struct`, and
+      // NEITHER `defstruct` NOR `defexception`. The previous test compared `node.type` against
+      // the literal "defexception", which a parse can never produce — so the exception half was
+      // dead and every defexception module was published with `hasStruct` instead of
+      // `isException`. The reachable, spelling-independent reading is the identifier the call
+      // names (the node this processor was dispatched on, `t === "defstruct" || t === "defexception"`,
+      // in the `call` branch). Anything else routed here is not an exception.
+      const macroName = this.findChild(node, (c) => c?.type === "identifier")?.text ?? ""
+      // `defexception` IS a struct — the Kernel macro injects `defstruct` plus the
+      // exception callbacks — so the struct marker is true for BOTH macros and the fixture
+      // contract (`defexception-forms` pins `meta.hasStruct` on the exception module) is the
+      // one thing about this that was already right. `isException` is the ADDITIONAL fact, and
+      // before this fix it was unreachable: every exception module was published as a plain
+      // struct and nothing could tell the two apart.
+      structMeta.hasStruct = true
+      if (macroName === "defexception") structMeta.isException = true
       if (ctx.pendingDoc) {
         const ownerSym = currentScope.symbol
         if (ownerSym !== undefined) {

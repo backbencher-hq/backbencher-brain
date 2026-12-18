@@ -978,9 +978,24 @@ function importedValueBindingNames(root: Node): Set<string> {
   const names = new Set<string>()
   const walk = (node: Node | null): void => {
     if (!node) return
-    if (node.type === "type_only_import" || node.type === "import_statement") {
-      // fall through to the children; `import type` marks the SPECIFIER, not the statement
-    }
+    // ── THE STATEMENT-LEVEL `import type` IS A TOKEN, NOT A NODE ──────────────────────────────
+    // This branch used to read `node.type === "type_only_import"`, a type the pinned grammar does
+    // not declare (wasm/tree-sitter-typescript.wasm: 385 node types — `import_statement`,
+    // `import_clause`, `import_specifier`, `namespace_import`, `import_alias` are present;
+    // `type_only_import` is not, and no parse can produce it). It was written to "fall through to
+    // the children" for a type-only import, and that is exactly why it was harmless-but-dead: the
+    // walk below descends EVERY node unconditionally, so there was nothing for the arm to do even
+    // with the right spelling.
+    //
+    // The fact it was reaching for — `import type { T } from "m"` — is real and is read from its
+    // real node: an ANONYMOUS `type` token, a direct child of `import_statement` and a sibling of
+    // `import_clause`, which `isTypeOnlyImport` (above) already reads by token index, and the
+    // per-specifier inline form `import { type A, B }` by `isTypeOnlySpecifier`. Both are used
+    // where the flag actually changes an edge (`extractImportRelationships`).
+    //
+    // A statement-level type-only import is DELIBERATELY still counted here: this set answers
+    // "did this file bind the name through an import", and a type-only binding costs nothing
+    // because a receiver root is a VALUE position — `import type { T }` can never appear there.
     if (node.type === "import_specifier" || node.type === "namespace_import") {
       const alias = node.childForFieldName("alias")
       const name = node.childForFieldName("name") ?? node.namedChild(0)

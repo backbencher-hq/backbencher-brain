@@ -3835,10 +3835,19 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
           const ids = this.filterChildren(poi, (c) => c.type === "identifier")
           note(ids.length > 0 ? ids[ids.length - 1].text : undefined)
         }
-      } else if (n.type === "module_defn" || n.type === "namespace_defn" || n.type === "named_module") {
+      } else if (n.type === "module_defn" || n.type === "namespace" || n.type === "named_module") {
         // A FILE-DECLARED `Console` shadows the BCL one for that file. `module Console = …` is a
-        // `module_defn`/`named_module`; `namespace Console` is a `namespace_defn`. Both spellings
+        // `module_defn`/`named_module`; `namespace Console` is a `namespace`. Both spellings
         // are read because the two forms reach the tree as different nodes (probe-console.mts).
+        //
+        // The `namespace` branch was written `namespace_defn`, which the pinned grammar
+        // (wasm/tree-sitter-fsharp.wasm, 544 node types) does not declare — its sibling
+        // `module_defn` DOES exist, which is exactly why the invented name went unnoticed:
+        // the branch looked like the family rather than like a typo. Measured on
+        // `namespace Console` + `module M = let x = 1`, the parse emits
+        // `namespace > long_identifier > identifier` with no `*_defn` wrapper, so the old
+        // spelling made this arm dead and a `namespace Console` declaration invisible to the
+        // set — the shadowing it exists to record went unrecorded.
         const d = this.findDescendant(n, (c) => c.type === "long_identifier" || c.type === "identifier", 3)
         note(d?.text.split(".")[0])
       } else if (n.type === "function_or_value_defn" || n.type === "value_declaration") {
