@@ -5121,6 +5121,144 @@ function applyContainsLineHint(
   return containsRows.length
 }
 
+/**
+ * Module locality from the STORE's own file census.
+ *
+ * Mirrors the analyzer's rule (`real-python-analyzer.ts`, `projectModuleLocalityOf`) but reads
+ * `brain_file` instead of a parse-time project index — because on an incremental run the parse-time
+ * index only holds the files that run touched, while the store holds every file the project has
+ * ever indexed. The verdict is therefore at least as strong as the analyzer's and strictly stronger
+ * on an incremental run.
+ *
+ * `"project-local"` when a dotted module names a path suffix of an indexed file (`a` -> `a.py`,
+ * `pkg.mod` -> `pkg/mod.py`, `pkg` -> `pkg/__init__.py`). `"unknown"` when only a bare stem or
+ * directory matches (unproven). `"third-party"` otherwise.
+ */
+function storeModuleVerdict(paths: string[]): (module: string) => "project-local" | "third-party" | "unknown" {
+  const normalized: string[] = []
+  const stems = new Set<string>()
+  const dirSegments = new Set<string>()
+  for (const raw of paths) {
+    let m = ""
+    for (let i = 0; i < raw.length; i++) m += raw[i] === "\\" ? "/" : raw[i]
+    if (m.length === 0) continue
+    normalized.push(m)
+    const slash = m.lastIndexOf("/")
+    const base = slash >= 0 ? m.slice(slash + 1) : m
+    const dot = base.lastIndexOf(".")
+    if (dot > 0) {
+      const stem = base.slice(0, dot)
+      if (stem.length > 0) stems.add(stem)
+    }
+    if (slash > 0) {
+      const dir = m.slice(0, slash)
+      const dSlash = dir.lastIndexOf("/")
+      dirSegments.add(dSlash >= 0 ? dir.slice(dSlash + 1) : dir)
+    }
+  }
+  const PY_EXTS = [".py", ".pyi", ".pyw"]
+  const hasPathSuffix = (suffix: string): boolean => {
+    for (const p of normalized) {
+      for (const ext of PY_EXTS) {
+        if (p === suffix + ext || p.endsWith(`/${suffix}${ext}`) || p.endsWith(`/${suffix}/__init__${ext}`)) return true
+      }
+    }
+    return false
+  }
+  return (module: string): "project-local" | "third-party" | "unknown" => {
+    const m = String(module ?? "").trim()
+    if (m === "" || m.startsWith(".")) return "unknown"
+    const segments = m.split(".").filter((seg) => seg.length > 0)
+    if (segments.length === 0) return "unknown"
+    // A SINGLE-SEGMENT MODULE IS THE WHOLE SUFFIX. The analyzer had a 2-segment floor here and it
+    // marked every top-level module (`from a import x`) as unproven, which is the same defect this
+    // function's sibling fix records; the floor is the segment count, minimum one.
+    const floor = segments.length === 1 ? 1 : 2
+    for (let k = segments.length; k >= floor; k--) {
+      if (hasPathSuffix(segments.slice(segments.length - k).join("/"))) return "project-local"
+    }
+    const root = segments[0]!
+    if (stems.has(root) || dirSegments.has(root)) return "unknown"
+    return "third-party"
+  }
+}
+
+/**
+ * REFUTE AN EXTERNAL CLAIM THE STORE CAN DISPROVE.
+ *
+ * THE DEFECT (measured 2026-12-17, m65's python lane). A call to a symbol the project declares in
+ * its own file was stored as EXTERNAL and never bound:
+ *
+ *   calls | target_external: ref_target_py | isExternalTarget: true
+ *         | externalReason: "imported-name" | bindingPolicy: "refused-external-claim"
+ *
+ * `ref_target_py` lives in `a.py`, which this project indexes.
+ *
+ * WHY THE ANALYZER GOT IT WRONG, AND WHY IT CANNOT ALWAYS KNOW BETTER. The python lane suppresses
+ * the stamp only when `projectModuleVerdict(specifier)` is `project-local`, and that verdict needs
+ * a COMPLETE parse-time project index. An incremental run builds one from the files it was handed,
+ * so the verdict answers `unknown` — honest for what that run could see, and `unknown` does not
+ * suppress. `parallel-indexer.ts` records the trade-off deliberately: a second discovery pass would
+ * have to re-implement `.bbignore` and `.git` boundaries, and duplicating that is worse than an
+ * under-enriched incremental run. That reasoning is about the ANALYZER and it is right.
+ *
+ * WHAT CHANGED IS THAT THE STORE CAN NOW PROVE IT. The analyzer lacked the evidence; the store has
+ * it — `brain_file` holds every indexed path, so a module named by a specifier can be tested for
+ * project locality without a parse. `brain_import.is_external` is NOT used as the evidence because
+ * it is written by the same partial run and carries the same wrong answer (measured: `a` reads
+ * `is_external = 1` on the incremental path and `0` on the full one).
+ *
+ * WHAT THIS DOES **NOT** DO. It never invents a target. It clears only the external MARKER, so the
+ * row becomes an ordinary unresolved row that every resolution arm may then examine — and if no arm
+ * can bind it, it stays unresolved, which is the honest state. It acts only on an unambiguous
+ * `project-local` verdict: `unknown` leaves the claim alone, because a claim may not be refuted by
+ * absence of proof.
+ */
+export function refuteUnprovableExternalClaims(
+  rawDb: { run(sql: string, params?: any[]): { changes?: number } | undefined; prepare: (sql: string) => any },
+  projectId: string,
+): { examined: number; refuted: number } {
+  const claimed = rawDb
+    .prepare(
+      `SELECT id AS id, json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec
+         FROM brain_relationship
+        WHERE project_id = ? AND target_symbol_id IS NULL
+          AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1
+          AND json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') IS NOT NULL`,
+    )
+    .all(projectId) as Array<{ id: string; spec: string | null }>
+  if (claimed.length === 0) return { examined: 0, refuted: 0 }
+
+  const paths = (rawDb
+    .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as Array<{ p: string | null }>)
+    .map((r) => String(r.p ?? ""))
+    .filter((p) => p.length > 0)
+  if (paths.length === 0) return { examined: claimed.length, refuted: 0 }
+
+  const verdict = storeModuleVerdict(paths)
+  const clear = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(
+              json_remove(
+                json_remove(
+                  json_remove(COALESCE(metadata, '{}'), '$.isExternalTarget'),
+                  '$.externalReason'),
+                '$.externalProof'),
+              '$.externalClaimRefuted',
+              'the specifier names a module this project indexes (brain_file census), so the analyzer''s external claim is contradicted by the store''s own file evidence')
+      WHERE id = ?`,
+  )
+  let refuted = 0
+  for (const row of claimed) {
+    const spec = String(row.spec ?? "")
+    if (spec.length === 0) continue
+    if (verdict(spec) !== "project-local") continue
+    refuted += Number((clear.run(row.id) as any)?.changes ?? 0)
+  }
+  return { examined: claimed.length, refuted }
+}
+
 export function declareAnalyzerAssertedExternals(
   rawDb: {
     prepare: (sql: string) => {
@@ -9946,6 +10084,17 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     `)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_src`)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_pick`)
+
+    // A refuted external claim must be cleared BEFORE the name arms and the owner channel
+    // below re-examine the row, otherwise the marker keeps a bindable row out of every pass.
+    try {
+      const refuted = refuteUnprovableExternalClaims(rawDb as any, projectId)
+      if (refuted.refuted > 0) {
+        log.debug("refuted analyzer external claims the store disproves", { examined: refuted.examined, refuted: refuted.refuted })
+      }
+    } catch (e: any) {
+      log.warn("external-claim refutation failed", { error: e?.message })
+    }
 
     // ── THE SHARED RESOLVERS, ON THE FULL PASS TOO ───────────────────────────
     //
@@ -15358,6 +15507,12 @@ export async function runBoundedPostProcessing(
       // batch so a widely imported module cannot exhaust SQLite's parameter limit.
       for (let i = 0; i < resolutionFileIds.length; i += 400) {
         const sourceFileIds = resolutionFileIds.slice(i, i + 400)
+        // Same refutation on the bounded path: an incremental run's project index is a
+        // subset, so its analyzer's locality verdict answers `unknown` for a module the
+        // store holds as internal. See `refuteUnprovableExternalClaims`.
+        try {
+          refuteUnprovableExternalClaims(rawDb as any, projectId)
+        } catch {}
         const named = resolveNameTargets(rawDb as any, projectId, { sourceFileIds })
         const dotted = resolveDottedTargets(rawDb as any, projectId, { sourceFileIds })
         const imports = resolveImportTargets(rawDb as any, projectId, { onlySourceFileIds: sourceFileIds })
