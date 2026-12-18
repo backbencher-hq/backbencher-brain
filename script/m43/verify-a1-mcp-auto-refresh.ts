@@ -192,7 +192,12 @@ async function main() {
     }
     // After release the same read repairs and reflects (lock no longer blocks).
     const after = await run("bb_search", { query: "beta" }, ctx)
-    check("4: after release the read auto-refreshes normally", /auto-refreshed 1 file in \d+ms/.test(after) && !/[STALE]/.test(after), after.slice(0, 160))
+    // `/\[STALE\]/`, NOT `/[STALE]/`. The unescaped form is a CHARACTER CLASS — it matches a single
+    // `S`, `T`, `A`, `L` or `E` — so `!/[STALE]/.test(answer)` asked "does this answer avoid all five
+    // letters", false for any English sentence. The arm could never pass, and it reported the failure
+    // as the text it was handed. Measured: `auto-refreshed 1 file in 2069ms` WAS present in the real
+    // answer while the arm sat red.
+    check("4: after release the read auto-refreshes normally", /auto-refreshed 1 file in \d+ms/.test(after) && !/\[STALE\]/.test(after), after.slice(0, 160))
     rmSync(fixture, { recursive: true, force: true })
   }
 

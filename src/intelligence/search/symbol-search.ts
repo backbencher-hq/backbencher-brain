@@ -209,8 +209,23 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
   // Ranking: phase score, then production before tests, then complexity, then a
   // locale-INDEPENDENT path/name tie-break. `localeCompare` was locale-
   // dependent, so the same query could page differently on two machines.
-  const folded = unicodeQuery ? query.toLowerCase() : query
-  const score = (name: string) => (name.toLowerCase() === folded ? 3 : name.toLowerCase().startsWith(folded) ? 2 : 1)
+  // THE FOLD MUST APPLY TO BOTH SIDES, INCLUDING ON THE ASCII PATH.
+  //
+  // `folded` was lowercased ONLY for a non-ASCII query; on the ASCII path it kept the caller's
+  // spelling, while `score` still lowercased the candidate NAME. So the comparison was
+  // `name.toLowerCase() === "Task"`, which is false for the one match that matters — the exact one.
+  // MEASURED on the rake corpus (140 symbols matching `Task`):
+  //     search "task"  -> `Task [class]` at rank 2 of 200
+  //     search "Task"  -> the same symbol at rank 25 of 200
+  // The asymmetry is invisible to a caller who happens to type lowercase, and it broke
+  // `verify-a4-corpus`, whose whole subject is "does a read find the real class Task" at limit 3.
+  // Both sides are now folded by the same rule, so an exact name outranks a prefix, which outranks
+  // an interior match, whatever case the query was typed in.
+  const folded = query.toLowerCase()
+  const score = (name: string) => {
+    const lower = name.toLowerCase()
+    return lower === folded ? 3 : lower.startsWith(folded) ? 2 : 1
+  }
   kept.sort((a, b) => {
     return (
       score(b.name) - score(a.name) ||

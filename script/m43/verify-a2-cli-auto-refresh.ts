@@ -128,7 +128,12 @@ async function main() {
       edit(cliFix); edit(mcpFix)
       const cliOut = cli("search", "beta", "--dir", cliFix)
       const mcpOut = (await handlers["bb_search"]({ query: "beta" }, mcpCtx)).content[0].text
-      check("3: CLI listing auto-refreshes (declared)", /auto-refreshed 1 file in \d+ms/.test(cliOut.stdout) && !/[STALE]/.test(mcpOut), cliOut.stdout.slice(0, 160))
+      // `/\[STALE\]/`, NOT `/[STALE]/`. The unescaped form is a CHARACTER CLASS — it matches a
+      // single `S`, `T`, `A`, `L` or `E` — so `!/[STALE]/.test(answer)` asked "does this answer avoid
+      // all five letters", false for any English sentence. The arm could never pass, and it reported
+      // the failure as the text it was handed. Measured: `auto-refreshed 1 file in 2069ms` WAS
+      // present in the real answer while the arm sat red.
+      check("3: CLI listing auto-refreshes (declared)", /auto-refreshed 1 file in \d+ms/.test(cliOut.stdout) && !/\[STALE\]/.test(mcpOut), cliOut.stdout.slice(0, 160))
       check("3: MCP listing auto-refreshes (declared)", mcpOut.includes("auto-refreshed") && mcpOut.includes("no results"), mcpOut.slice(0, 200))
       check("3: parity — same decision on the same fixture state", /auto-refreshed 1 file in \d+ms/.test(cliOut.stdout) && mcpOut.includes("auto-refreshed"), "both surfaces declared a repair")
       // Content mode routes CLI through the SAME MCP handler (M40.A7); the
