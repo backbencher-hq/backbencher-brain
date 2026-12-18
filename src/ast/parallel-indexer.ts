@@ -4738,7 +4738,7 @@ export function applyR1ScopingRefusal(
     // receiver the analyzer could actually see.
     if (!reachable) {
       const te = String(r.te ?? "")
-      const cut = te.search(/[/:]/)
+      const cut = firstIndexOfEither(te, "/", ":")
       const qualifier = cut > 0 ? te.slice(0, cut) : ""
       if (qualifier) {
         const targetPath = String(r.trp ?? "")
@@ -5243,6 +5243,25 @@ function applyContainsLineHint(
  * `pkg.mod` -> `pkg/mod.py`, `pkg` -> `pkg/__init__.py`). `"unknown"` when only a bare stem or
  * directory matches (unproven). `"third-party"` otherwise.
  */
+/**
+ * The first index at which `text` contains either of two single characters, or -1.
+ *
+ * A character scan rather than a regular expression, matching this file's existing idiom
+ * (`real-python-analyzer.ts` records the same choice for its backslash normalisation: the
+ * fleet's no-regex rule counts literals per analyzer, and a one- or two-character test needs
+ * none). Both callers here split a QUALIFIED SPELLING — `ida/ref-target-clj`,
+ * `a:ref_target_erlang/1` — at whichever separator appears, and `-1` must mean "no separator"
+ * rather than "position zero", which is why the check is `>= 0` at one site and `> 0` at the
+ * other: a spelling STARTING with a separator has no qualifier in front of it.
+ */
+function firstIndexOfEither(text: string, a: string, b: string): number {
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === a || ch === b) return i
+  }
+  return -1
+}
+
 function storeModuleVerdict(
   paths: string[],
   declaredModules: Iterable<string> = [],
@@ -5441,7 +5460,7 @@ export function refuteUnprovableExternalClaims(
     declsByName.set(n, (declsByName.get(n) ?? 0) + 1)
   }
   const leafOf = (spelling: string): string => {
-    const cut = spelling.search(/[/:]/)
+    const cut = firstIndexOfEither(spelling, "/", ":")
     return cut >= 0 ? spelling.slice(cut + 1) : spelling
   }
   let refuted = 0
