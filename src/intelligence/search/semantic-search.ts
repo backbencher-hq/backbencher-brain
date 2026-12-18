@@ -422,16 +422,28 @@ function hasBlobColumn(raw: any): boolean {
  * sparse rows as readable coverage again.
  *
  * `embedding_model <> 'tfidf-v1'` is the sparse exclusion (the model LABEL, never the
- * width). A dense row is readable when it has a blob OR a non-empty JSON vector — the two
- * representations `readRowVector` accepts. `DENSE_READABLE_JSON_ONLY_SQL` covers the blob
- * column being absent (an index not yet opened read-write, or the M50 M2 mutation) so the
- * predicate reduces to the JSON arm instead of throwing on an unknown column.
+ * width). A dense row is readable when it has a blob OR a NON-EMPTY, PARSEABLE JSON vector
+ * — the two representations `readRowVector` accepts. `DENSE_READABLE_JSON_ONLY_SQL` covers
+ * the blob column being absent (an index not yet opened read-write, or the M50 M2 mutation)
+ * so the predicate reduces to the JSON arm instead of throwing on an unknown column.
+ *
+ * `json_valid(...)` IS PART OF READABILITY, AND ITS ABSENCE WAS A MEASURED DEFECT. Testing
+ * only `embedding_vector <> ''` accepts a row whose text is not JSON at all — measured on
+ * the M13 A3 adversarial store, where a row carrying `{not valid json` at the query's own
+ * model and width was counted (`comparable=4`) but could never be compared, because
+ * `readRowVector` parses the text and rejects it (`scanned=3`). A count that reports a row
+ * the scan cannot read is the exact drift this predicate exists to prevent; the fix is to
+ * make the predicate ask what the reader asks. This does NOT narrow the population the
+ * SCAN walks — `readRowVector` already rejected that row — it stops the COUNT from claiming
+ * it. Dimension is deliberately not tested here: it is a bind parameter at the count sites,
+ * and a row with a valid vector of the wrong width is excluded by the model/width predicates
+ * those sites already carry.
  * The constants are top-level so `script/xl/verify-sem2-all-sites.ts` can resolve the
  * named predicate at every count site — a named predicate is the fix, and the gate must
  * still be able to see the readability test through it.
  */
-export const DENSE_READABLE_SQL = "(embedding_model <> 'tfidf-v1' AND (embedding_blob IS NOT NULL OR embedding_vector <> ''))"
-export const DENSE_READABLE_JSON_ONLY_SQL = "(embedding_model <> 'tfidf-v1' AND embedding_vector <> '')"
+export const DENSE_READABLE_SQL = "(embedding_model <> 'tfidf-v1' AND (embedding_blob IS NOT NULL OR (embedding_vector <> '' AND json_valid(embedding_vector))))"
+export const DENSE_READABLE_JSON_ONLY_SQL = "(embedding_model <> 'tfidf-v1' AND embedding_vector <> '' AND json_valid(embedding_vector))"
 
 type SymbolRow = {
   id: string
