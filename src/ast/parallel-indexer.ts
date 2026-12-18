@@ -15384,11 +15384,6 @@ export async function runBoundedPostProcessing(
       // of a script and not of the index. A resolver that no production path calls resolves
       // nothing, and reporting its number as a fix is the exact failure mode this campaign keeps
       // finding in other people's work.
-      applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
-      // The same file-claim arm the full path runs, wired to BOTH paths for the reason the
-      // markdown arm above records: a resolver reachable from one index path only is a
-      // correct answer nobody reaches.
-      applyFileClaimResolution(rawDb as any, projectId, _log)
       const overrides = reconcilePhpProjectOverrides(rawDb as any, projectId)
       const types = reconcilePhpTypeTargets(rawDb as any, projectId)
       const functions = reconcilePhpFunctionTargets(rawDb as any, projectId)
@@ -15578,6 +15573,22 @@ export async function runBoundedPostProcessing(
       if (boundedGateStats.unbound > 0) {
         _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
       }
+      // ── ORDER FIX (2026-12-17): THE REFERENT RESOLVERS RUN AFTER THE GATES ────
+      //
+      // `applyFileClaimResolution`'s own contract says "It runs AFTER `applyP02BindingGates` on
+      // both paths, deliberately. Gate 1 withdraws a binding whose target lives in a non-code
+      // language, and a document file's identity symbol IS such a target, so running before the
+      // gate would have every binding withdrawn on the next pass." The full path obeys that.
+      // The BOUNDED path did not — it called both resolvers ~200 lines earlier, BEFORE the
+      // gates — so a refresh bound a markdown `uses` edge to its document symbol and then had
+      // the gate withdraw it, storing `refused-non-code-target-language` where a full index of
+      // the same source stores a BOUND row. Measured on the two-file markdown fixture:
+      //   full    uses|a.md -> bound
+      //   refresh uses|a.md -> refused-non-code-target-language
+      // That is the parity defect m65 reports for markdown, and it is a consequence of call
+      // order rather than of either arm being wrong.
+      applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
+      applyFileClaimResolution(rawDb as any, projectId, _log)
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
     }
