@@ -56,10 +56,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "ec42714fb0b466b6bfe30c0151806b780691f2b1",
+  "currentCommit": "48c821aa5760925a3ee4b55e548351928b527096",
   "verifierCommand": "npx tsx script/m61/verify-orphan-gates.ts",
   "evidenceFile": "V5.json",
-  "generatedAt": "2026-12-17T23:29:10.492Z",
+  "generatedAt": "2026-12-18T02:46:37.619Z",
   "census": {
     "verifiers": 803,
     "wiredByNpmScripts": 489,
@@ -120,7 +120,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:29:10.493Z",
-    "contentSha256": "565fce45342ff8b33bf3462c96f6d2df9bee4658c3e3676c4f0ac657cec76dea"
+    "sealedAt": "2026-12-18T02:46:37.619Z",
+    "contentSha256": "e5238d509c1f9ed58f03f175ba5f74627f8a23de6e495625090515a12638779a"
   }
 }
