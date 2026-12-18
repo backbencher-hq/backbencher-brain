@@ -100,7 +100,7 @@ async function walk(): Promise<Found> {
       let content: string
       try { content = readFileSync(abs, "utf8") } catch { continue }
       found.files++
-      const tree = await parser!.parse(content, abs)
+      const tree = await parser!.parse(content)
       const root: any = tree!.rootNode
       // D-6: THE MISCLASSIFIER, and it was this instrument's own.
       //

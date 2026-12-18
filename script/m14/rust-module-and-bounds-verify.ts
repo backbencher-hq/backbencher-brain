@@ -115,7 +115,18 @@ async function main(): Promise<void> {
     // `RuntimeError: memory access out of bounds` inside `ts_parser__parse`. The tree is released the
     // moment both derivations are in hand.
     const parser = await getParser("rust")
+    // `parse()` CAN RETURN NULL, AND THE DERIVATIONS BELOW DEREFERENCE IT.
+    //
+    // web-tree-sitter returns `Tree | null`: a parse that fails to produce a tree is a real outcome,
+    // not a type-system pedantry. This script passed `tree.rootNode` straight through, so a null tree
+    // became a TypeError at runtime instead of a named failure in the report — and the type checker
+    // had been saying so (TS18047 x2). The guard reports the failure and skips the derivations,
+    // because a truth oracle derived from a missing tree would silently measure nothing.
     const tree = await parser.parse(content)
+    if (!tree) {
+      console.log("  SKIP: the rust parser returned no tree for this file — nothing to derive")
+      return
+    }
     const oracleMod = deriveRustModuleImportsTruth(tree.rootNode)
     const oracleBound = deriveRustGenericBoundRefsTruth(tree.rootNode)
     try { (tree as any).delete?.() } catch { /* already released */ }

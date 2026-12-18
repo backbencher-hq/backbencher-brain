@@ -276,7 +276,11 @@ const controls: Array<{ id: string; question: string; fired: boolean; detail: st
 }
 
 const deltaResolved = arms.fallThrough.resolved - arms.shipped.resolved
-const out = {
+// `out` GAINS A KEY AFTER THE LITERAL, so the literal's inferred type is not the whole shape.
+// The block above the literal is what the report is FOR; `correctness` is appended once the measurement
+// that produces it has run. Declaring an OPEN record keeps every key above checked on construction
+// while letting the later assignment be part of the same JSON document.
+const out: Record<string, unknown> & { correctness?: unknown } = {
   lang: LANG, ext: EXT,
   population: { files: wanted.length, parsed, failed, repos: recsByRepo.size },
   channelInputRows: inputRows,

@@ -323,7 +323,14 @@ const topOf: Record<string, Array<[string, number]>> = {}
 for (const [cls, m] of topTargets) topOf[cls] = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)
 
 if (JSON_OUT) {
-  const out: Record<string, unknown> = {
+  // `byType` IS A Record<string, Split>, NOT `unknown`.
+  //
+  // The container was annotated `Record<string, unknown>`, so every write into it
+  // (`out.byType[t] = perType.get(t) ?? emptySplit()`) was an index into `unknown` — TS18046 in all
+  // five wall-split instruments. The map it fills is already `Map<string, Split>` and `emptySplit()`
+  // already returns `Split`; the annotation contradicted both. Declaring the field's real type also
+  // makes the emitted JSON's shape checkable at the one place it is produced.
+  const out: Record<string, unknown> & { byType: Record<string, Split> } = {
     dumpRows, nullByteTargets, total: totals, byType: {},
     ownerReasons: Object.fromEntries([...ownerReasons].sort((a, b) => b[1] - a[1])),
     family: familyTable, kind: kindTable, topTargets: topOf,

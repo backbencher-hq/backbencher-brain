@@ -3559,7 +3559,10 @@ function selfTest(): { ok: boolean; failures: string[] } {
  * its falsifier carries a RUN and a stated OBSERVATION that would have failed. That is a floor, and
  * the report says so rather than claiming the clause is proved.
  */
-export type ClauseResult = { clause: 1 | 2 | 3 | 4; bar: string; ok: boolean; detail: string }
+// THE UNION MUST LIST EVERY CLAUSE THIS FILE EMITS. It said `1 | 2 | 3 | 4` while the results table
+// carried a `clause: 6` entry (R96's syntactic-kind coverage), so the emitted record did not match
+// its own declared type — a wrong declaration that `audit:script-typecheck` had been reporting.
+export type ClauseResult = { clause: 1 | 2 | 3 | 4 | 6; bar: string; ok: boolean; detail: string }
 
 /** The lens clause 3's "SAME population" is judged through: a fingerprint of THIS run's population. */
 export function populationFingerprint(rep: Report): string {
@@ -3648,11 +3651,23 @@ export type CauseRuling = {
  * values are excluded because no analyzer emits them, which is what `DERIVED_RELATIONSHIP_TYPES`
  * says and is the ONE thing that set is for.
  */
+/**
+ * The SYNTACTIC relationship kinds — every kind in `src/ast/types` that the graph's derived set does
+ * NOT claim.
+ *
+ * TWO ENUMS, ONE TEST. `RelationshipType` here comes from `src/ast/types`; the set being asked about
+ * is `ReadonlySet<GraphIntelligence.RelationshipType>`, a DIFFERENT enum from `src/ast/graph`. The
+ * call used to cast one enum's member to the other's type to make `has()` compile, which asserts a
+ * compatibility the two declarations do not have. Both are string enums over the same vocabulary, so
+ * the honest comparison is by VALUE: collect the derived spellings once and test the string.
+ */
+const DERIVED_KIND_SPELLINGS: ReadonlySet<string> = new Set(
+  Object.values(GraphIntelligence.DERIVED_RELATIONSHIP_TYPES).map((v) => String(v)),
+)
+
 export const SYNTACTIC_RELATIONSHIP_KINDS: ReadonlyArray<string> = [
   ...new Set(
-    Object.values(RelationshipType).filter(
-      (v) => !GraphIntelligence.DERIVED_RELATIONSHIP_TYPES.has(v as RelationshipType),
-    ),
+    Object.values(RelationshipType).filter((v) => !DERIVED_KIND_SPELLINGS.has(String(v))),
   ),
 ]
 
@@ -5401,7 +5416,15 @@ const control = selfTest()
   if (process.argv.includes("--self-test")) {
     const fp = populationFingerprint({ parsed: 120, files: Array(120), total: 999, admittedExts: ["toml"], index: null } as unknown as Report)
     const okRun = { run: "…incoming-gate.ts toml toml 120", wouldFail: "…an edge whose base IS declared in the corpus" }
-    const show: Array<{ name: string; want: boolean; causes: Map<string, number>; rulings: Record<string, CauseRuling> }> = [
+    // `residual` IS PART OF THE ARM, and the annotation omitted it.
+    //
+    // Most arms rely on the default at the call site (`a.residual ?? (a.causes.size > 0 ? 3 : 40)`),
+    // but K1/K2 and P2/P3 state one explicitly BECAUSE the value under test is the residual itself —
+    // a zero is not the same claim as an absent one. With the field missing from the annotation, the
+    // four arms that set it were excess-property errors and the read at the call site was an
+    // unknown-property error, so this file contributed 6 of the 110 errors in
+    // `audit:script-typecheck` while the runtime had always handled both shapes.
+    const show: Array<{ name: string; want: boolean; causes: Map<string, number>; rulings: Record<string, CauseRuling>; residual?: number }> = [
       // THE SHOW LIST HAD GONE STALE (R94). It carried the OLD `K no declared cause is vacuously
       // met` with `want: true` and NO residual — so it defaulted to residual 40 and demanded the
       // vacuous pass that R59 REMOVED. It printed `FAIL K -> REFUSED` on every `--self-test` run,

@@ -153,7 +153,11 @@ if (!existsSync(dbPath)) {
   report.dbPath = dbPath
   const { openDatabase } = await import("../../src/storage/db.node.ts")
   const db: any = (openDatabase as any)(dbPath)
-  const rowsOf = (sql: string, ...a: any[]) => { try { return db.prepare(sql).all(...a) } catch { return [] } }
+  // RETURN TYPE ANNOTATED: without it this returns `any`, which made `new Set(...)` infer
+  // `Set<unknown>` downstream and reject a numeric sort comparator two lines later. The query helper
+  // always yields row objects or an empty array (the catch swallows a missing table), so `any[]` is
+  // the honest type, and it types the whole chain rather than patching the comparator.
+  const rowsOf = (sql: string, ...a: any[]): any[] => { try { return db.prepare(sql).all(...a) } catch { return [] } }
 
   const all = rowsOf(`SELECT r.*, f.language AS file_lang, f.relative_path AS file_path
                         FROM brain_relationship r
@@ -171,9 +175,9 @@ if (!existsSync(dbPath)) {
     const at1 = callRows.some((r: any) => lineOf(r) === CALL_1_LINE)
     const at2 = callRows.some((r: any) => lineOf(r) === CALL_2_LINE)
     if (at1) ok(`1a. a <script>-originated \`calls\` edge lands on the line the call is written on (${CALL_1_LINE})`)
-    else fail(`1a. NO \`calls\` edge on line ${CALL_1_LINE}; lines seen: ${[...new Set(callRows.map(lineOf))].sort((a,b)=>a-b).slice(0,8).join(",")}`)
+    else fail(`1a. NO \`calls\` edge on line ${CALL_1_LINE}; lines seen: ${[...new Set(callRows.map((r: any) => Number(lineOf(r))))].sort((a: number, b: number) => a - b).slice(0, 8).join(",")}`)
     if (at2) ok(`1b. a second call on a DIFFERENT line lands on ITS line (${CALL_2_LINE}) — 1a cannot pass by luck`)
-    else fail(`1b. no \`calls\` edge on line ${CALL_2_LINE}; lines seen: ${[...new Set(callRows.map(lineOf))].sort((a,b)=>a-b).slice(0,8).join(",")}`)
+    else fail(`1b. no \`calls\` edge on line ${CALL_2_LINE}; lines seen: ${[...new Set(callRows.map((r: any) => Number(lineOf(r))))].sort((a: number, b: number) => a - b).slice(0, 8).join(",")}`)
 
     const withOffset = callRows.filter((r: any) => typeof offsetOf(r) === "number")
     if (withOffset.length > 0) {

@@ -30,9 +30,27 @@ CREATE TABLE brain_relationship (id TEXT PRIMARY KEY, project_id TEXT, source_sy
   target_external TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER,
   metadata TEXT);
 `
-const f = (id: string, rel: string) => `${PID}:f:${id}`
-const s = (id: string, fid: string, name: string, type: string, superTypes: string[] = []) =>
-  `${PID}:s:${id}`
+// THESE HELPERS TAKE AN ID AND NOTHING ELSE, because an id is all they produce.
+//
+// They used to be declared `f(id, rel)` and `s(id, fid, name, type, superTypes)` — the shape of a
+// row builder — while the body only interpolated `id`. Every one of the 48 `f("…")` call sites
+// passed a single argument, so the file did not typecheck (TS2554 ×48), and the 29 `s(...)` call
+// sites pass `null` for `superTypes` because a fixture row with no super-types has none
+// (TS2345 ×29). 77 of the 110 errors in `audit:script-typecheck` were this one file, and all of
+// them were the signature disagreeing with the use.
+//
+// The extra parameters are kept as OPTIONAL, IGNORED arguments rather than deleted from the call
+// sites: the values document what each synthetic row is meant to represent (owner file, name,
+// type, super-types), and a reader comparing a fixture row to the row the analyzer expects still
+// gets that. What changed is only the claim that the helper USES them — it never did.
+const f = (id: string, _rel?: string) => `${PID}:f:${id}`
+const s = (
+  id: string,
+  _fid?: string,
+  _name?: string,
+  _type?: string,
+  _superTypes?: string[] | null,
+) => `${PID}:s:${id}`
 const r = (id: string) => `${PID}:r:${id}`
 
 function build(): Database.Database {

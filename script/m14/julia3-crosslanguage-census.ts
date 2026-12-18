@@ -143,7 +143,8 @@ const { parseFile } = await import("../../src/ast/pool-worker")
 // ── A. does the ANALYZER ever emit metadata.ffi / bridgeMechanism / generatedFrom? ──
 // Read the analyzer's source text: a marker the writer keys on must be WRITTEN somewhere, and if no
 // julia emission site writes it then no julia row can ever satisfy the seam's declared-mechanism arm.
-import { readFileSync } from "node:fs"
+// `readFileSync` is already imported at the top of this file; the second import of it shadowed the
+// first and gave the module two declarations of the same name (TS2300 x2).
 const analyzerSrc = readFileSync(path.join(ROOT, "src/ast/real-julia-analyzer.ts"), "utf8")
 const analyzerMarkers = {
   "metadata.ffi": /\bffi\s*:/.test(analyzerSrc) || /\bffi:\s*1/.test(analyzerSrc),

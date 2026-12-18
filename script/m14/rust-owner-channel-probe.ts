@@ -281,7 +281,21 @@ const arms = [
   runArm("F·sealed, store link, + struct", poolsFor(buildStorePools, STRUCT)),
 ]
 
-const out = {
+// `out` GAINS A KEY AFTER THE LITERAL, so the literal's inferred type is not the whole shape.
+// `armsSelf` is appended once the measurement that produces it has run.
+//
+// The keys READ AFTER CONSTRUCTION are named EXPLICITLY. A bare `Record<string, unknown>` index
+// signature would have made `out.rows` resolve through the index to `unknown`, which is how a first
+// attempt at this turned one error into three: the widening must cover the late-added key without
+// erasing the types of the keys the console output already reads.
+const out: {
+  population: { files: number; parsed: number; failed: number; repos: number }
+  rows: { calls: number }
+  callsWithMethodSource: number
+  arms: unknown[]
+  controls: unknown[]
+  armsSelf?: unknown
+} = {
   population: { files: wanted.length, parsed, failed, repos: recsByRepo.size },
   rows: { calls: rows.filter((r) => r.label === "calls").length },
   callsWithMethodSource: rows.filter((r) => r.label === "calls" && r.ownerName !== null).length,

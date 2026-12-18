@@ -101,7 +101,7 @@ async function projectNameSets(): Promise<Map<string, Set<string>>> {
       try { if (statSync(abs).size > SIZE_CAP) continue } catch { continue }
       let content: string
       try { content = readFileSync(abs, "utf8") } catch { continue }
-      const tree = await parser!.parse(content, abs)
+      const tree = await parser!.parse(content)
       const res: any = analyzer.analyze(tree!.rootNode, content, abs)
       for (const s of res.symbols ?? []) names.add(String(s.name))
       tree!.delete?.()

@@ -191,7 +191,11 @@ async function main() {
       return Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]))
     })(),
     // ── THE TOP MULTI-OWNER TARGETS, so the floor is NAMED not averaged
-    topMultiOwner: [...multiOwner.entries()]
+    // `multiOwner` is a Set of TARGET NAMES; the owner SETS live in `ownersByTarget`. Reading
+    // `.entries()` off the set gave `[string, string]`, so `owners` spread a string into characters
+    // and `n` read `.size` off a string — the emitted JSON described the wrong collection entirely.
+    topMultiOwner: [...ownersByTarget.entries()]
+      .filter(([, s]) => s.size >= 2)
       .map(([t, s]) => ({ target: t, owners: [...s], n: s.size }))
       .sort((a, b) => b.n - a.n || a.target.localeCompare(b.target))
       .slice(0, 25),

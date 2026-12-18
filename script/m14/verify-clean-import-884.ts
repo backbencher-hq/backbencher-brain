@@ -13,6 +13,20 @@
 //
 // Usage: bun run script/m14/verify-clean-import-884.ts
 // Exits 1 on any failure. Writes no evidence artifacts.
+
+// THIS FILE MUST BE A MODULE, AND `export {}` IS WHAT MAKES IT ONE.
+//
+// `tsconfig.scripts.json` includes every `script/m14/**/*.ts` in ONE program. A file with no
+// import/export is a global SCRIPT, so its top-level declarations land in the shared global
+// scope — and this file declares `function check(...)`, which then collides with the same
+// name declared by any other marker-less script in the tree (TS2393 "Duplicate function
+// implementation", reported on BOTH files, neither of which mentions the other). Every other
+// script here that defines `check` also imports something, which is why only these two went red.
+//
+// Adding a module marker scopes the helper to this file. Nothing about the script's behaviour
+// changes: it is still run directly with `npx tsx`, and it still executes top-level statements.
+export {}
+
 const ROOT = process.cwd()
 const FIXTURE = "validation/m14/fixtures/clean/import-modules-alias-884.icl"
 const EXPECTATION = "validation/m14/fixtures/clean/import-modules-alias-884.expectation.json"

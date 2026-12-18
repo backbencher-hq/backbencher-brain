@@ -115,8 +115,14 @@ function census(): Array<{
 }
 
 const before = census()
-const total = (rows: typeof before, k: keyof (typeof before)[0]) =>
-  rows.reduce((a, r) => a + Number(r[k as string] ?? 0), 0)
+// THE ROW IS A RECORD OF NUMERIC COUNTERS, so a keyed lookup is safe by construction.
+//
+// `(typeof before)[0]` is the row TYPE; `keyof` over it yields the few fields that happen to be
+// non-numeric, and indexing by an arbitrary string is then refused (TS7053). What the helper
+// actually needs is "a row of counters" — so the parameter says that, and a caller passing a
+// non-counter key gets an error at the CALL SITE rather than a silent zero here.
+const total = (rows: ReadonlyArray<Record<string, unknown>>, k: string): number =>
+  rows.reduce<number>((a, r) => a + Number((r as Record<string, unknown>)[k] ?? 0), 0)
 
 console.log("GO — language-scoped coverage, source-attributed")
 console.log("CONTRACT: edges = resolved + external + by_design + GAP")

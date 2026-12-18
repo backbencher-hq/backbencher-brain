@@ -19404,7 +19404,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     return undefined
   }
   const scopeStack: { node: any; name: string; kind: string }[] = []
-  const stack: { node: any; exit?: boolean; restore?: string; hasRestore?: boolean }[] = [{ node: root }]
+  // `popLocals` IS PART OF THE FRAME. Four push sites set it (each escaping with `as any` because
+  // this declaration did not have the field), and the pop site reads it — so the type was narrower
+  // than the code in both directions. Widening it here is what lets the `as any` casts go.
+  const stack: { node: any; exit?: boolean; restore?: string; hasRestore?: boolean; popLocals?: boolean }[] = [{ node: root }]
   while (stack.length > 0) {
     const frame = stack.pop()!
     const node = frame.node
@@ -19495,7 +19498,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         // attributed to nothing because this branch skipped `frameBinders` (288 rows, the largest
         // `calls` class left). One exit frame both restores the frame and pops the map.
         const fbLocal = frameBinders.get(node.id)
-        stack.push({ node, exit: true, hasRestore: true, restore: currentFunction, popLocals: !!fbLocal } as any)
+        stack.push({ node, exit: true, hasRestore: true, restore: currentFunction, popLocals: !!fbLocal })
         currentFunction = nm && currentFunction ? `${currentFunction}.${nm}` : (nm ?? currentFunction)
         if (fbLocal) localsStack.push(fbLocal)
         scopeStack.push({ node, name: "local", kind: "namespace" })
@@ -19527,7 +19530,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           }
           if (params.size > 0) {
             localsStack.push(params)
-            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true })
           }
         }
       }
@@ -19540,7 +19543,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         const fb = frameBinders.get(node.id)
         if (fb) {
           localsStack.push(fb)
-          stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+          stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true })
         }
       }
     } else if (node.type === "operator_definition") {
@@ -19564,7 +19567,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const fb = frameBinders.get(node.id)
           if (fb) {
             localsStack.push(fb)
-            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true })
           }
         }
       }
@@ -19586,7 +19589,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const fb = frameBinders.get(node.id)
           if (fb) {
             localsStack.push(fb)
-            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true })
           }
         }
       }

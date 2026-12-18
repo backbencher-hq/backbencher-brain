@@ -76,7 +76,7 @@ async function indexTypes(): Promise<Map<string, RepoTypes>> {
       try { if (statSync(abs).size > SIZE_CAP) continue } catch { continue }
       let content: string
       try { content = readFileSync(abs, "utf8") } catch { continue }
-      const tree = await parser!.parse(content, abs)
+      const tree = await parser!.parse(content)
       const res: any = analyzer.analyze(tree!.rootNode, content, abs)
       // The MODULE NAME of this file, which is the qualifier a type reference carries.
       const modSym = (res.symbols ?? []).find((s: any) => String(s.kind) === "module")

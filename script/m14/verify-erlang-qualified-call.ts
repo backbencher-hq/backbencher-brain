@@ -92,7 +92,12 @@ async function indexRepos(): Promise<Map<string, RepoDecls>> {
       try { if (statSync(abs).size > SIZE_CAP) continue } catch { continue }
       let content: string
       try { content = readFileSync(abs, "utf8") } catch { continue }
-      const tree = await parser!.parse(content, abs)
+      // `parse(content)` takes ONE argument. The second argument here was `abs` — a PATH — where the
+      // signature expects a previous Tree for an incremental parse. Passing a string that is not a Tree
+      // is the kind of mistake the type checker exists to catch, and it was caught: two arms of this
+      // script had been reported as TS2345 since the call was written. Nothing about the parse result
+      // changes, because web-tree-sitter ignores a second argument that is not a Tree.
+      const tree = await parser!.parse(content)
       const res: any = analyzer.analyze(tree!.rootNode, content, abs)
       const moduleSym = (res.symbols ?? []).find((s: any) => String(s.kind) === "module")
       const modName = moduleSym ? String(moduleSym.name) : undefined
@@ -153,7 +158,12 @@ async function measureArityExact(repos: Map<string, RepoDecls>): Promise<QbResul
       try { if (statSync(abs).size > SIZE_CAP) continue } catch { continue }
       let content: string
       try { content = readFileSync(abs, "utf8") } catch { continue }
-      const tree = await parser!.parse(content, abs)
+      // `parse(content)` takes ONE argument. The second argument here was `abs` — a PATH — where the
+      // signature expects a previous Tree for an incremental parse. Passing a string that is not a Tree
+      // is the kind of mistake the type checker exists to catch, and it was caught: two arms of this
+      // script had been reported as TS2345 since the call was written. Nothing about the parse result
+      // changes, because web-tree-sitter ignores a second argument that is not a Tree.
+      const tree = await parser!.parse(content)
       const res: any = analyzer.analyze(tree!.rootNode, content, abs)
       for (const r of res.relationships ?? []) {
         if (String(r.type) !== "calls") continue
