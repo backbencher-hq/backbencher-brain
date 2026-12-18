@@ -148,6 +148,338 @@ function isFieldCall(name: string): boolean {
   return name === "childForFieldName" || name === "fieldNameForId" || name === "fieldIdForName"
 }
 
+/**
+ * Does this const declaration carry an explicit NODE-TYPE-SHAPED statement?
+ *
+ * The escape hatch for a const whose strings ARE node types but whose consumption the
+ * walker below cannot follow. Measured case: `PACKAGE_NAMESPACE_SUBTYPES` in
+ * real-r-analyzer.ts is read only as `...PACKAGE_NAMESPACE_SUBTYPES` into a Set that
+ * some OTHER file's code then `.has(...)`-tests, so no shape in this file names node
+ * types. Such a const declares itself, on the line directly above its declaration:
+ *
+ *   // GRAMMAR-AUDIT: NODE-TYPE-SHAPED <language> — <which comparison, where>
+ *
+ * A DECLARATION in the analyzer, not a name in a list in this script: the excuse has
+ * to live beside the strings it vouches for, and it has to name the consuming
+ * comparison. Returns the justification text (non-null = declared).
+ *
+ * Second accepted form, also declarative: an identifier ending `_NODE_TYPES_<LANG>`
+ * (`TYPE_NODE_TYPES_GO`) asserts the property in its own name. A name carrying
+ * TYPES/KINDS ALONE asserts nothing — that bare assertion is the defect this
+ * function exists to remove.
+ */
+export function declaredNodeTypeShaped(id: string, preceding: string[], language: string): string | null {
+  const marker = "GRAMMAR-AUDIT: NODE-TYPE-SHAPED"
+  // Any of the nearest comment lines may carry the marker: a declaration is allowed
+  // to wrap onto the line below it, and a two-line comment must still be readable.
+  const line = preceding.map((l) => l.trim()).reverse().find((l) => l.startsWith("//") && l.includes(marker))
+  if (line) {
+    const rest = line.slice(line.indexOf(marker) + marker.length).trim()
+    let i = 0
+    while (i < rest.length && (rest[i] === " " || rest[i] === ":" || rest[i] === "-" || rest[i] === "\u2014" || rest[i] === "\u2013" || rest[i] === "\t")) i++
+    const body = rest.slice(i).trim()
+    // Split the language off the justification at the first space/colon/dash. A
+    // plain first-space split is not enough: the em-dash separator may be preceded
+    // by a space, so the language token is trimmed before it is compared.
+    let cut = body.length
+    for (let k = 0; k < body.length; k++) {
+      const ch = body[k]
+      if (ch === " " || ch === ":" || ch === "\t" || ch === "\u2014" || ch === "\u2013") { cut = k; break }
+    }
+    const firstWord = body.slice(0, cut).trim()
+    const justification = body.slice(cut).replace(/^[\s:—–]+/, "").trim()
+    if (firstWord.toLowerCase() === language.toLowerCase() && justification.length > 0) return body
+    return null
+  }
+  const suffix = "_NODE_TYPES_" + language.toUpperCase().split("-").join("_")
+  if (id.endsWith(suffix) && id.length > suffix.length) return "identifier shape " + id
+  return null
+}
+
+/**
+ * Is this const NODE-TYPE-SHAPED — decided by HOW IT IS CONSUMED, not by its name.
+ *
+ * The rule this replaces asked only whether the identifier matched
+ * `^[A-Z_]*(TYPES|KINDS)[A-Z_]*$` and then collected EVERY string in the initializer.
+ * `real-erlang-analyzer.ts` is the measured cost: `BUILTIN_TYPES` holds Erlang
+ * LANGUAGE type names (`any`, `bitstring`, `pid`, `mfa`, ...) consumed only as
+ * `BUILTIN_TYPES.has(name)` on an identifier's text and copied into relationship
+ * metadata. No tree-sitter lookup ever touched them, so all 28 could not be dead
+ * branches — and the gate called all 28 dead.
+ *
+ * `id` is node-type-shaped when the file's own code puts it in that position:
+ *   - `id.has(x.type)` / `id.indexOf(x.type)` — its arguments are `.type` reads;
+ *   - or the name `id` was SPILLED / ALIASED into a holder whose uses are one of
+ *     those (`const A = C`, `const A = [..C]`, `new Set([..C])`, `new Set(C)`),
+ *     followed transitively by `collectNodeTypeConsumers`;
+ *   - or the declaration says so (`declaredNodeTypeShaped`).
+ *
+ * Deliberately NOT evidence: a `.has(identifierText)` argument. Erlang's
+ * `BUILTIN_TYPES.has(name)` and solidity's `ADDRESS_TYPES.has(only)` are that shape,
+ * and `ADDRESS_TYPES` holds a SOURCE-TEXT spelling (`address payable`) — a dispatch
+ * argument derived from the language's own table cannot make its members node types.
+ * Accepting that shape would re-create the name-guessing one level up.
+ */
+export function isNodeTypeShapedConst(
+  id: string,
+  typeConsumers: Set<string>,
+  preceding: string[],
+  language: string,
+): boolean {
+  if (typeConsumers.has(id)) return true
+  return declaredNodeTypeShaped(id, preceding, language) !== null
+}
+
+/**
+ * Which consts are NODE-TYPE-SHAPED — decided by how the file's CODE consumes them.
+ *
+ * The rule this replaces asked only whether an identifier matched
+ * `^[A-Z_]*(TYPES|KINDS)[A-Z_]*$` and then collected EVERY string in the initializer.
+ * `real-erlang-analyzer.ts` is the measured cost: `BUILTIN_TYPES` holds Erlang
+ * LANGUAGE type names (`any`, `bitstring`, `pid`, `mfa`, ...) consumed only as
+ * `BUILTIN_TYPES.has(name)` on an identifier's text and copied into relationship
+ * metadata. No tree-sitter lookup ever touched them, so none of the 28 could be a
+ * dead branch — and the gate called all 28 dead.
+ *
+ * A name is node-type-shaped only when it is a MODULE-LEVEL const whose initializer
+ * is a LITERAL COLLECTION (an array or `new Set([...])` of strings) AND it is used
+ * as a membership test on a node type: `X.has(x.type)` / `X.indexOf(x.type)`.
+ * A const that merely wraps such a table (`const A = C`, `const A = new Set([...C])`)
+ * inherits the shape transitively. Nothing is inferred from the identifier's spelling.
+ *
+ * Deliberately NOT evidence: a `.has(identifierText)` argument. Erlang's
+ * `BUILTIN_TYPES.has(name)` and solidity's `ADDRESS_TYPES.has(only)` are that shape,
+ * and `ADDRESS_TYPES` holds a SOURCE-TEXT spelling (`address payable`) — a dispatch
+ * argument derived from the language's own table cannot make its members node types.
+ * Accepting that shape would re-create the name-guessing one level up. The same rule
+ * keeps a local `const names = scope.memberNames` alias out: it is neither
+ * module-level nor a string literal collection.
+ */
+export function collectNodeTypeConsumers(
+  root: any,
+  declaration: (n: any) => { id: string; preceding: string[]; moduleLevel: boolean; literalCollection: boolean; declared: boolean } | null,
+): Set<string> {
+  const decls = new Map<string, { moduleLevel: boolean; literalCollection: boolean; declared: boolean }>()
+  const walkDecls = (n: any) => {
+    const d = declaration(n)
+    if (d) decls.set(d.id, { moduleLevel: d.moduleLevel, literalCollection: d.literalCollection, declared: d.declared })
+    for (let i = 0; i < n.namedChildCount; i++) walkDecls(n.namedChild(i))
+  }
+  walkDecls(root)
+
+  // A const is collectable only if it is BOTH module-level and a literal collection.
+  // A local alias to a runtime value (scope.memberNames) is neither, so its name is
+  // never even considered a table — and no other const's strings can leak in.
+  const collectable = (name: string): boolean => {
+    const d = decls.get(name)
+    return !!d && d.moduleLevel && d.literalCollection
+  }
+
+  // `.id` is the stable identity: web-tree-sitter hands back a FRESH wrapper object
+  // for every access, so `namedChild(0) === n` is always false. Comparing `.id` is
+  // what makes "this identifier is that member expression's object" true.
+  const membershipOnType = (n: any): boolean => {
+    const member = n.parent
+    if (member?.type !== "member_expression" || member.namedChild(0)?.id !== n.id) return false
+    const method = member.children[member.children.length - 1]?.text
+    if (method !== "has" && method !== "indexOf") return false
+    const call = member.parent
+    if (call?.type !== "call_expression") return false
+    // The argument is a `.type` READ, possibly through a coercion the analyzers use
+    // to keep the read a string: `.has(String(node.type ?? ""))`. Unwrapping a single
+    // call whose arguments contain a `.type` read is enough — the coercion does not
+    // change which vocabulary the set holds.
+    const readsType = (e: any): boolean => {
+      if (!e) return false
+      if (e.type === "member_expression" && e.children[e.children.length - 1]?.text === "type") return true
+      if (e.type === "call_expression") {
+        const args = e.namedChild(1)
+        if (args) for (let i = 0; i < args.namedChildCount; i++) if (readsType(args.namedChild(i))) return true
+        return false
+      }
+      // Coercions and nullish fallbacks wrap the read without changing which
+      // vocabulary is being tested: `node.type ?? ""`, `x.type as string`, `(x.type)`.
+      if (
+        e.type === "parenthesized_expression" || e.type === "as_expression" ||
+        e.type === "non_null_expression" || e.type === "binary_expression" ||
+        e.type === "ternary_expression"
+      ) {
+        for (let i = 0; i < e.namedChildCount; i++) if (readsType(e.namedChild(i))) return true
+      }
+      return false
+    }
+    return readsType(call.namedChild(1)?.namedChild(0))
+  }
+
+  const consumers = new Set<string>()
+  const feedsInto = new Map<string, Set<string>>()
+  const visit = (n: any) => {
+    if (n.type === "identifier" && collectable(n.text)) {
+      if (membershipOnType(n)) consumers.add(n.text)
+      // The name is only followed through the expression that CONTAINS it, up to the
+      // declarator that binds it — never by searching an arbitrary enclosing subtree.
+      let cur: any = n
+      for (let depth = 0; depth < 8; depth++) {
+        const up = cur.parent
+        if (!up) break
+        if (up.type === "variable_declarator" && initializerOf(up)?.id === cur.id) {
+          const holder = up.namedChild(0)
+          if (holder?.type === "identifier") {
+            const set = feedsInto.get(n.text) ?? new Set<string>()
+            set.add(holder.text)
+            feedsInto.set(n.text, set)
+          }
+          break
+        }
+        if (up.type === "statement_block" || FN_TYPES.has(up.type) || up.type === "class_body") break
+        cur = up
+      }
+    }
+    for (let i = 0; i < n.namedChildCount; i++) visit(n.namedChild(i))
+  }
+  visit(root)
+
+  // The declaration escape hatch: a const that declares itself node-type-shaped is
+  // one, even when nothing in this file tests it against `.type`. It is still bound
+  // by the structural facts above (module-level + literal collection), which the
+  // declaration callback has already applied before it can return `declared`.
+  for (const [name, d] of decls) if (d.declared && d.moduleLevel && d.literalCollection) consumers.add(name)
+
+  // `const A = C` where C is node-type-shaped makes A node-type-shaped too.
+  let widened = true
+  while (widened) {
+    widened = false
+    for (const [name, holders] of feedsInto) {
+      if (consumers.has(name)) continue
+      for (const h of holders) if (consumers.has(h)) { consumers.add(name); widened = true; break }
+    }
+  }
+  return consumers
+}
+
+/**
+ * The INITIALIZER of a `variable_declarator` — the `value` FIELD, not `namedChild(1)`.
+ *
+ * `namedChild(1)` is the initializer only when the declaration has no type
+ * annotation. With one it is the annotation: for
+ * `const TYPE_NODE_TYPES: ReadonlySet<string> = new Set([...])` the children are
+ * [identifier, type_annotation, new_expression], so every positional read of
+ * `namedChild(1)` saw a `type_annotation` and treated a real node-type table as a
+ * non-literal alias. That silently dropped groovy's TYPE_NODE_TYPES, zig's
+ * ENUM_MEMBER_NAME_NODE_TYPES and r's PACKAGE_NAMESPACE_SUBTYPES — all of which the
+ * file does test with `.has(x.type)`. The field is the grammar's own statement of
+ * which child is the value; the positional path stays only as a fallback.
+ */
+function initializerOf(declarator: any): any {
+  const byField = declarator.childForFieldName?.("value")
+  if (byField) return byField
+  const second = declarator.namedChild(1)
+  if (!second) return null
+  if (second.type === "type_annotation") return declarator.namedChild(2) ?? null
+  return second
+}
+
+/**
+ * The identifier SHAPE that makes a const a CANDIDATE for node-type collection.
+ *
+ * This is the pattern the old extractor used as a SUFFICIENT condition, and that is
+ * the defect: `BUILTIN_TYPES` matched it while holding Erlang LANGUAGE type names.
+ * It is kept only as a CANDIDATE FILTER — the set of consts worth asking the
+ * consumption question about — so this change cannot widen any lane's scope, and
+ * consumption (or an explicit declaration) decides within that set.
+ */
+const NODE_TYPE_CONST_NAME = /^[A-Z_]*(TYPES|KINDS)[A-Z_]*$/
+
+/**
+ * The consts in one analyzer that are NODE-TYPE-SHAPED, from the file's own structure.
+ *
+ * Three requirements, all structural, and each one closes a false positive measured
+ * on this repository:
+ *
+ *   1. the identifier is a CANDIDATE by name (`NODE_TYPE_CONST_NAME`) or carries an
+ *      explicit declaration. The name is a filter, never a verdict — it is exactly
+ *      the set the old extractor collected, so no lane's scope can widen;
+ *   2. the declaration is MODULE-LEVEL and its initializer is a LITERAL COLLECTION
+ *      (`["a","b"]` / `new Set([...])`). A local `const names = scope.memberNames`
+ *      is neither, which is what kept `addMemberNamesAndEnumConstants` out of java's
+ *      report and stopped the canary failing on `childForFieldName("name")`;
+ *   3. the file CONSUMES it as node types — `X.has(x.type)` / `X.indexOf(x.type)`,
+ *      possibly through a wrapper — or it declares itself (see
+ *      `declaredNodeTypeShaped`). This is what excludes erlang's `BUILTIN_TYPES`,
+ *      which is read only as `.has(name)`.
+ *
+ * Extraction from the chosen const's initializer is the caller's job and reads only
+ * `node.namedChild(1)`, so no string from anywhere else in the file can be attributed
+ * to it.
+ */
+export function collectNodeTypeShapedConsts(root: any, srcLines: string[], language: string): Set<string> {
+  // The three nearest non-blank source lines above a declaration — where a
+  // GRAMMAR-AUDIT: NODE-TYPE-SHAPED declaration is written. Continuation lines of a
+  // block comment are skipped so a marker cannot be missed or mis-read across one.
+  const precedingFor = (n: any): string[] => {
+    const out: string[] = []
+    for (let r = n.startPosition.row - 1; r >= 0 && out.length < 3; r--) {
+      const text = (srcLines[r] ?? "").trim()
+      if (text === "" || text.startsWith("*") || text.startsWith("/*") || text.startsWith("*/")) continue
+      out.push(text)
+    }
+    return out
+  }
+  // A MODULE-LEVEL const is a variable_declarator whose parent declaration is a
+  // direct child of the program — not one nested inside a function.
+  const isModuleLevel = (n: any): boolean => {
+    const decl = n.parent
+    if (!decl) return false
+    if (decl.type !== "lexical_declaration" && decl.type !== "variable_declaration") return false
+    return decl.parent?.type === "program"
+  }
+  // A LITERAL COLLECTION initializer: `["a","b"]` or `new Set(["a","b"])` (also
+  // `new Map([...])`). An alias to a runtime value is not one, and no string is read
+  // from it.
+  const isLiteralCollection = (val: any): boolean => {
+    if (!val) return false
+    const root = val.type === "new_expression" ? val.namedChild(val.namedChildCount - 1) : val
+    const seq = root?.type === "arguments" ? root.namedChild(0) : root
+    if (seq?.type !== "array") return false
+    let literal = true
+    const walk = (m: any) => {
+      if (!literal) return
+      if (m.type === "string") return
+      if (m.type === "array" || m.type === "comment") { for (let i = 0; i < m.namedChildCount; i++) walk(m.namedChild(i)); return }
+      if (m.type === "spread_element") { walk(m.namedChild(0)); return }
+      literal = false
+    }
+    for (let i = 0; i < seq.namedChildCount; i++) walk(seq.namedChild(i))
+    return literal
+  }
+  return collectNodeTypeConsumers(root, (n: any) => {
+    if (n.type !== "variable_declarator") return null
+    const idNode = n.namedChild(0)
+    if (idNode?.type !== "identifier") return null
+    const preceding = precedingFor(n)
+    const declared = declaredNodeTypeShaped(idNode.text, preceding, language) !== null
+    // A CANDIDATE by name, or one that declares itself node-type-shaped outright.
+    if (!NODE_TYPE_CONST_NAME.test(idNode.text) && !declared) return null
+    return {
+      id: idNode.text,
+      preceding,
+      moduleLevel: isModuleLevel(n),
+      literalCollection: isLiteralCollection(initializerOf(n)),
+      declared,
+    }
+  })
+}
+
+/**
+ * Function-like node types, used to know which AST node a `type` LOCAL belongs to
+ * (`typeBindingFacts`) and, in `collectNodeTypeConsumers`, where an expression's
+ * upward climb out of an initializer must stop. Module-level because both need it.
+ */
+const FN_TYPES = new Set([
+  "function_declaration", "function_expression", "arrow_function",
+  "method_definition", "method_declaration", "generator_function", "generator_function_declaration",
+])
+
 // Universal tree-sitter built-in node types present in every parse tree regardless of grammar.
 const UNIVERSAL_NODE_TYPES = new Set(["ERROR", "MISSING"])
 
@@ -380,15 +712,85 @@ export function selfTestGrammarAuditGate(): { passed: number; failures: string[]
   return { passed, failures }
 }
 
+/**
+ * Negatives for the EXTRACTOR (not the gate) — the half a pure function could not
+ * reach, and the half that produced the 28 erlang findings.
+ *
+ * The fixture is a real TypeScript source parsed with the same tree-sitter language
+ * the audit uses and run through `collectNodeTypeShapedConsts`, the SAME function the
+ * audit calls. That matters: a parallel reimplementation here could stay green while
+ * the extractor regressed, which is the failure mode this file already documents for
+ * the field oracle and for the markdown lane.
+ *
+ * The fixture contains both directions on purpose. A negative that only asserts
+ * "excluded" passes vacuously if the collector returns nothing at all, so the
+ * consumed const is asserted INCLUDED in the same run.
+ */
+export async function selfTestExtractor(tsParser: any): Promise<{ passed: number; failures: string[] }> {
+  const failures: string[] = []
+  let passed = 0
+  const check = (name: string, cond: boolean) => { if (cond) passed++; else failures.push(name) }
+
+  const fixture = [
+    "// The defect: a name matching *_TYPES that holds LANGUAGE type names, consumed",
+    "// only as a membership test on an identifier's TEXT — never against `.type`.",
+    "const BUILTIN_TYPES = new Set([",
+    '  "any", "bitstring", "pid", "mfa",',
+    "])",
+    "function useBuiltin(name: string): boolean {",
+    "  return BUILTIN_TYPES.has(name)",
+    "}",
+    "function useNodeType(kind: string): boolean {",
+    "  return BUILTIN_TYPES.has(kind)",
+    "}",
+    "// The control: a name-matching const that IS consumed against a `.type` read.",
+    "const NODE_KINDS = new Set([",
+    '  "class_declaration", "function_declaration",',
+    "])",
+    "function walk(n: any): boolean {",
+    '  return NODE_KINDS.has(n.type)',
+    "}",
+    "// A LOCAL alias to a runtime value: neither module-level nor a literal",
+    "// collection, so its strings must never be collected.",
+    "function scopeNames(scope: any) {",
+    "  const MEMBER_TYPES = scope.memberNames",
+    "  return MEMBER_TYPES",
+    "}",
+    "// An explicitly declared const whose consumption the walker cannot follow.",
+    "// GRAMMAR-AUDIT: NODE-TYPE-SHAPED typescript — compared against frame.type in",
+    "// the cross-language pass, outside this walker's reach.",
+    "const DECLARED_KINDS = new Set([",
+    '  "declared_node",',
+    "])",
+    "",
+  ].join("\n")
+
+  const tree = tsParser.parse(fixture)
+  check("extractor self-test fixture parses cleanly", !tree.rootNode.hasError)
+  const shaped = collectNodeTypeShapedConsts(tree.rootNode, fixture.split("\n"), "typescript")
+
+  // THE NEW NEGATIVE: a name-matching const consumed as `.has(identifierText)` is
+  // NOT node-type-shaped. This is the exact erlang shape (BUILTIN_TYPES) and the
+  // assertion the old name-only heuristic would have failed.
+  check(
+    "a name-matching const consumed as .has(identifierText) is NOT node-type-shaped",
+    !shaped.has("BUILTIN_TYPES"),
+  )
+  // Non-vacuity control: the same shape DOES qualify once consumed against `.type`.
+  check("a name-matching const consumed as .has(x.type) IS node-type-shaped", shaped.has("NODE_KINDS"))
+  // The java canary shape: a local alias to a runtime value is not a string table.
+  check(
+    "a local alias to a runtime value is NOT node-type-shaped (the java canary's shape)",
+    !shaped.has("MEMBER_TYPES"),
+  )
+  // The escape hatch works, and only via an explicit declaration.
+  check("an explicit GRAMMAR-AUDIT declaration marks a const node-type-shaped", shaped.has("DECLARED_KINDS"))
+  return { passed, failures }
+}
+
 async function main() {
   const proveJava = process.argv.includes("--prove-java")
   const selfTestGate = process.argv.includes("--self-test-gate")
-  if (selfTestGate) {
-    const { passed, failures } = selfTestGrammarAuditGate()
-    for (const f of failures) console.error(`FAILED: ${f}`)
-    console.log(`gate self-test: ${passed} passed, ${failures.length} failed`)
-    process.exit(failures.length === 0 ? 0 : 1)
-  }
   const updateBaseline = process.argv.includes("--update-baseline")
 
   // --- load web-tree-sitter (same package the engine uses) ---
@@ -399,6 +801,17 @@ async function main() {
   await ParserClass.init({ locateFile: () => coreWasm })
   const tsParser = new ParserClass()
   tsParser.setLanguage(await Language.load(fs.readFileSync(path.join(WASM_DIR, "tree-sitter-typescript.wasm"))))
+
+  if (selfTestGate) {
+    const gate = selfTestGrammarAuditGate()
+    // The extractor leg needs a parser, so it runs AFTER web-tree-sitter loads —
+    // the gate half above it stays a pure function on purpose.
+    const extractor = await selfTestExtractor(tsParser)
+    const failures = [...gate.failures, ...extractor.failures]
+    for (const f of failures) console.error(`FAILED: ${f}`)
+    console.log(`gate self-test: ${gate.passed} passed; extractor self-test: ${extractor.passed} passed; ${failures.length} failed`)
+    process.exit(failures.length === 0 ? 0 : 1)
+  }
 
   const allowlist: Record<string, Record<string, string>> = fs.existsSync(ALLOWLIST_PATH)
     ? JSON.parse(fs.readFileSync(ALLOWLIST_PATH, "utf8"))
@@ -519,10 +932,7 @@ async function main() {
      */
     interface TypeBindingFacts { local: boolean; parameter: boolean }
     const typeBindingByFn = new Map<any, TypeBindingFacts>()
-    const FN_TYPES = new Set([
-      "function_declaration", "function_expression", "arrow_function",
-      "method_definition", "method_declaration", "generator_function", "generator_function_declaration",
-    ])
+
     const PARAM_TYPES = new Set(["required_parameter", "optional_parameter"])
     const typeBindingFacts = (fn: any): TypeBindingFacts => {
       const cached = typeBindingByFn.get(fn)
@@ -549,6 +959,12 @@ async function main() {
       return f.local && !f.parameter
     }
     const isTypeComparison = (bin: any): boolean => isTypeish(bin.child(0)) || isTypeish(bin.child(2))
+
+    // Which consts actually hold tree-sitter node types — decided from their USES in
+    // this file (see collectNodeTypeShapedConsts), collected before the walk so a
+    // const read ABOVE its declaration is still judged. The self-test exercises this
+    // same function against a fixture, so the two cannot drift apart.
+    const typeConsumers = collectNodeTypeShapedConsts(tree.rootNode, src.split("\n"), entry.language)
 
     const visit = (node: any) => {
       const prevFn = currentFn
@@ -625,11 +1041,19 @@ async function main() {
           }
         }
       }
-      // const X_TYPES = ["a","b"] | new Set(["a","b"]) — heuristic by identifier name
+      // const X = ["a","b"] | new Set(["a","b"]) — collected only when the const is
+      // CONSUMED as node types (see isNodeTypeShapedConst). The name alone no longer
+      // qualifies: BUILTIN_TYPES held Erlang LANGUAGE type names and 28 dead branches
+      // were reported for literals no tree-sitter lookup could ever read.
       if (node.type === "variable_declarator") {
-        const id = node.namedChild(0)?.text ?? ""
-        if (/^[A-Z_]*(TYPES|KINDS)[A-Z_]*$/.test(id)) {
-          const val = node.namedChild(1)
+        const idNode = node.namedChild(0)
+        const id = idNode?.type === "identifier" ? idNode.text : ""
+        // Membership in `typeConsumers` already encodes every condition: candidate
+        // name or declaration, module-level, literal-collection initializer, and
+        // consumption as node types. The strings below come from THIS const's
+        // initializer only.
+        if (id && typeConsumers.has(id)) {
+          const val = initializerOf(node)
           const collectArr = (n: any) => {
             if (!n) return
             if (n.type === "string") { const lit = strOf(n); if (lit) addRef(typeRefs, lit, { literal: lit, line: node.startPosition.row + 1, context: `${entry.analyzer}:const:${id}` }); return }
