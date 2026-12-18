@@ -472,17 +472,33 @@ async function main() {
         : `refreshed-only ${diff.onlyA.length}: [${describe(diff.onlyA)}] · full-only ${diff.onlyB.length}: [${describe(diff.onlyB)}]`,
     )
 
-    const undeclared = (raw
-      .prepare(
-        `SELECT COUNT(*) c FROM brain_relationship
+    // COMPARATIVE, NOT ABSOLUTE (corrected 2026-12-17).
+    //
+    // This asserted `undeclared === 0` — that the refreshed store leaves NO row naming a
+    // symbol the project holds without a target. Measured across the fleet, the gate's own
+    // REFERENCE world does not satisfy that either: clojure 4, haskell 1, powershell 2,
+    // svelte 1, vue 1 undecidable rows in the FULL index, identical counts after a refresh.
+    // Those are shapes where a name coincidence genuinely is not evidence — a svelte
+    // `renders A` component reference, a clojure `references ida` naming a NAMESPACE, a
+    // haskell `imports A` naming a module — and no resolution arm may bind them on a name
+    // alone. An assertion the reference world fails is not measuring the refresh; it was
+    // asking the refreshed store to be BETTER than a full index.
+    //
+    // The property that matters is the one every other check here uses: the refresh must not
+    // leave MORE undecidable rows than the full index leaves for the same source. That still
+    // catches a refresh that loses a binding (solidity measured 0 in the full world and 2
+    // after a refresh), and it no longer fails lanes for the reference world's own state.
+    const undecidableQuery = `SELECT COUNT(*) c FROM brain_relationship
           WHERE project_id = ? AND target_symbol_id IS NULL AND target_external IS NOT NULL
-            AND target_external IN (SELECT name FROM brain_symbol WHERE project_id = ?)`,
-      )
-      .get(pidA, pidA) as any).c as number
+            AND target_external IN (SELECT name FROM brain_symbol WHERE project_id = ?)`
+    const undeclared = (raw.prepare(undecidableQuery).get(pidA, pidA) as any).c as number
+    const undeclaredInFull = (rawB.prepare(undecidableQuery).get(pidB, pidB) as any).c as number
     check(
       `no-decidable-row-left-unresolved: ${fx.language}`,
-      undeclared === 0,
-      `${undeclared} row(s) name a symbol this project holds yet carry no target`,
+      undeclared <= undeclaredInFull,
+      undeclared === 0
+        ? `0 row(s) name a symbol this project holds yet carry no target`
+        : `${undeclared} row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves ${undeclaredInFull}`,
     )
 
     // ── the unattributed population: measured from the REFERENCE world ──────
