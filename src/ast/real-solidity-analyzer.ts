@@ -353,9 +353,34 @@ const ADDRESS_CASTS = new Set(["address", "payable"])
  * The DECLARED TYPES whose members are the language's `address` surface. Closed on purpose: a variable
  * of one of these types can only offer `.balance`, `.code`, `.codehash`, `.transfer`, `.send`, `.call`,
  * `.delegatecall`, `.staticcall` — all language members, none resolvable to a project declaration.
- * `address payable` is spelled with a space in source and normalised to `payable` by `typeTextOf`.
+ *
+ * THIS IS TYPE TEXT, NOT A NODE-TYPE TABLE. Every string here is compared against
+ * `declaredVariableTypes`, which is filled from `typeTextOf(...)` — a DECLARED TYPE's spelling — and
+ * never against `node.type`. Naming it `*_TYPES` made the grammar auditor read it as a node-type
+ * table and report a finding; the fix is to say what the set actually holds, not to shrink it.
  */
-const ADDRESS_TYPES = new Set(["address", "payable", "address payable"])
+const ADDRESS_TYPE_TEXTS: ReadonlySet<string> = new Set(["address", "payable"])
+
+/**
+ * The ONE type text that is a SOURCE SPELLING rather than a single type name.
+ *
+ * Solidity writes a payable address as TWO source words, `address payable`, and the grammar keeps both
+ * in ONE `primitive_type` node whose `.text` is the whole phrase (measured: `primitive_type`'s direct
+ * children are the anonymous tokens `address` and `payable`, so the node is composite by construction).
+ * `typeTextOf` returns that text VERBATIM for this shape — its `user_defined_type` shortcut does not
+ * fire on `address payable`, so the value falls through to `skipLeadingSpace(node.text).trim()`.
+ *
+ * So this is a real, reachable input to the guard below and it is NOT a node type: the pinned
+ * `tree-sitter-solidity.wasm` declares no node named `address payable`. It is kept separate from
+ * `ADDRESS_TYPE_TEXTS` so the two claims stay distinguishable — one is a type-name set, this is a
+ * recognised multi-word spelling — and so a future reader cannot "tidy" them back into one set and
+ * re-create a node-type claim the grammar does not support.
+ */
+const ADDRESS_PAYABLE_SOURCE_SPELLING = "address payable"
+
+/** The DECLARED-TYPE TEXT predicate: a single type name, or the two-word payable-address spelling. */
+const isAddressTypeText = (text: string): boolean =>
+  ADDRESS_TYPE_TEXTS.has(text) || text === ADDRESS_PAYABLE_SOURCE_SPELLING
 
 /**
  * The node types whose `parameter` children are already collected by `openFrame` via
@@ -1670,7 +1695,7 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         const types = declaredVariableTypes.get(inner.text)
         if (types && types.size === 1) {
           const only = [...types][0]!.trim()
-          if (ADDRESS_TYPES.has(only)) return true
+          if (isAddressTypeText(only)) return true
         }
       }
       return false
