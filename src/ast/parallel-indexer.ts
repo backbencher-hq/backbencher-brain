@@ -148,7 +148,7 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // it is the declared contract, it is idempotent, and it is the one the gate
 // reads. Wiring the persister is therefore not a pending task to be picked up —
 // it is a change that would have to delete this writer first. The measurement
-// that settles it lives in validation/m14/results/cross-language-wiring.json.
+// that settles it lives in validation/m14/results/archive/cross-language-wiring.json.
 import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"

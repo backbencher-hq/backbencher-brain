@@ -47,10 +47,13 @@ giving them a claim envelope would fabricate a claim out of a measurement.
 | `M14.0.F5.lane-measurements.json` | 2026-11-01 885cf8cd3 | 2026-11-04 7299f26e2 | written by differential.ts (a scoped run MERGES into it); read by verify-fleet.ts to decide every lane's differential status | per-lane differential verdict record (missing/unexplained counts + pin disposition); no claim envelope |
 | `mutants-fleet.json` | 2026-11-01 2f6457c02 | 2026-11-01 7162097e5 | read by verify-fleet.ts (audit:fleet) | fleet mutation-battery result (per-lane caught/survived/survivor ids); a count record |
 
-## B. Frozen archived measurements (83)
+## B. Frozen archived measurements (86)
 
 | file | first committed | last committed | sha256 (16) | why it is a measurement, not a claim |
 |---|---|---|---|---|
+| `cross-language-wiring.json` | 2026-12-03 712cd5c4d | 2026-12-03 712cd5c4d | `3809e69cec738644` | the measured case for REFUSING to wire `CrossLanguageIntelligence` into `bb index`: partition + before/after columns on a COPY of the live index, hand-read pairs, idempotence timings; no claim envelope, and no script reads it (the decision it settles is argued in the code comment at `src/ast/parallel-indexer.ts`) |
+| `w14-resolvable-import.json` | 2026-12-03 b987af1d4 | 2026-12-03 b987af1d4 | `953be7b585008df2` | W14 resolvable-import probe: planted-control results plus per-gap import-resolution counts on one named index; a measurement with no consumer anywhere |
+| `wave2-w-row-verdicts.json` | 2026-12-03 9aa1dddd3 | 2026-12-03 9aa1dddd3 | `75c78b36774742ad` | wave-2 auditor's per-row W1..W18 re-derivation against the live store (population + census + rows); cited only by `docs/archive/index-integrity/WAVE1-NEW-DEFECTS.md`, which is itself archived |
 | `analyzer-docs.superseded-e7c9819f4.json` | 2026-10-13 319518834 | 2026-10-13 319518834 | `0cea5492f49aed92` | legacy schemaVersion-1 measurement record (`kind`/`generatedAt`/payload shape; no claim envelope); predates harness v2 |
 | `bash-lane-scoped.json` | 2026-09-26 e151cdb4c | 2026-09-26 e151cdb4c | `79f56d7d69f182fd` | measurement written by a historical script/m14/tmp producer (`script/m14/tmp/bash-lane-record.ts`); that scratch tree is not a maintained producer |
 | `c-grammar-pin.json` | 2026-09-29 e9c4080c8 | 2026-09-29 e9c4080c8 | `e965b96343296aa2` | legacy schemaVersion-1 measurement record (`kind`/`generatedAt`/payload shape; no claim envelope); predates harness v2 |

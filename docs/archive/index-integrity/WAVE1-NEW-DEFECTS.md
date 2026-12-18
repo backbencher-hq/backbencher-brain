@@ -21,7 +21,7 @@ Status: **every row below was re-measured by the wave-2 ledger auditor on 2026-1
 live store (7,346 files / 215,525 symbols / 783,725 relationships). The `status` column carries the
 wave-2 verdict and the number that produced it. The `observed`/`expected`/`proof` columns are the
 ORIGINAL wave-1 text, kept verbatim so the record of what was filed survives next to the verdict.
-Machine-readable per-row record: `validation/m14/results/wave2-w-row-verdicts.json`.
+Machine-readable per-row record: `validation/m14/results/archive/wave2-w-row-verdicts.json`.
 
 **Wave-2 census (18 rows):** **15 REFUTED** (W1, W2, W3, W4, W6, W7, W9, W10, W11, W12, W13, W15,
 W16, W17, W18) · **1 STALE** (W8) · **1 REAL** (W14) · **1 MEASURED-SOUND** (W5).
