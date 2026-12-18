@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "81d4960ff350d46ae28958a1ef12699a8a55acfa263fef762045b90828c77722",
-    "sealedAt": "2026-11-10T14:31:29.000Z"
+    "contentSha256": "2aa39ef5ece1c3c0e581c510755c5a2701d057797032e982370372df5d76ac53",
+    "sealedAt": "2026-12-18T05:17:59.000Z"
   },
   "checks": [
     {
@@ -138,8 +138,8 @@
       "status": "pass"
     },
     {
-      "description": "parse-success floor for go-tools:go: 2% of 400 files carry an ERROR node or a MISSING token (floor 2)",
-      "detail": "files=400 ERROR=8 MISSING=2 either=8 damaged-lines median=1 max=115 digest=25b3ce0a1d85aa8d verdict=pass",
+      "description": "parse-success floor for go-tools:go: 1.5% of 400 files carry an ERROR node or a MISSING token (floor 1.5)",
+      "detail": "files=400 ERROR=6 MISSING=0 either=6 damaged-lines median=1 max=3 digest=25b3ce0a1d85aa8d verdict=pass",
       "id": "M14.0.F10.go-tools:go",
       "status": "pass"
     },
@@ -157,7 +157,7 @@
     },
     {
       "description": "parse-success floor for sampleapp:dart: 0% of 400 files carry an ERROR node or a MISSING token (floor 0)",
-      "detail": "files=400 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=a0e1923e2720e578 verdict=pass",
+      "detail": "files=400 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=2f21397bae2265aa verdict=pass",
       "id": "M14.0.F10.sampleapp:dart",
       "status": "pass"
     },
@@ -243,6 +243,18 @@
       "description": "parse-success floor for cargo:toml: 0.25% of 400 files carry an ERROR node or a MISSING token (floor 0.25)",
       "detail": "files=400 ERROR=1 MISSING=0 either=1 damaged-lines median=1 max=1 digest=1fa96ef5673ea099 verdict=pass",
       "id": "M14.0.F10.cargo:toml",
+      "status": "pass"
+    },
+    {
+      "description": "parse-success floor for .corpus-tail/robotics-toolbox-matlab:matlab: 6.301% of 365 files carry an ERROR node or a MISSING token (floor 6.301)",
+      "detail": "files=365 ERROR=6 MISSING=17 either=23 damaged-lines median=1 max=1 digest=366dd06aa4f54373 verdict=pass",
+      "id": "M14.0.F10..corpus-tail/robotics-toolbox-matlab:matlab",
+      "status": "pass"
+    },
+    {
+      "description": "parse-success floor for .corpus-tail/VBA-Web:vba: 0% of 44 files carry an ERROR node or a MISSING token (floor 0)",
+      "detail": "files=44 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=b1e055b9a3210f9e verdict=pass",
+      "id": "M14.0.F10..corpus-tail/VBA-Web:vba",
       "status": "pass"
     },
     {
@@ -487,8 +499,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "b50942051fdbb1ad269513b5f9aa04ad02252e39",
-  "committedAt": "2026-11-10T09:31:29-05:00",
+  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "committedAt": "2026-12-18T00:17:59-05:00",
   "corpusPins": {
     "Clyde": "8fec41dd6ee03f863643aa958425c8bb4a6673ae",
     "Exposed": "1be664715fc581cda0ec6141b2914908dabe184e",
@@ -532,7 +544,7 @@
     "phpmyadmin": "4061095a59e1769128776ad24154cc7058de51aa",
     "phpunit": "c8d6921fb601b6988854cd84a672f06c1e49f80e",
     "powershell": "91ce9844e2a70e7184a8fcb26848f019eac151b4",
-    "sampleapp": "3b6ebd409f1b1d235776cd72d3ad0809992ed060",
+    "sampleapp": "8310036b3ed1d9e06010f0543cc5543fa2e5f503",
     "rack": "2c98a0385cca650774a4cabc3f4a112f76c3dacd",
     "rake": "dd5e851d75fd850a730aae4482f6ca59843ac869",
     "rebar3": "0c947d3b86c5b21e4986e136fe14f9171c8cfe77",
@@ -553,7 +565,7 @@
     "zls": "3df042851351abdcfcdab9e133f3e144fe37b783"
   },
   "data": {
-    "atCommit": "b50942051fdbb1ad269513b5f9aa04ad02252e39",
+    "atCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
     "baseline": "validation/m14/parse-success-baseline.json",
     "failures": 0,
     "improved": 0,
@@ -2243,7 +2255,7 @@
             "files": 31
           },
           "go": {
-            "errorFiles": 4,
+            "errorFiles": 2,
             "files": 145
           },
           "gopls": {
@@ -2265,26 +2277,26 @@
         },
         "candidateCount": 400,
         "capped": true,
-        "eitherFiles": 8,
-        "eitherPct": 2,
+        "eitherFiles": 6,
+        "eitherPct": 1.5,
         "emptyFiles": 0,
-        "errPct": 2,
-        "errorFiles": 8,
-        "errorLines": 209,
-        "errorLinesMax": 115,
+        "errPct": 1.5,
+        "errorFiles": 6,
+        "errorLines": 8,
+        "errorLinesMax": 3,
         "errorLinesMedian": 1,
         "exts": {
           "go": {
-            "errorFiles": 8,
+            "errorFiles": 6,
             "files": 400
           }
         },
         "files": 400,
         "lane": "go-tools:go",
         "lang": "go",
-        "missPct": 0.5,
-        "missingFiles": 2,
-        "pinnedEitherPct": 2,
+        "missPct": 0,
+        "missingFiles": 0,
+        "pinnedEitherPct": 1.5,
         "repo": "go-tools",
         "repoPin": "bf54bcd2f14a330f0dcffa4cf631235de771bde2",
         "sampleDigest": "25b3ce0a1d85aa8d",
@@ -2404,11 +2416,11 @@
           },
           "lib": {
             "errorFiles": 0,
-            "files": 223
+            "files": 216
           },
           "test": {
             "errorFiles": 0,
-            "files": 163
+            "files": 170
           },
           "test_driver": {
             "errorFiles": 0,
@@ -2438,8 +2450,8 @@
         "missingFiles": 0,
         "pinnedEitherPct": 0,
         "repo": "sampleapp",
-        "repoPin": "3b6ebd409f1b1d235776cd72d3ad0809992ed060",
-        "sampleDigest": "a0e1923e2720e578",
+        "repoPin": "8310036b3ed1d9e06010f0543cc5543fa2e5f503",
+        "sampleDigest": "2f21397bae2265aa",
         "sampleLimit": 400,
         "verdict": "pass",
         "which": "primary"
@@ -3222,14 +3234,156 @@
         "which": "primary"
       },
       {
-        "lane": "<corpus-root>/mcp/backbencher-brain/.corpus-tail/robotics-toolbox-matlab:matlab",
-        "skipped": "corpus-absent",
-        "verdict": "skip"
+        "buckets": {
+          "+ETS2": {
+            "errorFiles": 0,
+            "files": 3
+          },
+          "+ETS3": {
+            "errorFiles": 0,
+            "files": 6
+          },
+          ".": {
+            "errorFiles": 1,
+            "files": 67
+          },
+          "@CodeGenerator": {
+            "errorFiles": 2,
+            "files": 57
+          },
+          "@SerialLink": {
+            "errorFiles": 0,
+            "files": 42
+          },
+          "Apps": {
+            "errorFiles": 0,
+            "files": 1
+          },
+          "Octave": {
+            "errorFiles": 2,
+            "files": 61
+          },
+          "RST": {
+            "errorFiles": 0,
+            "files": 2
+          },
+          "demos": {
+            "errorFiles": 1,
+            "files": 9
+          },
+          "examples": {
+            "errorFiles": 0,
+            "files": 4
+          },
+          "interfaces": {
+            "errorFiles": 0,
+            "files": 63
+          },
+          "mex": {
+            "errorFiles": 0,
+            "files": 1
+          },
+          "models": {
+            "errorFiles": 0,
+            "files": 15
+          },
+          "private": {
+            "errorFiles": 0,
+            "files": 2
+          },
+          "simulink": {
+            "errorFiles": 0,
+            "files": 8
+          },
+          "test": {
+            "errorFiles": 0,
+            "files": 2
+          },
+          "unit_test": {
+            "errorFiles": 0,
+            "files": 22
+          }
+        },
+        "candidateCount": 365,
+        "capped": false,
+        "eitherFiles": 23,
+        "eitherPct": 6.301,
+        "emptyFiles": 0,
+        "errPct": 1.644,
+        "errorFiles": 6,
+        "errorLines": 6,
+        "errorLinesMax": 1,
+        "errorLinesMedian": 1,
+        "exts": {
+          "m": {
+            "errorFiles": 6,
+            "files": 365
+          }
+        },
+        "files": 365,
+        "lane": ".corpus-tail/robotics-toolbox-matlab:matlab",
+        "lang": "matlab",
+        "missPct": 4.658,
+        "missingFiles": 17,
+        "pinnedEitherPct": 6.301,
+        "repo": ".corpus-tail/robotics-toolbox-matlab",
+        "repoPin": null,
+        "sampleDigest": "366dd06aa4f54373",
+        "sampleLimit": 400,
+        "verdict": "pass",
+        "which": "primary"
       },
       {
-        "lane": "<corpus-root>/mcp/backbencher-brain/.corpus-tail/VBA-Web:vba",
-        "skipped": "corpus-absent",
-        "verdict": "skip"
+        "buckets": {
+          "authenticators": {
+            "errorFiles": 0,
+            "files": 11
+          },
+          "examples": {
+            "errorFiles": 0,
+            "files": 14
+          },
+          "specs": {
+            "errorFiles": 0,
+            "files": 13
+          },
+          "src": {
+            "errorFiles": 0,
+            "files": 6
+          }
+        },
+        "candidateCount": 44,
+        "capped": false,
+        "eitherFiles": 0,
+        "eitherPct": 0,
+        "emptyFiles": 0,
+        "errPct": 0,
+        "errorFiles": 0,
+        "errorLines": 0,
+        "errorLinesMax": 0,
+        "errorLinesMedian": 0,
+        "exts": {
+          "bas": {
+            "errorFiles": 0,
+            "files": 21
+          },
+          "cls": {
+            "errorFiles": 0,
+            "files": 23
+          }
+        },
+        "files": 44,
+        "lane": ".corpus-tail/VBA-Web:vba",
+        "lang": "vba",
+        "missPct": 0,
+        "missingFiles": 0,
+        "pinnedEitherPct": 0,
+        "repo": ".corpus-tail/VBA-Web",
+        "repoPin": null,
+        "sampleDigest": "b1e055b9a3210f9e",
+        "sampleLimit": 400,
+        "verdict": "pass",
+        "which": "primary"
       },
       {
         "buckets": {
@@ -5547,8 +5701,8 @@
       "description": "The rate is the full production-routed surface, so the c figure includes plain C headers and the cpp figure includes the headers production sniffs as C++. The per-extension split is recorded beside every row so these reconcile with the .c-only census in reviews/m49-w17-parse-success-census.md."
     }
   ],
-  "regeneratedAt": "2026-11-10T09:31:29-05:00",
-  "regeneratedAtCommit": "b50942051fdbb1ad269513b5f9aa04ad02252e39",
+  "regeneratedAt": "2026-12-18T00:17:59-05:00",
+  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "corpus parse-success floor — how much of each corpus the pinned grammar can parse"

@@ -37,6 +37,7 @@ import * as path from "path"
 // the bytes production sees.
 import { decodeSourceText } from "../../src/util/source-text"
 import { createHash } from "crypto"
+import { resolveCorpusRoot } from "../lib/corpus-root"
 // J9: ONE declaration of the platform prototype chains, imported by the oracle here AND by
 // src/ast/real-javascript-analyzer.ts. Two copies could drift apart without anything
 // noticing, which is the shared-premise shape this investigation kept meeting.
@@ -320,7 +321,14 @@ const ROOT = process.env.BB_M14_ROOT ? path.resolve(process.env.BB_M14_ROOT) : p
 // from a genuinely absent corpus — a misleading way to learn a path is wrong. Third instance of
 // the same merge signature in this one file (the csharp oracles, the lost braces, and now an env
 // lookup): all small, all silent, all load-bearing, and none of them visible to any gate.
-const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
+// THE FALLBACK IS A REAL SEARCH, NOT A PLACEHOLDER. This constant used to fall back to the
+// literal string `<corpus-root>/bb_tests/repositories` — a name that exists on no machine. Every
+// consumer then joined paths onto a directory that could not exist, and the resulting
+// "corpus repo missing" is indistinguishable from a genuinely absent corpus. The shared helper
+// (`script/lib/corpus-root.ts`, which 54 gates already use) searches env, $HOME, and the
+// workspace, and its own header records why each of those orders exists. A gate that cannot
+// find the corpus must be able to say SO and SAY WHERE IT LOOKED, not report a missing repo.
+const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? resolveCorpusRoot() ?? "<corpus-root>/bb_tests/repositories"
 // Crash-resume journal for full sweeps: each completed lane is persisted
 // immediately (see the per-lane write in the sweep loop). Cleared after a
 // successful final evidence emit.
@@ -364,8 +372,20 @@ export function sweepWorkRoot(env: string | undefined, fallback: string): string
  * refused by the canonical precheck. Measured on this host 2026-11-04: P3D-Legacy and DISMTools
  * were absent from the shared shelf and restored there at their recorded pins.
  */
-function corpusRepoDir(repo: string): string {
+/**
+ * Exported so a gate that must AGREE about a corpus location uses the one resolver instead of
+ * re-deriving it. `verify-parse-success.ts` re-derived it as `path.join(CORPUS_ROOT, lane.repo)`,
+ * so the dedicated-root lanes were resolved one way by the differential and another by the gate
+ * that pins their floors — and only the differential knew that `$ROOT/<repo>` is the real place.
+ */
+export function corpusRepoDir(repo: string): string {
   if (path.isAbsolute(repo)) return repo
+  // A WORKSPACE-LOCAL ROOT IS RESOLVED FROM THE REPO ITSELF, BEFORE THE SHARED SHELF. The
+  // dedicated roots (`.corpus-tail/...`) and the restore fallback (`.corpus/...`) are both
+  // gitignored checkouts inside this tree, so `$ROOT/<repo>` is their real location; asking the
+  // shared corpus shelf first would look for them under a directory that cannot contain them.
+  const workspaceLocal = path.join(ROOT, repo)
+  if (fs.existsSync(workspaceLocal)) return workspaceLocal
   const shared = path.join(CORPUS_ROOT, repo)
   if (fs.existsSync(shared)) return shared
   const local = path.join(ROOT, ".corpus", repo)
@@ -794,8 +814,14 @@ export const LANG_REPOS: Record<string, string> = {
   // so both lanes were measured on a root fetched for them and their declarations name it. The
   // differential reads the same files the declarations do — an absolute mapping rather than a
   // second corpus root, so the shared CORPUS_ROOT stays exactly what the other 48 lanes measured.
-  matlab: "<corpus-root>/mcp/backbencher-brain/.corpus-tail/robotics-toolbox-matlab",
-  vba: "<corpus-root>/mcp/backbencher-brain/.corpus-tail/VBA-Web",
+  // THE DEDICATED ROOTS LIVE INSIDE THIS CHECKOUT, so they are named relative to it. They used to
+  // be written `<corpus-root>/mcp/backbencher-brain/.corpus-tail/...`, which names a FOREIGN
+  // machine's home directory: `path.isAbsolute` says false, `path.join(CORPUS_ROOT, …)` prepends
+  // one corpus root to another, and both lanes are then skipped as `corpus-absent`. MEASURED: the
+  // floor set fell from 82 lanes to 80, and the two that vanished were exactly these. The
+  // expansion happens in `corpusRepoDir`, which is the one place that knows how to resolve a root.
+  matlab: ".corpus-tail/robotics-toolbox-matlab",
+  vba: ".corpus-tail/VBA-Web",
   json: "terraform",
   // M60 #278: powershell's primary corpus is the `powershell` repository. Its
   // test/ tree is deliberately excluded by the draw (parser-error TEST DATA — 166

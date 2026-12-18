@@ -1,8 +1,8 @@
 {
   "gate": "M14.0.F10",
   "purpose": "Per-lane parse-success floors. A floor is the measured failure rate on a deterministic, digest-pinned sample; the gate fails when a lane exceeds it. Re-pin only with --update-baseline, only for the whole lane set, and only when the change is understood.",
-  "establishedAt": "2026-11-04T05:24:16.428Z",
-  "atCommit": "5bf39f97adecbb4799e2796613fe68df78cf83a9",
+  "establishedAt": "2026-12-18T06:03:22.319Z",
+  "atCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
   "treeModifiedInputs": 0,
   "sampleLimit": 400,
   "lanes": {
@@ -299,11 +299,11 @@
       "sampleLimit": 400,
       "files": 400,
       "sampleDigest": "25b3ce0a1d85aa8d",
-      "eitherPct": 2,
-      "errPct": 2,
-      "missPct": 0.5,
+      "eitherPct": 1.5,
+      "errPct": 1.5,
+      "missPct": 0,
       "errorLinesMedian": 1,
-      "errorLinesMax": 115
+      "errorLinesMax": 3
     },
     "zig:zig": {
       "repo": "zig",
@@ -334,10 +334,10 @@
     "sampleapp:dart": {
       "repo": "sampleapp",
       "lang": "dart",
-      "repoPin": "3b6ebd409f1b1d235776cd72d3ad0809992ed060",
+      "repoPin": "8310036b3ed1d9e06010f0543cc5543fa2e5f503",
       "sampleLimit": 400,
       "files": 400,
-      "sampleDigest": "a0e1923e2720e578",
+      "sampleDigest": "2f21397bae2265aa",
       "eitherPct": 0,
       "errPct": 0,
       "missPct": 0,
@@ -526,26 +526,26 @@
       "errorLinesMedian": 1,
       "errorLinesMax": 1
     },
-    "<corpus-root>/mcp/backbencher-brain/.corpus-tail/robotics-toolbox-matlab:matlab": {
-      "repo": "<corpus-root>/mcp/backbencher-brain/.corpus-tail/robotics-toolbox-matlab",
+    ".corpus-tail/robotics-toolbox-matlab:matlab": {
+      "repo": ".corpus-tail/robotics-toolbox-matlab",
       "lang": "matlab",
       "repoPin": null,
       "sampleLimit": 400,
       "files": 365,
-      "sampleDigest": "06f1f1b948173f82",
+      "sampleDigest": "366dd06aa4f54373",
       "eitherPct": 6.301,
       "errPct": 1.644,
       "missPct": 4.658,
       "errorLinesMedian": 1,
       "errorLinesMax": 1
     },
-    "<corpus-root>/mcp/backbencher-brain/.corpus-tail/VBA-Web:vba": {
-      "repo": "<corpus-root>/mcp/backbencher-brain/.corpus-tail/VBA-Web",
+    ".corpus-tail/VBA-Web:vba": {
+      "repo": ".corpus-tail/VBA-Web",
       "lang": "vba",
       "repoPin": null,
       "sampleLimit": 400,
       "files": 44,
-      "sampleDigest": "aa305d2715566dce",
+      "sampleDigest": "b1e055b9a3210f9e",
       "eitherPct": 0,
       "errPct": 0,
       "missPct": 0,

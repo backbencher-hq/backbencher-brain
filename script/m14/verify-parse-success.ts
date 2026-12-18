@@ -70,7 +70,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import * as WTS from "web-tree-sitter"
 import { detectLanguageFromPath } from "../../src/ast/language-detection"
-import { LANGS, LANG_REPOS, SECOND_CORPUS } from "./differential"
+import { LANGS, LANG_REPOS, SECOND_CORPUS, corpusRepoDir } from "./differential"
 import { emitEvidence, type EvidenceInput } from "./evidence-harness"
 import { fileURLToPath } from "node:url"
 
@@ -293,7 +293,12 @@ async function measureLane(lane: Lane, outPath: string) {
   // silently skipped as corpus-absent, and the child writes its skip record to an outPath that contains
   // the absolute path (measured 2026-11-03: ENOENT on /tmp/bb-f10-…<corpus-root>…/.corpus-tail/…__matlab.json,
   // which aborted the whole fresh-module-per-lane run). Both are fixed here, not worked around.
-  const repoDir = path.isAbsolute(lane.repo) ? lane.repo : path.join(CORPUS_ROOT, lane.repo)
+  // THE SAME RESOLVER THE DIFFERENTIAL USES, not a second copy of the path rule. This line used
+  // to be `path.join(CORPUS_ROOT, lane.repo)`, which is correct for the 78 shared-shelf lanes and
+  // WRONG for the two dedicated-root lanes: they live inside this checkout (`$ROOT/.corpus-tail/…`),
+  // so the gate looked for them under the shared shelf, found nothing, and skipped both as
+  // `corpus-absent` — silently dropping their floors from the pin (82 lanes became 80, twice).
+  const repoDir = corpusRepoDir(lane.repo)
 
   if (!existsSync(repoDir)) {
     writeFileSync(outPath, JSON.stringify({ lane: lane.key, skipped: "corpus-absent" }))
