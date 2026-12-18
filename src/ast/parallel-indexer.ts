@@ -5038,6 +5038,89 @@ export function applyGoPackageLocality(
  * surface (`UISplitViewController.viewControllers`, `Data.utf8`, `URLError.Code`,
  * `Publishers.CombineLatest`, `XCTestExpectation`). They were never misses.
  */
+/**
+ * THE CONTAINS LINE-HINT PASS, SHARED BY BOTH INDEX PATHS.
+ *
+ * A `contains` edge takes the CHILD's own naming line as `line_number` (#921), and among
+ * same-file, same-name candidates the one written on that line is the intended target. The
+ * eager insert-time statement (`resolveContainsTargetStmt`) orders by exactly that hint; a
+ * worker-pool index sets `skipResolution` and defers EVERY row, so this pass applies the same
+ * ordering to the deferred population.
+ *
+ * WHY IT IS A FUNCTION AND NOT A BLOCK INSIDE THE FULL PASS (2026-12-17). It lived only in the
+ * full pass, so a routine incremental refresh re-stored a changed file's `contains` rows
+ * unresolved and NOTHING ever bound them: measured on the clojure fixture, a refresh left
+ * `contains|use-two-clj` with no target while a full index of the identical source bound it,
+ * and on erlang, vba, powershell and solidity the same shape appeared as m65's
+ * `no-decidable-row-left-unresolved`. The rows name a symbol the project stores in the edge's
+ * own file — the one case this pass exists to decide.
+ *
+ * Bounded resolution (scaling): the previous form materialized `_res_contains_targets` with
+ * `ROW_NUMBER() OVER (PARTITION BY r.id ...)` over EVERY same-named symbol in the project —
+ * 20,991,769 candidate rows on the bettercap specimen — and failed the whole index with
+ * SQLITE_FULL. SQLite also refuses correlated references to the UPDATE target inside a scalar
+ * subquery's ORDER BY, so the ordering is applied here with the row context passed as BOUND
+ * PARAMETERS: same file, then own line, then declaration, then id, with the project-wide
+ * fallback only when the edge's own file declares no such name.
+ */
+function applyContainsLineHint(
+  rawDb: { prepare: (sql: string) => any; transaction: (fn: (rows: any[]) => void) => (rows: any[]) => void },
+  projectId: ProjectID,
+): number {
+  type ContainsRow = { rel_id: string; project_id: string; source_symbol_id: string | null; target_external: string | null; line_number: number | null }
+  const containsRows = rawDb.prepare(`
+    SELECT r.id AS rel_id, r.project_id, r.source_symbol_id, r.target_external, r.line_number
+      FROM brain_relationship r
+     WHERE r.project_id = ? AND r.relationship_type = 'contains'
+       AND r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
+       AND r.line_number > 0 AND r.source_symbol_id IS NOT NULL
+  `).all(projectId) as ContainsRow[]
+  if (containsRows.length > 0) {
+    const sourceFile = rawDb.prepare("SELECT file_id FROM brain_symbol WHERE id = ?")
+    const applyTarget = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = ?, is_cross_file = 0 WHERE id = ?")
+    // ── A SYMBOL CANNOT CONTAIN ITSELF (K20) ──
+    //
+    // The ranking above is `ORDER BY (s.line_start = ?) DESC` on the edge's own line.
+    // For a symbol whose NAME SITS ON ITS OWN FIRST LINE — a one-line declaration, and
+    // the dominant shape in JSON/markdown where `"key": value` is both the container and
+    // the name — the enclosing parent's `line_start` EQUALS the child token's line, so
+    // the parent itself is the top-ranked candidate and wins its own `contains` edge.
+    // Measured on the production index: all 672 cyclic `contains` rows had
+    // `line_number = source.line_start` (672 of 672), every one of them a single-line
+    // property/variable. `contains` is an anti-symmetric relation, so a self-bind is
+    // never "a different but defensible answer" — it is always wrong.
+    //
+    // The guard is a candidate predicate rather than a post-check so the SECOND-best
+    // candidate is still available: skipping the row entirely would throw away a real
+    // child just because the parent collided with it.
+    const SELF_EXCLUSION = "s.id <> ? "
+    const sameFileBest = rawDb.prepare(`
+      SELECT s.id FROM brain_symbol s
+       WHERE s.project_id = ? AND s.name = ? AND s.file_id = ? AND ${SELF_EXCLUSION}
+       ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
+    `)
+    const projectBest = rawDb.prepare(`
+      SELECT s.id FROM brain_symbol s
+       WHERE s.project_id = ? AND s.name = ? AND ${SELF_EXCLUSION}
+       ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
+    `)
+    const resolveAll = rawDb.transaction((rows: ContainsRow[]) => {
+      for (const row of rows) {
+        const src = row.source_symbol_id
+        if (!src) continue
+        const fileRow = sourceFile.get(src) as { file_id: string } | undefined
+        let pick = fileRow?.file_id
+          ? (sameFileBest.get(row.project_id, row.target_external, fileRow.file_id, src, row.line_number) as { id: string } | undefined)
+          : undefined
+        if (!pick) pick = projectBest.get(row.project_id, row.target_external, src, row.line_number) as { id: string } | undefined
+        if (pick) applyTarget.run(pick.id, row.rel_id)
+      }
+    })
+    resolveAll(containsRows)
+  }
+  return containsRows.length
+}
+
 export function declareAnalyzerAssertedExternals(
   rawDb: {
     prepare: (sql: string) => {
@@ -8955,57 +9038,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // ordering is applied here with the row context passed as BOUND PARAMETERS: the same
     // ordering as the eager path (same file, then own line, then declaration, then id), with
     // the project-wide fallback only when the edge's own file declares no such name.
-    type ContainsRow = { rel_id: string; project_id: string; source_symbol_id: string | null; target_external: string | null; line_number: number | null }
-    const containsRows = rawDb.prepare(`
-      SELECT r.id AS rel_id, r.project_id, r.source_symbol_id, r.target_external, r.line_number
-        FROM brain_relationship r
-       WHERE r.project_id = ? AND r.relationship_type = 'contains'
-         AND r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
-         AND r.line_number > 0 AND r.source_symbol_id IS NOT NULL
-    `).all(projectId) as ContainsRow[]
-    if (containsRows.length > 0) {
-      const sourceFile = rawDb.prepare("SELECT file_id FROM brain_symbol WHERE id = ?")
-      const applyTarget = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = ?, is_cross_file = 0 WHERE id = ?")
-      // ── A SYMBOL CANNOT CONTAIN ITSELF (K20) ──
-      //
-      // The ranking above is `ORDER BY (s.line_start = ?) DESC` on the edge's own line.
-      // For a symbol whose NAME SITS ON ITS OWN FIRST LINE — a one-line declaration, and
-      // the dominant shape in JSON/markdown where `"key": value` is both the container and
-      // the name — the enclosing parent's `line_start` EQUALS the child token's line, so
-      // the parent itself is the top-ranked candidate and wins its own `contains` edge.
-      // Measured on the production index: all 672 cyclic `contains` rows had
-      // `line_number = source.line_start` (672 of 672), every one of them a single-line
-      // property/variable. `contains` is an anti-symmetric relation, so a self-bind is
-      // never "a different but defensible answer" — it is always wrong.
-      //
-      // The guard is a candidate predicate rather than a post-check so the SECOND-best
-      // candidate is still available: skipping the row entirely would throw away a real
-      // child just because the parent collided with it.
-      const SELF_EXCLUSION = "s.id <> ? "
-      const sameFileBest = rawDb.prepare(`
-        SELECT s.id FROM brain_symbol s
-         WHERE s.project_id = ? AND s.name = ? AND s.file_id = ? AND ${SELF_EXCLUSION}
-         ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
-      `)
-      const projectBest = rawDb.prepare(`
-        SELECT s.id FROM brain_symbol s
-         WHERE s.project_id = ? AND s.name = ? AND ${SELF_EXCLUSION}
-         ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
-      `)
-      const resolveAll = rawDb.transaction((rows: ContainsRow[]) => {
-        for (const row of rows) {
-          const src = row.source_symbol_id
-          if (!src) continue
-          const fileRow = sourceFile.get(src) as { file_id: string } | undefined
-          let pick = fileRow?.file_id
-            ? (sameFileBest.get(row.project_id, row.target_external, fileRow.file_id, src, row.line_number) as { id: string } | undefined)
-            : undefined
-          if (!pick) pick = projectBest.get(row.project_id, row.target_external, src, row.line_number) as { id: string } | undefined
-          if (pick) applyTarget.run(pick.id, row.rel_id)
-        }
-      })
-      resolveAll(containsRows)
-    }
+    applyContainsLineHint(rawDb as any, projectId)
 
     // P1-3 completion: bind Go selector calls whose RECEIVER type is declared in
     // the calling file (project types only). Runs BEFORE the name passes so a
@@ -15589,6 +15622,10 @@ export async function runBoundedPostProcessing(
       // order rather than of either arm being wrong.
       applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
       applyFileClaimResolution(rawDb as any, projectId, _log)
+      // The `contains` line-hint pass, which lived only in the full pass — so a refresh
+      // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
+      const containsBound = applyContainsLineHint(rawDb as any, projectId)
+      if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
     }
