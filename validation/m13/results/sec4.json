@@ -19,7 +19,7 @@
     {
       "name": "docs: description matches registry",
       "pass": true,
-      "detail": "\"Lexical security lead generator over the indexed source-to-sink token pairs: SQL injection, XSS, com\""
+      "detail": "759 chars"
     },
     {
       "name": "docs: modes = findings only",
@@ -156,5 +156,5 @@
     "Docs freshness is proven for this tool only; the shared site data is regenerated centrally.",
     "The tamper test proves the validator rejects a malformed claim; it does not re-run every verifier."
   ],
-  "generatedAt": "2026-12-09T15:43:47.258Z"
+  "generatedAt": "2026-12-18T06:58:15.449Z"
 }

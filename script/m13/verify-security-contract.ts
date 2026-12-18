@@ -16,6 +16,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Harness } from "./harness"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { descriptionMatches } from "../lib/tool-doc-description"
 import { readToolSource } from "../lib/tool-sources.ts"
 
 const harness = new Harness({
@@ -107,10 +108,17 @@ if (doc && registry) {
   // Locate the description by structure, not by line index: the page opens with
   // the author header, so line 2 is a comment now.
   const lines = doc.split("\n")
-  const headingIndex = lines.findIndex((line) => line.startsWith("# `bb_security`"))
-  // Absent heading is reported by the description mismatch below (empty string).
-  const descLine = headingIndex < 0 ? "" : (lines.slice(headingIndex + 1).find((line) => line.trim().length > 0) ?? "")
-  harness.check("sec: doc description matches registry", descLine === registry.description, `"${descLine.slice(0, 100)}"`)
+  // PARAGRAPHS, NOT A LINE — the same correction the four `verify-*-docs.ts` gates needed.
+  // `verify-tool-docs.ts` re-flows a description into 2-sentence paragraphs, so the first
+  // non-empty line after the H1 is the FIRST PARAGRAPH, not the whole description. Measured:
+  // the page's line is 424 chars and a strict prefix of a 759-char registry description, so
+  // this check was recording a KNOWN-GAP against a page that states the contract correctly.
+  // The shared helper joins the description block and compares whitespace-normalised, which
+  // still fails on a dropped, reordered or edited word.
+  {
+    const desc = descriptionMatches(doc, "bb_security", registry.description)
+    harness.check("sec: doc description matches registry", desc.ok, desc.detail)
+  }
   harness.check("sec: doc modes = findings only", doc.includes("- Modes: `findings`"), "mode line mismatch")
   harness.check("sec: doc planned modes labeled honestly", doc.includes("Planned modes (roadmap, not executable): `flow`, `summary`, `hotspots`"), "planned modes mislabeled")
   harness.check("sec: doc does not mention a planned mode as executable", !doc.toLowerCase().includes("flow mode") && !doc.toLowerCase().includes("summary mode") && !doc.toLowerCase().includes("hotspot mode"), "aspirational mode mentioned as executable")

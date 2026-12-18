@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url"
 import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { descriptionMatches } from "../lib/tool-doc-description"
 
 const harness = new Harness({
   issue: "M13.50", code: "M3", tool: "bb_migrate",
@@ -27,8 +28,14 @@ if (registry) {
   // was added; anchor on the heading and read the paragraph under it.
   const lines = doc.split("\n")
   const heading = lines.findIndex((line) => line.trim() === "# `bb_migrate`")
-  const descriptionLine = heading >= 0 ? (lines[heading + 2] ?? "").trim() : ""
-  harness.check("docs: description matches the registry", descriptionLine === registry.description, descriptionLine.slice(0, 80))
+  // PARAGRAPHS, NOT A FIXED OFFSET. This used to read `lines[heading + 2]` — a hardcoded
+  // two-line offset that broke once already when a blank line moved, and which could never
+  // match a description the generator re-flows into paragraphs. The shared helper reads the
+  // whole description block and compares whitespace-normalised.
+  {
+    const desc = descriptionMatches(doc, "bb_migrate", registry.description)
+    harness.check("docs: description matches the registry", desc.ok, desc.detail)
+  }
   harness.check("docs: modes = plan", doc.includes("- Modes: `plan`"))
   harness.check("docs: format separate", doc.includes('"format"'))
   harness.check("docs: defaults match", doc.includes(JSON.stringify(registry.documentation.defaults)))

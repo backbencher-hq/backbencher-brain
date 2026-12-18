@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url"
 import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { descriptionMatches } from "../lib/tool-doc-description"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const RESULTS = path.join(root, "validation", "m13", "results")
@@ -63,8 +64,16 @@ if (registry && doc) {
   const lines = doc.split("\n")
   const headingIndex = lines.findIndex((line) => line.startsWith("# `bb_security`"))
   // Absent heading is reported by the description mismatch below (empty string).
-  const descLine = headingIndex < 0 ? "" : (lines.slice(headingIndex + 1).find((line) => line.trim().length > 0) ?? "")
-  harness.check("docs: description matches registry", descLine === registry.description, `"${descLine.slice(0, 100)}"`)
+  // PARAGRAPHS, NOT A LINE. `verify-tool-docs.ts` re-flows a description into 2-sentence
+  // paragraphs, so the page's first non-empty line is the FIRST PARAGRAPH, not the whole
+  // description — comparing them was red for a rendering change (measured: page 424 chars
+  // against a 759-char registry description, the page a strict prefix). The shared helper
+  // joins the description block and compares whitespace-normalised, which still fails on a
+  // dropped or edited word.
+  {
+    const desc = descriptionMatches(doc, "bb_security", registry.description)
+    harness.check("docs: description matches registry", desc.ok, desc.detail)
+  }
   harness.check("docs: modes = findings only", doc.includes("- Modes: `findings`"), "mode line mismatch")
   harness.check("docs: planned modes labeled honestly", doc.includes("Planned modes (roadmap, not executable): `flow`, `summary`, `hotspots`"), "planned modes mislabeled")
   harness.check("docs: defaults match registry", doc.includes(`- Defaults: \`${JSON.stringify(registry.documentation.defaults)}\``), "defaults mismatch")

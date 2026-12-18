@@ -5,6 +5,7 @@ import path from "node:path"
 import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { descriptionMatches } from "../lib/tool-doc-description"
 
 const harness = new Harness({
   issue: "M13.47", code: "V4", tool: "bb_visualize",
@@ -28,8 +29,13 @@ if (registry) {
   // non-empty line AFTER the `# \`bb_visualize\`` heading, not a fixed line index.
   const docLines = doc.split("\n")
   const heading = docLines.findIndex((line) => line.trim() === "# `bb_visualize`")
-  const descriptionLine = heading >= 0 ? (docLines.slice(heading + 1).find((line) => line.trim().length > 0) ?? "") : ""
-  harness.check("docs: description matches", descriptionLine === registry.description, descriptionLine.slice(0, 80))
+  // PARAGRAPHS, NOT A LINE — see script/lib/tool-doc-description.ts. This page's description
+  // is the longest in the tree (6,965 chars), so the "first line" comparison could only ever
+  // compare its opening paragraph.
+  {
+    const desc = descriptionMatches(doc, "bb_visualize", registry.description)
+    harness.check("docs: description matches", desc.ok, desc.detail)
+  }
   harness.check("docs: modes = scopes only", doc.includes("- Modes: `project`, `file`, `module`, `symbol`, `feature`"))
   harness.check("docs: format separate from modes", doc.includes('"format"'))
   harness.check("docs: defaults match", doc.includes(JSON.stringify(registry.documentation.defaults)))

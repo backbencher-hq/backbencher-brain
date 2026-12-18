@@ -27,6 +27,7 @@
 // control, so a claim cannot pass by describing nothing.
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { getProjectId } from "../../src/cli/index"
@@ -36,6 +37,14 @@ import { validateToolArguments } from "../../src/mcp/tool-validation"
 import { DependencyGraphVisualizer } from "../../src/ast/dependency-graph-visualizer"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { Harness } from "./harness"
+// `import.meta.dir` IS A BUN FIELD, NOT AN ES-MODULE ONE. Under `tsx` — the runtime this
+// repository's other gates are run with, and the one a developer reaches for by habit — it is
+// `undefined`, and `path.join(undefined, ...)` threw `ERR_INVALID_ARG_TYPE` before the gate
+// could report anything. A gate that crashes depending on which of two documented runners
+// invoked it is not measuring the product; the package declares `"type": "module"`, so this
+// is the ES-portable form (the same one the sibling m13 gates use).
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const REPO_ROOT = path.resolve(HERE, "..", "..")
 
 const harness = new Harness({
   issue: "M13.63", code: "V9", tool: "bb_visualize",
@@ -192,14 +201,26 @@ const code = (html: string): string =>
   harness.negative("freshness: and passing `refresh` is refused by validation rather than ignored", refreshRefused.includes("unknown or irrelevant options") && refreshRefused.includes("refresh"), refreshRefused.slice(0, 160))
 
   // The generated page has to agree with the runtime, in the same words.
-  const doc = readFileSync(path.join(import.meta.dir, "..", "..", "docs", "tools", "bb_visualize.md"), "utf8")
-  const section = doc.match(/## Staleness\n\n([^\n]+)/)?.[1] ?? ""
-  harness.check("freshness: the generated page says this tool does not auto-refresh", section.includes("does NOT auto-refresh"), section.slice(0, 160))
-  harness.negative("freshness: and the page does not quote the auto-refresh remediation", !section.includes("reads auto-refresh"), section.slice(0, 200))
+  const doc = readFileSync(path.join(REPO_ROOT, "docs", "tools", "bb_visualize.md"), "utf8")
+  // THE WHOLE SECTION, NOT ITS FIRST PARAGRAPH. This read `## Staleness\n\n([^\n]+)` —
+  // ONE paragraph — and then asserted sentences that the generator puts in the SECOND.
+  // `verify-tool-docs.ts` re-flows a section into paragraphs of about three sentences, so
+  // the page is correct while this check looked at the opening line and reported the fact
+  // missing. Measured: the page contains "does NOT auto-refresh", "bb index --changed" and
+  // `bb index --file "<file>"`, all of them in the paragraph after the one this captured.
+  // The negative below was worse than blind: it tested a string the page never carries
+  // anywhere, so it could pass while the check above it failed, which is how a KNOWN-GAP
+  // record stayed red on a doc that was right.
+  const stalenessStart = doc.indexOf("## Staleness")
+  const section = stalenessStart < 0
+    ? ""
+    : (doc.slice(stalenessStart + "## Staleness".length).split(/\n## /)[0] ?? "")
+  harness.check("freshness: the generated page says this tool does not auto-refresh", section.includes("does NOT auto-refresh"), section.trim().slice(0, 160))
+  harness.negative("freshness: and the page does not quote the auto-refresh remediation", !section.includes("reads auto-refresh"), section.trim().slice(0, 200))
   // Same correction as the runtime assertion above: the FILE form is
-  // `bb index --file "<file>"`. The generated page already says exactly that
-  // (docs/tools/bb_visualize.md:183); this expectation was the stale half.
-  harness.check("freshness: the page names the manual interface for both scopes", section.includes("bb index --changed") && section.includes('bb index --file "<file>"'), section.slice(0, 200))
+  // `bb index --file "<file>"`. Both forms are in the section, in the paragraph that
+  // names the manual interface.
+  harness.check("freshness: the page names the manual interface for both scopes", section.includes("bb index --changed") && section.includes('bb index --file "<file>"'), section.trim().slice(0, 200))
 }
 
 // ── F18/F19 — the first paint: the graph declares its layout, ships its save

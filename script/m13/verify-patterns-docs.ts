@@ -21,6 +21,7 @@ import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { toolModuleSourceOf } from "../lib/tool-sources.ts"
+import { descriptionMatches } from "../lib/tool-doc-description"
 
 const harness = new Harness({
   issue: "M13.39",
@@ -84,9 +85,17 @@ if (registry) {
   // the author header, then the `# \`bb_patterns\`` heading, then the description.
   // Reading a fixed line number broke when the header was added; find the heading
   // and take the next non-empty line instead.
-  const headingIndex = doc.split("\n").findIndex((line) => line.trim() === "# `bb_patterns`")
-  const afterHeading = headingIndex >= 0 ? doc.split("\n").slice(headingIndex + 1).find((line) => line.trim().length > 0) ?? "" : ""
-  harness.check("docs: description matches registry (planned honesty)", afterHeading === registry.description, `desc mismatch: "${afterHeading.slice(0, 80)}" vs "${registry.description.slice(0, 80)}"`)
+  // THE PAGE STATES THE DESCRIPTION IN PARAGRAPHS, THE REGISTRY IN ONE STRING.
+  // `verify-tool-docs.ts` splits a description into 2-sentence paragraphs so a page does
+  // not open with a wall of text; this check still compared the first PARAGRAPH to the
+  // WHOLE description, so it was red for a rendering change rather than a docs defect
+  // (measured: page 275 chars, registry 775, page a strict prefix). The shared helper
+  // joins the paragraphs back and compares whitespace-normalised, so a dropped, reordered
+  // or edited word still fails but a re-flowed paragraph does not.
+  {
+    const desc = descriptionMatches(doc, "bb_patterns", registry.description)
+    harness.check("docs: description matches registry (planned honesty)", desc.ok, desc.detail)
+  }
 }
 
 // Generator verify mode: the tool-docs generator must validate bb_patterns.md

@@ -13,7 +13,7 @@
     {
       "name": "docs: description matches",
       "pass": true,
-      "detail": "Scoped dependency and architecture visualization: one bounded projection over th"
+      "detail": "6965 chars"
     },
     {
       "name": "docs: modes = scopes only",
@@ -150,5 +150,5 @@
   "limitations": [
     "Covers bb_visualize only."
   ],
-  "generatedAt": "2026-12-09T13:32:57.767Z"
+  "generatedAt": "2026-12-18T06:57:08.398Z"
 }

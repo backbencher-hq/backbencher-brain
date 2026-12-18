@@ -13,7 +13,7 @@
     {
       "name": "docs: description matches the registry",
       "pass": true,
-      "detail": "Read-only single or batch migration planning with dependency order, explicit eff"
+      "detail": "580 chars"
     },
     {
       "name": "docs: modes = plan",
@@ -85,5 +85,5 @@
   "limitations": [
     "Covers bb_migrate only."
   ],
-  "generatedAt": "2026-12-09T22:47:04.665Z"
+  "generatedAt": "2026-12-18T06:50:58.578Z"
 }

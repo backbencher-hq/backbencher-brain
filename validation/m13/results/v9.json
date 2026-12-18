@@ -87,40 +87,40 @@
     {
       "name": "freshness: a stale file produces a remediation",
       "pass": true,
-      "detail": "{\"fresh\":0,\"stale\":1,\"missing\":0,\"staleRatio\":1,\"mode\":\"complete\",\"remediation\":\"1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \\\"src/api/handlers.ts\\\" (or the bb_index tool with that file path)\"}"
+      "detail": "{\"fresh\":0,\"stale\":1,\"missing\":0,\"staleRatio\":1,\"mode\":\"complete\",\"remediation\":\"1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \\\"src/api/handlers.ts\\\" (or the bb_index tool with that file path)\"}"
     },
     {
       "name": "freshness: the remediation names the manual reindex interface",
       "pass": true,
-      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
+      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
     },
     {
       "name": "freshness: it does not claim this read auto-refreshes [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
+      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
     },
     {
       "name": "freshness: it does not name `refresh=false`, an option the schema does not publish [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
+      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
     },
     {
       "name": "freshness: file scope gets the FILE remediation, naming this file",
       "pass": true,
-      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
+      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
     },
     {
       "name": "freshness: and not the directory remediation for a single file [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
+      "detail": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"
     },
     {
       "name": "freshness: project scope gets the directory remediation",
       "pass": true,
-      "detail": "1 stale/missing — this read does NOT auto-refresh — the rows describe the index as it stands; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
+      "detail": "1 stale — this read does NOT auto-refresh — the rows describe the index as it stands; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
     },
     {
       "name": "freshness: the schema publishes no `refresh` option for the text to name [negative]",
@@ -181,5 +181,5 @@
     "No DOM in this repository's dev dependencies, so the renderer assertions are structural (load-path order, CSS rules present) and the pixels come from the out-of-band screenshots.",
     "One stale-file case for the freshness wording; the sampled-coverage mode is not exercised here."
   ],
-  "generatedAt": "2026-11-05T04:20:11.318Z"
+  "generatedAt": "2026-12-18T06:56:56.795Z"
 }

@@ -59,7 +59,7 @@
     {
       "name": "docs: description matches registry (planned honesty)",
       "pass": true,
-      "detail": "desc mismatch: \"Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc\" vs \"Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc\""
+      "detail": "775 chars"
     },
     {
       "name": "docs: generator verify mode passes (bb_patterns.md byte-fresh) — node",
@@ -117,7 +117,7 @@
     {
       "name": "evidence: all 4 P-issues claim verified with negatives",
       "pass": true,
-      "detail": "P1:4neg P2:4neg P3:5neg P4:9neg"
+      "detail": "P1:4neg P2:4neg P3:5neg P4:8neg"
     },
     {
       "name": "gate: verify-patterns-contract.ts wired into quality gate",
@@ -194,5 +194,5 @@
     "Docs byte-freshness is proven by the generator's own verify mode, not by a duplicated render.",
     "This gate covers bb_patterns only; other tools have their own issues in M13."
   ],
-  "generatedAt": "2026-12-09T12:05:58.361Z"
+  "generatedAt": "2026-12-18T06:47:11.793Z"
 }
