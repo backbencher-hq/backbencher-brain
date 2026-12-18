@@ -10146,6 +10146,28 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       }
     }
 
+    // ── `is_cross_file` AFTER THE RESOLVERS, BECAUSE THE FLAG FOLLOWS THE TARGET ──
+    //
+    // The `_i13` arm above recomputes the flag, but it runs BEFORE the shared resolvers bind
+    // anything — so every row those resolvers just gave a target keeps the flag INSERT wrote,
+    // and INSERT writes 0. Measured on the python fixture: a file-level `imports` edge from
+    // module `b.py` to the symbol in `a.py` stored `is_cross_file = 0` on a FULL index while a
+    // bounded refresh of the same source stored `1`. The refresh was right; the full index was
+    // the one storing the falsehood, which is why python and protobuf failed parity in the
+    // direction that looks backwards.
+    //
+    // `crossFileSql` is the shared rule (`src/brain/cross-file.ts`), and it is not a blind
+    // overwrite: it keeps a row's previous value when either endpoint is unresolved, because
+    // "I do not know" must never be written as "same file" — the second half of IDX-016. So
+    // this settles exactly the rows whose endpoints are now known and leaves every other row
+    // as it was.
+    rawDb.run(`
+      UPDATE brain_relationship
+         SET is_cross_file = ${crossFileSql()}
+       WHERE project_id = '${projectId}'
+         AND is_cross_file IS NOT ${crossFileSql()}
+    `)
+
     // The OWNER CHANNEL's claim over the rows that state their own receiver, for the
     // same reason and in the same position as the call in `storeResults`: after every
     // name-based strategy (including this pass's own plan, which is the one that binds

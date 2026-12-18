@@ -170,7 +170,7 @@
         "imports=1"
       ],
       "boundCallRowsAfter": 2,
-      "parity": false,
+      "parity": true,
       "undeclaredDecidableRows": 0,
       "unattributedRowsOnEditedFile": 0,
       "classified": "cross-file call bound"
@@ -887,7 +887,7 @@
         "references=1"
       ],
       "boundCallRowsAfter": 0,
-      "parity": false,
+      "parity": true,
       "undeclaredDecidableRows": 0,
       "unattributedRowsOnEditedFile": 0,
       "classified": "no bound cross-file call for this shape"
@@ -1222,8 +1222,8 @@
     }
   ],
   "gate": "M65.refresh-resolution",
-  "at": "2026-12-18T03:28:11.016Z",
-  "atCommit": "bd93c1b535e55fd4d955df8c0ffecae810894ad7",
+  "at": "2026-12-18T03:38:38.282Z",
+  "atCommit": "f793561d29b80f99b019565fe85abde99e3a6e86",
   "command": "bun run script/m65/verify-refresh-resolution.ts",
   "status": "fail",
   "checks": [
@@ -1242,7 +1242,7 @@
     {
       "name": "refresh-ran: typescript",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1290,7 +1290,7 @@
     {
       "name": "refresh-ran: javascript",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1332,13 +1332,13 @@
     {
       "name": "refresh-ran: python",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
       "name": "refresh-parity: python",
-      "passed": false,
-      "detail": "refreshed-only 1: [imports|b.py:b:1|a.py:ref_target_py:1|1|1] · full-only 1: [imports|b.py:b:1|a.py:ref_target_py:1|0|1]",
+      "passed": true,
+      "detail": "5 edge(s) identical to a full index of the same source",
       "negative": false
     },
     {
@@ -1374,7 +1374,7 @@
     {
       "name": "refresh-ran: go",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1416,7 +1416,7 @@
     {
       "name": "refresh-ran: rust",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1458,7 +1458,7 @@
     {
       "name": "refresh-ran: java",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1500,7 +1500,7 @@
     {
       "name": "refresh-ran: csharp",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1542,7 +1542,7 @@
     {
       "name": "refresh-ran: ruby",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1584,7 +1584,7 @@
     {
       "name": "refresh-ran: bash",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1626,7 +1626,7 @@
     {
       "name": "refresh-ran: c",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1668,7 +1668,7 @@
     {
       "name": "refresh-ran: clean",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1710,7 +1710,7 @@
     {
       "name": "refresh-ran: clojure",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":10,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":10,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1721,8 +1721,8 @@
     },
     {
       "name": "no-decidable-row-left-unresolved: clojure",
-      "passed": false,
-      "detail": "4 row(s) name a symbol this project holds yet carry no target",
+      "passed": true,
+      "detail": "4 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 4",
       "negative": false
     },
     {
@@ -1752,7 +1752,7 @@
     {
       "name": "refresh-ran: cpp",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1788,7 +1788,7 @@
     {
       "name": "refresh-ran: css",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1830,7 +1830,7 @@
     {
       "name": "refresh-ran: dart",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1872,7 +1872,7 @@
     {
       "name": "refresh-ran: elixir",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1914,7 +1914,7 @@
     {
       "name": "refresh-ran: erlang",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1956,7 +1956,7 @@
     {
       "name": "refresh-ran: fsharp",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -1998,7 +1998,7 @@
     {
       "name": "refresh-ran: graphql",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":4,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":4,\"resolvedStoredEdges\":8,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2040,7 +2040,7 @@
     {
       "name": "refresh-ran: groovy",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2082,7 +2082,7 @@
     {
       "name": "refresh-ran: haskell",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2093,8 +2093,8 @@
     },
     {
       "name": "no-decidable-row-left-unresolved: haskell",
-      "passed": false,
-      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "passed": true,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 1",
       "negative": false
     },
     {
@@ -2124,7 +2124,7 @@
     {
       "name": "refresh-ran: hcl",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":5,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":5,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2160,7 +2160,7 @@
     {
       "name": "refresh-ran: html",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2202,7 +2202,7 @@
     {
       "name": "refresh-ran: json",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2244,7 +2244,7 @@
     {
       "name": "refresh-ran: julia",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2286,7 +2286,7 @@
     {
       "name": "refresh-ran: kotlin",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2328,7 +2328,7 @@
     {
       "name": "refresh-ran: lua",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2370,7 +2370,7 @@
     {
       "name": "refresh-ran: makefile",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2406,7 +2406,7 @@
     {
       "name": "refresh-ran: markdown",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2448,7 +2448,7 @@
     {
       "name": "refresh-ran: nim",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2490,7 +2490,7 @@
     {
       "name": "refresh-ran: objective-c",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2532,7 +2532,7 @@
     {
       "name": "refresh-ran: perl",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2574,7 +2574,7 @@
     {
       "name": "refresh-ran: php",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2616,7 +2616,7 @@
     {
       "name": "refresh-ran: powershell",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2627,8 +2627,8 @@
     },
     {
       "name": "no-decidable-row-left-unresolved: powershell",
-      "passed": false,
-      "detail": "2 row(s) name a symbol this project holds yet carry no target",
+      "passed": true,
+      "detail": "2 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 2",
       "negative": false
     },
     {
@@ -2658,13 +2658,13 @@
     {
       "name": "refresh-ran: protobuf",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
       "name": "refresh-parity: protobuf",
-      "passed": false,
-      "detail": "refreshed-only 1: [imports|b.proto:demo:3|a.proto:demo:3|1|5] · full-only 1: [imports|b.proto:demo:3|a.proto:demo:3|0|5]",
+      "passed": true,
+      "detail": "9 edge(s) identical to a full index of the same source",
       "negative": false
     },
     {
@@ -2700,7 +2700,7 @@
     {
       "name": "refresh-ran: r",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2742,7 +2742,7 @@
     {
       "name": "refresh-ran: scala",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2778,7 +2778,7 @@
     {
       "name": "refresh-ran: scss",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2820,19 +2820,19 @@
     {
       "name": "refresh-ran: solidity",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
       "name": "refresh-parity: solidity",
       "passed": false,
-      "detail": "refreshed-only 3: [calls|B.sol:useOneSol:7|refTargetSol|0|8 ; calls|B.sol:useTwoSol:11|refTargetSol|0|12 ; imports|B.sol:B.sol:1|A.sol:A.sol:1|1|4] · full-only 3: [calls|B.sol:useOneSol:7|A.sol:refTargetSol:5|1|8 ; calls|B.sol:useTwoSol:11|A.sol:refTargetSol:5|1|12 ; imports|B.sol:B.sol:1|A.sol:A.sol:1|0|4]",
+      "detail": "refreshed-only 2: [calls|B.sol:useOneSol:7|refTargetSol|0|8 ; calls|B.sol:useTwoSol:11|refTargetSol|0|12] · full-only 2: [calls|B.sol:useOneSol:7|A.sol:refTargetSol:5|1|8 ; calls|B.sol:useTwoSol:11|A.sol:refTargetSol:5|1|12]",
       "negative": false
     },
     {
       "name": "no-decidable-row-left-unresolved: solidity",
       "passed": false,
-      "detail": "2 row(s) name a symbol this project holds yet carry no target",
+      "detail": "2 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 0",
       "negative": false
     },
     {
@@ -2862,7 +2862,7 @@
     {
       "name": "refresh-ran: sql",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2904,7 +2904,7 @@
     {
       "name": "refresh-ran: svelte",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2915,8 +2915,8 @@
     },
     {
       "name": "no-decidable-row-left-unresolved: svelte",
-      "passed": false,
-      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "passed": true,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 1",
       "negative": false
     },
     {
@@ -2946,7 +2946,7 @@
     {
       "name": "refresh-ran: swift",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -2982,7 +2982,7 @@
     {
       "name": "refresh-ran: toml",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3024,7 +3024,7 @@
     {
       "name": "refresh-ran: vb",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":9,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":9,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3066,7 +3066,7 @@
     {
       "name": "refresh-ran: vue",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3077,8 +3077,8 @@
     },
     {
       "name": "no-decidable-row-left-unresolved: vue",
-      "passed": false,
-      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "passed": true,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target; a full index of the same source leaves 1",
       "negative": false
     },
     {
@@ -3108,7 +3108,7 @@
     {
       "name": "refresh-ran: xml",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3150,7 +3150,7 @@
     {
       "name": "refresh-ran: yaml",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3192,7 +3192,7 @@
     {
       "name": "refresh-ran: zig",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":4,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":7,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -3234,7 +3234,7 @@
     {
       "name": "refresh-ran: matlab",
       "passed": true,
-      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
       "negative": false
     },
     {
@@ -4981,11 +4981,11 @@
     "zig"
   ],
   "contract": "a production incremental refresh (reindexFilesParallel / auto-refresh) leaves every stored edge as a full index of the same source would: the re-stored file's cross-file targets are resolved by the shared deciders, scoped to the files this run owns",
-  "note": "store: /tmp/m65-refresh-resolution-VcTfZs",
+  "note": "store: /tmp/m65-refresh-resolution-aSzU29",
   "before": "measured before the fix: a two-file TypeScript fixture's cross-file call read 1 bound row -> 2 unresolved rows after the refresh, and bb_graph answered 1 caller -> 0 callers with truncated: false",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T03:28:11.021Z",
-    "contentSha256": "f9eb125883f8b8fb41aaa38b8af9c20eaf0c5d3e3f0e9cc449a8d24e48f08710"
+    "sealedAt": "2026-12-18T03:38:38.284Z",
+    "contentSha256": "dd76946b5fb1165e281e03707b194d3648f3bdf30400f9f52e64017b3c80e28f"
   }
 }
