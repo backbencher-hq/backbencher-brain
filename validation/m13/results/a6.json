@@ -135,13 +135,13 @@
     {
       "name": "guide: every fallback reason the engine can emit is in the reason table",
       "pass": true,
-      "detail": "10 reasons documented"
+      "detail": "11 reasons documented"
     },
     {
       "name": "guide: no fallback reason is documented that the engine cannot emit [negative]",
       "pass": true,
       "negative": true,
-      "detail": "10 emitted"
+      "detail": "11 emitted"
     },
     {
       "name": "guide: no milestone narrative (M##.# codes, 'shipped in M', 'regression' framing) [negative]",
@@ -303,5 +303,5 @@
     "Page byte-freshness is proven by the generator's own verify mode for this tool only (the campaign regenerates shared artifacts centrally).",
     "Lane evidence is produced by validation/tools/bb_ask/work/run-gates.mjs; this gate reads it rather than trusting the tree."
   ],
-  "generatedAt": "2026-12-10T21:06:46.966Z"
+  "generatedAt": "2026-12-18T06:25:54.950Z"
 }
