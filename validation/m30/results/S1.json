@@ -64,11 +64,11 @@
       "detail": "caught"
     }
   ],
-  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
+  "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
   "sourceFingerprint": "b0e99d746999829f3b9b766ea7ab96fd3064bf6790be3f274aab3db492c231ba",
   "verifierCommand": "npx tsx script/m30/verify-setup.ts",
   "evidenceFile": "S1.json",
-  "generatedAt": "2026-12-17T23:29:48.821Z",
+  "generatedAt": "2026-12-18T07:44:58.198Z",
   "limitations": [
     "Interactive TTY prompt path (runSetupWizard readline flow) is exercised only via the non-TTY guard tests; full keystroke-level TTY interaction is not simulated here.",
     "Live provider key validation (real OpenRouter/NVIDIA endpoints) is gated behind BB_M30_LIVE_KEYS=1 and covered by S3, not this verifier.",

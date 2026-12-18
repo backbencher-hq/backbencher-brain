@@ -6,7 +6,7 @@
   "status": "open",
   "authority": "docs/m34/M34-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
-  "updatedAt": "2026-09-03T03:06:46.000Z",
+  "updatedAt": "2026-12-18T07:56:29.342Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -50,13 +50,14 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "afa245b381ad3674851ef364e94dd6ba045ed56f",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m34/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "generatedAt": "2026-09-03T03:03:36.210Z",
+        "generatedAt": "2026-12-18T07:50:39.276Z",
         "passed": 25,
         "failed": 0,
-        "negativeCases": 8
+        "negativeCases": 8,
+        "checks": 25
       }
     },
     {
@@ -77,13 +78,14 @@
       "evidenceFile": "S1.json",
       "evidence": {
         "status": "verified",
-        "currentCommit": "afa245b381ad3674851ef364e94dd6ba045ed56f",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m34/verify-install-smoke.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-09-03T03:06:19.299Z",
+        "generatedAt": "2026-12-18T07:56:05.378Z",
         "passed": 20,
         "failed": 0,
-        "negativeCases": 3
+        "negativeCases": 3,
+        "checks": 20
       }
     },
     {
@@ -104,13 +106,14 @@
       "evidenceFile": "S2.json",
       "evidence": {
         "status": "verified",
-        "currentCommit": "afa245b381ad3674851ef364e94dd6ba045ed56f",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m34/verify-script-gate.ts",
         "evidenceFile": "S2.json",
-        "generatedAt": "2026-09-03T03:06:31.814Z",
+        "generatedAt": "2026-12-18T07:56:24.346Z",
         "passed": 35,
         "failed": 0,
-        "negativeCases": 7
+        "negativeCases": 7,
+        "checks": 35
       }
     },
     {
@@ -133,7 +136,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:48.475Z",
-    "contentSha256": "85e7bcc82afebbe94e0a7abbf1c4db4c5ef4c8e3b4d9ec1d85a7d98b9acc3eb9"
+    "sealedAt": "2026-12-18T07:56:29.343Z",
+    "contentSha256": "e2246d56ec93d832330456694ed0a4a8c9140324c747dc0a8d5bdb84219318ac"
   }
 }

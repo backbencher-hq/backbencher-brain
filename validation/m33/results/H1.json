@@ -29,10 +29,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "18b772a2f6047980bd9cf7bcf5a40455e18d677e",
+  "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
   "verifierCommand": "npx tsx script/m33/verify-honesty-docs.ts",
   "evidenceFile": "H1.json",
-  "generatedAt": "2026-12-17T23:33:13.259Z",
+  "generatedAt": "2026-12-18T07:50:19.170Z",
   "limitations": [
     "Doc mutants are string-level probes on the document text, not full re-runs of the docs gate; the verbatim pins double-check the same claims.",
     "The built-binary cross-check proves the -v and did-you-mean claims at run time; the man bb claim is proven by the S3 gate (npm pack + rendering)."

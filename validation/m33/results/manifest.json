@@ -6,7 +6,7 @@
   "status": "closed",
   "authority": "docs/m33/M33-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
-  "updatedAt": "2026-09-02T00:00:00.000Z",
+  "updatedAt": "2026-12-18T07:50:26.460Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -51,14 +51,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "d3a84d5eff9a2f02a7125a3f9a7a7ccfd0195aff",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "generatedAt": "2026-09-02T15:54:36.055Z",
+        "generatedAt": "2026-12-18T07:47:36.687Z",
         "passed": 25,
         "failed": 0,
         "negativeCases": 8,
-        "blockedReason": "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design (.env.local is gitignored)."
+        "blockedReason": "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design (.env.local is gitignored).",
+        "checks": 25
       }
     },
     {
@@ -78,14 +79,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "05890cf78f2bb56b30ef81a463903e15b436db36",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-version.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-09-02T15:55:03.069Z",
+        "generatedAt": "2026-12-18T07:47:52.097Z",
         "passed": 10,
         "failed": 0,
         "negativeCases": 3,
-        "blockedReason": "Mutant probes run the mutated component in a child process (npx tsx); a broken tsx runtime would surface as survivor, not as a false pass."
+        "blockedReason": "Mutant probes run the mutated component in a child process (npx tsx); a broken tsx runtime would surface as survivor, not as a false pass.",
+        "checks": 10
       }
     },
     {
@@ -105,14 +107,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "05890cf78f2bb56b30ef81a463903e15b436db36",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-unknown-command.ts",
         "evidenceFile": "S2.json",
-        "generatedAt": "2026-09-02T15:55:27.872Z",
+        "generatedAt": "2026-12-18T07:48:09.362Z",
         "passed": 17,
         "failed": 0,
         "negativeCases": 3,
-        "blockedReason": "Suggestion quality is commander's Levenshtein implementation (v12.1.0); the gate pins that near-misses suggest and far-misses do not, not the exact algorithm."
+        "blockedReason": "Suggestion quality is commander's Levenshtein implementation (v12.1.0); the gate pins that near-misses suggest and far-misses do not, not the exact algorithm.",
+        "checks": 17
       }
     },
     {
@@ -132,14 +135,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "05890cf78f2bb56b30ef81a463903e15b436db36",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-man-page.ts",
         "evidenceFile": "S3.json",
-        "generatedAt": "2026-09-02T15:56:01.131Z",
-        "passed": 40,
+        "generatedAt": "2026-12-18T07:49:10.180Z",
+        "passed": 47,
         "failed": 0,
         "negativeCases": 4,
-        "blockedReason": "Rendering is checked with groff -man -Tascii -ww and man -l (both present in this environment); a CI host without groff would surface the B checks as failures, not silent passes."
+        "blockedReason": "Rendering is checked with groff -man -Tascii -ww and man -l (both present in this environment); a CI host without groff would surface the B checks as failures, not silent passes.",
+        "checks": 47
       }
     },
     {
@@ -159,14 +163,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "f6af04875c05dae44f3b43bcb150ae8bf09cef4f",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-help-parity.ts",
         "evidenceFile": "S4.json",
-        "generatedAt": "2026-09-02T15:56:58.113Z",
-        "passed": 121,
+        "generatedAt": "2026-12-18T07:50:13.758Z",
+        "passed": 131,
         "failed": 0,
         "negativeCases": 4,
-        "blockedReason": "The ASCII-Turkish vocabulary list is a curated denylist, not a translator; a NEW Turkish word outside the list would pass the vocabulary check (the diacritic check still applies to accented spellings)."
+        "blockedReason": "The ASCII-Turkish vocabulary list is a curated denylist, not a translator; a NEW Turkish word outside the list would pass the vocabulary check (the diacritic check still applies to accented spellings).",
+        "checks": 131
       }
     },
     {
@@ -186,14 +191,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "05890cf78f2bb56b30ef81a463903e15b436db36",
+        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
         "verifierCommand": "npx tsx script/m33/verify-honesty-docs.ts",
         "evidenceFile": "H1.json",
-        "generatedAt": "2026-09-02T15:57:04.535Z",
+        "generatedAt": "2026-12-18T07:50:19.170Z",
         "passed": 25,
         "failed": 0,
         "negativeCases": 5,
-        "blockedReason": "Doc mutants are string-level probes on the document text, not full re-runs of the docs gate; the verbatim pins double-check the same claims."
+        "blockedReason": "Doc mutants are string-level probes on the document text, not full re-runs of the docs gate; the verbatim pins double-check the same claims.",
+        "checks": 25
       }
     },
     {
@@ -217,17 +223,18 @@
         "currentCommit": "48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7",
         "verifierCommand": "npx tsx script/m33/verify-closure.ts",
         "evidenceFile": "X1.json",
-        "generatedAt": "2026-09-02T15:58:13.034Z",
+        "generatedAt": "2026-09-04T02:54:48.524Z",
         "passed": 64,
         "failed": 0,
         "negativeCases": 6,
-        "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the six verifiers (those are gated separately in npm run verify and re-run at closure)."
+        "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the six verifiers (those are gated separately in npm run verify and re-run at closure).",
+        "checks": 64
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-17T15:20:45.744Z",
-    "contentSha256": "5f1715921d1feba6f707352da24929c864dde43dbbee8a392e778a69207aaf1b"
+    "sealedAt": "2026-12-18T07:50:26.461Z",
+    "contentSha256": "e724e33efed1d2f998bdf90bb5217930da28666981524a7e7612d7773949f6b6"
   }
 }
