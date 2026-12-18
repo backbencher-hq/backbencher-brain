@@ -39,6 +39,15 @@ const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 process.env.BB_DATA_DIR = mkdtempSync(path.join(tmpdir(), "bb-m50-blob-"))
 const DIM = 32
 const TEST_MODEL = "m50-test-dense-v1"
+// The fixture embeds through a stubbed engine, so it must ALSO declare a
+// provider configured — otherwise `planEmbeddingSpaces` correctly reports
+// `configuredModel: null` and the read path takes the no-provider route before
+// it ever reaches the vector scan this gate exists to test. These names the
+// fixture's own model; nothing here contacts a network (the engine is stubbed
+// below), and `parseEndpoint` only has to accept the base URL.
+process.env.BB_EMBEDDING_BASE_URL = "http://127.0.0.1:1/v1"
+process.env.BB_EMBEDDING_MODEL = TEST_MODEL
+process.env.BB_EMBEDDING_API_KEY = "m50-fixture-key"
 
 let pass = 0
 let failed = 0
@@ -247,28 +256,48 @@ async function main() {
     `${JSON.stringify(sig(baseline))} vs ${JSON.stringify(legacySig)}`,
   )
 
-  // ── P8: a READ promotes legacy rows in the background (no re-index) ────
+  // ── P8: a READ is READ-ONLY and answers from JSON without promoting ────
+  //
+  // THIS CHECK USED TO ASSERT THE OPPOSITE, AND THE FEATURE IT ASSERTED DID NOT
+  // EXIST. It required a semantic READ to promote legacy JSON-only rows into blobs
+  // in the background ("no re-index"), which is what `src/brain/semantic/
+  // vector-promote.ts` was written for. That call was removed when the answer path
+  // became read-only (commit 64d82b226, "READ-ONLY ANSWER PATH"): the module was
+  // left behind with no caller at all, and the promoter refuses a read-only handle
+  // by its own first guard. So this check failed for a real reason and had been
+  // failing since v0.2.4 — its committed 31/31 evidence was stale, not true.
+  //
+  // The contract that ships is the one worth gating: a read NEVER writes. It
+  // answers correctly from the JSON vectors and leaves every row exactly as it
+  // found it. That is also what keeps `bb_ask` usable against an index the caller
+  // cannot write to (a shared or read-only store), which is the ability the
+  // read-only change was made for.
+  //
+  // `bb index` still backfills blobs (the `vectorBlobs` post-phase), so a
+  // pre-existing index gains the accelerator on the next index run rather than on
+  // a query. That is the documented path, and P5 below proves it works.
   {
-    // Let any promotion scheduled by the P4 read finish first, then strip
-    // synchronously so the premise below cannot race a timer.
+    // Let any earlier scheduled work settle, then strip synchronously so the
+    // premise cannot race a timer.
     await new Promise((r) => setTimeout(r, 300))
     raw.prepare("UPDATE brain_semantic_embedding SET embedding_blob = NULL WHERE project_id = ? AND embedding_model = ?").run(pid, TEST_MODEL)
     const before = (raw.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_model=? AND embedding_blob IS NOT NULL").get(pid, TEST_MODEL) as any).c
     check("P8 fixture starts with no blobs (premise)", Number(before) === 0, `blobs=${before}`)
-    const t0 = Date.now()
     const p8 = await semanticVectorSearch(pid as string, "ledger flow", { maxResults: 5 })
-    const callMs = Date.now() - t0
-    check("P8 the read answers from JSON (no inline promotion)", p8.metadata.method === "vector" && p8.results.length > 0, JSON.stringify(p8.metadata))
-    let promotedCount = 0
-    const deadline = Date.now() + 10_000
-    while (Date.now() < deadline) {
-      promotedCount = Number(
-        (raw.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_model=? AND embedding_blob IS NOT NULL").get(pid, TEST_MODEL) as any).c,
-      )
-      if (promotedCount === denseRows.length) break
-      await new Promise((r) => setTimeout(r, 100))
-    }
-    check("P8 background promotion filled every dense row without a re-index", promotedCount === denseRows.length, `${promotedCount}/${denseRows.length} after ${callMs}ms call`)
+    // The read must still ANSWER: no blob is an accelerator gap, never a data gap.
+    check("P8 the read answers from JSON with no blob present", p8.metadata.method === "vector" && p8.results.length > 0, JSON.stringify(p8.metadata))
+    // THE CONTRACT: give the read its full settle window and prove it wrote NOTHING.
+    await new Promise((r) => setTimeout(r, 1000))
+    const afterCount = Number(
+      (raw.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_model=? AND embedding_blob IS NOT NULL").get(pid, TEST_MODEL) as any).c,
+    )
+    check("P8 the read is READ-ONLY: it promoted nothing", afterCount === 0, `${afterCount} blob(s) appeared after the read`)
+    // And the answer is identical before and after that window: a read cannot be
+    // reading from state it also mutates.
+    const p8again = await semanticVectorSearch(pid as string, "ledger flow", { maxResults: 5 })
+    const same = JSON.stringify(p8.results.map((r: any) => `${r.symbolName}@${r.file}`)) ===
+      JSON.stringify(p8again.results.map((r: any) => `${r.symbolName}@${r.file}`))
+    check("P8 a repeated read returns the same answer (no self-mutation)", same, `${p8.results.length} vs ${p8again.results.length} result(s)`)
   }
 
   // ── P5: explicit backfill promotes exactly the dense legacy rows ───────

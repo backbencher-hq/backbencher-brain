@@ -534,6 +534,28 @@ export const LANE_FIXTURES: LangFixture[] = [
     editedContent: `const a = @import("a.zig");\n\npub fn useOneZig() i64 {\n    return a.refTargetZig(1);\n}\n\npub fn useTwoZig() i64 {\n    return a.refTargetZig(2);\n}\n`,
     targetName: "refTargetZig",
   },
+  {
+    language: "matlab",
+    // MATLAB's declaration is FILE-named: the function that a file defines must carry
+    // the file's name, so the target lives in `refTargetMat.m`.
+    files: {
+      "refTargetMat.m": `function r = refTargetMat(x)\nr = x + 1;\nend\n`,
+      "b.m": `function useOneMat(x)\nr = refTargetMat(x);\nend\n`,
+    },
+    editedPath: "b.m",
+    editedContent: `function useOneMat(x)\nr = refTargetMat(x);\nend\nfunction useTwoMat(x)\nr = refTargetMat(x + 1);\nend\n`,
+    targetName: "refTargetMat",
+  },
+  {
+    language: "vba",
+    files: {
+      "RefTargetVba.bas": `Public Function RefTargetVba(x As Long) As Long\n    RefTargetVba = x + 1\nEnd Function\n`,
+      "UseOneVba.bas": `Public Sub UseOneVba()\n    Dim r As Long\n    r = RefTargetVba(1)\nEnd Sub\n`,
+    },
+    editedPath: "UseOneVba.bas",
+    editedContent: `Public Sub UseOneVba()\n    Dim r As Long\n    r = RefTargetVba(1)\nEnd Sub\nPublic Sub UseTwoVba()\n    Dim r As Long\n    r = RefTargetVba(2)\nEnd Sub\n`,
+    targetName: "RefTargetVba",
+  },
 ]
 
 /**
@@ -550,9 +572,9 @@ export const LANE_CORPUS_DIR: Record<string, string> = {
   css: "css", dart: "dart", elixir: "elixir", erlang: "erlang", fsharp: "fsharp", go: "go",
   graphql: "graphql", groovy: "groovy", haskell: "haskell", hcl: "hcl", html: "html",
   java: "java", javascript: "javascript", json: "json", julia: "julia", kotlin: "kotlin",
-  lua: "lua", makefile: "make", markdown: "markdown", nim: "nim", "objective-c": "objc",
+  lua: "lua", makefile: "make", markdown: "markdown", matlab: "matlab", nim: "nim", "objective-c": "objc",
   perl: "perl", php: "php", powershell: "powershell", protobuf: "protobuf", python: "python",
   r: "r", ruby: "ruby", rust: "rust", scala: "scala", scss: "scss", solidity: "solidity",
   sql: "sql", svelte: "svelte", swift: "swift", toml: "toml", typescript: "typescript",
-  vb: "vb", vue: "vue", xml: "xml", yaml: "yaml", zig: "zig",
+  vb: "vb", vba: "vba", vue: "vue", xml: "xml", yaml: "yaml", zig: "zig",
 }

@@ -1130,6 +1130,20 @@ function fallbackCause(reason: string | undefined, retrieval: ReturnType<typeof 
           `re-run \`bb index\` to fill the space, and the vector route re-arms automatically once the floor is cleared.`,
       }
     }
+    // ── no provider configured: nothing could be embedded ───────────────────
+    // Distinct from `configured-space-under-covered` because the CAUSE and the
+    // ADVICE differ: there is no provider, so no index run can fix it and no
+    // coverage was ever measured (splitting them fixed M50 P4, which printed
+    // 100% coverage beside the under-covered reason).
+    case "no-embedding-provider":
+      return {
+        compared: false,
+        sentence:
+          "Note: no embedding provider is configured, so the question could not be embedded and NOTHING was compared against stored vectors. " +
+          "This is a configuration gap, not a coverage problem — the index was not measured and a backfill would not change the answer. " +
+          "The matches below come from lexical search over the whole corpus and carry no similarity score. " +
+          "Configure a provider (`bb setup`, or BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL / BB_EMBEDDING_API_KEY) to enable the vector route.",
+      }
     default:
       // An unlisted reason is DECLARED as unlisted. Inventing a cause here is the
       // defect this function exists to end, so the answer says what it knows.

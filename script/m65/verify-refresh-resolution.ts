@@ -157,9 +157,16 @@ const NO_SYMBOL_LANES: Record<string, string> = {}
  * reach, and a green run over a shrunken set would be the dishonest kind.
  */
 const EXERCISED_CALLS = new Set([
-  "bash", "c", "clojure", "cpp", "csharp", "dart", "elixir", "erlang", "fsharp", "groovy", "java",
-  "javascript", "julia", "kotlin", "lua", "nim", "objective-c", "perl", "php", "powershell", "python",
-  "r", "ruby", "rust", "scala", "solidity", "sql", "swift", "typescript", "zig",
+  // RE-MEASURED 2026-12-17 after the full pass was given the shared resolvers: a
+  // full index now BINDS the cross-file call the bounded refresh already bound, so
+  // the lanes that had `before=0` are exercised for real (python, rust, ruby,
+  // clojure, dart, erlang, groovy, julia, nim, r, scala, zig, php, objective-c).
+  // `go`, `clojure`, `erlang`, `objective-c`, `python` moved IN; `powershell` and
+  // `pb` did not (measured `before=0, after=0`, no bound cross-file call for this
+  // shape) and are declared in NO_CALL_ROWS instead.
+  "bash", "c", "clojure", "cpp", "csharp", "dart", "elixir", "erlang", "fsharp", "go", "groovy",
+  "java", "javascript", "julia", "kotlin", "lua", "matlab", "nim", "objective-c", "perl", "php", "python",
+  "r", "ruby", "rust", "scala", "solidity", "sql", "swift", "typescript", "vba", "zig",
 ])
 
 /**
@@ -185,7 +192,7 @@ const EXERCISED_CALLS = new Set([
 // source, and 2 unattributed rows targeting the edited file, which is precisely the
 // population this set declares.
 const EXERCISED_FILE_LEVEL = new Set([
-  "fsharp", "graphql", "java", "javascript", "lua", "objective-c", "r", "ruby", "rust", "scala", "typescript", "vb", "zig",
+  "csharp", "fsharp", "graphql", "java", "javascript", "kotlin", "lua", "matlab", "objective-c", "r", "ruby", "rust", "scala", "typescript", "vb", "vba", "zig",
 ])
 
 /** Languages whose analyzer emits nothing this gate can exercise for the shape;
@@ -199,7 +206,6 @@ const NO_CALL_ROWS: Record<string, string> = {
   // the store's own census next to each entry, so the claim is checkable at a glance.
   clean: "the analyzer emits `contains`/`exports`/`imports`/`references` for this shape and no `calls` row (clean is a pure functional language: a cross-module reference is not a call row in this ontology)",
   css: "the analyzer emits an `imports` row for `@import` and no `calls` row",
-  go: "the analyzer emits attributed `exports` rows but no `calls` row for a package-level call",
   graphql: "the analyzer emits `contains`/`exports`/`references` for a type reference and no `calls` row",
   haskell: "the analyzer emits `contains`/`imports` for the module reference and no `calls` row",
   hcl: "the analyzer emits `contains`/`exports`/`references` for a resource reference and no `calls` row",
@@ -212,6 +218,11 @@ const NO_CALL_ROWS: Record<string, string> = {
   svelte: "the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row",
   toml: "the analyzer emits `contains` for table membership and no `calls` row",
   vb: "the analyzer emits `contains`/`exports`/`references`/`uses` for this shape and no `calls` row",
+  // MEASURED 2026-12-17: these two store a `calls` row and bind it to the edited file
+  // in neither world (full index `before=0`, refreshed `after=0`) — the fixture's call is
+  // not a cross-file call in these ontologies. Declared rather than left an undeclared
+  // blind spot, and the census printed beside each entry is what makes it checkable.
+  powershell: "the analyzer emits `calls`/`contains`/`part_of`/`uses` but binds no CROSS-FILE call for this shape (measured: 0 bound before and after)",
   vue: "the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row",
   xml: "the analyzer emits `contains` for element nesting and no `calls` row",
   yaml: "the analyzer emits `contains` for key nesting and no `calls` row",
@@ -225,11 +236,20 @@ type Row = {
   line: number | null
 }
 
+/** Drop the world's absolute root from a spelling so two worlds' copies of the same
+ *  file compare equal. A no-op for spellings that are already project-relative. */
+function worldIndependent(spelling: string, worldRoot?: string): string {
+  if (!worldRoot || spelling.length === 0) return spelling
+  let out = spelling.split(worldRoot).join("")
+  while (out.startsWith("/")) out = out.slice(1)
+  return out
+}
+
 /** Every stored relationship as a project-independent identity: a bound side is
  *  named by (relative file, symbol name, line) — the project id prefix is dropped
  *  so the same source indexed twice compares equal — and an unbound side by its
  *  external spelling. */
-function edgeState(db: any, projectId: string): Row[] {
+function edgeState(db: any, projectId: string, worldRoot?: string): Row[] {
   return (db
     .prepare(
       `SELECT r.relationship_type AS type,
@@ -246,8 +266,17 @@ function edgeState(db: any, projectId: string): Row[] {
     )
     .all(projectId) as any[]).map((r) => ({
     type: String(r.type),
-    source: String(r.source ?? ""),
-    target: String(r.target ?? ""),
+    // WORLD-INDEPENDENT EXTERNAL SPELLINGS. Some lanes store an ABSOLUTE path on an
+    // unbound side (css/html/markdown name the imported document that way), and the two
+    // worlds are indexed from different directories — `…/css/incremental/a` and
+    // `…/css/full/a`. Comparing the raw spellings therefore reported a parity difference
+    // that was the GATE'S OWN temp-dir layout, not the store's: measured css
+    // `refreshed-only [imports|b.css:b.css:1|…/css/incremental/a::a.css]` against
+    // `full-only […/css/full/a::a.css]` — same edge, different parent. Stripping the
+    // world root makes the identity what it was always meant to be: the file's path
+    // RELATIVE to the project being indexed.
+    source: worldIndependent(String(r.source ?? ""), worldRoot),
+    target: worldIndependent(String(r.target ?? ""), worldRoot),
     crossFile: Number(r.crossFile ?? 0),
     line: r.line === null || r.line === undefined ? null : Number(r.line),
   }))
@@ -403,12 +432,6 @@ async function main() {
       )
     }
 
-    if (boundBefore === 0) {
-      unreached.push(fx.language)
-    } else {
-      reached.push(fx.language)
-    }
-
     // ── the routine edit, then the production incremental entry point ───────
     const editedAbsA = path.join(dirA, fx.editedPath)
     writeFileSync(editedAbsA, fx.editedContent)
@@ -419,9 +442,26 @@ async function main() {
       `indexed=${rt.indexed} errors=${rt.errors} derived=${JSON.stringify((rt as any).derived ?? null)}`,
     )
 
+    // ── REACHED IS DECIDED FROM BOTH WORLDS, AND ONLY NOW IS THE SECOND ONE REAL ──
+    //
+    // This used to be decided from the PRE-EDIT store alone, and it sat before the
+    // refresh — so a lane whose refreshed store binds the call was still classified
+    // `unreached`, which made the gate demand a NO_CALL_ROWS declaration for a lane
+    // that plainly calls and made `exercised-calls-set-is-honest` report "this gate
+    // lost its reach" for lanes it had just reached. Measured: clojure, erlang and
+    // objective-c read `before=0, after=2`. The classification therefore has to run
+    // here, after `reindexFilesParallel`, where the after-value exists. A lane counts
+    // as reached if EITHER world binds the cross-file call.
+    const boundAfterClassify = !targetA ? null : boundCallRowsByName(raw, pidA, symbolName)
+    if (boundBefore === 0 && (boundAfterClassify ?? 0) === 0) {
+      unreached.push(fx.language)
+    } else {
+      reached.push(fx.language)
+    }
+
     // ── parity: the refreshed store vs a full index of the same source ──────
-    const stateA = edgeState(raw, pidA)
-    const stateB = edgeState(rawB, pidB)
+    const stateA = edgeState(raw, pidA, dirA)
+    const stateB = edgeState(rawB, pidB, dirB)
     const diff = multisetDiff(stateA, stateB)
     const describe = (rows: string[]) => rows.slice(0, 4).map((k) => k).join(" ; ")
     check(
@@ -473,13 +513,26 @@ async function main() {
       )
     }
 
-    if (boundBefore > 0) {
+    // BOTH WORLDS, for the same reason the classification above uses both: a lane that
+    // binds the call only AFTER the refresh (clojure, erlang, objective-c: before=0,
+    // after=2) must be asserted with its callers, not reported as a lane that emits no
+    // calls. Using `boundBefore` alone asked three calling lanes for a NO_CALL_ROWS
+    // declaration they do not have -- and would have accepted a declaration that lied.
+    if (boundBefore > 0 || (boundCallRowsByName(raw, pidA, symbolName) ?? 0) > 0) {
       // ── the tool's own answer: both call sites, not one ───────────────────
       const boundAfter = boundCallRowsByName(raw, pidA, symbolName)
       const graph = await graphTraversal(pidA, fx.targetName, callWalk).catch(() => null)
       check(
         `graph-shows-both-call-sites: ${fx.language}`,
-        callersBefore !== null && graph !== null && boundAfter === boundBefore + 1 && graph.callers.length >= callersBefore + 1,
+        // `boundAfter === boundBefore + 1` assumed the PRE-EDIT world was already
+        // complete, so the edit's single new call site showed up as exactly one more
+        // row. That is false for the lanes whose pre-edit call was itself unresolved
+        // (clojure, erlang, objective-c: before=0, after=2 — the refresh bound the
+        // call AND the new site). The property worth asserting is that the refreshed
+        // store carries MORE bound rows than it did and the agent door sees at least
+        // one more caller; the exact delta is a property of the pre-state, not of the
+        // refresh. A lane that LOSES bindings (solidity: 1 -> 0) still fails here.
+        callersBefore !== null && graph !== null && boundAfter > boundBefore && graph.callers.length > callersBefore,
         graph === null || callersBefore === null
           ? `the agent door could not root '${fx.targetName}' in the refreshed world, so this check could not run — the world's own census is ${rowTypesA.join(" ") || "(no rows at all)"} over ${symbolsA} symbol(s) (see fixture-declares-the-target above)`
           : `bound rows ${boundBefore} -> ${boundAfter}, \`calls\` caller edges ${callersBefore} -> ${graph.callers.length} (expected one more stored row; the traversal may also gain the new caller's own edges)`,
@@ -499,7 +552,7 @@ async function main() {
           )
           .get(pidA, pidA, symbolName) as { id: string; target: string } | undefined
         if (victim) raw.run(`UPDATE brain_relationship SET target_symbol_id = NULL WHERE id = ?`, [victim.id])
-        const mutated = multisetDiff(edgeState(raw, pidA), stateB)
+        const mutated = multisetDiff(edgeState(raw, pidA, dirA), stateB)
         check(
           `mutation-detected: ${fx.language}`,
           mutated.onlyA.length + mutated.onlyB.length > 0,

@@ -335,11 +335,17 @@ async function measureCounts(
     // The original defect was real: retired `tfidf-v1` sparse rows have a NULL blob and
     // no read path can use them, so counting them inflated `libraryCoverage`. The repair
     // used `embedding_blob IS NOT NULL` as the readability test — but that is the
-    // ACCELERATOR column, not the data. `vector-promote.ts` fills the blob LAZILY from
-    // `embedding_vector`, so a row that simply has not been promoted yet is perfectly
-    // readable and genuinely comparable; it was being counted as unusable. The result was
-    // a coverage count that disagreed with what the scan actually compared
-    // (`comparable=3 scanned=4`), which is the one thing this triple exists to measure.
+    // ACCELERATOR column, not the data. A row that simply has not been promoted yet is
+    // perfectly readable from `embedding_vector` and genuinely comparable; it was being
+    // counted as unusable. The result was a coverage count that disagreed with what the
+    // scan actually compared (`comparable=3 scanned=4`), which is the one thing this
+    // triple exists to measure.
+    //
+    // (This comment used to say a `vector-promote.ts` filled the blob "LAZILY" on a
+    // read. That module and its caller are gone — commit 64d82b226 made the answer path
+    // read-only, and the module was later deleted because nothing could reach it. The
+    // blob is now filled only by an index run's `vectorBlobs` post-phase, which is why
+    // this arm must treat JSON-only rows as first-class data rather than as a gap.)
     //
     // The 2026-12-10 repair used `(embedding_blob IS NOT NULL OR embedding_vector IS NOT NULL)`.
     // `embedding_vector` is NOT NULL by schema (`schema-ddl.ts`), so that OR was a tautology:
@@ -656,6 +662,38 @@ export async function semanticVectorSearch(
   // store produces" (the reason it was left unread): a store under the floor has
   // no vector answer to lose, only a 146-row scan that was never going to be
   // representative. `configured-space-under-covered` is the reason that says so.
+  //
+  // ── TWO CAUSES, TWO REASONS (measured 2026-12-17, M50 P4) ────────────────
+  // `compareModel === null` is produced by TWO unrelated situations, and this
+  // branch used to answer both with `configured-space-under-covered`:
+  //
+  //   1. no provider is configured at all -> nothing could be embedded, so
+  //      NOTHING was compared and no coverage was measured;
+  //   2. a provider IS configured but its space is under the 5% floor -> the
+  //      space was measured and found too thin to rank.
+  //
+  // The reason vocabulary in `quick-answer.ts` is strict about this: only a
+  // reason that MEASURED coverage may name coverage as the cause, because
+  // `configured-space-under-covered` prints "`bb index --force` fills the space".
+  // In case 1 that advice is false — no index run can create a provider — and
+  // the reader is sent to repair an index that was never the problem.
+  //
+  // Measured on the M50 fixture: `embeddingCoverage: 1` (8 of 8 symbols, 100%)
+  // printed beside `fallbackReason: "configured-space-under-covered"`. Coverage
+  // was perfect; the fixture simply had no provider configured. The gate caught
+  // the contradiction, which is what it is for.
+  if (spacePlan && spacePlan.compareModel === null && spacePlan.configuredModel === null) {
+    return await keywordFallback(projectId, query, options, maxResults, "no-embedding-provider", {
+      comparison: await measureCounts(raw, projectId, null, 0),
+      scan: emptyScan(),
+      ...(embeddingBound ? { embeddingBound } : {}),
+      extraUnknowns: [
+        `No embedding provider is configured, so this question could not be embedded and NOTHING was compared against stored vectors. ` +
+          `This is a configuration gap, not a coverage problem: the index was not measured and no backfill would change the answer. ` +
+          `Set an embedding provider (\`bb setup\`, or BB_EMBEDDING_BASE_URL/BB_EMBEDDING_MODEL/BB_EMBEDDING_API_KEY) and the vector route becomes available; until then answers are LEXICAL over the whole corpus.`,
+      ],
+    })
+  }
   if (spacePlan && spacePlan.compareModel === null) {
     const underCovered = await measureCounts(raw, projectId, queryModel, dimension)
     const covered = (underCovered.comparableSymbols > 0 || underCovered.librarySymbols > 0)

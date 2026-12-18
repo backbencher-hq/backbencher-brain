@@ -2,16 +2,16 @@
   "gate": "M50.A2-vector-blobs",
   "issue": 764,
   "milestone": "M50",
-  "at": "2026-12-17T07:55:09.703Z",
-  "commit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
-  "checks": 31,
-  "passed": 30,
-  "failed": 1,
+  "at": "2026-12-18T01:47:56.402Z",
+  "commit": "68787f4550b5ea851043d21c93bfc76ec7597eb1",
+  "checks": 32,
+  "passed": 32,
+  "failed": 0,
   "mutationChecks": [
     "M1 truncated blobs rejected + JSON answers",
     "M2 column absent -> JSON answers",
     "restore re-promotes every dense row"
   ],
   "verifierCommand": "npx tsx script/m50/verify-vector-blobs.ts",
-  "status": "known-gap"
+  "status": "verified"
 }

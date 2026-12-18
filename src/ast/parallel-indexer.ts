@@ -3,7 +3,7 @@
 
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
-import { sourceFileIdSql } from "../brain/cross-file"
+import { sourceFileIdSql, crossFileSql } from "../brain/cross-file"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
@@ -9914,6 +9914,56 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_src`)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_pick`)
 
+    // ── THE SHARED RESOLVERS, ON THE FULL PASS TOO ───────────────────────────
+    //
+    // M65's refresh-parity measured the SAME two-file fixture indexed two ways. In
+    // ten language lanes the BOUNDED REFRESH bound the cross-file call while a FULL
+    // index of the identical source left it unresolved — `python`, `rust`, `ruby`,
+    // `clojure`, `dart`, `erlang`, `groovy`, `julia`, `nim`, `r`, `scala`, `zig`,
+    // `php`, `objective-c` all measured `before=0, after=2`. The gate's premise is
+    // that a refresh converges on the full state; here the full state was the WORSE
+    // of the two, so every lane's parity comparison failed for a reason that has
+    // nothing to do with refreshing.
+    //
+    // Cause: the full pipeline resolves through the inline SQL strategies above, and
+    // the bounded pass resolves through the SHARED resolvers in
+    // `import-resolution.ts`. Two implementations of one question, and they disagree
+    // on this shape — the inline arms do not bind a bare callee whose declaration is
+    // `target_external` and unique in the project, which `resolveNameTargets` binds
+    // correctly (measured directly on a finished store: `scanned:1, resolved:1`).
+    //
+    // POSITION IS THE CONTRACT, AND THE FIRST TWO ATTEMPTS GOT IT WRONG. Run AFTER
+    // the owner channel, these resolvers RE-BOUND rows that channel had just
+    // withdrawn — they only ever fill `target_symbol_id IS NULL`, which is exactly
+    // what a withdrawal leaves behind — and `xl/verify-resolution-fixes` caught it
+    // ("an unproven receiver is NOT bound to a same-named member — bound=1 of 1",
+    // plus a dropped withdrawal marker). The owner channel is AUTHORITATIVE over rows
+    // that state their own receiver, so a name pass must not be able to win such a
+    // row back. Running HERE — after every name strategy and BEFORE the owner channel
+    // and the binding gates — means these resolvers only ever see rows that no
+    // authoritative decider has claimed, and then the owner channel and the gates get
+    // the last word over their own populations, exactly as they do today.
+    //
+    // This does not replace the inline arms; it finishes what they left. Every shared
+    // resolver is `target_symbol_id IS NULL`-only by construction, so no row an inline
+    // arm already decided can be re-pointed here. The order matches the bounded arm's
+    // (`resolveNameTargets` → dotted → import → ranked), so the two paths converge.
+    {
+      const namedFull = resolveNameTargets(rawDb as any, projectId)
+      const dottedFull = resolveDottedTargets(rawDb as any, projectId)
+      const importsFull = resolveImportTargets(rawDb as any, projectId)
+      const rankedFull = resolveRankedBareNameTargets(rawDb as any, projectId)
+      const fullResolved = namedFull.resolved + dottedFull.resolved + importsFull.resolved + rankedFull.resolved
+      if (fullResolved > 0) {
+        log.debug("shared resolvers finished rows the inline strategies left", {
+          named: namedFull.resolved,
+          dotted: dottedFull.resolved,
+          imports: importsFull.resolved,
+          ranked: rankedFull.resolved,
+        })
+      }
+    }
+
     // The OWNER CHANNEL's claim over the rows that state their own receiver, for the
     // same reason and in the same position as the call in `storeResults`: after every
     // name-based strategy (including this pass's own plan, which is the one that binds
@@ -15362,6 +15412,78 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       recordPhase("relationships", Date.now() - _t, "failed")
       log.warn("bounded receiver resolution failed", { error: e?.message })
+    }
+  }
+
+  // ── 2e. `is_cross_file` for every relationship row this run touched ──────
+  //
+  // THE DEFECT THIS CLOSES (found by M65's refresh-parity, 2026-12-17). A bounded
+  // refresh wrote a CROSS-FILE edge with `is_cross_file = 0`. Not a lost call and
+  // not a missing target — the endpoints, the line and the binding basis were all
+  // correct; only the flag lied. Measured on a two-file TypeScript fixture:
+  //
+  //   full index:  {"t":"imports","cf":1,"s":"src/b.ts","g":"src/a.ts:refTargetTs"}
+  //   refreshed:   {"t":"imports","cf":0,"s":"src/b.ts","g":"src/a.ts:refTargetTs"}
+  //
+  // WHY IT MATTERS MORE THAN A FLAG. `src/brain/cross-file.ts` records that this
+  // column is what the enrichment pass renders as the agent-readable sentence
+  // "across files", and what `bb_migrate` (as `isCrossFile`) and `bb_visualize`
+  // read. A row that says "same file" about a cross-file target is a stored
+  // falsehood a reader cannot tell from a fact — the same class of harm IDX-016/
+  // IDX-017 were opened for.
+  //
+  // WHY IT WAS STILL WRONG AFTER `cross-file.ts` EXISTED. That module's own header
+  // argues the rule must be stated ONCE, because "a rule spelled once per writer is
+  // N chances to forget". The rule was stated once — and then adopted by exactly one
+  // writer (`member-owner-resolution.ts`). The path that stores a REFRESHED file's
+  // rows carried none, so its rows kept the default 0. Grepping for the shared helper
+  // is how that stays invisible: the defect is an ABSENCE of a call, which no grep for
+  // a call can find.
+  //
+  // So the reconciliation lives at the END of the pass rather than inside each
+  // writer: every row whose SOURCE or TARGET this run re-parsed now has its flag
+  // re-derived from the same `crossFileSql` the one correct writer uses. That is
+  // one statement, it covers writers that do not exist yet, and a new resolver
+  // cannot reintroduce this by forgetting — there is nothing to remember.
+  //
+  // SCOPE, NOT A TABLE SWEEP: only rows with an endpoint in a re-parsed file. A
+  // full pass already derives the flag correctly for every row it writes, and
+  // rewriting the whole table on each edit would be a different (and much larger)
+  // change than the one this defect needs.
+  {
+    const _t = Date.now()
+    try {
+      if (touchedFileIds.length > 0) {
+        // The touched file ids go through a temp table so a wide refresh cannot
+        // exhaust SQLite's bound-parameter limit in this statement.
+        rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _cf_touched (id TEXT PRIMARY KEY)`)
+        rawDb.run(`DELETE FROM _cf_touched`)
+        const insert = rawDb.prepare(`INSERT OR IGNORE INTO _cf_touched (id) VALUES (?)`)
+        for (const id of touchedFileIds) insert.run(id)
+        const touchedSymbolsSql = `(SELECT id FROM brain_symbol WHERE file_id IN (SELECT id FROM _cf_touched))`
+        // FILE-LEVEL ROWS NEED THEIR OWN TERM, and that is the shape this defect was
+        // found on. When the analyzer's actor is a MODULE (a file-level
+        // `imports`/`exports`/`uses`), `source_symbol_id` is NULL and `source_external`
+        // carries the path. A symbol-id-only scope matched nothing for exactly the rows
+        // that were wrong, and the first version of this fix changed zero rows for that
+        // reason. `source_external` holds a project-relative `brain_file.relative_path`.
+        const touchedPathsSql = `(SELECT relative_path FROM brain_file WHERE id IN (SELECT id FROM _cf_touched))`
+        const inScope = `(source_symbol_id IN ${touchedSymbolsSql} OR target_symbol_id IN ${touchedSymbolsSql}
+              OR source_external IN ${touchedPathsSql} OR target_external IN ${touchedPathsSql})`
+        // The SAME expression the one correct writer uses. `crossFileSql` keeps an
+        // undecidable row's previous value rather than asserting "same file" over an
+        // endpoint it cannot resolve (the second half of IDX-016).
+        const sql = crossFileSql()
+        const changed = rawDb
+          .prepare(`UPDATE brain_relationship SET is_cross_file = ${sql} WHERE project_id = ? AND ${inScope} AND is_cross_file IS NOT ${sql}`)
+          .run(projectId)
+        const fixed = Number(changed?.changes ?? 0)
+        if (fixed > 0) _log.log(`  bounded: re-derived is_cross_file on ${fixed} touched relationship row(s)`)
+        recordPhase("relationships", Date.now() - _t, "ok")
+      }
+    } catch (e: any) {
+      recordPhase("relationships", Date.now() - _t, "failed")
+      log.warn("bounded is_cross_file reconciliation failed", { error: e?.message })
     }
   }
 

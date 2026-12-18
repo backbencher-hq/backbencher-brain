@@ -1176,7 +1176,21 @@ function projectModuleLocalityOf(index: { modules?: Set<string> }): (module: str
     if (segments.length === 0) return "unknown"
     // MULTI-SEGMENT: the dotted tail must line up with a real path suffix, longest tail first so
     // `a.b.c` is not satisfied by an unrelated `b/c.py` when `a/b/c.py` also exists.
-    for (let k = segments.length; k >= 2; k--) {
+    //
+    // THE FLOOR WAS 2, AND THAT MARKED EVERY TOP-LEVEL MODULE EXTERNAL. A `from a import x`
+    // import names a SINGLE segment, so the loop never ran for it; the verdict fell through
+    // to the stem check below, where `a` matches `a.py`'s stem and therefore answered
+    // `unknown` rather than `project-local`. `unknown` does not suppress the externality
+    // stamp, so a call to a symbol the project itself declares was stored as an EXTERNAL
+    // target (`externalReason:"imported-name"`, `bindingPolicy:"refused-external-claim"`)
+    // and never bound — measured on the two-file fixture: 2 `calls` rows naming the
+    // project's own `ref_target_py` with no target, on an index that holds it.
+    //
+    // The 2-segment floor is right for a MULTI-segment module (`a.b.c` must not be
+    // satisfied by an unrelated `c.py`), and it is wrong for a single one, where the
+    // whole module name is the path suffix. So the floor is the number of segments: 1.
+    const floor = segments.length === 1 ? 1 : 2
+    for (let k = segments.length; k >= floor; k--) {
       if (hasPathSuffix(segments.slice(segments.length - k).join("/"))) return "project-local"
     }
     // NOT PROVEN LOCAL. Claim externality only when the project shows no trace of the root: a
