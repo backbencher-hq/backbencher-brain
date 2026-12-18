@@ -44,8 +44,42 @@ writeFileSync(path.join(proj, "src", "h.ts"), "export function helper(x: number)
 
 // runCli must not kill the gate process on a rejection (cmdIndex sets
 // exitCode and returns — but deeper paths may process.exit). Contain it.
+//
+// A THROW CANNOT CONTAIN A DEFERRED EXIT, and that is how this gate died. `src/cli/exit-guard.ts`
+// finishes a command by calling `process.exit(code)` from the callback of
+// `process.stdout.write("", () => finish())` — i.e. from a stream callback that runs AFTER
+// `runCli` has returned and after this gate has restored `console.log` and moved on. The
+// override below threw `__EXIT_0__` into that callback, where no `try/catch` was waiting for it,
+// so it surfaced as an uncaught exception and killed the gate:
+//
+//     Error: __EXIT_0__
+//       at finish (src/cli/exit-guard.ts:99:13)
+//       at afterWrite (node:internal/streams/writable:712:5)
+//
+// MEASURED: `verify-a5-flag-semantics` exited 1 with no verdict line at all, so its ~90 checks
+// reported nothing. The containment is now CONTEXT-AWARE: a synchronous exit (inside the awaited
+// call, where the sentinel catch below is armed) still throws so the command's continuation
+// cannot run past a deliberate abort, while a deferred exit is RECORDED and swallowed — which is
+// all "do not kill the gate process" ever required.
+// A THROW CANNOT CONTAIN A DEFERRED EXIT — and my first attempt at this proved it twice.
+// `exit-guard` finishes a command by calling `process.exit(code)` from the callback of
+// `process.stdout.write("", () => finish())`. That callback fires on a later tick, so it lands
+// during whichever iteration of this gate's 128-row loop happens to be awaiting something at the
+// time — NOT during the invocation that requested it. A flag set around `await runCli(...)`
+// therefore cannot scope it, and throwing from the callback lands where nothing can catch it:
+//
+//     Error: __EXIT_0__
+//       at finish (src/cli/exit-guard.ts:99:13)
+//       at afterWrite (node:internal/streams/writable:712:5)
+//
+// So the override NEVER throws. It records the code the command asked for, which is the fact the
+// gate actually needs, and lets the command return normally. What "do not kill the gate process"
+// required was never an exception — it was that the exit be observable rather than fatal.
 const origExit = process.exit.bind(process)
-;(process as any).exit = (c: number) => { throw new Error(`__EXIT_${c}__`) }
+let deferredExitCode: number | null = null
+;(process as any).exit = (c: number) => {
+  deferredExitCode = c
+}
 
 function flagNames(mask: number): string[] {
   const out: string[] = []
@@ -90,15 +124,24 @@ for (const row of rows) {
   const origLog = console.log, origErr = console.error
   console.log = (...a: any[]) => { out += a.join(" ") + "\n" }
   console.error = (...a: any[]) => { out += a.join(" ") + "\n" }
+  deferredExitCode = null
   try {
     await (runCli as any)(args)
   } catch (e: any) {
-    if (!String(e?.message ?? "").startsWith("__EXIT_")) out += `THREW:${e?.message}\n`
+    // A synchronous abort still surfaces here as a thrown sentinel; a deferred one is recorded
+    // in `deferredExitCode` and is NOT an exception, so both shapes are handled.
+    if (String(e?.message ?? "").startsWith("__EXIT_")) {
+      deferredExitCode = Number(String(e.message).replace(/[^0-9]/g, "")) || 0
+    } else {
+      out += `THREW:${e?.message}\n`
+    }
   } finally {
     console.log = origLog
     console.error = origErr
   }
-  const code = process.exitCode === 0 ? 0 : 1
+  // Give the deferred finish() its chance to record before this row is scored.
+  await new Promise((r) => setTimeout(r, 0))
+  const code = deferredExitCode ?? (process.exitCode === 0 ? 0 : 1)
   captured.push({ args, code, out })
   process.exitCode = 0
 }

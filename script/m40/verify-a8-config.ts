@@ -188,8 +188,22 @@ const configSrc = readFileSync(path.join(ROOT, "src/config/config.ts"), "utf8")
       check("A8: hooks are no-ops without BB_TEST_HOOKS=1", okUngated, `out=${(ungated.stdout ?? "").slice(0, 120)} err=${(ungated.stderr ?? "").slice(0, 160)}`)
     }
     // With opt-in, the crash hook still works (the fixture gates stay usable).
-    const gated = spawnFixture({ BB_TEST_HOOKS: "1", BB_WORKER_CRASH_ON_BATCH: "1" })
-    check("A8: hooks still fire WITH BB_TEST_HOOKS=1 (worker crashed as fixture demands)", gated.status !== 0 || /\[BB-WORKER-FIXTURE\]/.test(gated.stderr ?? ""), `status=${gated.status} err=${(gated.stderr ?? "").slice(0, 140)}`)
+    // THE HOOK FIRES IN A WORKER, AND A WORKER'S STDERR IS PIPED, NOT INHERITED.
+    //
+    // The crash hook writes `[BB-WORKER-FIXTURE] crashing on parse_batch` from the WORKER
+    // process and exits 1. The parent drains that stream and, unless `BB_WORKER_ECHO=1`, does
+    // not relay it — so this assertion could not see the marker it was looking for. It also
+    // could not rely on a non-zero exit: the pool's whole W1 design is that a poisoned worker
+    // is detected and the batch is recovered, so the RUN legitimately finishes 0 even after the
+    // hook fired. Both halves of the predicate were therefore blind to a hook that was working.
+    //
+    // MEASURED before the fix: `status=0 err=[INFO] … worker pool fork test passed`, i.e. the
+    // pool ran, the run succeeded, and nothing said whether the crash happened. `BB_WORKER_ECHO`
+    // is the product's own documented diagnostic for exactly this question, so the gated run
+    // turns it on and the assertion reads the worker's own line. This makes the hook OBSERVABLE;
+    // it does not change whether it fires.
+    const gated = spawnFixture({ BB_TEST_HOOKS: "1", BB_WORKER_CRASH_ON_BATCH: "1", BB_WORKER_ECHO: "1" })
+    check("A8: hooks still fire WITH BB_TEST_HOOKS=1 (worker crashed as fixture demands)", /\[BB-WORKER-FIXTURE\]/.test(gated.stderr ?? ""), `status=${gated.status} err=${(gated.stderr ?? "").slice(0, 200)}`)
     const normal = spawnFixture({})
     check("A8: plain production run unaffected", normal.status === 0 && /W1:\{"success":4/.test(normal.stdout ?? ""), `out=${(normal.stdout ?? "").slice(0, 120)}`)
   } finally {

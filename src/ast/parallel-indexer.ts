@@ -1806,6 +1806,11 @@ function resolvePoolWorkerFork(): { workerPath: string | null; workerArgs: strin
  * crash, and the run silently degraded to serial in-process parsing.
  *
  * This narrows the diagnosis so the CLI can name the actual cause and the fix.
+ *
+ * M40.A9: no in-tree caller BY DESIGN. The structured resolver
+ * (`resolvePoolWorkerFork`) is what product code consumes; this returns the human
+ * sentence a CLI wrapper prints when that resolver finds no loader. Keep exported;
+ * do not call from product paths.
  */
 export function describePoolWorkerUnavailable(): string {
   // Retained for callers that only want prose. The resolver below is the
@@ -4451,7 +4456,18 @@ function p02AllowedPairSqlList(): string {
  */
 const P02_FAMILY_PROVEN_BASIS = /import|reexport|include|module|specifier|export/i
 
-/** True when a declared-pair row carries evidence that the resolver followed a module path. */
+/**
+ * True when a declared-pair row carries evidence that the resolver followed a module path.
+ *
+ * M40.A9: no in-tree caller BY DESIGN, and it must not get one. This is the predicate the
+ * RETIRED language-pair admission policy used; XL-4/XL-10 (`18889baea`) replaced that policy
+ * with "the row carries a stored bridge_mechanism", and `applyP02BindingGates` now admits or
+ * refuses on `bridge_mechanism IS NULL` alone. The helper is kept because the two audit
+ * records name it explicitly when they state that pair admission is gone
+ * (docs/index-integrity/BOARD.md, verify-2026-12-05/VERIFY-XL.md: "0 call sites"), and
+ * deleting it would leave those records describing a symbol that no longer exists. Keep
+ * exported; do not call from product paths.
+ */
 export function p02PairEvidenceIsStructural(metadata: unknown): boolean {
   if (!metadata || typeof metadata !== "object") return false
   const m = metadata as Record<string, unknown>
@@ -4461,7 +4477,14 @@ export function p02PairEvidenceIsStructural(metadata: unknown): boolean {
   return false
 }
 
-/** A cross-language binding is evidence-bearing only for a declared pair. */
+/**
+ * A cross-language binding is evidence-bearing only for a declared pair.
+ *
+ * M40.A9: no in-tree caller BY DESIGN — the question this answers is no longer the one the
+ * gate asks. Retired with the pair-list policy (see `p02PairEvidenceIsStructural` above and
+ * docs/index-integrity/BOARD.md XL-10, which records "0 call sites"). Keep exported; do not
+ * call from product paths.
+ */
 export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false
   return P02_BRIDGE_PAIRS.some(([x, y]) => x === a.toLowerCase() && y === b.toLowerCase())

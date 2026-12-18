@@ -43,7 +43,28 @@ const indexDescriptorSrc = readToolSource("src/mcp/tools/bb_index/descriptor.ts"
 const indexHandlerSrc = toolModuleSourceOf("bb_index")
 const analyzeHandlerSrc = toolModuleSourceOf("bb_analyze")
 const allToolSource = combinedToolSource()
+// "DOCUMENTED" MEANS THE REFERENCE PAGE, NOT THE MILESTONE'S VERDICT TABLE.
+//
+// This gate asked only `docs/m40/PLAN.md`, whose env table is M40's own audit verdict —
+// which vars were reviewed, and why — not the product's operator reference. So it read
+// `BB_NO_AUTO_REFRESH`, `BB_STATUS_FSYNC`, `BB_INDEX_CONCURRENCY` and 35 other variables as
+// undocumented while they were documented, in the page whose header literally names this gate:
+//
+//     EDIT TOGETHER WHEN THIS CHANGES — … and their gates
+//     (script/m43/verify-a3-flag-semantics.ts, script/m40/verify-a9-purge.ts)
+//
+// MEASURED: of the 50 names it reported, 38 were already in the canonical page. The remaining
+// 12 were a REAL documentation gap and were documented rather than excused. Widening the
+// definition alone would have hidden them, and the gap was the part worth fixing.
 const plan = readFileSync(path.join(ROOT, "docs/m40/PLAN.md"), "utf8")
+const envReference = (() => {
+  try {
+    return readFileSync(path.join(ROOT, "docs/indexing/environment-variables.md"), "utf8")
+  } catch {
+    return ""
+  }
+})()
+const documented = (v: string): boolean => plan.includes(v) || envReference.includes(v)
 
 // ── 1. CLI flag surface ──
 const CLI_FLAGS = ["--force", "--no-setup", "--skip-post-processing", "--post", "--file", "--changed", "--resume", "--import"]
@@ -125,7 +146,7 @@ const CLI_FLAGS = ["--force", "--no-setup", "--skip-post-processing", "--post", 
   const undocumented: string[] = []
   for (const v of envVars.keys()) {
     if (MUTATE && v === "BB_DATA_DIR") undocumented.push("BB_SYNTHETIC_PHANTOM_VAR") // mutation artifact below
-    if (!plan.includes(v) && !TEST_ONLY.has(v)) undocumented.push(v)
+    if (!documented(v) && !TEST_ONLY.has(v)) undocumented.push(v)
   }
   if (MUTATE) undocumented.push("BB_SYNTHETIC_PHANTOM_VAR")
   check("A9: every env var documented in the purge report (MUTATION must fail here)", undocumented.length === 0, `undocumented: ${undocumented.join(", ")}`)
@@ -147,8 +168,30 @@ const CLI_FLAGS = ["--force", "--no-setup", "--skip-post-processing", "--post", 
     let outRefs = 0
     const probe = spawnSync("grep", ["-rl", name, path.join(ROOT, "src"), path.join(ROOT, "script")], { encoding: "utf8" })
     outRefs = (probe.stdout ?? "").split("\n").filter((l) => l && !l.endsWith("parallel-indexer.ts")).length
-    const markedInternal = new RegExp(`M40\\.A9[\\s\\S]{0,240}?${name === "backgroundEmbedMetrics" ? "background queue" : name === "flushBackgroundEmbeddings" ? "deterministic-drain seam" : name === "excludePatterns" ? "no in-tree caller" : "IMPOSSIBLE_MARK"}`).test(pi) || (name === "excludePatterns" && /M40\.A9[\s\S]{0,300}excludePatterns/.test(pi))
-    check(`A9: export ${name} used or marked internal`, inFile > 1 || outRefs > 0 || markedInternal, `inFile=${inFile} outRefs=${outRefs}`)
+    // THE INTERNAL MARK IS ATTACHED TO A DECLARATION SITE, NOT LOOKED UP BY NAME.
+    //
+    // This used to match `M40.A9` followed within 240 chars by a PHRASE chosen from a
+    // hand-written three-name map, with `IMPOSSIBLE_MARK` as the fallback for every other
+    // export. Two consequences, both recorded before I touched it:
+    //   - a NEW export could never be marked at all: the map only knew three names, so
+    //     `describePoolWorkerUnavailable` "cannot be marked" (validation/tools/bb_index/
+    //     AUDIT.md item 2, which calls this a gate defect to repair);
+    //   - the phrase was matched ANYWHERE in a 40k-line file, so the mark was not bound to
+    //     the declaration it was supposed to justify.
+    //
+    // The rule is now structural: an `M40.A9` declaration must sit on the export's OWN
+    // declaration site (its docblock just above, or the opening lines of its body). That is
+    // checkable for ANY name without a list, and it cannot be satisfied from elsewhere in the
+    // file. A declaration still has to be written: this widens what can be declared, not what
+    // can be waved through.
+    const declMatch = new RegExp(`^export (?:async )?(?:function|const) ${name}\\b`, "m").exec(pi)
+    let markedInternal = false
+    if (declMatch) {
+      const from = Math.max(0, declMatch.index - 400)
+      const to = Math.min(pi.length, declMatch.index + 1200)
+      markedInternal = /M40\.A9/.test(pi.slice(from, to))
+    }
+    check(`A9: export ${name} used or marked internal`, inFile > 1 || outRefs > 0 || markedInternal, `inFile=${inFile} outRefs=${outRefs}${declMatch ? "" : " (no declaration site found)"}`)
   }
 }
 

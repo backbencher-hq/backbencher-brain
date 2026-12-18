@@ -231,7 +231,15 @@ try {
     // Deleting a file through the write path removes its symbols AND edges.
     rmSync(path.join(proj, "src", "caller.ts"))
     const del = await reindexFilesParallel(pid, proj, [{ path: path.join(proj, "src", "caller.ts"), type: "deleted" }], { logger: { log: () => {}, write: () => {} } })
-    const ghostSyms = (raw.prepare(`SELECT COUNT(*) c FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE f.relative_path = 'src/caller.ts'`).get(pid) as any).c
+    // THIS QUERY HAD NO PLACEHOLDER AND STILL PASSED `pid`. better-sqlite3 raises
+    // `RangeError: Too many parameter values were provided` for a bound value the statement
+    // cannot consume, so the check never ran — the gate crashed at this line and reported no
+    // verdict at all (measured: `verify-a3-write-parity` exit 1 with the stack at db.node.ts:55).
+    // Unlike better-sqlite3, SQLite itself would silently ignore the extra binding, so the bug
+    // was latent in the query and fatal only through this driver. Scoping by `project_id` is
+    // also what the check MEANS: the row must be gone from THIS project, and the sibling
+    // assertion on the next line already scopes that way.
+    const ghostSyms = (raw.prepare(`SELECT COUNT(*) c FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE f.project_id = ? AND f.relative_path = 'src/caller.ts'`).get(pid) as any).c
     check("A3: deleted file's symbols are purged", del.deleted >= 1 && ghostSyms === 0, `deleted=${del.deleted} ghostSyms=${ghostSyms}`, true)
     const ghostEdges = (raw.prepare(`SELECT COUNT(*) c FROM brain_relationship WHERE project_id = ? AND source_symbol_id NOT IN (SELECT id FROM brain_symbol) `).get(pid) as any).c
     check("A3: no orphan edges survive the delete", ghostEdges === 0, String(ghostEdges), true)
