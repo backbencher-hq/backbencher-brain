@@ -425,9 +425,9 @@ This belongs in a review, not only the defects.
 
 1. **The oracle is treated as a suspect, not an authority.** Five separate rounds (CS-D9, CS-D10,
    CS-D10b, D4, D5, plus the field-initializer round) found the *truth* defective. The lane
-   states the structural reason F3 cannot catch this: *"F3 asserts what the analyzer emits, so a
-   perfect analyzer passes every fixture while the oracle judging it lies."* That is the correct
-   epistemology and it is rare.
+   states the structural reason F3 cannot catch this: F3 asserts what the analyzer emits, so an
+   analyzer with no defects of its own still passes every fixture while the oracle judging it
+   lies. That is the correct epistemology and it is rare.
 2. **Every ruling carries a count and a falsifier.** `incoming-declaration.json` decomposes
    707,171 non-resolved edges into seven causes that sum exactly, each with a named falsifier and
    a `resolution_caveats` block that says which direction the bias runs.

@@ -203,7 +203,7 @@ REFUSES.** The claim mechanism is `languageNamespace` — a list of namespace RO
 target's segments. These targets are BARE (`File`, `Specification`), so a root list cannot match them;
 the only list that could is a 171-name symbol-level vocabulary of library CLASSES. That would be a
 different instrument from the one the four lanes validated, its safety would rest entirely on the census
-being complete, and the `groovy-annotation-libraries` precedent shows it is possible — but it is a NEW
+being exhaustive, and the `groovy-annotation-libraries` precedent shows it is possible — but it is a NEW
 vocabulary class (library types, not annotation types) proposed on the last day of a round, where the
 bar is a census proving the corpus declares none of the names. **This census proves the opposite for
 `implements` (63.9% declared) and is silent on the population scale for the rest.** Priced, refused,

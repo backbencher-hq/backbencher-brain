@@ -50,11 +50,11 @@ stdlib/Foundation protocol names, with `Sendable` dominating.
 `extFAIL 0` + **edges and resolved both invariant** + a fixture each way + a mutant proving the list cannot
 swallow a declared name.
 
-**Two defensible answers, and either is complete:**
+**Two defensible answers, and either is defensible on its own:**
 - **claim it** with the 13-name list (`Error` excluded), the invariants measured, and the mutant that
   proves `Sequence`/`CodingError`-style declared names are refused;
 - **refuse it as priced** — 130 rows for a sixth instrument is the weakest lever in a lane that already
-  refused worse bets, and a **named floor with this census attached is a complete answer.**
+  refused worse bets, and a **named floor with this census attached is a defensible answer.**
 
 The one thing that is NOT defensible is closing the lane with `implements` uncensused. **It is censused
 now**, and whichever verdict the lane records, the numbers travel with it.

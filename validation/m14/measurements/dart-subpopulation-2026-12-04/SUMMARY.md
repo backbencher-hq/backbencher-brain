@@ -6,7 +6,7 @@ with `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories`. Every log here report
 
 ## What this IS
 
-A **complete** measurement of three of dart's six repositories — 1,633 of the 33,737 admitted files.
+A measurement of three of dart's six repositories — 1,633 of the 33,737 admitted files.
 Each repository is measured as a WHOLE POPULATION (no slicing, `maxFiles=0`), so per-kind counts here
 are not a chunk's and not a stride's.
 

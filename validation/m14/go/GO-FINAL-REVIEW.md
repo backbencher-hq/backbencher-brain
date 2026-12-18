@@ -307,7 +307,7 @@ files that cannot compile. So the rows stay and say which side of the line they 
 | --- | --- |
 | `bun run typecheck` | clean |
 | `bun run audit:fixtures` | **go 49 pass / 0 fail**, 50 languages, 0 regressions |
-| `bun run audit:analyzer-docs` | **50/50 FULLY complete** + count contract |
+| `bun run audit:analyzer-docs` | **50/50 pages pass** + count contract |
 | `bun run audit:mutations` | **62 / 62 Go mutants caught**; the 2 survivors are typescript (another lane) |
 | `bun run audit:fixture-coverage` | **go PASS** (40 handled, 139 fixture types, 0 uncovered, 0 dead literals) |
 

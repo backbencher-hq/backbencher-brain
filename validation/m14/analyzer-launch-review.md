@@ -32,7 +32,7 @@ The C and C++ oracle comparator self-tests passed. The independent Clang macro c
 
 ## Deeper verification pass
 
-- The JavaScript identity gate now names callers for supported function and method forms and keeps distinct caller/target tuples. The TypeScript compiler AST independently agreed on four callers in the control fixture. Removing one caller's edge failed the comparison. Anonymous calls with no established owner stay unverified. The 60-file Svelte draw `005ebc808ac8a8ea` matched 340 complete tuples and reported 749 oracle rows with unknown sources. It still failed the gate. Its legacy metric covered 1,097 of 1,097 rows.
+- The JavaScript identity gate now names callers for supported function and method forms and keeps distinct caller/target tuples. The TypeScript compiler AST independently agreed on four callers in the control fixture. Removing one caller's edge failed the comparison. Anonymous calls with no established owner stay unverified. The 60-file Svelte draw `005ebc808ac8a8ea` matched 340 tuples and reported 749 oracle rows with unknown sources. It still failed the gate. Its legacy metric covered 1,097 of 1,097 rows.
 - The identity report separates unknown-source rows from missing edges. An analyzer row that could correspond to unknown-source truth is reported as unverified. This does not make the gate pass.
 - Clang agreed on both caller endpoints in independent C and C++ controls. Dropping the second caller failed each comparison. This is a check of direct calls in those fixtures, separate from the shared-grammar corpus oracle.
 - The TypeScript receiver regression covers same-name lexical blocks and a `var` declaration hoisted out of a nested block. The fixture failed before the change and passed afterward.
@@ -455,7 +455,7 @@ Commands added:
 Source/script type checks and build passed. PHP remains active. Remaining
 semantic work includes function namespace/import resolution, receiver inference,
 method-signature compatibility, and trait adaptation/dispatch. These tests
-establish their listed cases; they do not justify a whole-language perfection
+establish their listed cases; they do not justify a whole-language claim
 claim or advancing another language ahead of PHP.
 
 ## PHP sequential pass: function namespace identities
@@ -536,7 +536,7 @@ Verified commands/results:
 
 No later language was advanced. Remaining PHP work includes broader receiver
 flow/property chains, override signature compatibility, and trait adaptation
-and dispatch. These bounded results do not establish whole-language perfection.
+and dispatch. These bounded results do not establish whole-language coverage.
 
 ## PHP override calling-shape checks
 
@@ -779,7 +779,7 @@ Final checks on the current source:
 The identified defects in this PHP pass are addressed; unsupported cases remain
 declared rather than converted into guessed bindings. This does not establish
 full program correctness, flow/path sensitivity, dynamic loading or magic-call
-resolution, call-site accessibility, every PHP version, or complete grammar
+resolution, call-site accessibility, every PHP version, or full grammar
 coverage. The two unverified corpus targets keep full endpoint certification
 open. TypeScript remains next; no TypeScript changes were made in this pass.
 
@@ -804,7 +804,7 @@ resolution still attached unknown local receivers to an arbitrary same-named
 method. The analyzer now emits typescriptUnresolvedReceiver for these established
 local bindings, and member reconciliation withdraws the unsupported target.
 This is limited to explicit unresolved local-receiver evidence; it does not
-establish complete dynamic or flow-sensitive resolution.
+establish dynamic or flow-sensitive resolution.
 
 `verify-typescript-receiver-scopes.mts` uses TypeScript 5.9.3's checker as an
 independent reference. Its isolated program has no compiler diagnostics and
@@ -850,7 +850,7 @@ already were. Worker and direct-storage tuples agree.
 Verification commands:
 
 - `bun validation/m14/verify-typescript-factory-bindings.mts`: TypeScript 5.9.3
-  accepts the fixture and independently supplies target owners; 16 complete
+  accepts the fixture and independently supplies target owners; 16 fully matched
   source-name/site/target-owner tuples agree through analyzer and storage.
   Three named unsupported cases explicitly require unresolved targets instead
   of counting as compiler agreement. The `bb_graph` caller count also agrees.

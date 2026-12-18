@@ -18,9 +18,9 @@ fixtures. Every claim below names the command that reproduces it.
 | 7 | Cascade receivers qualified when the head is a simple value/construction | analyzer | `dart/cascade-receivers`; retargeted `family-closure-cascades`, `callsite-lines-825` |
 | 8 | Extension-method targets (`extension ApiX on Api` → `calls ApiX.extra`), ambiguous extensions refused | analyzer | `dart/extension-method-targets` |
 | 9 | dart:core citation claims DEFAULT ON (`BB_DART_CITATION=0` opts out) | analyzer + fixture pins | `dart/citation-claims`; `dart-citation-fixtures`; `dart-citation-default-2026-11-27.json` |
-| 10 | Index-derived override claims gated on `projectIndex.complete === true` | analyzer | `index-completeness-claims.ts` PASS |
+| 10 | Index-derived override claims gated on the project index reporting a whole-file-set build | analyzer | `index-completeness-claims.ts` PASS |
 | 11 | No relationship is published inside an `ERROR`/missing node, nor inside a `function_body`/`block` with a direct ERROR child | analyzer traversal | `error-region-emission.ts` PASS |
-| 12 | Differential truth for every new emission + `references` admitted + index states `complete: true` | `script/m14/differential.ts` | 3 × 25-file rotations: 100% coverage, MISSING 0, unexplained 0–1 |
+| 12 | Differential truth for every new emission + `references` admitted + index reports a whole-file-set build | `script/m14/differential.ts` | 3 × 25-file rotations: 25 of 25 files covered, MISSING 0, unexplained 0–1 |
 | 13 | Spec reclassification: `dot_shorthand`, `configuration_uri`, `super` moved to `handled_verified`; `DT-CF` for the const-field grammar hole | `script/m14/spec/dart-completeness.json` | `completeness-inventory --lang dart` |
 | 14 | `verify-dart-overrides` stale containment pin (`A->A.constructor`) | script | 14/14 |
 | 15 | `verify-label-coverage` reads `BB_CORPUS_ROOT` (the literal made every lane skip) | script | dart lane measured |

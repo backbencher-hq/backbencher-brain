@@ -74,7 +74,7 @@ Impact is asymmetric between the two:
   has always been `undefined`. One line fixes it.
 * **javascript is mostly latent.** `real-javascript-analyzer.ts` reads `projectIndex`
   twice, and `.js` is in `CLAIM_ONLY_INDEX_EXTENSIONS`, which already builds only on a
-  complete walk. Lower value, but it is the same missing entry.
+  whole-tree walk. Lower value, but it is the same missing entry.
 
 Note this is the MIRROR of the `.scss`/`.groovy` defect the file warns about twice:
 those were extension-without-spec (wrong rules); these are extension-and-spec-without-
