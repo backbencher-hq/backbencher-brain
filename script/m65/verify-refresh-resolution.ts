@@ -167,6 +167,7 @@ const EXERCISED_CALLS = new Set([
   "bash", "c", "clojure", "cpp", "csharp", "dart", "elixir", "erlang", "fsharp", "go", "groovy",
   "java", "javascript", "julia", "kotlin", "lua", "matlab", "nim", "objective-c", "perl", "php", "python",
   "r", "ruby", "rust", "scala", "solidity", "sql", "swift", "typescript", "vba", "zig",
+  "powershell",
 ])
 
 /**
@@ -222,7 +223,6 @@ const NO_CALL_ROWS: Record<string, string> = {
   // in neither world (full index `before=0`, refreshed `after=0`) — the fixture's call is
   // not a cross-file call in these ontologies. Declared rather than left an undeclared
   // blind spot, and the census printed beside each entry is what makes it checkable.
-  powershell: "the analyzer emits `calls`/`contains`/`part_of`/`uses` but binds no CROSS-FILE call for this shape (measured: 0 bound before and after)",
   vue: "the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row",
   xml: "the analyzer emits `contains` for element nesting and no `calls` row",
   yaml: "the analyzer emits `contains` for key nesting and no `calls` row",

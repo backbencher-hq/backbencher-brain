@@ -4589,11 +4589,48 @@ export function applyR1ScopingRefusal(
   const isPackageNamespaceLanguage = (lang: string): boolean =>
     lang === "kotlin" || lang === "java" || lang === "csharp" || lang === "scala" || lang === "php"
 
+  // The project's file census, read once for this pass — see the note inside the loop.
+  const r1ProjectPaths = (rawDb
+    .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as Array<{ p: string | null }>)
+    .map((row) => String(row.p ?? ""))
+    .filter((p) => p.length > 0)
+  const importLocalityVerdict = storeModuleVerdict(r1ProjectPaths)
+
+  // Helpers for the file-specifier reachability test above: a BASENAME may only stand for a file
+  // when the project indexes exactly one file of that name, so `A.h` cannot be claimed by a
+  // project that ships two of them.
+  const baseOfPath = (p: string): string => p.slice(p.lastIndexOf("/") + 1)
+  const r1BasenameCounts = new Map<string, number>()
+  for (const p of r1ProjectPaths) {
+    const b = baseOfPath(p)
+    r1BasenameCounts.set(b, (r1BasenameCounts.get(b) ?? 0) + 1)
+  }
+  const basenameIsUnique = (b: string): boolean => b.length > 0 && (r1BasenameCounts.get(b) ?? 0) === 1
+
   const importsByFile = new Map<string, string[]>()
   for (const r of rawDb
     .prepare(`SELECT file_id AS f, import_path AS p, is_external AS e FROM brain_import WHERE project_id = ?`)
     .all(projectId) as any[]) {
-    if (Number(r.e) === 1) continue
+    // ── `is_external = 1` IS NOT EVIDENCE OF EXTERNALITY, IT IS A CLAIM R1 CAN REFUTE ────────
+    //
+    // This skipped every external row, which is right when the flag is trustworthy and wrong
+    // when it is not: an ANALYZER stamps `is_external` from the project index it could see, and
+    // an incremental run sees only its own files, so a project module can arrive here marked
+    // external. Measured (m65, clojure lane): `brain_import(ida, is_external = 1)` while this
+    // project stores `ida:module@a.clj`, so the import that PROVES `ida/ref-target-clj`
+    // reachable was discarded and the row was refused `refused-r1-bare-leaf-unscoped`. Same
+    // shape on objective-c (`A.h` marked external while `A` is declared in `A.h`).
+    //
+    // The store's own file census settles it without a parse, exactly as
+    // `refuteUnprovableExternalClaims` does for the relationship side: an import whose
+    // specifier names a module this project indexes is proof of a PROJECT import regardless of
+    // what the analyzer's partial view concluded. `unknown` keeps the old behaviour — a claim
+    // is not refuted by absence of proof.
+    if (Number(r.e) === 1) {
+      const spec = String(r.p ?? "")
+      if (spec.length === 0 || importLocalityVerdict(spec) !== "project-local") continue
+    }
     const arr = importsByFile.get(String(r.f)) ?? []
     arr.push(String(r.p ?? ""))
     importsByFile.set(String(r.f), arr)
@@ -4675,6 +4712,78 @@ export function applyR1ScopingRefusal(
       const trp = String(r.trp ?? "")
       const tdirGo = trp.includes("/") ? trp.slice(0, trp.lastIndexOf("/")) : ""
       if (tdirGo === srcDir) reachable = true
+    }
+    // ── A QUALIFIED SPELLING IS ITS OWN REACHABILITY EVIDENCE ────────────────────────────────
+    //
+    // r1 exists because a BARE name can be matched by the project-wide qualified-name table to a
+    // declaration in an unrelated file. A spelling that CARRIES A QUALIFIER is a different row: the
+    // analyzer already said WHERE it believes the declaration lives, and the qualifier can be
+    // checked against the target's own file instead of guessed at from `brain_import`.
+    //
+    // THE IMPORT MAP CANNOT ANSWER THIS FOR THREE LANDS, and each fails for its own honest reason:
+    //   · clojure — `ida/ref-target-clj`: the qualifier is a NAMESPACE from `(ns ida)`, and the
+    //     file is `a.clj`. No path arithmetic connects `ida` to `a.clj`.
+    //   · erlang  — `a:ref_target_erlang/1`: the qualifier is a MODULE from `-module(a)` in
+    //     `a.erl`, plus an arity suffix. Erlang has no import statement at all for this shape.
+    //   · objective-c — `refTargetObjc:`: the target is a SELECTOR, and the only import
+    //     (`#import "A.h"`) names the header rather than the symbol.
+    // Measured: on all three, a full index refused the row `refused-r1-bare-leaf-unscoped` while a
+    // bounded refresh of the same source kept it bound — the full pass was the one losing a correct
+    // binding, so the gate was right to call the two worlds different.
+    //
+    // The test is deliberately narrow: the qualifier must name the TARGET'S FILE, either by an
+    // indexed path/basename or by a `module` symbol that file declares. A qualifier naming anything
+    // else still falls through to the import-evidence loop below and is refused if that finds
+    // nothing, so this does not widen the gate — it stops the gate from rejecting rows whose
+    // receiver the analyzer could actually see.
+    if (!reachable) {
+      const te = String(r.te ?? "")
+      const cut = te.search(/[/:]/)
+      const qualifier = cut > 0 ? te.slice(0, cut) : ""
+      if (qualifier) {
+        const targetPath = String(r.trp ?? "")
+        const targetBase = targetPath.slice(targetPath.lastIndexOf("/") + 1)
+        const targetStem = targetBase.lastIndexOf(".") > 0 ? targetBase.slice(0, targetBase.lastIndexOf(".")) : targetBase
+        if (qualifier === targetBase || qualifier === targetStem) {
+          reachable = true
+        } else {
+          // A module symbol DECLARED IN THE TARGET'S FILE is the same proof for a namespace or a
+          // module name that is not spelled like the filename (`ida` in `a.clj`).
+          const decl = rawDb
+            .prepare(
+              `SELECT 1 AS ok FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+                WHERE s.project_id = ? AND s.name = ? AND f.relative_path = ? AND s.symbol_type = 'module' LIMIT 1`,
+            )
+            .get(projectId, qualifier, targetPath) as any
+          if (decl) reachable = true
+        }
+      }
+    }
+    // ── A SPECIFIER THAT NAMES A FILE IS NOT A DOTTED MODULE PATH ────────────────────────────
+    //
+    // The loop below converts a non-relative specifier with `spec.replace(/\./g, "/")`, which is
+    // right for a python module (`pkg.util`) and WRONG for a land whose import names a FILE:
+    // objective-c's `#import "A.h"` became `A/h`, so it could never equal the target's
+    // `moduleKey("A.h")`, and every cross-file selector binding was refused. Measured: a full
+    // index stored `refused-r1-bare-leaf-unscoped` where a bounded refresh kept the same row
+    // bound, because r1 does not run on the bounded path at all.
+    //
+    // The test uses the project's own census — a specifier that names an indexed file reaches
+    // THAT file and nothing else, so this cannot admit a name coincidence.
+    if (!reachable) {
+      const targetPath = String(r.trp ?? "")
+      for (const spec of importsByFile.get(srcFileId) ?? []) {
+        const cleaned = spec.startsWith("./") ? spec.slice(2) : spec
+        const baseName = cleaned.slice(cleaned.lastIndexOf("/") + 1)
+        if (targetPath === cleaned || targetPath === spec || baseOfPath(targetPath) === baseName) {
+          // The basename comparison alone would be a name coincidence, so it is accepted only
+          // when the project indexes exactly ONE file with that basename.
+          if (targetPath === cleaned || targetPath === spec || basenameIsUnique(baseName)) {
+            reachable = true
+            break
+          }
+        }
+      }
     }
     for (const spec of reachable ? [] : importsByFile.get(srcFileId) ?? []) {
       let base: string | null = null
@@ -5134,7 +5243,20 @@ function applyContainsLineHint(
  * `pkg.mod` -> `pkg/mod.py`, `pkg` -> `pkg/__init__.py`). `"unknown"` when only a bare stem or
  * directory matches (unproven). `"third-party"` otherwise.
  */
-function storeModuleVerdict(paths: string[]): (module: string) => "project-local" | "third-party" | "unknown" {
+function storeModuleVerdict(
+  paths: string[],
+  declaredModules: Iterable<string> = [],
+): (module: string) => "project-local" | "third-party" | "unknown" {
+  // MODULE SYMBOLS ARE EVIDENCE THE PATH CENSUS CANNOT SEE. A clojure `(ns ida)` in `a.clj`
+  // declares a symbol literally named `ida`, and nothing in the file's PATH says so — the file is
+  // `a.clj`. Without this set the verdict answered `unknown` for `ida`, the external claim
+  // survived, and the row stayed refused. Measured on the clojure lane: `references ida` bound in
+  // the refreshed world and refused `refused-external-claim` in a full index of the same source.
+  const moduleNames = new Set<string>()
+  for (const name of declaredModules) {
+    const n = String(name ?? "")
+    if (n.length > 0) moduleNames.add(n)
+  }
   const normalized: string[] = []
   const stems = new Set<string>()
   const dirSegments = new Set<string>()
@@ -5156,18 +5278,54 @@ function storeModuleVerdict(paths: string[]): (module: string) => "project-local
       dirSegments.add(dSlash >= 0 ? dir.slice(dSlash + 1) : dir)
     }
   }
-  const PY_EXTS = [".py", ".pyi", ".pyw"]
+  // EXTENSION-AGNOSTIC ON PURPOSE. The first version of this test listed python's extensions,
+  // because python was the lane that motivated it — and it then could not see `a.clj` or `A.h`,
+  // which are exactly the imports r1 needs to accept as evidence. A module identity is the file's
+  // path WITHOUT its extension, so the test strips the extension and compares paths; that is
+  // correct for every lane instead of for one.
+  const stemOf = (p: string): string => {
+    const slash = p.lastIndexOf("/")
+    const base = slash >= 0 ? p.slice(slash + 1) : p
+    const dot = base.lastIndexOf(".")
+    if (dot <= 0) return p
+    return p.slice(0, p.length - (base.length - dot))
+  }
+  // A SPECIFIER MAY NAME A FILE RATHER THAN A DOTTED MODULE. `#import "A.h"` (objective-c) and
+  // `require "./a"` name a FILE, so the dotted-segment walk above can never match them — it turns
+  // `A.h` into the suffix `A/h`. Compare against the project's real paths first, both in full and
+  // by basename, which is what those lands actually write.
+  const byFullPath = new Set<string>()
+  const byBasename = new Set<string>()
+  for (const p of normalized) {
+    byFullPath.add(p)
+    const slash = p.lastIndexOf("/")
+    byBasename.add(slash >= 0 ? p.slice(slash + 1) : p)
+  }
+  const namesAnIndexedFile = (spec: string): boolean => {
+    if (byFullPath.has(spec) || byBasename.has(spec)) return true
+    const cleaned = spec.startsWith("./") ? spec.slice(2) : spec
+    if (cleaned !== spec && (byFullPath.has(cleaned) || byBasename.has(cleaned))) return true
+    return false
+  }
   const hasPathSuffix = (suffix: string): boolean => {
     for (const p of normalized) {
-      for (const ext of PY_EXTS) {
-        if (p === suffix + ext || p.endsWith(`/${suffix}${ext}`) || p.endsWith(`/${suffix}/__init__${ext}`)) return true
-      }
+      const stem = stemOf(p)
+      if (stem === suffix || stem.endsWith(`/${suffix}`)) return true
+      // `pkg/__init__` IS the module `pkg` (python), and `pkg/mod.py` IS `pkg.mod`.
+      if (stem.endsWith(`/${suffix}/__init__`)) return true
     }
     return false
   }
   return (module: string): "project-local" | "third-party" | "unknown" => {
     const m = String(module ?? "").trim()
-    if (m === "" || m.startsWith(".")) return "unknown"
+    if (m === "") return "unknown"
+    // Checked BEFORE the leading-dot refusal: `./A.h` is a relative FILENAME, not a relative
+    // module path, and returning `unknown` for it is what kept objective-c's own header out of
+    // the evidence set.
+    if (namesAnIndexedFile(m)) return "project-local"
+    if (m.startsWith(".")) return "unknown"
+    // A DECLARED MODULE SYMBOL OF THAT EXACT NAME is proof this project defines the module.
+    if (moduleNames.has(m)) return "project-local"
     const segments = m.split(".").filter((seg) => seg.length > 0)
     if (segments.length === 0) return "unknown"
     // A SINGLE-SEGMENT MODULE IS THE WHOLE SUFFIX. The analyzer had a 2-segment floor here and it
@@ -5220,13 +5378,31 @@ export function refuteUnprovableExternalClaims(
 ): { examined: number; refuted: number } {
   const claimed = rawDb
     .prepare(
-      `SELECT id AS id, json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec
+      // A CLAIM MAY CARRY NO SPECIFIER, and requiring one skipped the rows that needed this most.
+      // Solidity's `LibRef.refTargetSol` arrives after a bounded refresh as `refTargetSol` with
+      // `isExternalTarget: true` and NO `externalSpecifier` — there is no specifier to test, so the
+      // claim was never examined and the row stayed refused. For those the test is the LEAF itself:
+      // when the project declares exactly one symbol of that name, in the target's own file, the
+      // name is not evidence of anything external.
+      // `target_symbol_id IS NULL` IS NOT PART OF THE QUESTION, and requiring it made this pass
+      // a no-op on the full path. The claim is what the gates judge, and the gate that refuses
+      // `refused-external-claim` only ever looks at rows that are still BOUND — so by the time the
+      // row became the gate's business it had a target, this query could not see it, and the claim
+      // the store disproves was left standing. Measured: the same function applied directly to a
+      // full-index store refuted 4 of 4 on clojure and 2 of 2 on powershell, while the pipeline
+      // refuted none of them.
+      //
+      // Clearing the marker on a bound row is safe by construction: this pass edits metadata only
+      // and never touches `target_symbol_id`, so a binding the gate might have withdrawn is not
+      // created or destroyed here — the only thing removed is a claim the store can disprove.
+      `SELECT id AS id,
+              json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec,
+              target_external AS te
          FROM brain_relationship
-        WHERE project_id = ? AND target_symbol_id IS NULL
-          AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1
-          AND json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') IS NOT NULL`,
+        WHERE project_id = ?
+          AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1`,
     )
-    .all(projectId) as Array<{ id: string; spec: string | null }>
+    .all(projectId) as Array<{ id: string; spec: string | null; te: string | null }>
   if (claimed.length === 0) return { examined: 0, refuted: 0 }
 
   const paths = (rawDb
@@ -5236,7 +5412,12 @@ export function refuteUnprovableExternalClaims(
     .filter((p) => p.length > 0)
   if (paths.length === 0) return { examined: claimed.length, refuted: 0 }
 
-  const verdict = storeModuleVerdict(paths)
+  const declaredModules = (rawDb
+    .prepare(`SELECT name AS n FROM brain_symbol WHERE project_id = ? AND symbol_type = 'module'`)
+    .all(projectId) as Array<{ n: string | null }>)
+    .map((r) => String(r.n ?? ""))
+    .filter((n) => n.length > 0)
+  const verdict = storeModuleVerdict(paths, declaredModules)
   const clear = rawDb.prepare(
     `UPDATE brain_relationship
         SET metadata = json_set(
@@ -5249,11 +5430,30 @@ export function refuteUnprovableExternalClaims(
               'the specifier names a module this project indexes (brain_file census), so the analyzer''s external claim is contradicted by the store''s own file evidence')
       WHERE id = ?`,
   )
+  // The DECLARATIONS, for the no-specifier shape: a leaf the project declares exactly once is
+  // project code whatever the analyzer's partial view concluded.
+  const declsByName = new Map<string, number>()
+  for (const d of rawDb
+    .prepare(`SELECT name AS n FROM brain_symbol WHERE project_id = ?`)
+    .all(projectId) as Array<{ n: string | null }>) {
+    const n = String(d.n ?? "")
+    if (n.length === 0) continue
+    declsByName.set(n, (declsByName.get(n) ?? 0) + 1)
+  }
+  const leafOf = (spelling: string): string => {
+    const cut = spelling.search(/[/:]/)
+    return cut >= 0 ? spelling.slice(cut + 1) : spelling
+  }
   let refuted = 0
   for (const row of claimed) {
     const spec = String(row.spec ?? "")
-    if (spec.length === 0) continue
-    if (verdict(spec) !== "project-local") continue
+    if (spec.length > 0) {
+      if (verdict(spec) !== "project-local") continue
+    } else {
+      // No specifier: the leaf must name exactly ONE project declaration.
+      const leaf = leafOf(String(row.te ?? ""))
+      if (leaf.length === 0 || (declsByName.get(leaf) ?? 0) !== 1) continue
+    }
     refuted += Number((clear.run(row.id) as any)?.changes ?? 0)
   }
   return { examined: claimed.length, refuted }
