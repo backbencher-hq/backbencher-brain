@@ -79,20 +79,61 @@ try {
     const insert = raw.prepare(
       "INSERT OR REPLACE INTO brain_semantic_embedding (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
     )
-    insert.run("corrupt:row", projectId, "nonexistent-entity", "symbol", baseline.metadata.queryModel, "{not valid json", baseline.metadata.dimension, "hash", "{}", 0.7, now, now, now)
+    // THE ROWS MUST NAME RESIDENT SYMBOLS, OR THE GUARD THEY TEST IS NEVER REACHED.
+    //
+    // The code pool JOINs `brain_symbol`, so a row whose `entity_id` names no symbol is
+    // excluded by the join — BEFORE any vector is read. These two rows used to carry
+    // `nonexistent-entity` and `overflow-entity`, so neither ever entered the scan, and the
+    // arithmetic below (`filteredRows = scannedRows - 2`) could not hold: the scan saw the
+    // two clean rows and filtered nothing. MEASURED: `filtered=2 scanned=2`. Pointing them
+    // at symbols the fixture really declares is what puts them in front of the reader, which
+    // is the only arrangement in which "invalid JSON is skipped" and "an overflowing cosine
+    // is filtered" are assertions about the engine rather than about SQLite's JOIN.
+    //
+    // The corrupt row takes the FIRST symbol's entity id and the overflow row the SECOND's,
+    // so each is a REPLACEMENT of a real row rather than an extra one: `scannedRows` stays
+    // the same and `filteredRows` must fall by exactly two.
+    const resident = raw
+      .prepare(
+        "SELECT e.entity_id AS id FROM brain_semantic_embedding e " +
+          "JOIN brain_symbol s ON s.id = e.entity_id WHERE e.project_id = ? ORDER BY e.entity_id LIMIT 2",
+      )
+      .all(projectId) as Array<{ id: string }>
+    if (resident.length === 2) {
+      insert.run("corrupt:row", projectId, resident[0]!.id, "symbol", baseline.metadata.queryModel, "{not valid json", baseline.metadata.dimension, "hash", "{}", 0.7, now, now, now)
 
-    // Overflow row: FINITE JSON numbers whose squared norm overflows to Infinity, so the
-    // cosine is NaN unless the engine filters non-finite similarities. This is the only
-    // way a finite input can produce NaN — it is what the guard exists for.
-    const overflow = new Array(baseline.metadata.dimension).fill(1e308)
-    insert.run("overflow:row", projectId, "overflow-entity", "symbol", baseline.metadata.queryModel, JSON.stringify(overflow), baseline.metadata.dimension, "hash", "{}", 0.7, now, now, now)
+      // Overflow row: FINITE JSON numbers whose squared norm overflows to Infinity, so the
+      // cosine is NaN unless the engine filters non-finite similarities. This is the only
+      // way a finite input can produce NaN — it is what the guard exists for.
+      const overflow = new Array(baseline.metadata.dimension).fill(1e308)
+      insert.run("overflow:row", projectId, resident[1]!.id, "symbol", baseline.metadata.queryModel, JSON.stringify(overflow), baseline.metadata.dimension, "hash", "{}", 0.7, now, now, now)
+    } else {
+      check("fixture declares two resident embeddings to corrupt", false, `resident=${resident.length}`)
+    }
 
     const afterCorrupt = await semanticVectorSearch(projectId, "handle a request", { maxResults: 5 })
-    if (afterCorrupt.metadata.method === "vector") {
-      // Two injected rows are inadmissible in this model/width: invalid JSON and an
-      // overflowing vector whose cosine is NaN. `filteredRows` counts only finite
-      // similarities, so it must be scannedRows - 2. Removing the guard breaks this.
-      check("non-finite candidates are excluded from the scored set (filteredRows = scannedRows - 2)", afterCorrupt.metadata.filteredRows === afterCorrupt.metadata.scannedRows - 2, `filtered=${afterCorrupt.metadata.filteredRows} scanned=${afterCorrupt.metadata.scannedRows}`)
+    if (resident.length === 2 && afterCorrupt.metadata.method === "vector") {
+      // THE TWO INJECTED ROWS ARE EXCLUDED AT TWO DIFFERENT LAYERS, AND BOTH ARE CORRECT.
+      //
+      //   · the corrupt row never reaches the scan: the readability predicate now requires
+      //     `json_valid(embedding_vector)` (the third SEM-2 correction), so text that is not
+      //     JSON is not part of the comparable population at all;
+      //   · the overflow row IS in the scan — its JSON parses — and is removed by the FINITE
+      //     guard at scoring time, because 4096 copies of 1e308 square to Infinity and the
+      //     cosine is NaN.
+      //
+      // So exactly ONE scanned row is unscorable, and that is what this asserts. The earlier
+      // form demanded `scannedRows - 2`, which counted the corrupt row as scanned; it passed
+      // only because both injected rows named entity ids no symbol carried, so neither
+      // entered the join and the numbers were 2 vs 2 for the wrong reason. Asserting the
+      // single filtered row keeps this RED-capable for the NaN guard — delete the `isFinite`
+      // filter and `filteredRows` becomes 3.
+      check("non-finite candidate is excluded from the scored set (filteredRows = scannedRows - 1)", afterCorrupt.metadata.filteredRows === afterCorrupt.metadata.scannedRows - 1, `filtered=${afterCorrupt.metadata.filteredRows} scanned=${afterCorrupt.metadata.scannedRows}`)
+      checkNegative(
+        "the corrupt and overflowing rows produce no result",
+        !afterCorrupt.results.some((row) => String((row as any).entityId ?? "").includes("overflow")),
+        JSON.stringify(afterCorrupt.results.map((r) => (r as any).entityId).slice(0, 5)),
+      )
     }
     check("corrupt vector does not crash retrieval", !!afterCorrupt.metadata)
     check("corrupt row is excluded from the filtered set", afterCorrupt.metadata.method !== "vector" || afterCorrupt.metadata.filteredRows <= afterCorrupt.metadata.scannedRows)
