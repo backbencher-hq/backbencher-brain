@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "0d6b4d350672319ce15f4bd1faa419c71ed73da17a82b9c5fa6f7036f5327cd4",
-    "sealedAt": "2026-12-19T07:43:26.000Z"
+    "contentSha256": "f0836345e98d0a0a4103f13b240b3e00da9406ae69fbf64ef0a5f5465c46503e",
+    "sealedAt": "2026-12-19T12:51:41.000Z"
   },
   "checks": [
     {
@@ -30,8 +30,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
-  "committedAt": "2026-12-19T02:43:26-05:00",
+  "commit": "619da931179166f5fdb693d6a3741be5e9464c1a",
+  "committedAt": "2026-12-19T07:51:41-05:00",
   "data": {
     "deadLiteralRegister": {
       "adjudication": {
@@ -1219,8 +1219,8 @@
       "description": "REGISTERED RESIDUAL (2026-09-16, #863): with the oracle real, lua (5 sites), perl (1 site, no fallback) and r (1 site) report field literals their pinned grammar cannot resolve. Their baseline counts hold those findings; the JVM and web families are strictly clean (0 unknown field literals each)"
     }
   ],
-  "regeneratedAt": "2026-12-19T02:43:26-05:00",
-  "regeneratedAtCommit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
+  "regeneratedAt": "2026-12-19T07:51:41-05:00",
+  "regeneratedAtCommit": "619da931179166f5fdb693d6a3741be5e9464c1a",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Grammar-conformance auditor"

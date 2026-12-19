@@ -20,10 +20,10 @@
     },
     "rule": "one fact, one owner. Two files with disjoint responsibilities and an enforced cross-check is not drift; two files both claiming to be the version record is."
   },
-  "checkedAt": "2026-12-19T07:43:59.771Z",
+  "checkedAt": "2026-12-19T12:52:19.116Z",
   "survey": {
     "generatedAt": "2026-12-19T07:43:00.300Z",
-    "ageDays": 0,
+    "ageDays": 0.21,
     "maxAgeDays": 90
   },
   "pins": {
@@ -92,7 +92,7 @@
     {
       "id": "C7",
       "status": "pass",
-      "detail": "survey is 0.0 day(s) old (limit 90); upstream candidates are only as current as this timestamp"
+      "detail": "survey is 0.2 day(s) old (limit 90); upstream candidates are only as current as this timestamp"
     },
     {
       "id": "C9",

@@ -1,8 +1,8 @@
 {
   "gate": "M14.0.F10",
   "purpose": "Per-lane parse-success floors. A floor is the measured failure rate on a deterministic, digest-pinned sample; the gate fails when a lane exceeds it. Re-pin only with --update-baseline, only for the whole lane set, and only when the change is understood.",
-  "establishedAt": "2026-12-18T06:03:22.319Z",
-  "atCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "establishedAt": "2026-12-19T13:14:28.518Z",
+  "atCommit": "bfca944675adde3b6bfa99416b1979b2a8d8d620",
   "treeModifiedInputs": 0,
   "sampleLimit": 400,
   "lanes": {
@@ -18,6 +18,19 @@
       "missPct": 0,
       "errorLinesMedian": 1,
       "errorLinesMax": 1
+    },
+    "P3D-Legacy:vb": {
+      "repo": "P3D-Legacy",
+      "lang": "vb",
+      "repoPin": "e9342bb651fb7284e33e8a41d1406b21fb9646f3",
+      "sampleLimit": 400,
+      "files": 400,
+      "sampleDigest": "f82256b4977ec9ce",
+      "eitherPct": 56.75,
+      "errPct": 9.25,
+      "missPct": 51.25,
+      "errorLinesMedian": 12,
+      "errorLinesMax": 596
     },
     "duckdb:sql": {
       "repo": "duckdb",
@@ -487,6 +500,19 @@
       "errorLinesMedian": 3,
       "errorLinesMax": 78
     },
+    "tf-aws-components:hcl": {
+      "repo": "tf-aws-components",
+      "lang": "hcl",
+      "repoPin": "1f74a966a0b40ce7e5cae5baec690e5356cf46b8",
+      "sampleLimit": 400,
+      "files": 400,
+      "sampleDigest": "bbc15f835c4cff3f",
+      "eitherPct": 0,
+      "errPct": 0,
+      "missPct": 0,
+      "errorLinesMedian": 0,
+      "errorLinesMax": 0
+    },
     "fsharp:fsharp": {
       "repo": "fsharp",
       "lang": "fsharp",
@@ -668,6 +694,32 @@
       "missPct": 0.25,
       "errorLinesMedian": 2,
       "errorLinesMax": 2
+    },
+    "DISMTools:vb": {
+      "repo": "DISMTools",
+      "lang": "vb",
+      "repoPin": "dc802e665c964bbc86dc800775e7d0826cd82d58",
+      "sampleLimit": 400,
+      "files": 400,
+      "sampleDigest": "efbc592fceefa1fa",
+      "eitherPct": 17.25,
+      "errPct": 9.5,
+      "missPct": 9,
+      "errorLinesMedian": 2,
+      "errorLinesMax": 726
+    },
+    "plack:perl": {
+      "repo": "plack",
+      "lang": "perl",
+      "repoPin": null,
+      "sampleLimit": 400,
+      "files": 231,
+      "sampleDigest": "742fe6415e193ca6",
+      "eitherPct": 0,
+      "errPct": 0,
+      "missPct": 0,
+      "errorLinesMedian": 0,
+      "errorLinesMax": 0
     },
     "sqlite:html": {
       "repo": "sqlite",
