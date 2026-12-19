@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"Greeter\" }",
+      "detail": "{ \"Greeter\", \"GREETING\", \"initialize\", \"@items\", \"greet\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "ruby",
   "raw": {
     "definition": {
@@ -77,8 +77,8 @@
               "id": "de36dc220cc32762e58bb1b7127ea137e0bc5c25:main.rb:GREETING:7",
               "notIndexed": false
             },
-            "detail": "GREETING",
-            "kind": 2,
+            "detail": "Greeter.GREETING",
+            "kind": 14,
             "name": "GREETING",
             "range": {
               "end": {
@@ -108,7 +108,7 @@
               "id": "de36dc220cc32762e58bb1b7127ea137e0bc5c25:main.rb:initialize:9",
               "notIndexed": false
             },
-            "detail": "initialize",
+            "detail": "Greeter.initialize",
             "kind": 6,
             "name": "initialize",
             "range": {
@@ -136,10 +136,41 @@
             "children": [],
             "data": {
               "evidenceTier": "indexed",
+              "id": "de36dc220cc32762e58bb1b7127ea137e0bc5c25:main.rb:@items:10",
+              "notIndexed": false
+            },
+            "detail": "Greeter.@items",
+            "kind": 10,
+            "name": "@items",
+            "range": {
+              "end": {
+                "character": 10,
+                "line": 9
+              },
+              "start": {
+                "character": 4,
+                "line": 9
+              }
+            },
+            "selectionRange": {
+              "end": {
+                "character": 10,
+                "line": 9
+              },
+              "start": {
+                "character": 4,
+                "line": 9
+              }
+            }
+          },
+          {
+            "children": [],
+            "data": {
+              "evidenceTier": "indexed",
               "id": "de36dc220cc32762e58bb1b7127ea137e0bc5c25:main.rb:greet:13",
               "notIndexed": false
             },
-            "detail": "greet",
+            "detail": "Greeter.greet",
             "kind": 6,
             "name": "greet",
             "range": {
@@ -197,7 +228,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method greet(…)\n```\n\ntype: unknown _(not resolved — the engine returned no entry for this function; no type is asserted)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/ruby/main.rb:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D))_"
+        "value": "```\npublic method greet(…)\n```\n\ntype: unknown _(not resolved — the engine returned no entry for this function; no type is asserted)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: uses [@items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A9%2C%22character%22%3A4%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages omitted** — 2 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/ruby/main.rb:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -212,7 +243,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A12%2C%22character%22%3A2%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "",
+          "connectedSection": "**connected**: uses [@items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A9%2C%22character%22%3A4%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fruby%2Fmain.rb%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -231,9 +262,11 @@
           "lineStart": 13,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 2,
             "unresolvable": 0
           },
-          "qualifiedName": "greet",
+          "qualifiedName": "Greeter.greet",
           "signature": "public method greet(…)",
           "stale": false,
           "symbolType": "method",
@@ -287,7 +320,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:56.109Z",
-    "contentSha256": "33fa167d9ada1f705f935c993cb6d0b4f692464ca789072765f1dbc390959afb"
+    "sealedAt": "2026-12-19T03:19:49.829Z",
+    "contentSha256": "2e15a9109b93394f54591ca49339191bbbb21f0cbcbac582499c51ac346a8507"
   }
 }

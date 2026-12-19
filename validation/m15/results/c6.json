@@ -5,10 +5,10 @@
   "label": "C4 + C5 + C6 — matrix, coverage, closure",
   "verified": false,
   "checks": 10,
-  "passed": 11,
-  "failed": 3,
+  "passed": 10,
+  "failed": 4,
   "negatives": 4,
-  "generatedAt": "2026-11-04T00:55:04.571Z",
+  "generatedAt": "2026-12-18T10:28:32.325Z",
   "repos": {
     "cabal": [
       "haskell"

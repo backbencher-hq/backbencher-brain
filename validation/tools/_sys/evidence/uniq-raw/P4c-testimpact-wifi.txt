@@ -1,0 +1,758 @@
+{
+  "target": "WiFi",
+  "found": true,
+  "directTests": [
+    {
+      "testSymbol": "TestWiFiAndAccessPointCallbacksCanReenter",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 0,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestShowWiFiJSONContract",
+      "testFile": "modules/api_rest/api_rest_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestEachAccessPoint",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestStations",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiList",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiRemove",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiAddIfNew",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiGet",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiGetClient",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiClear",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "uses",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiAndAccessPointCallbacksCanReenter",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 0,
+      "relationshipType": "references",
+      "evidence": "reference",
+      "stale": false
+    },
+    {
+      "testSymbol": "buildExampleWiFi",
+      "testFile": "network/wifi_test.go",
+      "depth": 0,
+      "relationshipType": "references",
+      "evidence": "reference",
+      "stale": false
+    }
+  ],
+  "indirectTests": [
+    {
+      "testSymbol": "TestAssocHandlerAcceptsESSIDsAndWildcards",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocTargetDescriptionIncludesESSIDSupport",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthHandlerAcceptsESSIDsAndWildcards",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiShowRowContract",
+      "testFile": "modules/wifi/wifi_show_contract_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiSelectionFilterAndSortContract",
+      "testFile": "modules/wifi/wifi_show_contract_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiRSSISortContract",
+      "testFile": "modules/wifi/wifi_show_contract_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "newWiFiTargetTestModule",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "newWiFiExpressionTestModule",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiSelectorKeepsLegacyMACPrecedence",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiTargetHandlersRejectInvalidExpressions",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiTargetCommandResultsForEmptySelections",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestLegacyWiFiTargetCommandSyntaxStillParses",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestNewWiFiModule",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleConfigure",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFrequencies",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFilters",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleDeauth",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleChannelHandler",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleShow",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleShowWPS",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleBruteforce",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleAPConfig",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleProbe",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFakeAuth",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleViewSelector",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "BenchmarkWiFiModuleSetFrequencies",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestLoadModulesWithNilSession",
+      "testFile": "modules/modules_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocLegacySelectors",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocExactESSIDSelectsEveryMatchingBSSID",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocESSIDWildcardIsCaseSensitive",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocESSIDCanSelectAPWithoutClients",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocSkipListStillWinsForESSIDTargets",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocUnknownESSIDHasNoTargets",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestAssocCompleterIncludesUniqueESSIDsAndAPAddresses",
+      "testFile": "modules/wifi/wifi_assoc_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthLegacySelectors",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthExactESSIDSelectsEveryMatchingBSSID",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthESSIDWildcardIsCaseSensitive",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthSkipListStillWinsForESSIDTargets",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthUnknownOrClientlessESSIDHasNoFlows",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestDeauthCompleterIncludesUniqueESSIDsAndAddresses",
+      "testFile": "modules/wifi/wifi_deauth_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiTargetResolutionDoesNotDeadlockDuringReconUpdates",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiTargetExpressionMatrix",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiTargetCommandResultsForEmptySelections",
+      "testFile": "modules/wifi/wifi_targets_test.go",
+      "depth": 3,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestShowWiFiJSONContract",
+      "testFile": "modules/api_rest/api_rest_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestBundledWebUIWiFiAPIContract",
+      "testFile": "modules/ui/ui_contract_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "createMockSession",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiJSONContract",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestEmptyWiFiJSONContract",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiAndAccessPointCallbacksCanReenter",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiConcurrentMutationAndMarshal",
+      "testFile": "network/wifi_concurrency_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "buildExampleWiFi",
+      "testFile": "network/wifi_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestNewWiFi",
+      "testFile": "network/wifi_test.go",
+      "depth": 1,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestNewWiFiModule",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleConfigure",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFrequencies",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFilters",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleDeauth",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleChannelHandler",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleShow",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleShowWPS",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleBruteforce",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleAPConfig",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleProbe",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleFakeAuth",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiModuleViewSelector",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "BenchmarkWiFiModuleSetFrequencies",
+      "testFile": "modules/wifi/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiMarshalJSON",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestEachAccessPoint",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestStations",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiList",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiRemove",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiAddIfNew",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiGet",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiGetClient",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    },
+    {
+      "testSymbol": "TestWiFiClear",
+      "testFile": "network/wifi_test.go",
+      "depth": 2,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    }
+  ],
+  "affectedTestFiles": [
+    "modules/api_rest/api_rest_test.go",
+    "modules/modules_test.go",
+    "modules/ui/ui_contract_test.go",
+    "modules/wifi/wifi_assoc_test.go",
+    "modules/wifi/wifi_deauth_test.go",
+    "modules/wifi/wifi_show_contract_test.go",
+    "modules/wifi/wifi_targets_test.go",
+    "modules/wifi/wifi_test.go",
+    "network/wifi_concurrency_test.go",
+    "network/wifi_test.go"
+  ],
+  "truncated": true,
+  "truncationReason": "caller-budget-exhausted",
+  "summary": {
+    "returned": 87,
+    "total": 87,
+    "truncated": true,
+    "truncationReason": "caller-budget-exhausted",
+    "timeBudgetMs": 2000,
+    "timeBudgetExhausted": false,
+    "depthCap": 4,
+    "unvalidatedLinks": 5,
+    "unvalidatedByReason": {
+      "cross-package-unreachable": 5
+    }
+  },
+  "provenance": {
+    "truncated": true,
+    "sampled": false,
+    "unknowns": [
+      "unvalidated-test-links: 5 caller edge(s) from test files did not prove a test link and are NOT test impact (cross-package-unreachable=5)",
+      "runtime-coverage-unavailable"
+    ],
+    "evidenceClass": "inferred",
+    "engine": "test-impact@intelligence",
+    "engineVersion": "m10.02",
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "source": "brain_relationship",
+    "limitations": [
+      "Static test impact does not prove runtime execution or coverage."
+    ]
+  },
+  "runtimeCoverage": {
+    "available": false
+  },
+  "freshness": {
+    "fresh": 10,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

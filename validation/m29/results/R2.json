@@ -8,9 +8,9 @@
   "failed": 0,
   "mutantsCaught": 9,
   "mutantsTotal": 9,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
   "verifierCommand": "npx tsx script/m29/verify-wave-execution.ts",
-  "sourceFingerprint": "9e1f2acb4d60c30dfb2cdf0eb9718deff459f7b84114a6b54bf9dbd1832c845f",
+  "sourceFingerprint": "c2d7efd505ba1e38ddceeb24beac5b2c7ce92f818191fa81639d25554abaac06",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m29/verify-wave-execution.ts",
@@ -20,7 +20,7 @@
     "script/m29/wave-protocol.ts"
   ],
   "evidenceFile": "R2.json",
-  "generatedAt": "2026-11-09T08:52:16.696Z",
+  "generatedAt": "2026-12-19T04:11:47.251Z",
   "approval": {
     "record": "validation/m29/results/wave-1-approval.json",
     "approvedBy": "owner (ishaq2321)",
@@ -83,115 +83,115 @@
     {
       "language": "java",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "python",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "typescript",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "javascript",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "kotlin",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "scala",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "groovy",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "zig",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "go",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "rust",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "c",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "cpp",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "vue",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "svelte",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "tsx",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "html",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "css",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "scss",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "sass",
       "status": "failed",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true,
       "terminal": "blocked",
       "dispositionReason": "blocked: No tree-sitter-sass grammar exists: .sass routes to the CSS analyzer and the indented syntax parses to ERROR, so the index publishes only the file module. Hover, workspace symbols and call hierarchy cannot be served from a module with no symbols. Blocked on a grammar, not on a fixture — indented-syntax support is a roadmap item. (covers 3 failed check(s); evidence validation/m29/results/wave-sass.json)"
@@ -199,175 +199,175 @@
     {
       "language": "json",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "yaml",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "toml",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "markdown",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "xml",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "graphql",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "protobuf",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "sql",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "perl",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "ruby",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "php",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "lua",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "elixir",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "erlang",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "haskell",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "clojure",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "julia",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "r",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "bash",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "powershell",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "make",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "swift",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "dart",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "csharp",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "fsharp",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "nim",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "vb",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "vba",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "matlab",
       "status": "failed",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true,
       "terminal": "blocked",
       "dispositionReason": "blocked: `.m` is shared by MATLAB and Objective-C. The indexer resolves it by content sniffing and stores main.m as matlab, but the LSP's extension-only path resolver deliberately refuses to guess an identity, so every surface returns a declared absence. Blocked on content-aware language resolution in the LSP, not on the analyzer. (covers 6 failed check(s); evidence validation/m29/results/wave-matlab.json)"
@@ -375,25 +375,25 @@
     {
       "language": "clean",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "solidity",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "hcl",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     },
     {
       "language": "terraform",
       "status": "verified",
-      "steps": 12,
+      "steps": 13,
       "budgetsOk": true
     }
   ],
@@ -734,7 +734,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:52:16.696Z",
-    "contentSha256": "c334882c579ce93ede2bba37cdc608648180d06de96cfe3cbb5f8252ba882afe"
+    "sealedAt": "2026-12-19T04:11:47.252Z",
+    "contentSha256": "6930bbadd9cfd5dc44af3dac296fdff1935e28341e977e0683c285b62c2a7dd2"
   }
 }

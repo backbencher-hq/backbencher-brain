@@ -1,0 +1,1 @@
+error: bb_search file mode does not accept: limit — accepted for file: mode, filePath

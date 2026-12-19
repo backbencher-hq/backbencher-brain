@@ -1,20 +1,20 @@
 {
   "status": "verified",
-  "currentCommit": "4d218850f28fad9fbdfa36d09f67719607ff1133",
+  "currentCommit": "998871af96aa439389918d9757596b243038b678",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p2-honesty-fields.ts",
   "evidenceFile": "P2.json",
-  "generatedAt": "2026-12-14T00:32:01.841Z",
+  "generatedAt": "2026-12-18T08:40:39.870Z",
   "passed": 21,
   "failed": 0,
   "negativeCases": 7,
   "failures": [],
   "buildersAudited": 35,
   "discoveredHandlers": 16,
-  "watchlistAssignments": 111,
+  "watchlistAssignments": 113,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-14T00:32:01.841Z",
-    "contentSha256": "9fa142774a5aaf1a036ac3c5724fbbc82bd9ab8036130d6e6da5d9211625be8a"
+    "sealedAt": "2026-12-18T08:40:39.870Z",
+    "contentSha256": "9089c787374ae80020f731c3641abbec099ff06886a6fed9d029d4678627ea04"
   }
 }

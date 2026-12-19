@@ -1,0 +1,7 @@
+running engine-core unit matrix: npx tsx script/m72/engine/run.ts
+M72 security engine — matcher/flow/engine assertion suite (m72-security-engine/1)
+37 checks, 37 passed, 0 failed
+OK — every assertion passed
+
+M72 SECURITY ENGINE: PASS — npx tsx script/m72/engine/run.ts exited 0
+  evidence: validation/m72/results/engine.json

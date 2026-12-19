@@ -1,0 +1,61 @@
+# symbol: WiFi
+
+Subject: struct WiFi in network/wifi.go:76 (selected from 3 indexed symbols of that name; declaration preferred over fields/variables sharing the name). 1 file(s) and 1 symbol(s) in scope, 9 cited claim(s) across 5 section(s) from 52 source(s).
+
+## API
+
+2 claims, 2 read directly from the index, resting on 1 source (1 symbol).
+
+-  _(100%)_ struct WiFi is defined in network/wifi.go at lines 76-84.[1]
+-  _(100%)_ WiFi is declared public.[1]
+
+## Behavior
+
+2 claims, 2 read directly from the index, resting on 1 source (1 symbol). Read from the index and, where the index has none, from the comment block above the definition on disk.
+
+-  _(100%)_ WiFi is defined in network/wifi.go at line 76.[1]
+-  _(100%)_ WiFi has a measured complexity of 1.[1]
+
+## Dependencies
+
+3 claims, 3 read directly from the index, resting on 3 sources (1 relationship). Edges are read from the graph; an edge whose target the index did not resolve is marked inferred.
+
+-  _(100%)_ addWiFiTargetTestAP uses WiFi.[3]
+-  _(100%)_ TestWiFiShowRowContract uses WiFi.[4]
+-  _(100%)_ buildExampleWiFi references WiFi.[5]
+
+## Tests
+
+1 claim, 1 read directly from the index, resting on 1 source (1 test).
+
+-  _(100%)_ WiFi has indexed test evidence in network/wifi\_concurrency\_test.go, network/wifi\_test.go, modules/api\_rest/api\_rest\_test.go, modules/wifi/wifi\_targets\_test.go, modules/wifi/wifi\_show\_contract\_test.go.[2]
+
+## Limitations
+
+1 claim, 1 read directly from the index, resting on 1 source (1 symbol). What this document cannot say is stated here rather than filled in.
+
+-  _(100%)_ WiFi has no indexed docstring, and this language uses a comment marker this tool's source reader does read, so the absence of documentation is a finding about the code.[1]
+
+## Unknowns
+
+- No docstring was indexed for WiFi and none is present in the comment style this tool reads. _(not-observed, affects: behavior)_
+- The per-section evidence cap is 3 at detail "standard", so 46 of 49 dependencies items were not selected. The output budget may have shortened this further; it reports its own count. _(output-budget, affects: dependencies)_
+
+## Quality
+
+- passed: true
+- factuality: true (0 uncited claim(s))
+- references: true (0 broken, 0 stale, 0 missing)
+- completeness: true (5/5 required sections, 2 unknown(s))
+- scope: single (1 subject(s) of 3 indexed symbol(s), resolved by declaration-kind; passed: true)
+- budget: true (748/8000 tokens)
+- snapshot: `b756e9ab3101b3de5552deebd61ccb10`
+
+## Sources
+
+- [1](network/wifi.go#L76-L84) — symbol: Indexed struct WiFi
+- [2](network/wifi_concurrency_test.go) — test: Test file references WiFi
+- [3](modules/wifi/wifi_targets_test.go#L17) — relationship uses: uses edge between addWiFiTargetTestAP and WiFi
+- [4](modules/wifi/wifi_show_contract_test.go#L17) — relationship uses: uses edge between TestWiFiShowRowContract and WiFi
+- [5](network/wifi_test.go#L31) — relationship references: references edge between buildExampleWiFi and WiFi
+

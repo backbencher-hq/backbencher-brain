@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"greeter\" }",
+      "detail": "{ \"greeter\", \"greeting\", \"greet\", \"-main\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "clojure",
   "raw": {
     "definition": {
@@ -69,101 +69,7 @@
     },
     "documentSymbol": [
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:greeting:7",
-              "notIndexed": false
-            },
-            "detail": "greeter/greeting",
-            "kind": 13,
-            "name": "greeting",
-            "range": {
-              "end": {
-                "character": 22,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 22,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:greet:9",
-              "notIndexed": false
-            },
-            "detail": "greeter/greet",
-            "kind": 12,
-            "name": "greet",
-            "range": {
-              "end": {
-                "character": 35,
-                "line": 9
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 35,
-                "line": 9
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:-main:12",
-              "notIndexed": false
-            },
-            "detail": "greeter/-main",
-            "kind": 12,
-            "name": "-main",
-            "range": {
-              "end": {
-                "character": 21,
-                "line": 13
-              },
-              "start": {
-                "character": 0,
-                "line": 11
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 21,
-                "line": 13
-              },
-              "start": {
-                "character": 0,
-                "line": 11
-              }
-            }
-          }
-        ],
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:greeter:5",
@@ -192,12 +98,105 @@
             "line": 4
           }
         }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:greeting:7",
+          "notIndexed": false
+        },
+        "detail": "greeter/greeting",
+        "kind": 13,
+        "name": "greeting",
+        "range": {
+          "end": {
+            "character": 22,
+            "line": 6
+          },
+          "start": {
+            "character": 0,
+            "line": 6
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 22,
+            "line": 6
+          },
+          "start": {
+            "character": 0,
+            "line": 6
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:greet:9",
+          "notIndexed": false
+        },
+        "detail": "greeter/greet",
+        "kind": 12,
+        "name": "greet",
+        "range": {
+          "end": {
+            "character": 35,
+            "line": 9
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 35,
+            "line": 9
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4236048ae412ed1a0907be6a77248ad56e8a098f:main.clj:-main:12",
+          "notIndexed": false
+        },
+        "detail": "greeter/-main",
+        "kind": 12,
+        "name": "-main",
+        "range": {
+          "end": {
+            "character": 21,
+            "line": 13
+          },
+          "start": {
+            "character": 0,
+            "line": 11
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 21,
+            "line": 13
+          },
+          "start": {
+            "character": 0,
+            "line": 11
+          }
+        }
       }
     ],
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic function greet(items: Any)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for clojure; it returned nothing rather than a type)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [-main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [-main — main.clj:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A4%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/clojure/main.clj:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic function greet(items: Any)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for clojure; it returned nothing rather than a type)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [-main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [-main — main.clj:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A4%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/clojure/main.clj:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -212,7 +211,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: called by [-main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: called by [-main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fclojure%2Fmain.clj%22%2C%22line%22%3A4%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_",
           "crossLanguageSection": "",
           "definition": {
@@ -231,6 +230,8 @@
           "lineStart": 9,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [
@@ -308,7 +309,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:09.395Z",
-    "contentSha256": "50f767401e32330fefa1cc6e0e35c9afc6a20dbed85f65bfd6a4210ed9823ea0"
+    "sealedAt": "2026-12-19T03:20:04.595Z",
+    "contentSha256": "6f8193cbca15080db64b9070d482e0a486b12f7a4d2cf1e89bf5d49ff5cb3a23"
   }
 }

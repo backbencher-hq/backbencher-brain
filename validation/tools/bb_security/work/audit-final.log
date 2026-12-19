@@ -1,0 +1,25 @@
+bb_security — SEC-003 acceptance test: census, then hand-audit
+corpus: validation/tools/bb_security/work/fixture-real (21 verbatim SampleApp files)
+        — NOT the live SampleApp index, which this environment cannot open (SYS-018)
+
+false-positive classes present in the store today:
+  local-fixture-file       7
+  cli-arg-by-design        2
+
+(a) STORE AS THE TOOL ANSWERS TODAY
+  leads 9 · true-by-rule 2 · false-positive 7
+  precision 22.2%  (95% CI 6.3–54.7%, n=9)
+    _dev         1/8 true
+    database     1/1 true
+    javascript.sink.file-path          2/2 = 100%
+    javascript.sink.sql-client         0/7 = 0%
+
+(b) SAME ROWS WITH THE SEC-004 FILE SCOPE WIRED (engine door, whole file as body)
+  leads 2 · true-by-rule 2 · false-positive 0
+  precision 100.0%  (95% CI 34.2–100.0%, n=2)
+    _dev         1/1 true
+    database     1/1 true
+    javascript.sink.file-path          2/2 = 100%
+
+SEC-004 file scope clears 7 of 9 stored leads when the engine sees the file.
+The store has NOT moved, because src/ast/pool-worker.ts still passes `source: body` and no `fileScope`.

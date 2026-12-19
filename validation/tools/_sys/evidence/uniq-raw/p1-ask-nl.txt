@@ -1,0 +1,57 @@
+answer: Note: the embedding provider did not answer within 2000 ms, and there is no local fallback model, so this question could not be embedded (the request was abandoned, not answered: keyword-fallback). NOTHING was compared against the index — this is a provider-latency problem, not a coverage problem — so the matches below come from lexical search and no similarity score exists. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.
+Note: these came from a KEYWORD match on every word you used (http, proxy) of your query, not from understanding it. Treat the list below as places that happen to contain those words, not as an answer.
+
+Closest matches from the AST index for your query (search results, not a verified answer):
+
+--- File: modules/http_proxy/http_proxy_test.go (Line 174) ---
+[function] TestHttpProxyConfigure
+```
+func TestHttpProxyConfigure(t *testing.T) {
+```
+
+--- File: modules/http_proxy/http_proxy_script.go (Line 23) ---
+[function] LoadHttpProxyScript
+```
+func LoadHttpProxyScript(path string, sess *session.Session) (err error, s *HttpProxyScript) {
+```
+
+--- File: modules/http_proxy/http_proxy_test.go (Line 123) ---
+[function] TestNewHttpProxy
+```
+func TestNewHttpProxy(t *testing.T) {
+```
+
+--- File: modules/http_proxy/http_proxy_test.go (Line 350) ---
+[function] TestHttpProxyStartStop
+```
+func TestHttpProxyStartStop(t *testing.T) {
+```
+
+--- File: modules/http_proxy/http_proxy_test.go (Line 568) ---
+[function] TestHTTPProxyJavaScriptInjection
+```
+func TestHTTPProxyJavaScriptInjection(t *testing.T) {
+```
+
+
+— Use bb_search for precise symbol lookup: "bb_search(query='where is the HTTP proxy cookie tracker implemented')".
+— Use bb_search with mode="file" to read any indexed file.
+
+confidence: 0.2 (declared floor; no score was computed on that path)
+
+1. modules/http_proxy/http_proxy_test.go:174
+   TestHttpProxyConfigure
+2. modules/http_proxy/http_proxy_script.go:23
+   LoadHttpProxyScript
+3. modules/http_proxy/http_proxy_test.go:123
+   TestNewHttpProxy
+4. modules/http_proxy/http_proxy_test.go:350
+   TestHttpProxyStartStop
+5. modules/http_proxy/http_proxy_test.go:568
+   TestHTTPProxyJavaScriptInjection
+
+[retrieval: method=keyword-fallback, queryModel=none, indexModel=none, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=20% (11287/55829 across all models), reason=embedding-timeout, scanned=0/20000, keywordMatches=3718 (capped), candidates=0, embeddingTimeout=2000ms (fell back to keyword-fallback)]
+
+[bounds: returned=5, totalMatches=3718, truncated=true, truncationReason=the keyword match set was capped by the lexical engine's own bound; 3718 match(es) were ranked, and this page shows 5]
+
+[provenance: semantic_candidate via quick-answer@intelligence (retrieval); unknowns: embedding-timeout; The embedding provider did not answer within 2000 ms. The local word-vector fallback space was REMOVED, so this answer is a KEYWORD match over the FTS index (which covers every one of the 55,829 indexed symbols) and not a semantic ranking. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.]

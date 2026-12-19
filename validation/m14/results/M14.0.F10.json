@@ -1,14 +1,20 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "2aa39ef5ece1c3c0e581c510755c5a2701d057797032e982370372df5d76ac53",
-    "sealedAt": "2026-12-18T05:17:59.000Z"
+    "contentSha256": "a8c7a2048ca0e1ea411b2199f0a55dd69c597e414fd3565d023c845f8bf8272d",
+    "sealedAt": "2026-12-19T07:43:26.000Z"
   },
   "checks": [
     {
       "description": "parse-success floor for redis:make: 5.556% of 18 files carry an ERROR node or a MISSING token (floor 5.556)",
       "detail": "files=18 ERROR=1 MISSING=0 either=1 damaged-lines median=1 max=1 digest=3b44404794209a06 verdict=pass",
       "id": "M14.0.F10.redis:make",
+      "status": "pass"
+    },
+    {
+      "description": "parse-success floor for P3D-Legacy:vb: 56.75% of 400 files carry an ERROR node or a MISSING token (floor unpinned)",
+      "detail": "files=400 ERROR=37 MISSING=205 either=227 damaged-lines median=12 max=596 digest=f82256b4977ec9ce verdict=unpinned",
+      "id": "M14.0.F10.P3D-Legacy:vb",
       "status": "pass"
     },
     {
@@ -312,6 +318,12 @@
       "status": "pass"
     },
     {
+      "description": "parse-success floor for DISMTools:vb: 17.25% of 400 files carry an ERROR node or a MISSING token (floor unpinned)",
+      "detail": "files=400 ERROR=38 MISSING=36 either=69 damaged-lines median=2 max=726 digest=efbc592fceefa1fa verdict=unpinned",
+      "id": "M14.0.F10.DISMTools:vb",
+      "status": "pass"
+    },
+    {
       "description": "parse-success floor for sqlite:html: 4.762% of 21 files carry an ERROR node or a MISSING token (floor 4.762)",
       "detail": "files=21 ERROR=0 MISSING=1 either=1 damaged-lines median=0 max=0 digest=271943dcd5290c64 verdict=pass",
       "id": "M14.0.F10.sqlite:html",
@@ -499,12 +511,14 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
-  "committedAt": "2026-12-18T00:17:59-05:00",
+  "commit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
+  "committedAt": "2026-12-19T02:43:26-05:00",
   "corpusPins": {
     "Clyde": "8fec41dd6ee03f863643aa958425c8bb4a6673ae",
+    "DISMTools": "dc802e665c964bbc86dc800775e7d0826cd82d58",
     "Exposed": "1be664715fc581cda0ec6141b2914908dabe184e",
     "FSharp.Data": "d64045983ab5cda8eaab7542f52f948a372d4504",
+    "P3D-Legacy": "e9342bb651fb7284e33e8a41d1406b21fb9646f3",
     "afnetworking": "d9f589cc2c1fe9d55eb5eea00558010afea7a41e",
     "alamofire": "0455bfb650893e86ad07ace16e5f2d36dadf46f4",
     "ansible": "7ec731bfd2dbfd7b5a11ac53bf32ad2a4bf57ed4",
@@ -565,7 +579,7 @@
     "zls": "3df042851351abdcfcdab9e133f3e144fe37b783"
   },
   "data": {
-    "atCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+    "atCommit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
     "baseline": "validation/m14/parse-success-baseline.json",
     "failures": 0,
     "improved": 0,
@@ -688,9 +702,40 @@
         "which": "primary"
       },
       {
+        "buckets": {
+          "P3D": {
+            "errorFiles": 37,
+            "files": 400
+          }
+        },
+        "candidateCount": 400,
+        "capped": true,
+        "eitherFiles": 227,
+        "eitherPct": 56.75,
+        "emptyFiles": 0,
+        "errPct": 9.25,
+        "errorFiles": 37,
+        "errorLines": 2353,
+        "errorLinesMax": 596,
+        "errorLinesMedian": 12,
+        "exts": {
+          "vb": {
+            "errorFiles": 37,
+            "files": 400
+          }
+        },
+        "files": 400,
         "lane": "P3D-Legacy:vb",
-        "skipped": "corpus-absent",
-        "verdict": "skip"
+        "lang": "vb",
+        "missPct": 51.25,
+        "missingFiles": 205,
+        "pinnedEitherPct": null,
+        "repo": "P3D-Legacy",
+        "repoPin": "e9342bb651fb7284e33e8a41d1406b21fb9646f3",
+        "sampleDigest": "f82256b4977ec9ce",
+        "sampleLimit": 400,
+        "verdict": "unpinned",
+        "which": "primary"
       },
       {
         "buckets": {
@@ -3926,9 +3971,76 @@
         "which": "second"
       },
       {
+        "buckets": {
+          ".": {
+            "errorFiles": 1,
+            "files": 3
+          },
+          "Elements": {
+            "errorFiles": 3,
+            "files": 45
+          },
+          "Help": {
+            "errorFiles": 0,
+            "files": 2
+          },
+          "Helpers": {
+            "errorFiles": 2,
+            "files": 32
+          },
+          "My Project": {
+            "errorFiles": 0,
+            "files": 2
+          },
+          "Panels": {
+            "errorFiles": 24,
+            "files": 187
+          },
+          "Tools": {
+            "errorFiles": 4,
+            "files": 90
+          },
+          "Updater": {
+            "errorFiles": 0,
+            "files": 5
+          },
+          "UserControls": {
+            "errorFiles": 0,
+            "files": 8
+          },
+          "Utilities": {
+            "errorFiles": 4,
+            "files": 26
+          }
+        },
+        "candidateCount": 400,
+        "capped": true,
+        "eitherFiles": 69,
+        "eitherPct": 17.25,
+        "emptyFiles": 0,
+        "errPct": 9.5,
+        "errorFiles": 38,
+        "errorLines": 1379,
+        "errorLinesMax": 726,
+        "errorLinesMedian": 2,
+        "exts": {
+          "vb": {
+            "errorFiles": 38,
+            "files": 400
+          }
+        },
+        "files": 400,
         "lane": "DISMTools:vb",
-        "skipped": "corpus-absent",
-        "verdict": "skip"
+        "lang": "vb",
+        "missPct": 9,
+        "missingFiles": 36,
+        "pinnedEitherPct": null,
+        "repo": "DISMTools",
+        "repoPin": "dc802e665c964bbc86dc800775e7d0826cd82d58",
+        "sampleDigest": "efbc592fceefa1fa",
+        "sampleLimit": 400,
+        "verdict": "unpinned",
+        "which": "second"
       },
       {
         "lane": "plack:perl",
@@ -5701,8 +5813,8 @@
       "description": "The rate is the full production-routed surface, so the c figure includes plain C headers and the cpp figure includes the headers production sniffs as C++. The per-extension split is recorded beside every row so these reconcile with the .c-only census in reviews/m49-w17-parse-success-census.md."
     }
   ],
-  "regeneratedAt": "2026-12-18T00:17:59-05:00",
-  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "regeneratedAt": "2026-12-19T02:43:26-05:00",
+  "regeneratedAtCommit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "corpus parse-success floor — how much of each corpus the pinned grammar can parse"

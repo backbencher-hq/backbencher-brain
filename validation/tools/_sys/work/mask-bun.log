@@ -1,0 +1,294 @@
+[INFO] [00:52:02] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  ok: typescript: language detected as typescript got typescript
+  ok: typescript: "zzzL" is masked and not a reference site [negative]
+  ok: typescript: "zzzB" is masked and not a reference site [negative]
+  ok: typescript: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"<corpus-root>/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+  ok: javascript: language detected as javascript got javascript
+  ok: javascript: "zzzL" is masked and not a reference site [negative]
+  ok: javascript: "zzzB" is masked and not a reference site [negative]
+  ok: javascript: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"html"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_5_qf11n4"}
+  ok: html: language detected as html got html
+  ok: html: "zzzC" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"css"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"css","wasmPath":"/tmp/bb-wasm_tree-sitter-css_tree-sitter-css.wasm_5_qqq15k"}
+  ok: css: language detected as css got css
+  ok: css: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"json"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"json","wasmPath":"/tmp/bb-wasm_tree-sitter-json_tree-sitter-json.wasm_5_r0mes9"}
+  ok: json: language detected as json got json
+  ok: json: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"yaml"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"yaml","wasmPath":"/tmp/bb-wasm_tree-sitter-yaml_tree-sitter-yaml.wasm_5_r2druf"}
+  ok: yaml: language detected as yaml got yaml
+  ok: yaml: "zzzL" is masked and not a reference site [negative]
+  ok: yaml: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"c"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_5_r8qqz3"}
+  ok: c: language detected as c got c
+  ok: c: "zzzL" is masked and not a reference site [negative]
+  ok: c: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"cpp"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"cpp","wasmPath":"/tmp/bb-wasm_tree-sitter-cpp_tree-sitter-cpp.wasm_5_rkx1wk"}
+  ok: cpp: language detected as cpp got cpp
+  ok: cpp: "zzzL" is masked and not a reference site [negative]
+  ok: cpp: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"rust"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_5_s6yr6x"}
+  ok: rust: language detected as rust got rust
+  ok: rust: "zzzL" is masked and not a reference site [negative]
+  ok: rust: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"go"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"go","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-go.wasm"}
+  ok: go: language detected as go got go
+  ok: go: "zzzL" is masked and not a reference site [negative]
+  ok: go: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"zig"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"zig","wasmPath":"/tmp/bb-wasm_tree-sitter-zig_tree-sitter-zig.wasm_5_t0h3hv"}
+  ok: zig: language detected as zig got zig
+  ok: zig: "zzzL" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"java"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"java","wasmPath":"/tmp/bb-wasm_tree-sitter-java_tree-sitter-java.wasm_5_t63zoi"}
+  ok: java: language detected as java got java
+  ok: java: "zzzL" is masked and not a reference site [negative]
+  ok: java: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_5_tils1v"}
+  ok: kotlin: language detected as kotlin got kotlin
+  ok: kotlin: "zzzL" is masked and not a reference site [negative]
+  ok: kotlin: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"scala"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"scala","wasmPath":"/tmp/bb-wasm_tree-sitter-scala_tree-sitter-scala.wasm_5_uelzyh"}
+  ok: scala: language detected as scala got scala
+  ok: scala: "zzzL" is masked and not a reference site [negative]
+  ok: scala: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_v9guda"}
+  ok: groovy: language detected as groovy got groovy
+  ok: groovy: "zzzL" is masked and not a reference site [negative]
+  ok: groovy: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"python"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_5_wc2fmz"}
+  ok: python: language detected as python got python
+  ok: python: "zzzL" is masked and not a reference site [negative]
+  ok: python: "zzzT" is masked and not a reference site [negative]
+  ok: python: "zzzU" is masked and not a reference site [negative]
+  ok: python: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_5_wkqunm"}
+  ok: ruby: language detected as ruby got ruby
+  ok: ruby: "zzzL" is masked and not a reference site [negative]
+  ok: ruby: "zzzH" is masked and not a reference site [negative]
+  ok: ruby: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_5_x21763"}
+  ok: php: language detected as php got php
+  ok: php: "zzzL" is masked and not a reference site [negative]
+  ok: php: "zzzH" is masked and not a reference site [negative]
+  ok: php: "zzzB" is masked and not a reference site [negative]
+  ok: php: "zzzS" is masked and not a reference site [negative]
+  ok: lua: language detected as lua got lua
+  ok: lua: "zzzL" is masked and not a reference site [negative]
+  ok: lua: "zzzB" is masked and not a reference site [negative]
+  ok: lua: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"perl"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"perl","wasmPath":"/tmp/bb-wasm_tree-sitter-perl_tree-sitter-perl.wasm_5_xji10j"}
+  ok: perl: language detected as perl got perl
+  ok: perl: "zzzL" is masked and not a reference site [negative]
+  ok: perl: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"elixir"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"elixir","wasmPath":"/tmp/bb-wasm_tree-sitter-elixir_tree-sitter-elixir.wasm_5_ycqkkh"}
+  ok: elixir: language detected as elixir got elixir
+  ok: elixir: "zzzL" is masked and not a reference site [negative]
+  ok: elixir: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"erlang"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_5_ywxjmk"}
+  ok: erlang: language detected as erlang got erlang
+  ok: erlang: "zzzL" is masked and not a reference site [negative]
+  ok: erlang: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"haskell"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"haskell","wasmPath":"/tmp/bb-wasm_tree-sitter-haskell_tree-sitter-haskell.wasm_5_zaa2ci"}
+  ok: haskell: language detected as haskell got haskell
+  ok: haskell: "zzzL" is masked and not a reference site [negative]
+  ok: haskell: "zzzB" is masked and not a reference site [negative]
+  ok: haskell: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"clojure"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"clojure","wasmPath":"/tmp/bb-wasm_tree-sitter-clojure_tree-sitter-clojure.wasm_5_zzjxa8"}
+  ok: clojure: language detected as clojure got clojure
+  ok: clojure: "zzzL" is masked and not a reference site [negative]
+  ok: clojure: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"swift"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"swift","wasmPath":"/tmp/bb-wasm_tree-sitter-swift_tree-sitter-swift.wasm_5_10aqyja"}
+  ok: swift: language detected as swift got swift
+  ok: swift: "zzzL" is masked and not a reference site [negative]
+  ok: swift: "zzzB" is masked and not a reference site [negative]
+  ok: swift: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:02] [ast-engine] language grammar allocated {"language":"dart"}
+[INFO] [00:52:02] [ast-engine] language parser loaded {"language":"dart","wasmPath":"/tmp/bb-wasm_tree-sitter-dart_tree-sitter-dart.wasm_5_1253gc2"}
+  ok: dart: language detected as dart got dart
+  ok: dart: "zzzL" is masked and not a reference site [negative]
+  ok: dart: "zzzB" is masked and not a reference site [negative]
+  ok: dart: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"csharp"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"csharp","wasmPath":"/tmp/bb-wasm_tree-sitter-c-sharp_tree-sitter-c_sharp.wasm_5_12i9e3a"}
+  ok: csharp: language detected as csharp got csharp
+  ok: csharp: "zzzL" is masked and not a reference site [negative]
+  ok: csharp: "zzzB" is masked and not a reference site [negative]
+  ok: csharp: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"fsharp"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"fsharp","wasmPath":"/tmp/bb-wasm_tree-sitter-fsharp_tree-sitter-fsharp.wasm_5_13tkpeq"}
+  ok: fsharp: language detected as fsharp got fsharp
+  ok: fsharp: "zzzL" is masked and not a reference site [negative]
+  ok: fsharp: "zzzB" is masked and not a reference site [negative]
+  ok: fsharp: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"r"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"r","wasmPath":"/tmp/bb-wasm_tree-sitter-r_tree-sitter-r.wasm_5_168yy77"}
+  ok: r: language detected as r got r
+  ok: r: "zzzL" is masked and not a reference site [negative]
+  ok: r: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"sql"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"sql","wasmPath":"/tmp/bb-wasm_tree-sitter-sql_tree-sitter-sql.wasm_5_16kmqip"}
+  ok: sql: language detected as sql got sql
+  ok: sql: "zzzL" is masked and not a reference site [negative]
+  ok: sql: "zzzB" is masked and not a reference site [negative]
+  ok: sql: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"bash"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_5_18j2l2j"}
+  ok: bash: language detected as bash got bash
+  ok: bash: "zzzL" is masked and not a reference site [negative]
+  ok: bash: "zzzS" is masked and not a reference site [negative]
+  ok: bash: "zzzH" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"powershell"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"powershell","wasmPath":"/tmp/bb-wasm_tree-sitter-powershell_tree-sitter-powershell.wasm_5_190ehpj"}
+  ok: powershell: language detected as powershell got powershell
+  ok: powershell: "zzzL" is masked and not a reference site [negative]
+  ok: powershell: "zzzB" is masked and not a reference site [negative]
+  ok: powershell: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"hcl"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"hcl","wasmPath":"/tmp/bb-wasm_tree-sitter-hcl_tree-sitter-hcl.wasm_5_19t95wm"}
+  ok: hcl: language detected as hcl got hcl
+  ok: hcl: "zzzL" is masked and not a reference site [negative]
+  ok: hcl: "zzzS" is masked and not a reference site [negative]
+  ok: hcl: "zzzB" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"objective-c"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"objective-c","wasmPath":"/tmp/bb-wasm_tree-sitter-objc_tree-sitter-objc.wasm_5_19xrgkk"}
+  ok: objective-c: language detected as objective-c got objective-c
+  ok: objective-c: "zzzL" is masked and not a reference site [negative]
+  ok: objective-c: "zzzB" is masked and not a reference site [negative]
+  ok: objective-c: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"toml"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"toml","wasmPath":"/tmp/bb-wasm_tree-sitter-toml_tree-sitter-toml.wasm_5_1aph4xt"}
+  ok: toml: language detected as toml got toml
+  ok: toml: "zzzL" is masked and not a reference site [negative]
+  ok: toml: "zzzS" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"xml"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"xml","wasmPath":"/tmp/bb-wasm_tree-sitter-xml_tree-sitter-xml.wasm_5_1aurp3t"}
+  ok: xml: language detected as xml got xml
+  ok: xml: "zzzC" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"make"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"make","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-make.wasm"}
+  ok: make: language detected as make got make
+  ok: make: "zzzL" is masked and not a reference site [negative]
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_5_1b90slt"}
+  ok: vue: script content is opaque raw_text (documented limitation) script occurrences=0
+[INFO] [00:52:03] [ast-engine] language grammar allocated {"language":"markdown"}
+[INFO] [00:52:03] [ast-engine] language parser loaded {"language":"markdown","wasmPath":"/tmp/bb-wasm_tree-sitter-markdown_tree-sitter-markdown.wasm_5_1bl45k8"}
+  ok: markdown: html_block comment is not parsed (documented limitation)
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:52:04] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:52:04] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:52:04] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 44ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:52:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"9bac45fe","danglingSources":1,"totalRelationships":1}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 5ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 2ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:52:04] [project-health] project health computed {"projectId":"9bac45fe709eed56ee7d55c5ee87dadebd3bd27c","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(10ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 23ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 11ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[INFO] [00:52:04] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [00:52:04] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:52:05] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:52:05] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 1 cross-file edge(s) into re-parsed files
+  bounded: resolved 1 relationship row(s) in changed files or their importers
+[WARN] [00:52:05] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"9bac45fe","danglingSources":1,"totalRelationships":1}
+[INFO] [00:52:05] [project-health] project health computed {"projectId":"9bac45fe709eed56ee7d55c5ee87dadebd3bd27c","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: insert inside-bottom lands at the real body close (not a string/comment brace)  1 } }
+  return 1
+  const atEnd = true
+}
+
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:52:06] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:52:06] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [00:52:06] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 0 contains + 1 structural
+  ✓ resolved in 48ms [plan=linear largest-intermediate=3]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 10ms
+        ⚠ context 100% of 2 reachable rows — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:52:06] [project-health] project health computed {"projectId":"0d0843a3dde01541b46d66f501aba4a8af365ac1","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(5ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 8ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:52:07] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:52:08] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[INFO] [00:52:08] [project-health] project health computed {"projectId":"0d0843a3dde01541b46d66f501aba4a8af365ac1","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: refactor renames the declaration
+  ok: refactor renames the reference
+  ok: refactor does NOT rewrite a triple-quoted docstring identifier [negative]
+  ok: refactor does NOT rewrite a # comment identifier [negative]
+E3: VERIFIED (130/130 passed, 88 negatives)

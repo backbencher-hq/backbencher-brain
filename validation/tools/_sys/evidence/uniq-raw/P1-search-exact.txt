@@ -1,0 +1,3 @@
+CookieTracker [struct] modules/http_proxy/http_proxy_base_cookietracker.go:13 (go)
+NewCookieTracker [function] modules/http_proxy/http_proxy_base_cookietracker.go:18 (go)
+[match-set] searchMode=symbols totalMatches=2 returned=2 truncated=false staleCount=0

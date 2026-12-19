@@ -1,0 +1,332 @@
+{
+  "summary": {
+    "rootMatch": {
+      "requested": "LoadModules",
+      "via": "exact",
+      "nameMatches": 1,
+      "picked": {
+        "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/modules.go:LoadModules:42",
+        "name": "LoadModules",
+        "file": "modules/modules.go",
+        "line": 42
+      },
+      "disambiguatedBy": null
+    },
+    "totalCallers": 4,
+    "totalCallees": 0,
+    "maxDepthReached": 1,
+    "maxDepth": 5,
+    "depthCapped": false,
+    "crossLanguageEdges": 0,
+    "noiseFiltered": {
+      "callers": 0,
+      "callees": 0
+    },
+    "unattributed": {
+      "callers": 0,
+      "callees": 0,
+      "maxConfidence": null,
+      "note": null
+    },
+    "crossLanguageExcluded": {
+      "callers": 0,
+      "callees": 0
+    },
+    "truncated": false,
+    "truncationReason": null,
+    "truncationReasons": [],
+    "filterNarrowed": false,
+    "filterReason": null,
+    "edgeLimit": 200,
+    "maxEdges": 1000,
+    "timeBudgetMs": 0,
+    "timeBudgetExhausted": false,
+    "totalEdgeLimitReached": false,
+    "cappedQueries": 0,
+    "callersIfUncapped": null,
+    "calleesIfUncapped": null,
+    "totalsAreLowerBounds": false,
+    "exactCallers": 3,
+    "cascadedCallers": 0,
+    "exactCallees": 0,
+    "cascadedCallees": 0,
+    "deeperCallers": 1,
+    "deeperCallees": 0,
+    "callerBudget": 50,
+    "calleeBudget": 50,
+    "callerBudgetExhausted": false,
+    "calleeBudgetExhausted": false,
+    "edgesInBothDirections": 0,
+    "edgesByType": {
+      "calls": 2,
+      "exports": 2
+    },
+    "edgeKindPriority": [
+      "calls",
+      "instantiates",
+      "extends",
+      "implements",
+      "mixes_in",
+      "renders",
+      "overrides",
+      "decorates",
+      "uses",
+      "references",
+      "imports",
+      "exports",
+      "contains",
+      "part_of"
+    ],
+    "dedupedAtToolLayer": {
+      "cascadeRepeatsCollapsed": 0,
+      "spellingVariantsCollapsed": 0
+    },
+    "scope": {
+      "direction": "callers",
+      "relationshipTypes": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "includeCrossLanguage": true,
+      "aggregation": "single-copy",
+      "ambiguousCrossCopies": false
+    },
+    "crossCopy": {
+      "nameMatches": 1,
+      "copiesMeasured": 1,
+      "copiesMeasuredCapped": false,
+      "callersAcrossCopies": 3,
+      "pickedCallers": 3,
+      "pickedRank": null
+    },
+    "returnedCallers": 4,
+    "returnedCallees": 0,
+    "returnedEdges": 4,
+    "nodes": 5,
+    "freshness": {
+      "fresh": 3,
+      "stale": 0,
+      "missing": 0,
+      "staleRatio": 0,
+      "mode": "complete",
+      "remediation": ""
+    },
+    "staleEdges": 0,
+    "payloadBytes": 9651,
+    "payloadBudgetBytes": 262144,
+    "droppedRows": 0,
+    "droppedByArray": {},
+    "byteBudgetRule": "payload-byte-budget",
+    "byteBudgetExhausted": false
+  },
+  "data": {
+    "root": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/modules.go:LoadModules:42",
+      "name": "LoadModules",
+      "symbolType": "function",
+      "file": "modules/modules.go",
+      "line": 42,
+      "filePath": "<corpus-root>/bettercap/modules/modules.go",
+      "candidates": 1,
+      "match": "exact"
+    },
+    "callers": [
+      {
+        "direction": "caller",
+        "from": "main.go:main:20",
+        "to": "modules/modules.go:LoadModules:42",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": "import-path",
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_3"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "main.go",
+          "line": 47
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20:LoadModules:calls:47",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/modules_test.go:TestLoadModulesWithNilSession:7",
+        "to": "modules/modules.go:LoadModules:42",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "low",
+          "frequency": "one_of_3",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/modules_test.go",
+          "line": 16
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/modules_test.go:TestLoadModulesWithNilSession:7:LoadModules:calls:16",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/modules.go:modules:1",
+        "to": "modules/modules.go:LoadModules:42",
+        "relationshipType": "exports",
+        "confidence": 1,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_3"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/modules.go",
+          "line": 42
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/modules.go:modules:1:LoadModules:exports:42",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/modules_test.go:modules:1",
+        "to": "modules/modules_test.go:TestLoadModulesWithNilSession:7",
+        "relationshipType": "exports",
+        "confidence": 1,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "layerFlow": "test→test",
+          "criticality": "low",
+          "frequency": "one_of_1",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/modules_test.go",
+          "line": 7
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/modules_test.go:modules:1:TestLoadModulesWithNilSession:exports:7",
+        "stale": false
+      }
+    ],
+    "callees": [],
+    "nodes": {
+      "main.go:main:20": {
+        "name": "main",
+        "symbolType": "function",
+        "file": "main.go",
+        "line": 20,
+        "isExternal": false
+      },
+      "modules/modules.go:LoadModules:42": {
+        "name": "LoadModules",
+        "symbolType": "function",
+        "file": "modules/modules.go",
+        "line": 42,
+        "isExternal": false
+      },
+      "modules/modules_test.go:TestLoadModulesWithNilSession:7": {
+        "name": "TestLoadModulesWithNilSession",
+        "symbolType": "function",
+        "file": "modules/modules_test.go",
+        "line": 7,
+        "isExternal": false
+      },
+      "modules/modules.go:modules:1": {
+        "name": "modules",
+        "symbolType": "module",
+        "file": "modules/modules.go",
+        "line": 1,
+        "isExternal": false
+      },
+      "modules/modules_test.go:modules:1": {
+        "name": "modules",
+        "symbolType": "module",
+        "file": "modules/modules_test.go",
+        "line": 1,
+        "isExternal": false
+      }
+    },
+    "provenance": {
+      "truncated": false,
+      "sampled": false,
+      "unknowns": [],
+      "evidenceClass": "inferred",
+      "engine": "graph@intelligence",
+      "engineVersion": "m10.02",
+      "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "source": "brain_relationship",
+      "limitations": [
+        "Traversal is bounded and unresolved external nodes cannot be recursively traversed.",
+        "provenance.evidenceClass is `inferred` for the ANSWER, not for every edge: root resolution, the owner cascade, the noise policy and any cap are constructions over stored rows, so the whole object cannot claim `structural` even when each returned edge carries a stored row. Per-row evidence is on `edge.tier` (a stored `calls` row is `structural`)."
+      ]
+    }
+  }
+}

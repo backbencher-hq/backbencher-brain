@@ -12,13 +12,12 @@
     "validated": true,
     "reindexed": true,
     "warnings": [
-      "refactor target → targetP: 2 site(s) across 1 file(s)",
-      "refactor target: 1 cross-file edge(s) to this symbol have no source symbol in the index; 0 importing file(s) were covered through brain_import, and a call site in a file that does not import the declaration module is not reachable by this rename"
+      "refactor target → targetP: 2 site(s) across 1 file(s)"
     ],
     "summary": {
       "renamedFiles": 1,
       "renamedSites": 2
     }
   },
-  "generatedAt": "2026-11-05T04:28:01.149Z"
+  "generatedAt": "2026-12-18T06:47:13.059Z"
 }

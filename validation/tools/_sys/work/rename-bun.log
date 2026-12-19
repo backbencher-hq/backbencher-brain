@@ -1,0 +1,300 @@
+[INFO] [01:08:24] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  ok: TS: declaration is a binding, not a reference
+  ok: TS: object-literal property key is NOT a reference [negative]
+  ok: TS: local binding is NOT a reference [negative]
+  ok: TS: member access (local.target) is NOT a reference [negative]
+  ok: TS: exactly one reference site (target()) got 6
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"python"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_105_pajl3p"}
+  ok: Python: declaration is a binding, not a reference
+  ok: Python: self.target() is NOT a reference [negative]
+  ok: Python: exactly one reference site (target()) got 3
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"java"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"java","wasmPath":"/tmp/bb-wasm_tree-sitter-java_tree-sitter-java.wasm_105_q4g3bh"}
+  ok: Java: declaration is a binding, not a reference
+  ok: Java: this.target() and helper.target() are NOT references [negative] refs=1 members=2
+  ok: TS: comment/string text is never an occurrence got 0
+  ok: findDeclarationName locates the binding identifier got 16 want 16
+  ok: typescript: declaration name is a recognized binding parent=function_declaration
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"<corpus-root>/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+  ok: javascript: declaration name is a recognized binding parent=function_declaration
+  ok: python: declaration name is a recognized binding parent=function_definition
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_105_txmvtu"}
+  ok: ruby: declaration name is a recognized binding parent=method
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"haskell"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"haskell","wasmPath":"/tmp/bb-wasm_tree-sitter-haskell_tree-sitter-haskell.wasm_105_und20a"}
+  ok: haskell: declaration name is a recognized binding parent=bind
+  ok: lua: declaration name is a recognized binding parent=function_declaration
+[INFO] [01:08:24] [ast-engine] language grammar allocated {"language":"c"}
+[INFO] [01:08:24] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_105_vnu470"}
+  ok: c: declaration name is a recognized binding parent=function_declarator
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"cpp"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"cpp","wasmPath":"/tmp/bb-wasm_tree-sitter-cpp_tree-sitter-cpp.wasm_105_w1q5qj"}
+  ok: cpp: declaration name is a recognized binding parent=function_declarator
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"rust"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_105_x0de6l"}
+  ok: rust: declaration name is a recognized binding parent=function_item
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"go"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"go","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-go.wasm"}
+  ok: go: declaration name is a recognized binding parent=function_declaration
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"zig"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"zig","wasmPath":"/tmp/bb-wasm_tree-sitter-zig_tree-sitter-zig.wasm_105_xpsxah"}
+  ok: zig: declaration name is a recognized binding parent=function_declaration
+  ok: java: declaration name is a recognized binding parent=method_declaration
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_105_ya93yt"}
+  ok: kotlin: declaration name is a recognized binding parent=function_declaration
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"scala"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"scala","wasmPath":"/tmp/bb-wasm_tree-sitter-scala_tree-sitter-scala.wasm_105_zmxstn"}
+  ok: scala: declaration name is a recognized binding parent=function_definition
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_105_10yy7op"}
+  ok: groovy: declaration name is a recognized binding parent=function_definition
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"swift"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"swift","wasmPath":"/tmp/bb-wasm_tree-sitter-swift_tree-sitter-swift.wasm_105_11seefj"}
+  ok: swift: declaration name is a recognized binding parent=function_declaration
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"dart"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"dart","wasmPath":"/tmp/bb-wasm_tree-sitter-dart_tree-sitter-dart.wasm_105_13eadri"}
+  ok: dart: declaration name is a recognized binding parent=function_signature
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"csharp"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"csharp","wasmPath":"/tmp/bb-wasm_tree-sitter-c-sharp_tree-sitter-c_sharp.wasm_105_13q3wnl"}
+  ok: csharp: declaration name is a recognized binding parent=method_declaration
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"fsharp"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"fsharp","wasmPath":"/tmp/bb-wasm_tree-sitter-fsharp_tree-sitter-fsharp.wasm_105_153z6w1"}
+  ok: fsharp: declaration name is a recognized binding parent=function_declaration_left
+[INFO] [01:08:25] [ast-engine] language grammar allocated {"language":"objective-c"}
+[INFO] [01:08:25] [ast-engine] language parser loaded {"language":"objective-c","wasmPath":"/tmp/bb-wasm_tree-sitter-objc_tree-sitter-objc.wasm_105_19pux6l"}
+  ok: objective-c: declaration name is a recognized binding parent=method_declaration
+  ok: typescript: declaration name is a recognized binding parent=class_declaration
+  ok: rust: declaration name is a recognized binding parent=struct_item
+  ok: cpp: declaration name is a recognized binding parent=class_specifier
+  ok: go: declaration name is a recognized binding parent=type_spec
+  ok: ruby: declaration name is a recognized binding parent=class
+  ok: fsharp: declaration name is a recognized binding parent=type_name
+  ok: dart: declaration name is a recognized binding parent=class_definition
+  ok: java: declaration name is a recognized binding parent=class_declaration
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"bash"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_105_1dd78fw"}
+  ok: bash: name is a documented reference-identification gap (not an occurrence) got 0
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"perl"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"perl","wasmPath":"/tmp/bb-wasm_tree-sitter-perl_tree-sitter-perl.wasm_105_1e5zp75"}
+  ok: perl: name is a documented reference-identification gap (not an occurrence) got 0
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"erlang"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_105_1fh8hzg"}
+  ok: erlang: name is a documented reference-identification gap (not an occurrence) got 0
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"clojure"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"clojure","wasmPath":"/tmp/bb-wasm_tree-sitter-clojure_tree-sitter-clojure.wasm_105_1fuex4i"}
+  ok: clojure: name is a documented reference-identification gap (not an occurrence) got 0
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"powershell"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"powershell","wasmPath":"/tmp/bb-wasm_tree-sitter-powershell_tree-sitter-powershell.wasm_105_1g3eacb"}
+  ok: powershell: name is a documented reference-identification gap (not an occurrence) got 0
+[INFO] [01:08:26] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [01:08:26] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_105_1h661l1"}
+  ok: php: name is a documented reference-identification gap (not an occurrence) got 0
+  ok: rust: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=field_expression isBinding=false isRef=true isMember=false
+  ok: rust: member name `field` in `obj.field` is NOT a reference [negative] parent=field_expression isMember=true
+  ok: java: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=field_access isBinding=false isRef=true isMember=false
+  ok: java: member name `field` in `obj.field` is NOT a reference [negative] parent=field_access isMember=true
+  ok: cpp: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=field_expression isBinding=false isRef=true isMember=false
+  ok: cpp: member name `field` in `obj.field` is NOT a reference [negative] parent=field_expression isMember=true
+  ok: scala: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=field_expression isBinding=false isRef=true isMember=false
+  ok: python: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=attribute isBinding=false isRef=true isMember=false
+  ok: python: member name `field` in `obj.field` is NOT a reference [negative] parent=attribute isMember=true
+  ok: go: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=selector_expression isBinding=false isRef=true isMember=false
+  ok: go: member name `field` in `obj.field` is NOT a reference [negative] parent=selector_expression isMember=true
+  ok: typescript: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=member_expression isBinding=false isRef=true isMember=false
+  ok: typescript: member name `field` in `obj.field` is NOT a reference [negative] parent=member_expression isMember=true
+  ok: dart: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=argument isBinding=false isRef=true isMember=false
+  ok: swift: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=navigation_expression isBinding=false isRef=true isMember=false
+  ok: kotlin: receiver `obj` in `obj.field` is a REFERENCE (not a binding) parent=navigation_expression isBinding=false isRef=true isMember=false
+  ok: csharp: receiver `obj` in `obj.Field` is a REFERENCE (not a binding) parent=member_access_expression isBinding=false isRef=true isMember=false
+  ok: Groovy: qualified type reference `com.foo.Bar` — `Bar` is a REFERENCE parent=scoped_type_identifier isRef=true isMember=false
+  ok: Java: qualified type reference `com.foo.Bar` — `Bar` is a REFERENCE parent=scoped_type_identifier isRef=true isMember=false
+  ok: Go: package-qualified call exposes its receiver ["modules","other"]
+  ok: Go: package-qualified call IS a reference when the receiver is an imported module reference
+  ok: Go: same call is NOT a reference when the receiver is not a module binding (value member) [negative]
+  ok: Go: unresolved value-receiver member under a METHOD target is REPORTED, not silently dropped skipped-member
+  ok: TS: namespace-import member exposes its receiver ["m","box"]
+  ok: TS: namespace-qualified member IS a reference reference
+  ok: TS: value-receiver member is NOT a reference [negative]
+  ok: unit: bare isReferenceSite alone still treats a member name as non-reference (classifyRefactorSite is the fix) [negative]
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:26] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:26] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [01:08:28] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 132ms [plan=linear largest-intermediate=6]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [01:08:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"34c2cae2","danglingSources":2,"totalRelationships":7}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 28ms
+        ⚠ context 100% of 5 reachable rows (2 sources dangle), 2 dangling sources, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:08:28] [project-health] project health computed {"projectId":"34c2cae2715a4c50ae437affb7546dacd1ec72f0","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(2ms) + health(34ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 87ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 7ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 38ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:30] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:31] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 1 cross-file edge(s) into re-parsed files
+  bounded: resolved 11 relationship row(s) in changed files or their importers
+  bounded: reconciled 2 receiver-owned relationship row(s)
+[WARN] [01:08:31] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"34c2cae2","danglingSources":2,"totalRelationships":7}
+[INFO] [01:08:31] [project-health] project health computed {"projectId":"34c2cae2715a4c50ae437affb7546dacd1ec72f0","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: ts: refactor produces exactly one change got 1
+  ok: TS: declaration renamed
+  ok: TS: reference call renamed
+  ok: TS: property key NOT renamed [negative]
+  ok: TS: other-object method NOT renamed [negative]
+  ok: TS: member access NOT renamed [negative]
+  ok: TS: string NOT renamed [negative]
+  ok: TS: comment NOT renamed [negative]
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:31] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:31] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [01:08:32] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 0 contains + 1 structural
+  ✓ resolved in 110ms [plan=linear largest-intermediate=3]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 11ms
+        ⚠ context 100% of 2 reachable rows — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:08:33] [project-health] project health computed {"projectId":"1f888a7159d8eb01a96b7448ae704f3613d7545b","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(9ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 20ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 7ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:34] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:35] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[INFO] [01:08:35] [project-health] project health computed {"projectId":"1f888a7159d8eb01a96b7448ae704f3613d7545b","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: python: refactor produces exactly one change got 1
+  ok: Python: declaration renamed
+  ok: Python: reference call renamed
+  ok: Python: dict string key NOT renamed [negative]
+  ok: Python: string NOT renamed [negative]
+  ok: Python: comment NOT renamed [negative]
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:35] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:35] [parallel-indexer] project index built {"lang":"java","exts":".java","files":1,"types":3}
+[INFO] [01:08:36] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 2 contains + 2 structural
+        java static-receiver rebind: bound 0 of 1 scanned (overload refused 0, receiver not a type 0, receiver ambiguous 0, already correct 0)
+  ✓ resolved in 69ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 10ms
+        ⚠ context 100% of 6 reachable rows — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:08:37] [project-health] project health computed {"projectId":"17eebf60c21aa070546c50e0cf9621710ed7a6a8","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(5ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 11ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 8ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:38] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:38] [parallel-indexer] project index built {"lang":"java","exts":".java","files":1,"types":3}
+[INFO] [01:08:39] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 3 cross-file edge(s) into re-parsed files
+  bounded: resolved 5 relationship row(s) in changed files or their importers
+[INFO] [01:08:39] [project-health] project health computed {"projectId":"17eebf60c21aa070546c50e0cf9621710ed7a6a8","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: java: refactor produces exactly one change got 1
+  ok: Java: declaration renamed
+  ok: Java: reference call renamed
+  ok: Java: other-object method NOT renamed [negative]
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:08:40] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:08:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [01:08:41] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 81ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [01:08:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"14139d22","danglingSources":3,"totalRelationships":4}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 8ms
+        ⚠ context 100% of 1 reachable rows (3 sources dangle), 3 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:08:41] [project-health] project health computed {"projectId":"14139d22a794f3c67bb9ea98df4f06b5b7e8fe52","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(5ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 14ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 7ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+  ok: cross-file refactor fails loud on a stale caller file [negative: not fresh]
+E2: VERIFIED (92/92 passed, 24 negatives)

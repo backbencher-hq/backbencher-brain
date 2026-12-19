@@ -5,8 +5,9 @@
   "title": "regex census",
   "verified": true,
   "checks": 0,
-  "passed": 1,
+  "negativeChecks": 1,
+  "passed": 0,
   "failed": 0,
   "negatives": 1,
-  "generatedAt": "2026-11-05T04:21:22.108Z"
+  "generatedAt": "2026-12-18T06:40:00.362Z"
 }

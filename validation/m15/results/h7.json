@@ -5,8 +5,9 @@
   "title": "evidence + gate + closure",
   "verified": true,
   "checks": 6,
-  "passed": 8,
+  "negativeChecks": 2,
+  "passed": 6,
   "failed": 0,
   "negatives": 2,
-  "generatedAt": "2026-11-05T04:23:12.396Z"
+  "generatedAt": "2026-12-18T06:42:26.992Z"
 }

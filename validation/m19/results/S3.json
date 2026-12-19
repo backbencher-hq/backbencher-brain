@@ -17,5 +17,5 @@
     "Embeddings were bounded off during the fresh batch (BB_EMBEDDING_BATCH_LIMIT=1); semantic coverage is Q1/Q2 scope.",
     "Analyzer-kind precision is M14's lane; this issue verifies scale/index substrate, not analyzer correctness."
   ],
-  "generatedAt": "2026-10-12T02:09:57.486Z"
+  "generatedAt": "2026-12-18T10:39:54.756Z"
 }

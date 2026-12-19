@@ -1,0 +1,5 @@
+scanned 173 tool source files; found 904 regex uses
+error: missing config key GIT_CONFIG_KEY_0
+fatal: unable to parse command-line config
+
+REGEX POLICY: PASS — 26 allowlisted, 878 frozen debt, 0 new, 1 baseline rows now paid

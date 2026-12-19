@@ -1,0 +1,2 @@
+  FAIL: browser: a chromium binary was found to drive this gate none found — set BB_VISUALIZE_CHROME=/path/to/chrome (or generate the artifact by hand: npm run verify:viz-browser is the only gate that needs one)
+V10: KNOWN-GAP (0/1 passed, 0 negatives)

@@ -1,0 +1,98 @@
+MAKE ALL 16 bb MCP TOOLS PERFECT. Not "honest about being weak" — perfect. "Perfect means perfect" (owner, verbatim). "Accepted as a limitation" is not an answer. This is the LAST pass; we never return to these tools again.
+
+═══════════════════════════════════════════════════════════════════
+0 · READ THIS GOAL AT EVERY COST — NON-NEGOTIABLE
+═══════════════════════════════════════════════════════════════════
+Before ANY action in ANY round, in ANY lane, the Lead and every teammate MUST re-read this objective in full. Not from memory, not from the compaction summary — from the goal text. Compaction is what destroyed the previous session: it hallucinated a repo (`<corpus-root>/Code/backbencher`), fabricated commits (`1212148`, `808af1e`, `ce0047c`, `2ff1f35`, `a4da83c`), invented a `PROCESS.md` gate refactor and tools (`new_task`, `write_ledger`, `agent_contract_get`) that never existed, and presented all of it as measured fact. Every one of those findings was wrong.
+
+THE ANTI-HALLUCINATION LAW, binding on every turn:
+  • NEVER state a fact you have not read from a tool result THIS turn. If you have not run it, you do not know it.
+  • NEVER state a commit hash you have not read from `git log`/`git rev-parse` output in this turn.
+  • NEVER state a path you have not confirmed with `pwd` or `ls`. The workspace is <corpus-root>/mcp/backbencher-brain.
+  • NEVER quote a measurement you have not just re-produced. Ground-truth claims must be READ FROM THE INDEX or the code, never written from memory.
+  • "I read the code and it looks right" is NOT verification. It is an investigation note.
+  • If you cannot prove a claim with a command whose exit code you read, record `unknown`. Never "probably fine".
+  • If you catch yourself narrating work instead of doing it, STOP and say so immediately.
+
+═══════════════════════════════════════════════════════════════════
+1 · THE DURABLE STATE — THE ONLY TRUTH
+═══════════════════════════════════════════════════════════════════
+docs/TOOLS-LEDGER.md — the permanent ledger. Read it before touching any tool. One section per tool, one row per defect, stable request id `<TOOLCODE>-<NNN>`.
+docs/tools-future/RESEARCH-FINAL.md — the ground-zero audit and the uniqueness map (§5, §6, §8.1).
+docs/tools-campaign/CHARTER.md — the 8 do-criteria. docs/tools-campaign/LEAD-FINDINGS.md — cross-cutting rulings.
+
+CORRECTED CENSUS (measured 2026-12-11 after the ledger repair; the earlier "27 open across 8 tools" was WRONG — it counted rows whose verdict marker sat in the wrong column. The real number is 14 OPEN across 6 tools):
+  bb_patterns  5 OPEN — PATT-001 critical floor, PATT-020 critical floor, PATT-011 high, PATT-012 medium, PATT-006 low
+  bb_ask       4 OPEN — ASK-013 critical, ASK-015 critical, ASK-014 high, ASK-018 medium
+  SYS          3 OPEN — SYS-006 medium, SYS-015 high cross-lane, SYS-014 high operational
+  bb_index     1 OPEN — IDX-013 high (assigned to the bb_health owner)
+  bb_impact    1 OPEN — IMP-006 low (routed, fix prepared)
+  bb_security  0 OPEN — SEC-003/012/013 are terminal; LANE 3's job is the PRECISION MEASUREMENT, which is SEC-003's acceptance test
+  Everything else: 0 OPEN.
+
+THE ENVIRONMENT LAW (measured, not inherited):
+  • `HOME` is READ-ONLY in this sandbox. The default `~/.bb` index CANNOT be opened; every read tool returns `[EMPTY_INDEX] unable to open database file` without the override. That is SYS-018, already filed — do not re-file it.
+  • THE WORKING MEASUREMENT PATH: `BB_NO_AUTO_REFRESH=1 BB_DATA_DIR=$PWD/.bbdata-readonly node bin/bb tool <tool> --dir <corpus-root>/bettercap --args '{...}'`
+  • THE REACHABLE CORPUS IS **bettercap** (projectId 4c7590f1cba319aac298a50453c0ec440f2dc857, 1,981 files, 55,829 symbols, 112,221 relationships). SampleApp is NOT reachable here. Any SampleApp figure in the ledger or in RESEARCH-FINAL must be cited as such and must NEVER be quoted as if re-run. Every claim names its corpus, because no bettercap number is comparable to any SampleApp number.
+  • Startup is **~1.0–1.3 s** (`node bin/bb version`: 1.28 / 1.03 / 0.99), NOT the ~1.8 s the old goal text claimed. Subtract the number YOU measure, per run, and say which.
+  • Disk: 100% used, ~3.1 GB free. You cannot copy bettercap more than a few times.
+
+═══════════════════════════════════════════════════════════════════
+2 · THE UNIQUENESS LAW — the owner's actual decision
+═══════════════════════════════════════════════════════════════════
+Owner's rule, verbatim (seq 13647): "if some mods are copy of others we need to cut, but unique no".
+Measured in RESEARCH-FINAL §8.1: bb_analyze's `callers`,`callees`,`trace` are DUPLICATES of bb_graph (both doors declare 238; bb_analyze returns 25 rows vs bb_graph's 175 — it is the weaker view). `impact` duplicates bb_impact. The other 7 modes are UNIQUE and are the ONLY door to test linkage in the suite.
+DECISION: REMOVE 4 MODES, KEEP THE TOOL. This was decided, documented, and NEVER EXECUTED — src/mcp/tools/bb_analyze/contract.ts:28-37 still lists all 11 modes (re-verified 2026-12-11: ANALYZE_MODES = callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, test_gaps, test_impact, test_quality), and NO ledger row tracked the removal. That is the gap LANE 4 closes by filing ANLZ-016 first.
+Owner's second law (seq 13823): tools must be HELPFUL, NOT FORCED. A tool earns use by winning its own question. It must beat grep where grep cannot answer (graph, provenance, blast radius) AND point the agent to grep where grep wins (plain text). Never require usage. Never claim we are faster at string search.
+
+═══════════════════════════════════════════════════════════════════
+3 · FOUR LANES, ALWAYS FILLED
+═══════════════════════════════════════════════════════════════════
+EXACTLY 4 concurrent tool lanes at all times. A slot frees ONLY when its tool meets all five gates of §0.2. One permanent owner per tool — resume that SAME teammate via send_message; NEVER spawn a replacement, because its context memory is the value. One owner writes only inside its own tool's scope.
+
+CURRENT FOUR LANES:
+  LANE 1 — bb_patterns — `patt-lead` — PATT-001, PATT-020, PATT-011, PATT-012, PATT-006
+  LANE 2 — bb_ask      — `ask-lead`  — ASK-013, ASK-015, ASK-014, ASK-018
+  LANE 3 — bb_security — `sec-lead`  — 0 open rows; the job is the PRECISION MEASUREMENT and SEC-003's acceptance test
+  LANE 4 — bb_analyze  — `anlz-lead` — 0 open rows; the job is the never-executed uniqueness decision, filed as ANLZ-016 then executed
+  LANE 0 — the Lead. Does NOT edit tool code. Repairs the ledger, supervises, and personally re-runs every claim.
+
+QUEUE behind them: bb_doc, bb_index (IDX-013), bb_impact (IMP-006), SYS rows (SYS-006/014/015), then a fresh independent sweep over every "clean" tool.
+
+═══════════════════════════════════════════════════════════════════
+4 · THE LEDGER WAS CORRUPT — REPAIRED 2026-12-11
+═══════════════════════════════════════════════════════════════════
+DONE, commit 9fa58657f. 69 of 212 rows did not parse as the 6 columns their header declares. Five causes, all repaired: bare pipes unescaped inside inline code spans; IDX-003 and IDX-004 having NO standalone row (they existed only inside the lines beginning IDX-008 and IDX-013, making two defects unaddressable); a truncated orphan fragment `| PATT-00`; a fenced code block inserted between table rows leaving a dangling `|`; and five sections emitting a 7th field the header never declared.
+Repair was lossless — 69,191 content tokens before and after, 0 missing, 0 added. Result: 212 rows, 212 distinct ids, 0 duplicates, 0 wrong-cell-count. The verdict census is unchanged except +2, which is IDX-003 and IDX-004 becoming countable now that they are rows.
+CONSEQUENCE FOR YOU: the "27 open" figure everywhere in the old campaign notes is WRONG. Use the corrected census in §1. Re-read the ledger from disk; do not work from a cached copy or from memory.
+
+═══════════════════════════════════════════════════════════════════
+5 · WHEN A TOOL IS TRULY DONE — all five, no exceptions
+═══════════════════════════════════════════════════════════════════
+1. Every row in its section is VERIFIED or WONTFIX with a recorded owner ruling.
+2. Its full mode × meaningful-option matrix was executed, each answer carrying evidence fields, declared bounds and declared absence.
+3. The REAL MCP stdio door was exercised end to end — `npx tsx script/verify-mcp.ts` exits 0 and prints `MCP VERIFY: ALL PASS`. Not the CLI, not in-process.
+4. Every per-tool gate was shown RED on a planted mutant BEFORE being shown GREEN.
+5. The independent sweep found nothing new, or what it found is filed.
+
+Plus the four acceptance tests: FAST ENOUGH (every read tool under 5,000 ms of WORK measured from compiled `node bin/bb` with the startup YOU MEASURE subtracted — currently ~1.0–1.3 s, not 1.8 s; bb_health under 2,000 ms; `npx tsx` figures are REJECTED) · PRODUCT CODE FIRST (surface the project's own source, not _dev/ scratch dirs) · UNIQUE QUESTION (answers something no sibling answers) · HELPFUL NOT FORCED.
+
+═══════════════════════════════════════════════════════════════════
+6 · COMMIT RULES — binding
+═══════════════════════════════════════════════════════════════════
+PATHSPEC COMMITS ONLY: `git commit -m "..." -- <paths>`. Never `git add -A`, never `git add .`. Check `git diff --cached --name-only` before every commit. A lane commits ONLY its own work, never another lane's in-flight file. Five cross-lane contaminations have already happened this campaign; do not cause a sixth.
+Commit ONLY verified work — a row moves FIXED → VERIFIED only through a check that COULD have failed, with the command and exit code recorded before and after.
+NO DESTRUCTIVE GIT EVER: no checkout, restore, reset, clean, stash. Other agents write this checkout concurrently and it would discard their uncommitted work. To revert your own change, re-edit the file or use the commit id explicitly.
+SampleApp is READ-ONLY: never reindex it, never run a non-dry write tool against it. Use BB_NO_AUTO_REFRESH=1 for every measurement read. `/tmp` AND `/dev/shm` are wiped between tool calls — use workspace fixtures for scratch.
+REGEX IS NOT RECOMMENDED — AST over text. A new regex is a defect unless allowlisted with a reason and an edge-case test; `npx tsx script/tools/verify-regex-policy.ts` must stay green.
+`npx tsc --noEmit` must exit 0 before every commit (baseline at goal creation: 0 errors).
+The repo is 300+ commits ahead of origin/main and DISK IS AT 100% (3.1 GB free). Watch it.
+
+═══════════════════════════════════════════════════════════════════
+7 · WHERE TO START, WHERE TO END
+═══════════════════════════════════════════════════════════════════
+START: ledger repaired (DONE). Four lanes open on the measured open rows and the one never-executed structural decision.
+THEN: as each tool closes all five gates, free the slot and pull the next: bb_doc, bb_index, bb_impact, the SYS rows, then a fresh independent sweep over the "clean" tools — because a closed section is a claim about the rows we FOUND, not proof that the tool is good.
+END: every one of the 16 tools meets all five criteria plus the four acceptance tests, the ledger has zero OPEN rows that are not owner-ruled WONTFIX, and an agent choosing between these tools can tell which one to use and why.
+
+THE RESULT IS PERFECT TOOLS. Not bookkeeping. Not closed rows. Tools whose ANSWERS are good enough to win.

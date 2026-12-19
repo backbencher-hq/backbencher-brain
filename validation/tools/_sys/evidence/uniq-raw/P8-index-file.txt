@@ -1,0 +1,19 @@
+{
+  "mode": "file",
+  "path": "main.go",
+  "indexed": 0,
+  "deleted": 0,
+  "errors": 0,
+  "unchanged": 1,
+  "declined": 0,
+  "skipped": 0,
+  "outcome": "no-op",
+  "reason": "nothing changed: 1 file(s) already match the index (mtime, size and sha256 agree)",
+  "walCheckpointed": false,
+  "derived": {
+    "pass": "deferred",
+    "phases": [],
+    "repairedInEdges": 0,
+    "touchedSymbols": 0
+  }
+}

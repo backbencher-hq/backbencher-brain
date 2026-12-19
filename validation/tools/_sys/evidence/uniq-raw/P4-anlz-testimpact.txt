@@ -1,0 +1,57 @@
+{
+  "target": "LoadModules",
+  "found": true,
+  "directTests": [
+    {
+      "testSymbol": "TestLoadModulesWithNilSession",
+      "testFile": "modules/modules_test.go",
+      "depth": 0,
+      "relationshipType": "calls",
+      "evidence": "direct_call",
+      "stale": false
+    }
+  ],
+  "indirectTests": [],
+  "affectedTestFiles": [
+    "modules/modules_test.go"
+  ],
+  "truncated": false,
+  "truncationReason": null,
+  "summary": {
+    "returned": 1,
+    "total": 1,
+    "truncated": false,
+    "truncationReason": null,
+    "timeBudgetMs": 2000,
+    "timeBudgetExhausted": false,
+    "depthCap": 4,
+    "unvalidatedLinks": 0,
+    "unvalidatedByReason": {}
+  },
+  "provenance": {
+    "truncated": false,
+    "sampled": false,
+    "unknowns": [
+      "runtime-coverage-unavailable"
+    ],
+    "evidenceClass": "inferred",
+    "engine": "test-impact@intelligence",
+    "engineVersion": "m10.02",
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "source": "brain_relationship",
+    "limitations": [
+      "Static test impact does not prove runtime execution or coverage."
+    ]
+  },
+  "runtimeCoverage": {
+    "available": false
+  },
+  "freshness": {
+    "fresh": 1,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

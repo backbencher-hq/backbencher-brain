@@ -94,19 +94,19 @@
     {
       "name": "CLI (source entry): valid query returns an answer with provenance and bounds",
       "pass": true,
-      "detail": "answer: Note: the embedding provider did not answer within 2000 ms, and there is no local fallback model, so this question could not be embedded (the request was abandoned, not ans"
+      "detail": "answer: Note: the configured embedding space covers only 0 of 1 indexed symbols (0.000%), which is under the 5% floor at which a similarity ranking is presented as \"the configured "
     },
     {
       "name": "CLI (source entry): empty query rejected [negative]",
       "pass": true,
       "negative": true,
-      "detail": "error: bb_ask requires a non-empty query\nCommand failed: <corpus-root>/.nvm/versions/node/v22.22.1/bin/node <corpus-root>/mcp/backbenche"
+      "detail": "error: bb_ask requires a non-empty query\nCommand failed: <corpus-root>/.nvm/versions/node/v24.24.0/bin/node <corpus-root>/mcp/backbenche"
     },
     {
       "name": "CLI (source entry): mode=explain rejected as unknown option [negative]",
       "pass": true,
       "negative": true,
-      "detail": "error: bb_ask: unknown or irrelevant options: mode — accepted options: query, limit\nCommand failed: <corpus-root>/.nvm/versions/node/v22.2"
+      "detail": "error: bb_ask: unknown or irrelevant options: mode — accepted options: query, limit\nCommand failed: <corpus-root>/.nvm/versions/node/v24.2"
     },
     {
       "name": "CLI (source entry): limit=0 refused with the page-size rule [negative]",
@@ -177,5 +177,5 @@
     "The gate drives the SOURCE CLI/MCP entries (dist/ is a build artifact, rebuilt centrally).",
     "The corpus leg lives in verify-ask-e2e-corpus; this gate is a small fixture by design."
   ],
-  "generatedAt": "2026-12-10T21:05:58.145Z"
+  "generatedAt": "2026-12-18T12:03:46.752Z"
 }

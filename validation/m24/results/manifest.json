@@ -40,7 +40,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m24/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 24,
@@ -57,7 +57,7 @@
       "scope": "LSP 0-based UTF-16 <-> index 1-based lines/byte columns conversion component with mutation suite",
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m24/verify-positions.ts",
         "evidenceFile": "P1.json",
         "passed": 49,
@@ -84,7 +84,7 @@
       "scope": "file-watch, incremental reindex, machine-readable stale markers with declared debounce/catch-up guarantees",
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m24/verify-freshness.ts",
         "evidenceFile": "P2.json",
         "passed": 43,
@@ -342,7 +342,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:37:22.764Z",
-    "contentSha256": "9fd4c42e2ce6297e2fa7347cb6c3a3ddbe7c28e458dafb6c4d92e004ea8a7e5c"
+    "sealedAt": "2026-12-19T04:21:20.885Z",
+    "contentSha256": "931f8e173ad5ece74cf4ac77c5ba44416ac4a167650991b2c8921c3320c0b2fd"
   }
 }

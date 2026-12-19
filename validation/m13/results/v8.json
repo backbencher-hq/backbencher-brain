@@ -24,12 +24,12 @@
     {
       "name": "fold: every folded edge names the member it came through",
       "pass": true,
-      "detail": "[[\"other:method\",\"run:method\"],[\"run:method\"]]"
+      "detail": "[[\"run:method\",\"other:method\"],[\"run:method\"]]"
     },
     {
       "name": "fold: and the member name is the one that stores the row",
       "pass": true,
-      "detail": "[\"other:method\",\"run:method\",\"run:method\"]"
+      "detail": "[\"run:method\",\"other:method\",\"run:method\"]"
     },
     {
       "name": "fold: the symbol at the other end is added so the edge has two ends",
@@ -80,13 +80,13 @@
     {
       "name": "exact: the member's own stored edge is drawn when the member is in the set",
       "pass": true,
-      "detail": "Service:class->run:method,Service:class->other:method,caller:function->run:method,caller:function->Service:class,caller:function->Service:class,other:method->helper:function,other:method->helper:function,run:method->helper:function,run:method->helper:function"
+      "detail": "run:method->helper:function,other:method->helper:function,caller:function->run:method,caller:function->Service:class,run:method->helper:function,other:method->helper:function,caller:function->Service:class,Service:class->run:method,Service:class->other:method"
     },
     {
       "name": "exact: and it is NOT marked as folded [negative]",
       "pass": true,
       "negative": true,
-      "detail": "{\"source\":\"c45452647c120f6d2cd7695a37b6882e7d4622a4:src/core/service.ts:run:2\",\"target\":\"c45452647c120f6d2cd7695a37b6882e7d4622a4:src/core/s"
+      "detail": "{\"source\":\"1074f0c634c10e8060725a111e6d4d88d17df2a3:src/core/service.ts:run:2\",\"target\":\"1074f0c634c10e8060725a111e6d4d88d17df2a3:src/core/s"
     },
     {
       "name": "exact: no edge claims a fold without naming the member [negative]",
@@ -181,5 +181,5 @@
     "One fixture shape (a TypeScript class with method members); the fold's cap (`capped`) is not driven to its limit here.",
     "The fold is asserted through the handler, which is the door a caller uses; the engine's own helper is not called directly."
   ],
-  "generatedAt": "2026-11-20T05:58:06.317Z"
+  "generatedAt": "2026-12-18T06:32:09.404Z"
 }

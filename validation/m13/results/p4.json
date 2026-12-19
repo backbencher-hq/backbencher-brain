@@ -4,137 +4,336 @@
   "issue": "M13.38",
   "code": "P4",
   "tool": "bb_patterns",
-  "title": "bb_patterns: the scan is bounded, at a scale where an unbounded one fails",
+  "title": "bb_patterns: integration + e2e (CLI + MCP) + real-repo corpus",
   "verifiedState": "verified",
   "layers": [
-    "performance",
-    "integration"
+    "e2e",
+    "corpus"
   ],
   "checks": [
     {
-      "name": "P4a the fixture is large enough to contain the defect (the population is production-shaped)",
+      "name": "CLI: output is not empty",
       "pass": true,
-      "detail": "census 965; a fixture this small cannot distinguish a bounded scan from an unbounded one"
+      "detail": "len=2533"
     },
     {
-      "name": "P4b answering limit:500 costs no more than ~2x limit:2 (the page is sliced, not re-measured)",
+      "name": "CLI: contains 'patterns' header",
       "pass": true,
-      "detail": "limit:2 57 ms vs limit:500 67 ms -> ratio 1.17"
+      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
     },
     {
-      "name": "P4c the census does not move with the page size (a page-dependent census) [negative]",
+      "name": "CLI: contains 'recorded run'",
+      "pass": true,
+      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
+    },
+    {
+      "name": "CLI: called symbol 'handleRequest' NOT flagged as orphaned [negative]",
       "pass": true,
       "negative": true,
-      "detail": "limit:2 census 965 vs limit:500 census 965"
+      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
     },
     {
-      "name": "P4d a 1 ms ceiling returns without completing the scan",
+      "name": "CLI: all-scope output has findings",
       "pass": true,
-      "detail": "budgeted 1 ms against unbudgeted 57 ms"
+      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
     },
     {
-      "name": "P4e the budgeted answer DECLARES that no candidate set was produced (not a silent zero) [negative]",
+      "name": "CLI orphaned: output mentions 'orphaned code'",
       "pass": true,
-      "negative": true,
-      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso"
+      "detail": "orphaned code (16 found):\n  orphaned_function complexFn — src/app.ts:3 (70%)\n  orphaned_class MegaClass — src/app.ts:7 (70%)\n  orphaned_function orphanedHelper — src/app.ts:2 (70%)\n  orphaned_function"
     },
     {
-      "name": "P4f timeBudgetMs:0 reports a COMPLETE scan, not a permanent partial [negative]",
+      "name": "CLI orphaned: carries provenance",
       "pass": true,
-      "negative": true,
-      "detail": "[scan-budget: complete — the scan finished inside its 0 ms ceiling (no clock bound was requested), so the census is the whole candidate set]"
+      "detail": "orphaned code (16 found):\n  orphaned_function complexFn — src/app.ts:3 (70%)\n  orphaned_class MegaClass — src/app.ts:7 (70%)\n  orphaned_function orphanedHelper — src/app.ts:2 (70%)\n  orphaned_function a — src/app.ts:8 (70%)\n  orphaned_function b — src/app.ts:8 (70%)\n  orphaned_function c — src/app.t"
     },
     {
-      "name": "P4g timeBudgetMs -1 is refused by name (negative, not silently accepted) [negative]",
+      "name": "CLI orphaned: called symbol NOT in orphaned output [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_patterns: timeBudgetMs must be a whole number >= 0 (got -1) — 0 means no clock bound"
+      "detail": "orphaned code (16 found):\n  orphaned_function complexFn — src/app.ts:3 (70%)\n  orphaned_class MegaClass — src/app.ts:7 (70%)\n  orphaned_function orphanedHelper — src/app.ts:2 (70%)\n  orphaned_function"
     },
     {
-      "name": "P4g timeBudgetMs 1.5 is refused by name (fractional, not silently accepted) [negative]",
+      "name": "CLI history: returns JSON object with runs",
+      "pass": true,
+      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"d91eb18d-a419-42cc-a22d-170e271cc5fb\",\n      \"projectId\": \"c14effad14a6f01726c2a3815ed0d0d45589e431\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"eng"
+    },
+    {
+      "name": "CLI history: includes the recorded run",
+      "pass": true,
+      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"d91eb18d-a419-42cc-a22d-170e271cc5fb\",\n      \"projectId\": \"c14effad14a6f01726c2a3815ed0d0d45589e431\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"engineVersion\": \"m10.04\",\n      \"inputHash\": \"79a39139bad0651bad48e83113de79d9b4d175db24f1eac7ec191ebb9"
+    },
+    {
+      "name": "CLI default: includes patterns header",
+      "pass": true,
+      "detail": "patterns (17 found):\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 ("
+    },
+    {
+      "name": "MCP orphaned: not error",
+      "pass": true,
+      "detail": "orphaned code (2 found):\n  orphaned_function dead — src/app.ts:2 (70%)\n  orphaned_function caller — src/app.ts:3 (70%)\n[scan: 2 orphan candidate(s) (orphaned_function=2); showing 2]\n[scan-budget: comp"
+    },
+    {
+      "name": "MCP orphaned: mentions provenance",
+      "pass": true,
+      "detail": "orphaned code (2 found):\n  orphaned_function dead — src/app.ts:2 (70%)\n  orphaned_function caller — src/app.ts:3 (70%)\n[scan: 2 orphan candidate(s) (orphaned_function=2); showing 2]\n[scan-budget: complete — the scan finished inside its 60000 ms ceiling (the ceiling did not fire), so the census is th"
+    },
+    {
+      "name": "MCP orphaned: called function NOT flagged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_patterns: timeBudgetMs must be a whole number >= 0 (got 1.5) — 0 means no clock bound"
+      "detail": "orphaned code (2 found):\n  orphaned_function dead — src/app.ts:2 (70%)\n  orphaned_function caller — src/app.ts:3 (70%)\n[scan: 2 orphan candidate(s) (orphaned_function=2); showing 2]\n[scan-budget: comp"
     },
     {
-      "name": "P4g timeBudgetMs 10000000 is refused by name (oversized, not silently accepted) [negative]",
+      "name": "MCP all: output contains patterns",
+      "pass": true,
+      "detail": "patterns (2 found):\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n[scan: 2 finding(s) across orphaned_function=2; showing 2]\n[scan-budget: complete — "
+    },
+    {
+      "name": "MCP history: returns JSON object with runs",
+      "pass": true,
+      "detail": "{\n  \"runs\": [],\n  \"summary\": {\n    \"open\": 0,\n    \"resolved\": 0,\n    \"suppressed\": 0,\n    \"reopened\": 0,\n    \"mitigated\": 0,\n    \"stale\": 0\n  },\n  \"findings\": [],\n  \"findingsTotal\": 0,\n  \"findingsRetu"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): orphan report has provenance",
+      "pass": true,
+      "detail": "static_finding"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): orphan findings carry evidence",
+      "pass": true,
+      "detail": "findings=101 without-evidence=0"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): all-scope returns non-null patterns",
+      "pass": true,
+      "detail": "type=object"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): all-scope patterns carry evidence",
+      "pass": true,
+      "detail": "patterns=51 without-evidence=0"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): statistics returned",
+      "pass": true,
+      "detail": "{\"totalFound\":51,\"byType\":{\"orphaned_class\":7,\"orphaned_function\":34,\"god-class\":10},\"bySeverity\":{\"info\":41,\"warning\":1"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): pattern types are known categories",
+      "pass": true,
+      "detail": "god-class,orphaned_class,orphaned_function"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): every orphaned_* type is a real orphan rule",
+      "pass": true,
+      "detail": "orphaned_class,orphaned_function"
+    },
+    {
+      "name": "corpus rake/lib/rake (Ruby): no zero-confidence stubs [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_patterns: timeBudgetMs 10000000 exceeds the maximum 600000 (10 minutes). A longer wall-clock ceiling is not a page bound and this tool wi"
+      "detail": "zero-conf patterns: 0"
     },
     {
-      "name": "P4k a 1 ms ceiling costs a small fraction of the unbudgeted scan (no ungated block) [negative]",
+      "name": "corpus graphql-js/src (TypeScript): orphan report has provenance",
+      "pass": true,
+      "detail": "static_finding"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): orphan findings carry evidence",
+      "pass": true,
+      "detail": "findings=158 without-evidence=0"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): all-scope returns non-null patterns",
+      "pass": true,
+      "detail": "type=object"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): all-scope patterns carry evidence",
+      "pass": true,
+      "detail": "patterns=82 without-evidence=0"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): statistics returned",
+      "pass": true,
+      "detail": "{\"totalFound\":82,\"byType\":{\"orphaned_function\":8,\"orphaned_file\":2,\"god-class\":27,\"high-complexity-function\":36,\"long-pa"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): pattern types are known categories",
+      "pass": true,
+      "detail": "god-class,high-complexity-function,long-parameter-list,orphaned_function,framework-detected,orphaned_file"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): every orphaned_* type is a real orphan rule",
+      "pass": true,
+      "detail": "orphaned_function,orphaned_file"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): framework types detected in index → framework patterns emitted",
+      "pass": true,
+      "detail": "indexed frameworks=Markdown,jest,zustand emitted=3"
+    },
+    {
+      "name": "corpus graphql-js/src (TypeScript): no zero-confidence stubs [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 ms ceiling 3 ms vs unbudgeted 57 ms (5%)"
+      "detail": "zero-conf patterns: 0"
     },
     {
-      "name": "P4l the budgeted answer names importResolution among the channels it did not run",
+      "name": "corpus rebar3/apps (Erlang): orphan report has provenance",
       "pass": true,
-      "detail": "[scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso"
+      "detail": "static_finding"
     },
     {
-      "name": "P4m0 the PATT-015 project produced a candidate page (a shared id would silently test another project)",
+      "name": "corpus rebar3/apps (Erlang): orphan findings carry evidence",
       "pass": true,
-      "detail": "2 candidate line(s)"
+      "detail": "findings=200 without-evidence=0"
     },
     {
-      "name": "P4m a file consumed only through an import is not orphaned, where the relationship row carries no source (brain_import fallback) [negative]",
+      "name": "corpus rebar3/apps (Erlang): all-scope returns non-null patterns",
+      "pass": true,
+      "detail": "type=object"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): all-scope patterns carry evidence",
+      "pass": true,
+      "detail": "patterns=200 without-evidence=0"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): statistics returned",
+      "pass": true,
+      "detail": "{\"totalFound\":335,\"byType\":{\"orphaned_function\":67,\"god-class\":5,\"high-complexity-function\":178,\"long-parameter-list\":78"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): pattern types are known categories",
+      "pass": true,
+      "detail": "god-class,high-complexity-function,long-parameter-list,orphaned_function,framework-detected"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): every orphaned_* type is a real orphan rule",
+      "pass": true,
+      "detail": "orphaned_function"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): framework types detected in index → framework patterns emitted",
+      "pass": true,
+      "detail": "indexed frameworks=rebar3,Erlang,otp,cowboy,eunit emitted=5"
+    },
+    {
+      "name": "corpus rebar3/apps (Erlang): no zero-confidence stubs [negative]",
       "pass": true,
       "negative": true,
-      "detail": "imported/a/leaf.ts cleared by the import channel"
+      "detail": "zero-conf patterns: 0"
     },
     {
-      "name": "P4n an UNIMPORTED file sharing the imported file's stem is still reported (the fallback resolves paths, not names)",
+      "name": "corpus go-tools/go/analysis/passes (Go): orphan report has provenance",
       "pass": true,
-      "detail": "imported/b/leaf.ts still reported"
+      "detail": "static_finding"
     },
     {
-      "name": "P4o the answer reports per-language CALL RESOLUTION, not only the census",
+      "name": "corpus go-tools/go/analysis/passes (Go): orphan findings carry evidence",
       "pass": true,
-      "detail": "[call-resolution: typescript 100.0% (640/640) — every language shown resolves most of its references. Resolved/named usage edges BY THE SOURCE LANGUAGE - this BOUNDS one error source (edges the analyz"
+      "detail": "findings=200 without-evidence=0"
     },
     {
-      "name": "P4p the call-resolution line states a rate or declares that none was measured (never silent)",
+      "name": "corpus go-tools/go/analysis/passes (Go): all-scope returns non-null patterns",
       "pass": true,
-      "detail": "[call-resolution: typescript 100.0% (640/640) — every language shown resolves most of its references. Resolved/named usage edges BY THE SOURCE LANGUAGE - this B"
+      "detail": "type=object"
     },
     {
-      "name": "P4h the unbudgeted census is reproducible across calls",
+      "name": "corpus go-tools/go/analysis/passes (Go): all-scope patterns carry evidence",
       "pass": true,
-      "detail": "first 965, later 965"
+      "detail": "patterns=200 without-evidence=0"
     },
     {
-      "name": "P4i0 the class page is non-empty (a filter that matches nothing cannot assert anything)",
+      "name": "corpus go-tools/go/analysis/passes (Go): statistics returned",
       "pass": true,
-      "detail": "1 class line(s)"
+      "detail": "{\"totalFound\":552,\"byType\":{\"orphaned_function\":451,\"orphaned_class\":12,\"high-complexity-function\":83,\"god-class\":3,\"lon"
     },
     {
-      "name": "P4i a class consumed only through its MEMBERS is not reported orphaned (the owner cascade) [negative]",
+      "name": "corpus go-tools/go/analysis/passes (Go): pattern types are known categories",
+      "pass": true,
+      "detail": "high-complexity-function,god-class,long-parameter-list,orphaned_function,orphaned_class,framework-detected"
+    },
+    {
+      "name": "corpus go-tools/go/analysis/passes (Go): every orphaned_* type is a real orphan rule",
+      "pass": true,
+      "detail": "orphaned_function,orphaned_class"
+    },
+    {
+      "name": "corpus go-tools/go/analysis/passes (Go): framework types detected in index → framework patterns emitted",
+      "pass": true,
+      "detail": "indexed frameworks=net_http emitted=1"
+    },
+    {
+      "name": "corpus go-tools/go/analysis/passes (Go): no zero-confidence stubs [negative]",
       "pass": true,
       "negative": true,
-      "detail": "ColourSet cleared (a member was used)"
+      "detail": "zero-conf patterns: 0"
     },
     {
-      "name": "P4j a class whose only member usage is ITSELF is still reported (no self-suppression)",
+      "name": "corpus cabal/Cabal/src (Haskell): orphan report has provenance",
       "pass": true,
-      "detail": "SelfThing still reported (self-consumption is not usage)"
+      "detail": "static_finding"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): orphan findings carry evidence",
+      "pass": true,
+      "detail": "findings=200 without-evidence=0"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): all-scope returns non-null patterns",
+      "pass": true,
+      "detail": "type=object"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): all-scope patterns carry evidence",
+      "pass": true,
+      "detail": "patterns=200 without-evidence=0"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): statistics returned",
+      "pass": true,
+      "detail": "{\"totalFound\":712,\"byType\":{\"orphaned_function\":700,\"high-complexity-function\":9,\"framework-detected\":3},\"bySeverity\":{\""
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): pattern types are known categories",
+      "pass": true,
+      "detail": "high-complexity-function,orphaned_function,framework-detected"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): every orphaned_* type is a real orphan rule",
+      "pass": true,
+      "detail": "orphaned_function"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): framework types detected in index → framework patterns emitted",
+      "pass": true,
+      "detail": "indexed frameworks=lens,hspec-quickcheck,servant emitted=2"
+    },
+    {
+      "name": "corpus cabal/Cabal/src (Haskell): no zero-confidence stubs [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "zero-conf patterns: 0"
     }
   ],
-  "negativeCases": 9,
+  "negativeCases": 8,
   "summary": {
-    "total": 20,
-    "passed": 20,
+    "total": 60,
+    "passed": 60,
     "failed": 0
   },
   "decisions": {
-    "scale": "the fixture is generated at production shape (hundreds of files, thousands of symbols) because the defect is a ratio between population and work, and a 5-13-symbol fixture cannot express it",
-    "ratio": "cost is asserted as a RATIO between limit:2 and limit:500 on the same index, so the check does not encode this machine's speed",
-    "budget": "a small timeBudgetMs must return early and declare itself partial; a tool that runs the whole scan regardless fails this"
+    "transports": "compiled CLI via `node bin/bb tool bb_patterns`; MCP via StdioClientTransport → src/mcp/server.ts",
+    "corpus": "one sub-directory per major language family (Ruby, TypeScript, Erlang, Go, Haskell); every probe recorded",
+    "evidence": "every finding must carry non-empty evidence array; orphan findings must derive from canonical detectOrphans"
   },
   "limitations": [
-    "A ratio cannot distinguish 'bounded' from 'uniformly slow'; the absolute budget check is what prices the work, and it is a safety net rather than a 5,000 ms target because this gate runs on a shared host.",
-    "The fixture is synthetic. It reproduces the population shape that made the scan expensive, not a real repository's edge cases, which the other patterns gates cover."
+    "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is M14.",
+    "Framework detection depends on the analyzer assigning framework_type; repos without detectable frameworks skip that class."
   ],
-  "generatedAt": "2026-12-17T14:02:04.527Z"
+  "generatedAt": "2026-12-18T06:28:07.775Z"
 }

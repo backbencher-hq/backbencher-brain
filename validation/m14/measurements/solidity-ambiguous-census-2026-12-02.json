@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-18T11:31:34.026Z",
+  "repo": "solidity",
+  "filesParsed": 420,
+  "fallback": 0,
+  "hasError": 0,
+  "threw": 420,
+  "fallbackFiles": [],
+  "callEdges": 0,
+  "distinctOwners": 0,
+  "multiOwnerTargetCount": 0,
+  "ambiguousCandidateRows": 0,
+  "withOwner": 0,
+  "withMemberReceiver": 0,
+  "withObjectName": 0,
+  "withConversionType": 0,
+  "withIndexBase": 0,
+  "withAnyReceiver": 0,
+  "ambByCalleeKind": {},
+  "allByCalleeKind": {},
+  "topMultiOwner": [],
+  "gateReadsReceiverMetadata": false
+}

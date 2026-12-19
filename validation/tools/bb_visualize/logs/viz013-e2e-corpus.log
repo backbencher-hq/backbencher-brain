@@ -1,0 +1,279 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:36:03] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:36:04] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:36:06] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[WARN] [00:36:06] [parallel-indexer] override self-edge refusal failed {"error":"SQLite query expected 7 values, received 8"}
+  ✓ resolved in 100ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:36:07] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1c92114f","danglingSources":2,"totalRelationships":4}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 14ms
+        ⚠ context 100% of 2 reachable rows (2 sources dangle), 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:36:07] [project-health] project health computed {"projectId":"1c92114f30554536cff58a54e269e2788e4bf6fe","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(2ms) + health(37ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 62ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 8ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 27ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: CLI text: has graph header graph: 2 nodes, 2 links
+scope: project
+view: graph — the force-directed dependency map — nodes are s
+  ok: CLI text: includes scope graph: 2 nodes, 2 links
+scope: project
+view: graph — the force-directed dependency map — nodes are s
+  ok: CLI json: has nodes array 2
+  ok: CLI json: has links array 2
+  ok: CLI json: has provenance stored-symbol-and-relationship-rows
+  ok: CLI html: contains HTML doctype or script <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=
+  ok: CLI: text mode does NOT return raw JSON [negative] graph: 2 nodes, 2 links
+scope: project
+view: graph — the force-directed dependency map — nodes are s
+  ok: consistency: json nodes == html nodes (same input) consistency proxy check
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:36:22] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:36:22] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [00:36:23] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[WARN] [00:36:24] [parallel-indexer] override self-edge refusal failed {"error":"SQLite query expected 7 values, received 8"}
+  ✓ resolved in 68ms [plan=none largest-intermediate=-1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 16ms
+        ⚠ context 100% of 1 reachable rows — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 9ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:36:24] [project-health] project health computed {"projectId":"660914f71ab5dacc83ae2bceebafcf40ce0dbac8","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(30ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 27ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 9ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 21ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+  ok: MCP: returns JSON graph {
+  "summary": {
+    "truncated": false,
+    "truncationReason": null,
+    "truncationReasons": [],
+    "scope": "project",
+    "target": null,
+    "view": "graph",
+    "layout": "regions",
+    "decla
+[brain] preparing the parallel worker pool (43 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:36:43] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:36:44] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":43,"types":45}
+[WARN] [00:36:45] [parallel-indexer] parent event loop was blocked {"ms":1052,"stalledTotalMs":1052}
+[WARN] [00:36:56] [parallel-indexer] parent event loop was blocked {"ms":1375,"stalledTotalMs":2427}
+[INFO] [00:36:56] [parallel-indexer] worker pool complete {"files":43,"workers":5,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":2427}
+[INFO] [00:36:56] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [00:36:56] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [00:36:56] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_69_po0rjay"}
+[INFO] [00:36:58] [parallel-indexer] override companion (ruby): 42 owners, 9 file(s) re-analyzed, 9 reapplied, 0 confirmed, 38 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 38 unconfirmed id(s)
+[INFO] [00:36:58] [parallel-indexer] override companion (ruby) CLAUSE 4 per id: 38 of 38 unconfirmed id(s) still below the floor, 0 MOVED to or above it, 0 absent from the store
+  [1/10] resolving cross-file relationships…
+[INFO] [00:37:00] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":104,"pass":"deferred"}
+        r1 scoping: withdrew 38, rebound 0, of 38 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 547 contains + 27 structural
+[WARN] [00:37:00] [parallel-indexer] override self-edge refusal failed {"error":"SQLite query expected 7 values, received 8"}
+        java override self-edge: withdrew 32 of 48 (cross-symbol 16)
+        js same-file preference: rebound 3 of 322
+  file claims: resolution skipped (malformed JSON)
+  ✓ resolved in 1816ms [plan=linear largest-intermediate=943]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:37:00] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"de84a586","danglingSources":135,"totalRelationships":2167}
+  enriching done 100%
+  ✅ Enriched 2,032 relationships (66 patterns) in 583ms
+        patterns: override 48 · factory_consumer 15 · observer 3
+        ⚠ context 100% of 2,032 reachable rows (135 sources dangle), 135 dangling sources, 547 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 26ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:37:01] [project-health] project health computed {"projectId":"de84a586248f65b25dfef746831d8f88cef7f192","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(31ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 50ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 31 package name(s) of 36 row(s) — 5 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 592 row(s) of 592 symbol(s) in 21ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 23ms
+[INFO] [00:37:01] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:37:01] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 105 links
+  ok: corpus rake/lib/rake (Ruby): has nodes 50
+  ok: corpus rake/lib/rake (Ruby): has links when the engine found any 36 link(s) returned; engine found 105 before the page cap
+  ok: corpus rake/lib/rake (Ruby): returns no more than maxLinks 36 links against maxLinks=200
+  ok: corpus rake/lib/rake (Ruby): a truncated link set is DECLARED found 105, returned 36, truncated=true
+  ok: corpus rake/lib/rake (Ruby): no dangling ok
+  ok: corpus rake/lib/rake (Ruby): truncation reported true
+[brain] preparing the parallel worker pool (375 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:37:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:37:08] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":367,"types":508}
+[WARN] [00:37:09] [parallel-indexer] parent event loop was blocked {"ms":6907,"stalledTotalMs":6907}
+[WARN] [00:37:19] [parallel-indexer] parent event loop was blocked {"ms":2637,"stalledTotalMs":9544}
+[WARN] [00:37:24] [parallel-indexer] parent event loop was blocked {"ms":2893,"stalledTotalMs":12437}
+[WARN] [00:37:30] [parallel-indexer] parent event loop was blocked {"ms":5890,"stalledTotalMs":18327}
+[WARN] [00:37:37] [parallel-indexer] parent event loop was blocked {"ms":4938,"stalledTotalMs":23265}
+[WARN] [00:37:52] [parallel-indexer] parent event loop was blocked {"ms":11293,"stalledTotalMs":34558}
+[WARN] [00:37:53] [parallel-indexer] parent event loop was blocked {"ms":1038,"stalledTotalMs":35596}
+[WARN] [00:37:59] [parallel-indexer] parent event loop was blocked {"ms":4087,"stalledTotalMs":39683}
+[WARN] [00:38:25] [parallel-indexer] parent event loop was blocked {"ms":17107,"stalledTotalMs":56790}
+[WARN] [00:38:38] [parallel-indexer] parent event loop was blocked {"ms":11435,"stalledTotalMs":68225}
+[WARN] [00:38:40] [parallel-indexer] parent event loop was blocked {"ms":1672,"stalledTotalMs":69897}
+[WARN] [00:38:43] [parallel-indexer] parent event loop was blocked {"ms":1628,"stalledTotalMs":71525}
+[WARN] [00:38:51] [parallel-indexer] parent event loop was blocked {"ms":5794,"stalledTotalMs":77319}
+[WARN] [00:38:53] [parallel-indexer] parent event loop was blocked {"ms":1633,"stalledTotalMs":78952}
+[WARN] [00:38:59] [parallel-indexer] parent event loop was blocked {"ms":6126,"stalledTotalMs":85078}
+[WARN] [00:39:11] [parallel-indexer] parent event loop was blocked {"ms":7979,"stalledTotalMs":93057}
+[WARN] [00:39:16] [parallel-indexer] parent event loop was blocked {"ms":2010,"stalledTotalMs":95067}
+[WARN] [00:39:33] [parallel-indexer] parent event loop was blocked {"ms":14894,"stalledTotalMs":109961}
+[WARN] [00:39:36] [parallel-indexer] parent event loop was blocked {"ms":2768,"stalledTotalMs":112729}
+[WARN] [00:39:44] [parallel-indexer] parent event loop was blocked {"ms":7316,"stalledTotalMs":120045}
+[WARN] [00:39:49] [parallel-indexer] parent event loop was blocked {"ms":4889,"stalledTotalMs":124934}
+[WARN] [00:40:03] [parallel-indexer] parent event loop was blocked {"ms":13517,"stalledTotalMs":138451}
+[WARN] [00:40:12] [parallel-indexer] parent event loop was blocked {"ms":8815,"stalledTotalMs":147266}
+[WARN] [00:40:17] [parallel-indexer] parent event loop was blocked {"ms":1007,"stalledTotalMs":148273}
+[INFO] [00:40:19] [parallel-indexer] worker pool complete {"files":375,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":148273}
+  [1/10] resolving cross-file relationships…
+[INFO] [00:40:55] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1000,"pass":"deferred"}
+        r1 scoping: withdrew 36, rebound 0, of 36 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 1851 contains + 70 structural
+[WARN] [00:40:57] [parallel-indexer] override self-edge refusal failed {"error":"SQLite query expected 7 values, received 8"}
+        java override self-edge: withdrew 1 of 83 (cross-symbol 82)
+        multi-lang type refusals: withdrew 5 (instantiation-of-value 0, production-to-test 5)
+        typescript i13 scoping: withdrew 2 of 249
+        js same-file preference: rebound 37 of 11101
+  markdown: bound 6 link(s) by file identity, 0 by same-document heading
+  ✓ resolved in 37160ms [plan=linear largest-intermediate=28308]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:41:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8241fa6b","danglingSources":27457,"totalRelationships":42426}
+  enriching done 100%
+  ✅ Enriched 14,969 relationships (335 patterns) in 3560ms
+        patterns: factory_consumer 127 · override 84 · event_handler 61 · observer 45 · adapter 15 · callback 2
+        ⚠ context 100% of 14,969 reachable rows (27,457 sources dangle), 27,457 dangling sources, 4,244 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 461ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:41:08] [project-health] project health computed {"projectId":"8241fa6b4c87f5edcc5892994dfc4dcbfa87a917","complexityScore":83,"maintainabilityScore":54,"techDebtScore":0,"codeQualityScore":46,"languages":2,"bottlenecks":20}
+  ✓ taint(1ms) + health(31ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 441ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 77ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 3,772 symbol(s), 499 package name(s) of 4,278 row(s) (461 via re-export) — 0 specifier(s) name no indexed file, 7 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 8,066 row(s) of 8,066 symbol(s) in 531ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 481ms
+[INFO] [00:41:10] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:41:10] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 268 links
+  ok: corpus graphql-js/src (TypeScript): has nodes 50
+  ok: corpus graphql-js/src (TypeScript): has links when the engine found any 71 link(s) returned; engine found 268 before the page cap
+  ok: corpus graphql-js/src (TypeScript): returns no more than maxLinks 71 links against maxLinks=200
+  ok: corpus graphql-js/src (TypeScript): a truncated link set is DECLARED found 268, returned 71, truncated=true
+  ok: corpus graphql-js/src (TypeScript): no dangling ok
+  ok: corpus graphql-js/src (TypeScript): truncation reported true
+[brain] preparing the parallel worker pool (203 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:41:11] [parallel-indexer] worker pool fork test passed — using parallel workers
+[WARN] [00:41:22] [parallel-indexer] parent event loop was blocked {"ms":2568,"stalledTotalMs":2568}
+[WARN] [00:41:25] [parallel-indexer] parent event loop was blocked {"ms":2328,"stalledTotalMs":4896}
+[WARN] [00:41:27] [parallel-indexer] parent event loop was blocked {"ms":1873,"stalledTotalMs":6769}
+[WARN] [00:41:28] [parallel-indexer] parent event loop was blocked {"ms":1103,"stalledTotalMs":7872}
+[WARN] [00:41:30] [parallel-indexer] parent event loop was blocked {"ms":1224,"stalledTotalMs":9096}
+[WARN] [00:41:33] [parallel-indexer] parent event loop was blocked {"ms":3094,"stalledTotalMs":12190}
+[INFO] [00:41:36] [parallel-indexer] worker pool complete {"files":203,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":12190}
+  [1/10] resolving cross-file relationships…
+[INFO] [00:42:21] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":173,"pass":"deferred"}
+        r1 scoping: withdrew 6211, rebound 0, of 6211 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 4441 contains + 739 structural
+[WARN] [00:42:32] [parallel-indexer] override self-edge refusal failed {"error":"SQLite query expected 7 values, received 8"}
+  ✓ resolved in 58061ms [plan=linear largest-intermediate=9690]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:42:37] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"27111446","danglingSources":193,"totalRelationships":28438}
+  enriching done 100%
+  ✅ Enriched 28,245 relationships (277 patterns) in 6078ms
+        patterns: factory_consumer 132 · delegate 75 · observer 45 · callback 21 · adapter 4
+        ⚠ context 100% of 28,245 reachable rows (193 sources dangle), 193 dangling sources, 15,203 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 381ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:42:44] [project-health] project health computed {"projectId":"27111446f4c87c995644ea266ee33d943a1662a3","complexityScore":0,"maintainabilityScore":0,"techDebtScore":0,"codeQualityScore":0,"languages":3,"bottlenecks":20}
+  ✓ taint(1ms) + health(38ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 303ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 248 package name(s) of 248 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4,833 row(s) of 4,833 symbol(s) in 240ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 395ms
+[INFO] [00:42:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:42:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 74 links
+  ok: corpus rebar3/apps (Erlang): has nodes 50
+  ok: corpus rebar3/apps (Erlang): has links when the engine found any 35 link(s) returned; engine found 74 before the page cap
+  ok: corpus rebar3/apps (Erlang): returns no more than maxLinks 35 links against maxLinks=200
+  ok: corpus rebar3/apps (Erlang): a truncated link set is DECLARED found 74, returned 35, truncated=true
+  ok: corpus rebar3/apps (Erlang): no dangling ok
+  ok: corpus rebar3/apps (Erlang): truncation reported true
+V3: VERIFIED (27/27 passed, 1 negative)

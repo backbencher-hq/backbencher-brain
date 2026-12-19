@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "currentCommit": "998871af96aa439389918d9757596b243038b678",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-11-05T04:31:48.820Z",
+  "generatedAt": "2026-12-18T08:40:33.900Z",
   "passed": 34,
   "failed": 0,
   "negativeCases": 7,

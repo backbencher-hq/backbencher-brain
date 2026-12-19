@@ -11,14 +11,13 @@
   "callSites": [
     "src/intelligence/analysis/impact.ts:61 scoped",
     "src/intelligence/testing/suggestions.ts:164 scoped",
-    "src/intelligence/testing/test-intel.ts:732 scoped",
+    "src/intelligence/testing/test-intel.ts:1011 scoped",
     "src/ast/graph.ts:396 all-kinds",
-    "src/mcp/tools/bb_analyze/handler.ts:228 all-kinds",
-    "src/mcp/tools/shared.ts:420 all-kinds",
-    "src/mcp/tools/bb_graph/handler.ts:132 scoped"
+    "src/mcp/tools/shared.ts:455 all-kinds",
+    "src/mcp/tools/bb_graph/handler.ts:175 scoped"
   ],
   "fixture": {
-    "project": "m65-kind-scope-proj-4BdE1H",
+    "project": "m65-kind-scope-proj-XVTLCW",
     "nestedRows": [
       "realTest-calls->nested",
       "TestHost-contains->nested"
@@ -33,12 +32,12 @@
     {
       "id": "A1-every-unscoped-call-site-is-a-declared-door",
       "pass": true,
-      "detail": "7 graph call site(s) in src/, 4 scoped; unscoped: src/ast/graph.ts:396, src/mcp/tools/bb_analyze/handler.ts:228, src/mcp/tools/shared.ts:420"
+      "detail": "6 graph call site(s) in src/, 4 scoped; unscoped: src/ast/graph.ts:396, src/mcp/tools/shared.ts:455"
     },
     {
       "id": "A2-no-stale-door-declaration",
-      "pass": true,
-      "detail": "all 3 declared door(s) still have an unscoped call site"
+      "pass": false,
+      "detail": "declared but never unscoped: src/mcp/tools/bb_analyze/handler.ts"
     },
     {
       "id": "A3-the-three-repaired-consumers-are-scoped",
@@ -117,15 +116,18 @@
     },
     {
       "id": "S3-the-bb_analyze-page-discloses-the-kind-set-its-graph-modes-walk",
-      "pass": true,
-      "detail": "docs/tools/bb_analyze.md carries the all-kinds disclosure and names the dependency rule mode `impact` walks (regenerated from script/verify-tool-docs.ts)"
+      "pass": false,
+      "detail": "docs/tools/bb_analyze.md does NOT carry the all-kinds disclosure and names the dependency rule mode `impact` walks (regenerated from script/verify-tool-docs.ts)"
     }
   ],
-  "failures": [],
-  "status": "verified",
+  "failures": [
+    "A2-no-stale-door-declaration",
+    "S3-the-bb_analyze-page-discloses-the-kind-set-its-graph-modes-walk"
+  ],
+  "status": "failing",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T04:48:17.395Z",
-    "contentSha256": "24099b7abb727ba8f2178dfca1b3c243d3ec365358d5c4add07c157f8a9e28b2"
+    "sealedAt": "2026-12-18T11:16:40.784Z",
+    "contentSha256": "39ba55e3fd33301cbb5a7478953a990d30a2c838a9e6efff8f8d089bff0c4ac8"
   }
 }

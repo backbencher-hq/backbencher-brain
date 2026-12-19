@@ -1,7 +1,7 @@
 {
   "gate": "M65.graph-blindspots",
-  "at": "2026-11-20T05:57:59.402Z",
-  "atCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "at": "2026-12-18T07:41:44.423Z",
+  "atCommit": "945a7d0a302add09fe66689b98ccca67e54f936c",
   "command": "bun run script/m65/verify-graph-blindspots.ts",
   "status": "pass",
   "checks": [
@@ -14,7 +14,7 @@
     {
       "name": "unattributed-count-is-published",
       "passed": true,
-      "detail": "summary.unattributed = {\"callers\":4,\"callees\":0} (seeded exactly one unattributed caller row)",
+      "detail": "summary.unattributed = {\"callers\":4,\"callees\":0,\"maxConfidence\":1,\"note\":\"these rows carry confidence up to 1, but confidence describes the SYNTACTIC evidence for the edge (the analyzer read a call site), NOT whether its endpoints resolved — so a high value here is not a claim that the edge is usable\"} (seeded exactly one unattributed caller row)",
       "negative": false
     },
     {
@@ -44,7 +44,7 @@
     {
       "name": "cross-language-state-is-seedable",
       "passed": true,
-      "detail": "call row bd865968fee5e12b351fee097a8bcfc4813774d5:rel:bd865968fee5e12b351fee097a8bcfc4813774d5:src/caller.ts:realCallerTs:2:blindTargetTs:calls:3:site:91 flagged as cross-language for the measurement",
+      "detail": "call row e97077c28d90c53ef28483c06f9ab3af061009c6:rel:e97077c28d90c53ef28483c06f9ab3af061009c6:src/caller.ts:realCallerTs:2:blindTargetTs:calls:3:site:91 flagged as cross-language for the measurement",
       "negative": false
     },
     {
@@ -92,7 +92,7 @@
     {
       "name": "every-language-fixture-reports-the-count",
       "passed": true,
-      "detail": "typescript=4 python=2 go=1 rust=2 java=1 csharp=1 (each fixture seeded exactly one unattributed caller row; the count is a store fact, not an analyzer one)",
+      "detail": "typescript=4 python=1 go=1 rust=2 java=1 csharp=1 (each fixture seeded exactly one unattributed caller row; the count is a store fact, not an analyzer one)",
       "negative": false
     }
   ],
@@ -106,8 +106,8 @@
     },
     {
       "language": "python",
-      "unattributed": 2,
-      "callers": 0,
+      "unattributed": 1,
+      "callers": 3,
       "note": true
     },
     {
@@ -137,10 +137,10 @@
   ],
   "contract": "bb_graph publishes the two filters it applies (noiseFiltered, crossLanguageExcluded) and counts the rows its JOIN cannot reach (unattributed, per direction, null when not counted) — measured through the real MCP door",
   "before": "noise fixture answered callers: 0 · truncated: false with only a prose provenance note; includeCrossLanguage: false dropped 29 of 270 edges uncounted; the unattributed class had no field at all (11.0% of this repo's stored rows)",
-  "note": "store: /tmp/m65-graph-blindspots-bWY0hd",
+  "note": "store: /tmp/m65-graph-blindspots-YU49uS",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-20T05:57:59.417Z",
-    "contentSha256": "00829fce66ce4003b91f89902f935f09300e9041f725c720b82f9d4c8e0049d2"
+    "sealedAt": "2026-12-18T07:41:44.427Z",
+    "contentSha256": "6bc55fb32f4e7c6f926c07d3b86ac3f17d78a1a01a6d8084d02d4c59b9096bd3"
   }
 }

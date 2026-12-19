@@ -3,7 +3,7 @@
   "milestone": "M42",
   "githubMilestone": 42,
   "title": "The Interactive Hover (IDE v6)",
-  "status": "closed",
+  "status": "open",
   "authority": "docs/m42/M42-MASTER-PLAN.md (Issues / Issue groups table)",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md (§12 Hover Interaction Rules, M42 amendment)",
   "prerequisite": "M29 completion bar met — verified 9/9, X1 32/32 at HEAD (re-audited by G1 on every run)",
@@ -12,7 +12,7 @@
       "code": "G1",
       "githubIssue": 648,
       "tool": "governance-gate",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Ledger + closure gate + M29 completion-bar re-audit + Hover Interaction Rules machine-gated (contract §12)",
       "acceptanceCriteria": [
         "ledger structurally sound, dependency order enforced, X1 last",
@@ -25,14 +25,14 @@
         "master plan lint-clean (banned vocabulary = zero)"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "status": "known-gap",
+        "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
         "verifierCommand": "npx tsx script/m42/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 25,
-        "failed": 0,
+        "passed": 23,
+        "failed": 2,
         "negativeCases": 7,
-        "blockedReason": "1 check(s) failed: G1: M29 bar — M29 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
+        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M29 bar — M29 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
       }
     },
     {
@@ -84,10 +84,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
         "verifierCommand": "npx tsx script/m42/verify-rich-hover.ts",
         "evidenceFile": "H2.json",
-        "passed": 71,
+        "passed": 82,
         "failed": 0,
         "editorLeg": "E5 43/43 (shared H2 assertions + bb.openUsage/openDefinition clicks in real VS Code)",
         "blockedReason": "A usage link opens the index-stored CALL SITE when brain_relationship.line_number holds a real line, and the referencing symbol's DECLARATION when it does not — every such row states which, in its own label and in the usages header. The store carries no call-site BYTE COLUMN, so a call-site link opens at character 0: the line is exact, the column is not stored.",
@@ -116,7 +116,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m42/verify-enrichment-surface.ts",
         "evidenceFile": "H3.json",
         "passed": 29,
@@ -148,10 +148,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m42/verify-hover-actions.ts",
         "evidenceFile": "H4.json",
-        "passed": 33,
+        "passed": 35,
         "failed": 0,
         "editorLeg": "E5 57/57 (actions row + real clicks through bb.openGraph/openImpact/showCallHierarchy in VS Code; impact panel over the real client)",
         "blockedReason": "editor leg (link clicks, panel surfaces) is proven in E5 over the shared core; this gate proves the server-side contract + renderer laws headless",
@@ -180,7 +180,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m42/verify-hub.ts",
         "evidenceFile": "H5.json",
         "passed": 43,
@@ -210,10 +210,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m42/verify-hub-navigation.ts",
         "evidenceFile": "H6.json",
-        "passed": 38,
+        "passed": 46,
         "failed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
@@ -252,7 +252,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:21:04.800Z",
-    "contentSha256": "d572ab0a3fbfc4fe2b13794430dd60bb83cb29e3f900f448ba0644000b41f0bb"
+    "sealedAt": "2026-12-18T11:52:03.485Z",
+    "contentSha256": "f525a0ee3239ee50eaac6633ea8d7f76e96ca96b32c76c85d913fe666b047d1f"
   }
 }

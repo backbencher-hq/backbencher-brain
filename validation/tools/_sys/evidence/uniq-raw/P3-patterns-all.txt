@@ -1,0 +1,8 @@
+patterns (313 found):
+  [warning] god-class @ modules/api_rest/api_rest.go:21 (90%)
+  [warning] god-class @ modules/arp_spoof/arp_spoof.go:17 (90%)
+  [info] framework-detected @ js/http.go:0 (60%)
+[scan: 313 finding(s) across high-complexity-function=197 god-class=69 long-parameter-list=38 framework-detected=9; showing 3 — raise `limit` to see more (maximum 500)]
+[scan-budget: complete — the scan finished inside its 60000 ms ceiling (the ceiling did not fire), so the census is the whole finding set]
+[scan-cost: 366 ms of scan work on 112,221 relationship row(s), 55,829 symbol(s), 1,981 file(s). Guard: the 60000 ms ceiling did not fire, so the scan completed on this corpus. COST GROWS WITH CORPUS SIZE — the scan is a set of aggregates over the relationship table, and the recorded cost floor was measured on a corpus ~8.8x larger than the largest one reachable here (981k vs 112k rows, where a 15 s floor was recorded). That larger corpus is NOT available in this environment, so an unbounded-time outcome at that scale has never been re-tested; set `timeBudgetMs` whenever the corpus is large or unknown and treat a fired ceiling as a sample, not a census]
+[page-order: product-code ranking MEASURED from this project's own language census: PRIMARY = go (go 96.2% of 393 code file(s)). Findings are ranked by three bands, in order: directories the project itself marked ancillary (leading "_" or ".") last; then the language census (the language the project is mostly written in first, other product code next, declarative/schema languages such as sql last); then archived/legacy/vendored path segments last. Confidence orders WITHIN a band. Nothing is hidden — raise `limit` to reach every finding.]

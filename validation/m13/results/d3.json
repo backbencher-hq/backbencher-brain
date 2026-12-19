@@ -12,6 +12,16 @@
   ],
   "checks": [
     {
+      "name": "CLI symbol markdown: has output",
+      "pass": true,
+      "detail": "len=2508"
+    },
+    {
+      "name": "CLI symbol json: has output",
+      "pass": true,
+      "detail": "len=7274"
+    },
+    {
       "name": "MCP project: returns output",
       "pass": true,
       "detail": "# project documentation\n\n1 file(s) and 1 symbol(s) in scope, 6 cited claim(s) across 5 section(s) from 5 source(s). No indexed evidence was found for: Risks.\n\n## Architecture\n\n2 claims, 2 read directl"
@@ -25,18 +35,18 @@
     {
       "name": "corpus rake project: has output",
       "pass": true,
-      "detail": "len=11216"
+      "detail": "len=5995"
     },
     {
       "name": "corpus rebar3 project: has output",
       "pass": true,
-      "detail": "len=11729"
+      "detail": "len=7360"
     }
   ],
   "negativeCases": 1,
   "summary": {
-    "total": 4,
-    "passed": 4,
+    "total": 6,
+    "passed": 6,
     "failed": 0
   },
   "decisions": {
@@ -46,5 +56,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-11-05T04:07:30.832Z"
+  "generatedAt": "2026-12-18T06:36:04.222Z"
 }

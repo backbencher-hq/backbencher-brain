@@ -28,7 +28,7 @@
     {
       "name": "engine: file exists",
       "pass": true,
-      "detail": "171734"
+      "detail": "192737"
     },
     {
       "name": "engine: no code-generation claims [negative]",
@@ -55,7 +55,7 @@
     {
       "name": "handler: module exists at the split path",
       "pass": true,
-      "detail": "handler chars=13994"
+      "detail": "handler chars=15174"
     },
     {
       "name": "handler: validates mode",
@@ -106,5 +106,5 @@
   "limitations": [
     "Contract-level; the engine-level truth predicates live in m20/doc-truth."
   ],
-  "generatedAt": "2026-11-19T00:34:53.940Z"
+  "generatedAt": "2026-12-18T06:34:38.778Z"
 }

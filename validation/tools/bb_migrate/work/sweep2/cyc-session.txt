@@ -1,0 +1,1216 @@
+migration target: rust
+dependency order: Completer -> Data -> Description -> EnvironmentChangedCallback -> ErrEmptyExpression -> EventBus -> Level -> Message -> LogMessage -> Mutex -> Name -> Parser -> PrintCallback -> RWMutex -> Stdout -> Tag -> Time -> assertPanic -> cbs -> debug -> events -> exec -> filters -> listeners -> pool -> printCbs -> printLock -> sameStrings -> silent -> testEnvData -> testEnvFile -> teardown -> setup -> testEnvSorted (cyclic)
+order coverage: dependencyOrder places 34 of 88 requested component(s); the other 54 cannot be ordered because 35 sit in a dependency cycle and 19 depend on something that does — they are named in dependencyGraph.omittedFromOrder and scheduled in the trailing wave, which is the only order a cycle permits
+not placed in the order: Add (cycle-member via NewEvent), Clear (cycle-member via cycle[Add, Clear, EventPool, EventsIgnoreList]), CommandHandler (cycle-member via cycle[CommandHandler, Exec]), Environment (cycle-member via cycle[Environment, Get, GetInt]), Event (cycle-member via cycle[Event, Label]), EventPool (cycle-member via cycle[Add, Clear, EventPool, EventsIgnoreList]), EventsIgnoreList (cycle-member via cycle[Add, Clear, EventPool, EventsIgnoreList, checkExpression]), Exec (cycle-member via cycle[CommandHandler, Exec]), Get (cycle-member via cycle[Environment, GetUnlocked]), GetInt (cycle-member via cycle[Environment, Get]), GetUnlocked (cycle-member via cycle[Environment, addCb]), Has (cycle-member via cycle[Environment, addCb]), … and 42 more
+methodology: base=400h relationships=630h missing-mappings=24h  (2 distinct third-party libraries have no registered mapping (islazy, readline); charged as 4 (file, library) pairs at 6h each, because the research is done once per library per file — each needs a target-language equivalent chosen by a human)
+  charged edges by kind (one flat 2h rate, uncalibrated): uses 132=264h (42%), references 82=164h (26%), calls 80=160h (25%), instantiates 17=34h (5%), mixes_in 4=8h (1%)
+  note: the largest share is `uses` (42%), not `calls`. A `calls` edge is an invocation to rewrite; a `uses` edge usually is not. The same rate is applied to both and nothing here can say by how much they differ.
+total effort: 1054h (per-plan effort sums to 1830h; 776h of that is relationship time on edges cited by more than one plan, counted once in the 1054h methodology total)
+cohort: 502 indexed symbol(s) under 1 path(s), covering 7 file(s) in the plans returned (402 of 502 resolved components were dropped by the 100-component cap; see truncation.cappedNames)
+scope: 338 of 671 integration points (50.4%) are inside this request
+per file: session/events.go (35 sym, 760h); session/environment.go (17 sym, 332h); session/environment_test.go (18 sym, 276h); session/events_ignore_list.go (14 sym, 272h); session/command_handler.go (11 sym, 158h); session/command_handler_test.go (4 sym, 28h); session/doc.go (1 sym, 4h)
+per wave: wave 1 = 34 sym, 586h; wave 2 = 2 sym, 44h; wave 3 = 1 sym, 30h; wave 4 = 63 sym, 1170h
+waves: 1[Completer, Data (session/environment.go), Data (session/events.go), Description, EnvironmentChangedCallback, ErrEmptyExpression, EventBus, Level, Message, Mutex (session/command_handler.go), Mutex (session/environment.go), Mutex (session/events.go), Name, Parser, PrintCallback, RWMutex, Stdout, Tag, Time, assertPanic, cbs, debug, events, exec, filters, listeners, pool, printCbs, printLock, sameStrings, silent, testEnvData, testEnvFile, testEnvSorted] -> 2[LogMessage, teardown] -> 3[setup] -> 4[Add (session/events.go), Add (session/events_ignore_list.go), Clear (session/events.go), Clear (session/events_ignore_list.go), CommandHandler, Environment, Event, EventPool, EventsIgnoreList, Exec, Get, GetInt, GetUnlocked, Has, Ignored, Label, Listen, Load, Log, MarshalJSON, Matches, NewCommandHandler, NewEnvironment, NewEvent, NewEventPool, NewEventsIgnoreList, OnPrint, Parse, PrintWriter, Printf, Remove, Save, Set, SetDebug, SetSilent, Sorted (session/environment.go), Sorted (session/events.go), TestSessionCommandHandler, TestSessionEnvironmentGet, TestSessionEnvironmentGetInt, TestSessionEnvironmentHas, TestSessionEnvironmentSave, TestSessionEnvironmentSaveWithError, TestSessionEnvironmentSet, TestSessionEnvironmentSetWithCallback, TestSessionEnvironmentSorted, TestSessionEnvironmentWithDataFile, TestSessionEnvironmentWithEmptyFile, TestSessionEnvironmentWithInvalidFile, TestSessionEnvironmentWithoutFile, Unlisten, WithCallback, Write, addCb, checkExpression, filter, session (session/command_handler.go), session (session/command_handler_test.go), session (session/doc.go), session (session/environment.go), session (session/environment_test.go), session (session/events.go), session (session/events_ignore_list.go)]  (a name shared by two components is labelled once per component; 100 plans are in 4 waves — index them by cohort.wavePlan, not by name)
+cohort languages: 502 go [100 processed: 100 planned]
+truncated: true (100/502; 0 duplicate, 402 over the 100-symbol cap)
+dropped by the cap, NOT planned: Empty (session/events_ignore_list.go), Filters (session/events_ignore_list.go), session (session/events_test.go), TestNewEvent (session/events_test.go), args (session/events_test.go), tag (session/events_test.go), data (session/events_test.go), TestNewEventPool (session/events_test.go), args (session/events_test.go), debug (session/events_test.go), silent (session/events_test.go), TestEventPool_SetSilent (session/events_test.go), fields (session/events_test.go), Mutex (session/events_test.go), debug (session/events_test.go), silent (session/events_test.go), events (session/events_test.go), listeners (session/events_test.go), args (session/events_test.go), s (session/events_test.go), … and 382 more
+evidence: 310 production integration point(s), 174 test, 0 crossing a language boundary, 170 structural (containment/export, not charged), 187 with an unresolvable endpoint (not charged); 484 carry a line
+unresolved dependencies: Add -> Errorf, Add -> Lock, Add -> Unlock, addCb -> Lock, addCb -> Unlock, assertPanic -> Fatal, assertPanic -> T, checkExpression -> Trim, Clear -> Lock, Clear -> Unlock, CommandHandler -> PrefixCompleter, CommandHandler -> Regexp, CommandHandler -> Session, ErrEmptyExpression -> New, EventsIgnoreList -> Empty, EventsIgnoreList -> Filters, Exec -> Lock, Exec -> Session, Exec -> Unlock, Get -> Lock, Get -> Unlock, GetInt -> Atoi, GetInt -> Errorf, Has -> Lock, Has -> Unlock, Ignored -> RLock, Ignored -> RUnlock, Label -> LevelColor, Label -> LevelName, Label -> RESET, Listen -> Lock, Listen -> Unlock, Load -> Lock, Load -> ReadFile, Load -> Unlock, Load -> Unmarshal, Log -> DEBUG, Log -> ERROR, Log -> Exit, Log -> FATAL, Log -> Fprintf, Log -> Sprintf, Log -> Stderr, Log -> Verbosity, LogMessage -> Verbosity, MarshalJSON -> Marshal, MarshalJSON -> RLock, MarshalJSON -> RUnlock, Matches -> HasPrefix, NewCommandHandler -> MustCompile, NewCommandHandler -> Session, NewEnvironment -> Exists, NewEnvironment -> Expand, NewEvent -> Now, OnPrint -> Lock, OnPrint -> Unlock, Parse -> FindStringSubmatch, Parse -> NumSubexp, Printf -> Lock, Printf -> Unlock, Remove -> Errorf, Remove -> Lock, Remove -> Unlock, Save -> Lock, Save -> Marshal, Save -> Unlock, Save -> WriteFile, session -> encoding/json, session -> errors, session -> fmt, session -> github.com/bettercap/readline, session -> github.com/evilsocket/islazy/fs, session -> github.com/evilsocket/islazy/log, session -> github.com/evilsocket/islazy/str, session -> github.com/evilsocket/islazy/tui, session -> io/ioutil, session -> os, session -> reflect, session -> regexp, session -> sort, session -> strconv, session -> strings, session -> sync, session -> testing, session -> time, Set -> Lock, Set -> Unlock, SetDebug -> Lock, SetDebug -> Unlock, SetSilent -> Lock, SetSilent -> Unlock, setup -> Close, setup -> Marshal, setup -> O_CREATE, setup -> O_RDONLY, setup -> OpenFile, setup -> TB, setup -> WriteFile, Sorted -> Before, Sorted -> Lock, Sorted -> Slice, Sorted -> Strings, Sorted -> Unlock, teardown -> RemoveAll, teardown -> TB, TestSessionCommandHandler -> expr, TestSessionCommandHandler -> Fatal, TestSessionCommandHandler -> Fatalf, TestSessionCommandHandler -> panic, TestSessionCommandHandler -> parsed, TestSessionCommandHandler -> T, TestSessionEnvironmentGet -> Fatalf, TestSessionEnvironmentGet -> T, TestSessionEnvironmentGetInt -> Fatal, TestSessionEnvironmentGetInt -> Fatalf, TestSessionEnvironmentGetInt -> T, TestSessionEnvironmentHas -> Fatalf, TestSessionEnvironmentHas -> T, TestSessionEnvironmentSave -> DeepEqual, TestSessionEnvironmentSave -> Fatal, TestSessionEnvironmentSave -> Fatalf, TestSessionEnvironmentSave -> T, TestSessionEnvironmentSaveWithError -> Fatal, TestSessionEnvironmentSaveWithError -> Fatalf, TestSessionEnvironmentSaveWithError -> T, TestSessionEnvironmentSet -> Fatalf, TestSessionEnvironmentSet -> T, TestSessionEnvironmentSetWithCallback -> Fatal, TestSessionEnvironmentSetWithCallback -> Fatalf, TestSessionEnvironmentSetWithCallback -> T, TestSessionEnvironmentSorted -> DeepEqual, TestSessionEnvironmentSorted -> Fatalf, TestSessionEnvironmentSorted -> T, TestSessionEnvironmentWithDataFile -> DeepEqual, TestSessionEnvironmentWithDataFile -> Fatalf, TestSessionEnvironmentWithDataFile -> T, TestSessionEnvironmentWithEmptyFile -> Fatalf, TestSessionEnvironmentWithEmptyFile -> T, TestSessionEnvironmentWithInvalidFile -> Fatal, TestSessionEnvironmentWithInvalidFile -> Fatalf, TestSessionEnvironmentWithInvalidFile -> T, TestSessionEnvironmentWithoutFile -> Fatal, TestSessionEnvironmentWithoutFile -> Fatalf, TestSessionEnvironmentWithoutFile -> T, Unlisten -> Lock, Unlisten -> Unlock
+dependency cycles: Add -> Clear -> EventPool -> EventsIgnoreList; Add -> Clear -> EventPool -> EventsIgnoreList -> checkExpression; Add -> EventPool; Clear -> EventPool; Clear -> EventsIgnoreList; CommandHandler -> Exec; CommandHandler -> Parse; Environment -> addCb; Environment -> Get; Environment -> Get -> GetInt; Environment -> GetUnlocked; Environment -> Has; Environment -> Load; Environment -> Save; Environment -> Set; Environment -> Set -> WithCallback; Environment -> Sorted; Event -> Label; EventPool -> Listen; EventPool -> Log; EventPool -> OnPrint; EventPool -> Printf; EventPool -> PrintWriter; EventPool -> SetDebug; EventPool -> SetSilent; EventPool -> Sorted; EventPool -> Unlisten; EventsIgnoreList -> checkExpression; EventsIgnoreList -> Ignored; EventsIgnoreList -> MarshalJSON; EventsIgnoreList -> Remove; Matches -> filter; PrintWriter -> Write
+
+session: go -> rust  [session/command_handler.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 2 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 2 structural, 3 unresolvable
+
+CommandHandler: go -> rust  [session/command_handler.go]
+effort=30h complexity=7/10 risk=High
+  why: High coupling: 10 resolvable integration points (9 production, 1 test).
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 9 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 9 production + 1 test integration points, 9 structural, 2 unresolvable
+
+Mutex: go -> rust  [session/command_handler.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+Name: go -> rust  [session/command_handler.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural
+
+Description: go -> rust  [session/command_handler.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural
+
+Completer: go -> rust  [session/command_handler.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural
+
+Parser: go -> rust  [session/command_handler.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural
+
+exec: go -> rust  [session/command_handler.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 10 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural, 10 unresolvable
+
+NewCommandHandler: go -> rust  [session/command_handler.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (4 production, 2 test).
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 4 production + 2 test integration points, 1 structural, 1 unresolvable
+
+Parse: go -> rust  [session/command_handler.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Exec: go -> rust  [session/command_handler.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (readline); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  readline -> null (0%, indexed import)
+  regexp -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 1 test integration points, 1 structural, 3 unresolvable
+
+session: go -> rust  [session/command_handler_test.go]
+effort=4h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural, 1 unresolvable
+
+sameStrings: go -> rust  [session/command_handler_test.go]
+effort=6h complexity=2/10 risk=Low
+  why: Standard component migration with well-understood bounds.
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 1 test integration points
+
+assertPanic: go -> rust  [session/command_handler_test.go]
+effort=6h complexity=2/10 risk=Low
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 1 test integration points, 2 unresolvable
+
+TestSessionCommandHandler: go -> rust  [session/command_handler_test.go]
+effort=12h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 6 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 4 test integration points, 1 structural, 6 unresolvable
+
+session: go -> rust  [session/doc.go]
+effort=4h complexity=2/10 risk=Low
+  why: Library dependencies are UNKNOWN, not empty: the index does not record the imports this component performs. Resolve them before estimating.
+  library dependencies UNKNOWN: the index holds no external import rows for this file (not the same as 'none')
+  evidence: 0 production + 0 test integration points
+
+session: go -> rust  [session/environment.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 3 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 7 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 3 structural, 7 unresolvable
+
+EnvironmentChangedCallback: go -> rust  [session/environment.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (6 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 6 production + 0 test integration points, 1 structural
+
+Environment: go -> rust  [session/environment.go]
+effort=44h complexity=7/10 risk=High
+  why: High coupling: 17 resolvable integration points (17 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 14 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 17 production + 0 test integration points, 14 structural
+
+Mutex: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+Data: go -> rust  [session/environment.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (6 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 6 production + 0 test integration points, 1 structural
+
+cbs: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+NewEnvironment: go -> rust  [session/environment.go]
+effort=66h complexity=7/10 risk=High
+  why: High coupling: 28 resolvable integration points (4 production, 24 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 4 production + 24 test integration points, 1 structural, 3 unresolvable
+
+Load: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 4 unresolvable
+
+Save: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 4 unresolvable
+
+Has: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 2 unresolvable
+
+addCb: go -> rust  [session/environment.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural, 2 unresolvable
+
+WithCallback: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Set: go -> rust  [session/environment.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural, 2 unresolvable
+
+GetUnlocked: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+Get: go -> rust  [session/environment.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural, 3 unresolvable
+
+GetInt: go -> rust  [session/environment.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural, 3 unresolvable
+
+Sorted: go -> rust  [session/environment.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  strconv -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 3 unresolvable
+
+session: go -> rust  [session/environment_test.go]
+effort=4h complexity=2/10 risk=Low
+  why: 12 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 5 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 12 structural, 5 unresolvable
+
+testEnvFile: go -> rust  [session/environment_test.go]
+effort=28h complexity=5/10 risk=High
+  why: High coupling: 12 resolvable integration points (0 production, 12 test).
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 12 test integration points
+
+testEnvData: go -> rust  [session/environment_test.go]
+effort=16h complexity=5/10 risk=High
+  why: High coupling: 6 resolvable integration points (0 production, 6 test).
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 6 test integration points
+
+testEnvSorted: go -> rust  [session/environment_test.go]
+effort=6h complexity=2/10 risk=Low
+  why: Standard component migration with well-understood bounds.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 1 test integration points
+
+setup: go -> rust  [session/environment_test.go]
+effort=30h complexity=5/10 risk=High
+  why: High coupling: 13 resolvable integration points (0 production, 13 test).
+  why: 7 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 13 test integration points, 7 unresolvable
+
+teardown: go -> rust  [session/environment_test.go]
+effort=28h complexity=5/10 risk=High
+  why: High coupling: 12 resolvable integration points (0 production, 12 test).
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 12 test integration points, 2 unresolvable
+
+TestSessionEnvironmentWithoutFile: go -> rust  [session/environment_test.go]
+effort=8h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 2 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentWithInvalidFile: go -> rust  [session/environment_test.go]
+effort=8h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 2 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentWithEmptyFile: go -> rust  [session/environment_test.go]
+effort=14h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 5 test integration points, 1 structural, 2 unresolvable
+
+TestSessionEnvironmentWithDataFile: go -> rust  [session/environment_test.go]
+effort=16h complexity=5/10 risk=High
+  why: High coupling: 6 resolvable integration points (0 production, 6 test).
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 6 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentSaveWithError: go -> rust  [session/environment_test.go]
+effort=12h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 4 test integration points, 1 structural, 4 unresolvable
+
+TestSessionEnvironmentSave: go -> rust  [session/environment_test.go]
+effort=14h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 5 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 5 test integration points, 1 structural, 5 unresolvable
+
+TestSessionEnvironmentHas: go -> rust  [session/environment_test.go]
+effort=16h complexity=5/10 risk=High
+  why: High coupling: 6 resolvable integration points (0 production, 6 test).
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 6 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentSet: go -> rust  [session/environment_test.go]
+effort=14h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 5 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentSetWithCallback: go -> rust  [session/environment_test.go]
+effort=12h complexity=2/10 risk=Low
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 5 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 4 test integration points, 1 structural, 5 unresolvable
+
+TestSessionEnvironmentGet: go -> rust  [session/environment_test.go]
+effort=16h complexity=5/10 risk=High
+  why: High coupling: 6 resolvable integration points (0 production, 6 test).
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 6 test integration points, 1 structural, 3 unresolvable
+
+TestSessionEnvironmentGetInt: go -> rust  [session/environment_test.go]
+effort=16h complexity=5/10 risk=High
+  why: High coupling: 6 resolvable integration points (0 production, 6 test).
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 6 test integration points, 1 structural, 4 unresolvable
+
+TestSessionEnvironmentSorted: go -> rust  [session/environment_test.go]
+effort=18h complexity=5/10 risk=High
+  why: High coupling: 7 resolvable integration points (0 production, 7 test).
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  io/ioutil -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  reflect -> null (0%, indexed import)
+  testing -> null (0%, indexed import)
+  evidence: 0 production + 7 test integration points, 1 structural, 4 unresolvable
+
+session: go -> rust  [session/events.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 8 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 7 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 8 structural, 7 unresolvable
+
+Event: go -> rust  [session/events.go]
+effort=32h complexity=7/10 risk=High
+  why: High coupling: 11 resolvable integration points (11 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 5 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 11 production + 0 test integration points, 5 structural
+
+Tag: go -> rust  [session/events.go]
+effort=86h complexity=7/10 risk=High
+  why: High coupling: 38 resolvable integration points (35 production, 3 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 35 production + 3 test integration points, 1 structural
+
+Time: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+Data: go -> rust  [session/events.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural
+
+LogMessage: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 3 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 3 structural, 1 unresolvable
+
+Level: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+Message: go -> rust  [session/events.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 1 structural
+
+NewEvent: go -> rust  [session/events.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (4 production, 2 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 2 test integration points, 1 structural, 1 unresolvable
+
+Label: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 3 unresolvable
+
+EventBus: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural
+
+PrintCallback: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+PrintWriter: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 3 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 3 structural
+
+pool: go -> rust  [session/events.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural
+
+Write: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+EventPool: go -> rust  [session/events.go]
+effort=62h complexity=7/10 risk=High
+  why: High coupling: 26 resolvable integration points (19 production, 7 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 19 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 19 production + 7 test integration points, 19 structural
+
+Mutex: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+debug: go -> rust  [session/events.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural
+
+silent: go -> rust  [session/events.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural
+
+events: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+listeners: go -> rust  [session/events.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural
+
+printLock: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+printCbs: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+Stdout: go -> rust  [session/events.go]
+effort=54h complexity=7/10 risk=High
+  why: High coupling: 22 resolvable integration points (17 production, 5 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 17 production + 5 test integration points, 1 structural
+
+NewEventPool: go -> rust  [session/events.go]
+effort=46h complexity=7/10 risk=High
+  why: High coupling: 18 resolvable integration points (7 production, 11 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 7 production + 11 test integration points, 1 structural
+
+OnPrint: go -> rust  [session/events.go]
+effort=20h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 5 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Listen: go -> rust  [session/events.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (6 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 6 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Unlisten: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 2 unresolvable
+
+SetSilent: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 1 test integration points, 1 structural, 2 unresolvable
+
+SetDebug: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 1 production + 1 test integration points, 1 structural, 2 unresolvable
+
+Add: go -> rust  [session/events.go]
+effort=26h complexity=7/10 risk=High
+  why: High coupling: 8 resolvable integration points (8 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 8 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Printf: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 3 unresolvable
+
+Log: go -> rust  [session/events.go]
+effort=20h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 8 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 5 production + 0 test integration points, 1 structural, 8 unresolvable
+
+Clear: go -> rust  [session/events.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Sorted: go -> rust  [session/events.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  os -> null (0%, indexed import)
+  sort -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  time -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 4 unresolvable
+
+session: go -> rust  [session/events_ignore_list.go]
+effort=10h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 2 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  why: 6 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 0 production + 0 test integration points, 2 structural, 6 unresolvable
+
+ErrEmptyExpression: go -> rust  [session/events_ignore_list.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 unresolvable
+
+filter: go -> rust  [session/events_ignore_list.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (6 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 6 production + 0 test integration points, 1 structural
+
+Matches: go -> rust  [session/events_ignore_list.go]
+effort=12h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 1 production + 0 test integration points, 1 structural, 1 unresolvable
+
+EventsIgnoreList: go -> rust  [session/events_ignore_list.go]
+effort=54h complexity=7/10 risk=High
+  why: High coupling: 22 resolvable integration points (18 production, 4 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 11 structural relationships (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 18 production + 4 test integration points, 11 structural
+
+RWMutex: go -> rust  [session/events_ignore_list.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural
+
+filters: go -> rust  [session/events_ignore_list.go]
+effort=22h complexity=7/10 risk=High
+  why: High coupling: 6 resolvable integration points (6 production, 0 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 6 production + 0 test integration points, 1 structural
+
+NewEventsIgnoreList: go -> rust  [session/events_ignore_list.go]
+effort=26h complexity=7/10 risk=High
+  why: High coupling: 8 resolvable integration points (4 production, 4 test).
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 4 production + 4 test integration points, 1 structural
+
+MarshalJSON: go -> rust  [session/events_ignore_list.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 3 unresolvable
+
+checkExpression: go -> rust  [session/events_ignore_list.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 1 indexed relationship has an endpoint that is not an indexed symbol, so the port cannot be scoped from it.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 1 unresolvable
+
+Add: go -> rust  [session/events_ignore_list.go]
+effort=16h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 3 production + 0 test integration points, 1 structural, 4 unresolvable
+
+Remove: go -> rust  [session/events_ignore_list.go]
+effort=18h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 4 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 4 production + 0 test integration points, 1 structural, 4 unresolvable
+
+Clear: go -> rust  [session/events_ignore_list.go]
+effort=14h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 2 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 2 production + 0 test integration points, 1 structural, 2 unresolvable
+
+Ignored: go -> rust  [session/events_ignore_list.go]
+effort=20h complexity=4/10 risk=Medium
+  why: 1 third-party library has no registered equivalence to rust (islazy); each needs its own research.
+  why: 1 structural relationship (containment or export) recorded but not charged; only integration points are billed.
+  why: 3 indexed relationships have an endpoint that is not an indexed symbol, so the port cannot be scoped from them.
+  encoding/json -> null (0%, indexed import)
+  errors -> null (0%, indexed import)
+  fmt -> null (0%, indexed import)
+  islazy -> null (0%, indexed import)
+  strings -> null (0%, indexed import)
+  sync -> null (0%, indexed import)
+  evidence: 5 production + 0 test integration points, 1 structural, 3 unresolvable

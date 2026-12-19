@@ -1,12 +1,12 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "fe8e0e40de59ee2d4d09fdbcfed7ac108e87bbe5e34579588dddda5b96527715",
-    "sealedAt": "2026-11-05T16:51:20.000Z"
+    "contentSha256": "fbd4968219b32f6a5d5b79770ea9b3d125777b262da0edb44b86cd9a4614da42",
+    "sealedAt": "2026-12-18T05:17:59.000Z"
   },
   "checks": [
     {
-      "description": "every reference-shaped (tag@attr) pair in 4000 corpus files carries a ruling (149 pairs, 127913 occurrences)",
+      "description": "every reference-shaped (tag@attr) pair in 4000 corpus files carries a ruling (149 pairs, 127949 occurrences)",
       "id": "census-pairs-ruled",
       "status": "pass"
     },
@@ -22,8 +22,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "9f055ece80622bb9d86b0e38ff0b1d5e8a09951f",
-  "committedAt": "2026-11-05T11:51:20-05:00",
+  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "committedAt": "2026-12-18T00:17:59-05:00",
   "data": {
     "claimedCarriersBroken": [],
     "claimedCarriersProbed": 38,
@@ -31,9 +31,9 @@
     "conditionalCarriersBroken": [],
     "distinctPairs": 149,
     "files": 4000,
-    "occurrencesRuled": 127913,
+    "occurrencesRuled": 127949,
     "pairsRuled": 149,
-    "referenceShapedOccurrences": 127913,
+    "referenceShapedOccurrences": 127949,
     "repos": 199,
     "unreviewedPairs": []
   },
@@ -53,8 +53,8 @@
       "description": "the corpus is the pinned bb_tests repositories and rotates as a pool; the census reports what those files contain, not what the HTML specification permits, so a carrier that no corpus exercises is outside its reach and is covered only by CARRIER_PROBES"
     }
   ],
-  "regeneratedAt": "2026-11-05T11:51:20-05:00",
-  "regeneratedAtCommit": "9f055ece80622bb9d86b0e38ff0b1d5e8a09951f",
+  "regeneratedAt": "2026-12-18T00:17:59-05:00",
+  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "html carrier census"

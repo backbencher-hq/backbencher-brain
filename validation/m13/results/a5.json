@@ -14,7 +14,7 @@
     {
       "name": "CLI (source entry): stats answer carries provenance, bounds and the count",
       "pass": true,
-      "detail": "answer: There are 1 symbols in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-11-16T21:51:05.000Z (1 s ago); these counts describe the index"
+      "detail": "answer: There are 1 symbols in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-18T06:21:20.000Z (1 s ago); these counts describe the index"
     },
     {
       "name": "CLI (source entry): empty query rejected [negative]",
@@ -25,7 +25,7 @@
     {
       "name": "MCP (source entry): answer carries provenance and bounds",
       "pass": true,
-      "detail": "answer: Note: the embedding provider did not answer within 2000 ms, so this question was embedded with the local word-vector model (local-word-vectors-v3). Only 0 of 1 indexed symb"
+      "detail": "answer: Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no clo"
     },
     {
       "name": "MCP (source entry): empty query rejected [negative]",
@@ -41,7 +41,7 @@
     {
       "name": "corpus rake/lib/rake (Ruby): stat answer matches indexed count exactly",
       "pass": true,
-      "detail": "answer=There are 497 symbols in this project db=497"
+      "detail": "answer=There are 592 symbols in this project db=592"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): stat answer carries provenance, bounds and snapshot",
@@ -56,7 +56,7 @@
     {
       "name": "corpus rake/lib/rake (Ruby): semantic answer declares its bounds",
       "pass": true,
-      "detail": "{\"returned\":5,\"totalMatches\":0,\"truncated\":false}"
+      "detail": "{\"returned\":5,\"totalMatches\":21,\"truncated\":true,\"truncationReason\":\"limit 5 of 21 keyword matches\"}"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): every source resolves to a real file on disk",
@@ -67,12 +67,12 @@
       "name": "corpus rake/lib/rake (Ruby): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the "
+      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): stat answer matches indexed count exactly",
       "pass": true,
-      "detail": "answer=There are 8,057 symbols in this project db=8057"
+      "detail": "answer=There are 8,066 symbols in this project db=8066"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): stat answer carries provenance, bounds and snapshot",
@@ -87,7 +87,7 @@
     {
       "name": "corpus graphql-js/src (TypeScript): semantic answer declares its bounds",
       "pass": true,
-      "detail": "{\"returned\":5,\"totalMatches\":0,\"truncated\":false}"
+      "detail": "{\"returned\":5,\"totalMatches\":409,\"truncated\":true,\"truncationReason\":\"limit 5 of 409 keyword matches\"}"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): every source resolves to a real file on disk",
@@ -98,12 +98,12 @@
       "name": "corpus graphql-js/src (TypeScript): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the "
+      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
     },
     {
       "name": "corpus rebar3/apps (Erlang): stat answer matches indexed count exactly",
       "pass": true,
-      "detail": "answer=There are 4,832 symbols in this project db=4832"
+      "detail": "answer=There are 4,833 symbols in this project db=4833"
     },
     {
       "name": "corpus rebar3/apps (Erlang): stat answer carries provenance, bounds and snapshot",
@@ -118,7 +118,7 @@
     {
       "name": "corpus rebar3/apps (Erlang): semantic answer declares its bounds",
       "pass": true,
-      "detail": "{\"returned\":5,\"totalMatches\":0,\"truncated\":false}"
+      "detail": "{\"returned\":5,\"totalMatches\":100,\"truncated\":true,\"truncationReason\":\"limit 5 of 100 keyword matches\"}"
     },
     {
       "name": "corpus rebar3/apps (Erlang): every source resolves to a real file on disk",
@@ -129,12 +129,12 @@
       "name": "corpus rebar3/apps (Erlang): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the "
+      "detail": "Note: the configured embedding space covers only 200 of 4,833 indexed symbols (4.138%), which is und"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): stat answer matches indexed count exactly",
       "pass": true,
-      "detail": "answer=There are 3,303 symbols in this project db=3303"
+      "detail": "answer=There are 3,375 symbols in this project db=3375"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): stat answer carries provenance, bounds and snapshot",
@@ -149,7 +149,7 @@
     {
       "name": "corpus go-tools/go/analysis/passes (Go): semantic answer declares its bounds",
       "pass": true,
-      "detail": "{\"returned\":5,\"totalMatches\":0,\"truncated\":false}"
+      "detail": "{\"returned\":5,\"totalMatches\":24,\"truncated\":true,\"truncationReason\":\"limit 5 of 24 keyword matches\"}"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): every source resolves to a real file on disk",
@@ -160,7 +160,7 @@
       "name": "corpus go-tools/go/analysis/passes (Go): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the "
+      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
     }
   ],
   "negativeCases": 6,
@@ -179,5 +179,5 @@
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is the corpus lane.",
     "A sub-directory with no resolvable symbols is skipped (recorded, not failed)."
   ],
-  "generatedAt": "2026-11-16T21:52:36.581Z"
+  "generatedAt": "2026-12-18T06:23:37.854Z"
 }

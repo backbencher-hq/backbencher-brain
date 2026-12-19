@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"Greeter\", \"main\" }",
+      "detail": "{ \"Greeter\", \"items\", \"constructor\", \"greet\", \"main\", \"CONSTANT\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "typescript",
   "raw": {
     "definition": {
@@ -194,39 +194,7 @@
         }
       },
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "a7fc14579ce5709587001e66f113b4a3108be66e:main.ts:CONSTANT:20",
-              "notIndexed": false
-            },
-            "detail": "main.CONSTANT",
-            "kind": 2,
-            "name": "CONSTANT",
-            "range": {
-              "end": {
-                "character": 27,
-                "line": 19
-              },
-              "start": {
-                "character": 0,
-                "line": 19
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 27,
-                "line": 19
-              },
-              "start": {
-                "character": 0,
-                "line": 19
-              }
-            }
-          }
-        ],
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "a7fc14579ce5709587001e66f113b4a3108be66e:main.ts:main:14",
@@ -255,12 +223,43 @@
             "line": 13
           }
         }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "a7fc14579ce5709587001e66f113b4a3108be66e:main.ts:CONSTANT:20",
+          "notIndexed": false
+        },
+        "detail": "main.CONSTANT",
+        "kind": 14,
+        "name": "CONSTANT",
+        "range": {
+          "end": {
+            "character": 27,
+            "line": 19
+          },
+          "start": {
+            "character": 0,
+            "line": 19
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 27,
+            "line": 19
+          },
+          "start": {
+            "character": 0,
+            "line": 19
+          }
+        }
       }
     ],
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method greet() → string\n```\n\ntype: string _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 4 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.ts:16](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/typescript/main.ts:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D))_"
+        "value": "```\npublic method greet() → string\n```\n\ntype: string _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.ts:16](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/typescript/main.ts:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -275,7 +274,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 4 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftypescript%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -294,6 +293,8 @@
           "lineStart": 9,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [],
@@ -363,7 +364,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:08:53.672Z",
-    "contentSha256": "cf30eb0d44b513d630c1a85c1fee860d4bcdc789fcde761fac1c58537a530f69"
+    "sealedAt": "2026-12-19T03:18:46.188Z",
+    "contentSha256": "eb7af768f8ac3e7258ca7a513b07c8edaab1fd6f30b9537d4b4d3d72261aadfb"
   }
 }

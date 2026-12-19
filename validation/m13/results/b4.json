@@ -552,5 +552,5 @@
     "Regex literals are left as code; their pattern text is not an identifier node so extraction is unaffected (brace-body scanning for insert is E4).",
     "C/C++ compiler-extension normalization and the 1MB parse cap are shared with parseFile via ASTEngine.parseTree so byte offsets agree with the index."
   ],
-  "generatedAt": "2026-11-05T04:16:04.540Z"
+  "generatedAt": "2026-12-18T05:25:14.272Z"
 }

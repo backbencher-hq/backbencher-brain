@@ -36,12 +36,12 @@
       "ok": true
     },
     {
-      "detail": "2",
+      "detail": "4",
       "name": "S6: references returns locations",
       "ok": true
     },
     {
-      "detail": "{ \"main\", \"Greeter\", \"NewGreeter\", \"main\" }",
+      "detail": "{ \"main\", \"Greeter\", \"prefix\", \"NewGreeter\", \"Greet\", \"main\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "go",
   "raw": {
     "definition": {
@@ -80,7 +80,7 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 11,
+            "character": 12,
             "line": 0
           },
           "start": {
@@ -90,7 +90,7 @@
         },
         "selectionRange": {
           "end": {
-            "character": 11,
+            "character": 12,
             "line": 0
           },
           "start": {
@@ -129,37 +129,6 @@
               "start": {
                 "character": 1,
                 "line": 5
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "c30f6ef6572b4ba2fb38239693965b6d246041b1:main.go:Greet:13",
-              "notIndexed": false
-            },
-            "detail": "Greet",
-            "kind": 6,
-            "name": "Greet",
-            "range": {
-              "end": {
-                "character": 1,
-                "line": 14
-              },
-              "start": {
-                "character": 0,
-                "line": 12
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 1,
-                "line": 14
-              },
-              "start": {
-                "character": 0,
-                "line": 12
               }
             }
           }
@@ -228,6 +197,37 @@
         "children": [],
         "data": {
           "evidenceTier": "indexed",
+          "id": "c30f6ef6572b4ba2fb38239693965b6d246041b1:main.go:Greet:13",
+          "notIndexed": false
+        },
+        "detail": "Greet",
+        "kind": 6,
+        "name": "Greet",
+        "range": {
+          "end": {
+            "character": 1,
+            "line": 14
+          },
+          "start": {
+            "character": 0,
+            "line": 12
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 1,
+            "line": 14
+          },
+          "start": {
+            "character": 0,
+            "line": 12
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
           "id": "c30f6ef6572b4ba2fb38239693965b6d246041b1:main.go:main:17",
           "notIndexed": false
         },
@@ -259,7 +259,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic struct Greeter\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**Greeter** — struct, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified\n\n**connected**: referenced by [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D); instantiated by [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [Greet — main.go:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n2. [NewGreeter — main.go:9](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n3. [NewGreeter — main.go:10](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [prefix](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A5%2C%22character%22%3A1%7D%5D)\ndeclared in [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go:5](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D))_"
+        "value": "```\npublic struct Greeter\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**Greeter** — struct, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified\n\n**connected**: referenced by [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D); instantiated by [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [Greet — main.go:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n2. [NewGreeter — main.go:9](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n3. [NewGreeter — main.go:10](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [prefix](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A5%2C%22character%22%3A1%7D%5D)\ndeclared in [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go:5](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -274,7 +274,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeter%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A4%2C%22character%22%3A5%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: referenced by [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D); instantiated by [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: referenced by [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D); instantiated by [NewGreeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [Greet](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D), [prefix](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A5%2C%22character%22%3A1%7D%5D)\ndeclared in [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgo%2Fmain.go%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -293,6 +293,8 @@
           "lineStart": 5,
           "name": "Greeter",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "Greeter",
@@ -333,11 +335,37 @@
         "range": {
           "end": {
             "character": 0,
-            "line": 18
+            "line": 12
           },
           "start": {
             "character": 0,
-            "line": 18
+            "line": 12
+          }
+        },
+        "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go"
+      },
+      {
+        "range": {
+          "end": {
+            "character": 0,
+            "line": 8
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        },
+        "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go"
+      },
+      {
+        "range": {
+          "end": {
+            "character": 0,
+            "line": 9
+          },
+          "start": {
+            "character": 0,
+            "line": 9
           }
         },
         "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go"
@@ -346,11 +374,11 @@
         "range": {
           "end": {
             "character": 1,
-            "line": 14
+            "line": 6
           },
           "start": {
-            "character": 0,
-            "line": 12
+            "character": 5,
+            "line": 4
           }
         },
         "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/go/main.go"
@@ -362,7 +390,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:07.341Z",
-    "contentSha256": "94c6424a162a7732a5be4667fae5721b1dcbe2fd70f86145df65447a1f4e7702"
+    "sealedAt": "2026-12-19T03:19:01.314Z",
+    "contentSha256": "94991b42d6d15410f7a63f60a30c7cdbeed5231b10856ed2051c6c883cea66c3"
   }
 }

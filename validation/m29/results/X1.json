@@ -2,11 +2,15 @@
   "issue": "543",
   "code": "X1",
   "milestone": "M29",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 32,
-  "passed": 32,
-  "failed": 0,
-  "failures": [],
+  "passed": 29,
+  "failed": 3,
+  "failures": [
+    "X1: M29-R3 ladder run green at HEAD: R3: KNOWN-GAP (24/27 passed, 6 negatives)  (exit=1)",
+    "X1: every M29 ledger item (except X1 itself) is evidence-verified: R3",
+    "X1: closure preconditions audited — zero violations: pre1:R3 not evidence-verified"
+  ],
   "negativeCases": 3,
   "suiteExits": {
     "M24": 0,
@@ -16,14 +20,14 @@
     "M28": 0,
     "M29-R1": 0,
     "M29-R2": 0,
-    "M29-R3": 0,
+    "M29-R3": 1,
     "M29-R5": 0,
     "M29-R4": 0,
     "M29-V1": 0,
     "M29-D1": 0
   },
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "f794eb605774354deea410884ea6403538f062be7abbf85d86c7ab60c154e42b",
+  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+  "sourceFingerprint": "586b1ce422741e8c6aff2dc456f1459e6fbbea8bed1cacc8fff61183d44770bb",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m29/verify-closure.ts",
@@ -58,7 +62,7 @@
     "verdictOwner": "owner (ishaq2321)",
     "contract": "IDE Honesty Contract §8.5 — the achieved/not-achieved verdict is the owner's, never the gate's"
   },
-  "generatedAt": "2026-11-09T09:02:43.754Z",
+  "generatedAt": "2026-12-19T04:21:24.535Z",
   "limitations": [
     "Pass 1 runs each milestone's governance gate (which itself re-runs that milestone's suite); it proves the ladder green at HEAD, not that every individual evidence file was re-stamped in this run.",
     "The OS-matrix legs (M25 E7) record honest blocked-with-reason records for macOS/Windows; only Linux has a real machine run — cross-editor verification stays per-editor.",
@@ -67,7 +71,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:02:43.755Z",
-    "contentSha256": "ce5f355f34fee6a1c81080051045ad55c5e0ab657a8431e57ed23764aa1df311"
+    "sealedAt": "2026-12-19T04:21:24.536Z",
+    "contentSha256": "9610d4e3a3d1c08f1a65c4d53d059ae93853a082f8ea18b37c47397b6c86b0c0"
   }
 }

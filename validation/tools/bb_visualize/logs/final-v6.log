@@ -1,0 +1,80 @@
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:32:54] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:32:55] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [20:32:55] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [20:32:55] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 98ms [plan=linear largest-intermediate=6]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:32:56] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"d11ec45c","danglingSources":4,"totalRelationships":4}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 6ms
+        ⚠ 4 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 2ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:32:56] [project-health] project health computed {"projectId":"d11ec45c8d0fef3b1284cc24f01bdb33425793cb","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(14ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 23ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6 row(s) of 6 symbol(s) in 16ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: control: a plain module target resolves nodes=1
+  ok: control: `src/util` does not bleed into `src/utilities` src/util/edit_distance.ts
+  ok: control: the segment boundary is exact (src/utilities is a different module) src/util/edit_distance.ts
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: underscore: module target with `_` resolves (was 0 before the escape clause) nodes=1
+  ok: underscore: and is NOT declared absent against the project absent=false available=1
+  ok: underscore: the module's own file is returned src/my_mod/deep.ts
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: underscore: a snake_case feature target resolves (was 0 before) nodes=1
+  ok: underscore: the named symbol is in the answer ["deep_lookup"]
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: underscore: file scope resolves it by equality as well 1
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: underscore: a different spelling does not match `my_mod` [negative] src/myXmod matched
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: percent: a module whose NAME contains % and _ resolves nodes=1
+  ok: percent: the symbol under that directory is returned src/50%_util/mod.ts
+  ok: percent: the answer is not an absence note about an existing module [negative]
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: percent is literal: `src/util%` matches nothing nodes=0
+  ok: percent is literal: the miss is declared with the target verbatim [negative] no indexed symbol matches scope=module target="src/util%" — absence declared, never guessed
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: percent is literal: `100%` matches the docstring that contains it nodes=1
+  ok: percent is literal: the docstring's symbol is the one returned src/pricing.py
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: percent is literal: `1%0` does not match `100%` (a wildcard would) [negative] nodes=0
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: backslash: a target containing the escape character does not throw no result
+  ok: backslash: and does not widen into a match (the escape character is itself escapable) [negative] nodes=0
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+[INFO] [20:32:56] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:56] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: trailing slash: a directory target with a trailing slash behaves like one without 1
+V6: VERIFIED (21/21 passed, 5 negatives)

@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\", \"message\" }",
+      "detail": "{ \"main\", \"prefix\", \"greet\", \"message\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "svelte",
   "raw": {
     "definition": {
@@ -86,17 +86,17 @@
                 "line": 1
               },
               "start": {
-                "character": 12,
+                "character": 4,
                 "line": 1
               }
             },
             "selectionRange": {
               "end": {
-                "character": 20,
+                "character": 10,
                 "line": 1
               },
               "start": {
-                "character": 12,
+                "character": 4,
                 "line": 1
               }
             }
@@ -143,8 +143,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 11
+            "character": 18,
+            "line": 10
           },
           "start": {
             "character": 0,
@@ -153,8 +153,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 11
+            "character": 18,
+            "line": 10
           },
           "start": {
             "character": 0,
@@ -170,7 +170,7 @@
           "notIndexed": false
         },
         "detail": "message",
-        "kind": 2,
+        "kind": 14,
         "name": "message",
         "range": {
           "end": {
@@ -230,6 +230,8 @@
           "lineStart": 8,
           "name": "message",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "message",
@@ -299,7 +301,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:18.385Z",
-    "contentSha256": "0c6a72baadab04f2f06e9b7affedc73056bd32de2f4e4e9db9db1d616ca8d436"
+    "sealedAt": "2026-12-19T03:19:14.182Z",
+    "contentSha256": "dd4bca8b5fdbc5541c0330a1922dc8ade714c9c95bd22f5498f9a886803b6d7a"
   }
 }

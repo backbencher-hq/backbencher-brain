@@ -1,7 +1,7 @@
 {
   "gate": "M60.J1",
-  "at": "2026-09-25T16:13:28.402Z",
-  "atCommit": "d09934d98a74c0e4bfd3b31e55616cbc994dcddd",
+  "at": "2026-12-18T11:57:59.953Z",
+  "atCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "issues": {
     "739": "java bare member reads — FIXED+CLOSED (3256a83e: fixture+2 mutants, lane 39/39)",
     "740": "kotlin member reads — FIXED+CLOSED (29f0c1e5: fixture+3 mutants, kotlinx lane 100/0/0)",
@@ -10,23 +10,12 @@
   },
   "familyVerdict": "not-closed",
   "familyConditions": {
-    "foldersClosed": true,
+    "foldersClosed": false,
     "analyzersCommitted": true,
     "cellsAlive": true,
-    "trackerClean": false,
+    "trackerClean": true,
     "foldPresent": true
   },
-  "openIssues": [
-    {
-      "number": 926,
-      "title": "groovy: .gsp templates were routed to the Groovy grammar (39/39 = 100% unparseable) — the sibling of #913",
-      "why": "language:groovy"
-    },
-    {
-      "number": 924,
-      "title": "M60 name surface: a quoted identifier's quoting syntax is published as part of the name (kotlin/scala/zig), and payloads and expressions are published as names (haskell/elixir/cpp/scala)",
-      "why": "language:kotlin"
-    }
-  ],
-  "verdict": "open"
+  "openIssues": [],
+  "verdict": "complete"
 }

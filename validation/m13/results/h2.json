@@ -44,12 +44,12 @@
     {
       "name": "verbose=true: per-language breakdown present",
       "pass": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationships=2 imports=0 syntaxErrors=0\nfreshness: 1 fresh / 1 of 2 stale / 0 missing (2/2"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces "
     },
     {
       "name": "verbose=true: stale file names present",
       "pass": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationships=2 imports=0 syntaxErrors=0\nfreshness: 1 fresh / 1 of 2 stale / 0 missing (2/2"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces "
     },
     {
       "name": "verbose=true: missing file line present",
@@ -65,23 +65,23 @@
       "name": "verbose=false: NO per-language breakdown leaks [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationships=2 imports=0 syntaxErrors=0\nfreshness:"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the integrity battery did not run, so nothing "
     },
     {
       "name": "verbose=false: NO stale-file names leak [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationships=2 imports=0 syntaxErrors=0\nfreshness:"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the integrity battery did not run, so nothing "
     },
     {
       "name": "verbose=false: report still carries the standard health summary",
       "pass": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationshi"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the in"
     },
     {
       "name": "handler: verbose=true output includes the breakdown",
       "pass": true,
-      "detail": "project: /tmp/bb-health-verbose-q9NTEG\nprojectId: ed07617c9b6288501581a8b8a034126d5628452b\nfiles=2 symbols=2 relationships=2 imports=0 syntaxErrors=0\nfreshness:"
+      "detail": "project: /tmp/bb-health-verbose-GQyzk4\nprojectId: f5b1e4fa26ad61204fa3d769dca612609e45a293\nhealth: UNDETERMINED — the integrity battery did not run, so nothing "
     }
   ],
   "negativeCases": 2,
@@ -97,5 +97,5 @@
   "limitations": [
     "The stale-file name list reflects the sampled freshness check (default sampled mode), which is the advertised behavior."
   ],
-  "generatedAt": "2026-11-05T04:13:21.676Z"
+  "generatedAt": "2026-12-18T06:23:45.159Z"
 }

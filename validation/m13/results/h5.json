@@ -40,33 +40,33 @@
     {
       "name": "CLI: health reports counts",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "CLI: health reports freshness line",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "CLI: verbose adds the language breakdown",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5 imports=0 syntaxErr"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integrity battery did not "
     },
     {
       "name": "CLI: default output does NOT leak the verbose breakdown [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5 imports=0 syntaxErr"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integrity battery did not "
     },
     {
       "name": "MCP: health reports counts",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "MCP: integrity report present",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-b0P02R\nprojectId: 582bf624414f7936f889d2e7849dabaf3c9af893\nfiles=5 symbols=5 relationships=5 imports=0 syntaxErr"
+      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNHEALTHY\nfiles=5 symbols=5 relationships=5 i"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): files count matches DB",
@@ -76,7 +76,7 @@
     {
       "name": "corpus rake/lib/rake (Ruby): symbols count matches DB",
       "pass": true,
-      "detail": "report=496 db=496"
+      "detail": "report=592 db=592"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): freshness totals consistent",
@@ -101,7 +101,7 @@
     {
       "name": "corpus rebar3/apps (Erlang): symbols count matches DB",
       "pass": true,
-      "detail": "report=4832 db=4832"
+      "detail": "report=4833 db=4833"
     },
     {
       "name": "corpus rebar3/apps (Erlang): freshness totals consistent",
@@ -111,7 +111,7 @@
     {
       "name": "corpus rebar3/apps (Erlang): embedding totals consistent",
       "pass": true,
-      "detail": "total=200"
+      "detail": "total=0"
     },
     {
       "name": "corpus rebar3/apps (Erlang): schema version is a positive number",
@@ -126,7 +126,7 @@
     {
       "name": "corpus go-tools/go/analysis/passes (Go): symbols count matches DB",
       "pass": true,
-      "detail": "report=3303 db=3303"
+      "detail": "report=3375 db=3375"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): freshness totals consistent",
@@ -136,7 +136,7 @@
     {
       "name": "corpus go-tools/go/analysis/passes (Go): embedding totals consistent",
       "pass": true,
-      "detail": "total=370"
+      "detail": "total=79"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): schema version is a positive number",
@@ -158,5 +158,5 @@
   "limitations": [
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is M14."
   ],
-  "generatedAt": "2026-11-05T04:13:13.440Z"
+  "generatedAt": "2026-12-18T10:25:52.976Z"
 }

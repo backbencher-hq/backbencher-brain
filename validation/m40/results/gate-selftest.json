@@ -1,12 +1,12 @@
 {
-  "status": "verified",
-  "currentCommit": "48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7",
+  "status": "blocked",
+  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-gate-selftest.ts",
-  "generatedAt": "2026-09-05T02:50:12.705Z",
-  "passed": 9,
-  "failed": 0,
-  "negativeCases": 9,
+  "generatedAt": "2026-12-18T11:12:17.242Z",
+  "passed": 8,
+  "failed": 1,
+  "negativeCases": 8,
   "gates": [
     {
       "code": "A1",
@@ -17,8 +17,9 @@
     {
       "code": "A2",
       "script": "verify-a2-bounded-post.ts",
-      "controlPassed": true,
-      "mutationBit": true
+      "controlPassed": false,
+      "mutationBit": null,
+      "error": "control failed on clean world"
     },
     {
       "code": "A3",
@@ -63,10 +64,5 @@
       "mutationBit": true
     }
   ],
-  "residueClean": true,
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:48.488Z",
-    "contentSha256": "2891a7842e076d25b06dd9eb9f4fa5a0ebe379f1a62c4407ef01a42498ffec7b"
-  }
+  "residueClean": true
 }

@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "806d23fb34709b899897d4657d9758a12d1b1a22",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-a3-flag-semantics.ts",
   "evidenceFile": "A3.json",
-  "generatedAt": "2026-11-11T04:06:27.158Z",
+  "generatedAt": "2026-12-18T11:38:46.722Z",
   "passed": 32,
   "failed": 0,
   "negativeCases": 2,

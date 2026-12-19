@@ -1,0 +1,18 @@
+answer: Exact name match in the AST index (`CookieTracker`, a struct):
+
+`CookieTracker` is a symbol in this project (struct). Matched by NAME, not by similarity — this is an exact lookup, so what follows is its neighbours, not better matches.
+
+
+If you meant to look a NAME up rather than ask about behaviour, `bb_search` is the dedicated door for that: it queries the symbol index directly (exact, prefix and substring name matching) and returns the symbol's own source. This answer came from that same index by exact name, so the two agree here — the difference is that `bb_search` is built for lookup and this tool is built for questions.
+
+
+confidence: 0.9 (exact name lookup, not a similarity claim)
+
+1. modules/http_proxy/http_proxy_base_cookietracker.go:13
+   CookieTracker
+
+[retrieval: method=exact-name, queryModel=name-lookup, indexModel=name-lookup, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=20% (11287/55829 across all models), neighbourScanReason=embedding-timeout, scanned=0/20000, candidates=0, embeddingTimeout=2000ms (fell back to keyword-fallback)]
+
+[bounds: returned=1, totalMatches=1, truncated=false]
+
+[provenance: indexed via quick-answer@intelligence (retrieval)]

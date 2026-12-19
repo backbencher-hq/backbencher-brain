@@ -5,8 +5,8 @@
   "title": "index aspnetcore and paperclip source subsets - explicit finalization scope + time/memory",
   "verified": false,
   "checks": 2,
-  "passed": 0,
-  "failed": 2,
+  "passed": 1,
+  "failed": 1,
   "measured": {
     "skipped": "the corpora are absent on this machine"
   },
@@ -17,5 +17,5 @@
     "Peak RSS is required for ASP.NET slices; the separate Paperclip full-finalization control records both runner and /usr/bin/time RSS, but it does not substitute for missing ASP.NET slice RSS.",
     "The DB lives in the local brain store for each project; counts are read at verify time, not hardcoded."
   ],
-  "generatedAt": "2026-10-12T02:09:59.851Z"
+  "generatedAt": "2026-12-18T10:39:54.430Z"
 }

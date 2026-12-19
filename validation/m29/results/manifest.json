@@ -3,7 +3,7 @@
   "milestone": "M29",
   "githubMilestone": 29,
   "title": "M29: Precision Waves (IDE v5)",
-  "status": "closed",
+  "status": "open",
   "authority": "docs/m29/M29-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "evidencePolicy": {
@@ -31,7 +31,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 69,
@@ -58,7 +58,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-wave-protocol.ts",
         "evidenceFile": "R1.json",
         "passed": 36,
@@ -86,7 +86,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-wave-execution.ts",
         "evidenceFile": "R2.json",
         "passed": 430,
@@ -110,7 +110,7 @@
       "code": "R3",
       "githubIssue": 538,
       "tool": "giant-repo-budgets",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Hover/navigation latency on M19-scale corpora (intellij-community subsets etc.) through the IDE stack where feasible; results recorded with machine + corpus revision. Any budget miss is a filed defect, not a footnote.",
       "acceptanceCriteria": [
         "Measured percentiles on named corpora + revisions",
@@ -123,13 +123,13 @@
         "Limitations declared"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "status": "known-gap",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-giant-repo.ts",
         "evidenceFile": "R3-verify.json",
-        "passed": 28,
-        "failed": 0,
-        "blockedReason": "R2: relevant inputs unchanged since the evidence run: evidence=9d7fddc418d241e2ebc4ccd978833a7fd41da0c4 vs current=d6c2e204b484750be21a5d13121a0a3a4e9f007a — re-run giant-repo-budget.ts --reuse to refresh",
+        "passed": 24,
+        "failed": 3,
+        "blockedReason": "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD 3f034b67",
         "negativeCases": 6
       }
     },
@@ -151,7 +151,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-precision-ledger.ts",
         "evidenceFile": "R4-verify.json",
         "passed": 22,
@@ -181,7 +181,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-precision-improvements.ts",
         "evidenceFile": "R5-verify.json",
         "passed": 20,
@@ -210,7 +210,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-wave-harness.ts",
         "evidenceFile": "V1-verify.json",
         "passed": 14,
@@ -240,7 +240,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m29/verify-m29-docs.ts",
         "evidenceFile": "D1-verify.json",
         "passed": 13,
@@ -283,7 +283,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:21:04.758Z",
-    "contentSha256": "20b0eb100217459e9b9a7cc8be934b6c551777fd17f7f783071462f2de125034"
+    "sealedAt": "2026-12-19T04:21:23.468Z",
+    "contentSha256": "8e2f89d1fd5c3bb605161d699ba717a9e4c0a4102695e36d9368485a6c6c443e"
   }
 }

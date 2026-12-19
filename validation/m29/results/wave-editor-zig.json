@@ -31,7 +31,7 @@
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 3,\n      line = 16\n    },\n    start = {\n      character = 2,\n      line = 13\n    }\n  },\n  uri = \"file:///home/is",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 5,\n      line = 16\n    },\n    start = {\n      character = 4,\n      line = 13\n    }\n  },\n  uri = \"file:///home/is",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"std\", \"Greeter\", \"main\", \"CONSTANT\" }",
+      "detail": "{ \"std\", \"Greeter\", \"items\", \"init\", \"greet\", \"main\", \"CONSTANT\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,17 +51,17 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "zig",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 3,
+          "character": 5,
           "line": 16
         },
         "start": {
-          "character": 2,
+          "character": 4,
           "line": 13
         }
       },
@@ -76,26 +76,26 @@
           "notIndexed": false
         },
         "detail": "std",
-        "kind": 2,
+        "kind": 14,
         "name": "std",
         "range": {
           "end": {
-            "character": 25,
+            "character": 27,
             "line": 4
           },
           "start": {
-            "character": 48,
-            "line": 2
+            "character": 0,
+            "line": 4
           }
         },
         "selectionRange": {
           "end": {
-            "character": 25,
+            "character": 27,
             "line": 4
           },
           "start": {
-            "character": 48,
-            "line": 2
+            "character": 0,
+            "line": 4
           }
         }
       },
@@ -113,21 +113,21 @@
             "name": "items",
             "range": {
               "end": {
-                "character": 27,
+                "character": 29,
                 "line": 7
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 7
               }
             },
             "selectionRange": {
               "end": {
-                "character": 27,
+                "character": 9,
                 "line": 7
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 7
               }
             }
@@ -144,21 +144,21 @@
             "name": "init",
             "range": {
               "end": {
-                "character": 3,
+                "character": 5,
                 "line": 11
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 9
               }
             },
             "selectionRange": {
               "end": {
-                "character": 3,
+                "character": 5,
                 "line": 11
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 9
               }
             }
@@ -175,21 +175,21 @@
             "name": "greet",
             "range": {
               "end": {
-                "character": 3,
+                "character": 5,
                 "line": 16
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 13
               }
             },
             "selectionRange": {
               "end": {
-                "character": 3,
+                "character": 5,
                 "line": 16
               },
               "start": {
-                "character": 2,
+                "character": 4,
                 "line": 13
               }
             }
@@ -205,22 +205,22 @@
         "name": "Greeter",
         "range": {
           "end": {
-            "character": 0,
+            "character": 2,
             "line": 17
           },
           "start": {
-            "character": 27,
-            "line": 4
+            "character": 0,
+            "line": 6
           }
         },
         "selectionRange": {
           "end": {
-            "character": 0,
+            "character": 2,
             "line": 17
           },
           "start": {
-            "character": 27,
-            "line": 4
+            "character": 0,
+            "line": 6
           }
         }
       },
@@ -236,22 +236,22 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 10,
-            "line": 22
+            "character": 1,
+            "line": 23
           },
           "start": {
-            "character": 2,
-            "line": 17
+            "character": 0,
+            "line": 19
           }
         },
         "selectionRange": {
           "end": {
-            "character": 10,
-            "line": 22
+            "character": 1,
+            "line": 23
           },
           "start": {
-            "character": 2,
-            "line": 17
+            "character": 0,
+            "line": 19
           }
         }
       },
@@ -263,26 +263,26 @@
           "notIndexed": false
         },
         "detail": "CONSTANT",
-        "kind": 2,
+        "kind": 14,
         "name": "CONSTANT",
         "range": {
           "end": {
-            "character": 27,
+            "character": 29,
             "line": 25
           },
           "start": {
-            "character": 1,
-            "line": 23
+            "character": 0,
+            "line": 25
           }
         },
         "selectionRange": {
           "end": {
-            "character": 27,
+            "character": 29,
             "line": 25
           },
           "start": {
-            "character": 1,
-            "line": 23
+            "character": 0,
+            "line": 25
           }
         }
       }
@@ -290,7 +290,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method greet(self: Greeter)\n```\n\ntype: unknown _(not resolved — the engine answered `void` at high confidence, but the tree shows no valueless return and no explicit void annotation — that answer means the grammar's return form was not recognized, so it is withheld)_\n\n**greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.zig:22](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A4%2C%22character%22%3A27%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/zig/main.zig:14](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D))_"
+        "value": "```\npublic method greet(self: Greeter)\n```\n\ntype: unknown _(not resolved — the engine answered `void` at high confidence, but the tree shows no valueless return and no explicit void annotation — that answer means the grammar's return form was not recognized, so it is withheld)_\n\n**greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.zig:22](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/zig/main.zig:14](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -303,13 +303,13 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A2%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A13%2C%22character%22%3A4%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
-          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A4%2C%22character%22%3A27%7D%5D)",
+          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A21%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
+          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fzig%2Fmain.zig%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
-            "character": 2,
+            "character": 4,
             "line": 13
           },
           "docComment": "",
@@ -324,6 +324,8 @@
           "lineStart": 14,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [
@@ -369,11 +371,11 @@
       },
       "range": {
         "end": {
-          "character": 3,
+          "character": 5,
           "line": 16
         },
         "start": {
-          "character": 2,
+          "character": 4,
           "line": 13
         }
       }
@@ -395,11 +397,11 @@
       {
         "range": {
           "end": {
-            "character": 3,
+            "character": 5,
             "line": 16
           },
           "start": {
-            "character": 2,
+            "character": 4,
             "line": 13
           }
         },
@@ -412,7 +414,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:05.175Z",
-    "contentSha256": "97fc81b2d27f064891eb6f7b94c90686558d18f0848ec99edcb250098622188f"
+    "sealedAt": "2026-12-19T03:18:58.888Z",
+    "contentSha256": "e25d419f0f44161b3c0a587246b3b7d183b7a85d5c9d868b97b7d4bb43e88e65"
   }
 }

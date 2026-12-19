@@ -1,0 +1,6 @@
+src/mcp/tools/bb_analyze/descriptor.ts(13,84): error TS2305: Module '"./contract"' has no exported member 'ANALYZE_MIN_DEPTH'.
+src/mcp/tools/bb_analyze/descriptor.ts(13,103): error TS2305: Module '"./contract"' has no exported member 'ANALYZE_MAX_DEPTH'.
+src/mcp/tools/bb_analyze/handler.ts(182,55): error TS2304: Cannot find name 'ANALYZE_MIN_DEPTH'.
+src/mcp/tools/bb_analyze/handler.ts(182,88): error TS2304: Cannot find name 'ANALYZE_MAX_DEPTH'.
+src/mcp/tools/bb_analyze/handler.ts(183,27): error TS2304: Cannot find name 'depthRefusal'.
+src/mcp/tools/bb_analyze/handler.ts(186,77): error TS2304: Cannot find name 'ANALYZE_DEFAULT_MAX_DEPTH'.

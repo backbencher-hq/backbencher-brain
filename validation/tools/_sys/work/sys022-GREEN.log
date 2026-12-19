@@ -1,0 +1,14 @@
+ok  : runner audits the declared gate set (--list-mismatched) exit 0 — exit 0
+ok  : the gate set is DERIVED from package.json and is non-trivial — 338
+ok  : an undeclared gate is REFUSED (exit 2), not launched blind — exit 2
+ok  : the runner LAUNCHES a gate when the build is fresh (not exit 3) — exit 1
+ok  : the runner reports the DECLARED runner it used
+ok  : precondition: writing a source file made the build STALE — could not make the build stale
+ok  : SYS-022: the runner REFUSES a gate when the build is stale (exit 3) — exit 3
+ok  : SYS-022: the refusal NAMES the staleness row
+ok  : SYS-022: the refusal says it is refusing
+ok  : SYS-022: the refusal tells the reader how to fix it (rebuild)
+ok  : the staleness probe left the tree as it was found (content AND mtime)
+ok  : the runner does not hardcode one runner for every gate (SYS-025 would be hidden)
+ok  : the runner derives its gate set rather than transcribing it
+SYS-022 RUNNER: GREEN (13 checks)

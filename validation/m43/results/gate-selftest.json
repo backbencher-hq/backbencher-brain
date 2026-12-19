@@ -1,30 +1,33 @@
 {
-  "status": "verified",
-  "currentCommit": "48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7",
+  "status": "blocked",
+  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-gate-selftest.ts",
-  "generatedAt": "2026-09-05T22:40:08.359Z",
-  "passed": 5,
-  "failed": 0,
-  "negativeCases": 5,
+  "generatedAt": "2026-12-18T11:35:30.340Z",
+  "passed": 2,
+  "failed": 4,
+  "negativeCases": 2,
   "gates": [
     {
       "code": "P1",
       "script": "script/m43/verify-p1-index-lock.ts",
       "controlPassed": true,
-      "mutationBit": true
+      "mutationBit": false,
+      "error": "anchor not found"
     },
     {
       "code": "A1",
       "script": "script/m43/verify-a1-mcp-auto-refresh.ts",
-      "controlPassed": true,
-      "mutationBit": true
+      "controlPassed": false,
+      "mutationBit": null,
+      "error": "control failed on clean world"
     },
     {
       "code": "A2",
       "script": "script/m43/verify-a2-cli-auto-refresh.ts",
-      "controlPassed": true,
-      "mutationBit": true
+      "controlPassed": false,
+      "mutationBit": null,
+      "error": "control failed on clean world"
     },
     {
       "code": "A3",
@@ -35,14 +38,16 @@
     {
       "code": "A4",
       "script": "script/m43/verify-a4-corpus.ts",
+      "controlPassed": false,
+      "mutationBit": null,
+      "error": "control failed on clean world"
+    },
+    {
+      "code": "T1",
+      "script": "script/m43/verify-arbiter-typecheck.ts",
       "controlPassed": true,
       "mutationBit": true
     }
   ],
-  "allProven": true,
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:48.552Z",
-    "contentSha256": "0aa80b494b80ab0cab8898cac29f20a3ea64caab37688e296ecea3e3c006d1bc"
-  }
+  "allProven": false
 }

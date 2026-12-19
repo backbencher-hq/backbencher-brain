@@ -21,17 +21,17 @@
       "ok": true
     },
     {
-      "detail": "```\npublic class users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n*",
+      "detail": "```\nclass users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**users*",
       "name": "S6: hover renders the symbol",
       "ok": true
     },
     {
-      "detail": "```\npublic class users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n*",
+      "detail": "```\nclass users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**users*",
       "name": "S6: hover carries evidence tier (contract §2)",
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 21,\n      line = 5\n    },\n    start = {\n      character = 16,\n      line = 5\n    }\n  },\n  uri = \"file:///home/is",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 23,\n      line = 5\n    },\n    start = {\n      character = 18,\n      line = 5\n    }\n  },\n  uri = \"file:///home/is",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main.sql\", \"wave\", \"users\", \"orders\", \"order_totals\" }",
+      "detail": "{ \"main.sql\", \"wave\", \"users\", \"id\", \"email\", \"display_name\", \"orders\", \"id\", \"user_id\", \"total_cents\", \"placed_at\", \"orders_by_user\", \"order_totals\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,17 +51,17 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "sql",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 21,
+          "character": 23,
           "line": 5
         },
         "start": {
-          "character": 16,
+          "character": 18,
           "line": 5
         }
       },
@@ -80,7 +80,7 @@
         "name": "main.sql",
         "range": {
           "end": {
-            "character": 18,
+            "character": 19,
             "line": 23
           },
           "start": {
@@ -90,7 +90,7 @@
         },
         "selectionRange": {
           "end": {
-            "character": 18,
+            "character": 19,
             "line": 23
           },
           "start": {
@@ -107,125 +107,31 @@
           "notIndexed": false
         },
         "detail": "main.sql::wave",
-        "kind": 2,
+        "kind": 3,
         "name": "wave",
         "range": {
           "end": {
-            "character": 16,
+            "character": 18,
             "line": 3
           },
           "start": {
-            "character": 12,
+            "character": 14,
             "line": 3
           }
         },
         "selectionRange": {
           "end": {
-            "character": 16,
+            "character": 18,
             "line": 3
           },
           "start": {
-            "character": 12,
+            "character": 14,
             "line": 3
           }
         }
       },
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:id:7",
-              "notIndexed": false
-            },
-            "detail": "main.sql::users.id",
-            "kind": 10,
-            "name": "id",
-            "range": {
-              "end": {
-                "character": 2,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 2,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:email:8",
-              "notIndexed": false
-            },
-            "detail": "main.sql::users.email",
-            "kind": 10,
-            "name": "email",
-            "range": {
-              "end": {
-                "character": 5,
-                "line": 7
-              },
-              "start": {
-                "character": 0,
-                "line": 7
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 5,
-                "line": 7
-              },
-              "start": {
-                "character": 0,
-                "line": 7
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:display_name:9",
-              "notIndexed": false
-            },
-            "detail": "main.sql::users.display_name",
-            "kind": 10,
-            "name": "display_name",
-            "range": {
-              "end": {
-                "character": 12,
-                "line": 8
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 12,
-                "line": 8
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            }
-          }
-        ],
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:users:6",
@@ -236,183 +142,120 @@
         "name": "users",
         "range": {
           "end": {
-            "character": 21,
+            "character": 23,
             "line": 5
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 5
           }
         },
         "selectionRange": {
           "end": {
-            "character": 21,
+            "character": 23,
             "line": 5
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 5
           }
         }
       },
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:id:13",
-              "notIndexed": false
-            },
-            "detail": "main.sql::orders.id",
-            "kind": 10,
-            "name": "id",
-            "range": {
-              "end": {
-                "character": 2,
-                "line": 12
-              },
-              "start": {
-                "character": 0,
-                "line": 12
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 2,
-                "line": 12
-              },
-              "start": {
-                "character": 0,
-                "line": 12
-              }
-            }
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:id:7",
+          "notIndexed": false
+        },
+        "detail": "main.sql::users.id",
+        "kind": 10,
+        "name": "id",
+        "range": {
+          "end": {
+            "character": 4,
+            "line": 6
           },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:user_id:14",
-              "notIndexed": false
-            },
-            "detail": "main.sql::orders.user_id",
-            "kind": 10,
-            "name": "user_id",
-            "range": {
-              "end": {
-                "character": 7,
-                "line": 13
-              },
-              "start": {
-                "character": 0,
-                "line": 13
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 7,
-                "line": 13
-              },
-              "start": {
-                "character": 0,
-                "line": 13
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:total_cents:15",
-              "notIndexed": false
-            },
-            "detail": "main.sql::orders.total_cents",
-            "kind": 10,
-            "name": "total_cents",
-            "range": {
-              "end": {
-                "character": 11,
-                "line": 14
-              },
-              "start": {
-                "character": 0,
-                "line": 14
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 11,
-                "line": 14
-              },
-              "start": {
-                "character": 0,
-                "line": 14
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:placed_at:16",
-              "notIndexed": false
-            },
-            "detail": "main.sql::orders.placed_at",
-            "kind": 10,
-            "name": "placed_at",
-            "range": {
-              "end": {
-                "character": 9,
-                "line": 15
-              },
-              "start": {
-                "character": 0,
-                "line": 15
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 9,
-                "line": 15
-              },
-              "start": {
-                "character": 0,
-                "line": 15
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:orders_by_user:19",
-              "notIndexed": false
-            },
-            "detail": "main.sql::orders.orders_by_user",
-            "kind": 2,
-            "name": "orders_by_user",
-            "range": {
-              "end": {
-                "character": 25,
-                "line": 18
-              },
-              "start": {
-                "character": 11,
-                "line": 18
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 25,
-                "line": 18
-              },
-              "start": {
-                "character": 11,
-                "line": 18
-              }
-            }
+          "start": {
+            "character": 2,
+            "line": 6
           }
-        ],
+        },
+        "selectionRange": {
+          "end": {
+            "character": 4,
+            "line": 6
+          },
+          "start": {
+            "character": 2,
+            "line": 6
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:email:8",
+          "notIndexed": false
+        },
+        "detail": "main.sql::users.email",
+        "kind": 10,
+        "name": "email",
+        "range": {
+          "end": {
+            "character": 7,
+            "line": 7
+          },
+          "start": {
+            "character": 2,
+            "line": 7
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 7,
+            "line": 7
+          },
+          "start": {
+            "character": 2,
+            "line": 7
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:display_name:9",
+          "notIndexed": false
+        },
+        "detail": "main.sql::users.display_name",
+        "kind": 10,
+        "name": "display_name",
+        "range": {
+          "end": {
+            "character": 14,
+            "line": 8
+          },
+          "start": {
+            "character": 2,
+            "line": 8
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 14,
+            "line": 8
+          },
+          "start": {
+            "character": 2,
+            "line": 8
+          }
+        }
+      },
+      {
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:orders:12",
@@ -423,22 +266,177 @@
         "name": "orders",
         "range": {
           "end": {
-            "character": 22,
+            "character": 24,
             "line": 11
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 11
           }
         },
         "selectionRange": {
           "end": {
-            "character": 22,
+            "character": 24,
             "line": 11
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 11
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:id:13",
+          "notIndexed": false
+        },
+        "detail": "main.sql::orders.id",
+        "kind": 10,
+        "name": "id",
+        "range": {
+          "end": {
+            "character": 4,
+            "line": 12
+          },
+          "start": {
+            "character": 2,
+            "line": 12
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 4,
+            "line": 12
+          },
+          "start": {
+            "character": 2,
+            "line": 12
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:user_id:14",
+          "notIndexed": false
+        },
+        "detail": "main.sql::orders.user_id",
+        "kind": 10,
+        "name": "user_id",
+        "range": {
+          "end": {
+            "character": 9,
+            "line": 13
+          },
+          "start": {
+            "character": 2,
+            "line": 13
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 9,
+            "line": 13
+          },
+          "start": {
+            "character": 2,
+            "line": 13
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:total_cents:15",
+          "notIndexed": false
+        },
+        "detail": "main.sql::orders.total_cents",
+        "kind": 10,
+        "name": "total_cents",
+        "range": {
+          "end": {
+            "character": 13,
+            "line": 14
+          },
+          "start": {
+            "character": 2,
+            "line": 14
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 13,
+            "line": 14
+          },
+          "start": {
+            "character": 2,
+            "line": 14
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:placed_at:16",
+          "notIndexed": false
+        },
+        "detail": "main.sql::orders.placed_at",
+        "kind": 10,
+        "name": "placed_at",
+        "range": {
+          "end": {
+            "character": 11,
+            "line": 15
+          },
+          "start": {
+            "character": 2,
+            "line": 15
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 11,
+            "line": 15
+          },
+          "start": {
+            "character": 2,
+            "line": 15
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "4e52e9e344483c176809011b4f08d7b3ea7b11f7:main.sql:orders_by_user:19",
+          "notIndexed": false
+        },
+        "detail": "main.sql::orders.orders_by_user",
+        "kind": 14,
+        "name": "orders_by_user",
+        "range": {
+          "end": {
+            "character": 27,
+            "line": 18
+          },
+          "start": {
+            "character": 13,
+            "line": 18
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 27,
+            "line": 18
+          },
+          "start": {
+            "character": 13,
+            "line": 18
           }
         }
       },
@@ -454,21 +452,21 @@
         "name": "order_totals",
         "range": {
           "end": {
-            "character": 27,
+            "character": 29,
             "line": 20
           },
           "start": {
-            "character": 15,
+            "character": 17,
             "line": 20
           }
         },
         "selectionRange": {
           "end": {
-            "character": 27,
+            "character": 29,
             "line": 20
           },
           "start": {
-            "character": 15,
+            "character": 17,
             "line": 20
           }
         }
@@ -477,7 +475,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic class users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**users** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: referenced by [orders](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A16%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [orders — main.sql:12 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A16%7D%5D)\n\n**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [display_name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D), [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/sql/main.sql:6](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D))_"
+        "value": "```\nclass users\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**users** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: referenced by [orders](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A18%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [orders — main.sql:12 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A18%7D%5D)\n\n**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [display_name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D), [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A7%2C%22character%22%3A2%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/sql/main.sql:6](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -490,13 +488,13 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A16%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22users%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A5%2C%22character%22%3A18%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: referenced by [orders](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A16%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
-          "containmentSection": "**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [display_name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D), [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)",
+          "connectedSection": "**connected**: referenced by [orders](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A18%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
+          "containmentSection": "**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [display_name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A8%2C%22character%22%3A2%7D%5D), [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A7%2C%22character%22%3A2%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
-            "character": 16,
+            "character": 18,
             "line": 5
           },
           "docComment": "",
@@ -510,10 +508,12 @@
           "lineStart": 6,
           "name": "users",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "main.sql::users",
-          "signature": "public class users",
+          "signature": "class users",
           "stale": false,
           "symbolType": "class",
           "typeLine": {
@@ -531,16 +531,16 @@
             "unresolved": 0
           },
           "usageCount": 1,
-          "usagesSection": "**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [orders — main.sql:12 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A16%7D%5D)"
+          "usagesSection": "**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [orders — main.sql:12 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fsql%2Fmain.sql%22%2C%22line%22%3A11%2C%22character%22%3A18%7D%5D)"
         }
       },
       "range": {
         "end": {
-          "character": 21,
+          "character": 23,
           "line": 5
         },
         "start": {
-          "character": 16,
+          "character": 18,
           "line": 5
         }
       }
@@ -549,11 +549,11 @@
       {
         "range": {
           "end": {
-            "character": 22,
+            "character": 24,
             "line": 11
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 11
           }
         },
@@ -562,11 +562,11 @@
       {
         "range": {
           "end": {
-            "character": 21,
+            "character": 23,
             "line": 5
           },
           "start": {
-            "character": 16,
+            "character": 18,
             "line": 5
           }
         },
@@ -579,7 +579,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:51.419Z",
-    "contentSha256": "21ac7dff2db4fe6619c46e5ed9d44329c74dbcb10ace5dd7f798a59011094939"
+    "sealedAt": "2026-12-19T03:19:44.693Z",
+    "contentSha256": "4090662c09f4ec5a7e726d209f0853802631de327747c5e47a1f7cc641ab6fb2"
   }
 }

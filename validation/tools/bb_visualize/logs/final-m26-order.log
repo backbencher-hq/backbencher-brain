@@ -1,0 +1,8 @@
+  rendered group order: ["graph/graph-engine.ts","intelligence/contracts.ts","(external)"]
+  ok  : the renderer puts the EXTERNAL bucket LAST when internal groups exist — first="graph/graph-engine.ts" last="(external)"
+  ok  : internal groups keep their own alphabetical order (only the external bucket moved) — internal order: ["graph/graph-engine.ts","intelligence/contracts.ts"]
+  ok  : the external bucket is still PRESENT — ordering must never hide a group — groups rendered: 3, external present: true
+  ok  : no row is dropped or duplicated by the reorder — stats.nodesRendered=13 dom rows=13 fixture=13
+  ok  : a graph with nothing but externals still shows them — order: ["(external)"]
+
+HUB GROUP ORDER: PASS

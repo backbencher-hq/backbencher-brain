@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "e3e4828096fd2073ad350b0a75e8d9669060bbe3fff29a010948ea9cbbe16d36",
-    "sealedAt": "2026-12-03T00:50:29.000Z"
+    "contentSha256": "b32871d302ea01d7070b06b1a1616a630607ed34375668e0b68d99d3656cd27e",
+    "sealedAt": "2026-12-19T06:38:15.000Z"
   },
   "checks": [
     {
@@ -60,7 +60,7 @@
     },
     {
       "description": "bash avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "otp:bash 3.6 ms/file",
+      "detail": "otp:bash 4.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "bash",
       "status": "pass"
@@ -134,7 +134,7 @@
     },
     {
       "description": "java avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "grails-core:java 10.9 ms/file",
+      "detail": "grails-core:java 5.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "java",
       "status": "pass"
@@ -253,8 +253,8 @@
       "status": "pass"
     },
     {
-      "description": "11 relationship kinds pinned by kotlin fixtures; 11 emitted and all accounted for",
-      "detail": "pinned: as_expression, callable_reference, calls, check_expression, compose_ui_tree, constructor_invocation, contains, coroutine_dispatch, declared_type, exported_declaration, exports, extends, implements, imported_declaration, imported_package_wildcard, imports, instantiates, object_literal, overrides, references, renders, return_type, type_alias, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
+      "description": "12 relationship kinds pinned by kotlin fixtures; 12 emitted and all accounted for",
+      "detail": "pinned: as_expression, callable_reference, calls, check_expression, compose_ui_tree, constructor_invocation, contains, coroutine_dispatch, declared_type, decorates, exported_declaration, exports, extends, implements, imported_declaration, imported_package_wildcard, imports, instantiates, object_literal, overrides, references, renders, return_type, type_alias, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "kotlin",
       "status": "pass"
@@ -282,7 +282,7 @@
     },
     {
       "description": "kotlin avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "Exposed:kotlin 41.8 ms/file",
+      "detail": "Exposed:kotlin 26.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "kotlin",
       "status": "pass"
@@ -327,8 +327,8 @@
       "status": "pass"
     },
     {
-      "description": "11 relationship kinds pinned by scala fixtures; 11 emitted and all accounted for",
-      "detail": "pinned: calls, cast_target, contains, declared_type, derives_type, exports, expression_use, extends, given_type, implements, imports, instanceof_check, instantiates, method_value, mixes_in, overrides, pattern_type, references, return_type, self_type, throw_target, throws_type, type_alias, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, uses",
+      "description": "12 relationship kinds pinned by scala fixtures; 12 emitted and all accounted for",
+      "detail": "pinned: calls, cast_target, contains, declared_type, decorates, derives_type, exports, expression_use, extends, given_type, implements, imports, instanceof_check, instantiates, method_value, mixes_in, overrides, pattern_type, references, return_type, self_type, throw_target, throws_type, type_alias, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, uses",
       "id": "section-b-relationship-kinds",
       "language": "scala",
       "status": "pass"
@@ -462,21 +462,21 @@
       "status": "pass"
     },
     {
-      "description": "javascript: 33 ruled, 24 pending owner",
+      "description": "javascript: 35 ruled, 23 pending owner",
       "id": "design-decisions-tracked",
       "language": "javascript",
       "status": "pass"
     },
     {
       "description": "every named node type classified (javascript)",
-      "detail": "118 types, 89 handled, 19 silent, 14 gaps, 57 decisions",
+      "detail": "118 types, 89 handled, 19 silent, 14 gaps, 58 decisions",
       "id": "section-a-structural",
       "language": "javascript",
       "status": "pass"
     },
     {
-      "description": "12 relationship kinds pinned by javascript fixtures; 12 emitted and all accounted for",
-      "detail": "pinned: calls, contains, decorates, exports, extends, imports, instanceof_check, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, imports, instantiates, mixes_in, overrides, references, renders, uses",
+      "description": "13 relationship kinds pinned by javascript fixtures; 13 emitted and all accounted for",
+      "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instanceof_check, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "javascript",
       "status": "pass"
@@ -504,7 +504,7 @@
     },
     {
       "description": "javascript avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "lodash:javascript 279.4 ms/file",
+      "detail": "lodash:javascript 205.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "javascript",
       "status": "pass"
@@ -652,7 +652,7 @@
     },
     {
       "description": "svelte avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "svelte:svelte 11.3 ms/file",
+      "detail": "svelte:svelte 13.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "svelte",
       "status": "pass"
@@ -684,14 +684,14 @@
       "status": "pass"
     },
     {
-      "description": "c: 11 ruled, 16 pending owner",
+      "description": "c: 16 ruled, 16 pending owner",
       "id": "design-decisions-tracked",
       "language": "c",
       "status": "pass"
     },
     {
       "description": "every named node type classified (c)",
-      "detail": "130 types, 25 handled, 105 silent, 0 gaps, 27 decisions",
+      "detail": "130 types, 25 handled, 105 silent, 0 gaps, 32 decisions",
       "id": "section-a-structural",
       "language": "c",
       "status": "pass"
@@ -758,14 +758,14 @@
       "status": "pass"
     },
     {
-      "description": "cpp: 12 ruled, 14 pending owner",
+      "description": "cpp: 15 ruled, 14 pending owner",
       "id": "design-decisions-tracked",
       "language": "cpp",
       "status": "pass"
     },
     {
       "description": "every named node type classified (cpp)",
-      "detail": "212 types, 44 handled, 148 silent, 0 gaps, 26 decisions",
+      "detail": "212 types, 46 handled, 145 silent, 0 gaps, 29 decisions",
       "id": "section-a-structural",
       "language": "cpp",
       "status": "pass"
@@ -832,21 +832,21 @@
       "status": "pass"
     },
     {
-      "description": "rust: 33 ruled, 10 pending owner",
+      "description": "rust: 33 ruled, 28 pending owner",
       "id": "design-decisions-tracked",
       "language": "rust",
       "status": "pass"
     },
     {
       "description": "every named node type classified (rust)",
-      "detail": "165 types, 43 handled, 122 silent, 0 gaps, 43 decisions",
+      "detail": "165 types, 45 handled, 120 silent, 0 gaps, 61 decisions",
       "id": "section-a-structural",
       "language": "rust",
       "status": "pass"
     },
     {
       "description": "14 relationship kinds pinned by rust fixtures; 14 emitted and all accounted for",
-      "detail": "pinned: calls, contains, declared_type, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, public_item, re_export, references, renders, trait_method_impl, use_import, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
+      "detail": "pinned: calls, contains, declared_type, decorates, exports, extends, extern_crate, field_access, implements, imports, instantiates, mixes_in, module_declaration, overrides, part_of, public_item, re_export, references, renders, trait_method_impl, use_import, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "rust",
       "status": "pass"
@@ -913,14 +913,14 @@
     },
     {
       "description": "every named node type classified (go)",
-      "detail": "105 types, 40 handled, 68 silent, 3 gaps, 61 decisions",
+      "detail": "106 types, 41 handled, 68 silent, 3 gaps, 61 decisions",
       "id": "section-a-structural",
       "language": "go",
       "status": "pass"
     },
     {
       "description": "12 relationship kinds pinned by go fixtures; 12 emitted and all accounted for",
-      "detail": "pinned: calls, contains, declared_type, exports, extends, go_channel_operation, go_composite_literal_construction, go_exported_identifier, go_function_call, go_instantiation, go_interface_embedding, go_interface_implementation, go_method_promotion_shadowing, go_package_scope_call, go_package_scope_instantiation, go_selector_use, go_struct_embedding, go_template_render, identifier_usage, implements, imports, instantiates, mixes_in, overrides, references, renders, return_type, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
+      "detail": "pinned: calls, contains, declared_type, exports, extends, go_builtin_type_argument, go_channel_operation, go_composite_literal_construction, go_exported_identifier, go_function_call, go_import_spec, go_instantiation, go_interface_embedding, go_interface_implementation, go_interface_method, go_method_on_receiver, go_method_promotion_shadowing, go_package_scope_call, go_package_scope_instantiation, go_selector_use, go_struct_embedding, go_struct_field, go_template_render, go_type_argument, go_type_assertion, go_type_switch_case, identifier_usage, implements, imports, instantiates, mixes_in, overrides, references, renders, return_type, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "go",
       "status": "pass"
@@ -1042,6 +1042,154 @@
       "status": "pass"
     },
     {
+      "description": "csharp: every named node type classified",
+      "id": "inventory-fully-classified",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "csharp: 0 confirmed gaps declared",
+      "id": "gap-list-present",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "csharp: 11 ruled, 3 pending owner",
+      "id": "design-decisions-tracked",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "every named node type classified (csharp)",
+      "detail": "217 types, 52 handled, 165 silent, 0 gaps, 14 decisions",
+      "id": "section-a-structural",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "12 relationship kinds pinned by csharp fixtures; 12 emitted and all accounted for",
+      "detail": "pinned: assembly_public_surface, calls, contains, csharp_field_access, declared_type, decorates, exports, extends, identifier_usage, implements, imports, instantiates, method_override, overrides, references, renders, return_type, uses, using_import, using_type_argument; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
+      "id": "section-b-relationship-kinds",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "Matrix 1b payload rows pinned for csharp (3)",
+      "detail": "complexity, parameters, visibility",
+      "id": "section-c-payload-matrix",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": ">=2 distinct evidenceClass values pinned by fixtures",
+      "detail": "5 tier(s) pinned: import_based, inferred, reference_qualified, structural, usage_contextual",
+      "id": "section-d-evidence-tiers",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "powershell:csharp at corpus floor (missing 0, unexplained 0)",
+      "detail": "floor powershell:csharp: missing=0, unexplained=0 (differential-baseline.json)",
+      "id": "section-e-differential",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "csharp avgMsPerFile recorded (F9 gate enforces budget)",
+      "detail": "powershell:csharp 115.1 ms/file",
+      "id": "section-f-perf-budget",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "csharp analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
+      "detail": "docs/analyzers/csharp.md + head comment present",
+      "id": "section-g-docs",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "cross-language consistency checks all pass",
+      "detail": "12 checks pass",
+      "id": "section-h-cross-language",
+      "language": "csharp",
+      "status": "pass"
+    },
+    {
+      "description": "dart: every named node type classified",
+      "id": "inventory-fully-classified",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "dart: 0 confirmed gaps declared",
+      "id": "gap-list-present",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "dart: 10 ruled, 29 pending owner",
+      "id": "design-decisions-tracked",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "every named node type classified (dart)",
+      "detail": "221 types, 114 handled, 106 silent, 0 gaps, 39 decisions",
+      "id": "section-a-structural",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "13 relationship kinds pinned by dart fixtures; 13 emitted and all accounted for",
+      "detail": "pinned: annotation, calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
+      "id": "section-b-relationship-kinds",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "Matrix 1b payload rows pinned for dart (3)",
+      "detail": "complexity, parameters, visibility",
+      "id": "section-c-payload-matrix",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": ">=2 distinct evidenceClass values pinned by fixtures",
+      "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
+      "id": "section-d-evidence-tiers",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "sampleapp:dart at corpus floor (missing 0, unexplained 0)",
+      "detail": "floor sampleapp:dart: missing=0, unexplained=0 (differential-baseline.json)",
+      "id": "section-e-differential",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "dart avgMsPerFile recorded (F9 gate enforces budget)",
+      "detail": "sampleapp:dart 91.7 ms/file",
+      "id": "section-f-perf-budget",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "dart analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
+      "detail": "docs/analyzers/dart.md + head comment present",
+      "id": "section-g-docs",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
+      "description": "cross-language consistency checks all pass",
+      "detail": "12 checks pass",
+      "id": "section-h-cross-language",
+      "language": "dart",
+      "status": "pass"
+    },
+    {
       "description": "swift: every named node type classified",
       "id": "inventory-fully-classified",
       "language": "swift",
@@ -1067,8 +1215,8 @@
       "status": "pass"
     },
     {
-      "description": "11 relationship kinds pinned by swift fixtures; 11 emitted and all accounted for",
-      "detail": "pinned: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
+      "description": "12 relationship kinds pinned by swift fixtures; 12 emitted and all accounted for",
+      "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "swift",
       "status": "pass"
@@ -1096,7 +1244,7 @@
     },
     {
       "description": "swift avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "swift-nio:swift 38.8 ms/file",
+      "detail": "swift-nio:swift 54.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "swift",
       "status": "pass"
@@ -1202,21 +1350,21 @@
       "status": "pass"
     },
     {
-      "description": "php: 17 ruled, 25 pending owner",
+      "description": "php: 17 ruled, 29 pending owner",
       "id": "design-decisions-tracked",
       "language": "php",
       "status": "pass"
     },
     {
       "description": "every named node type classified (php)",
-      "detail": "159 types, 66 handled, 93 silent, 5 gaps, 42 decisions",
+      "detail": "159 types, 67 handled, 92 silent, 5 gaps, 46 decisions",
       "id": "section-a-structural",
       "language": "php",
       "status": "pass"
     },
     {
-      "description": "12 relationship kinds pinned by php fixtures; 12 emitted and all accounted for",
-      "detail": "pinned: calls, contains, declared_type, define_call, exports, extends, implements, imports, include_path, instantiates, mixes_in, overrides, part_of, references, return_type, use_clause, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, uses",
+      "description": "13 relationship kinds pinned by php fixtures; 13 emitted and all accounted for",
+      "detail": "pinned: calls, contains, declared_type, decorates, define_call, exports, extends, implements, imports, include_path, instantiates, mixes_in, overrides, part_of, references, return_type, use_clause, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, uses",
       "id": "section-b-relationship-kinds",
       "language": "php",
       "status": "pass"
@@ -1230,7 +1378,7 @@
     },
     {
       "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
+      "detail": "4 tier(s) pinned: import_based, inferred, structural, usage_contextual",
       "id": "section-d-evidence-tiers",
       "language": "php",
       "status": "pass"
@@ -1244,7 +1392,7 @@
     },
     {
       "description": "php avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "phpunit:php 8.7 ms/file",
+      "detail": "phpunit:php 5.1 ms/file",
       "id": "section-f-perf-budget",
       "language": "php",
       "status": "pass"
@@ -1276,14 +1424,14 @@
       "status": "pass"
     },
     {
-      "description": "ruby: 26 ruled, 0 pending owner",
+      "description": "ruby: 26 ruled, 27 pending owner",
       "id": "design-decisions-tracked",
       "language": "ruby",
       "status": "pass"
     },
     {
       "description": "every named node type classified (ruby)",
-      "detail": "136 types, 120 handled, 12 silent, 0 gaps, 26 decisions",
+      "detail": "136 types, 120 handled, 12 silent, 0 gaps, 53 decisions",
       "id": "section-a-structural",
       "language": "ruby",
       "status": "pass"
@@ -1350,14 +1498,14 @@
       "status": "pass"
     },
     {
-      "description": "python: 6 ruled, 28 pending owner",
+      "description": "python: 6 ruled, 47 pending owner",
       "id": "design-decisions-tracked",
       "language": "python",
       "status": "pass"
     },
     {
       "description": "every named node type classified (python)",
-      "detail": "125 types, 70 handled, 65 silent, 0 gaps, 34 decisions",
+      "detail": "125 types, 70 handled, 65 silent, 0 gaps, 53 decisions",
       "id": "section-a-structural",
       "language": "python",
       "status": "pass"
@@ -1418,20 +1566,20 @@
       "status": "pass"
     },
     {
-      "description": "haskell: 10 confirmed gaps declared",
+      "description": "haskell: 16 confirmed gaps declared",
       "id": "gap-list-present",
       "language": "haskell",
       "status": "pass"
     },
     {
-      "description": "haskell: 11 ruled, 0 pending owner",
+      "description": "haskell: 11 ruled, 7 pending owner",
       "id": "design-decisions-tracked",
       "language": "haskell",
       "status": "pass"
     },
     {
       "description": "every named node type classified (haskell)",
-      "detail": "176 types, 54 handled, 86 silent, 10 gaps, 11 decisions",
+      "detail": "176 types, 54 handled, 86 silent, 16 gaps, 18 decisions",
       "id": "section-a-structural",
       "language": "haskell",
       "status": "pass"
@@ -1614,7 +1762,7 @@
     },
     {
       "description": "xml avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "grails-core:xml 3.1 ms/file",
+      "detail": "grails-core:xml 2.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "xml",
       "status": "pass"
@@ -1688,7 +1836,7 @@
     },
     {
       "description": "make avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "redis:make 5.8 ms/file",
+      "detail": "redis:make 4.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "make",
       "status": "pass"
@@ -1762,7 +1910,7 @@
     },
     {
       "description": "perl avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "mojo:perl 17 ms/file",
+      "detail": "mojo:perl 34.3 ms/file",
       "id": "section-f-perf-budget",
       "language": "perl",
       "status": "pass"
@@ -1836,7 +1984,7 @@
     },
     {
       "description": "css avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "svelte:css 6.4 ms/file",
+      "detail": "svelte:css 3.3 ms/file",
       "id": "section-f-perf-budget",
       "language": "css",
       "status": "pass"
@@ -2164,14 +2312,14 @@
       "status": "pass"
     },
     {
-      "description": "scss: 0 ruled, 0 pending owner",
+      "description": "scss: 0 ruled, 3 pending owner",
       "id": "design-decisions-tracked",
       "language": "scss",
       "status": "pass"
     },
     {
       "description": "every named node type classified (scss)",
-      "detail": "86 types, 16 handled, 70 silent, 0 gaps, 0 decisions",
+      "detail": "86 types, 16 handled, 70 silent, 0 gaps, 3 decisions",
       "id": "section-a-structural",
       "language": "scss",
       "status": "pass"
@@ -2312,14 +2460,14 @@
       "status": "pass"
     },
     {
-      "description": "clojure: 32 ruled, 1 pending owner",
+      "description": "clojure: 32 ruled, 3 pending owner",
       "id": "design-decisions-tracked",
       "language": "clojure",
       "status": "pass"
     },
     {
       "description": "every named node type classified (clojure)",
-      "detail": "37 types, 16 handled, 21 silent, 0 gaps, 33 decisions",
+      "detail": "37 types, 16 handled, 21 silent, 0 gaps, 35 decisions",
       "id": "section-a-structural",
       "language": "clojure",
       "status": "pass"
@@ -2371,376 +2519,6 @@
       "detail": "12 checks pass",
       "id": "section-h-cross-language",
       "language": "clojure",
-      "status": "pass"
-    },
-    {
-      "description": "html: every named node type classified",
-      "id": "inventory-fully-classified",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "html: 0 confirmed gaps declared",
-      "id": "gap-list-present",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "html: 1 ruled, 0 pending owner",
-      "id": "design-decisions-tracked",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "every named node type classified (html)",
-      "detail": "21 types, 14 handled, 6 silent, 0 gaps, 1 decisions",
-      "id": "section-a-structural",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "13 relationship kinds pinned by html fixtures; 13 emitted and all accounted for",
-      "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
-      "id": "section-b-relationship-kinds",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "Matrix 1b payload rows pinned for html (2)",
-      "detail": "complexity, visibility",
-      "id": "section-c-payload-matrix",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
-      "id": "section-d-evidence-tiers",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "otp:html at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor otp:html: missing=0, unexplained=0 (differential-baseline.json)",
-      "id": "section-e-differential",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "html avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "otp:html 1.8 ms/file",
-      "id": "section-f-perf-budget",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "html analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
-      "detail": "docs/analyzers/history/html-lane-notes.md, docs/analyzers/html.md + head comment present",
-      "id": "section-g-docs",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "cross-language consistency checks all pass",
-      "detail": "12 checks pass",
-      "id": "section-h-cross-language",
-      "language": "html",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp: every named node type classified",
-      "id": "inventory-fully-classified",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp: 5 confirmed gaps declared",
-      "id": "gap-list-present",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp: 9 ruled, 10 pending owner",
-      "id": "design-decisions-tracked",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "every named node type classified (fsharp)",
-      "detail": "198 types, 62 handled, 127 silent, 5 gaps, 19 decisions",
-      "id": "section-a-structural",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "11 relationship kinds pinned by fsharp fixtures; 11 emitted and all accounted for",
-      "detail": "pinned: attribute_application, calls, contains, declared_type, exports, extends, implements, imports, instantiates, interface_member_implementation, module_alias, open_directive, overrides, part_directive, part_of, references, resource_directive, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, part_of, references, uses",
-      "id": "section-b-relationship-kinds",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "Matrix 1b payload rows pinned for fsharp (0)",
-      "detail": "",
-      "id": "section-c-payload-matrix",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "4 tier(s) pinned: import_based, reference_qualified, structural, usage_contextual",
-      "id": "section-d-evidence-tiers",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp:csharp at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor fsharp:csharp: missing=0, unexplained=0 (differential-baseline.json)",
-      "id": "section-e-differential",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "fsharp:csharp 39.8 ms/file",
-      "id": "section-f-perf-budget",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "fsharp analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
-      "detail": "docs/analyzers/fsharp.md + head comment present",
-      "id": "section-g-docs",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "cross-language consistency checks all pass",
-      "detail": "12 checks pass",
-      "id": "section-h-cross-language",
-      "language": "fsharp",
-      "status": "pass"
-    },
-    {
-      "description": "elixir: every named node type classified",
-      "id": "inventory-fully-classified",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "elixir: 0 confirmed gaps declared",
-      "id": "gap-list-present",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "elixir: 27 ruled, 0 pending owner",
-      "id": "design-decisions-tracked",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "every named node type classified (elixir)",
-      "detail": "47 types, 22 handled, 25 silent, 0 gaps, 27 decisions",
-      "id": "section-a-structural",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "10 relationship kinds pinned by elixir fixtures; 10 emitted and all accounted for",
-      "detail": "pinned: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses; emitted: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses",
-      "id": "section-b-relationship-kinds",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "Matrix 1b payload rows pinned for elixir (2)",
-      "detail": "complexity, parameters",
-      "id": "section-c-payload-matrix",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "5 tier(s) pinned: import_based, reference_qualified, struct_field_read, structural, usage_contextual",
-      "id": "section-d-evidence-tiers",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "elixir:elixir at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor elixir:elixir: missing=0, unexplained=0 (differential-baseline.json)",
-      "id": "section-e-differential",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "elixir avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "elixir:elixir 20.1 ms/file",
-      "id": "section-f-perf-budget",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "elixir analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
-      "detail": "docs/analyzers/elixir.md + head comment present",
-      "id": "section-g-docs",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "cross-language consistency checks all pass",
-      "detail": "12 checks pass",
-      "id": "section-h-cross-language",
-      "language": "elixir",
-      "status": "pass"
-    },
-    {
-      "description": "csharp: every named node type classified",
-      "id": "inventory-fully-classified",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "csharp: 0 confirmed gaps declared",
-      "id": "gap-list-present",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "csharp: 11 ruled, 3 pending owner",
-      "id": "design-decisions-tracked",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "every named node type classified (csharp)",
-      "detail": "217 types, 52 handled, 165 silent, 0 gaps, 14 decisions",
-      "id": "section-a-structural",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "12 relationship kinds pinned by csharp fixtures; 12 emitted and all accounted for",
-      "detail": "pinned: assembly_public_surface, calls, contains, csharp_field_access, declared_type, decorates, exports, extends, identifier_usage, implements, imports, instantiates, method_override, overrides, references, renders, return_type, uses, using_import, using_type_argument; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
-      "id": "section-b-relationship-kinds",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "Matrix 1b payload rows pinned for csharp (3)",
-      "detail": "complexity, parameters, visibility",
-      "id": "section-c-payload-matrix",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "5 tier(s) pinned: import_based, inferred, reference_qualified, structural, usage_contextual",
-      "id": "section-d-evidence-tiers",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "powershell:csharp at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor powershell:csharp: missing=0, unexplained=0 (differential-baseline.json)",
-      "id": "section-e-differential",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "csharp avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "powershell:csharp 115.1 ms/file",
-      "id": "section-f-perf-budget",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "csharp analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
-      "detail": "docs/analyzers/csharp.md + head comment present",
-      "id": "section-g-docs",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "cross-language consistency checks all pass",
-      "detail": "12 checks pass",
-      "id": "section-h-cross-language",
-      "language": "csharp",
-      "status": "pass"
-    },
-    {
-      "description": "dart: every named node type classified",
-      "id": "inventory-fully-classified",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "dart: 0 confirmed gaps declared",
-      "id": "gap-list-present",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "dart: 10 ruled, 29 pending owner",
-      "id": "design-decisions-tracked",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "every named node type classified (dart)",
-      "detail": "221 types, 114 handled, 106 silent, 0 gaps, 39 decisions",
-      "id": "section-a-structural",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "13 relationship kinds pinned by dart fixtures; 13 emitted and all accounted for",
-      "detail": "pinned: annotation, calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
-      "id": "section-b-relationship-kinds",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "Matrix 1b payload rows pinned for dart (3)",
-      "detail": "complexity, parameters, visibility",
-      "id": "section-c-payload-matrix",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": ">=2 distinct evidenceClass values pinned by fixtures",
-      "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
-      "id": "section-d-evidence-tiers",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "sampleapp:dart at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor sampleapp:dart: missing=0, unexplained=0 (differential-baseline.json)",
-      "id": "section-e-differential",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "dart avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "sampleapp:dart 91.7 ms/file",
-      "id": "section-f-perf-budget",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "dart analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
-      "detail": "docs/analyzers/dart.md + head comment present",
-      "id": "section-g-docs",
-      "language": "dart",
-      "status": "pass"
-    },
-    {
-      "description": "cross-language consistency checks all pass",
-      "detail": "12 checks pass",
-      "id": "section-h-cross-language",
-      "language": "dart",
       "status": "pass"
     },
     {
@@ -2816,11 +2594,233 @@
       "id": "section-h-cross-language",
       "language": "erlang",
       "status": "pass"
+    },
+    {
+      "description": "html: every named node type classified",
+      "id": "inventory-fully-classified",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "html: 0 confirmed gaps declared",
+      "id": "gap-list-present",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "html: 1 ruled, 0 pending owner",
+      "id": "design-decisions-tracked",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "every named node type classified (html)",
+      "detail": "21 types, 14 handled, 6 silent, 0 gaps, 1 decisions",
+      "id": "section-a-structural",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "13 relationship kinds pinned by html fixtures; 13 emitted and all accounted for",
+      "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
+      "id": "section-b-relationship-kinds",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "Matrix 1b payload rows pinned for html (2)",
+      "detail": "complexity, visibility",
+      "id": "section-c-payload-matrix",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": ">=2 distinct evidenceClass values pinned by fixtures",
+      "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
+      "id": "section-d-evidence-tiers",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "otp:html at corpus floor (missing 0, unexplained 0)",
+      "detail": "floor otp:html: missing=0, unexplained=0 (differential-baseline.json)",
+      "id": "section-e-differential",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "html avgMsPerFile recorded (F9 gate enforces budget)",
+      "detail": "otp:html 1.3 ms/file",
+      "id": "section-f-perf-budget",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "html analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
+      "detail": "docs/analyzers/history/html-lane-notes.md, docs/analyzers/html.md + head comment present",
+      "id": "section-g-docs",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "cross-language consistency checks all pass",
+      "detail": "12 checks pass",
+      "id": "section-h-cross-language",
+      "language": "html",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp: every named node type classified",
+      "id": "inventory-fully-classified",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp: 5 confirmed gaps declared",
+      "id": "gap-list-present",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp: 9 ruled, 14 pending owner",
+      "id": "design-decisions-tracked",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "every named node type classified (fsharp)",
+      "detail": "198 types, 62 handled, 127 silent, 5 gaps, 23 decisions",
+      "id": "section-a-structural",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "11 relationship kinds pinned by fsharp fixtures; 11 emitted and all accounted for",
+      "detail": "pinned: attribute_application, calls, contains, declared_type, exports, extends, implements, imports, instantiates, interface_member_implementation, module_alias, open_directive, overrides, part_directive, part_of, references, resource_directive, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, part_of, references, uses",
+      "id": "section-b-relationship-kinds",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "Matrix 1b payload rows pinned for fsharp (0)",
+      "detail": "",
+      "id": "section-c-payload-matrix",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": ">=2 distinct evidenceClass values pinned by fixtures",
+      "detail": "4 tier(s) pinned: import_based, reference_qualified, structural, usage_contextual",
+      "id": "section-d-evidence-tiers",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp:csharp at corpus floor (missing 0, unexplained 0)",
+      "detail": "floor fsharp:csharp: missing=0, unexplained=0 (differential-baseline.json)",
+      "id": "section-e-differential",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp avgMsPerFile recorded (F9 gate enforces budget)",
+      "detail": "fsharp:csharp 25.9 ms/file",
+      "id": "section-f-perf-budget",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "fsharp analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
+      "detail": "docs/analyzers/fsharp.md + head comment present",
+      "id": "section-g-docs",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "cross-language consistency checks all pass",
+      "detail": "12 checks pass",
+      "id": "section-h-cross-language",
+      "language": "fsharp",
+      "status": "pass"
+    },
+    {
+      "description": "elixir: every named node type classified",
+      "id": "inventory-fully-classified",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "elixir: 0 confirmed gaps declared",
+      "id": "gap-list-present",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "elixir: 29 ruled, 12 pending owner",
+      "id": "design-decisions-tracked",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "every named node type classified (elixir)",
+      "detail": "47 types, 22 handled, 25 silent, 0 gaps, 41 decisions",
+      "id": "section-a-structural",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "10 relationship kinds pinned by elixir fixtures; 10 emitted and all accounted for",
+      "detail": "pinned: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses; emitted: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses",
+      "id": "section-b-relationship-kinds",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "Matrix 1b payload rows pinned for elixir (2)",
+      "detail": "complexity, parameters",
+      "id": "section-c-payload-matrix",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": ">=2 distinct evidenceClass values pinned by fixtures",
+      "detail": "5 tier(s) pinned: import_based, reference_qualified, struct_field_read, structural, usage_contextual",
+      "id": "section-d-evidence-tiers",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "elixir:elixir at corpus floor (missing 0, unexplained 0)",
+      "detail": "floor elixir:elixir: missing=0, unexplained=0 (differential-baseline.json)",
+      "id": "section-e-differential",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "elixir avgMsPerFile recorded (F9 gate enforces budget)",
+      "detail": "elixir:elixir 20.1 ms/file",
+      "id": "section-f-perf-budget",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "elixir analyzer docs present and committed, and its head comment names author + docs + kinds + co-edit list",
+      "detail": "docs/analyzers/elixir.md + head comment present",
+      "id": "section-g-docs",
+      "language": "elixir",
+      "status": "pass"
+    },
+    {
+      "description": "cross-language consistency checks all pass",
+      "detail": "12 checks pass",
+      "id": "section-h-cross-language",
+      "language": "elixir",
+      "status": "pass"
     }
   ],
   "claimLevel": "L2",
-  "commit": "6d4e4f1b099b04ee7d7cdfac547abeb1426975fa",
-  "committedAt": "2026-12-02T19:50:29-05:00",
+  "commit": "e478568fdc339eb0efdff61b14b96e7175fe07f3",
+  "committedAt": "2026-12-19T01:38:15-05:00",
   "data": {
     "languages": {
       "bash": {
@@ -2878,7 +2878,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "otp:bash 3.6 ms/file",
+            "detail": "otp:bash 4.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -2923,11 +2923,16 @@
           "HC5",
           "HC6",
           "HC7",
-          "C-D16"
+          "C-D16",
+          "C-D18",
+          "C-D19",
+          "C-D20",
+          "C-D21",
+          "C-D28"
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "130 types, 25 handled, 105 silent, 0 gaps, 27 decisions",
+            "detail": "130 types, 25 handled, 105 silent, 0 gaps, 32 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -2964,7 +2969,9 @@
         "gaps": [],
         "nodeTypeCount": 37,
         "pendingDecisions": [
-          "CLJ-M60"
+          "CLJ-M60",
+          "CLJ-D80",
+          "CLJ-D81"
         ],
         "ruledDecisions": [
           "CLJ-D1",
@@ -3002,7 +3009,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "37 types, 16 handled, 21 silent, 0 gaps, 33 decisions",
+            "detail": "37 types, 16 handled, 21 silent, 0 gaps, 35 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -3066,11 +3073,14 @@
           "CP5",
           "CP6",
           "CP7",
-          "CP8"
+          "CP8",
+          "CP13",
+          "CP14",
+          "CP15"
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "212 types, 44 handled, 148 silent, 0 gaps, 26 decisions",
+            "detail": "212 types, 46 handled, 145 silent, 0 gaps, 29 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -3206,7 +3216,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "svelte:css 6.4 ms/file",
+            "detail": "svelte:css 3.3 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3303,7 +3313,20 @@
       "elixir": {
         "gaps": [],
         "nodeTypeCount": 47,
-        "pendingDecisions": [],
+        "pendingDecisions": [
+          "EX-D28",
+          "EX-D29",
+          "EX-D30",
+          "EX-D31",
+          "EX-D32",
+          "EX-D33",
+          "EX-D34",
+          "EX-D35",
+          "EX-D36",
+          "EX-D38",
+          "EX-D39",
+          "EX-D41"
+        ],
         "ruledDecisions": [
           "EX-D1",
           "EX-D2",
@@ -3331,15 +3354,17 @@
           "EX-D24",
           "EX-D25",
           "EX-D26",
-          "EX-D27"
+          "EX-D27",
+          "EX-D37",
+          "EX-D40"
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "47 types, 22 handled, 25 silent, 0 gaps, 27 decisions",
+            "detail": "47 types, 22 handled, 25 silent, 0 gaps, 41 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses; emitted: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses",
+            "detail": "pinned: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses; emitted: calls, contains, exports, implements, imports, instantiates, mixes_in, overrides, references, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -3479,7 +3504,11 @@
           "FSD11",
           "FSD12",
           "FSD13",
-          "FSD14"
+          "FSD14",
+          "FS-P22",
+          "FS-P23",
+          "FS-P24",
+          "FS-P25"
         ],
         "ruledDecisions": [
           "FSD1",
@@ -3494,7 +3523,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "198 types, 62 handled, 127 silent, 5 gaps, 19 decisions",
+            "detail": "198 types, 62 handled, 127 silent, 5 gaps, 23 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -3514,7 +3543,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "fsharp:csharp 39.8 ms/file",
+            "detail": "fsharp:csharp 25.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3533,7 +3562,7 @@
           "GO-GAP-2: undefined",
           "GO-GAP-3: undefined"
         ],
-        "nodeTypeCount": 105,
+        "nodeTypeCount": 106,
         "pendingDecisions": [
           "GOD4",
           "GOD5",
@@ -3601,11 +3630,11 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "105 types, 40 handled, 68 silent, 3 gaps, 61 decisions",
+            "detail": "106 types, 41 handled, 68 silent, 3 gaps, 61 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, declared_type, exports, extends, go_channel_operation, go_composite_literal_construction, go_exported_identifier, go_function_call, go_instantiation, go_interface_embedding, go_interface_implementation, go_method_promotion_shadowing, go_package_scope_call, go_package_scope_instantiation, go_selector_use, go_struct_embedding, go_template_render, identifier_usage, implements, imports, instantiates, mixes_in, overrides, references, renders, return_type, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
+            "detail": "pinned: calls, contains, declared_type, exports, extends, go_builtin_type_argument, go_channel_operation, go_composite_literal_construction, go_exported_identifier, go_function_call, go_import_spec, go_instantiation, go_interface_embedding, go_interface_implementation, go_interface_method, go_method_on_receiver, go_method_promotion_shadowing, go_package_scope_call, go_package_scope_instantiation, go_selector_use, go_struct_embedding, go_struct_field, go_template_render, go_type_argument, go_type_assertion, go_type_switch_case, identifier_usage, implements, imports, instantiates, mixes_in, overrides, references, renders, return_type, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -3714,10 +3743,24 @@
           "HS-G7: class defaults/fundeps/roles/kind signatures carry no metadata The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list. The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list.",
           "HS-G8: anonymous case/if lambdas emit no function symbol; their internal complexity is only counted in the module total",
           "HS-G9: deriving via strategies are not resolved as implements edges",
-          "HS-G10: recursive do notation (`mdo`) emits no symbol; 3 occurrences in the postgrest corpus. Same class as HS-G8's anonymous lambdas."
+          "HS-G10: recursive do notation (`mdo`) emits no symbol; 3 occurrences in the postgrest corpus. Same class as HS-G8's anonymous lambdas.",
+          "HS-G11: undefined",
+          "HS-G12: undefined",
+          "HS-G13: undefined",
+          "HS-G14: undefined",
+          "HS-G15: undefined",
+          "HS-G16: undefined"
         ],
         "nodeTypeCount": 176,
-        "pendingDecisions": [],
+        "pendingDecisions": [
+          "HS-ORACLE-WIRED",
+          "HS-ORACLE-BUGS",
+          "HS-TRUTH-OPERATORS",
+          "HS-TYPE-USES",
+          "HS-RECORD-SELECTORS",
+          "HS-ORACLE-PARITY",
+          "HS-TAIL-SHAPES"
+        ],
         "ruledDecisions": [
           "HS-D1",
           "HS-D2",
@@ -3733,7 +3776,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "176 types, 54 handled, 86 silent, 10 gaps, 11 decisions",
+            "detail": "176 types, 54 handled, 86 silent, 16 gaps, 18 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -3856,7 +3899,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "otp:html 1.8 ms/file",
+            "detail": "otp:html 1.3 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3936,7 +3979,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "grails-core:java 10.9 ms/file",
+            "detail": "grails-core:java 5.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3990,8 +4033,7 @@
           "JSD55",
           "JSD56",
           "JSD57",
-          "JSD58",
-          "JSD59"
+          "JSD58"
         ],
         "ruledDecisions": [
           "D1",
@@ -4026,15 +4068,17 @@
           "JSD46",
           "JSD47",
           "JSD48",
-          "JSD49"
+          "JSD49",
+          "JSD59",
+          "JSD60"
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "118 types, 89 handled, 19 silent, 14 gaps, 57 decisions",
+            "detail": "118 types, 89 handled, 19 silent, 14 gaps, 58 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, decorates, exports, extends, imports, instanceof_check, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, imports, instantiates, mixes_in, overrides, references, renders, uses",
+            "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instanceof_check, instantiates, mixes_in, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -4050,7 +4094,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "lodash:javascript 279.4 ms/file",
+            "detail": "lodash:javascript 205.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4172,7 +4216,7 @@
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: as_expression, callable_reference, calls, check_expression, compose_ui_tree, constructor_invocation, contains, coroutine_dispatch, declared_type, exported_declaration, exports, extends, implements, imported_declaration, imported_package_wildcard, imports, instantiates, object_literal, overrides, references, renders, return_type, type_alias, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
+            "detail": "pinned: as_expression, callable_reference, calls, check_expression, compose_ui_tree, constructor_invocation, contains, coroutine_dispatch, declared_type, decorates, exported_declaration, exports, extends, implements, imported_declaration, imported_package_wildcard, imports, instantiates, object_literal, overrides, references, renders, return_type, type_alias, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -4188,7 +4232,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "Exposed:kotlin 41.8 ms/file",
+            "detail": "Exposed:kotlin 26.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4239,7 +4283,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "redis:make 5.8 ms/file",
+            "detail": "redis:make 4.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4418,7 +4462,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "mojo:perl 17 ms/file",
+            "detail": "mojo:perl 34.3 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4465,7 +4509,11 @@
           "PHPD37",
           "PHPD38",
           "PHPD39",
-          "PHPD41"
+          "PHPD41",
+          "PHPD44",
+          "PHPD45",
+          "PHPD46",
+          "PHPD47"
         ],
         "ruledDecisions": [
           "PHPD1",
@@ -4488,11 +4536,11 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "159 types, 66 handled, 93 silent, 5 gaps, 42 decisions",
+            "detail": "159 types, 67 handled, 92 silent, 5 gaps, 46 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, declared_type, define_call, exports, extends, implements, imports, include_path, instantiates, mixes_in, overrides, part_of, references, return_type, use_clause, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, uses",
+            "detail": "pinned: calls, contains, declared_type, decorates, define_call, exports, extends, implements, imports, include_path, instantiates, mixes_in, overrides, part_of, references, return_type, use_clause, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -4500,7 +4548,7 @@
             "status": "pass"
           },
           "section-d-evidence-tiers": {
-            "detail": "3 tier(s) pinned: import_based, structural, usage_contextual",
+            "detail": "4 tier(s) pinned: import_based, inferred, structural, usage_contextual",
             "status": "pass"
           },
           "section-e-differential": {
@@ -4508,7 +4556,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "phpunit:php 8.7 ms/file",
+            "detail": "phpunit:php 5.1 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4552,7 +4600,26 @@
           "PY-D32",
           "PY-D33",
           "PY-D34",
-          "PY-D35"
+          "PY-D35",
+          "PY-D36",
+          "PY-D37",
+          "PY-D38",
+          "PY-D39",
+          "PY-D40",
+          "PY-D41",
+          "PY-D42",
+          "PY-D43",
+          "PY-D44",
+          "PY-D45",
+          "PY-D46",
+          "PY-D47",
+          "PY-D48",
+          "PY-D49",
+          "PY-D50",
+          "PY-D51",
+          "PY-D52",
+          "PY-D53",
+          "PY-D54"
         ],
         "ruledDecisions": [
           "PY-D1",
@@ -4564,7 +4631,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "125 types, 70 handled, 65 silent, 0 gaps, 34 decisions",
+            "detail": "125 types, 70 handled, 65 silent, 0 gaps, 53 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -4600,7 +4667,35 @@
       "ruby": {
         "gaps": [],
         "nodeTypeCount": 136,
-        "pendingDecisions": [],
+        "pendingDecisions": [
+          "RUBY-D2",
+          "RUBY-D3",
+          "RUBY-D4",
+          "RUBY-D5",
+          "RUBY-D6",
+          "RUBY-D7",
+          "RUBY-D8",
+          "RUBY-D9",
+          "RUBY-D10",
+          "RUBY-D11",
+          "RUBY-D12",
+          "RUBY-D13",
+          "RUBY-D14",
+          "RUBY-D15",
+          "RUBY-D16",
+          "RUBY-D17",
+          "RUBY-D18",
+          "RUBY-D19",
+          "RUBY-D20",
+          "RUBY-D21",
+          "RUBY-D22",
+          "RUBY-D23",
+          "RUBY-D24",
+          "RUBY-D25",
+          "RUBY-D26",
+          "RUBY-D27",
+          "RUBY-D28"
+        ],
         "ruledDecisions": [
           "RUBD1",
           "RUBD2",
@@ -4631,7 +4726,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "136 types, 120 handled, 12 silent, 0 gaps, 26 decisions",
+            "detail": "136 types, 120 handled, 12 silent, 0 gaps, 53 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -4668,6 +4763,7 @@
         "gaps": [],
         "nodeTypeCount": 165,
         "pendingDecisions": [
+          "RUST-D1",
           "RUST-D4",
           "RUST-D5",
           "RUST-D6",
@@ -4677,10 +4773,26 @@
           "RUST-D10",
           "RUST-D11",
           "RUST-D12",
-          "RUST-D16"
+          "RUST-D16",
+          "RUST-D32",
+          "RUST-D33",
+          "RUST-D34",
+          "RUST-D35",
+          "RUST-D36",
+          "RUST-D37",
+          "RUST-D38",
+          "RUST-D39",
+          "RUST-D40",
+          "RUST-D41",
+          "RUST-D42",
+          "RUST-D43",
+          "RUST-D44",
+          "RUST-D45",
+          "RUST-D46",
+          "RUST-D47",
+          "RUST-D48"
         ],
         "ruledDecisions": [
-          "RUST-D1",
           "RUST-D2",
           "RUST-D3",
           "R1",
@@ -4712,15 +4824,16 @@
           "RUST-D27",
           "RUST-D28",
           "RUST-D29",
-          "RUST-D30"
+          "RUST-D30",
+          "RUST-D31"
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "165 types, 43 handled, 122 silent, 0 gaps, 43 decisions",
+            "detail": "165 types, 45 handled, 120 silent, 0 gaps, 61 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, declared_type, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, public_item, re_export, references, renders, trait_method_impl, use_import, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
+            "detail": "pinned: calls, contains, declared_type, decorates, exports, extends, extern_crate, field_access, implements, imports, instantiates, mixes_in, module_declaration, overrides, part_of, public_item, re_export, references, renders, trait_method_impl, use_import, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -4823,7 +4936,7 @@
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, cast_target, contains, declared_type, derives_type, exports, expression_use, extends, given_type, implements, imports, instanceof_check, instantiates, method_value, mixes_in, overrides, pattern_type, references, return_type, self_type, throw_target, throws_type, type_alias, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, uses",
+            "detail": "pinned: calls, cast_target, contains, declared_type, decorates, derives_type, exports, expression_use, extends, given_type, implements, imports, instanceof_check, instantiates, method_value, mixes_in, overrides, pattern_type, references, return_type, self_type, throw_target, throws_type, type_alias, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, references, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -4855,11 +4968,15 @@
       "scss": {
         "gaps": [],
         "nodeTypeCount": 86,
-        "pendingDecisions": [],
+        "pendingDecisions": [
+          "SCSS-DD-1",
+          "SCSS-DD-2",
+          "SCSS-DD-3"
+        ],
         "ruledDecisions": [],
         "sections": {
           "section-a-structural": {
-            "detail": "86 types, 16 handled, 70 silent, 0 gaps, 0 decisions",
+            "detail": "86 types, 16 handled, 70 silent, 0 gaps, 3 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -5007,7 +5124,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "svelte:svelte 11.3 ms/file",
+            "detail": "svelte:svelte 13.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5067,7 +5184,7 @@
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
+            "detail": "pinned: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -5083,7 +5200,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "swift-nio:swift 38.8 ms/file",
+            "detail": "swift-nio:swift 54.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5345,7 +5462,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "grails-core:xml 3.1 ms/file",
+            "detail": "grails-core:xml 2.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5566,9 +5683,9 @@
       "description": "rust rulings RUST-D1/D2/D3 (2026-08-28): trait supertraits -> extends, impl -> implements, no class-based overrides edge; macro_rules! bodies opaque token trees (invocations call the macro NAME only, no expansion); scope tied to pinned tree-sitter-rust. 185/185 types classified A-H 8/8; ripgrep:rust differential 1948/1948 0 missing 0 unexplained; 122/122 mutants incl. 7 rust; union_item + trait associated_type gaps closed fixture-first; use-list import contract pinned (module/items, alias-aware, wildcards, extern crate) — CORRECTED 2026-11-19: RUST-D1's 'no overrides edge exists by design' is SUPERSEDED. The analyzer emits 2,910 overrides rows (impl Trait for Type method -> trait method leaf, 1.0 local / 0.85 cross-file) and deriveRustOverridesTruth audits them; the 2026-11-19 differential returns 0 missing / 0 unexplained on both ripgrep (6,690 truth) and cargo (3,885 truth). The ruling was never enforced by any gate — coverage.excluded is [] and all 14 canonical types are implemented. The counts above are the 2026-08-28 arm's and are kept as history; current whole-population counts are in validation/m14/verification/RUST-STATE.md"
     }
   ],
-  "regeneratedAt": "2026-12-02T19:50:29-05:00",
-  "regeneratedAtCommit": "6d4e4f1b099b04ee7d7cdfac547abeb1426975fa",
-  "runtime": "node v22.22.1",
+  "regeneratedAt": "2026-12-19T01:38:15-05:00",
+  "regeneratedAtCommit": "e478568fdc339eb0efdff61b14b96e7175fe07f3",
+  "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"
 }

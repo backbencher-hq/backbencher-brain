@@ -1,0 +1,225 @@
+[brain] preparing the parallel worker pool (7 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:26:40] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:26:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":6,"types":0}
+[INFO] [00:26:40] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [00:26:41] [parallel-indexer] worker pool complete {"files":7,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 124ms [plan=linear largest-intermediate=9]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [00:26:42] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"0832e70f","danglingSources":8,"totalRelationships":9}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 21ms
+        ⚠ context 100% of 1 reachable rows (8 sources dangle), 8 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 7ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [00:26:42] [project-health] project health computed {"projectId":"0832e70f072129aeca91a0b3f66056a64bfa4dee","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+  ✓ taint(2ms) + health(26ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 45ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 9 row(s) of 9 symbol(s) in 38ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: control: project scope returns the fixture's symbols 8
+  ok: control: src/ symbols are present by default src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py
+  ok: control: the test symbol is present by default src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py
+  ok: control: vendor/ is excluded by the DEFAULT patterns {"vendor":1}
+  ok: control: default patterns are the documented twelve ["node_modules",".git",".next",".turbo",".cache","coverage","dist","build","out","target","vendor","__pycache__"]
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+  ok: excludePatterns: no returned symbol sits under the excluded segment vendor/lib.ts,test/app.test.ts
+  ok: excludePatterns: the exclusion is attributed to the caller's segment {"src":7}
+  ok: excludePatterns: `patterns` is the caller's list, not the defaults ["src"]
+  ok: excludePatterns: the option is what removed src/ (control kept it) [negative] 8 -> 2
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  FAIL: excludePatterns: composes with scope (the scope matched, the filter removed) available=0 nodes=0
+  FAIL: excludePatterns: the scoped-away symbols are declared, not silently empty no indexed symbol matches scope=module target="src/api" — absence declared, never guessed
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 3 nodes, 1 links
+  ok: excludePatterns: the segment is what removed them (control kept the module) [negative] nodes=3
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 7 nodes, 1 links
+  ok: includeTests:false removes the test symbol src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,src/pricing.py
+  ok: includeTests:false is declared on `excluded` false
+  ok: includeTests:false counts the removed test symbols 1 -> 2
+  ok: includeTests:false is what removed it (control returned it) [negative] src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: includeTests:true keeps test sources and says so src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 1 links
+  ok: languages: every returned node is of the requested language ["typescript"]
+  ok: languages: the applied filter is echoed ["typescript"]
+  ok: languages: the filter narrows the declared available count 8 -> 6
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 1 links
+  ok: languages: the value is folded to the index's own spelling 6 vs 6 / ["typescript"]
+  ok: languages: folding is what saved it (the mixed-case value is not stored verbatim) [negative] ["typescript"]
+  ok: languages: an unknown value is refused bb_visualize: unknown languages: klingon — this index stores python, typescript. languages are matched case-insensitivel
+  ok: languages: and the refusal names the stored set bb_visualize: unknown languages: klingon — this index stores python, typescript. languages are matched case-insensitively, and a value the index does not contain is reported as an error rather than as
+  ok: languages: an unknown value is never answered as an empty project [negative] bb_visualize: unknown languages: klingon — this index stores python, typescript. languages are matched case-insensitivel
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: relationshipTypes: only the requested kind is drawn ["calls"]
+  ok: relationshipTypes: the applied filter is echoed ["calls"]
+  ok: relationshipTypes: no filter means no filter is claimed [negative] null
+  FAIL: relationshipTypes: the filter bites (default draws other kinds too) [negative] 1 -> 1
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: relationshipTypes: the value is folded to the index's own spelling ["calls"]
+  ok: relationshipTypes: an unknown kind is refused bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched
+  ok: relationshipTypes: the refusal names the stored vocabulary bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero results.
+  ok: relationshipTypes: a typo is not answered as `complete for this node set` with no edges [negative] bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched case-insensitively,
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 7 nodes, 1 links
+  ok: symbolKinds: only the requested kinds are returned ["function"]
+  ok: symbolKinds: the applied filter is echoed ["function"]
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 7 nodes, 1 links
+  ok: symbolKinds: the value is folded to the index's own spelling ["function"]
+  ok: symbolKinds: an unknown kind is refused, naming the stored set bb_visualize: unknown symbolKinds: wizard — this index stores function, module. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero results.
+  ok: symbolKinds: a kind this index does not hold is an error, not an empty graph bb_visualize: unknown symbolKinds: class — this index stores function, module. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an error rather than as
+  ok: symbolKinds: and it does not claim the project is empty [negative] bb_visualize: unknown symbolKinds: class — this index stores function, module. symbolKinds are matched case-insensitively, and a value the i
+  ok: kindCensus: the census accounts for every returned node census=8 nodes=8
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: kindCensus: the DEFAULT text format states the composition returned kinds: function 7, module 1 — no kind filter was passed, so this is the composition the index's own ranking produced
+  ok: kindCensus: with no kind filter it says so
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 7 nodes, 1 links
+  ok: kindCensus: a filtered answer names the filter beside the census returned kinds: function 7 (filtered by symbolKinds=[function])
+  ok: kindCensus: the language census is stated too returned languages: typescript 6, python 2
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 1 links
+  ok: maxNodes: the node budget is applied 3
+  ok: maxNodes: the cut is declared {"truncated":true,"originalNodes":6,"originalLinks":1,"maxNodes":3,"maxLinks":5000,"reason":"output limits","totalNodesAvailable":8,"offset":0,"nextOffset":3}
+  ok: maxNodes: the three numbers stay distinct {"truncated":true,"originalNodes":6,"originalLinks":1,"maxNodes":3,"maxLinks":5000,"reason":"output limits","totalNodesAvailable":8,"offset":0,"nextOffset":3}
+  ok: maxNodes: an in-range budget is NOT reported as adjusted [negative] null
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: maxLinks: the link budget is applied 1
+  FAIL: maxLinks: the budget is what cut the edges (the control drew more) [negative] 1 -> 1
+  ok: maxNodes: zero is refused bb_visualize: maxNodes must be an integer between 1 and 2000 (received 0) — a returned page must mean the page that was 
+  ok: maxNodes: the zero refusal names the accepted range bb_visualize: maxNodes must be an integer between 1 and 2000 (received 0) — a returned page must mean the page that was asked for, so an out-of-range budget is refused rather than clamped; omit maxNod
+  ok: maxNodes: zero is not silently answered with a different page [negative] bb_visualize: maxNodes must be an integer between 1 and 2000 (received 0) — a returned page must mean the page that was 
+  ok: maxNodes: negative is refused bb_visualize: maxNodes must be an integer between 1 and 2000 (received -5) — a returned page must mean the page that was
+  ok: maxNodes: the negative refusal names the accepted range bb_visualize: maxNodes must be an integer between 1 and 2000 (received -5) — a returned page must mean the page that was asked for, so an out-of-range budget is refused rather than clamped; omit maxNo
+  ok: maxNodes: negative is not silently answered with a different page [negative] bb_visualize: maxNodes must be an integer between 1 and 2000 (received -5) — a returned page must mean the page that was
+  ok: maxNodes: above the ceiling is refused bb_visualize: maxNodes must be an integer between 1 and 2000 (received 2001) — a returned page must mean the page that w
+  ok: maxNodes: the above the ceiling refusal names the accepted range bb_visualize: maxNodes must be an integer between 1 and 2000 (received 2001) — a returned page must mean the page that was asked for, so an out-of-range budget is refused rather than clamped; omit max
+  ok: maxNodes: above the ceiling is not silently answered with a different page [negative] bb_visualize: maxNodes must be an integer between 1 and 2000 (received 2001) — a returned page must mean the page that w
+  ok: maxNodes: fractional is refused bb_visualize: maxNodes must be an integer between 1 and 2000 (received 1.5) — a returned page must mean the page that wa
+  ok: maxNodes: the fractional refusal names the accepted range bb_visualize: maxNodes must be an integer between 1 and 2000 (received 1.5) — a returned page must mean the page that was asked for, so an out-of-range budget is refused rather than clamped; omit maxN
+  ok: maxNodes: fractional is not silently answered with a different page [negative] bb_visualize: maxNodes must be an integer between 1 and 2000 (received 1.5) — a returned page must mean the page that wa
+  ok: maxLinks: zero is refused with the accepted range bb_visualize: maxLinks must be an integer between 1 and 20000 (received 0) — a returned page must mean the page that was asked for, so an out-of-range budget is
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: maxLinks: the ceiling itself is ACCEPTED (the range is inclusive) {"truncated":false,"originalNodes":8,"originalLinks":1,"maxNodes":200,"maxLinks":20000,"reason":null,"totalNodesAvailable":8,"offset":0,"nextOffset":null}
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: maxNodes: the ceiling itself is ACCEPTED {"truncated":false,"originalNodes":8,"originalLinks":1,"maxNodes":2000,"maxLinks":5000,"reason":null,"totalNodesAvailable":8,"offset":0,"nextOffset":null}
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 0 links
+  ok: offset: the page block declares where this answer sits {"offset":0,"limit":2,"returned":2,"total":8,"totalBasis":"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide","totalReconciliation":{"scopeMatches":9,"noiseRemoved":1,"noiseRemovedByRule":{"vendor":1},"rule":"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"},"number":1,"numberBasis":"exact: the offset 0 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows","pagesAtThisLimit":4,"nextOffset":2,"rule":"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first"}
+  ok: offset: the answer names the NEXT page instead of leaving it to arithmetic {"offset":0,"limit":2,"returned":2,"total":8,"totalBasis":"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide","totalReconciliation":{"scopeMatches":9,"noiseRemoved":1,"noiseRemovedByRule":{"vendor":1},"rule":"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"},"number":1,"numberBasis":"exact: the offset 0 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows","pagesAtThisLimit":4,"nextOffset":2,"rule":"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first"}
+  ok: offset: page 2 begins where page 1 ended whole=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/util/edit_distance.ts:editDistance:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/utilities/format_helpers.ts:formatHelper:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/handlers.ts:handleRequest:2 p2=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/utilities/format_helpers.ts:formatHelper:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/handlers.ts:handleRequest:2
+  ok: offset: the cursor is what moved (page 2 is not page 1 again) [negative] p1=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/util/edit_distance.ts:editDistance:1 p2=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/utilities/format_helpers.ts:formatHelper:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/handlers.ts:handleRequest:2
+  ok: offset: consecutive pages TILE the unpaged answer — nothing repeated, nothing skipped p1+p2=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/util/edit_distance.ts:editDistance:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/utilities/format_helpers.ts:formatHelper:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/handlers.ts:handleRequest:2 whole=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/util/edit_distance.ts:editDistance:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/utilities/format_helpers.ts:formatHelper:1,0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/handlers.ts:handleRequest:2
+  ok: offset: paging does not change the denominator 8 / 8 / 8
+  ok: offset: truncation carries the cursor too {"truncated":true,"originalNodes":4,"originalLinks":0,"maxNodes":2,"maxLinks":5000,"reason":"output limits","totalNodesAvailable":8,"offset":2,"nextOffset":4}
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+  FAIL: offset: the last page reports nextOffset null {"offset":6,"limit":2,"returned":2,"total":8,"totalBasis":"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide","totalReconciliation":{"scopeMatches":9,"noiseRemoved":1,"noiseRemovedByRule":{"vendor":1},"rule":"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"},"number":4,"numberBasis":"exact: the offset 6 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows","pagesAtThisLimit":4,"nextOffset":null,"rule":"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, after the first 6"}
+  ok: offset: and it is not reported as absent false
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: offset: a page past the end is declared an empty PAGE offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8
+  ok: offset: and it does NOT claim the project has no symbols [negative] offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 0 links
+  ok: offset: the text format states the page and the next cursor page: symbols 3-4 (offset 2, limit 2, page 2 of ~4; 8 symbol(s) match this scope) — next page: offset=4
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 0 nodes, 0 links
+  ok: offset: the text format calls an out-of-range page empty rather than absent absent: offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8
+  ok: offset: a negative cursor is refused bb_visualize: offset must be a whole number >= 0 (received -2) — a page must mean the page that was asked for; omit offset to start at the first symbol
+  ok: offset: a fractional cursor is refused bb_visualize: offset must be a whole number >= 0 (received 1.5) — a page must mean the page that was asked for; omit offset to start at the first symbol
+  ok: offset: a refusal is not answered with a page [negative] bb_visualize: offset must be a whole number >= 0 (received 1.5) — a page must mean the page that was asked for; omit off
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: offset: a direct engine caller is TOLD its cursor was normalised ["offset -3 is not a non-negative whole number; 0 applied"]
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: offset: and a fractional one is normalised the same way, with the note ["offset 1.5 is not a non-negative whole number; 0 applied"]
+  ok: offset: a valid cursor is NOT reported as adjusted [negative] null
+  ok: annotations: the control answer declares an EMPTY layer rather than silence {"notes":0,"nodes":0,"notesOnOtherPaths":0,"items":[],"capped":false,"rule":"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere"}
+  ok: annotations: and the rule says how a note is attributed notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: annotations: the note on the returned symbol is attached {"notes":1,"nodes":1,"notesOnOtherPaths":1,"items":[{"node":"0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1","name":"parse","author":"agent","body":"parsing is the hot path; keep it allocation-free","updated":"2026-12-12T05:26:42.441Z"}],"capped":false,"rule":"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere"}
+  ok: annotations: and attributed to the NODE it was written on item={"node":"0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1","name":"parse","author":"agent","body":"parsing is the hot path; keep it allocation-free","updated":"2026-12-12T05:26:42.441Z"} parseNode=0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1
+  ok: annotations: the author class is carried {"node":"0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1","name":"parse","author":"agent","body":"parsing is the hot path; keep it allocation-free","updated":"2026-12-12T05:26:42.441Z"}
+  ok: annotations: a note on the same NAME at another path is counted, not attached {"notes":1,"other":1}
+  ok: annotations: a note on a symbol this page does not return is not counted [negative] {"notes":1,"nodes":1,"notesOnOtherPaths":1,"items":[{"node":"0832e70f072129aeca91a0b3f66056a64bfa4dee:src/api/parse.ts:parse:1","name":"parse","author":"agent","body":"parsing is the hot path; keep it allocation-free","updated":"2026-12-12T05:26:42.441Z"}],"capped":false,"rule":"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere"}
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: annotations: the DEFAULT text format states the layer annotations: 1 agent note(s) on 1 of the returned symbols, matched by name AND path (1 note(s) name a symbol of this scope at another path and are NOT attached)
+  ok: annotations: and names the notes it refused to attach annotations: 1 agent note(s) on 1 of the returned symbols, matched by name AND path (1 note(s) name a symbol of this scope at another path and are NOT attached)
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: annotations: removing the notes empties the layer again 0
+  ok: annotations: the layer is not a constant — it moved twice [negative] 0 -> 1
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: view: text names graph graph: 8 nodes, 1 links | scope: project | view: graph — the force-directed dependency map — nodes are symbols, sized by the index's own gravity
+  ok: view: graph text names only graph [negative]
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: view: json carries graph graph
+  ok: view: grid is refused, not answered as the graph [negative] bb_visualize draws only the dependency graph: unknown view "grid". Omit view or pass view "graph".
+  ok: view: orbit is refused, not answered as the graph [negative] bb_visualize draws only the dependency graph: unknown view "orbit". Omit view or pass view "graph".
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: layout: the default is the region map regions
+  ok: layout: json carries the other arrangement force
+  ok: layout: and the two answers are distinguishable [negative] regions vs force
+  ok: layout: the data is the SAME either way (it is a picture, not a filter) 8/1 vs 8/1
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+[INFO] [00:26:42] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:26:42] [dependency-graph-visualizer] ✅ Graph Data Generated: 8 nodes, 1 links
+  ok: layout: the region document declares itself regions
+  ok: layout: and the force document declares itself force
+  ok: layout: the two documents really differ [negative] 104170 vs 104166 chars
+  ok: layout: an unknown view is not told about a force layout [negative]
+  ok: registry: bb_visualize publishes its input properties 13
+  ok: handler: every published property is a key of the request scope,target,maxNodes,maxLinks,offset,relationshipTypes,symbolKinds,languages,excludePatterns,includeTests,view,layout,format
+  ok: handler: every published property is read from args target,maxNodes,maxLinks,offset,relationshipTypes,symbolKinds,languages,excludePatterns,includeTests,view,layout,format
+  ok: handler: the request carries the VALIDATED filter values, not the raw arguments relationshipTypes: relationshipFilter.folded,
+    languages: languageFilter.folded,
+    symbolKinds: symbolKindFilter.fo
+  ok: handler: scope is validated against the five scopes before it is used scope validation missing
+  ok: handler: the request names the two options that were dropped before [negative] const request: VisualizationRequest = {
+    scope: scope as VisualizationScope,
+    target: args.target ? String(args.ta
+V5: KNOWN-GAP (109/114 passed, 28 negatives)

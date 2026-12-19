@@ -172,12 +172,12 @@
     {
       "name": "a call reports its own cost",
       "pass": true,
-      "detail": "totalMs=8"
+      "detail": "totalMs=3"
     },
     {
       "name": "every phase is a number, not null/NaN",
       "pass": true,
-      "detail": "{\"totalMs\":8,\"aggregatesMs\":1,\"freshnessMs\":1,\"integrityMs\":0,\"refreshMs\":0,\"pathsMs\":0,\"unindexedMs\":0}"
+      "detail": "{\"totalMs\":3,\"aggregatesMs\":1,\"freshnessMs\":0,\"integrityMs\":0,\"refreshMs\":0,\"pathsMs\":0,\"unindexedMs\":0}"
     },
     {
       "name": "a call that did NOT run integrity reports integrityMs=0",
@@ -192,23 +192,23 @@
     {
       "name": "the phases do not exceed the total (no double counting)",
       "pass": true,
-      "detail": "phases=2 total=8"
+      "detail": "phases=1 total=3"
     },
     {
       "name": "the text form prints this call's cost",
       "pass": true,
-      "detail": "this call: total=8ms (freshness=1ms aggregates=1ms)"
+      "detail": "this call: total=3ms (aggregates=1ms)"
     },
     {
       "name": "a warm default call omits the zero phases [negative]",
       "pass": true,
       "negative": true,
-      "detail": "this call: total=8ms (freshness=1ms aggregates=1ms)"
+      "detail": "this call: total=3ms (aggregates=1ms)"
     },
     {
       "name": "the index run's cost is labelled as the index run, not as perf of this call",
       "pass": true,
-      "detail": "index run: schemaVersion=1 runs=1 latestWallMs=1781 (the last INDEX RUN, not this call)"
+      "detail": "index run: schemaVersion=1 runs=1 latestWallMs=840 (the last INDEX RUN, not this call)"
     },
     {
       "name": "the ambiguous bare `perf:` label is gone [negative]",
@@ -219,17 +219,17 @@
     {
       "name": "running integrity makes its phase non-zero and visible",
       "pass": true,
-      "detail": "integrityMs=10"
+      "detail": "integrityMs=3"
     },
     {
       "name": "and the line shows it",
       "pass": true,
-      "detail": "this call: total=15ms (integrity=10ms freshness=1ms aggregates=1ms)"
+      "detail": "this call: total=4ms (integrity=3ms freshness=1ms)"
     },
     {
       "name": "the freshness phase is wired (non-zero where there is real work)",
       "pass": true,
-      "detail": "freshnessMs=23 over 400 files"
+      "detail": "freshnessMs=5 over 400 files"
     },
     {
       "name": "the battery REUSES the freshness verdicts rather than re-reading the corpus",
@@ -239,7 +239,7 @@
     {
       "name": "the battery is handed the scan it would otherwise repeat, and says so",
       "pass": true,
-      "detail": "Hash Drift claims the SAME verdicts; Files Missing says its counts come from the scan this report already ran. Measured: integrity=11ms vs freshness=23ms over 400 files — reported, not asserted: at this fixture size the two phases are the same order of magnitude and an ordering assertion is decided by contention, not by the code"
+      "detail": "Hash Drift claims the SAME verdicts; Files Missing says its counts come from the scan this report already ran. Measured: integrity=5ms vs freshness=5ms over 400 files — reported, not asserted: at this fixture size the two phases are the same order of magnitude and an ordering assertion is decided by contention, not by the code"
     },
     {
       "name": "Files Missing reuses them too",
@@ -293,5 +293,5 @@
   "limitations": [
     "Phase timings are wall-clock on a shared machine and are asserted for STRUCTURE (present, non-negative, ordered, non-zero only when the phase ran) rather than for a duration, which no gate can pin."
   ],
-  "generatedAt": "2026-12-13T09:00:46.460Z"
+  "generatedAt": "2026-12-18T06:24:03.022Z"
 }

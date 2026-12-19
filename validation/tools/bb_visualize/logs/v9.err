@@ -1,0 +1,28 @@
+[INFO] [20:44:28] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:44:29] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [20:44:32] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [20:44:33] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"96f890cc","danglingSources":6,"totalRelationships":7}
+[INFO] [20:44:33] [project-health] project health computed {"projectId":"96f890cc8d94bad4053d25c9a9cb39b97d10fc66","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 3 nodes, 1 links
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+[INFO] [20:44:33] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:44:33] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+node:path:1354
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+    at Object.join (node:path:1354:7)
+    at <anonymous> (<corpus-root>/mcp/backbencher-brain/script/m13/verify-visualize-honesty.ts:195:33) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v22.22.1

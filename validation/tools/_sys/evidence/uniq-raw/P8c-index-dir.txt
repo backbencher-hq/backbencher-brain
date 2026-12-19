@@ -1,0 +1,99 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:58:37] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:58:40] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  G6: classified 1980 file(s) as documentation/config from language (no parse needed)
+  embeddings: removed 2233 row(s) of the retired local-word-vectors-v3 space
+  bounded: re-pointed 43 cross-file edge(s) into re-parsed files
+  bounded: resolved 89 relationship row(s) in changed files or their importers
+  file claims: resolution skipped (malformed JSON)
+[WARN] [00:59:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"4c7590f1","danglingSources":18865,"totalRelationships":112253}
+  bounded: cross-language evidence — 125 evidenced edge(s) in this project
+  bounded: binding gates withdrew 29397 name-coincidence binding(s)
+[INFO] [01:00:29] [project-health] project health computed {"projectId":"4c7590f1cba319aac298a50453c0ec440f2dc857","complexityScore":78,"maintainabilityScore":76,"techDebtScore":0,"codeQualityScore":51,"languages":12,"bottlenecks":20}
+[INFO] [01:00:29] [parallel-indexer] purged files {"total":1,"deletedFromDisk":1,"excludedByIgnoreFile":0}
+  bounded: purged 1 deleted file(s) from the index
+  bounded: import lane — 0 symbol(s), 1654 package name(s)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b: 8,343 vectors (observed dims 4096)
+      nvidia/nemotron-3.5-embed-8b:free: 690 vectors (observed dims 4096)
+{
+  "mode": "dir",
+  "path": "network",
+  "candidates": 2,
+  "processed": 2,
+  "deleted": 0,
+  "errors": 0,
+  "unchanged": 0,
+  "declined": 0,
+  "skipped": 0,
+  "outcome": "indexed",
+  "walCheckpointed": true,
+  "derived": {
+    "pass": "bounded",
+    "phases": [
+      {
+        "name": "relationships",
+        "ms": 1265,
+        "outcome": "ok"
+      },
+      {
+        "name": "relationships",
+        "ms": 1429,
+        "outcome": "ok"
+      },
+      {
+        "name": "relationships",
+        "ms": 11835,
+        "outcome": "ok"
+      },
+      {
+        "name": "relationships",
+        "ms": 4822,
+        "outcome": "ok"
+      },
+      {
+        "name": "enrichment",
+        "ms": 1238,
+        "outcome": "ok"
+      },
+      {
+        "name": "crossLanguage",
+        "ms": 60477,
+        "outcome": "ok"
+      },
+      {
+        "name": "gravity",
+        "ms": 124,
+        "outcome": "ok"
+      },
+      {
+        "name": "taint",
+        "ms": 0,
+        "outcome": "ok"
+      },
+      {
+        "name": "health",
+        "ms": 256,
+        "outcome": "ok"
+      },
+      {
+        "name": "integrity",
+        "ms": 277,
+        "outcome": "ok"
+      },
+      {
+        "name": "importLane",
+        "ms": 676,
+        "outcome": "ok"
+      }
+    ],
+    "repairedInEdges": 43,
+    "touchedSymbols": 30,
+    "resolvedStoredEdges": 89,
+    "stillUnresolvedInEdges": 0,
+    "healedZeroLines": 0,
+    "importResolvedInEdges": 0
+  }
+}
+[WARN] [01:00:32] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}

@@ -148,5 +148,5 @@
   "limitations": [
     "The dense-vector cases require a dense query model; if the embedder degrades they are recorded as skipped, not failed."
   ],
-  "generatedAt": "2026-12-18T06:34:27.116Z"
+  "generatedAt": "2026-12-18T10:24:55.326Z"
 }

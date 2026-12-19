@@ -11,9 +11,9 @@
     "mutantsTotal": 5,
     "ok": true
   },
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
   "verifierCommand": "npx tsx script/m29/verify-wave-harness.ts",
-  "sourceFingerprint": "88b7c9847409572fd7b26c3bc9e9629cd0730c1525d61b000d792ad4a019d50a",
+  "sourceFingerprint": "05e2df8142d3c0bf19d11539e4b3d8ce8ef76da7ee912bbb5491527906b56a34",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m29/verify-wave-harness.ts",
@@ -24,7 +24,7 @@
     "script/m29/verify-wave-protocol.ts"
   ],
   "evidenceFile": "V1-verify.json",
-  "generatedAt": "2026-11-09T09:02:35.043Z",
+  "generatedAt": "2026-12-19T04:21:02.355Z",
   "limitations": [
     "W2/W3 execute the runner and drift gates only; the nvim-dependent editor legs (S6) and giant-index legs (R3) are covered by their own verifiers and are out of scope here.",
     "Tamper proofs restore artifacts from a temp backup; a crash mid-tamper could leave a tampered artifact — the drift gate itself would then fail loudly until regenerated.",
@@ -33,7 +33,7 @@
   "details": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:02:35.043Z",
-    "contentSha256": "46c8d02526ad21f30d668941243f5c2ff29909215d84ae52ffdc1141e90e2218"
+    "sealedAt": "2026-12-19T04:21:02.356Z",
+    "contentSha256": "602d2b188af19db1ff80386407631e907a2cb0acc456a7553e05e0e63f2e088b"
   }
 }

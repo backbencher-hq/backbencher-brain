@@ -7,11 +7,11 @@
   "passed": 13,
   "failed": 2,
   "negativeCases": 5,
-  "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-governance.ts",
   "evidenceFile": "C1.json",
-  "generatedAt": "2026-12-17T23:18:24.753Z",
+  "generatedAt": "2026-12-18T10:39:59.212Z",
   "ledger": "validation/m20/results/manifest.json",
   "limitations": [
     "This gate validates governance metadata and mutation response; it does not verify the four tool implementations.",

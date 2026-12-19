@@ -3,10 +3,10 @@
   "code": "A8",
   "tool": "bb_ask",
   "title": "evidence + gate self-audit",
-  "verified": true,
+  "verified": false,
   "checks": 7,
-  "passed": 8,
-  "failed": 0,
+  "passed": 7,
+  "failed": 1,
   "negatives": 1,
-  "generatedAt": "2026-11-16T06:38:41.660Z"
+  "generatedAt": "2026-12-18T10:28:14.775Z"
 }

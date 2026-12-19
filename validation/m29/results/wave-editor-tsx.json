@@ -31,7 +31,7 @@
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 3,\n      line = 13\n    },\n    start = {\n      character = 1,\n      line = 6\n    }\n  },\n  uri = \"file:///home/ish",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 1,\n      line = 14\n    },\n    start = {\n      character = 0,\n      line = 8\n    }\n  },\n  uri = \"file:///home/ish",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"GreetingProps\", \"Greeting\", \"App\" }",
+      "detail": "{ \"GreetingProps\", \"name\", \"count\", \"Greeting\", \"App\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,18 +51,18 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "tsx",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 3,
-          "line": 13
+          "character": 1,
+          "line": 14
         },
         "start": {
-          "character": 1,
-          "line": 6
+          "character": 0,
+          "line": 8
         }
       },
       "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/tsx/main.tsx"
@@ -82,21 +82,21 @@
             "name": "name",
             "range": {
               "end": {
-                "character": 12,
+                "character": 14,
                 "line": 4
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 4
               }
             },
             "selectionRange": {
               "end": {
-                "character": 12,
+                "character": 6,
                 "line": 4
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 4
               }
             }
@@ -113,21 +113,21 @@
             "name": "count",
             "range": {
               "end": {
-                "character": 13,
+                "character": 15,
                 "line": 5
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 5
               }
             },
             "selectionRange": {
               "end": {
-                "character": 13,
+                "character": 7,
                 "line": 5
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 5
               }
             }
@@ -143,22 +143,22 @@
         "name": "GreetingProps",
         "range": {
           "end": {
-            "character": 15,
-            "line": 5
+            "character": 1,
+            "line": 6
           },
           "start": {
-            "character": 32,
-            "line": 1
+            "character": 0,
+            "line": 3
           }
         },
         "selectionRange": {
           "end": {
-            "character": 15,
-            "line": 5
+            "character": 1,
+            "line": 6
           },
           "start": {
-            "character": 32,
-            "line": 1
+            "character": 0,
+            "line": 3
           }
         }
       },
@@ -174,22 +174,22 @@
         "name": "Greeting",
         "range": {
           "end": {
-            "character": 3,
-            "line": 13
+            "character": 1,
+            "line": 14
           },
           "start": {
-            "character": 1,
-            "line": 6
+            "character": 0,
+            "line": 8
           }
         },
         "selectionRange": {
           "end": {
-            "character": 3,
-            "line": 13
+            "character": 1,
+            "line": 14
           },
           "start": {
-            "character": 1,
-            "line": 6
+            "character": 0,
+            "line": 8
           }
         }
       },
@@ -205,22 +205,22 @@
         "name": "App",
         "range": {
           "end": {
-            "character": 3,
-            "line": 22
+            "character": 1,
+            "line": 23
           },
           "start": {
-            "character": 1,
-            "line": 14
+            "character": 0,
+            "line": 16
           }
         },
         "selectionRange": {
           "end": {
-            "character": 3,
-            "line": 22
+            "character": 1,
+            "line": 23
           },
           "start": {
-            "character": 1,
-            "line": 14
+            "character": 0,
+            "line": 16
           }
         }
       }
@@ -228,7 +228,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic function Greeting(props: GreetingProps) → JSX.Element\n```\n\ntype: JSX.Element _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**Greeting** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, reference_qualified\n\n**connected**: instantiated by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; rendered by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; referenced by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; uses [GreetingProps](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A1%2C%22character%22%3A32%7D%5D), [count](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A4%2C%22character%22%3A0%7D%5D)\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [App — main.tsx:21](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/tsx/main.tsx:7](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D))_"
+        "value": "```\npublic function Greeting(props: GreetingProps) → JSX.Element\n```\n\ntype: JSX.Element _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**Greeting** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, reference_qualified\n\n**connected**: uses [count](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D), [GreetingProps](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D); instantiated by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_; rendered by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_; referenced by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [App — main.tsx:21](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D)\n\n**usages omitted** — 2 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/tsx/main.tsx:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -241,14 +241,14 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A6%2C%22character%22%3A1%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greeting%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: instantiated by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; rendered by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; referenced by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 4 referring rows · low criticality (enriched by index)_; uses [GreetingProps](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A1%2C%22character%22%3A32%7D%5D), [count](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A4%2C%22character%22%3A0%7D%5D)",
+          "connectedSection": "**connected**: uses [count](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D), [GreetingProps](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D); instantiated by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_; rendered by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_; referenced by [App](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ftsx%2Fmain.tsx%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role producer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "",
           "crossLanguageSection": "",
           "definition": {
-            "character": 1,
-            "line": 6
+            "character": 0,
+            "line": 8
           },
           "docComment": "",
           "evidenceTiers": [
@@ -263,6 +263,8 @@
           "lineStart": 9,
           "name": "Greeting",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 2,
             "unresolvable": 0
           },
           "parameters": [
@@ -278,8 +280,12 @@
           "stale": false,
           "symbolType": "function",
           "typeLine": {
+            "engineDisagreement": {
+              "reason": "engine-disagrees-with-stored-type",
+              "text": "unknown"
+            },
             "provenance": "stored",
-            "reason": "type as stored in the index; the index records no marker of whether the analyzer read it from an explicit annotation or inferred it, so its own provenance is unstated",
+            "reason": "type as stored in the index, which WINS (§15.1); the engine's own inference disagreed and proposed \"unknown\", recorded here rather than rendered as a second answer",
             "stale": false,
             "storedProvenanceUnknown": true,
             "text": "JSX.Element"
@@ -296,12 +302,12 @@
       },
       "range": {
         "end": {
-          "character": 3,
-          "line": 13
+          "character": 1,
+          "line": 14
         },
         "start": {
-          "character": 1,
-          "line": 6
+          "character": 0,
+          "line": 8
         }
       }
     },
@@ -322,12 +328,12 @@
       {
         "range": {
           "end": {
-            "character": 3,
-            "line": 13
+            "character": 1,
+            "line": 14
           },
           "start": {
-            "character": 1,
-            "line": 6
+            "character": 0,
+            "line": 8
           }
         },
         "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/tsx/main.tsx"
@@ -339,7 +345,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:20.737Z",
-    "contentSha256": "82e65d275c92eba3ad3d1bbbcfd478fa85c426fc882c892428b3db7034260468"
+    "sealedAt": "2026-12-19T03:19:16.761Z",
+    "contentSha256": "a9c9d0cea2ed18a51192281cfcadb7161525760c53658e8943ffd5550f8cb534"
   }
 }

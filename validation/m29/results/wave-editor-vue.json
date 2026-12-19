@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\", \"prefix\", \"message\" }",
+      "detail": "{ \"main\", \"greet\", \"prefix\", \"message\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "vue",
   "raw": {
     "definition": {
@@ -112,8 +112,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 15
+            "character": 11,
+            "line": 14
           },
           "start": {
             "character": 0,
@@ -122,8 +122,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 15
+            "character": 11,
+            "line": 14
           },
           "start": {
             "character": 0,
@@ -139,7 +139,7 @@
           "notIndexed": false
         },
         "detail": "prefix",
-        "kind": 2,
+        "kind": 14,
         "name": "prefix",
         "range": {
           "end": {
@@ -170,7 +170,7 @@
           "notIndexed": false
         },
         "detail": "message",
-        "kind": 2,
+        "kind": 14,
         "name": "message",
         "range": {
           "end": {
@@ -230,6 +230,8 @@
           "lineStart": 10,
           "name": "message",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "message",
@@ -299,7 +301,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:16.265Z",
-    "contentSha256": "098ccd8aedede16c75314a7dc39a872a59896ddafd08a0ab772b7171a3f98955"
+    "sealedAt": "2026-12-19T03:19:11.390Z",
+    "contentSha256": "440876cee52823d8b937e82fdddc4c9164c90b8b6b387dfd11abccbc1f876e64"
   }
 }

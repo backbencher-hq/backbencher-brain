@@ -2,18 +2,18 @@
   "issue": "M62.A2",
   "code": "A2",
   "milestone": "M62",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 33,
-  "passed": 33,
-  "failed": 0,
+  "passed": 30,
+  "failed": 3,
   "realFailed": 0,
   "negativeCases": 8,
   "mutantsCaught": 8,
   "mutantsTotal": 8,
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
   "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-11-09T10:22:53.529Z",
+  "generatedAt": "2026-12-18T13:05:08.536Z",
   "schemaVersion": 1,
   "laws": [
     "P1 engine-derives-address",
@@ -38,8 +38,8 @@
     "scope": "one purpose-built file per routed extension, indexed fresh by the real indexer at this commit; source-side stored relationship rows only (the side a call-site line describes)",
     "denominator": {
       "languages": 22,
-      "sourceSideRows": 86,
-      "storedRealLines": 86,
+      "sourceSideRows": 98,
+      "storedRealLines": 98,
       "storedNullLines": 0,
       "storedLegacyZeroLines": 0
     },
@@ -136,15 +136,15 @@
       },
       {
         "language": "fsharp",
-        "relRows": 7,
-        "storedReal": 7,
+        "relRows": 5,
+        "storedReal": 5,
         "storedNull": 0,
         "storedZero": 0,
         "usageRows": 1,
         "usageRealLine": 1,
         "usageOnMarkedLine": 1,
         "outOfFile": 0,
-        "callSite": 7,
+        "callSite": 5,
         "declaration": 0,
         "unknown": 0,
         "invocationLine": 6
@@ -181,15 +181,15 @@
       },
       {
         "language": "haskell",
-        "relRows": 2,
-        "storedReal": 2,
+        "relRows": 4,
+        "storedReal": 4,
         "storedNull": 0,
         "storedZero": 0,
-        "usageRows": 0,
-        "usageRealLine": 0,
+        "usageRows": 2,
+        "usageRealLine": 2,
         "usageOnMarkedLine": 0,
         "outOfFile": 0,
-        "callSite": 2,
+        "callSite": 4,
         "declaration": 0,
         "unknown": 0,
         "invocationLine": 5
@@ -271,15 +271,15 @@
       },
       {
         "language": "python",
-        "relRows": 13,
-        "storedReal": 13,
+        "relRows": 25,
+        "storedReal": 25,
         "storedNull": 0,
         "storedZero": 0,
         "usageRows": 13,
         "usageRealLine": 13,
         "usageOnMarkedLine": 1,
         "outOfFile": 0,
-        "callSite": 13,
+        "callSite": 25,
         "declaration": 0,
         "unknown": 0,
         "invocationLine": 5
@@ -380,7 +380,7 @@
     "question": "reverse dependencies of the fixture root, over impact's declared relationship kinds, from each surface's OWN payload",
     "measured": {
       "graph": 9,
-      "hubCallerGroups": 6,
+      "hubCallerGroups": 9,
       "impactShown": 9
     },
     "declaredFilters": [
@@ -433,7 +433,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:22:53.529Z",
-    "contentSha256": "bc7f4618d8a710345b4fcc8b03edcc5c6a20d8291ad2f550759ae64764dde8ab"
+    "sealedAt": "2026-12-18T13:05:08.537Z",
+    "contentSha256": "c56e90f1c681b43da13887e64237a86374f8727c9f0d0b75c2d7b093fe867bb3"
   }
 }

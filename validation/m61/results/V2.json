@@ -44,10 +44,10 @@
     "ok: R: no lock file is left behind in the results dir",
     "ok: R: this verifier's own evidence verifies through the trusted read"
   ],
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
   "verifierCommand": "npx tsx script/m61/verify-lock.ts",
   "evidenceFile": "V2.json",
-  "generatedAt": "2026-11-09T10:39:41.221Z",
+  "generatedAt": "2026-12-18T12:46:16.090Z",
   "lock": {
     "file": ".bb-gate.lock",
     "defaultWaitMs": 5000,
@@ -70,7 +70,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:39:41.221Z",
-    "contentSha256": "73191cc5130bc9c535a6f0e4913d5e985bb982c43e2aeaaf2de8558efbae95c8"
+    "sealedAt": "2026-12-18T12:46:16.090Z",
+    "contentSha256": "8f299a8ca3d63aa714345f7e233dc4fc0adf43823393ebd072be9ca803b53d8d"
   }
 }

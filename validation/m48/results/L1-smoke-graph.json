@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "commit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "commit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "checks": [
     {
       "name": "bb/graph leg: initialize succeeds",
@@ -10,7 +10,7 @@
     {
       "name": "bb/graph: root resolves to greet",
       "ok": true,
-      "detail": "{\"id\":\"sym-greet\",\"name\":\"greet\",\"symbolType\":\"method\",\"file\":\"main.ts\",\"filePath\":\"/tmp/bblsp-graph-ws-3UGUi6/main.ts\",\"line\":2,\"lineEnd\":2,\"language\":\"typescript\",\"complexity\":0,\"isExternal\":false}"
+      "detail": "{\"id\":\"sym-greet\",\"name\":\"greet\",\"symbolType\":\"method\",\"file\":\"main.ts\",\"filePath\":\"/tmp/bblsp-graph-ws-FJlZ5B/main.ts\",\"line\":2,\"lineEnd\":2,\"language\":\"typescript\",\"complexity\":0,\"isExternal\":false}"
     },
     {
       "name": "bb/graph: callers found (main→greet)",

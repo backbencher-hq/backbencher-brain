@@ -1,0 +1,30 @@
+answer: Exact name match in the AST index (`Parse`, a method):
+
+`Parse` is a symbol in this project (method). Matched by NAME, not by similarity — this is an exact lookup, so what follows is its neighbours, not better matches.
+
+--- modules/hid/duckyparser.go:73 — method Parse
+--- session/module_param.go:105 — method parse
+--- modules/can/can_obd2.go:26 — method Parse
+--- session/module_handler.go:59 — method Parse
+
+If you meant to look a NAME up rather than ask about behaviour, `bb_search` is the dedicated door for that: it queries the symbol index directly (exact, prefix and substring name matching) and returns the symbol's own source. This answer came from that same index by exact name, so the two agree here — the difference is that `bb_search` is built for lookup and this tool is built for questions.
+
+
+confidence: 0.9 (exact name lookup, not a similarity claim)
+
+1. modules/can/can_dbc.go:56
+   Parse
+2. modules/hid/duckyparser.go:73
+   Parse
+3. session/module_param.go:105
+   parse
+4. modules/can/can_obd2.go:26
+   Parse
+5. session/module_handler.go:59
+   Parse
+
+[retrieval: method=exact-name, queryModel=name-lookup, indexModel=name-lookup, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=20% (11287/55829 across all models), neighbourScanReason=embedding-timeout, scanned=0/20000, candidates=0, embeddingTimeout=2000ms (fell back to keyword-fallback)]
+
+[bounds: returned=5, totalMatches=5, truncated=false]
+
+[provenance: indexed via quick-answer@intelligence (retrieval)]

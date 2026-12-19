@@ -1,0 +1,17 @@
+[INFO] [00:54:20] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [00:54:20] [dependency-graph-visualizer] ✅ Graph Data Generated: 10 nodes, 23 links
+graph: 5 nodes, 2 links
+scope: module (network)
+view: graph — the force-directed dependency map — nodes are symbols, sized by the index's own gravity
+layout: regions — nodes grouped into the DIRECTORY they live in, each region anchored, outlined and named, and an edge between two regions summarised as one dotted region link per pair (the reader can switch this at runtime in the generated page)
+available: 631 symbol(s) match, 10 reached the projection, 5 returned — limits 5 nodes / 5000 links
+page: symbols 1-5 (offset 0, limit 5, page 1 of ~127; 631 symbol(s) match this scope) — next page: offset=5
+edges: 2 relationship(s) connect the selected symbols — complete for this node set; 21 more attached only to nodes the node cut removed
+node selection: every symbol under the module directory, in source order
+returned kinds: variable 3, module 1, type 1 — no kind filter was passed, so this is the composition the index's own ranking produced
+returned languages: go 5
+annotations: none on the returned symbols — the index's agent notes were read, and none matches this page
+excluded: nothing — no symbol was filtered as build/VCS noise (test sources included)
+completeness: this module page holds 5 of 631 matching symbol(s) — not the whole project
+truncated: yes — 10 nodes and 23 links reached the projection, the limits kept fewer
+provenance: stored-symbol-and-relationship-rows links-omitted-by-node-cut=21 links-omitted-by-budget=0

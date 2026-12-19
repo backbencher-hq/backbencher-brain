@@ -20,14 +20,14 @@
     },
     "rule": "one fact, one owner. Two files with disjoint responsibilities and an enforced cross-check is not drift; two files both claiming to be the version record is."
   },
-  "checkedAt": "2026-11-10T15:02:29.689Z",
+  "checkedAt": "2026-12-19T07:43:59.771Z",
   "survey": {
-    "generatedAt": "2026-11-04T04:18:37.077Z",
-    "ageDays": 6.45,
+    "generatedAt": "2026-12-19T07:43:00.300Z",
+    "ageDays": 0,
     "maxAgeDays": 90
   },
   "pins": {
-    "generatedAt": "2026-11-04T04:19:17.595Z",
+    "generatedAt": "2026-12-19T05:51:57.426Z",
     "lanes": [
       "c",
       "clean",
@@ -92,7 +92,7 @@
     {
       "id": "C7",
       "status": "pass",
-      "detail": "survey is 6.4 day(s) old (limit 90); upstream candidates are only as current as this timestamp"
+      "detail": "survey is 0.0 day(s) old (limit 90); upstream candidates are only as current as this timestamp"
     },
     {
       "id": "C9",
@@ -110,8 +110,8 @@
     "C1 remainder: 26 lane(s) surveyed but not yet in the pin record — bash, csharp, dart, go, groovy, html, java, javascript, kotlin, lua, matlab, php, r, ruby, rust, sass, scala, svelte, swift, terraform, toml, tsx, typescript, vba, vue, zig (pin adoption is per-lane and F11-gated, so this closes as lanes are adjudicated, not in one edit)",
     "R1: 2 lane(s) have no version recorded in EITHER file — kotlin, matlab",
     "R2: 44 corpus-error artifact(s) record no grammar sha256, so a grammar swap cannot make them stale",
-    "R3: 16 lane(s) have neither an F5 differential lane nor an F10 parse-success floor — graphql, hcl, lua, matlab, nim, perl, protobuf, r, sass, sql, terraform, tsx, vb, vba, xml, yaml",
-    "R4: 21 lane(s) ship a wasm that cannot be rebuilt from this repository — bash, clean, csharp, erlang, go, java, javascript, json, markdown, php, protobuf, python, rust, scala, svelte, swift, toml, tsx, typescript, vue, zig"
+    "R3: 4 lane(s) have neither an F5 differential lane nor an F10 parse-success floor — hcl, sass, terraform, tsx",
+    "R4: 20 lane(s) ship a wasm that cannot be rebuilt from this repository — bash, clean, csharp, erlang, java, javascript, json, markdown, php, protobuf, python, rust, scala, svelte, swift, toml, tsx, typescript, vue, zig"
   ],
   "remainders": {
     "R1_noVersionInEitherFile": [
@@ -165,29 +165,16 @@
       "zig"
     ],
     "R3_noF5OrF10Guard": [
-      "graphql",
       "hcl",
-      "lua",
-      "matlab",
-      "nim",
-      "perl",
-      "protobuf",
-      "r",
       "sass",
-      "sql",
       "terraform",
-      "tsx",
-      "vb",
-      "vba",
-      "xml",
-      "yaml"
+      "tsx"
     ],
     "R4_notRebuildableFromRepo": [
       "bash",
       "clean",
       "csharp",
       "erlang",
-      "go",
       "java",
       "javascript",
       "json",
@@ -500,8 +487,8 @@
       {
         "lane": "go",
         "status": "pass",
-        "recorded": "9963ca89b616eaf04b08a43bc1fb0f07b85395bec313330851f1f1ead2f755b6",
-        "observed": "9963ca89b616eaf04b08a43bc1fb0f07b85395bec313330851f1f1ead2f755b6"
+        "recorded": "cc55ee8a3579e03a1b94e5371f92f6a5c92045308ee633c25360ab7789573a08",
+        "observed": "cc55ee8a3579e03a1b94e5371f92f6a5c92045308ee633c25360ab7789573a08"
       },
       {
         "lane": "graphql",

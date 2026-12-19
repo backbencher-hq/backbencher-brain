@@ -31,7 +31,7 @@
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 23,\n      line = 2\n    },\n    start = {\n      character = 0,\n      line = 2\n    }\n  },\n  uri = \"file:///home/ish",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 25,\n      line = 2\n    },\n    start = {\n      character = 2,\n      line = 2\n    }\n  },\n  uri = \"file:///home/ish",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main.css\", \":root\", \".card\", \".card-title\", \"#orders-table\", \"@media (min-width: 768px)\" }",
+      "detail": "{ \"main.css\", \":root\", \"--brand-color\", \"--space-md\", \".card\", \".card-title\", \"#orders-table\", \"@media (min-width: 768px)\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,17 +51,17 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "css",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 23,
+          "character": 25,
           "line": 2
         },
         "start": {
-          "character": 0,
+          "character": 2,
           "line": 2
         }
       },
@@ -80,7 +80,7 @@
         "name": "main.css",
         "range": {
           "end": {
-            "character": 0,
+            "character": 1,
             "line": 25
           },
           "start": {
@@ -90,7 +90,7 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
+            "character": 1,
             "line": 25
           },
           "start": {
@@ -113,21 +113,21 @@
             "name": "--brand-color",
             "range": {
               "end": {
-                "character": 23,
+                "character": 25,
                 "line": 2
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 2
               }
             },
             "selectionRange": {
               "end": {
-                "character": 23,
+                "character": 15,
                 "line": 2
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 2
               }
             }
@@ -144,21 +144,21 @@
             "name": "--space-md",
             "range": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 3
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 3
               }
             },
             "selectionRange": {
               "end": {
-                "character": 17,
+                "character": 12,
                 "line": 3
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 3
               }
             }
@@ -174,22 +174,22 @@
         "name": ":root",
         "range": {
           "end": {
-            "character": 19,
-            "line": 3
+            "character": 1,
+            "line": 4
           },
           "start": {
-            "character": 47,
-            "line": 0
+            "character": 0,
+            "line": 1
           }
         },
         "selectionRange": {
           "end": {
-            "character": 19,
-            "line": 3
+            "character": 5,
+            "line": 1
           },
           "start": {
-            "character": 47,
-            "line": 0
+            "character": 0,
+            "line": 1
           }
         }
       },
@@ -205,22 +205,22 @@
         "name": ".card",
         "range": {
           "end": {
-            "character": 28,
-            "line": 9
+            "character": 3,
+            "line": 24
           },
           "start": {
-            "character": 1,
-            "line": 4
+            "character": 0,
+            "line": 6
           }
         },
         "selectionRange": {
           "end": {
-            "character": 28,
-            "line": 9
+            "character": 5,
+            "line": 6
           },
           "start": {
-            "character": 1,
-            "line": 4
+            "character": 0,
+            "line": 6
           }
         }
       },
@@ -236,22 +236,22 @@
         "name": ".card-title",
         "range": {
           "end": {
-            "character": 28,
-            "line": 14
+            "character": 1,
+            "line": 15
           },
           "start": {
-            "character": 1,
-            "line": 10
+            "character": 0,
+            "line": 12
           }
         },
         "selectionRange": {
           "end": {
-            "character": 28,
-            "line": 14
+            "character": 11,
+            "line": 12
           },
           "start": {
-            "character": 1,
-            "line": 10
+            "character": 0,
+            "line": 12
           }
         }
       },
@@ -267,22 +267,22 @@
         "name": "#orders-table",
         "range": {
           "end": {
-            "character": 28,
-            "line": 18
+            "character": 1,
+            "line": 19
           },
           "start": {
-            "character": 1,
-            "line": 15
+            "character": 0,
+            "line": 17
           }
         },
         "selectionRange": {
           "end": {
-            "character": 28,
-            "line": 18
+            "character": 13,
+            "line": 17
           },
           "start": {
-            "character": 1,
-            "line": 15
+            "character": 0,
+            "line": 17
           }
         }
       },
@@ -298,22 +298,22 @@
         "name": "@media (min-width: 768px)",
         "range": {
           "end": {
-            "character": 3,
-            "line": 24
+            "character": 1,
+            "line": 25
           },
           "start": {
-            "character": 1,
-            "line": 19
+            "character": 0,
+            "line": 21
           }
         },
         "selectionRange": {
           "end": {
-            "character": 3,
-            "line": 24
+            "character": 25,
+            "line": 21
           },
           "start": {
-            "character": 1,
-            "line": 19
+            "character": 0,
+            "line": 21
           }
         }
       }
@@ -321,7 +321,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic variable --brand-color\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**--brand-color** — variable, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based\n\n**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [.card-title — main.css:15](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D)\n2. [.card — main.css:8](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [:root](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A0%2C%22character%22%3A47%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/css/main.css:3](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic variable --brand-color\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**--brand-color** — variable, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based\n\n**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [.card-title — main.css:15](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D)\n2. [.card — main.css:8](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [:root](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/css/main.css:3](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -334,13 +334,13 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A0%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22--brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A2%2C%22character%22%3A2%7D%5D)",
           "annotationSection": "",
           "connectedSection": "**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)",
-          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [:root](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A0%2C%22character%22%3A47%7D%5D)",
+          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [:root](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fcss%2Fmain.css%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
-            "character": 0,
+            "character": 2,
             "line": 2
           },
           "docComment": "",
@@ -355,6 +355,8 @@
           "lineStart": 3,
           "name": "--brand-color",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "script/m29/wave-fixtures/css/main::--brand-color",
@@ -381,11 +383,11 @@
       },
       "range": {
         "end": {
-          "character": 23,
+          "character": 25,
           "line": 2
         },
         "start": {
-          "character": 0,
+          "character": 2,
           "line": 2
         }
       }
@@ -420,11 +422,11 @@
       {
         "range": {
           "end": {
-            "character": 23,
+            "character": 25,
             "line": 2
           },
           "start": {
-            "character": 0,
+            "character": 2,
             "line": 2
           }
         },
@@ -437,7 +439,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:25.666Z",
-    "contentSha256": "df9ec8c12f6e879c67a533173d1eede35421d4c5262d0decc6a34a305a04f518"
+    "sealedAt": "2026-12-19T03:19:22.020Z",
+    "contentSha256": "aacb4e33568441a01764d738d33adec9c8ec43376266fa697ec276120385a679"
   }
 }

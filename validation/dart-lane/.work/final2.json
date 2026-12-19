@@ -1,0 +1,35 @@
+{
+ "buckets": {
+  "U_unattributed_bare": 4403,
+  "S_dart_sdk_external": 1009,
+  "E_pkg_pubcache_external": 174,
+  "A_bare_via_ondisk_pkg": 21723,
+  "S_bare_sdk_member": 672,
+  "E_bare_via_external_pkg": 1280,
+  "N_noise": 550
+ },
+ "prov": {
+  "E": {
+   "listen": 37,
+   "meta": 156,
+   "leak_tracker_flutter_testing": 66,
+   "vector_math": 487,
+   "characters": 229,
+   "clock": 2,
+   "fake_async": 9,
+   "file": 5,
+   "platform": 2,
+   "material_color_utilities": 37,
+   "leak_tracker": 2,
+   "web": 23,
+   "leak_tracker_testing": 1,
+   "collection": 398
+  },
+  "A": {
+   "flutter_test": 21610,
+   "flutter_localizations": 111,
+   "integration_test": 2
+  }
+ },
+ "tot": 29811
+}

@@ -3,10 +3,10 @@
   "code": "D2",
   "tool": "bb_doc",
   "title": "regex census",
-  "verified": true,
+  "verified": false,
   "checks": 2,
-  "passed": 4,
-  "failed": 0,
+  "passed": 3,
+  "failed": 1,
   "negatives": 2,
-  "generatedAt": "2026-11-05T04:20:52.889Z"
+  "generatedAt": "2026-12-18T06:44:16.932Z"
 }

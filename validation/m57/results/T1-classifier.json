@@ -2,10 +2,10 @@
   "probe": "M57.T1-classifier",
   "issue": 789,
   "milestone": "M57",
-  "at": "2026-11-20T05:58:52.090Z",
-  "commit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-  "checks": 5,
-  "passed": 4,
+  "at": "2026-12-18T12:15:12.806Z",
+  "commit": "012523004d2bcee2e709b4320d4354104892a724",
+  "checks": 8,
+  "passed": 7,
   "failed": 1,
   "fixture": {
     "files": 5

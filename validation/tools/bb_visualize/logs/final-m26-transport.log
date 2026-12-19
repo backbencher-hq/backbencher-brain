@@ -1,0 +1,6 @@
+  caught: M1 silent version coercion
+  caught: M2 fabricated rowId gate stripped
+  caught: M3 empty-result unindexed
+  caught: M4 silent param drift
+  caught: M5 advertisement gone
+W2: VERIFIED (26/26 passed, 5/5 mutants caught)

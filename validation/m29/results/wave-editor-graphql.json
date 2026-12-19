@@ -21,17 +21,17 @@
       "ok": true
     },
     {
-      "detail": "```\npublic class User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**",
+      "detail": "```\nclass User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** ",
       "name": "S6: hover renders the symbol",
       "ok": true
     },
     {
-      "detail": "```\npublic class User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**",
+      "detail": "```\nclass User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** ",
       "name": "S6: hover carries evidence tier (contract §2)",
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 15,\n      line = 17\n    },\n    start = {\n      character = 1,\n      line = 12\n    }\n  },\n  uri = \"file:///home/i",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 1,\n      line = 18\n    },\n    start = {\n      character = 0,\n      line = 14\n    }\n  },\n  uri = \"file:///home/is",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"schema\", \"Query\", \"Node\", \"User\", \"Team\", \"UserFilter\", \"Role\", \"UserFields\", \"FindUser\" }",
+      "detail": "{ \"schema\", \"query\", \"Query\", \"user\", \"team\", \"Node\", \"id\", \"User\", \"id\", \"name\", \"email\", \"Team\", \"id\", \"title\", \"members\", \"UserFilter\", \"name\", \"Role\", \"ADMI",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,18 +51,18 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "graphql",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 15,
-          "line": 17
+          "character": 1,
+          "line": 18
         },
         "start": {
-          "character": 1,
-          "line": 12
+          "character": 0,
+          "line": 14
         }
       },
       "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/graphql/main.graphql"
@@ -82,21 +82,21 @@
             "name": "query",
             "range": {
               "end": {
-                "character": 12,
+                "character": 14,
                 "line": 2
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 2
               }
             },
             "selectionRange": {
               "end": {
-                "character": 12,
+                "character": 7,
                 "line": 2
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 2
               }
             }
@@ -108,26 +108,26 @@
           "notIndexed": false
         },
         "detail": "schema",
-        "kind": 2,
+        "kind": 3,
         "name": "schema",
         "range": {
           "end": {
-            "character": 14,
-            "line": 2
+            "character": 1,
+            "line": 3
           },
           "start": {
-            "character": 47,
-            "line": 0
+            "character": 0,
+            "line": 1
           }
         },
         "selectionRange": {
           "end": {
-            "character": 14,
-            "line": 2
+            "character": 6,
+            "line": 1
           },
           "start": {
-            "character": 47,
-            "line": 0
+            "character": 0,
+            "line": 1
           }
         }
       },
@@ -145,21 +145,21 @@
             "name": "user",
             "range": {
               "end": {
-                "character": 19,
+                "character": 21,
                 "line": 6
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 6
               }
             },
             "selectionRange": {
               "end": {
-                "character": 19,
+                "character": 6,
                 "line": 6
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 6
               }
             }
@@ -176,21 +176,21 @@
             "name": "team",
             "range": {
               "end": {
-                "character": 19,
+                "character": 21,
                 "line": 7
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 7
               }
             },
             "selectionRange": {
               "end": {
-                "character": 19,
+                "character": 6,
                 "line": 7
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 7
               }
             }
@@ -206,22 +206,22 @@
         "name": "Query",
         "range": {
           "end": {
-            "character": 21,
-            "line": 7
+            "character": 1,
+            "line": 8
           },
           "start": {
-            "character": 1,
-            "line": 3
+            "character": 0,
+            "line": 5
           }
         },
         "selectionRange": {
           "end": {
-            "character": 21,
-            "line": 7
+            "character": 1,
+            "line": 8
           },
           "start": {
-            "character": 1,
-            "line": 3
+            "character": 0,
+            "line": 5
           }
         }
       },
@@ -239,21 +239,21 @@
             "name": "id",
             "range": {
               "end": {
-                "character": 7,
+                "character": 9,
                 "line": 11
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 11
               }
             },
             "selectionRange": {
               "end": {
-                "character": 7,
+                "character": 4,
                 "line": 11
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 11
               }
             }
@@ -269,22 +269,22 @@
         "name": "Node",
         "range": {
           "end": {
-            "character": 9,
-            "line": 11
+            "character": 1,
+            "line": 12
           },
           "start": {
-            "character": 1,
-            "line": 8
+            "character": 0,
+            "line": 10
           }
         },
         "selectionRange": {
           "end": {
-            "character": 9,
-            "line": 11
+            "character": 1,
+            "line": 12
           },
           "start": {
-            "character": 1,
-            "line": 8
+            "character": 0,
+            "line": 10
           }
         }
       },
@@ -302,21 +302,21 @@
             "name": "id",
             "range": {
               "end": {
-                "character": 7,
+                "character": 9,
                 "line": 15
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 15
               }
             },
             "selectionRange": {
               "end": {
-                "character": 7,
+                "character": 4,
                 "line": 15
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 15
               }
             }
@@ -333,21 +333,21 @@
             "name": "name",
             "range": {
               "end": {
-                "character": 13,
+                "character": 15,
                 "line": 16
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 16
               }
             },
             "selectionRange": {
               "end": {
-                "character": 13,
+                "character": 6,
                 "line": 16
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 16
               }
             }
@@ -364,21 +364,21 @@
             "name": "email",
             "range": {
               "end": {
-                "character": 13,
+                "character": 15,
                 "line": 17
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 17
               }
             },
             "selectionRange": {
               "end": {
-                "character": 13,
+                "character": 7,
                 "line": 17
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 17
               }
             }
@@ -394,22 +394,22 @@
         "name": "User",
         "range": {
           "end": {
-            "character": 15,
-            "line": 17
+            "character": 1,
+            "line": 18
           },
           "start": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           }
         },
         "selectionRange": {
           "end": {
-            "character": 15,
-            "line": 17
+            "character": 1,
+            "line": 18
           },
           "start": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           }
         }
       },
@@ -427,21 +427,21 @@
             "name": "id",
             "range": {
               "end": {
-                "character": 7,
+                "character": 9,
                 "line": 21
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 21
               }
             },
             "selectionRange": {
               "end": {
-                "character": 7,
+                "character": 4,
                 "line": 21
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 21
               }
             }
@@ -458,21 +458,21 @@
             "name": "title",
             "range": {
               "end": {
-                "character": 14,
+                "character": 16,
                 "line": 22
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 22
               }
             },
             "selectionRange": {
               "end": {
-                "character": 14,
+                "character": 7,
                 "line": 22
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 22
               }
             }
@@ -489,21 +489,21 @@
             "name": "members",
             "range": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 23
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 23
               }
             },
             "selectionRange": {
               "end": {
-                "character": 17,
+                "character": 9,
                 "line": 23
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 23
               }
             }
@@ -519,22 +519,22 @@
         "name": "Team",
         "range": {
           "end": {
-            "character": 19,
-            "line": 23
+            "character": 1,
+            "line": 24
           },
           "start": {
-            "character": 1,
-            "line": 18
+            "character": 0,
+            "line": 20
           }
         },
         "selectionRange": {
           "end": {
-            "character": 19,
-            "line": 23
+            "character": 1,
+            "line": 24
           },
           "start": {
-            "character": 1,
-            "line": 18
+            "character": 0,
+            "line": 20
           }
         }
       },
@@ -552,21 +552,21 @@
             "name": "name",
             "range": {
               "end": {
-                "character": 12,
+                "character": 14,
                 "line": 27
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 27
               }
             },
             "selectionRange": {
               "end": {
-                "character": 12,
+                "character": 6,
                 "line": 27
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 27
               }
             }
@@ -582,22 +582,22 @@
         "name": "UserFilter",
         "range": {
           "end": {
-            "character": 14,
-            "line": 27
+            "character": 1,
+            "line": 28
           },
           "start": {
-            "character": 1,
-            "line": 24
+            "character": 0,
+            "line": 26
           }
         },
         "selectionRange": {
           "end": {
-            "character": 14,
-            "line": 27
+            "character": 1,
+            "line": 28
           },
           "start": {
-            "character": 1,
-            "line": 24
+            "character": 0,
+            "line": 26
           }
         }
       },
@@ -611,25 +611,25 @@
               "notIndexed": false
             },
             "detail": "Role.ADMIN",
-            "kind": 2,
+            "kind": 22,
             "name": "ADMIN",
             "range": {
               "end": {
-                "character": 5,
+                "character": 7,
                 "line": 31
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 31
               }
             },
             "selectionRange": {
               "end": {
-                "character": 5,
+                "character": 7,
                 "line": 31
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 31
               }
             }
@@ -642,25 +642,25 @@
               "notIndexed": false
             },
             "detail": "Role.MEMBER",
-            "kind": 2,
+            "kind": 22,
             "name": "MEMBER",
             "range": {
               "end": {
-                "character": 6,
+                "character": 8,
                 "line": 32
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 32
               }
             },
             "selectionRange": {
               "end": {
-                "character": 6,
+                "character": 8,
                 "line": 32
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 32
               }
             }
@@ -676,22 +676,22 @@
         "name": "Role",
         "range": {
           "end": {
-            "character": 8,
-            "line": 32
+            "character": 1,
+            "line": 33
           },
           "start": {
-            "character": 1,
-            "line": 28
+            "character": 0,
+            "line": 30
           }
         },
         "selectionRange": {
           "end": {
-            "character": 8,
-            "line": 32
+            "character": 1,
+            "line": 33
           },
           "start": {
-            "character": 1,
-            "line": 28
+            "character": 0,
+            "line": 30
           }
         }
       },
@@ -707,22 +707,22 @@
         "name": "UserFields",
         "range": {
           "end": {
-            "character": 6,
-            "line": 37
+            "character": 1,
+            "line": 38
           },
           "start": {
-            "character": 1,
-            "line": 33
+            "character": 0,
+            "line": 35
           }
         },
         "selectionRange": {
           "end": {
-            "character": 6,
-            "line": 37
+            "character": 1,
+            "line": 38
           },
           "start": {
-            "character": 1,
-            "line": 33
+            "character": 0,
+            "line": 35
           }
         }
       },
@@ -740,21 +740,21 @@
             "name": "$id",
             "range": {
               "end": {
-                "character": 21,
+                "character": 23,
                 "line": 40
               },
               "start": {
-                "character": 13,
+                "character": 15,
                 "line": 40
               }
             },
             "selectionRange": {
               "end": {
-                "character": 21,
+                "character": 18,
                 "line": 40
               },
               "start": {
-                "character": 13,
+                "character": 15,
                 "line": 40
               }
             }
@@ -770,22 +770,22 @@
         "name": "FindUser",
         "range": {
           "end": {
-            "character": 3,
-            "line": 43
+            "character": 1,
+            "line": 44
           },
           "start": {
-            "character": 1,
-            "line": 38
+            "character": 0,
+            "line": 40
           }
         },
         "selectionRange": {
           "end": {
-            "character": 3,
-            "line": 43
+            "character": 1,
+            "line": 44
           },
           "start": {
-            "character": 1,
-            "line": 38
+            "character": 0,
+            "line": 40
           }
         }
       }
@@ -793,7 +793,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic class User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** — class, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: implements [Node](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A8%2C%22character%22%3A1%7D%5D) · _role implementor · pattern adapter · layer core→core · 3 referring rows · low criticality · framework contract (enriched by index)_; used by [UserFields](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 4 referring rows · low criticality (enriched by index)_; referenced by [members](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D), [user](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [UserFields — main.graphql:36](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D)\n2. [members — main.graphql:24](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D)\n3. [user — main.graphql:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/graphql/main.graphql:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D))_"
+        "value": "```\nclass User\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** — class, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: implements [Node](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role implementor · pattern adapter · layer core→core · 2 referring rows · low criticality · framework contract (enriched by index)_; used by [UserFields](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; referenced by [members](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D), [user](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [UserFields — main.graphql:36](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D)\n2. [members — main.graphql:24](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D)\n3. [user — main.graphql:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages omitted** — 1 stored row name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so it is not served (§15.3: omitted and counted).\n\n**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A17%2C%22character%22%3A2%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A15%2C%22character%22%3A2%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A16%2C%22character%22%3A2%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/graphql/main.graphql:15](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -806,14 +806,14 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A12%2C%22character%22%3A1%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A14%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: implements [Node](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A8%2C%22character%22%3A1%7D%5D) · _role implementor · pattern adapter · layer core→core · 3 referring rows · low criticality · framework contract (enriched by index)_; used by [UserFields](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 4 referring rows · low criticality (enriched by index)_; referenced by [members](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D), [user](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)",
-          "containmentSection": "**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D)",
+          "connectedSection": "**connected**: implements [Node](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role implementor · pattern adapter · layer core→core · 2 referring rows · low criticality · framework contract (enriched by index)_; used by [UserFields](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A35%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; referenced by [members](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A23%2C%22character%22%3A0%7D%5D), [user](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)",
+          "containmentSection": "**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [email](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A17%2C%22character%22%3A2%7D%5D), [id](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A15%2C%22character%22%3A2%7D%5D), [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fgraphql%2Fmain.graphql%22%2C%22line%22%3A16%2C%22character%22%3A2%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           },
           "docComment": "",
           "evidenceTiers": [
@@ -826,10 +826,12 @@
           "lineStart": 15,
           "name": "User",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 1,
             "unresolvable": 0
           },
           "qualifiedName": "User",
-          "signature": "public class User",
+          "signature": "class User",
           "stale": false,
           "symbolType": "class",
           "typeLine": {
@@ -852,12 +854,12 @@
       },
       "range": {
         "end": {
-          "character": 15,
-          "line": 17
+          "character": 1,
+          "line": 18
         },
         "start": {
-          "character": 1,
-          "line": 12
+          "character": 0,
+          "line": 14
         }
       }
     },
@@ -904,12 +906,12 @@
       {
         "range": {
           "end": {
-            "character": 15,
-            "line": 17
+            "character": 1,
+            "line": 18
           },
           "start": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           }
         },
         "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/graphql/main.graphql"
@@ -921,7 +923,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:46.467Z",
-    "contentSha256": "d6708c95650bde56e36a17cd810842f7753b10e1590dcfb05bba85e9f1c82f18"
+    "sealedAt": "2026-12-19T03:19:39.620Z",
+    "contentSha256": "0bb18c12813e4e43037a8ffc66aa517dcc272b4d237a77e0b99924a704035113"
   }
 }

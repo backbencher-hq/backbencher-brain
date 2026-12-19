@@ -35,11 +35,11 @@
         "evidenceFile": "G1.json",
         "passed": 32,
         "failed": 12,
-        "realFailed": 5,
+        "realFailed": 4,
         "mutantsCaught": 26,
         "mutantsTotal": 26,
         "blockedReason": "Bar re-audit re-executes V1–V6 (the milestone's own gates). The LANE bar (m24→m44) is re-audited transitively through the persisted closures and the ladder record listed in the prerequisite block — re-running the 41-gate ladder here would cost ~40 minutes per governance run and is X1's job.",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -71,7 +71,7 @@
         "realFailed": 0,
         "mutantsCaught": 18,
         "mutantsTotal": 18,
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -104,14 +104,14 @@
         "mutantsCaught": 6,
         "mutantsTotal": 6,
         "blockedReason": "The lock is advisory within this repository's tooling: a hand-run process that writes evidence without the library bypasses it; L4's adoption audit is what makes that visible (V4 generalizes it).",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
       "code": "V3",
       "githubIssue": 844,
       "tool": "m61-reproducibility",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "an auditor that re-executes the recorded command of a DECLARED evidence sample inside an isolated worktree of HEAD and diffs the fresh record against the stored one field by field",
       "acceptanceCriteria": [
         "the sample is declared, not chosen ad hoc; every member reproduces or is BLOCKED with its reason (a missing runtime is never recorded as non-reproducibility)",
@@ -129,16 +129,15 @@
         "script/m61/verify-reproducibility.ts"
       ],
       "evidence": {
-        "status": "known-gap",
+        "status": "verified",
         "verifierCommand": "npx tsx script/m61/verify-reproducibility.ts",
         "evidenceFile": "V3.json",
-        "passed": 35,
-        "failed": 2,
-        "realFailed": 2,
+        "passed": 37,
+        "failed": 0,
+        "realFailed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
-        "blockedReason": "The sample is runtime-light by design (component-level gates): the audit proves the recorded commands reproduce, not that every heavy editor/giant-repo leg does. Heavy legs are re-run by their own milestone closures; extending the sample is a one-line change to the sample file.",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -172,7 +171,7 @@
         "mutantsCaught": 8,
         "mutantsTotal": 8,
         "blockedReason": "Gate membership is derived from the evidence (a record names its gate, or the gate's source names the record) — a gate that writes no record is invisible to the derivation and is caught by G1 instead.",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -200,13 +199,13 @@
         "status": "known-gap",
         "verifierCommand": "npx tsx script/m61/verify-claims.ts",
         "evidenceFile": "V5.json",
-        "passed": 32,
-        "failed": 5,
-        "realFailed": 5,
+        "passed": 34,
+        "failed": 3,
+        "realFailed": 3,
         "mutantsCaught": 11,
         "mutantsTotal": 11,
         "blockedReason": "The tool pins the claims DECLARED in script/m61/claims.json, and coverage (#846's audit set: README + website + docs) is enforced by the scan — an out-of-scope doc that publishes a lane count fails. The residue on the pinned doc is reported as the `coverage` census rather than hidden: a count-claim line not covered by a pin is visible in the record and is the registry's next extension.",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -234,13 +233,13 @@
         "status": "known-gap",
         "verifierCommand": "npx tsx script/m61/verify-extinction.ts",
         "evidenceFile": "V6.json",
-        "passed": 19,
-        "failed": 3,
-        "realFailed": 3,
+        "passed": 17,
+        "failed": 5,
+        "realFailed": 5,
         "mutantsCaught": 4,
         "mutantsTotal": 4,
         "blockedReason": "Presence is a source fact: this gate proves the mutant exists, is traced, is wired, and that its owner's sealed record shows it ran. It does not re-execute every owner (two of them are heavy measurement gates) — re-execution is the lane ladder's and X1's job.",
-        "recordCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9"
+        "recordCommit": "012523004d2bcee2e709b4320d4354104892a724"
       }
     },
     {
@@ -279,7 +278,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T13:46:18.191Z",
-    "contentSha256": "2a3765809cb516485afad8ff3f71e5d408a9a6caede105b73124e2c789e97896"
+    "sealedAt": "2026-12-18T12:47:14.413Z",
+    "contentSha256": "21226d3334cc6892d60d6d58790b10dd34c7d5e4f92e1d372a36650f9bb460ed"
   }
 }

@@ -2,19 +2,13 @@
   "probe": "M57.T2-consumers",
   "issue": 790,
   "milestone": "M57",
-  "at": "2026-11-20T05:58:52.879Z",
-  "commit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-  "checks": 11,
-  "passed": 10,
-  "failed": 1,
-  "corpus": {
-    "files": 0,
-    "symbols": 0,
-    "relationships": 0,
-    "flagged": 0,
-    "digest": "e3b0c44298fc1c14"
-  },
+  "at": "2026-12-18T09:00:27.616Z",
+  "commit": "998871af96aa439389918d9757596b243038b678",
+  "checks": 1,
+  "passed": 1,
+  "failed": 0,
+  "corpus": null,
   "classifierEpoch": "d1af1c1e4ba070dc",
   "verifierCommand": "BB_M57_REAL_DB=1 BB_M57_DATA_DIR=<data dir> bun run script/m57/verify-t2-consumers.ts",
-  "status": "known-gap"
+  "status": "verified"
 }

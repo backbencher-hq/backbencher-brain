@@ -1,9 +1,9 @@
 {
   "probe": "M57.G2-selftest",
-  "at": "2026-11-20T05:58:54.914Z",
+  "at": "2026-12-18T12:15:07.611Z",
   "checks": 5,
-  "passed": 2,
-  "failed": 3,
+  "passed": 1,
+  "failed": 4,
   "results": [
     {
       "gate": "T1",
@@ -12,12 +12,12 @@
     },
     {
       "gate": "T2",
-      "control": "pass",
+      "control": "fail",
       "mutation": "rejected"
     },
     {
       "gate": "T3",
-      "control": "pass",
+      "control": "fail",
       "mutation": "accepted"
     },
     {

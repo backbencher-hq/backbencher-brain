@@ -12,8 +12,8 @@
     "total": 7,
     "caught": 7
   },
-  "currentCommit": "01917660d010a1b9f02a5b90c39dc557b915e29f",
-  "sourceFingerprint": "d5b20ef1fc52a3c6bf7134431144a8c8d9e8d2d18fea7f2e996f1a11e193b1e0",
+  "currentCommit": "998871af96aa439389918d9757596b243038b678",
+  "sourceFingerprint": "0988d8424bb010f6399b6f980a74773e1fdd43f8d1c9d4c555eb7fd2f6f27db8",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m55/verify-tiers.ts",
@@ -27,10 +27,10 @@
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-tiers.ts",
   "evidenceFile": "T5.json",
-  "generatedAt": "2026-11-05T14:22:38.259Z",
+  "generatedAt": "2026-12-18T09:23:28.294Z",
   "fixture": {
-    "workspace": "/tmp/m55-t5-ws-niS7OX",
-    "projectId": "ba114fe9bf897610f23b833b8b72d66938ba1fa8",
+    "workspace": "/tmp/m55-t5-ws-1DVyMr",
+    "projectId": "8cf88a14e0beb3e9315da76b98e7259ae15cd6c6",
     "symbols": 7,
     "rows": 9
   },
@@ -78,7 +78,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-05T14:22:38.260Z",
-    "contentSha256": "3a7b7f319cfe5a1ef16c1bceb231d9ba7552da800b17157048113b7374d984e2"
+    "sealedAt": "2026-12-18T09:23:28.295Z",
+    "contentSha256": "fc818a032be49d9c10e10f297593cf6cc14c523b1f185d7e8ee53d16dccc3c11"
   }
 }

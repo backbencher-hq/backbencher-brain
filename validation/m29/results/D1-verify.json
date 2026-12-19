@@ -11,9 +11,9 @@
     "mutantsTotal": 3,
     "ok": true
   },
-  "currentCommit": "325f5a4a148dd47e4cb30900044225df3fa36ffe",
+  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
   "verifierCommand": "npx tsx script/m29/verify-m29-docs.ts",
-  "sourceFingerprint": "550b1f6d34af6b079f29a34921ad812fa55c42111a09a4cdb98509070621d92c",
+  "sourceFingerprint": "de8e48e725a42ba01d8e6f4715c773472ec20683fcabf7344b829d8f8e0d2782",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m29/verify-m29-docs.ts",
@@ -24,7 +24,7 @@
     "script/m29/generate-wave-doc.ts"
   ],
   "evidenceFile": "D1-verify.json",
-  "generatedAt": "2026-11-21T03:55:14.997Z",
+  "generatedAt": "2026-12-19T04:21:03.642Z",
   "limitations": [
     "The listing's shipped claim table is intentionally at the conservative I1 floor (M25's drift gate owns it); D1 checks it never rises above the machine ledger, not that it equals it.",
     "Vocabulary lint is pattern-based; novel overclaim phrasings are caught by review and the owner spot-check, not by this lint.",
@@ -33,7 +33,7 @@
   "details": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-21T03:55:14.997Z",
-    "contentSha256": "4a51d389a98ac1abf3f2d7584e7a22fc97951b86fbbba509d24a74bbba79fbe1"
+    "sealedAt": "2026-12-19T04:21:03.642Z",
+    "contentSha256": "6219484c875010c98828fc4f1dc4b82417a06ae1cee53cc9afef695ff222d25a"
   }
 }

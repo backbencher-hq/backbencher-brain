@@ -1,0 +1,31 @@
+{
+ "F": {
+  "F3_unresolvable": 3362,
+  "F4_dart_sdk": 1009,
+  "F5_pubcache": 1454,
+  "F1_pkg_on_disk": 21723,
+  "F2_engine_ui": 2263
+ },
+ "WHY": {
+  "F5:listen": 37,
+  "F5:meta": 156,
+  "F1:flutter_test": 21610,
+  "F5:leak_tracker_flutter_testing": 66,
+  "F5:vector_math": 487,
+  "F5:characters": 229,
+  "F1:flutter_localizations": 111,
+  "F5:clock": 2,
+  "F5:fake_async": 9,
+  "F5:file": 5,
+  "F5:platform": 2,
+  "F5:material_color_utilities": 37,
+  "F5:leak_tracker": 2,
+  "F5:web": 23,
+  "F5:leak_tracker_testing": 1,
+  "F5:collection": 398,
+  "F1:integration_test": 2
+ },
+ "tot": 29811,
+ "closable": 23986,
+ "external": 2463
+}

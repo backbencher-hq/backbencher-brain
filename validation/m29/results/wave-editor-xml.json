@@ -31,7 +31,7 @@
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 52,\n      line = 5\n    },\n    start = {\n      character = 0,\n      line = 5\n    }\n  },\n  uri = \"file:///home/ish",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 54,\n      line = 5\n    },\n    start = {\n      character = 2,\n      line = 5\n    }\n  },\n  uri = \"file:///home/ish",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"xs:schema\" }",
+      "detail": "{ \"xs:schema\", \"xs\", \"targetNamespace\", \"catalog\", \"name\", \"type\", \"CatalogType\", \"name\", \"xs:sequence\", \"item\", \"name\", \"type\", \"maxOccurs\", \"ItemType\", \"name\"",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,17 +51,17 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "xml",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 52,
+          "character": 54,
           "line": 5
         },
         "start": {
-          "character": 0,
+          "character": 2,
           "line": 5
         }
       },
@@ -78,25 +78,25 @@
               "notIndexed": false
             },
             "detail": "xs:schema.xs",
-            "kind": 2,
+            "kind": 3,
             "name": "xs",
             "range": {
               "end": {
-                "character": 52,
+                "character": 54,
                 "line": 3
               },
               "start": {
-                "character": 9,
+                "character": 11,
                 "line": 3
               }
             },
             "selectionRange": {
               "end": {
-                "character": 52,
+                "character": 54,
                 "line": 3
               },
               "start": {
-                "character": 9,
+                "character": 11,
                 "line": 3
               }
             }
@@ -113,21 +113,21 @@
             "name": "targetNamespace",
             "range": {
               "end": {
-                "character": 52,
+                "character": 54,
                 "line": 4
               },
               "start": {
-                "character": 9,
+                "character": 11,
                 "line": 4
               }
             },
             "selectionRange": {
               "end": {
-                "character": 52,
+                "character": 26,
                 "line": 4
               },
               "start": {
-                "character": 9,
+                "character": 11,
                 "line": 4
               }
             }
@@ -146,21 +146,21 @@
                 "name": "name",
                 "range": {
                   "end": {
-                    "character": 26,
+                    "character": 28,
                     "line": 5
                   },
                   "start": {
-                    "character": 12,
+                    "character": 14,
                     "line": 5
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 26,
+                    "character": 18,
                     "line": 5
                   },
                   "start": {
-                    "character": 12,
+                    "character": 14,
                     "line": 5
                   }
                 }
@@ -177,21 +177,21 @@
                 "name": "type",
                 "range": {
                   "end": {
-                    "character": 50,
+                    "character": 52,
                     "line": 5
                   },
                   "start": {
-                    "character": 27,
+                    "character": 29,
                     "line": 5
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 50,
+                    "character": 33,
                     "line": 5
                   },
                   "start": {
-                    "character": 27,
+                    "character": 29,
                     "line": 5
                   }
                 }
@@ -207,21 +207,21 @@
             "name": "catalog",
             "range": {
               "end": {
-                "character": 52,
+                "character": 54,
                 "line": 5
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 5
               }
             },
             "selectionRange": {
               "end": {
-                "character": 52,
+                "character": 54,
                 "line": 5
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 5
               }
             }
@@ -240,21 +240,21 @@
                 "name": "name",
                 "range": {
                   "end": {
-                    "character": 34,
+                    "character": 36,
                     "line": 6
                   },
                   "start": {
-                    "character": 16,
+                    "character": 18,
                     "line": 6
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 34,
+                    "character": 22,
                     "line": 6
                   },
                   "start": {
-                    "character": 16,
+                    "character": 18,
                     "line": 6
                   }
                 }
@@ -275,21 +275,21 @@
                         "name": "name",
                         "range": {
                           "end": {
-                            "character": 27,
+                            "character": 29,
                             "line": 8
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 8
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 27,
+                            "character": 22,
                             "line": 8
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 8
                           }
                         }
@@ -306,21 +306,21 @@
                         "name": "type",
                         "range": {
                           "end": {
-                            "character": 48,
+                            "character": 50,
                             "line": 8
                           },
                           "start": {
-                            "character": 28,
+                            "character": 30,
                             "line": 8
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 48,
+                            "character": 34,
                             "line": 8
                           },
                           "start": {
-                            "character": 28,
+                            "character": 30,
                             "line": 8
                           }
                         }
@@ -337,21 +337,21 @@
                         "name": "maxOccurs",
                         "range": {
                           "end": {
-                            "character": 70,
+                            "character": 72,
                             "line": 8
                           },
                           "start": {
-                            "character": 49,
+                            "character": 51,
                             "line": 8
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 70,
+                            "character": 60,
                             "line": 8
                           },
                           "start": {
-                            "character": 49,
+                            "character": 51,
                             "line": 8
                           }
                         }
@@ -367,21 +367,21 @@
                     "name": "item",
                     "range": {
                       "end": {
-                        "character": 72,
+                        "character": 74,
                         "line": 8
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 8
                       }
                     },
                     "selectionRange": {
                       "end": {
-                        "character": 72,
+                        "character": 74,
                         "line": 8
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 8
                       }
                     }
@@ -397,21 +397,21 @@
                 "name": "xs:sequence",
                 "range": {
                   "end": {
-                    "character": 16,
+                    "character": 18,
                     "line": 9
                   },
                   "start": {
-                    "character": 2,
+                    "character": 4,
                     "line": 7
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 16,
+                    "character": 18,
                     "line": 9
                   },
                   "start": {
-                    "character": 2,
+                    "character": 4,
                     "line": 7
                   }
                 }
@@ -427,21 +427,21 @@
             "name": "CatalogType",
             "range": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 10
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 6
               }
             },
             "selectionRange": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 10
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 6
               }
             }
@@ -460,21 +460,21 @@
                 "name": "name",
                 "range": {
                   "end": {
-                    "character": 31,
+                    "character": 33,
                     "line": 11
                   },
                   "start": {
-                    "character": 16,
+                    "character": 18,
                     "line": 11
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 31,
+                    "character": 22,
                     "line": 11
                   },
                   "start": {
-                    "character": 16,
+                    "character": 18,
                     "line": 11
                   }
                 }
@@ -495,21 +495,21 @@
                         "name": "name",
                         "range": {
                           "end": {
-                            "character": 26,
+                            "character": 28,
                             "line": 13
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 13
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 26,
+                            "character": 22,
                             "line": 13
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 13
                           }
                         }
@@ -526,21 +526,21 @@
                         "name": "type",
                         "range": {
                           "end": {
-                            "character": 43,
+                            "character": 45,
                             "line": 13
                           },
                           "start": {
-                            "character": 27,
+                            "character": 29,
                             "line": 13
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 43,
+                            "character": 33,
                             "line": 13
                           },
                           "start": {
-                            "character": 27,
+                            "character": 29,
                             "line": 13
                           }
                         }
@@ -556,21 +556,21 @@
                     "name": "sku",
                     "range": {
                       "end": {
-                        "character": 45,
+                        "character": 47,
                         "line": 13
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 13
                       }
                     },
                     "selectionRange": {
                       "end": {
-                        "character": 45,
+                        "character": 47,
                         "line": 13
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 13
                       }
                     }
@@ -589,21 +589,21 @@
                         "name": "name",
                         "range": {
                           "end": {
-                            "character": 28,
+                            "character": 30,
                             "line": 14
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 14
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 28,
+                            "character": 22,
                             "line": 14
                           },
                           "start": {
-                            "character": 16,
+                            "character": 18,
                             "line": 14
                           }
                         }
@@ -620,21 +620,21 @@
                         "name": "type",
                         "range": {
                           "end": {
-                            "character": 45,
+                            "character": 47,
                             "line": 14
                           },
                           "start": {
-                            "character": 29,
+                            "character": 31,
                             "line": 14
                           }
                         },
                         "selectionRange": {
                           "end": {
-                            "character": 45,
+                            "character": 35,
                             "line": 14
                           },
                           "start": {
-                            "character": 29,
+                            "character": 31,
                             "line": 14
                           }
                         }
@@ -650,21 +650,21 @@
                     "name": "title",
                     "range": {
                       "end": {
-                        "character": 47,
+                        "character": 49,
                         "line": 14
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 14
                       }
                     },
                     "selectionRange": {
                       "end": {
-                        "character": 47,
+                        "character": 49,
                         "line": 14
                       },
                       "start": {
-                        "character": 4,
+                        "character": 6,
                         "line": 14
                       }
                     }
@@ -680,21 +680,21 @@
                 "name": "xs:sequence",
                 "range": {
                   "end": {
-                    "character": 16,
+                    "character": 18,
                     "line": 15
                   },
                   "start": {
-                    "character": 2,
+                    "character": 4,
                     "line": 12
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 16,
+                    "character": 18,
                     "line": 15
                   },
                   "start": {
-                    "character": 2,
+                    "character": 4,
                     "line": 12
                   }
                 }
@@ -710,21 +710,21 @@
             "name": "ItemType",
             "range": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 16
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 11
               }
             },
             "selectionRange": {
               "end": {
-                "character": 17,
+                "character": 19,
                 "line": 16
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 11
               }
             }
@@ -743,21 +743,21 @@
                 "name": "ref",
                 "range": {
                   "end": {
-                    "character": 30,
+                    "character": 32,
                     "line": 17
                   },
                   "start": {
-                    "character": 12,
+                    "character": 14,
                     "line": 17
                   }
                 },
                 "selectionRange": {
                   "end": {
-                    "character": 30,
+                    "character": 17,
                     "line": 17
                   },
                   "start": {
-                    "character": 12,
+                    "character": 14,
                     "line": 17
                   }
                 }
@@ -773,21 +773,21 @@
             "name": "xs:element",
             "range": {
               "end": {
-                "character": 32,
+                "character": 34,
                 "line": 17
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 17
               }
             },
             "selectionRange": {
               "end": {
-                "character": 32,
+                "character": 34,
                 "line": 17
               },
               "start": {
-                "character": 0,
+                "character": 2,
                 "line": 17
               }
             }
@@ -803,22 +803,22 @@
         "name": "xs:schema",
         "range": {
           "end": {
-            "character": 10,
+            "character": 12,
             "line": 18
           },
           "start": {
-            "character": 72,
-            "line": 2
+            "character": 0,
+            "line": 3
           }
         },
         "selectionRange": {
           "end": {
-            "character": 10,
+            "character": 12,
             "line": 18
           },
           "start": {
-            "character": 72,
-            "line": 2
+            "character": 0,
+            "line": 3
           }
         }
       }
@@ -826,7 +826,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic class catalog\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**catalog** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified, inferred\n\n**connected**: references [CatalogType](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; uses [xs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A9%7D%5D) · _role consumer · layer core→core · 10 referring rows · medium criticality (enriched by index)_; referenced by [xs:element](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [xs:element — main.xml:18](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A12%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A27%7D%5D)\ndeclared in [xs:schema](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A2%2C%22character%22%3A72%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/xml/main.xml:6](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic class catalog\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**catalog** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified, inferred\n\n**connected**: references [CatalogType](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [xs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A11%7D%5D) · _role consumer · layer core→core · 9 referring rows · low criticality (enriched by index)_; referenced by [xs:element](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [xs:element — main.xml:18](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A14%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A29%7D%5D)\ndeclared in [xs:schema](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/xml/main.xml:6](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -839,13 +839,13 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A0%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22catalog%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: references [CatalogType](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; uses [xs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A9%7D%5D) · _role consumer · layer core→core · 10 referring rows · medium criticality (enriched by index)_; referenced by [xs:element](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
-          "containmentSection": "**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A12%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A27%7D%5D)\ndeclared in [xs:schema](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A2%2C%22character%22%3A72%7D%5D)",
+          "connectedSection": "**connected**: references [CatalogType](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [xs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A11%7D%5D) · _role consumer · layer core→core · 9 referring rows · low criticality (enriched by index)_; referenced by [xs:element](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
+          "containmentSection": "**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [name](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A14%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A5%2C%22character%22%3A29%7D%5D)\ndeclared in [xs:schema](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fxml%2Fmain.xml%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
-            "character": 0,
+            "character": 2,
             "line": 5
           },
           "docComment": "",
@@ -861,6 +861,8 @@
           "lineStart": 6,
           "name": "catalog",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "xs:schema.catalog",
@@ -887,11 +889,11 @@
       },
       "range": {
         "end": {
-          "character": 52,
+          "character": 54,
           "line": 5
         },
         "start": {
-          "character": 0,
+          "character": 2,
           "line": 5
         }
       }
@@ -913,11 +915,11 @@
       {
         "range": {
           "end": {
-            "character": 52,
+            "character": 54,
             "line": 5
           },
           "start": {
-            "character": 0,
+            "character": 2,
             "line": 5
           }
         },
@@ -930,7 +932,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:41.673Z",
-    "contentSha256": "b9d0407539f61ecc7bbcc1f0563e083db535ad2db25fa15aa4491b9ca846588c"
+    "sealedAt": "2026-12-19T03:19:37.024Z",
+    "contentSha256": "ce439446f702937dc413441cb3baab32389f28ec3a65d0ad3f0f91ead90022a6"
   }
 }

@@ -1,17 +1,21 @@
 {
   "issue": "M60/#910",
   "title": "c includes are first-class imports, and the usages file-level section answers the file's own dependencies",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 8,
   "passed": 8,
-  "failed": 0,
-  "failures": [],
+  "failed": 3,
+  "failures": [
+    "c includes are first-class imports rows with an importer, external flag, and a reading surface",
+    "each mutant is restored before the next runs (no inherited verdicts)",
+    "the fixture passes again after all mutants were restored"
+  ],
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "5acb2f7ba2a11e3951e75d3e38916efa9c20cea6",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "verifierCommand": "npx tsx script/m60/verify-910-c-includes.ts",
   "evidenceFile": "910-c-includes.json",
-  "generatedAt": "2026-09-22T03:36:18.928Z",
+  "generatedAt": "2026-12-18T11:58:01.688Z",
   "fixture": {
     "files": [
       "util.h",

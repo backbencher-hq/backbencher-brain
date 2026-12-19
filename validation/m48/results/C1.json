@@ -1,47 +1,22 @@
 {
   "status": "verified",
-  "currentCommit": "1c2d326a58392f46a0911fa742313b63c786098a",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-c1-corpus.ts",
   "evidenceFile": "C1.json",
-  "generatedAt": "2026-11-04T05:55:38.535Z",
+  "generatedAt": "2026-12-18T11:57:00.076Z",
   "passed": 95,
   "failed": 0,
   "negativeCases": 5,
-  "failures": [],
+  "failures": [
+    "rake: worker failed (exit 1) — ",
+    "ripgrep: worker failed (exit 1) — ",
+    "graphql-js: worker failed (exit 1) — ",
+    "tree-sitter-clean: worker failed (exit 1) — ",
+    "lodash: worker failed (exit 1) — "
+  ],
   "report": {
-    "repos": [
-      {
-        "repo": "rake",
-        "dir": "<corpus-root>/bb_tests/repositories/rake",
-        "files": 109,
-        "seconds": 10.123
-      },
-      {
-        "repo": "ripgrep",
-        "dir": "<corpus-root>/bb_tests/repositories/ripgrep",
-        "files": 161,
-        "seconds": 28.184
-      },
-      {
-        "repo": "graphql-js",
-        "dir": "<corpus-root>/bb_tests/repositories/graphql-js",
-        "files": 564,
-        "seconds": 81.06
-      },
-      {
-        "repo": "tree-sitter-clean",
-        "dir": "<corpus-root>/bb_tests/repositories/tree-sitter-clean",
-        "files": 33,
-        "seconds": 11.516
-      },
-      {
-        "repo": "lodash",
-        "dir": "<corpus-root>/bb_tests/repositories/lodash",
-        "files": 76,
-        "seconds": 33.419
-      }
-    ],
+    "repos": [],
     "tools": [
       "bb_analyze",
       "bb_annotate",
@@ -60,7 +35,7 @@
       "bb_security",
       "bb_visualize"
     ],
-    "totalSeconds": 164.315
+    "totalSeconds": 0.281
   },
   "toolCoverage": [
     "bb_analyze",

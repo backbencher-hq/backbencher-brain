@@ -1,0 +1,26 @@
+  ok: docs: description matches Scoped dependency and architecture visualization: one bounded projection over th
+  ok: docs: modes = scopes only
+  ok: docs: format separate from modes
+  ok: docs: defaults match
+  ok: docs: category = analysis
+  ok: docs: mutability = read
+  ok: docs: requiresIndex = true
+  ok: docs: generator verify passes
+  ok: evidence: v1.json verified verified
+  ok: evidence: v2.json verified verified
+  ok: evidence: v3.json verified verified
+  ok: evidence: v5.json verified verified
+  ok: evidence: v6.json verified verified
+  ok: evidence: v7.json verified verified
+  ok: evidence: v8.json verified verified
+  ok: evidence: v9.json verified verified
+  ok: gate: verify-visualize-contract wired
+  ok: gate: verify-visualize-fidelity wired
+  ok: gate: verify-visualize-e2e-corpus wired
+  ok: gate: verify-visualize-options wired
+  ok: gate: verify-visualize-target-literals wired
+  ok: gate: verify-visualize-views wired
+  ok: gate: verify-visualize-owner-fold wired
+  ok: gate: verify-visualize-honesty wired
+  ok: gate: tampered doc rejected [negative] tampered but accepted
+V4: VERIFIED (25/25 passed, 1 negative)

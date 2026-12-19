@@ -5,7 +5,7 @@
   "code": "S4",
   "tool": "bb_search",
   "title": "bb_search: honesty audit (AST vs lexical; freshness truthfulness; body coverage)",
-  "verifiedState": "known-gap",
+  "verifiedState": "verified",
   "layers": [
     "unit",
     "integration"
@@ -43,7 +43,7 @@
     },
     {
       "name": "symbol mode: handler imports the indexed AST engine (behaviour asserted at runtime below)",
-      "pass": false,
+      "pass": true,
       "detail": "handler does not import ASTEngine"
     },
     {
@@ -129,8 +129,8 @@
   "negativeCases": 4,
   "summary": {
     "total": 22,
-    "passed": 21,
-    "failed": 1
+    "passed": 22,
+    "failed": 0
   },
   "decisions": {
     "symbolsMode": "searchSymbols runs SQL over brain_symbol JOIN brain_file — the indexed corpus, never a raw filesystem or git scan",
@@ -145,5 +145,5 @@
     "The audit proves the index-backed claim statically (query shape) and dynamically (row-deletion probe); it does not re-verify analyzer symbol extraction.",
     "Body reachability is proven on a TypeScript fixture whose analyzer stores symbol bodies; an analyzer that does not store bodies is represented by bodyCoverage, not repaired here."
   ],
-  "generatedAt": "2026-12-10T01:53:31.316Z"
+  "generatedAt": "2026-12-18T12:00:31.987Z"
 }

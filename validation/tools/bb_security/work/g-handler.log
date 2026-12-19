@@ -1,0 +1,207 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [19:25:00] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [19:25:00] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [19:25:01] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[INFO] [19:25:01] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+  ✓ resolved in 43ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [19:25:01] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b55ba25","danglingSources":5,"totalRelationships":9}
+  enriching done 100%
+  ✅ Enriched 4 relationships (1 patterns) in 6ms
+        patterns: callback 1
+        ⚠ context 100% of 4 reachable rows (5 sources dangle), 5 dangling sources, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 1 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [19:25:01] [project-health] project health computed {"projectId":"1b55ba258481d7f7b5573b74f2ef00925d901909","complexityScore":95,"maintainabilityScore":77,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(16ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 18ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 1 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4 row(s) of 4 symbol(s) in 31ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: lead-contract: the default pipeline persisted the tainted symbol's lead stored=1 [{"id":"sec:1b55ba258481d7f7b5573b74f2ef00925d901909:1b55ba258481d7f7b5573b74f2ef00925d901909:src/app.ts:typescript.sql.query:157:170","vulnerability_type":"sql_injection","severity":"high","state":"lead","tier":"leads","rule_id":"typescript.sql.query","sink_line":6}]
+  ok: lead-contract: the stored lead is the SQLi rule at the concatenated sink type=sql_injection rule=typescript.sql.query
+  ok: lead-contract: the stored row is tier=leads / state=lead (never a finding claim) tier=leads state=lead
+  ok: lead-contract: the parameterized sibling produced no second lead [negative] stored=1 — a parameterized sink must not become a lead
+  ok: lead-contract: line 1 is the honesty banner "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING"
+  ok: lead-contract: line 2 is the registry's tier declaration (printed, not hand-typed) "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT s"
+  ok: lead-contract: the project's leads-tier declaration is present "leads tier: 1 language(s) present; lexical output only"
+  ok: lead-contract: no unsupported-language line is printed for a TypeScript-only project [negative] ⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING
+  ok: lead-contract: the head reports the stored-lead census security leads: 1 stored lead(s)
+  ok: lead-contract: a lead renders with a demoted grade and the lead label "  [high] lead: sql injection @ src/app.ts:6 <- source:4; rule=typescript.sql.query; symbol=handleRequest [reach: typescript.request -> sql = 'SELECT * FROM users WHERE name = ' + userInput -> userInput = req.query.name]"
+  ok: lead-contract: the lead line carries its rule id (traceable to a spec rule) "  [high] lead: sql injection @ src/app.ts:6 <- source:4; rule=typescript.sql.query; symbol=handleRequest [reach: typescript.request -> sql = 'SELECT * FROM users WHERE name = ' + userInput -> userInput = req.query.name]"
+  ok: lead-contract: the lead line carries the reach path evidence "  [high] lead: sql injection @ src/app.ts:6 <- source:4; rule=typescript.sql.query; symbol=handleRequest [reach: typescript.request -> sql = 'SELECT * FROM users WHERE name = ' + userInput -> userInput = req.query.name]"
+  ok: lead-contract: the answer satisfies the canonical M72 lead contract clean
+  ok: lead-contract: the page is declared (showing/of/offset/page size/tier) [leads: showing 1 of 1; offset 0; page size 50; tier=leads]
+  ok: lead-contract: a complete page does not advertise more [negative] [leads: showing 1 of 1; offset 0; page size 50; tier=leads]
+  ok: lead-contract: two identical calls render identical text handler output is not deterministic
+  ok: lead-contract: limit 0 is refused (positive integer) bb_security: limit must be a positive integer (live lead page size, or history run limit)
+  ok: lead-contract: a fractional limit is refused bb_security: limit must be a positive integer (live lead page size, or history run limit)
+  ok: lead-contract: a negative offset is refused bb_security: offset must be a non-negative integer (live lead pagination only)
+  ok: lead-contract: offset does not apply to the history page bb_security: offset does not apply to the history page — omit offset when history: true
+  ok: lead-contract: history and recordRun are different answers bb_security: history and recordRun are different answers — pass at most one (history reads the persisted runs; recordRun scans and persists a new one)
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [19:25:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [19:25:02] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [19:25:04] [parallel-indexer] worker pool complete {"files":3,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 1 contains + 0 structural
+  ✓ resolved in 25ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [19:25:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"ff6ec3f1","danglingSources":1,"totalRelationships":2}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 1 reachable rows (1 sources dangle), 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 2ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [19:25:04] [project-health] project health computed {"projectId":"ff6ec3f1c544b275733ad10d39923ffebe6c8758","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":3,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 6ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 5 row(s) of 5 symbol(s) in 4ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: declaration: the unsupported languages are named as not scanned, with a registry reason not scanned by bb_security (no executable source model): json, markdown — data format; no executable source/sink surface
+  ok: declaration: the leads-tier languages are still counted separately leads tier: 1 language(s) present; lexical output only
+  ok: declaration: the multi-language project satisfies the canonical project-wide contract clean
+  ok: declaration: an indexed project with no leads declares the store empty security leads: 0 stored lead(s) (none stored for this project — declared empty, not a clean result)
+  ok: declaration: an empty store is NOT presented as a clean result security leads: 0 stored lead(s) (none stored for this project — declared empty, not a clean result)
+  ok: declaration: no stale 'taint flow(s) indexed' legacy census is printed on the default path [negative] clean
+  ok: honesty: the retired token detector is pattern matching (fact) pattern matches detected
+  ok: honesty: docs/BB_SECURITY.md acknowledges indexer heuristics missing heuristic acknowledgment
+  ok: honesty: docs/BB_SECURITY.md does not claim AST data-flow proof claims AST where it should not
+  ok: honesty: no doc claims taint detection is a pure-AST proof [negative] pure-AST claim found
+  ok: honesty: docs/BB_SECURITY.md states the Phase-0 answer contract (banner + tiers) answer contract missing from the reference doc (expected the registry's own line: tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 1)
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [19:25:05] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [19:25:05] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [19:25:06] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[INFO] [19:25:06] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+  ✓ resolved in 38ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [19:25:06] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"fd3e6f6a","danglingSources":5,"totalRelationships":9}
+  enriching done 100%
+  ✅ Enriched 4 relationships (1 patterns) in 4ms
+        patterns: callback 1
+        ⚠ context 100% of 4 reachable rows (5 sources dangle), 5 dangling sources, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 1 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [19:25:06] [project-health] project health computed {"projectId":"fd3e6f6a4c1f90c179a76c3f337392d24d836075","complexityScore":95,"maintainabilityScore":77,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(2ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 6ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 1 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4 row(s) of 4 symbol(s) in 4ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: read-path: the CLI findings read succeeds exit=0 first="⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING" stderr=
+  ok: read-path: the CLI read renders the live phase-1 leads tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here | leads tier: 1 language(s) present; lexical output only
+  ok: read-path: the CLI answer satisfies the canonical M72 lead contract clean
+  ok: read-path: the CLI history read succeeds exit=0 stderr=
+  ok: read-path: the database file is byte-identical after a read [negative] before=14948fa5e2d8 after=14948fa5e2d8
+  ok: read-path: the database file is byte-identical after a history read [negative] before=14948fa5e2d8 after=14948fa5e2d8
+  ok: read-path: the dropped healing index is STILL missing after a read [negative] before=undefined after=undefined
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [19:25:10] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [19:25:10] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [19:25:11] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 25ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [19:25:11] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"495771dc","danglingSources":1,"totalRelationships":1}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 3ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 2ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [19:25:11] [project-health] project health computed {"projectId":"495771dcb5cc586ad8f3794f9f9b609134e7336a","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(2ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 3ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: bounds: the live page satisfies the canonical M72 lead contract clean
+  ok: bounds: the live read renders exactly the default page (50) lines=50
+  ok: bounds: the head reports the full stored census, not the page security leads: 510 stored lead(s)
+  ok: bounds: the page line declares shown/total/offset/page-size/tier [leads: showing 50 of 510; offset 0; page size 50; tier=leads; more available — pass offset to page]
+  ok: bounds: a limit above the maximum is clamped to 200 and declared [leads: showing 200 of 510; offset 0; page size 200; tier=leads; more available — pass offset to page]
+  ok: bounds: the clamped page renders 200 lead lines lines=200
+  ok: bounds: a request inside the last page is honoured exactly [leads: showing 5 of 510; offset 505; page size 10; tier=leads]
+  ok: bounds: the last page does not advertise more [negative] [leads: showing 5 of 510; offset 505; page size 10; tier=leads]
+  ok: bounds: an offset past the end declares the empty page [leads: showing 0 of 510; offset 600; page size 10; tier=leads]
+  ok: bounds: the empty page still reports the project census security leads: 510 stored lead(s)
+  ok: bounds: the empty page is not presented as an empty project [negative] ⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING
+  ok: bounds: recordRun states the whole store census was recorded 510 leads recorded
+  ok: bounds: recordRun declares the persisted count and the preview window [recordRun: 510 lead(s) persisted; preview shows 20]
+  ok: bounds: recordRun reports a recorded run id recorded run: 06136b12-4c11-4243-82e1-25f090e3c306
+  ok: bounds: the recordRun answer satisfies the canonical M72 lead contract clean
+  ok: bounds: history declares its rendered page and true total {"shown":200,"total":510,"truncated":310}
+  ok: bounds: the history census names the page {"runsTotal":1,"runLimit":20,"findingsTotal":510,"findingsShown":200,"findingsBeyondCap":310}
+  ok: bounds: the history page is a page of the same persisted set {"findings":200,"runs":[510]}
+  ok: bounds: persisted rows name the M72 engine (not the retired taint engine) engine=m72-security-spec
+  ok: bounds: persisted rows carry lead evidence, not a taint_flow claim [{"kind":"security_lead","description":"probe.rule sql_injection src/base.ts:1"}]
+  ok: bounds: persisted rows carry the lead limitation ["Lexical lead: not a dataflow proof; validate manually."]
+  ok: history: the read-only page lists the same runs as the shared reader handler=1 oracle=1
+  ok: history: the read-only page is the shared reader's ordered prefix handler=200 oraclePrefix=200
+  ok: bounds: no observation state is persisted (leads only) [negative] ["open"]
+  ok: bounds: a lead whose file changed after indexing carries [stale]   [high] lead: sql injection @ src/base.ts:1 <- source:1; rule=probe.rule; symbol=base [reach: probe.source -> probe.assign] [stale]
+  ok: bounds: the staleness footer names the manual repair 1 stale, 0 missing of 1 referenced file(s) — manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)
+  ok: bounds: staleness is not claimed as auto-repaired [negative] clean
+  ok: library-door: an unindexed project is refused by name bb_security: no index found for project cd0c76702d7f58cbc8bfccd9494842db8882c354: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/cd0c76702d7f58cbc8bfccd9494842db8882c354/brain.db — run: bb index <project>
+  ok: library-door: the refused call did not create an index [negative] created <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/cd0c76702d7f58cbc8bfccd9494842db8882c354/brain.db
+Sec2: VERIFIED (68/68 passed, 13 negatives)

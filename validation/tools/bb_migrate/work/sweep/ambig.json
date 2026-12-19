@@ -1,0 +1,320 @@
+{
+  "targetLanguage": "rust",
+  "dependencyOrderPlan": [],
+  "plans": [],
+  "evidenceTotals": {
+    "production": 0,
+    "test": 0,
+    "unresolvable": 0,
+    "structural": 0,
+    "crossLanguage": 0,
+    "withLine": 0,
+    "withConfidence": 0
+  },
+  "cohort": {
+    "symbolsResolved": 34,
+    "pathsRequested": [],
+    "pathsUnmatched": [],
+    "filesCovered": 0,
+    "work": {
+      "symbolsLoaded": 0,
+      "relationshipsLoaded": 0,
+      "projectSymbols": 55829,
+      "projectRelationships": 112221
+    },
+    "byFile": [],
+    "byWave": [],
+    "wavePlan": [],
+    "byLanguage": [
+      {
+        "language": "go",
+        "symbols": 34,
+        "processed": 0,
+        "planned": 0,
+        "refused": 1
+      }
+    ],
+    "refusedByReason": [
+      {
+        "reason": "ambiguous-symbol",
+        "count": 1,
+        "example": "session"
+      }
+    ],
+    "statement": "NO PLANS: all 1 resolved component(s) were refused — 1 ambiguous-symbol (e.g. \"session\"). The cohort's language mix is 34 go; the 1 entry the cap let through identified 0 component(s) (none)."
+  },
+  "dependencyOrder": [],
+  "waves": [],
+  "scope": {
+    "integrationPoints": 0,
+    "inScope": 0,
+    "outOfScope": 0,
+    "unresolvable": 0,
+    "completeness": null,
+    "statement": "no integration points are indexed for these components, so this request covers no known integration surface"
+  },
+  "dependencyGraph": {
+    "edges": [],
+    "unresolvedDependencies": [],
+    "cycles": [],
+    "orderingStatus": "no-edges",
+    "omittedFromOrder": [],
+    "orderStatement": "every one of the 0 requested component(s) appears in dependencyOrder"
+  },
+  "unsupported": [
+    {
+      "symbolName": "session",
+      "reason": "\"session\" matches 34 indexed symbols (modules/arp_spoof/arp_spoof_test.go, modules/c2/c2.go, modules/http_proxy/http_proxy_base_sslstriper.go, modules/net_probe/net_probe_test.go, session/command_handler_test.go, session/command_handler.go, session/doc.go, session/environment_test.go, session/environment.go, session/events_ignore_list.go, session/events_test.go, session/events.go, session/module_handler_test.go, session/module_handler.go, session/module_param_missing_test.go, session/module_param_test.go, session/module_param.go, session/module.go, session/module.go, session/prompt.go, session/script_builtin_runtime.go, session/script_builtin.go, session/script.go, session/session_completers.go, session/session_core_handlers.go, session/session_json.go, session/session_parse.go, session/session_profile_test.go, session/session_routing.go, session/session_setup_test.go, session/session_setup.go, session/session_test.go, session/session.go, session/session.go); pass symbolIds with the id you mean, or restrict the request to one file with paths, or rename to disambiguate",
+      "unsupportedReason": "ambiguous-symbol",
+      "candidates": [
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:Session:110",
+          "name": "Session",
+          "language": "go",
+          "file": "modules/arp_spoof/arp_spoof_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/c2/c2.go:Session:46",
+          "name": "Session",
+          "language": "go",
+          "file": "modules/c2/c2.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/http_proxy/http_proxy_base_sslstriper.go:session:34",
+          "name": "session",
+          "language": "go",
+          "file": "modules/http_proxy/http_proxy_base_sslstriper.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/net_probe/net_probe_test.go:Session:67",
+          "name": "Session",
+          "language": "go",
+          "file": "modules/net_probe/net_probe_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/command_handler_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/command_handler_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/command_handler.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/command_handler.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/doc.go:session:2",
+          "name": "session",
+          "language": "go",
+          "file": "session/doc.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/environment_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/environment_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/environment.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/environment.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/events_ignore_list.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/events_ignore_list.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/events_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/events_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/events.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/events.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_handler_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module_handler_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_handler.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module_handler.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_param_missing_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module_param_missing_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_param_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module_param_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_param.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module_param.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/module.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module.go:Session:35",
+          "name": "Session",
+          "language": "go",
+          "file": "session/module.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/prompt.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/prompt.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/script_builtin_runtime.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/script_builtin_runtime.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/script_builtin.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/script_builtin.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/script.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/script.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_completers.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_completers.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_core_handlers.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_core_handlers.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_json.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_json.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_parse.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_parse.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_profile_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_profile_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_routing.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_routing.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_setup_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_setup_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_setup.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_setup.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session_test.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session_test.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:session:1",
+          "name": "session",
+          "language": "go",
+          "file": "session/session.go"
+        },
+        {
+          "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+          "name": "Session",
+          "language": "go",
+          "file": "session/session.go"
+        }
+      ]
+    }
+  ],
+  "methodology": {
+    "baseHours": 0,
+    "relationshipHours": 0,
+    "relationshipCount": 0,
+    "missingMappingHours": 0,
+    "missingMappingCount": 0,
+    "rates": {
+      "baseHoursPerComponent": 4,
+      "relationshipHoursPerEdge": 2,
+      "hoursPerUnmappedLibrary": 6
+    },
+    "relationshipByKind": [],
+    "relationshipRateNote": "One flat rate is applied to every charged edge kind. Porting a `calls` edge is not the same work as porting a `references` edge, so the split by kind below is how much of this total rests on that equivalence. The rate itself is uncalibrated methodology, not a measurement.",
+    "ordering": "dependency-first",
+    "deduplication": "relationship-id-or-structural-identity"
+  },
+  "effort": {
+    "totalHours": 0,
+    "perPlanSumHours": 0,
+    "sharedRelationshipHours": 0,
+    "reconciliation": "per-plan effort sums to the methodology total"
+  },
+  "truncation": {
+    "truncated": false,
+    "requested": 1,
+    "returned": 1,
+    "deduplicated": 0,
+    "capped": 0,
+    "pathSymbols": 0,
+    "selection": "first N resolved symbols by project-relative file path, then symbol name",
+    "cappedNames": [],
+    "dependenciesNotGraphed": 0,
+    "dependencySitesNotGraphed": 0,
+    "graphIncompleteness": null
+  },
+  "freshness": {
+    "fresh": 0,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

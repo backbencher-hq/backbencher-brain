@@ -1,0 +1,7 @@
+Parse [method] modules/hid/duckyparser.go:73 (go)
+parse [method] session/module_param.go:105 (go)
+Parse [method] modules/can/can_obd2.go:26 (go)
+Parse [method] modules/can/can_dbc.go:56 (go)
+Parse [method] session/module_handler.go:59 (go)
+showing 5 of 136 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue
+[match-set] searchMode=symbols totalMatches=136 returned=5 truncated=true staleCount=0 truncationReason=page-limit

@@ -1,0 +1,27 @@
+CLI Building entry: {"index":"src/index.ts","cli/index":"src/cli/index.ts","mcp/server":"src/mcp/server.ts","lsp/server":"src/lsp/server.ts","pool-worker":"src/ast/pool-worker.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: <corpus-root>/mcp/backbencher-brain/tsup.config.ts
+CLI Target: node20
+CLI Cleaning output folder
+ESM Build start
+✘ [ERROR] Expected "}" but found "bb_graph"
+
+    src/mcp/tools/bb_analyze/descriptor.ts:77:447:
+      77 │ ...sus door in this tool set; `bb_graph` also publishes `isTestCod...
+         │                                ~~~~~~~~
+         ╵                                }
+
+ESM Build failed
+Error: Build failed with 1 error:
+src/mcp/tools/bb_analyze/descriptor.ts:77:447: ERROR: Expected "}" but found "bb_graph"
+    at failureErrorWithLog (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:1748:15)
+    at <corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:1207:25
+    at runOnEndCallbacks (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:1588:45)
+    at buildResponseToResult (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:1205:7)
+    at <corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:1232:16
+    at responseCallbacks.<computed> (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:884:9)
+    at handleIncomingPacket (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:939:12)
+    at Socket.readFromStdout (<corpus-root>/mcp/backbencher-brain/node_modules/esbuild/lib/main.js:862:7)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)

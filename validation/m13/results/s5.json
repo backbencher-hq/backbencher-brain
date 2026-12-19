@@ -149,5 +149,5 @@
     "Docs byte-freshness is proven by the generator's own verify mode, not by a duplicated render.",
     "This gate covers bb_search only; other tools have their own issues in M13."
   ],
-  "generatedAt": "2026-11-05T04:17:58.172Z"
+  "generatedAt": "2026-12-18T05:33:12.853Z"
 }

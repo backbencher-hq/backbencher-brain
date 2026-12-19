@@ -1,0 +1,4 @@
+no results for "where is the HTTP proxy cookie tracker implemented"
+  The symbol index matches NAMES from parsed source. If this is a string, a comment, a config value, or a file the indexer skipped, a text search will find it: rg -n "where is the HTTP proxy cookie tracker implemented" .
+  If the file is expected to be indexed but is not, run: bb index --changed (or the bb_index tool with the project path).
+[match-set] searchMode=symbols totalMatches=0 returned=0 truncated=false staleCount=0

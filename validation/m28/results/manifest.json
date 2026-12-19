@@ -30,12 +30,12 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
         "verifierCommand": "npx tsx script/m28/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 74,
+        "passed": 72,
         "failed": 0,
-        "negativeCases": 14,
+        "negativeCases": 12,
         "blockedReason": "This gate validates governance metadata, mutation response, and the M26 bar; it does not verify MCP tools or annotations."
       }
     },
@@ -203,8 +203,8 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:01:49.265Z",
-    "contentSha256": "a531123371257417e2d8b162edc000b4e23ad1f311276528ab843eb6b5e254c6"
+    "sealedAt": "2026-12-19T04:21:22.290Z",
+    "contentSha256": "9c2e9a5e8becb76cb24be63aa7d892c848ca9fd66fcb64d212fadc311988e60d"
   },
-  "updatedAt": "2026-12-19T04:01:49.265Z"
+  "updatedAt": "2026-12-19T04:21:22.290Z"
 }

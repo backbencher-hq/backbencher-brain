@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-05T04:31:56.820Z",
-  "sourceCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "generatedAt": "2026-12-18T12:06:37.487Z",
+  "sourceCommit": "012523004d2bcee2e709b4320d4354104892a724",
   "counts": {
-    "registryRows": 251,
-    "cliRows": 55,
+    "registryRows": 247,
+    "cliRows": 59,
     "total": 306,
-    "verified": 251
+    "verified": 243
   },
   "rows": [
     {
@@ -310,6 +310,12 @@
     },
     {
       "tool": "bb_patterns",
+      "kind": "param",
+      "name": "timeBudgetMs",
+      "verifiedBy": null
+    },
+    {
+      "tool": "bb_patterns",
       "kind": "enum",
       "name": "scope=orphaned",
       "verifiedBy": "C1-bb_patterns.json"
@@ -355,6 +361,12 @@
       "kind": "param",
       "name": "limit",
       "verifiedBy": "C1-bb_security.json"
+    },
+    {
+      "tool": "bb_security",
+      "kind": "param",
+      "name": "offset",
+      "verifiedBy": null
     },
     {
       "tool": "bb_security",
@@ -623,6 +635,12 @@
     {
       "tool": "bb_analyze",
       "kind": "param",
+      "name": "includeTests",
+      "verifiedBy": null
+    },
+    {
+      "tool": "bb_analyze",
+      "kind": "param",
       "name": "limit",
       "verifiedBy": "C1-bb_analyze.json"
     },
@@ -641,24 +659,6 @@
     {
       "tool": "bb_analyze",
       "kind": "enum",
-      "name": "mode=callers",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "enum",
-      "name": "mode=callees",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "enum",
-      "name": "mode=trace",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "enum",
       "name": "mode=dependencies",
       "verifiedBy": "C1-bb_analyze.json"
     },
@@ -672,12 +672,6 @@
       "tool": "bb_analyze",
       "kind": "enum",
       "name": "mode=complexity",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "enum",
-      "name": "mode=impact",
       "verifiedBy": "C1-bb_analyze.json"
     },
     {
@@ -707,24 +701,6 @@
     {
       "tool": "bb_analyze",
       "kind": "mode",
-      "name": "callers",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "mode",
-      "name": "callees",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "mode",
-      "name": "trace",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "mode",
       "name": "dependencies",
       "verifiedBy": "C1-bb_analyze.json"
     },
@@ -738,12 +714,6 @@
       "tool": "bb_analyze",
       "kind": "mode",
       "name": "complexity",
-      "verifiedBy": "C1-bb_analyze.json"
-    },
-    {
-      "tool": "bb_analyze",
-      "kind": "mode",
-      "name": "impact",
       "verifiedBy": "C1-bb_analyze.json"
     },
     {
@@ -1235,6 +1205,12 @@
     {
       "tool": "bb_graph",
       "kind": "param",
+      "name": "file",
+      "verifiedBy": null
+    },
+    {
+      "tool": "bb_graph",
+      "kind": "param",
       "name": "includeCrossLanguage",
       "verifiedBy": "C1-bb_graph.json"
     },
@@ -1541,6 +1517,12 @@
     {
       "tool": "cli",
       "kind": "cli-command",
+      "name": "reset",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-command",
       "name": "show",
       "verifiedBy": null
     },
@@ -1554,6 +1536,12 @@
       "tool": "cli",
       "kind": "cli-command",
       "name": "upgrade",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-command",
+      "name": "prune",
       "verifiedBy": null
     },
     {
@@ -1679,6 +1667,12 @@
     {
       "tool": "cli",
       "kind": "cli-flag",
+      "name": "--verbose",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-flag",
       "name": "--dir",
       "verifiedBy": null
     },
@@ -1698,6 +1692,12 @@
       "tool": "cli",
       "kind": "cli-flag",
       "name": "--to",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-flag",
+      "name": "--apply",
       "verifiedBy": null
     },
     {

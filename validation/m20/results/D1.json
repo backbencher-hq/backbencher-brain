@@ -2,20 +2,17 @@
   "issue": "M20.D1",
   "code": "D1",
   "milestone": "M20",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 34,
   "passed": 34,
   "failed": 0,
   "negativeCases": 8,
-  "currentCommit": "unknown",
-  "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
-  "workingTreeRelevantChanges": [
-    "docs/BB_DOC.md",
-    "src/intelligence/documentation/doc-engine.ts"
-  ],
+  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
+  "sourceFingerprint": "cf3ecfac61562601f376c13355ca715fa75dc7d7af3b2fac23e43e4434c83f5f",
+  "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-doc-modes.ts",
   "evidenceFile": "D1.json",
-  "generatedAt": "2026-11-19T00:34:43.145Z",
+  "generatedAt": "2026-12-18T07:02:15.274Z",
   "limitations": [
     "Fixture-level mode/contract matrix; real-repository documentation coverage is owned by M20.X2."
   ]

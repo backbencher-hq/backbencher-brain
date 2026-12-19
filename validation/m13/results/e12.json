@@ -222,7 +222,7 @@
       "detail": "the generated page does not state the measured commit cost"
     },
     {
-      "name": "docs: generator verify mode passes for bb_edit (bb_edit.md byte-fresh) — node",
+      "name": "docs: generator verify mode passes for bb_edit (bb_edit.md byte-fresh) — bun",
       "pass": true,
       "detail": ""
     },
@@ -445,5 +445,5 @@
     "This gate covers bb_edit only; every other tool has its own verifier.",
     "The hand-page checks are phrase-level: they prove the page STATES each contract and that the enumerations it must match (the accepted sets, the entry cap) come from the enforcing constants, not that every sentence on the page is checked."
   ],
-  "generatedAt": "2026-12-10T21:22:14.017Z"
+  "generatedAt": "2026-12-18T05:29:25.318Z"
 }

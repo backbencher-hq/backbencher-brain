@@ -13,7 +13,7 @@
     {
       "name": "mode: symbol exits zero",
       "pass": true,
-      "detail": "status=0 # symbol: greet\n\n1 file(s) and 1 symbol(s) in scope, 7 cited claim(s) across 5 section(s) from 3 sou"
+      "detail": "status=0 # symbol: greet\n\n1 file(s) and 1 symbol(s) in scope, 7 cited claim(s) across 5 section(s) from 2 sou"
     },
     {
       "name": "mode: symbol returns a document, not a refusal",
@@ -53,7 +53,7 @@
     {
       "name": "mode: api exits zero",
       "pass": true,
-      "detail": "status=0 # api documentation\n\n1 file(s) and 0 symbol(s) in scope, 0 cited claim(s) across 5 section(s) from 1"
+      "detail": "status=0 # api documentation\n\n1 file(s) and 0 symbol(s) in scope, 0 cited claim(s) across 5 section(s) from 0"
     },
     {
       "name": "mode: api returns a document, not a refusal",
@@ -152,5 +152,5 @@
   "limitations": [
     "Small fixture; real-repository coverage in D3."
   ],
-  "generatedAt": "2026-11-05T04:07:52.819Z"
+  "generatedAt": "2026-12-18T06:35:03.471Z"
 }

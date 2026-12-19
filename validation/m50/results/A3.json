@@ -2,13 +2,13 @@
   "gate": "M50.A3",
   "issue": 765,
   "milestone": "M50",
-  "at": "2026-11-01T19:11:57.005Z",
-  "commit": "a512c71f0b435be3203cabd80d53207be8bf3b71",
+  "at": "2026-12-18T12:03:04.316Z",
+  "commit": "7f32528dd5616b7cbd22ff1ee8689695212aba08",
   "checks": 33,
-  "passed": 33,
-  "failed": 0,
+  "passed": 32,
+  "failed": 1,
   "verifierCommand": "npx tsx script/m50/verify-a3-guidance-truth.ts",
-  "status": "verified",
+  "status": "known-gap",
   "method": "generation/idempotence/check-semantics/ghost-scan over the real onboard module + the real CLI, with four mutations (ghost injected, row deleted, predicate falsifiability, retired-name discipline)",
   "registryTools": 16
 }

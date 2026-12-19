@@ -1,0 +1,80 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:32:44] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:32:44] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [20:32:44] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 71ms [plan=linear largest-intermediate=12]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:32:45] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"5f8d7a48","danglingSources":7,"totalRelationships":13}
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 11ms
+        ⚠ context 100% of 6 reachable rows (7 sources dangle), 7 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:32:45] [project-health] project health computed {"projectId":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 31ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6 row(s) of 6 symbol(s) in 17ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 5 links
+  ok: fidelity: no dangling links 0
+  ok: fidelity: provenance names the stored rows it projects stored-symbol-and-relationship-rows
+  ok: fidelity: the node cut and the budget cut are separate counters {"source":"stored-symbol-and-relationship-rows","indexedProject":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","linksOmittedWithNodeCut":0,"linksOmittedByBudget":0}
+  ok: fidelity: the misleading `omittedDanglingLinks` name is gone [negative] source,indexedProject,linksOmittedWithNodeCut,linksOmittedByBudget
+  ok: fidelity: nothing is cut when every node is retained [negative] {"source":"stored-symbol-and-relationship-rows","indexedProject":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","linksOmittedWithNodeCut":0,"linksOmittedByBudget":0}
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: truncation: nodes bounded 2
+  ok: truncation: links bounded 0
+  ok: truncation: truncated=true
+  ok: truncation: reason=output limits output limits
+  ok: truncation: orig>=shown 4
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 5 links
+  ok: truncation: not truncated with large budget
+  ok: truncation: never truncated when budget sufficient [negative] false
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 4 links
+  ok: scope: module -> src/api src/api/handlers.ts
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: scope: symbol -> parse parse
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: scope: feature runs 1
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+  ok: scope: file -> engine.ts src/core/engine.ts
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: node cut: the loss is attributed to the node cut {"source":"stored-symbol-and-relationship-rows","indexedProject":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","linksOmittedWithNodeCut":1,"linksOmittedByBudget":0}
+  ok: node cut: `maxLinks` cut nothing, so the set is NOT reported truncated by it [negative] truncated=false budget=0 maxLinks=5000
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 5 links
+  ok: budget cut: a link budget below the edge set IS reported as a relationship cut {"provenance":{"source":"stored-symbol-and-relationship-rows","indexedProject":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","linksOmittedWithNodeCut":0,"linksOmittedByBudget":4},"truncated":true}
+  ok: budget cut: the two counters are not the same number [negative] {"source":"stored-symbol-and-relationship-rows","indexedProject":"5f8d7a488d5e3fbbb507e7296a3f67fa897b058d","linksOmittedWithNodeCut":0,"linksOmittedByBudget":4}
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: node cut: the text does not blame maxLinks for the node cut [negative] edges: 0 relationship(s) connect the selected symbols — complete for this node set; 1 more attached only to nodes the node cut removed
+  ok: node cut: the text names the cut it made edges: 0 relationship(s) connect the selected symbols — complete for this node set; 1 more attached only to nodes the node cut removed
+  ok: node cut: the text provenance line names both counters provenance: stored-symbol-and-relationship-rows links-omitted-by-node-cut=1 links-omitted-by-budget=0
+[INFO] [20:32:45] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:32:45] [dependency-graph-visualizer] ✅ Graph Data Generated: 6 nodes, 5 links
+  ok: budget cut: the text says maxLinks did it, with the count edges: 5 relationship(s) connect the selected symbols — complete for this node set, then cut by maxLinks (4 withdrawn)
+V2: VERIFIED (24/24 passed, 6 negatives)

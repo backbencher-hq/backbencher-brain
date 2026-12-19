@@ -1,0 +1,51 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:32:46] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:32:46] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [20:32:47] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 87ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:32:47] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"bb5a78ac","danglingSources":2,"totalRelationships":4}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 15ms
+        ⚠ context 100% of 2 reachable rows (2 sources dangle), 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:32:47] [project-health] project health computed {"projectId":"bb5a78acafb69c03e0452ede4512cc5064fba9a6","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(18ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 28ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 23ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: CLI text: has graph header graph: 2 nodes, 2 links
+scope: project
+view: graph — the force-directed dependency map — nodes are s
+  ok: CLI text: includes scope graph: 2 nodes, 2 links
+scope: project
+view: graph — the force-directed dependency map — nodes are s
+36 | harness.check("CLI text: has graph header", textOut.includes("graph:"), textOut.slice(0, 100))
+37 | harness.check("CLI text: includes scope", textOut.includes("scope:"), textOut.slice(0, 100))
+38 | 
+39 | const jsonOut = execFileSync("node", [bb, "tool", "bb_visualize", "--dir", root, "--args", JSON.stringify({ format: "json" })], { cwd: process.cwd(), encoding: "utf8", stdio: "pipe" })
+40 | const parsed = JSON.parse(jsonOut)
+41 | harness.check("CLI json: has nodes array", Array.isArray(parsed.nodes) && parsed.nodes.length > 0, String(parsed.nodes.length))
+                                                                                                                      ^
+TypeError: undefined is not an object (evaluating 'parsed.nodes.length')
+      at <corpus-root>/mcp/backbencher-brain/script/m13/verify-visualize-e2e-corpus.ts:41:114
+
+Bun v1.3.14 (Linux x64)

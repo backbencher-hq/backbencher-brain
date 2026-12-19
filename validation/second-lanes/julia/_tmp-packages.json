@@ -1,0 +1,422 @@
+{
+ "absentStdlib": [
+  "ArgTools",
+  "DelimitedFiles",
+  "Distributed",
+  "Downloads",
+  "JuliaSyntaxHighlighting",
+  "LazyArtifacts",
+  "LibCURL",
+  "LinearAlgebra",
+  "NetworkOptions",
+  "Pkg",
+  "SHA",
+  "SparseArrays",
+  "Statistics",
+  "StyledStrings",
+  "SuiteSparse",
+  "Tar"
+ ],
+ "notStagedDeps": [
+  "ADTypes",
+  "ANSIColoredPrinters",
+  "AbstractTrees",
+  "Adapt",
+  "ArgTools",
+  "ArnoldiMethod",
+  "BFloat16s",
+  "ChainRulesCore",
+  "CodecZlib",
+  "Compat",
+  "DataAPI",
+  "DataStructures",
+  "DataValues",
+  "Distributions",
+  "DocStringExtensions",
+  "Downloads",
+  "EnzymeCore",
+  "Functors",
+  "GPUArrays",
+  "Git",
+  "IOCapture",
+  "Inflate",
+  "InlineStrings",
+  "InvertedIndices",
+  "IterableTables",
+  "IteratorInterfaceExtensions",
+  "JSON",
+  "JSONRPC",
+  "JuliaWorkspaces",
+  "LinearAlgebra",
+  "LogExpFunctions",
+  "LoggingExtras",
+  "MLCore",
+  "MLDataDevices",
+  "MLUtils",
+  "MacroTools",
+  "MarkdownAST",
+  "Missings",
+  "NNlib",
+  "OneHotArrays",
+  "Optimisers",
+  "OrdinaryDiffEq",
+  "Parsers",
+  "Pkg",
+  "PooledArrays",
+  "PrecompileTools",
+  "Preferences",
+  "PrettyTables",
+  "ProgressLogging",
+  "QueryOperators",
+  "RDatasets",
+  "Reexport",
+  "RegistryInstances",
+  "SHA",
+  "Salsa",
+  "SciMLBase",
+  "SentinelArrays",
+  "Setfield",
+  "SimpleTraits",
+  "SortingAlgorithms",
+  "SparseArrays",
+  "SpecialFunctions",
+  "StaticArraysCore",
+  "Statistics",
+  "StatsAPI",
+  "StatsBase",
+  "StatsModels",
+  "StructUtils",
+  "TableTraits",
+  "Tables",
+  "Tar",
+  "URIs",
+  "Zygote"
+ ],
+ "depUsers": {
+  "ANSIColoredPrinters": [
+   "Documenter.jl"
+  ],
+  "AbstractTrees": [
+   "Documenter.jl"
+  ],
+  "Base64": [
+   "Documenter.jl"
+  ],
+  "CodecZlib": [
+   "Documenter.jl"
+  ],
+  "Dates": [
+   "Documenter.jl",
+   "LanguageServer.jl",
+   "json_jl",
+   "Pkg.jl"
+  ],
+  "DocStringExtensions": [
+   "Documenter.jl"
+  ],
+  "Downloads": [
+   "Documenter.jl",
+   "Pkg.jl"
+  ],
+  "Git": [
+   "Documenter.jl"
+  ],
+  "IOCapture": [
+   "Documenter.jl"
+  ],
+  "InteractiveUtils": [
+   "Documenter.jl"
+  ],
+  "JSON": [
+   "Documenter.jl",
+   "LanguageServer.jl"
+  ],
+  "Logging": [
+   "Documenter.jl",
+   "LanguageServer.jl",
+   "json_jl",
+   "Pkg.jl"
+  ],
+  "Markdown": [
+   "Documenter.jl",
+   "LanguageServer.jl",
+   "DataFrames.jl",
+   "Pkg.jl"
+  ],
+  "MarkdownAST": [
+   "Documenter.jl"
+  ],
+  "Pkg": [
+   "Documenter.jl",
+   "Aqua.jl"
+  ],
+  "PrecompileTools": [
+   "Documenter.jl",
+   "LanguageServer.jl",
+   "StaticArrays.jl",
+   "DataFrames.jl",
+   "json_jl",
+   "Aqua.jl",
+   "DifferentialEquations.jl"
+  ],
+  "REPL": [
+   "Documenter.jl"
+  ],
+  "RegistryInstances": [
+   "Documenter.jl"
+  ],
+  "SHA": [
+   "Documenter.jl",
+   "Pkg.jl"
+  ],
+  "TOML": [
+   "Documenter.jl",
+   "Pkg.jl"
+  ],
+  "Test": [
+   "Documenter.jl",
+   "Aqua.jl"
+  ],
+  "Unicode": [
+   "Documenter.jl",
+   "DataFrames.jl",
+   "json_jl"
+  ],
+  "JSONRPC": [
+   "LanguageServer.jl"
+  ],
+  "JuliaWorkspaces": [
+   "LanguageServer.jl"
+  ],
+  "URIs": [
+   "LanguageServer.jl"
+  ],
+  "LoggingExtras": [
+   "LanguageServer.jl"
+  ],
+  "UUIDs": [
+   "LanguageServer.jl",
+   "json_jl",
+   "Pkg.jl"
+  ],
+  "Salsa": [
+   "LanguageServer.jl"
+  ],
+  "ADTypes": [
+   "Flux.jl"
+  ],
+  "Adapt": [
+   "Flux.jl"
+  ],
+  "BFloat16s": [
+   "Flux.jl"
+  ],
+  "ChainRulesCore": [
+   "Flux.jl"
+  ],
+  "Compat": [
+   "Flux.jl",
+   "DataFrames.jl"
+  ],
+  "EnzymeCore": [
+   "Flux.jl"
+  ],
+  "Functors": [
+   "Flux.jl"
+  ],
+  "GPUArrays": [
+   "Flux.jl"
+  ],
+  "LinearAlgebra": [
+   "Flux.jl",
+   "GLM.jl",
+   "StaticArrays.jl",
+   "DataFrames.jl",
+   "Graphs.jl"
+  ],
+  "MLCore": [
+   "Flux.jl"
+  ],
+  "MLDataDevices": [
+   "Flux.jl"
+  ],
+  "MLUtils": [
+   "Flux.jl"
+  ],
+  "MacroTools": [
+   "Flux.jl",
+   "Query.jl"
+  ],
+  "NNlib": [
+   "Flux.jl"
+  ],
+  "OneHotArrays": [
+   "Flux.jl"
+  ],
+  "Optimisers": [
+   "Flux.jl"
+  ],
+  "Preferences": [
+   "Flux.jl"
+  ],
+  "ProgressLogging": [
+   "Flux.jl"
+  ],
+  "Random": [
+   "Flux.jl",
+   "StaticArrays.jl",
+   "DataFrames.jl",
+   "Graphs.jl",
+   "Pkg.jl"
+  ],
+  "Reexport": [
+   "Flux.jl",
+   "GLM.jl",
+   "DataFrames.jl",
+   "DifferentialEquations.jl"
+  ],
+  "Setfield": [
+   "Flux.jl"
+  ],
+  "SparseArrays": [
+   "Flux.jl",
+   "Graphs.jl"
+  ],
+  "SpecialFunctions": [
+   "Flux.jl",
+   "GLM.jl"
+  ],
+  "Statistics": [
+   "Flux.jl",
+   "GLM.jl",
+   "StaticArrays.jl",
+   "DataFrames.jl",
+   "Query.jl",
+   "Graphs.jl"
+  ],
+  "Zygote": [
+   "Flux.jl"
+  ],
+  "Distributions": [
+   "GLM.jl"
+  ],
+  "LogExpFunctions": [
+   "GLM.jl"
+  ],
+  "Printf": [
+   "GLM.jl",
+   "DataFrames.jl",
+   "Pkg.jl"
+  ],
+  "RDatasets": [
+   "GLM.jl"
+  ],
+  "StatsAPI": [
+   "GLM.jl"
+  ],
+  "StatsBase": [
+   "GLM.jl"
+  ],
+  "StatsModels": [
+   "GLM.jl"
+  ],
+  "Tables": [
+   "GLM.jl",
+   "DataFrames.jl"
+  ],
+  "StaticArraysCore": [
+   "StaticArrays.jl"
+  ],
+  "DataAPI": [
+   "DataFrames.jl"
+  ],
+  "DataStructures": [
+   "DataFrames.jl",
+   "Graphs.jl"
+  ],
+  "Future": [
+   "DataFrames.jl"
+  ],
+  "InlineStrings": [
+   "DataFrames.jl"
+  ],
+  "InvertedIndices": [
+   "DataFrames.jl"
+  ],
+  "IteratorInterfaceExtensions": [
+   "DataFrames.jl"
+  ],
+  "Missings": [
+   "DataFrames.jl"
+  ],
+  "PooledArrays": [
+   "DataFrames.jl"
+  ],
+  "PrettyTables": [
+   "DataFrames.jl"
+  ],
+  "SentinelArrays": [
+   "DataFrames.jl"
+  ],
+  "SortingAlgorithms": [
+   "DataFrames.jl"
+  ],
+  "TableTraits": [
+   "DataFrames.jl"
+  ],
+  "DataValues": [
+   "Query.jl"
+  ],
+  "QueryOperators": [
+   "Query.jl"
+  ],
+  "IterableTables": [
+   "Query.jl"
+  ],
+  "Parsers": [
+   "json_jl"
+  ],
+  "StructUtils": [
+   "json_jl"
+  ],
+  "ArnoldiMethod": [
+   "Graphs.jl"
+  ],
+  "Inflate": [
+   "Graphs.jl"
+  ],
+  "SimpleTraits": [
+   "Graphs.jl"
+  ],
+  "OrdinaryDiffEq": [
+   "DifferentialEquations.jl"
+  ],
+  "SciMLBase": [
+   "DifferentialEquations.jl"
+  ],
+  "ArgTools": [
+   "Pkg.jl"
+  ],
+  "Artifacts": [
+   "Pkg.jl"
+  ],
+  "FileWatching": [
+   "Pkg.jl"
+  ],
+  "LibGit2": [
+   "Pkg.jl"
+  ],
+  "Libdl": [
+   "Pkg.jl"
+  ],
+  "Tar": [
+   "Pkg.jl"
+  ],
+  "Zstd_jll": [
+   "Pkg.jl"
+  ],
+  "p7zip_jll": [
+   "Pkg.jl"
+  ]
+ }
+}

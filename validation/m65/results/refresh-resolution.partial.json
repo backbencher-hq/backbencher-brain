@@ -1,0 +1,1053 @@
+{
+  "partial": true,
+  "fleetLanes": [
+    "bash",
+    "c",
+    "clean",
+    "clojure",
+    "cpp",
+    "csharp",
+    "css",
+    "dart",
+    "elixir",
+    "erlang",
+    "fsharp",
+    "go",
+    "graphql",
+    "groovy",
+    "haskell",
+    "hcl",
+    "html",
+    "java",
+    "javascript",
+    "json",
+    "julia",
+    "kotlin",
+    "lua",
+    "makefile",
+    "markdown",
+    "matlab",
+    "nim",
+    "objective-c",
+    "perl",
+    "php",
+    "powershell",
+    "protobuf",
+    "python",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "scss",
+    "solidity",
+    "sql",
+    "svelte",
+    "swift",
+    "toml",
+    "typescript",
+    "vb",
+    "vba",
+    "vue",
+    "xml",
+    "yaml",
+    "zig"
+  ],
+  "lanesRun": [
+    "powershell"
+  ],
+  "laneReports": [
+    {
+      "lane": "powershell",
+      "symbols": 5,
+      "targetName": "Ref-TargetPwsh",
+      "targetSymbolName": "Ref-TargetPwsh",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.ps1"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "calls=1",
+        "contains=3",
+        "part_of=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    }
+  ],
+  "gate": "M65.refresh-resolution",
+  "at": "2026-12-18T04:05:59.932Z",
+  "atCommit": "c472e599ea0af174d407126b7d7c1c40655d9f75",
+  "command": "bun run script/m65/verify-refresh-resolution.ts",
+  "status": "fail",
+  "checks": [
+    {
+      "name": "fixture-is-not-empty: powershell",
+      "passed": true,
+      "detail": "5 symbol(s) indexed from 2 file(s); rows: calls=1 contains=3 part_of=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: powershell",
+      "passed": true,
+      "detail": "symbol Ref-TargetPwsh indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: powershell",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":6,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: powershell",
+      "passed": false,
+      "detail": "refreshed-only 2: [calls|b.ps1:Use-OnePwsh:3|a.ps1:Ref-TargetPwsh:1|1|4 ; calls|b.ps1:Use-TwoPwsh:7|a.ps1:Ref-TargetPwsh:1|1|8] · full-only 2: [calls|b.ps1:Use-OnePwsh:3|Ref-TargetPwsh|0|4 ; calls|b.ps1:Use-TwoPwsh:7|Ref-TargetPwsh|0|8]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: powershell",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: powershell",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: powershell",
+      "passed": true,
+      "detail": "bound rows 0 -> 2, `calls` caller edges 0 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: bash",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: clean",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: clojure",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: cpp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: csharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: css",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: dart",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: elixir",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: erlang",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: go",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: graphql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: groovy",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: haskell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: hcl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: html",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: json",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: julia",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: kotlin",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: makefile",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: markdown",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: matlab",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: nim",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: perl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: php",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: powershell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: protobuf",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: python",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: scss",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: solidity",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: sql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: svelte",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: swift",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: toml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vb",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vba",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vue",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: xml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: yaml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: python",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: go",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: csharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: bash",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: clean",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: clojure",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: cpp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: css",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: dart",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: elixir",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: erlang",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: graphql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: groovy",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: haskell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: hcl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: html",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: json",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: julia",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: kotlin",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: makefile",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: markdown",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: nim",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: perl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: php",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: powershell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: protobuf",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: scss",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: solidity",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: sql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: svelte",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: swift",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: toml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: vb",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: vue",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: xml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: yaml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: matlab",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: vba",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "lane-set-is-exactly-the-fleet",
+      "passed": true,
+      "detail": "50 analyzer(s) on disk, 50 fixture lane(s) — FLEET-48.md §1's scope, read from src/ast/real-*-analyzer.ts",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: bash",
+      "passed": true,
+      "detail": "validation/m14/fixtures/bash",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: c",
+      "passed": true,
+      "detail": "validation/m14/fixtures/c",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: clean",
+      "passed": true,
+      "detail": "validation/m14/fixtures/clean",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: clojure",
+      "passed": true,
+      "detail": "validation/m14/fixtures/clojure",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: cpp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/cpp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: csharp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/csharp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: css",
+      "passed": true,
+      "detail": "validation/m14/fixtures/css",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: dart",
+      "passed": true,
+      "detail": "validation/m14/fixtures/dart",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: elixir",
+      "passed": true,
+      "detail": "validation/m14/fixtures/elixir",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: erlang",
+      "passed": true,
+      "detail": "validation/m14/fixtures/erlang",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: fsharp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/fsharp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: go",
+      "passed": true,
+      "detail": "validation/m14/fixtures/go",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: graphql",
+      "passed": true,
+      "detail": "validation/m14/fixtures/graphql",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: groovy",
+      "passed": true,
+      "detail": "validation/m14/fixtures/groovy",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: haskell",
+      "passed": true,
+      "detail": "validation/m14/fixtures/haskell",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: hcl",
+      "passed": true,
+      "detail": "validation/m14/fixtures/hcl",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: html",
+      "passed": true,
+      "detail": "validation/m14/fixtures/html",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: java",
+      "passed": true,
+      "detail": "validation/m14/fixtures/java",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: javascript",
+      "passed": true,
+      "detail": "validation/m14/fixtures/javascript",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: json",
+      "passed": true,
+      "detail": "validation/m14/fixtures/json",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: julia",
+      "passed": true,
+      "detail": "validation/m14/fixtures/julia",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: kotlin",
+      "passed": true,
+      "detail": "validation/m14/fixtures/kotlin",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: lua",
+      "passed": true,
+      "detail": "validation/m14/fixtures/lua",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: makefile",
+      "passed": true,
+      "detail": "validation/m14/fixtures/make",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: markdown",
+      "passed": true,
+      "detail": "validation/m14/fixtures/markdown",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: matlab",
+      "passed": true,
+      "detail": "validation/m14/fixtures/matlab",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: nim",
+      "passed": true,
+      "detail": "validation/m14/fixtures/nim",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: objective-c",
+      "passed": true,
+      "detail": "validation/m14/fixtures/objc",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: perl",
+      "passed": true,
+      "detail": "validation/m14/fixtures/perl",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: php",
+      "passed": true,
+      "detail": "validation/m14/fixtures/php",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: powershell",
+      "passed": true,
+      "detail": "validation/m14/fixtures/powershell",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: protobuf",
+      "passed": true,
+      "detail": "validation/m14/fixtures/protobuf",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: python",
+      "passed": true,
+      "detail": "validation/m14/fixtures/python",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: r",
+      "passed": true,
+      "detail": "validation/m14/fixtures/r",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: ruby",
+      "passed": true,
+      "detail": "validation/m14/fixtures/ruby",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: rust",
+      "passed": true,
+      "detail": "validation/m14/fixtures/rust",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: scala",
+      "passed": true,
+      "detail": "validation/m14/fixtures/scala",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: scss",
+      "passed": true,
+      "detail": "validation/m14/fixtures/scss",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: solidity",
+      "passed": true,
+      "detail": "validation/m14/fixtures/solidity",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: sql",
+      "passed": true,
+      "detail": "validation/m14/fixtures/sql",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: svelte",
+      "passed": true,
+      "detail": "validation/m14/fixtures/svelte",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: swift",
+      "passed": true,
+      "detail": "validation/m14/fixtures/swift",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: toml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/toml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: typescript",
+      "passed": true,
+      "detail": "validation/m14/fixtures/typescript",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: vb",
+      "passed": true,
+      "detail": "validation/m14/fixtures/vb",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: vba",
+      "passed": true,
+      "detail": "validation/m14/fixtures/vba",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: vue",
+      "passed": true,
+      "detail": "validation/m14/fixtures/vue",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: xml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/xml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: yaml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/yaml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: zig",
+      "passed": true,
+      "detail": "validation/m14/fixtures/zig",
+      "negative": false
+    }
+  ],
+  "negativeCases": 1,
+  "languagesReached": [
+    "powershell"
+  ],
+  "languagesWithNoCallRows": [],
+  "languagesExercisingUnattributedRows": [],
+  "contract": "a production incremental refresh (reindexFilesParallel / auto-refresh) leaves every stored edge as a full index of the same source would: the re-stored file's cross-file targets are resolved by the shared deciders, scoped to the files this run owns",
+  "note": "store: /tmp/m65-refresh-resolution-mGR0RR",
+  "before": "measured before the fix: a two-file TypeScript fixture's cross-file call read 1 bound row -> 2 unresolved rows after the refresh, and bb_graph answered 1 caller -> 0 callers with truncated: false",
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-18T04:05:59.935Z",
+    "contentSha256": "07c27fb83b98728e6396ad372863facf075ad5a8d8d7e749d97db52b233967cf"
+  }
+}

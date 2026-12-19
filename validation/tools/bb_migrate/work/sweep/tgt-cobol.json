@@ -1,0 +1,954 @@
+{
+  "targetLanguage": "cobol",
+  "dependencyOrderPlan": [],
+  "plans": [],
+  "evidenceTotals": {
+    "production": 0,
+    "test": 0,
+    "unresolvable": 0,
+    "structural": 0,
+    "crossLanguage": 0,
+    "withLine": 0,
+    "withConfidence": 0
+  },
+  "cohort": {
+    "symbolsResolved": 502,
+    "pathsRequested": [
+      "session"
+    ],
+    "pathsUnmatched": [],
+    "filesCovered": 0,
+    "work": {
+      "symbolsLoaded": 100,
+      "relationshipsLoaded": 588,
+      "projectSymbols": 55829,
+      "projectRelationships": 112221
+    },
+    "byFile": [],
+    "byWave": [],
+    "wavePlan": [],
+    "byLanguage": [
+      {
+        "language": "go",
+        "symbols": 502,
+        "processed": 100,
+        "planned": 0,
+        "refused": 88
+      }
+    ],
+    "refusedByReason": [
+      {
+        "reason": "unsupported-target",
+        "count": 88,
+        "example": "session"
+      }
+    ],
+    "statement": "NO PLANS: all 88 resolved component(s) were refused — 88 unsupported-target (e.g. \"session\"). The cohort's language mix is 502 go; the 100 entries the cap let through identified 100 component(s) (100 go). Scope paths to the code you mean."
+  },
+  "dependencyOrder": [],
+  "waves": [],
+  "scope": {
+    "integrationPoints": 0,
+    "inScope": 0,
+    "outOfScope": 0,
+    "unresolvable": 0,
+    "completeness": null,
+    "statement": "no integration points are indexed for these components, so this request covers no known integration surface"
+  },
+  "dependencyGraph": {
+    "edges": [],
+    "unresolvedDependencies": [],
+    "cycles": [],
+    "orderingStatus": "no-edges",
+    "omittedFromOrder": [],
+    "orderStatement": "every one of the 0 requested component(s) appears in dependencyOrder"
+  },
+  "unsupported": [
+    {
+      "symbolName": "session",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "CommandHandler",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Mutex",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Name",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Description",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Completer",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Parser",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "exec",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "NewCommandHandler",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Parse",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Exec",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "sameStrings",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "assertPanic",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionCommandHandler",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "EnvironmentChangedCallback",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Environment",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Data",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "cbs",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "NewEnvironment",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Load",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Save",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Has",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "addCb",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "WithCallback",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Set",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "GetUnlocked",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Get",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "GetInt",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Sorted",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "testEnvFile",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "testEnvData",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "testEnvSorted",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "setup",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "teardown",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentWithoutFile",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentWithInvalidFile",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentWithEmptyFile",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentWithDataFile",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentSaveWithError",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentSave",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentHas",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentSet",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentSetWithCallback",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentGet",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentGetInt",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "TestSessionEnvironmentSorted",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Event",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Tag",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Time",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "LogMessage",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Level",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Message",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "NewEvent",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Label",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "EventBus",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "PrintCallback",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "PrintWriter",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "pool",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Write",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "EventPool",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "debug",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "silent",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "events",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "listeners",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "printLock",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "printCbs",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Stdout",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "NewEventPool",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "OnPrint",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Listen",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Unlisten",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "SetSilent",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "SetDebug",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Add",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Printf",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Log",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Clear",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "ErrEmptyExpression",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "filter",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Matches",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "EventsIgnoreList",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "RWMutex",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "filters",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "NewEventsIgnoreList",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "MarshalJSON",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "checkExpression",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Remove",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    },
+    {
+      "symbolName": "Ignored",
+      "reason": "no migration data is registered for target language \"cobol\"",
+      "unsupportedReason": "unsupported-target"
+    }
+  ],
+  "methodology": {
+    "baseHours": 0,
+    "relationshipHours": 0,
+    "relationshipCount": 0,
+    "missingMappingHours": 0,
+    "missingMappingCount": 0,
+    "rates": {
+      "baseHoursPerComponent": 4,
+      "relationshipHoursPerEdge": 2,
+      "hoursPerUnmappedLibrary": 6
+    },
+    "relationshipByKind": [],
+    "relationshipRateNote": "One flat rate is applied to every charged edge kind. Porting a `calls` edge is not the same work as porting a `references` edge, so the split by kind below is how much of this total rests on that equivalence. The rate itself is uncalibrated methodology, not a measurement.",
+    "ordering": "dependency-first",
+    "deduplication": "relationship-id-or-structural-identity"
+  },
+  "effort": {
+    "totalHours": 0,
+    "perPlanSumHours": 0,
+    "sharedRelationshipHours": 0,
+    "reconciliation": "per-plan effort sums to the methodology total"
+  },
+  "truncation": {
+    "truncated": true,
+    "requested": 502,
+    "returned": 100,
+    "deduplicated": 12,
+    "capped": 402,
+    "pathSymbols": 184,
+    "selection": "first N resolved symbols by project-relative file path, then symbol name",
+    "cappedNames": [
+      "Empty (session/events_ignore_list.go)",
+      "Filters (session/events_ignore_list.go)",
+      "session (session/events_test.go)",
+      "TestNewEvent (session/events_test.go)",
+      "args (session/events_test.go)",
+      "tag (session/events_test.go)",
+      "data (session/events_test.go)",
+      "TestNewEventPool (session/events_test.go)",
+      "args (session/events_test.go)",
+      "debug (session/events_test.go)",
+      "silent (session/events_test.go)",
+      "TestEventPool_SetSilent (session/events_test.go)",
+      "fields (session/events_test.go)",
+      "Mutex (session/events_test.go)",
+      "debug (session/events_test.go)",
+      "silent (session/events_test.go)",
+      "events (session/events_test.go)",
+      "listeners (session/events_test.go)",
+      "args (session/events_test.go)",
+      "s (session/events_test.go)",
+      "TestEventPool_SetDebug (session/events_test.go)",
+      "fields (session/events_test.go)",
+      "Mutex (session/events_test.go)",
+      "debug (session/events_test.go)",
+      "silent (session/events_test.go)",
+      "events (session/events_test.go)",
+      "listeners (session/events_test.go)",
+      "args (session/events_test.go)",
+      "s (session/events_test.go)",
+      "TestEventPool_Clear (session/events_test.go)",
+      "fields (session/events_test.go)",
+      "Mutex (session/events_test.go)",
+      "debug (session/events_test.go)",
+      "silent (session/events_test.go)",
+      "events (session/events_test.go)",
+      "listeners (session/events_test.go)",
+      "TestEventPool_Add (session/events_test.go)",
+      "fields (session/events_test.go)",
+      "Mutex (session/events_test.go)",
+      "debug (session/events_test.go)",
+      "silent (session/events_test.go)",
+      "events (session/events_test.go)",
+      "listeners (session/events_test.go)",
+      "args (session/events_test.go)",
+      "tag (session/events_test.go)",
+      "data (session/events_test.go)",
+      "session (session/module.go)",
+      "Module (session/module.go)",
+      "Name (session/module.go)",
+      "Description (session/module.go)",
+      "Author (session/module.go)",
+      "Prompt (session/module.go)",
+      "Handlers (session/module.go)",
+      "Parameters (session/module.go)",
+      "Extra (session/module.go)",
+      "Required (session/module.go)",
+      "Running (session/module.go)",
+      "Start (session/module.go)",
+      "Stop (session/module.go)",
+      "ModuleList (session/module.go)",
+      "SessionModule (session/module.go)",
+      "Name (session/module.go)",
+      "Session (session/module.go)",
+      "Started (session/module.go)",
+      "StatusLock (session/module.go)",
+      "State (session/module.go)",
+      "handlers (session/module.go)",
+      "params (session/module.go)",
+      "requires (session/module.go)",
+      "tag (session/module.go)",
+      "prompt (session/module.go)",
+      "AsTag (session/module.go)",
+      "NewSessionModule (session/module.go)",
+      "Extra (session/module.go)",
+      "InitState (session/module.go)",
+      "ResetState (session/module.go)",
+      "Debug (session/module.go)",
+      "Info (session/module.go)",
+      "Warning (session/module.go)",
+      "Error (session/module.go)",
+      "Fatal (session/module.go)",
+      "Printf (session/module.go)",
+      "Requires (session/module.go)",
+      "Required (session/module.go)",
+      "Handlers (session/module.go)",
+      "Parameters (session/module.go)",
+      "Param (session/module.go)",
+      "ListParam (session/module.go)",
+      "StringParam (session/module.go)",
+      "IPParam (session/module.go)",
+      "IntParam (session/module.go)",
+      "DecParam (session/module.go)",
+      "BoolParam (session/module.go)",
+      "SetPrompt (session/module.go)",
+      "Prompt (session/module.go)",
+      "AddHandler (session/module.go)",
+      "AddParam (session/module.go)",
+      "AddObservableParam (session/module.go)",
+      "Running (session/module.go)",
+      "SetRunning (session/module.go)",
+      "moduleJSON (session/module.go)",
+      "Name (session/module.go)",
+      "Description (session/module.go)",
+      "Author (session/module.go)",
+      "Parameters (session/module.go)",
+      "Handlers (session/module.go)",
+      "Running (session/module.go)",
+      "State (session/module.go)",
+      "MarshalJSON (session/module.go)",
+      "session (session/module_handler.go)",
+      "IPv4Validator (session/module_handler.go)",
+      "IPv6Validator (session/module_handler.go)",
+      "IPValidator (session/module_handler.go)",
+      "ModuleHandler (session/module_handler.go)",
+      "Mutex (session/module_handler.go)",
+      "Name (session/module_handler.go)",
+      "Description (session/module_handler.go)",
+      "Parser (session/module_handler.go)",
+      "Completer (session/module_handler.go)",
+      "exec (session/module_handler.go)",
+      "NewModuleHandler (session/module_handler.go)",
+      "Complete (session/module_handler.go)",
+      "Help (session/module_handler.go)",
+      "Parse (session/module_handler.go)",
+      "Exec (session/module_handler.go)",
+      "JSONModuleHandler (session/module_handler.go)",
+      "Name (session/module_handler.go)",
+      "Description (session/module_handler.go)",
+      "Parser (session/module_handler.go)",
+      "MarshalJSON (session/module_handler.go)",
+      "session (session/module_handler_test.go)",
+      "TestNewModuleHandler (session/module_handler_test.go)",
+      "args (session/module_handler_test.go)",
+      "name (session/module_handler_test.go)",
+      "expr (session/module_handler_test.go)",
+      "desc (session/module_handler_test.go)",
+      "exec (session/module_handler_test.go)",
+      "TestModuleHandler_Help (session/module_handler_test.go)",
+      "fields (session/module_handler_test.go)",
+      "Name (session/module_handler_test.go)",
+      "Description (session/module_handler_test.go)",
+      "Parser (session/module_handler_test.go)",
+      "Exec (session/module_handler_test.go)",
+      "args (session/module_handler_test.go)",
+      "padding (session/module_handler_test.go)",
+      "TestModuleHandler_Parse (session/module_handler_test.go)",
+      "fields (session/module_handler_test.go)",
+      "Name (session/module_handler_test.go)",
+      "Description (session/module_handler_test.go)",
+      "Parser (session/module_handler_test.go)",
+      "Exec (session/module_handler_test.go)",
+      "args (session/module_handler_test.go)",
+      "line (session/module_handler_test.go)",
+      "TestModuleHandler_MarshalJSON (session/module_handler_test.go)",
+      "fields (session/module_handler_test.go)",
+      "Name (session/module_handler_test.go)",
+      "Description (session/module_handler_test.go)",
+      "Parser (session/module_handler_test.go)",
+      "Exec (session/module_handler_test.go)",
+      "session (session/module_param.go)",
+      "ParamType (session/module_param.go)",
+      "STRING (session/module_param.go)",
+      "BOOL (session/module_param.go)",
+      "INT (session/module_param.go)",
+      "FLOAT (session/module_param.go)",
+      "ModuleParam (session/module_param.go)",
+      "Name (session/module_param.go)",
+      "Type (session/module_param.go)",
+      "Value (session/module_param.go)",
+      "Description (session/module_param.go)",
+      "Validator (session/module_param.go)",
+      "NewModuleParameter (session/module_param.go)",
+      "NewStringParameter (session/module_param.go)",
+      "NewBoolParameter (session/module_param.go)",
+      "NewIntParameter (session/module_param.go)",
+      "NewDecimalParameter (session/module_param.go)",
+      "validate (session/module_param.go)",
+      "ParamIfaceName (session/module_param.go)",
+      "ParamIfaceAddress (session/module_param.go)",
+      "ParamIfaceAddress6 (session/module_param.go)",
+      "ParamIfaceMac (session/module_param.go)",
+      "ParamSubnet (session/module_param.go)",
+      "ParamRandomMAC (session/module_param.go)",
+      "ParamGatewayAddress (session/module_param.go)",
+      "ParamIfaceNameParser (session/module_param.go)",
+      "parse (session/module_param.go)",
+      "getUnlocked (session/module_param.go)",
+      "Get (session/module_param.go)",
+      "Help (session/module_param.go)",
+      "Register (session/module_param.go)",
+      "RegisterObserver (session/module_param.go)",
+      "JSONModuleParam (session/module_param.go)",
+      "Name (session/module_param.go)",
+      "Type (session/module_param.go)",
+      "Description (session/module_param.go)",
+      "Value (session/module_param.go)",
+      "Current (session/module_param.go)",
+      "Validator (session/module_param.go)",
+      "MarshalJSON (session/module_param.go)",
+      "session (session/module_param_missing_test.go)",
+      "TestParamGettersMissingParameter (session/module_param_missing_test.go)",
+      "TestBoolParamExistingParameter (session/module_param_missing_test.go)",
+      "session (session/module_param_test.go)",
+      "TestNewModuleParameter (session/module_param_test.go)",
+      "TestNewStringParameter (session/module_param_test.go)",
+      "TestNewBoolParameter (session/module_param_test.go)",
+      "TestNewIntParameter (session/module_param_test.go)",
+      "TestNewDecimalParameter (session/module_param_test.go)",
+      "TestModuleParamValidate (session/module_param_test.go)",
+      "TestModuleParamHelp (session/module_param_test.go)",
+      "TestParseSpecialValues (session/module_param_test.go)",
+      "TestParamIfaceNameParser (session/module_param_test.go)",
+      "BenchmarkModuleParamValidate (session/module_param_test.go)",
+      "BenchmarkModuleParamValidateInt (session/module_param_test.go)",
+      "session (session/prompt.go)",
+      "PromptVariable (session/prompt.go)",
+      "DefaultPrompt (session/prompt.go)",
+      "DefaultPromptMonitor (session/prompt.go)",
+      "effects (session/prompt.go)",
+      "PromptCallbacks (session/prompt.go)",
+      "Prompt (session/prompt.go)",
+      "NewPrompt (session/prompt.go)",
+      "Render (session/prompt.go)",
+      "session (session/script.go)",
+      "requireParser (session/script.go)",
+      "Script (session/script.go)",
+      "Plugin (session/script.go)",
+      "preprocess (session/script.go)",
+      "LoadScript (session/script.go)",
+      "session (session/script_builtin.go)",
+      "jsEnvFunc (session/script_builtin.go)",
+      "session (session/script_builtin_runtime.go)",
+      "jsRuntime (session/script_builtin_runtime.go)",
+      "jsListeners (session/script_builtin_runtime.go)",
+      "jsRunFunc (session/script_builtin_runtime.go)",
+      "jsOnEventFunc (session/script_builtin_runtime.go)",
+      "jsRemoveEventListenerFunc (session/script_builtin_runtime.go)",
+      "jsSaveToFileFunc (session/script_builtin_runtime.go)",
+      "jsSaveJSONFunc (session/script_builtin_runtime.go)",
+      "jsLoadJSONFunc (session/script_builtin_runtime.go)",
+      "jsFileExistsFunc (session/script_builtin_runtime.go)",
+      "session (session/session.go)",
+      "DefaultHistoryFile (session/session.go)",
+      "HistoryEnvVar (session/session.go)",
+      "I (session/session.go)",
+      "ErrNotSupported (session/session.go)",
+      "reCmdSpaceCleaner (session/session.go)",
+      "reEnvVarCapture (session/session.go)",
+      "ErrAlreadyStarted (session/session.go)",
+      "ErrAlreadyStopped (session/session.go)",
+      "UnknownCommandCallback (session/session.go)",
+      "GPS (session/session.go)",
+      "Updated (session/session.go)",
+      "Latitude (session/session.go)",
+      "Longitude (session/session.go)",
+      "FixQuality (session/session.go)",
+      "NumSatellites (session/session.go)",
+      "HDOP (session/session.go)",
+      "Altitude (session/session.go)",
+      "Separation (session/session.go)",
+      "AliasesFile (session/session.go)",
+      "aliasesFileName (session/session.go)",
+      "Session (session/session.go)",
+      "Options (session/session.go)",
+      "Interface (session/session.go)",
+      "Gateway (session/session.go)",
+      "Env (session/session.go)",
+      "Lan (session/session.go)",
+      "WiFi (session/session.go)",
+      "BLE (session/session.go)",
+      "HID (session/session.go)",
+      "CAN (session/session.go)",
+      "Queue (session/session.go)",
+      "StartedAt (session/session.go)",
+      "Active (session/session.go)",
+      "GPS (session/session.go)",
+      "Modules (session/session.go)",
+      "Aliases (session/session.go)",
+      "Input (session/session.go)",
+      "Prompt (session/session.go)",
+      "CoreHandlers (session/session.go)",
+      "Events (session/session.go)",
+      "EventsIgnoreList (session/session.go)",
+      "UnkCmdCallback (session/session.go)",
+      "Firewall (session/session.go)",
+      "script (session/session.go)",
+      "cpuProfile (session/session.go)",
+      "WithOptions (session/session.go)",
+      "New (session/session.go)",
+      "stopCPUProfile (session/session.go)",
+      "Lock (session/session.go)",
+      "Unlock (session/session.go)",
+      "Module (session/session.go)",
+      "Close (session/session.go)",
+      "Register (session/session.go)",
+      "Start (session/session.go)",
+      "Skip (session/session.go)",
+      "FindMAC (session/session.go)",
+      "IsOn (session/session.go)",
+      "Refresh (session/session.go)",
+      "ReadLine (session/session.go)",
+      "RunCaplet (session/session.go)",
+      "parseCapletCommand (session/session.go)",
+      "Run (session/session.go)",
+      "session (session/session_completers.go)",
+      "prefixMatches (session/session_completers.go)",
+      "addIfMatches (session/session_completers.go)",
+      "LANCompleterForMacs (session/session_completers.go)",
+      "LANCompleterForIPs (session/session_completers.go)",
+      "WiFiCompleter (session/session_completers.go)",
+      "WiFiCompleterFull (session/session_completers.go)",
+      "BLECompleter (session/session_completers.go)",
+      "HIDCompleter (session/session_completers.go)",
+      "EventsCompleter (session/session_completers.go)",
+      "session (session/session_core_handlers.go)",
+      "generalHelp (session/session_core_handlers.go)",
+      "moduleHelp (session/session_core_handlers.go)",
+      "helpHandler (session/session_core_handlers.go)",
+      "activeHandler (session/session_core_handlers.go)",
+      "exitHandler (session/session_core_handlers.go)",
+      "sleepHandler (session/session_core_handlers.go)",
+      "getHandler (session/session_core_handlers.go)",
+      "setHandler (session/session_core_handlers.go)",
+      "readHandler (session/session_core_handlers.go)",
+      "clsHandler (session/session_core_handlers.go)",
+      "includeHandler (session/session_core_handlers.go)",
+      "shHandler (session/session_core_handlers.go)",
+      "normalizeMac (session/session_core_handlers.go)",
+      "propagateAlias (session/session_core_handlers.go)",
+      "aliasHandler (session/session_core_handlers.go)",
+      "addHandler (session/session_core_handlers.go)",
+      "registerCoreHandlers (session/session_core_handlers.go)",
+      "session (session/session_json.go)",
+      "flagNames (session/session_json.go)",
+      "addrJSON (session/session_json.go)",
+      "Address (session/session_json.go)",
+      "Type (session/session_json.go)",
+      "ifaceJSON (session/session_json.go)",
+      "Index (session/session_json.go)",
+      "MTU (session/session_json.go)",
+      "Name (session/session_json.go)",
+      "MAC (session/session_json.go)",
+      "Vendor (session/session_json.go)",
+      "Flags (session/session_json.go)",
+      "Addresses (session/session_json.go)",
+      "resourcesJSON (session/session_json.go)",
+      "NumCPU (session/session_json.go)",
+      "MaxCPU (session/session_json.go)",
+      "NumGoroutine (session/session_json.go)",
+      "Alloc (session/session_json.go)",
+      "Sys (session/session_json.go)",
+      "NumGC (session/session_json.go)",
+      "SessionJSON (session/session_json.go)",
+      "Version (session/session_json.go)",
+      "OS (session/session_json.go)",
+      "Arch (session/session_json.go)",
+      "GoVersion (session/session_json.go)",
+      "Resources (session/session_json.go)",
+      "Interfaces (session/session_json.go)",
+      "Options (session/session_json.go)",
+      "Interface (session/session_json.go)",
+      "Gateway (session/session_json.go)",
+      "Env (session/session_json.go)",
+      "Lan (session/session_json.go)",
+      "WiFi (session/session_json.go)",
+      "BLE (session/session_json.go)",
+      "HID (session/session_json.go)",
+      "CAN (session/session_json.go)",
+      "Queue (session/session_json.go)",
+      "StartedAt (session/session_json.go)",
+      "PolledAt (session/session_json.go)",
+      "Active (session/session_json.go)",
+      "GPS (session/session_json.go)",
+      "Modules (session/session_json.go)",
+      "Caplets (session/session_json.go)",
+      "MarshalJSON (session/session_json.go)",
+      "session (session/session_parse.go)",
+      "ParseCommands (session/session_parse.go)",
+      "parseEnvTokens (session/session_parse.go)",
+      "session (session/session_profile_test.go)",
+      "TestCPUProfileIsValidAfterClose (session/session_profile_test.go)",
+      "session (session/session_routing.go)",
+      "gateway (session/session_routing.go)",
+      "IP (session/session_routing.go)",
+      "MAC (session/session_routing.go)",
+      "GatewayChange (session/session_routing.go)",
+      "Type (session/session_routing.go)",
+      "Prev (session/session_routing.go)",
+      "New (session/session_routing.go)",
+      "routeMon (session/session_routing.go)",
+      "session (session/session_setup.go)",
+      "containsCapitals (session/session_setup.go)",
+      "setupReadline (session/session_setup.go)",
+      "startNetMon (session/session_setup.go)",
+      "setupSignals (session/session_setup.go)",
+      "setupEnv (session/session_setup.go)",
+      "session (session/session_setup_test.go)",
+      "Test_containsCapitals (session/session_setup_test.go)",
+      "args (session/session_setup_test.go)",
+      "s (session/session_setup_test.go)",
+      "session (session/session_test.go)",
+      "TestParseCommands (session/session_test.go)"
+    ],
+    "dependenciesNotGraphed": 0,
+    "dependencySitesNotGraphed": 0,
+    "graphIncompleteness": null
+  },
+  "freshness": {
+    "fresh": 0,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

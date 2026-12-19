@@ -1,0 +1,7455 @@
+{
+"delete!": [
+[
+"DataFrames.jl/src/deprecated.jl",
+3,
+"deprecate",
+"",
+"@deprecate delete!(df::DataFrame, inds) deleteat!(df::DataFrame, inds)"
+]
+],
+"AbstractVector": [
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+723,
+"method",
+"row_inds::$T,",
+"row_inds::$T,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+740,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+777,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+]
+],
+"Not": [
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+723,
+"method",
+"row_inds::$T,",
+"row_inds::$T,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+740,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+777,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+]
+],
+"Colon": [
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+723,
+"method",
+"row_inds::$T,",
+"row_inds::$T,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+740,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+],
+[
+"DataFrames.jl/src/dataframe/dataframe.jl",
+777,
+"method",
+"row_inds::$T1,",
+"row_inds::$T1,"
+]
+],
+"isequal": [
+[
+"DataFrames.jl/src/dataframerow/dataframerow.jl",
+454,
+"function",
+"Base.$eqfun(r1::$leftarg, r2::$rightarg)",
+"@eval function Base.$eqfun(r1::$leftarg, r2::$rightarg)"
+],
+[
+"DataFrames.jl/src/groupeddataframe/groupeddataframe.jl",
+694,
+"function",
+"Base.$eqfun(k1::$leftarg, k2::$rightarg)",
+"@eval function Base.$eqfun(k1::$leftarg, k2::$rightarg)"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+76,
+"method",
+"$op",
+"@eval $op(x::Furlong{p}, y::Furlong{p}) where {p} = $op(x.val, y.val)::Bool"
+]
+],
+"isless": [
+[
+"DataFrames.jl/src/dataframerow/dataframerow.jl",
+464,
+"function",
+"Base.$cmpfun(r1::$leftarg, r2::$rightarg)",
+"@eval function Base.$cmpfun(r1::$leftarg, r2::$rightarg)"
+],
+[
+"DataFrames.jl/src/dataframerow/dataframerow.jl",
+464,
+"method",
+"return $cmpfun",
+"return $cmpfun(a, b)"
+],
+[
+"DataFrames.jl/src/groupeddataframe/groupeddataframe.jl",
+706,
+"function",
+"Base.$cmpfun(k1::$leftarg, k2::$rightarg)",
+"@eval function Base.$cmpfun(k1::$leftarg, k2::$rightarg)"
+],
+[
+"DataFrames.jl/src/groupeddataframe/groupeddataframe.jl",
+706,
+"method",
+"return $cmpfun",
+"return $cmpfun(a, b)"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+76,
+"method",
+"$op",
+"@eval $op(x::Furlong{p}, y::Furlong{p}) where {p} = $op(x.val, y.val)::Bool"
+]
+],
+"max": [
+[
+"DataFrames.jl/src/groupeddataframe/fastaggregates.jl",
+110,
+"function",
+"groupreduce_init(::typeof($op), condf, adjust,",
+"function groupreduce_init(::typeof($op), condf, adjust,"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Any)     = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Any,     ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing) = $result"
+],
+[
+"julia/base/reducedim.jl",
+88,
+"function",
+"reducedim_init(f, op::typeof($f1), A::AbstractArray, region)",
+"@eval function reducedim_init(f, op::typeof($f1), A::AbstractArray, region)"
+]
+],
+"min": [
+[
+"DataFrames.jl/src/groupeddataframe/fastaggregates.jl",
+110,
+"function",
+"groupreduce_init(::typeof($op), condf, adjust,",
+"function groupreduce_init(::typeof($op), condf, adjust,"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Any)     = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Any,     ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing) = $result"
+],
+[
+"julia/base/reducedim.jl",
+88,
+"function",
+"reducedim_init(f, op::typeof($f1), A::AbstractArray, region)",
+"@eval function reducedim_init(f, op::typeof($f1), A::AbstractArray, region)"
+]
+],
+"MathJax": [
+[
+"Documenter.jl/src/html/HTMLWriter.jl",
+287,
+"deprecate",
+"",
+"@deprecate MathJax(config::Union{Dict, Nothing} = nothing, override = false) MathJax2(config, override) false"
+]
+],
+"default_rng_value": [
+[
+"Flux.jl/src/deprecations.jl",
+21,
+"deprecate",
+"",
+"@deprecate default_rng_value() Random.default_rng()"
+]
+],
+"copy": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+]
+],
+"zero": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+]
+],
+"one": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+],
+[
+"julia/base/deprecated.jl",
+380,
+"deprecate",
+"",
+"@deprecate one(i::CartesianIndex)                    oneunit(i)"
+],
+[
+"julia/base/deprecated.jl",
+381,
+"deprecate",
+"",
+"@deprecate one(I::Type{CartesianIndex{N}}) where {N} oneunit(I)"
+]
+],
+"oneunit": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+]
+],
+"abs": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+]
+],
+"abs2": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+]
+],
+"inv": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+]
+],
+"exp": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/base/math.jl",
+1313,
+"method",
+"$func",
+"@eval $func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$func",
+"@noinline $func(x::Union{Float16,Float32,Float64}) = exp_impl(x, $base)"
+],
+[
+"julia/test/math.jl",
+1364,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = FloatWrapper($op(x.x))"
+]
+],
+"log": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"method",
+"\"with a complex argument. Try \", $f, \"",
+"\"with a complex argument. Try \", $f, \"(complex(x)).\")))"
+]
+],
+"log1p": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+]
+],
+"log2": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"method",
+"\"with a complex argument. Try \", $f, \"",
+"\"with a complex argument. Try \", $f, \"(complex(x)).\")))"
+]
+],
+"log10": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+871,
+"method",
+"\"with a complex argument. Try \", $f, \"",
+"\"with a complex argument. Try \", $f, \"(complex(x)).\")))"
+]
+],
+"sqrt": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/stdlib/Random/test/runtests.jl",
+285,
+"method",
+"Base.$f",
+"@eval Base.$f(x::FakeFloat64) = FakeFloat64($f(x.x))"
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op",
+"$op(a::BigInt) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"@eval $op!(x::BigInt) = $op!(x, x)"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+]
+],
+"tanh": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"conj": [
+[
+"Flux.jl/src/outputsize.jl",
+25,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil) = nil"
+]
+],
+"mod": [
+[
+"Flux.jl/src/outputsize.jl",
+32,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil, ::Nil) = nil"
+],
+[
+"julia/base/rational.jl",
+439,
+"function",
+"($op)",
+"function ($op)(x::Rational, y::Rational)"
+],
+[
+"julia/base/rational.jl",
+448,
+"function",
+"($op)",
+"function ($op)(x::Rational, y::Integer)"
+],
+[
+"julia/base/rational.jl",
+462,
+"function",
+"($op)",
+"function ($op)(y::Integer, x::Rational)"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+95,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::Furlong) where {p} = Furlong{p}($op(x.val, y.val))"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+95,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::Number) where {p} = Furlong{p}($op(x.val, y))"
+]
+],
+"div": [
+[
+"Flux.jl/src/outputsize.jl",
+32,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil, ::Nil) = nil"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+85,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::Furlong{q}) where {p,q} ="
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+85,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::S) where {p,S<:Number} = $op(x,Furlong{0,S}(y))"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+85,
+"method",
+"$op",
+"$op(x::S, y::Furlong{p}) where {p,S<:Number} = $op(Furlong{0,S}(x),y)"
+]
+],
+"rem": [
+[
+"Flux.jl/src/outputsize.jl",
+32,
+"method",
+"Base.$f",
+"@eval Base.$f(::Nil, ::Nil) = nil"
+],
+[
+"julia/base/rational.jl",
+439,
+"function",
+"($op)",
+"function ($op)(x::Rational, y::Rational)"
+],
+[
+"julia/base/rational.jl",
+448,
+"function",
+"($op)",
+"function ($op)(x::Rational, y::Integer)"
+],
+[
+"julia/base/rational.jl",
+462,
+"function",
+"($op)",
+"function ($op)(y::Integer, x::Rational)"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+95,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::Furlong) where {p} = Furlong{p}($op(x.val, y.val))"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+95,
+"method",
+"$op",
+"$op(x::Furlong{p}, y::Number) where {p} = Furlong{p}($op(x.val, y))"
+]
+],
+"BatchNorm": [
+[
+"Flux.jl/src/outputsize.jl",
+137,
+"function",
+"(l::$layer)",
+"@eval function (l::$layer)(x::AbstractArray{Nil,N}) where N"
+]
+],
+"InstanceNorm": [
+[
+"Flux.jl/src/outputsize.jl",
+137,
+"function",
+"(l::$layer)",
+"@eval function (l::$layer)(x::AbstractArray{Nil,N}) where N"
+]
+],
+"GroupNorm": [
+[
+"Flux.jl/src/outputsize.jl",
+137,
+"function",
+"(l::$layer)",
+"@eval function (l::$layer)(x::AbstractArray{Nil,N}) where N"
+]
+],
+"conv": [
+[
+"Flux.jl/src/outputsize.jl",
+146,
+"function",
+"NNlib.$fn(a::AbstractArray{Nil}, b::AbstractArray{Nil}, dims::$Dims)",
+"function NNlib.$fn(a::AbstractArray{Nil}, b::AbstractArray{Nil}, dims::$Dims)"
+],
+[
+"Flux.jl/src/outputsize.jl",
+146,
+"function",
+"NNlib.$fn(a::AbstractArray{<:Real}, b::AbstractArray{Nil}, dims::$Dims)",
+"function NNlib.$fn(a::AbstractArray{<:Real}, b::AbstractArray{Nil}, dims::$Dims)"
+],
+[
+"Flux.jl/src/outputsize.jl",
+146,
+"method",
+"NNlib.$fn",
+"NNlib.$fn(fill(nil, size(a)), b, dims)"
+],
+[
+"Flux.jl/src/outputsize.jl",
+146,
+"function",
+"NNlib.$fn(a::AbstractArray{Nil}, b::AbstractArray{<:Real}, dims::$Dims)",
+"function NNlib.$fn(a::AbstractArray{Nil}, b::AbstractArray{<:Real}, dims::$Dims)"
+],
+[
+"Flux.jl/src/outputsize.jl",
+146,
+"method",
+"NNlib.$fn",
+"NNlib.$fn(a, fill(nil, size(b)), dims)"
+]
+],
+"Fix1": [
+[
+"Flux.jl/src/layers/show.jl",
+76,
+"function",
+"_big_show(io::IO, obj::Base.$Fix, indent::Int=0, name=nothing)",
+"@eval function _big_show(io::IO, obj::Base.$Fix, indent::Int=0, name=nothing)"
+]
+],
+"Fix2": [
+[
+"Flux.jl/src/layers/show.jl",
+76,
+"function",
+"_big_show(io::IO, obj::Base.$Fix, indent::Int=0, name=nothing)",
+"@eval function _big_show(io::IO, obj::Base.$Fix, indent::Int=0, name=nothing)"
+]
+],
+"Descent": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"Adam": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"Momentum": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"Nesterov": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"AdaGrad": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"AdaMax": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"AdaDelta": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"AMSGrad": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"NAdam": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"RAdam": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"OAdam": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"AdaBelief": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"InvDecay": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"ExpDecay": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"SignDecay": [
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"function",
+"_old_to_new(rule::$T)",
+"@eval function _old_to_new(rule::$T)"
+],
+[
+"Flux.jl/src/optimise/Optimise.jl",
+67,
+"method",
+"Optimisers.$T",
+"Optimisers.$T(args...)"
+]
+],
+"simplecycles_hadwick_james": [
+[
+"Graphs.jl/src/deprecations.jl",
+5,
+"deprecate",
+"",
+"@deprecate simplecycles_hadwick_james(g) simplecycles_hawick_james(g)"
+]
+],
+"saw": [
+[
+"Graphs.jl/src/deprecations.jl",
+8,
+"deprecate",
+"",
+"@deprecate saw self_avoiding_walk"
+]
+],
+"convert": [
+[
+"Graphs.jl/src/linalg/graphmatrices.jl",
+310,
+"deprecate",
+"",
+"@deprecate convert(::Type{Adjacency}, lapl::Laplacian) nothing"
+],
+[
+"Graphs.jl/src/linalg/graphmatrices.jl",
+311,
+"deprecate",
+"",
+"@deprecate convert(::Type{SparseMatrix}, adjmat::GraphMatrix) sparse(adjmat)"
+]
+],
+"BullGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+1,
+"deprecate",
+"",
+"@deprecate BullGraph() bull_graph()"
+]
+],
+"ChvatalGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+2,
+"deprecate",
+"",
+"@deprecate ChvatalGraph() chvatal_graph()"
+]
+],
+"CubicalGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+3,
+"deprecate",
+"",
+"@deprecate CubicalGraph() cubical_graph()"
+]
+],
+"DesarguesGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+4,
+"deprecate",
+"",
+"@deprecate DesarguesGraph() desargues_graph()"
+]
+],
+"DiamondGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+5,
+"deprecate",
+"",
+"@deprecate DiamondGraph() diamond_graph()"
+]
+],
+"DodecahedralGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+6,
+"deprecate",
+"",
+"@deprecate DodecahedralGraph() dodecahedral_graph()"
+]
+],
+"FruchtGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+7,
+"deprecate",
+"",
+"@deprecate FruchtGraph() frucht_graph()"
+]
+],
+"HeawoodGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+8,
+"deprecate",
+"",
+"@deprecate HeawoodGraph() heawood_graph()"
+]
+],
+"HouseGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+9,
+"deprecate",
+"",
+"@deprecate HouseGraph() house_graph()"
+]
+],
+"HouseXGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+10,
+"deprecate",
+"",
+"@deprecate HouseXGraph() house_x_graph()"
+]
+],
+"IcosahedralGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+11,
+"deprecate",
+"",
+"@deprecate IcosahedralGraph() icosahedral_graph()"
+]
+],
+"KarateGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+12,
+"deprecate",
+"",
+"@deprecate KarateGraph() karate_graph()"
+]
+],
+"KrackhardtKiteGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+13,
+"deprecate",
+"",
+"@deprecate KrackhardtKiteGraph() krackhardt_kite_graph()"
+]
+],
+"MoebiusKantorGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+14,
+"deprecate",
+"",
+"@deprecate MoebiusKantorGraph() moebius_kantor_graph()"
+]
+],
+"OctahedralGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+15,
+"deprecate",
+"",
+"@deprecate OctahedralGraph() octahedral_graph()"
+]
+],
+"PappusGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+16,
+"deprecate",
+"",
+"@deprecate PappusGraph() pappus_graph()"
+]
+],
+"PetersenGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+17,
+"deprecate",
+"",
+"@deprecate PetersenGraph() petersen_graph()"
+]
+],
+"SedgewickMazeGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+18,
+"deprecate",
+"",
+"@deprecate SedgewickMazeGraph() sedgewick_maze_graph()"
+]
+],
+"TetrahedralGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+19,
+"deprecate",
+"",
+"@deprecate TetrahedralGraph() tetrahedral_graph()"
+]
+],
+"TruncatedCubeGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+20,
+"deprecate",
+"",
+"@deprecate TruncatedCubeGraph() truncated_cube_graph()"
+]
+],
+"TruncatedTetrahedronGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+21,
+"deprecate",
+"",
+"@deprecate TruncatedTetrahedronGraph() truncated_tetrahedron_graph()"
+]
+],
+"TruncatedTetrahedronDiGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+22,
+"deprecate",
+"",
+"@deprecate TruncatedTetrahedronDiGraph() truncated_tetrahedron_digraph()"
+]
+],
+"TutteGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+23,
+"deprecate",
+"",
+"@deprecate TutteGraph() tutte_graph()"
+]
+],
+"CompleteGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+24,
+"deprecate",
+"",
+"@deprecate CompleteGraph(n) complete_graph(n)"
+]
+],
+"CompleteBipartiteGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+25,
+"deprecate",
+"",
+"@deprecate CompleteBipartiteGraph(n1, n2) complete_bipartite_graph(n1, n2)"
+]
+],
+"CompleteMultipartiteGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+26,
+"deprecate",
+"",
+"@deprecate CompleteMultipartiteGraph(partitions) complete_multipartite_graph(partitions)"
+]
+],
+"TuranGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+27,
+"deprecate",
+"",
+"@deprecate TuranGraph(n, r) turan_graph(n, r)"
+]
+],
+"CompleteDiGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+28,
+"deprecate",
+"",
+"@deprecate CompleteDiGraph(n) complete_digraph(n)"
+]
+],
+"StarGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+29,
+"deprecate",
+"",
+"@deprecate StarGraph(n) star_graph(n)"
+]
+],
+"StarDigraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+30,
+"deprecate",
+"",
+"@deprecate StarDigraph(n) star_digraph(n)"
+]
+],
+"PathGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+31,
+"deprecate",
+"",
+"@deprecate PathGraph(n) path_graph(n)"
+]
+],
+"PathDiGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+32,
+"deprecate",
+"",
+"@deprecate PathDiGraph(n) path_digraph(n)"
+]
+],
+"CycleGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+33,
+"deprecate",
+"",
+"@deprecate CycleGraph(n) cycle_graph(n)"
+]
+],
+"CycleDiGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+34,
+"deprecate",
+"",
+"@deprecate CycleDiGraph(n) cycle_digraph(n)"
+]
+],
+"WheelGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+35,
+"deprecate",
+"",
+"@deprecate WheelGraph(n) wheel_graph(n)"
+]
+],
+"WheelDiGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+36,
+"deprecate",
+"",
+"@deprecate WheelDiGraph(n) wheel_digraph(n)"
+]
+],
+"Grid": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+37,
+"deprecate",
+"",
+"@deprecate Grid(dims; periodic=false) grid(dims; periodic=false)"
+]
+],
+"BinaryTree": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+38,
+"deprecate",
+"",
+"@deprecate BinaryTree(k) binary_tree(k)"
+]
+],
+"Doublebinary_tree": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+39,
+"deprecate",
+"",
+"@deprecate Doublebinary_tree(k) double_binary_tree(k)"
+]
+],
+"RoachGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+40,
+"deprecate",
+"",
+"@deprecate RoachGraph(k) roach_graph(k)"
+]
+],
+"CliqueGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+41,
+"deprecate",
+"",
+"@deprecate CliqueGraph(k, n) clique_graph(k, n)"
+]
+],
+"LadderGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+42,
+"deprecate",
+"",
+"@deprecate LadderGraph(n) ladder_graph(n)"
+]
+],
+"Circularladder_graph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+43,
+"deprecate",
+"",
+"@deprecate Circularladder_graph(n) circular_ladder_graph(n)"
+]
+],
+"BarbellGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+44,
+"deprecate",
+"",
+"@deprecate BarbellGraph(n1, n2) barbell_graph(n1, n2)"
+]
+],
+"LollipopGraph": [
+[
+"Graphs.jl/src/SimpleGraphs/generators/deprecations.jl",
+45,
+"deprecate",
+"",
+"@deprecate LollipopGraph(n1, n2) lollipop_graph(n1, n2)"
+]
+],
+"develop": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"add": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/Apps/Apps.jl",
+618,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+],
+[
+"julia/base/gmp.jl",
+559,
+"method",
+"MPZ.$fC!",
+"MPZ.$fC!(MPZ.$fC!(MPZ.$fC!(MPZ.$fC(a, b), c), d), e)"
+]
+],
+"rm": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"up": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"pin": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"free": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"test": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"build": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"status": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+1469,
+"deprecate",
+"",
+"@deprecate status(mode::PackageMode) status(mode = mode)"
+]
+],
+"why": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"precompile": [
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg::Union{AbstractString, PackageSpec}; kwargs...) = $f([pkg]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkgs::Vector{<:AbstractString}; kwargs...) = $f([PackageSpec(pkg) for pkg in pkgs]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)",
+"function $f(pkgs::Vector{PackageSpec}; io::IO = $(f === :status ? :stdout_f : :stderr_f)(), kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(ctx::Context; kwargs...) = $f(ctx, PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(;",
+"function $f(;"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"# Handle $f",
+"# Handle $f() case"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(PackageSpec[]; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"$f",
+"$f(pkg; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"function",
+"$f(pkgs::Vector{<:NamedTuple}; kwargs...)",
+"function $f(pkgs::Vector{<:NamedTuple}; kwargs...)"
+],
+[
+"Pkg.jl/src/API.jl",
+157,
+"method",
+"return $f",
+"return $f([PackageSpec(; pkg...) for pkg in pkgs]; kwargs...)"
+]
+],
+"setprotocol!": [
+[
+"Pkg.jl/src/API.jl",
+1941,
+"deprecate",
+"",
+"@deprecate setprotocol!(proto::Union{Nothing, AbstractString}) setprotocol!(protocol = proto) false"
+],
+[
+"Pkg.jl/src/GitTools.jl",
+87,
+"deprecate",
+"",
+"@deprecate setprotocol!(proto::Union{Nothing, AbstractString}) setprotocol!(protocol = proto) false"
+]
+],
+"Linux": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"struct",
+"$(T)",
+"struct $(T) <: AbstractPlatform"
+],
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"function",
+"$(T)(arch::Symbol; compiler_abi = nothing, kwargs...)",
+"function $(T)(arch::Symbol; compiler_abi = nothing, kwargs...)"
+]
+],
+"Windows": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"struct",
+"$(T)",
+"struct $(T) <: AbstractPlatform"
+],
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"function",
+"$(T)(arch::Symbol; compiler_abi = nothing, kwargs...)",
+"function $(T)(arch::Symbol; compiler_abi = nothing, kwargs...)"
+]
+],
+"MacOS": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"struct",
+"$(T)",
+"struct $(T) <: AbstractPlatform"
+],
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"function",
+"$(T)(arch::Symbol; compiler_abi = nothing, kwargs...)",
+"function $(T)(arch::Symbol; compiler_abi = nothing, kwargs...)"
+]
+],
+"FreeBSD": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"struct",
+"$(T)",
+"struct $(T) <: AbstractPlatform"
+],
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+55,
+"function",
+"$(T)(arch::Symbol; compiler_abi = nothing, kwargs...)",
+"function $(T)(arch::Symbol; compiler_abi = nothing, kwargs...)"
+]
+],
+"arch": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+77,
+"function",
+"$(f)(p::PlatformUnion)",
+"function $(f)(p::PlatformUnion)"
+]
+],
+"libc": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+77,
+"function",
+"$(f)(p::PlatformUnion)",
+"function $(f)(p::PlatformUnion)"
+]
+],
+"call_abi": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+77,
+"function",
+"$(f)(p::PlatformUnion)",
+"function $(f)(p::PlatformUnion)"
+]
+],
+"cxxstring_abi": [
+[
+"Pkg.jl/src/BinaryPlatformsCompat.jl",
+77,
+"function",
+"$(f)(p::PlatformUnion)",
+"function $(f)(p::PlatformUnion)"
+]
+],
+"rotl90": [
+[
+"StaticArrays.jl/src/abstractarray.jl",
+210,
+"function",
+"Base.$rot(A::SMatrix{M,N})",
+"@eval @generated function Base.$rot(A::SMatrix{M,N}) where {M,N}"
+]
+],
+"rotr90": [
+[
+"StaticArrays.jl/src/abstractarray.jl",
+210,
+"function",
+"Base.$rot(A::SMatrix{M,N})",
+"@eval @generated function Base.$rot(A::SMatrix{M,N}) where {M,N}"
+]
+],
+"zeros": [
+[
+"StaticArrays.jl/src/abstractarray.jl",
+311,
+"function",
+"$arrf(::Type{T}, ax::Tuple{SOneTo,Vararg{SOneTo}})",
+"function $arrf(::Type{T}, ax::Tuple{SOneTo,Vararg{SOneTo}}) where {T}"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(dims::DimOrInd...) = $fname(dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(::Type{T}, dims::DimOrInd...) where {T} = $fname(T, dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(dims::Tuple{Vararg{DimOrInd}}) = $fname(Float64, dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(::Type{T}, dims::NTuple{N, Union{Integer, OneTo}}) where {T,N} = $fname(T, map(to_dim, dims))"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::NTuple{N, Integer})",
+"function $fname(::Type{T}, dims::NTuple{N, Integer}) where {T,N}"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::Tuple{})",
+"function $fname(::Type{T}, dims::Tuple{}) where {T}"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::NTuple{N, DimOrInd})",
+"function $fname(::Type{T}, dims::NTuple{N, DimOrInd}) where {T,N}"
+]
+],
+"ones": [
+[
+"StaticArrays.jl/src/abstractarray.jl",
+311,
+"function",
+"$arrf(::Type{T}, ax::Tuple{SOneTo,Vararg{SOneTo}})",
+"function $arrf(::Type{T}, ax::Tuple{SOneTo,Vararg{SOneTo}}) where {T}"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(dims::DimOrInd...) = $fname(dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(::Type{T}, dims::DimOrInd...) where {T} = $fname(T, dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(dims::Tuple{Vararg{DimOrInd}}) = $fname(Float64, dims)"
+],
+[
+"julia/base/array.jl",
+631,
+"method",
+"$fname",
+"$fname(::Type{T}, dims::NTuple{N, Union{Integer, OneTo}}) where {T,N} = $fname(T, map(to_dim, dims))"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::NTuple{N, Integer})",
+"function $fname(::Type{T}, dims::NTuple{N, Integer}) where {T,N}"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::Tuple{})",
+"function $fname(::Type{T}, dims::Tuple{}) where {T}"
+],
+[
+"julia/base/array.jl",
+631,
+"function",
+"$fname(::Type{T}, dims::NTuple{N, DimOrInd})",
+"function $fname(::Type{T}, dims::NTuple{N, DimOrInd}) where {T,N}"
+]
+],
+"Float64": [
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"function",
+"svdvals(A::$mtype{M, N, $elty})",
+"function svdvals(A::$mtype{M, N, $elty}) where {M, N}"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"Am::Ptr{$elty},",
+"Am::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"Sm::Ptr{$elty},",
+"Sm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"work::Ptr{$elty},",
+"work::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"function",
+"_svd(A::$mtype{M, N, $elty}, full::Val{$full})",
+"function _svd(A::$mtype{M, N, $elty}, full::Val{$full}) where {M, N}"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Am::Ptr{$elty},",
+"Am::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Sm::Ptr{$elty},",
+"Sm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Um::Ptr{$elty},",
+"Um::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Vtm::Ptr{$elty},",
+"Vtm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"work::Ptr{$elty},",
+"work::Ptr{$elty},"
+],
+[
+"julia/test/ranges.jl",
+2272,
+"method",
+"Base.$T",
+"@eval Base.$T(w::RealWrapper) = $T(w.x)"
+]
+],
+"Float32": [
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"function",
+"svdvals(A::$mtype{M, N, $elty})",
+"function svdvals(A::$mtype{M, N, $elty}) where {M, N}"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"Am::Ptr{$elty},",
+"Am::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"Sm::Ptr{$elty},",
+"Sm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+20,
+"method",
+"work::Ptr{$elty},",
+"work::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"function",
+"_svd(A::$mtype{M, N, $elty}, full::Val{$full})",
+"function _svd(A::$mtype{M, N, $elty}, full::Val{$full}) where {M, N}"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Am::Ptr{$elty},",
+"Am::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Sm::Ptr{$elty},",
+"Sm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Um::Ptr{$elty},",
+"Um::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"Vtm::Ptr{$elty},",
+"Vtm::Ptr{$elty},"
+],
+[
+"StaticArrays.jl/src/blas.jl",
+89,
+"method",
+"work::Ptr{$elty},",
+"work::Ptr{$elty},"
+],
+[
+"julia/test/ranges.jl",
+2272,
+"method",
+"Base.$T",
+"@eval Base.$T(w::RealWrapper) = $T(w.x)"
+]
+],
+"d1": [
+[
+"julia/JuliaLowering/test/macros.jl",
+1092,
+"deprecate",
+"",
+"@deprecate d1(x) d2(0)"
+]
+],
+"which": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+659,
+"macro",
+"($fname)",
+"macro ($fname)(ex0)"
+]
+],
+"less": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+659,
+"macro",
+"($fname)",
+"macro ($fname)(ex0)"
+]
+],
+"edit": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+659,
+"macro",
+"($fname)",
+"macro ($fname)(ex0)"
+]
+],
+"functionloc": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+659,
+"macro",
+"($fname)",
+"macro ($fname)(ex0)"
+]
+],
+"methods": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+659,
+"macro",
+"($fname)",
+"macro ($fname)(ex0)"
+]
+],
+"code_warntype": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"code_llvm": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"code_native": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"infer_return_type": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"infer_effects": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"infer_exception_type": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+671,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"code_typed": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+678,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"code_lowered": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+678,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"code_ircode": [
+[
+"julia/stdlib/InteractiveUtils/src/macros.jl",
+678,
+"macro",
+"($fname)",
+"@eval macro ($fname)(ex0...)"
+]
+],
+"edit_insert": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"edit_insert_newline": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"edit_backspace": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"edit_move_left": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"edit_move_word_left": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"edit_move_word_right": [
+[
+"julia/stdlib/REPL/src/LineEdit.jl",
+464,
+"function",
+"($f)",
+"@eval function ($f)(s::MIState, args...)"
+]
+],
+"printMenu": [
+[
+"julia/stdlib/REPL/src/TerminalMenus/TerminalMenus.jl",
+38,
+"deprecate",
+"",
+"@deprecate printMenu printmenu"
+]
+],
+"isempty": [
+[
+"julia/stdlib/Test/src/Test.jl",
+2982,
+"method",
+"Base.$f",
+"Base.$f(s::$G) = $f(s.s)"
+]
+],
+"length": [
+[
+"julia/stdlib/Test/src/Test.jl",
+2982,
+"method",
+"Base.$f",
+"Base.$f(s::$G) = $f(s.s)"
+],
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+],
+[
+"julia/test/subarray.jl",
+879,
+"method",
+"Base.$f",
+"@eval Base.$f(r::MyStepRange) = $f(r.r)"
+]
+],
+"oldfunc": [
+[
+"julia/stdlib/Test/test/runtests.jl",
+1529,
+"deprecate",
+"",
+"@deprecate oldfunc newfunc"
+]
+],
+"nsyms": [
+[
+"julia/stdlib/Profile/test/allocs.jl",
+96,
+"method",
+"$f",
+"$f() = 10"
+],
+[
+"julia/stdlib/Profile/test/allocs.jl",
+96,
+"method",
+"$f",
+"$f()"
+]
+],
+"argerror": [
+[
+"julia/stdlib/Dates/src/deprecated.jl",
+69,
+"deprecate",
+"",
+"@deprecate argerror(msg::String) ArgumentError(msg) false"
+],
+[
+"julia/stdlib/Dates/src/deprecated.jl",
+70,
+"deprecate",
+"",
+"@deprecate argerror() nothing false"
+]
+],
+"Year": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"struct",
+"$T",
+"@eval struct $T <: DatePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Quarter": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"struct",
+"$T",
+"@eval struct $T <: DatePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Month": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"struct",
+"$T",
+"@eval struct $T <: DatePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Week": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"struct",
+"$T",
+"@eval struct $T <: DatePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Day": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"struct",
+"$T",
+"@eval struct $T <: DatePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+52,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Hour": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Minute": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Second": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Millisecond": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Microsecond": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"Nanosecond": [
+[
+"julia/stdlib/Dates/src/periods.jl",
+15,
+"method",
+"$period",
+"@eval $period(x::AbstractString) = $period(Base.parse(Int64, x))"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"struct",
+"$T",
+"@eval struct $T <: TimePeriod"
+],
+[
+"julia/stdlib/Dates/src/types.jl",
+58,
+"method",
+"$T",
+"$T(v::Number) = new(v)"
+]
+],
+"dayname_to_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"dayabbr_to_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"monthname_to_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"monthabbr_to_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"day_of_week_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"day_of_week_abbr_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"month_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"month_abbr_value": [
+[
+"julia/stdlib/Dates/src/query.jl",
+66,
+"function",
+"$fn(word::AbstractString, locale::DateLocale)",
+"@eval @inline function $fn(word::AbstractString, locale::DateLocale)"
+]
+],
+"jump_128": [
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"function",
+"$fname",
+"@eval function $fname!(rng::Xoshiro)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname",
+"@eval $fname(rng::Xoshiro) = $fname!(copy(rng))"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"function",
+"$fname",
+"@eval function $fname!(rng::Xoshiro, n::Integer)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname!",
+"$fname!(rng)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname",
+"@eval $fname(rng::Xoshiro, n::Integer) = $fname!(copy(rng), n)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+124,
+"function",
+"$fname",
+"function $fname! end"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+124,
+"function",
+"$fname",
+"function $fname end"
+]
+],
+"jump_192": [
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"function",
+"$fname",
+"@eval function $fname!(rng::Xoshiro)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname",
+"@eval $fname(rng::Xoshiro) = $fname!(copy(rng))"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"function",
+"$fname",
+"@eval function $fname!(rng::Xoshiro, n::Integer)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname!",
+"$fname!(rng)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+81,
+"method",
+"$fname",
+"@eval $fname(rng::Xoshiro, n::Integer) = $fname!(copy(rng), n)"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+124,
+"function",
+"$fname",
+"function $fname! end"
+],
+[
+"julia/stdlib/Random/src/Xoshiro.jl",
+124,
+"function",
+"$fname",
+"function $fname end"
+]
+],
+"randn": [
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, T::BitFloatType) = convert(T, $randfun(rng))"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(::Type{T}) where {T} = $randfun(default_rng(), T)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::AbstractRNG, A::AbstractArray{T}) where T"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::MersenneTwister, A::Array{Float64})"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::Union{Xoshiro, TaskLocalRNG}, A::Array{Float64})"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun!",
+"$randfun!(A::AbstractArray) = $randfun!(default_rng(), A)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, ::Type{T}, dims::Dims                     ) where {T} = $randfun!(rng, Array{T}(undef, dims))"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"# Note that this method explicitly does not define $randfun",
+"# Note that this method explicitly does not define $randfun(rng, T),"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, ::Type{T}, dim1::Integer, dims::Integer...) where {T} = $randfun!(rng, Array{T}(undef, dim1, "
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                  ::Type{T}, dims::Dims                     ) where {T} = $randfun(default_rng(), T, dims)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                  ::Type{T}, dims::Integer...               ) where {T} = $randfun(default_rng(), T, dims...)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG,            dims::Dims                     )           = $randfun(rng, Float64, dims)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG,            dims::Integer...               )           = $randfun(rng, Float64, dims...)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                             dims::Dims                     )           = $randfun(default_rng(), Float64, dims"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                             dims::Integer...               )           = $randfun(default_rng(), Float64, dims"
+]
+],
+"randexp": [
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, T::BitFloatType) = convert(T, $randfun(rng))"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(::Type{T}) where {T} = $randfun(default_rng(), T)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::AbstractRNG, A::AbstractArray{T}) where T"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::MersenneTwister, A::Array{Float64})"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"function",
+"$randfun",
+"function $randfun!(rng::Union{Xoshiro, TaskLocalRNG}, A::Array{Float64})"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun!",
+"$randfun!(A::AbstractArray) = $randfun!(default_rng(), A)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, ::Type{T}, dims::Dims                     ) where {T} = $randfun!(rng, Array{T}(undef, dims))"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"# Note that this method explicitly does not define $randfun",
+"# Note that this method explicitly does not define $randfun(rng, T),"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG, ::Type{T}, dim1::Integer, dims::Integer...) where {T} = $randfun!(rng, Array{T}(undef, dim1, "
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                  ::Type{T}, dims::Dims                     ) where {T} = $randfun(default_rng(), T, dims)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                  ::Type{T}, dims::Integer...               ) where {T} = $randfun(default_rng(), T, dims...)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG,            dims::Dims                     )           = $randfun(rng, Float64, dims)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(rng::AbstractRNG,            dims::Integer...               )           = $randfun(rng, Float64, dims...)"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                             dims::Dims                     )           = $randfun(default_rng(), Float64, dims"
+],
+[
+"julia/stdlib/Random/src/normal.jl",
+219,
+"method",
+"$randfun",
+"$randfun(                             dims::Integer...               )           = $randfun(default_rng(), Float64, dims"
+]
+],
+"GitCommit": [
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, hash::AbstractGitHash)"
+],
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, spec::AbstractString)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitBlob": [
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, hash::AbstractGitHash)"
+],
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, spec::AbstractString)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitTree": [
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, hash::AbstractGitHash)"
+],
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, spec::AbstractString)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"owner::$owntyp",
+"owner::$owntyp"
+]
+],
+"GitTag": [
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, hash::AbstractGitHash)"
+],
+[
+"julia/stdlib/LibGit2/src/repository.jl",
+147,
+"method",
+"$T",
+"$T(repo::GitRepo, spec::AbstractString)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitRepo": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"owner::$owntyp",
+"owner::$owntyp"
+]
+],
+"GitConfig": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitIndex": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitRemote": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitRevWalker": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitReference": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitDescribeResult": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitDiff": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitDiffStats": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitAnnotated": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitRebase": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitBlame": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitStatus": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitBranchIter": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitConfigIter": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitUnknownObject": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"GitTreeEntry": [
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"mutable struct",
+"$typ",
+"@eval mutable struct $typ <: $sup"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"$typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)",
+"function $typ(owner::$owntyp, ptr::Ptr{Cvoid}, fin::Bool=true)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"method",
+"$typ",
+"$typ(ptr::Ptr{Cvoid}, fin::Bool=true) = $typ(nothing, ptr, fin)"
+],
+[
+"julia/stdlib/LibGit2/src/types.jl",
+1059,
+"function",
+"Base.close(obj::$typ)",
+"@eval function Base.close(obj::$typ)"
+]
+],
+"haschildren": [
+[
+"julia/JuliaSyntax/src/porcelain/syntax_node.jl",
+347,
+"deprecate",
+"",
+"@deprecate haschildren(x) !is_leaf(x) false"
+]
+],
+"parse": [
+[
+"julia/JuliaSyntax/src/julia/parser_api.jl",
+230,
+"deprecate",
+"",
+"@deprecate parse parsestmt"
+]
+],
+"reverse": [
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$f",
+"$f(A::AbstractVector; dims::D=:) where {D} = $_f(A, dims)"
+]
+],
+"reverse!": [
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$f",
+"$f(A::AbstractVector; dims::D=:) where {D} = $_f(A, dims)"
+]
+],
+"_reverse": [
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$_f",
+"$_f(A::AbstractVector, ::Colon) = $f(A, firstindex(A), lastindex(A))"
+],
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$_f",
+"$_f(A::AbstractVector, dim::Tuple{Integer}) = $_f(A, first(dim))"
+],
+[
+"julia/base/array.jl",
+2262,
+"function",
+"$_f(A::AbstractVector, dim::Integer)",
+"function $_f(A::AbstractVector, dim::Integer)"
+],
+[
+"julia/base/array.jl",
+2262,
+"method",
+"return $_f",
+"return $_f(A, :)"
+]
+],
+"_reverse!": [
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$_f",
+"$_f(A::AbstractVector, ::Colon) = $f(A, firstindex(A), lastindex(A))"
+],
+[
+"julia/base/array.jl",
+2262,
+"method",
+"$_f",
+"$_f(A::AbstractVector, dim::Tuple{Integer}) = $_f(A, first(dim))"
+],
+[
+"julia/base/array.jl",
+2262,
+"function",
+"$_f(A::AbstractVector, dim::Integer)",
+"function $_f(A::AbstractVector, dim::Integer)"
+],
+[
+"julia/base/array.jl",
+2262,
+"method",
+"return $_f",
+"return $_f(A, :)"
+]
+],
+"old": [
+[
+"julia/base/deprecated.jl",
+129,
+"deprecate",
+"",
+"@deprecate old new [export_old=true]"
+]
+],
+"BigFloat": [
+[
+"julia/base/deprecated.jl",
+384,
+"deprecate",
+"",
+"@deprecate BigFloat(x, prec::Int)                               BigFloat(x; precision=prec)"
+],
+[
+"julia/base/deprecated.jl",
+385,
+"deprecate",
+"",
+"@deprecate BigFloat(x, prec::Int, rounding::RoundingMode)       BigFloat(x, rounding; precision=prec)"
+],
+[
+"julia/base/deprecated.jl",
+386,
+"deprecate",
+"",
+"@deprecate BigFloat(x::Real, prec::Int)                         BigFloat(x; precision=prec)"
+],
+[
+"julia/base/deprecated.jl",
+387,
+"deprecate",
+"",
+"@deprecate BigFloat(x::Real, prec::Int, rounding::RoundingMode) BigFloat(x, rounding; precision=prec)"
+]
+],
+"cat_shape": [
+[
+"julia/base/deprecated.jl",
+446,
+"deprecate",
+"",
+"@deprecate cat_shape(dims, shape::Tuple{}, shapes::Tuple...) cat_shape(dims, shapes) false"
+]
+],
+"unsafe_indices": [
+[
+"julia/base/deprecated.jl",
+449,
+"deprecate",
+"",
+"@deprecate unsafe_indices(A) axes(A) false"
+]
+],
+"unsafe_length": [
+[
+"julia/base/deprecated.jl",
+450,
+"deprecate",
+"",
+"@deprecate unsafe_length(r) length(r) false"
+]
+],
+"catch_stack": [
+[
+"julia/base/deprecated.jl",
+470,
+"deprecate",
+"",
+"@deprecate catch_stack(task=current_task(); include_bt=true) current_exceptions(task; backtrace=include_bt) false"
+]
+],
+"getindex": [
+[
+"julia/base/deprecated.jl",
+478,
+"deprecate",
+"",
+"@deprecate getindex(t::Tuple, i::Real) t[convert(Int, i)]"
+],
+[
+"julia/base/process.jl",
+778,
+"method",
+"$f",
+"@eval $f(cmd::Cmd, i) = $f(cmd.exec, i)"
+]
+],
+"permute!!": [
+[
+"julia/base/deprecated.jl",
+555,
+"deprecate",
+"",
+"@deprecate permute!!(a, p::AbstractVector{<:Integer}) permute!(a, p) false"
+]
+],
+"invpermute!!": [
+[
+"julia/base/deprecated.jl",
+556,
+"deprecate",
+"",
+"@deprecate invpermute!!(a, p::AbstractVector{<:Integer}) invpermute!(a, p) false"
+]
+],
+"isbindingresolved": [
+[
+"julia/base/deprecated.jl",
+562,
+"deprecate",
+"",
+"@deprecate isbindingresolved(m::Module, var::Symbol) true false"
+]
+],
+"merge": [
+[
+"julia/base/deprecated.jl",
+598,
+"deprecate",
+"",
+"@deprecate merge(combine::Callable, d::AbstractDict, others::AbstractDict...) mergewith(combine, d, others...)"
+]
+],
+"SubString": [
+[
+"julia/base/deprecated.jl",
+700,
+"deprecate",
+"",
+"@deprecate SubString{T}(s::T, i::Int, j::Int, ::Val{:noshift}) where {T <: AbstractString} begin"
+],
+[
+"julia/base/deprecated.jl",
+713,
+"deprecate",
+"",
+"@deprecate SubString{T}(s::T, i::Int, j::Int, ::Val{:noshift}) where {T <: SubString} begin"
+]
+],
+"_unsetindex!": [
+[
+"julia/base/deprecated.jl",
+723,
+"deprecate",
+"",
+"@deprecate _unsetindex!(A) Base.unsetindex!(A) false"
+],
+[
+"julia/base/deprecated.jl",
+724,
+"deprecate",
+"",
+"@deprecate _unsetindex!(A, i) Base.unsetindex!(A, i) false"
+]
+],
+"sub": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"mul": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+],
+[
+"julia/base/gmp.jl",
+559,
+"method",
+"MPZ.$fC!",
+"MPZ.$fC!(MPZ.$fC!(MPZ.$fC!(MPZ.$fC(a, b), c), d), e)"
+]
+],
+"fdiv_q": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"tdiv_q": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"cdiv_q": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"fdiv_r": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"tdiv_r": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"cdiv_r": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"gcd": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"lcm": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+]
+],
+"and": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+],
+[
+"julia/base/gmp.jl",
+559,
+"method",
+"MPZ.$fC!",
+"MPZ.$fC!(MPZ.$fC!(MPZ.$fC!(MPZ.$fC(a, b), c), d), e)"
+]
+],
+"ior": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+],
+[
+"julia/base/gmp.jl",
+559,
+"method",
+"MPZ.$fC!",
+"MPZ.$fC!(MPZ.$fC!(MPZ.$fC!(MPZ.$fC(a, b), c), d), e)"
+]
+],
+"xor": [
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op",
+"$op(a::BigInt, b::BigInt) = $op!(BigInt(nbits=$nbits), a, b)"
+],
+[
+"julia/base/gmp.jl",
+167,
+"method",
+"$op!",
+"$op!(x::BigInt, b::BigInt) = $op!(x, x, b)"
+],
+[
+"julia/base/gmp.jl",
+559,
+"method",
+"MPZ.$fC!",
+"MPZ.$fC!(MPZ.$fC!(MPZ.$fC!(MPZ.$fC(a, b), c), d), e)"
+],
+[
+"julia/base/int.jl",
+1087,
+"function",
+"$op(a::Integer, b::Integer)",
+"@eval function $op(a::Integer, b::Integer)"
+],
+[
+"julia/base/int.jl",
+1087,
+"method",
+"return $op",
+"return $op(aT, bT)"
+]
+],
+"add_ui": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"sub_ui": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"mul_ui": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"mul_2exp": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"fdiv_q_2exp": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"pow_ui": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"bin_ui": [
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt, b) ="
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op",
+"$op(a::BigInt, b) = $op!(BigInt(), a, b)"
+],
+[
+"julia/base/gmp.jl",
+187,
+"method",
+"$op!",
+"$op!(x::BigInt, b) = $op!(x, x, b)"
+]
+],
+"scan1": [
+[
+"julia/base/gmp.jl",
+201,
+"method",
+"$op",
+"@eval $op(a::BigInt, b) = Int(signed(ccall($(gmpz(op)), Culong, (mpz_t, Culong), a, b)))"
+]
+],
+"scan0": [
+[
+"julia/base/gmp.jl",
+201,
+"method",
+"$op",
+"@eval $op(a::BigInt, b) = Int(signed(ccall($(gmpz(op)), Culong, (mpz_t, Culong), a, b)))"
+]
+],
+"neg": [
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op",
+"$op(a::BigInt) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"@eval $op!(x::BigInt) = $op!(x, x)"
+]
+],
+"com": [
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op",
+"$op(a::BigInt) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"@eval $op!(x::BigInt) = $op!(x, x)"
+]
+],
+"set": [
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"$op!(x::BigInt, a::BigInt) ="
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op",
+"$op(a::BigInt) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+211,
+"method",
+"$op!",
+"@eval $op!(x::BigInt) = $op!(x, x)"
+],
+[
+"julia/base/gmp.jl",
+1039,
+"method",
+"$op",
+"@eval $op(a::$T) = $op!(unsafe_rational(BigInt(), BigInt()), a)"
+]
+],
+"set_ui": [
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op!",
+"$op!(x::BigInt, a) = (ccall($(gmpz(op)), Cvoid, (mpz_t, $T), x, a); x)"
+],
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op",
+"$op(a) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+1046,
+"function",
+"$op",
+"function $op!(z::Rational{BigInt}, a, b)"
+],
+[
+"julia/base/gmp.jl",
+1046,
+"method",
+"$op",
+"$op(a, b) = $op!(unsafe_rational(BigInt(), BigInt()), a, b)"
+]
+],
+"set_si": [
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op!",
+"$op!(x::BigInt, a) = (ccall($(gmpz(op)), Cvoid, (mpz_t, $T), x, a); x)"
+],
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op",
+"$op(a) = $op!(BigInt(), a)"
+],
+[
+"julia/base/gmp.jl",
+1046,
+"function",
+"$op",
+"function $op!(z::Rational{BigInt}, a, b)"
+],
+[
+"julia/base/gmp.jl",
+1046,
+"method",
+"$op",
+"$op(a, b) = $op!(unsafe_rational(BigInt(), BigInt()), a, b)"
+]
+],
+"set_d": [
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op!",
+"$op!(x::BigInt, a) = (ccall($(gmpz(op)), Cvoid, (mpz_t, $T), x, a); x)"
+],
+[
+"julia/base/gmp.jl",
+226,
+"method",
+"$op",
+"$op(a) = $op!(BigInt(), a)"
+]
+],
+"set_z": [
+[
+"julia/base/gmp.jl",
+1039,
+"method",
+"$op",
+"@eval $op(a::$T) = $op!(unsafe_rational(BigInt(), BigInt()), a)"
+]
+],
+"SHA1": [
+[
+"julia/base/loading.jl",
+114,
+"struct",
+"$name",
+"struct $name"
+],
+[
+"julia/base/loading.jl",
+114,
+"function",
+"$name(bytes::Vector{UInt8})",
+"function $name(bytes::Vector{UInt8})"
+],
+[
+"julia/base/loading.jl",
+114,
+"method",
+"return $name",
+"return $name(ntuple(i->bytes[i], Val($numbytes)))"
+],
+[
+"julia/base/loading.jl",
+114,
+"method",
+"$name",
+"$name(s::AbstractString) = $name(hex2bytes(s))"
+],
+[
+"julia/base/loading.jl",
+114,
+"function",
+"tryparse(::Type{$name}, s::AbstractString)",
+"function tryparse(::Type{$name}, s::AbstractString)"
+]
+],
+"SHA256": [
+[
+"julia/base/loading.jl",
+114,
+"struct",
+"$name",
+"struct $name"
+],
+[
+"julia/base/loading.jl",
+114,
+"function",
+"$name(bytes::Vector{UInt8})",
+"function $name(bytes::Vector{UInt8})"
+],
+[
+"julia/base/loading.jl",
+114,
+"method",
+"return $name",
+"return $name(ntuple(i->bytes[i], Val($numbytes)))"
+],
+[
+"julia/base/loading.jl",
+114,
+"method",
+"$name",
+"$name(s::AbstractString) = $name(hex2bytes(s))"
+],
+[
+"julia/base/loading.jl",
+114,
+"function",
+"tryparse(::Type{$name}, s::AbstractString)",
+"function tryparse(::Type{$name}, s::AbstractString)"
+]
+],
+"sin": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(f,:d)))",
+"function ($(Symbol(f,:d)))(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(:a,f,:d)))",
+"function ($(Symbol(:a,f,:d)))(x::BigFloat)"
+],
+[
+"julia/test/math.jl",
+1364,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = FloatWrapper($op(x.x))"
+]
+],
+"cos": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(f,:d)))",
+"function ($(Symbol(f,:d)))(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(:a,f,:d)))",
+"function ($(Symbol(:a,f,:d)))(x::BigFloat)"
+],
+[
+"julia/test/math.jl",
+1364,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = FloatWrapper($op(x.x))"
+]
+],
+"tan": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(f,:d)))",
+"function ($(Symbol(f,:d)))(x::BigFloat)"
+],
+[
+"julia/base/mpfr.jl",
+964,
+"function",
+"($(Symbol(:a,f,:d)))",
+"function ($(Symbol(:a,f,:d)))(x::BigFloat)"
+]
+],
+"asin": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"acos": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"atan": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"cosh": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/test/math.jl",
+1364,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = FloatWrapper($op(x.x))"
+]
+],
+"asinh": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"acosh": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"atanh": [
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::Float16) = Float16($func(Float32(a)))"
+],
+[
+"julia/base/math.jl",
+1305,
+"method",
+"$func",
+"$func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"exp2": [
+[
+"julia/base/math.jl",
+1313,
+"method",
+"$func",
+"@eval $func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$func",
+"@noinline $func(x::Union{Float16,Float32,Float64}) = exp_impl(x, $base)"
+]
+],
+"exp10": [
+[
+"julia/base/math.jl",
+1313,
+"method",
+"$func",
+"@eval $func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$func",
+"@noinline $func(x::Union{Float16,Float32,Float64}) = exp_impl(x, $base)"
+]
+],
+"sinh": [
+[
+"julia/base/math.jl",
+1313,
+"method",
+"$func",
+"@eval $func(a::ComplexF16) = ComplexF16($func(ComplexF32(a)))"
+],
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+],
+[
+"julia/test/math.jl",
+1364,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = FloatWrapper($op(x.x))"
+]
+],
+"expm1": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"exponent": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+]
+],
+"cbrt": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"sinpi": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"cospi": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"sincospi": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+]
+],
+"tanpi": [
+[
+"julia/base/math.jl",
+1321,
+"function",
+"($f)",
+"@eval function ($f)(x::Real)"
+],
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"minmax": [
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing, ::Any)     = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Any,     ::Missing) = $result"
+],
+[
+"julia/base/missing.jl",
+129,
+"method",
+"$f",
+"$f(::Missing) = $result"
+]
+],
+"Clong": [
+[
+"julia/base/mpfr.jl",
+320,
+"function",
+"BigFloat(x::($fC), r::MPFRRoundingMode=rounding_raw(BigFloat); precision::Integer=_precision_with_ba",
+"function BigFloat(x::($fC), r::MPFRRoundingMode=rounding_raw(BigFloat); precision::Integer=_precision_with_base_2(BigFlo"
+]
+],
+"Culong": [
+[
+"julia/base/mpfr.jl",
+320,
+"function",
+"BigFloat(x::($fC), r::MPFRRoundingMode=rounding_raw(BigFloat); precision::Integer=_precision_with_ba",
+"function BigFloat(x::($fC), r::MPFRRoundingMode=rounding_raw(BigFloat); precision::Integer=_precision_with_base_2(BigFlo"
+]
+],
+"sech": [
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"csch": [
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"coth": [
+[
+"julia/base/mpfr.jl",
+818,
+"function",
+"$f(x::BigFloat)",
+"@eval function $f(x::BigFloat)"
+]
+],
+"sec": [
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"csc": [
+[
+"julia/base/mpfr.jl",
+944,
+"function",
+"($f)",
+"function ($f)(x::BigFloat)"
+]
+],
+"Nearest": [
+[
+"julia/base/mpfr.jl",
+1115,
+"function",
+"round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})",
+"function round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})"
+]
+],
+"Up": [
+[
+"julia/base/mpfr.jl",
+1115,
+"function",
+"round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})",
+"function round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})"
+]
+],
+"Down": [
+[
+"julia/base/mpfr.jl",
+1115,
+"function",
+"round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})",
+"function round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})"
+]
+],
+"ToZero": [
+[
+"julia/base/mpfr.jl",
+1115,
+"function",
+"round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})",
+"function round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})"
+]
+],
+"NearestTiesAway": [
+[
+"julia/base/mpfr.jl",
+1115,
+"function",
+"round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})",
+"function round(x::BigFloat, ::RoundingMode{$(QuoteNode(R))})"
+]
+],
+"isunix": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"islinux": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isbsd": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isapple": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"iswindows": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isfreebsd": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isopenbsd": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isnetbsd": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isdragonfly": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isjsvm": [
+[
+"julia/base/osinfo.jl",
+170,
+"method",
+"$f",
+"@eval $f() = $(getfield(@__MODULE__, f)(KERNEL))"
+]
+],
+"isdirpath": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"splitdir": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"splitdrive": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"splitext": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"normpath": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"abspath": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"isabspath": [
+[
+"julia/base/path.jl",
+961,
+"method",
+"$f",
+"@eval $f(path::AbstractString) = $f(String(path)::String)"
+]
+],
+"firstindex": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+]
+],
+"lastindex": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+]
+],
+"keys": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+]
+],
+"first": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+],
+[
+"julia/test/subarray.jl",
+879,
+"method",
+"Base.$f",
+"@eval Base.$f(r::MyStepRange) = $f(r.r)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+131,
+"method",
+"Base.$f",
+"@eval @inline Base.$f(r::IdOffsetRange) = eltype(r)($f(r.parent) + r.offset)"
+]
+],
+"last": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+],
+[
+"julia/test/subarray.jl",
+879,
+"method",
+"Base.$f",
+"@eval Base.$f(r::MyStepRange) = $f(r.r)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+131,
+"method",
+"Base.$f",
+"@eval @inline Base.$f(r::IdOffsetRange) = eltype(r)($f(r.parent) + r.offset)"
+]
+],
+"iterate": [
+[
+"julia/base/process.jl",
+773,
+"method",
+"$f",
+"@eval $f(cmd::Cmd) = $f(cmd.exec)"
+],
+[
+"julia/base/process.jl",
+778,
+"method",
+"$f",
+"@eval $f(cmd::Cmd, i) = $f(cmd.exec, i)"
+]
+],
+"cmp": [
+[
+"julia/base/rational.jl",
+519,
+"function",
+"($rel)",
+"@eval function ($rel)(x::$Tx, y::$Ty)"
+]
+],
+"searchsortedfirst": [
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+]
+],
+"searchsortedlast": [
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+]
+],
+"searchsorted": [
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/base/sort.jl",
+304,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x, o::Ordering) = $s(v,x,firstindex(v),lastindex(v),o)"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v::AbstractVector, x;"
+],
+[
+"julia/Compiler/src/sort.jl",
+64,
+"method",
+"$s",
+"$s(v,x,ord(lt,by,rev,order))"
+]
+],
+"lo": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"hi": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"mn": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"mx": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"scratch": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"legacy_dispatch_entry": [
+[
+"julia/base/sort.jl",
+475,
+"method",
+"$sym",
+"$sym = $exp"
+]
+],
+"redirect_stdin": [
+[
+"julia/base/stream.jl",
+1932,
+"const",
+"($f)",
+"@eval const ($f) = RedirectStdStream($unix_fd, $writable)"
+]
+],
+"redirect_stdout": [
+[
+"julia/base/stream.jl",
+1932,
+"const",
+"($f)",
+"@eval const ($f) = RedirectStdStream($unix_fd, $writable)"
+]
+],
+"redirect_stderr": [
+[
+"julia/base/stream.jl",
+1932,
+"const",
+"($f)",
+"@eval const ($f) = RedirectStdStream($unix_fd, $writable)"
+]
+],
+"exp2_fast": [
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$fast_func",
+"@noinline $fast_func(x::Union{Float32,Float64}) = exp_impl_fast(x, $base)"
+]
+],
+"exp_fast": [
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$fast_func",
+"@noinline $fast_func(x::Union{Float32,Float64}) = exp_impl_fast(x, $base)"
+]
+],
+"exp10_fast": [
+[
+"julia/base/special/exp.jl",
+325,
+"method",
+"$fast_func",
+"@noinline $fast_func(x::Union{Float32,Float64}) = exp_impl_fast(x, $base)"
+]
+],
+"foo": [
+[
+"julia/test/cmdlineargs.jl",
+1324,
+"deprecate",
+"",
+"@deprecate foo() bar()"
+]
+],
+"f1": [
+[
+"julia/test/deprecation_exec.jl",
+18,
+"deprecate",
+"",
+"@deprecate f1 f"
+]
+],
+"f2": [
+[
+"julia/test/deprecation_exec.jl",
+19,
+"deprecate",
+"",
+"@deprecate f2 f false # test that f2 is not exported"
+]
+],
+"f3": [
+[
+"julia/test/deprecation_exec.jl",
+23,
+"deprecate",
+"",
+"@deprecate f3() f()"
+]
+],
+"f4": [
+[
+"julia/test/deprecation_exec.jl",
+24,
+"deprecate",
+"",
+"@deprecate f4() f() false # test that f4 is not exported"
+]
+],
+"f5": [
+[
+"julia/test/deprecation_exec.jl",
+25,
+"deprecate",
+"",
+"@deprecate f5(x::T) where T f()"
+]
+],
+"A": [
+[
+"julia/test/deprecation_exec.jl",
+29,
+"deprecate",
+"",
+"@deprecate A{T}(x::S) where {T, S} f()"
+]
+],
+"Sub": [
+[
+"julia/test/deprecation_exec.jl",
+35,
+"deprecate",
+"",
+"@deprecate Sub.f1() f() false"
+],
+[
+"julia/test/deprecation_exec.jl",
+36,
+"deprecate",
+"",
+"@deprecate Sub.f2 f false"
+]
+],
+"old_return_args": [
+[
+"julia/test/deprecation_exec.jl",
+46,
+"deprecate",
+"",
+"@deprecate old_return_args new_return_args"
+]
+],
+"Char": [
+[
+"julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl",
+2,
+"function",
+"Base.$typ(x::$fau)",
+"@eval function Base.$typ(x::$fau) x end"
+]
+],
+"String": [
+[
+"julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl",
+2,
+"function",
+"Base.$typ(x::$fau)",
+"@eval function Base.$typ(x::$fau) x end"
+]
+],
+"Int": [
+[
+"julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl",
+2,
+"function",
+"Base.$typ(x::$fau)",
+"@eval function Base.$typ(x::$fau) x end"
+]
+],
+"UInt32": [
+[
+"julia/test/faulty_constructor_method_should_not_cause_stack_overflows.jl",
+2,
+"function",
+"Base.$typ(x::$fau)",
+"@eval function Base.$typ(x::$fau) x end"
+]
+],
+"isfinite": [
+[
+"julia/test/math.jl",
+1368,
+"method",
+"$op",
+"@eval $op(x::FloatWrapper) = $op(x.x)"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+62,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong) = $f(x.val)"
+]
+],
+"step": [
+[
+"julia/test/subarray.jl",
+879,
+"method",
+"Base.$f",
+"@eval Base.$f(r::MyStepRange) = $f(r.r)"
+]
+],
+"size": [
+[
+"julia/test/subarray.jl",
+879,
+"method",
+"Base.$f",
+"@eval Base.$f(r::MyStepRange) = $f(r.r)"
+]
+],
+"isnan": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+62,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong) = $f(x.val)"
+]
+],
+"isreal": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+62,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong) = $f(x.val)"
+]
+],
+"isinf": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+62,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong) = $f(x.val)"
+]
+],
+"real": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+65,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong{p}) where {p} = Furlong{p}($f(x.val))"
+]
+],
+"imag": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+65,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong{p}) where {p} = Furlong{p}($f(x.val))"
+]
+],
+"complex": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+65,
+"method",
+"Base.$f",
+"@eval Base.$f(x::Furlong{p}) where {p} = Furlong{p}($f(x.val))"
+]
+],
+"_plus": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+79,
+"function",
+"$f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}})",
+"@eval function $f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}}) where {T,p,q}"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+85,
+"method",
+"$eop",
+"$eop($op(x.val, y.val),x,y)"
+]
+],
+"_minus": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+79,
+"function",
+"$f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}})",
+"@eval function $f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}}) where {T,p,q}"
+],
+[
+"julia/test/testhelpers/Furlongs.jl",
+85,
+"method",
+"$eop",
+"$eop($op(x.val, y.val),x,y)"
+]
+],
+"_times": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+79,
+"function",
+"$f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}})",
+"@eval function $f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}}) where {T,p,q}"
+]
+],
+"_div": [
+[
+"julia/test/testhelpers/Furlongs.jl",
+79,
+"function",
+"$f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}})",
+"@eval function $f(v::T, ::Furlong{p}, ::Union{Furlong{q},Val{q}}) where {T,p,q}"
+]
+],
+"AbstractUnitRange": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+185,
+"function",
+"Base.getindex(r::IdOffsetRange, s::$T{<:Integer})",
+"@eval @inline function Base.getindex(r::IdOffsetRange, s::$T{<:Integer})"
+]
+],
+"StepRange": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+185,
+"function",
+"Base.getindex(r::IdOffsetRange, s::$T{<:Integer})",
+"@eval @inline function Base.getindex(r::IdOffsetRange, s::$T{<:Integer})"
+]
+],
+"IIUR": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+193,
+"function",
+"Base.getindex(r::IdOffsetRange, s::$R)",
+"@eval @inline function Base.getindex(r::IdOffsetRange, s::$R)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+713,
+"function",
+"Base.getindex(r::StepRangeLen{T,<:Base.TwicePrecision,<:Base.TwicePrecision}, s::$OR)",
+"@eval @inline function Base.getindex(r::StepRangeLen{T,<:Base.TwicePrecision,<:Base.TwicePrecision}, s::$OR) where T"
+]
+],
+"IdOffsetRange": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+193,
+"function",
+"Base.getindex(r::IdOffsetRange, s::$R)",
+"@eval @inline function Base.getindex(r::IdOffsetRange, s::$R)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+713,
+"function",
+"Base.getindex(r::StepRangeLen{T,<:Base.TwicePrecision,<:Base.TwicePrecision}, s::$OR)",
+"@eval @inline function Base.getindex(r::StepRangeLen{T,<:Base.TwicePrecision,<:Base.TwicePrecision}, s::$OR) where T"
+]
+],
+"OffsetVector": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+373,
+"function",
+"$FT(A::AbstractArray{<:Any,$ND}, offsets::Tuple{Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray{<:Any,$ND}, offsets::Tuple{Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+373,
+"function",
+"$FT(A::AbstractArray, offsets::Tuple{Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, offsets::Tuple{Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(parent(A), I, checkoverflow = false)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(Int, offsets); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, _toAbstractUnitRanges(to_indices(A, axes(A), inds)); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(_offset, axes(A), inds); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, inds...; kw...) = $FT(A, inds; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray; checkoverflow = false) = $FT(A, ntuple(zero, Val(ndims(A))), checkoverflow = checkov"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, origin::Origin; checkoverflow = true) = $FT(A, origin.index .- first.(axes(A)); chec"
+]
+],
+"OffsetMatrix": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+373,
+"function",
+"$FT(A::AbstractArray{<:Any,$ND}, offsets::Tuple{Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray{<:Any,$ND}, offsets::Tuple{Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+373,
+"function",
+"$FT(A::AbstractArray, offsets::Tuple{Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, offsets::Tuple{Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(parent(A), I, checkoverflow = false)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(Int, offsets); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, _toAbstractUnitRanges(to_indices(A, axes(A), inds)); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(_offset, axes(A), inds); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, inds...; kw...) = $FT(A, inds; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray; checkoverflow = false) = $FT(A, ntuple(zero, Val(ndims(A))), checkoverflow = checkov"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, origin::Origin; checkoverflow = true) = $FT(A, origin.index .- first.(axes(A)); chec"
+]
+],
+"OffsetArray": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Vararg{Int}}; checkoverflow = true)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(parent(A), I, checkoverflow = false)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)",
+"@eval @inline function $FT(A::OffsetArray, offsets::Tuple{Integer,Vararg{Integer}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(Int, offsets); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{Any,Vararg{Any}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, _toAbstractUnitRanges(to_indices(A, axes(A), inds)); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"function",
+"$FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)",
+"@eval @inline function $FT(A::AbstractArray, inds::Tuple{AbstractUnitRange,Vararg{AbstractUnitRange}}; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"$FT(A, map(_offset, axes(A), inds); kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, inds...; kw...) = $FT(A, inds; kw...)"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray; checkoverflow = false) = $FT(A, ntuple(zero, Val(ndims(A))), checkoverflow = checkov"
+],
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+385,
+"method",
+"$FT",
+"@eval @inline $FT(A::AbstractArray, origin::Origin; checkoverflow = true) = $FT(A, origin.index .- first.(axes(A)); chec"
+]
+],
+"minimum": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+744,
+"method",
+"Base.$f",
+"@eval Base.$f(r::OffsetRange) = $f(parent(r))"
+]
+],
+"maximum": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+744,
+"method",
+"Base.$f",
+"@eval Base.$f(r::OffsetRange) = $f(parent(r))"
+]
+],
+"extrema": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+744,
+"method",
+"Base.$f",
+"@eval Base.$f(r::OffsetRange) = $f(parent(r))"
+]
+],
+"sum": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+744,
+"method",
+"Base.$f",
+"@eval Base.$f(r::OffsetRange) = $f(parent(r))"
+]
+],
+"centered": [
+[
+"julia/test/testhelpers/OffsetArrays.jl",
+849,
+"deprecate",
+"",
+"@deprecate centered(A::AbstractArray, r::RoundingMode) OffsetArray(A, .-center(A, r)) false"
+]
+],
+"Issue55558": [
+[
+"julia/Compiler/test/codegen.jl",
+1006,
+"struct",
+"$(StructName)",
+"struct $(StructName)"
+]
+],
+"UIssue55558": [
+[
+"julia/Compiler/test/codegen.jl",
+1006,
+"struct",
+"$(StructName)",
+"struct $(StructName)"
+]
+]
+}

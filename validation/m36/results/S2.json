@@ -29,10 +29,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+  "currentCommit": "945a7d0a302add09fe66689b98ccca67e54f936c",
   "verifierCommand": "npx tsx script/m36/verify-verify-fast.ts",
   "evidenceFile": "S2.json",
-  "generatedAt": "2026-12-17T17:04:00.257Z",
+  "generatedAt": "2026-12-18T07:22:44.076Z",
   "limitations": [
     "The verify:fast chain was proven green locally (in two halves at one commit, recorded in the closing issue); this verifier proves the WIRING and spot-runs the two cheapest gates — re-running ~13 minutes of gates here would duplicate what CI now enforces on every push.",
     "Tier-2 certification is per-gate and stated in the header; it is runner-observed (M29 R1/R4: CI run 34774391788 on ubuntu-latest) or runner-faithful-local (M56 governance: HOME-independent metadata gate). It is not a fresh-HOME run, and the check does not claim one.",

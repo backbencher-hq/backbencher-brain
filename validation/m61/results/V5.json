@@ -2,11 +2,11 @@
   "issue": "M61.V5",
   "code": "V5",
   "milestone": "M61",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 15,
-  "passed": 15,
-  "failed": 0,
-  "realFailed": 0,
+  "passed": 14,
+  "failed": 1,
+  "realFailed": 1,
   "negativeCases": 11,
   "mutantsTotal": 11,
   "mutantsCaught": 11,
@@ -56,22 +56,27 @@
       "caught": true
     }
   ],
-  "currentCommit": "7cf31aa465ac8d957f396c00c7e3b89da5eb5bce",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
   "verifierCommand": "npx tsx script/m61/verify-orphan-gates.ts",
   "evidenceFile": "V5.json",
-  "generatedAt": "2026-12-18T04:19:36.074Z",
+  "generatedAt": "2026-12-18T13:09:14.727Z",
   "census": {
     "verifiers": 803,
     "wiredByNpmScripts": 489,
     "wiredIncludingClosureGateBodies": 504,
     "orphans": 299,
     "declaredOrphans": 299,
-    "verifiersNamedBySource": 164,
+    "verifiersNamedBySource": 469,
     "unprotectedBySource": 39,
     "declaredSourceNamed": 39,
     "undeclaredSourceNamed": []
   },
-  "ledgerDrift": [],
+  "ledgerDrift": [
+    "m20.X1: ledger=verified record=known-gap (X1.json)",
+    "m55.V1: ledger=verified record=known-gap (V1.json)",
+    "m62.A2: ledger=verified record=known-gap (A2.json)",
+    "m62.X1: ledger=verified record=known-gap (X1.json)"
+  ],
   "sourceNamedExemptions": {
     "script/a3-relationship-enrichment/verify-embedding-integrity.ts": "co-agent A3 relationship-enrichment workstream gate — no milestone ledger in validation/ claims it and its lane owns the wiring decision (lane a3-relationship-enrichment)",
     "script/m-fix/verify-receiver-evidence.ts": "Named as the mutation gate by src/ast/go-receiver-types.ts. Not wired into an npm script and not declared on-demand; it is a per-milestone verifier its own lane runs by hand. Declared so the residue stays COUNTABLE rather than silently absent — wiring it would require the lane's fixtures, which the dev loop does not provision.",
@@ -120,7 +125,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T04:19:36.074Z",
-    "contentSha256": "02383d0d5dc3620beab56a49493682e2f5f9aba518b36e8732189277e7d4e4ee"
+    "sealedAt": "2026-12-18T13:09:14.727Z",
+    "contentSha256": "e941d0285202ed5fc79d922d93248c479aca2575e78bc9ce76c90e72c5ba9b59"
   }
 }

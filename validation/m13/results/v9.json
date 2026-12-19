@@ -181,5 +181,5 @@
     "No DOM in this repository's dev dependencies, so the renderer assertions are structural (load-path order, CSS rules present) and the pixels come from the out-of-band screenshots.",
     "One stale-file case for the freshness wording; the sampled-coverage mode is not exercised here."
   ],
-  "generatedAt": "2026-12-18T06:56:56.795Z"
+  "generatedAt": "2026-12-18T10:25:55.637Z"
 }

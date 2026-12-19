@@ -1,0 +1,154 @@
+[
+  {
+    "id": "sym_p1",
+    "args": {
+      "query": "arp_spoof",
+      "limit": 5
+    },
+    "exit": 0,
+    "ms": 3350,
+    "stdout": "arp_spoof [module] modules/arp_spoof/arp_spoof.go:1 (go)\narp_spoof [module] modules/arp_spoof/arp_spoof_test.go:1 (go)\n[match-set] searchMode=symbols totalMatches=2 returned=2 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_p2",
+    "args": {
+      "query": "arp_spoof",
+      "limit": 1000
+    },
+    "exit": 0,
+    "ms": 2435,
+    "stdout": "arp_spoof [module] modules/arp_spoof/arp_spoof.go:1 (go)\narp_spoof [module] modules/arp_spoof/arp_spoof_test.go:1 (go)\n[match-set] searchMode=symbols totalMatches=2 returned=2 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_p3",
+    "args": {
+      "query": "arp_spoof",
+      "limit": 5,
+      "offset": 5
+    },
+    "exit": 0,
+    "ms": 2248,
+    "stdout": "no rows on this page for \"arp_spoof\" — 2 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 2 matches\n[match-set] searchMode=symbols totalMatches=2 returned=0 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_off_past",
+    "args": {
+      "query": "arp_spoof",
+      "limit": 5,
+      "offset": 500
+    },
+    "exit": 0,
+    "ms": 2373,
+    "stdout": "no rows on this page for \"arp_spoof\" — 2 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 2 matches\n[match-set] searchMode=symbols totalMatches=2 returned=0 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_limit0",
+    "args": {
+      "query": "arp_spoof",
+      "limit": 0
+    },
+    "exit": 0,
+    "ms": 2142,
+    "stdout": "no rows on this page for \"arp_spoof\" — 2 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 2 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=2 returned=0 truncated=true staleCount=0 truncationReason=page-limit\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_exact_yes",
+    "args": {
+      "query": "ArpSpoofer",
+      "exact": true,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 1839,
+    "stdout": "ArpSpoofer [struct] modules/arp_spoof/arp_spoof.go:17 (go)\n[match-set] searchMode=symbols totalMatches=1 returned=1 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_exact_no",
+    "args": {
+      "query": "ArpSpoofer",
+      "exact": false,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 2125,
+    "stdout": "NewArpSpoofer [function] modules/arp_spoof/arp_spoof.go:35 (go)\nArpSpoofer [struct] modules/arp_spoof/arp_spoof.go:17 (go)\nTestArpSpooferConfigure [function] modules/arp_spoof/arp_spoof_test.go:304 (go)\nTestArpSpooferRestoresForwarding [function] modules/arp_spoof/arp_spoof_test.go:727 (go)\nTestArpSpooferBanMode [function] modules/arp_spoof/arp_spoof_test.go:488 (go)\nTestArpSpooferForwardingParam [function] modules/arp_spoof/arp_spoof_test.go:884 (go)\nTestNewArpSpoofer [function] modules/arp_spoof/arp_spoof_test.go:263 (go)\nTestArpSpooferInternalMode [function] modules/arp_spoof/arp_spoof_test.go:613 (go)\nTestArpSpooferStartStop [function] modules/arp_spoof/arp_spoof_test.go:440 (go)\nTestArpSpooferFullDuplex [function] modules/arp_spoof/arp_spoof_test.go:572 (go)\nTestArpSpooferGetTargets [function] modules/arp_spoof/arp_spoof_test.go:661 (go)\nTestArpSpooferWhitelisting [function] modules/arp_spoof/arp_spoof_test.go:541 (go)\nTestArpSpooferSpoofedParam [function] modules/arp_spoof/arp_spoof_test.go:841 (go)\nBenchmarkArpSpooferGetTargets [function] modules/arp_spoof/arp_spoof_test.go:942 (go)\nBenchmarkArpSpooferWhitelisting [function] modules/arp_spoof/arp_spoof_test.go:963 (go)\nTestArpSpooferEmptyTargets [function] modules/arp_spoof/arp_spoof_test.go:810 (go)\nTestArpSpooferIntervalParam [function] modules/arp_spoof/arp_spoof_test.go:866 (go)\nTestArpSpooferNewParams [function] modules/arp_spoof/arp_spoof_test.go:829 (go)\nTestArpSpooferSkipRestore [function] modules/arp_spoof/arp_spoof_test.go:700 (go)\n[match-set] searchMode=symbols totalMatches=19 returned=19 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_cs_yes",
+    "args": {
+      "query": "newarpspoofer",
+      "caseSensitive": true,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 2468,
+    "stdout": "NewArpSpoofer [function] modules/arp_spoof/arp_spoof.go:35 (go)\nTestNewArpSpoofer [function] modules/arp_spoof/arp_spoof_test.go:263 (go)\n[match-set] searchMode=symbols totalMatches=2 returned=2 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_cs_no",
+    "args": {
+      "query": "newarpspoofer",
+      "caseSensitive": false,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 2333,
+    "stdout": "NewArpSpoofer [function] modules/arp_spoof/arp_spoof.go:35 (go)\nTestNewArpSpoofer [function] modules/arp_spoof/arp_spoof_test.go:263 (go)\n[match-set] searchMode=symbols totalMatches=2 returned=2 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_regex_yes",
+    "args": {
+      "query": "^ArpSpoofer$",
+      "regex": true,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 3997,
+    "stdout": "ArpSpoofer [struct] modules/arp_spoof/arp_spoof.go:17 (go)\nTRUNCATED (scan-cap) — this page is not the whole match set\n[match-set] searchMode=symbols totalMatches=1 returned=1 truncated=true staleCount=0 truncationReason=scan-cap\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_regex_off",
+    "args": {
+      "query": "^ArpSpoofer$",
+      "regex": false,
+      "limit": 100
+    },
+    "exit": 0,
+    "ms": 2180,
+    "stdout": "no results for \"^ArpSpoofer$\"\n  The symbol index matches NAMES from parsed source. If this is a string, a comment, a config value, or a file the indexer skipped, a text search will find it: rg -n \"^ArpSpoofer$\" .\n  If the file is expected to be indexed but is not, run: bb index --changed (or the bb_index tool with the project path).\n[match-set] searchMode=symbols totalMatches=0 returned=0 truncated=false staleCount=0\n",
+    "stderr": ""
+  },
+  {
+    "id": "sym_regex_invalid",
+    "args": {
+      "query": "[unclosed",
+      "regex": true
+    },
+    "exit": 1,
+    "ms": 2214,
+    "stdout": "",
+    "stderr": "error: invalid regex \"[unclosed\": Invalid regular expression: /[unclosed/i: Unterminated character class\n"
+  },
+  {
+    "id": "sym_regex_redos",
+    "args": {
+      "query": "(a+)+b",
+      "regex": true,
+      "limit": 5
+    },
+    "exit": 0,
+    "ms": 3404,
+    "stdout": "Label [method] modules/graph/node.go:101 (go)\ntoSerializableResponse [function] modules/net_sniff/net_sniff_http.go:75 (go)\nhttpGrabber [function] modules/syn_scan/http_grabber.go:30 (go)\nhandleThenable [function] modules/ui/ui/assets/fontawesome/js/fontawesome.js:376 (javascript)\nmakeInlineSvgAbstract [function] modules/ui/ui/assets/fontawesome/js/fontawesome.js:903 (javascript)\nshowing 5 of 1695 matches — TRUNCATED: a candidate cap, the noise filter or the time budget kept matches out of this page\nTRUNCATED (scan-cap) — this page is not the whole match set\n[match-set] searchMode=symbols totalMatches=1695 returned=5 truncated=true staleCount=0 truncationReason=scan-cap\n",
+    "stderr": ""
+  }
+]

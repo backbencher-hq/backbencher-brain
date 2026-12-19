@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-04T23:09:03.006Z",
+  "generatedAt": "2026-12-18T11:25:08.501Z",
   "summary": {
     "S0": {
       "derived": "full",
@@ -20,7 +20,7 @@
       "lateFnResolved": true
     },
     "S3": {
-      "derivedPass": "skipped-unchanged",
+      "derivedPass": "bounded",
       "extraFnGone": true,
       "orphanEdges": 0,
       "baseline": 0
@@ -47,7 +47,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-04T23:09:03.007Z",
-    "contentSha256": "e4847f2a186a1062c1a198e28c0c810bdf57194e093240253975c8bd7c785efd"
+    "sealedAt": "2026-12-18T11:25:08.501Z",
+    "contentSha256": "fa0ecdb048a821c345ce5b6b9d0c5464d535010e4e8f4ba4dc004b47f8a1f57e"
   }
 }

@@ -98,19 +98,19 @@
       "name": "read-only: a vector answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797512373682},\"wal\":{\"size\":1812832,\"mtimeMs\":1797512375770}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797512373682},\"wal\":{\"size\":1812832,\"mtimeMs\":1797512375770}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797575019040},\"wal\":{\"size\":1808712,\"mtimeMs\":1797575019829}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797575019040},\"wal\":{\"size\":1808712,\"mtimeMs\":1797575019829}}"
     },
     {
       "name": "read-only: an aggregate answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797512373682},\"wal\":{\"size\":1812832,\"mtimeMs\":1797512375770}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797512373682},\"wal\":{\"size\":1812832,\"mtimeMs\":1797512375770}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797575019040},\"wal\":{\"size\":1808712,\"mtimeMs\":1797575019829}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797575019040},\"wal\":{\"size\":1808712,\"mtimeMs\":1797575019829}}"
     },
     {
       "name": "read-only: asking about an unindexed project creates no database [negative]",
       "pass": true,
       "negative": true,
-      "detail": "/tmp/tmp.P6PEz4s9AK/projects/bb-ask-honesty-missing-1797512379313/brain.db"
+      "detail": "/tmp/bb-gate-data-dPR1hU/projects/bb-ask-honesty-missing-1797575021207/brain.db"
     },
     {
       "name": "bounds: aggregate answer declares returned/totalMatches/truncated",
@@ -201,5 +201,5 @@
   "limitations": [
     "The lexical-fallback leg's read-only status depends on shared engines outside this lane; when they still open read-write the check passes only with those files named as a blocked-on-bb_search leg (reported in the result detail and the lane evidence)."
   ],
-  "generatedAt": "2026-12-17T12:59:39.348Z"
+  "generatedAt": "2026-12-18T06:23:41.226Z"
 }

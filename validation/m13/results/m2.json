@@ -35,7 +35,7 @@
     {
       "name": "MCP: returns JSON plans",
       "pass": true,
-      "detail": "{\n  \"targetLanguage\": \"go\",\n  \"dependencyOrderPlan\": [\n    {\n      \"symbolId\": \"daa466bb80a786a3df6483514a2a57671ee37670:src/app.ts:run:1\",\n      \"name\": \"run\",\n      \"file\": \"src/app.ts\",\n      \"line"
+      "detail": "{\n  \"targetLanguage\": \"go\",\n  \"dependencyOrderPlan\": [\n    {\n      \"symbolId\": \"74401f0afe94ad4fd238633986070982ea736ee3:src/app.ts:run:1\",\n      \"name\": \"run\",\n      \"file\": \"src/app.ts\",\n      \"line"
     },
     {
       "name": "corpus rake (Ruby): plans returned",
@@ -61,5 +61,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-12-09T22:49:03.485Z"
+  "generatedAt": "2026-12-18T10:26:32.121Z"
 }

@@ -21,12 +21,12 @@
       "ok": true
     },
     {
-      "detail": "```\npublic class User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to r",
+      "detail": "```\nclass User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_",
       "name": "S6: hover renders the symbol",
       "ok": true
     },
     {
-      "detail": "```\npublic class User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to r",
+      "detail": "```\nclass User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_",
       "name": "S6: hover carries evidence tier (contract §2)",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\" }",
+      "detail": "{ \"main\", \"$schema\", \"$id\", \"title\", \"type\", \"properties\", \"user\", \"$ref\", \"team\", \"$ref\", \"$defs\", \"User\", \"type\", \"properties\", \"name\", \"type\", \"email\", \"type",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "json",
   "raw": {
     "definition": {
@@ -82,21 +82,21 @@
             "name": "$schema",
             "range": {
               "end": {
-                "character": 60,
+                "character": 59,
                 "line": 1
               },
               "start": {
-                "character": 3,
+                "character": 2,
                 "line": 1
               }
             },
             "selectionRange": {
               "end": {
-                "character": 10,
+                "character": 59,
                 "line": 1
               },
               "start": {
-                "character": 3,
+                "character": 2,
                 "line": 1
               }
             }
@@ -837,8 +837,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 28
+            "character": 1,
+            "line": 27
           },
           "start": {
             "character": 0,
@@ -847,8 +847,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 28
+            "character": 1,
+            "line": 27
           },
           "start": {
             "character": 0,
@@ -860,7 +860,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic class User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** — class, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: referenced by [$ref](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A22%2C%22character%22%3A0%7D%5D), [$ref — main.json:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [$ref — main.json:23](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A22%2C%22character%22%3A0%7D%5D)\n2. [$ref — main.json:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [properties](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A12%2C%22character%22%3A6%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A11%2C%22character%22%3A6%7D%5D)\ndeclared in [$defs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A9%2C%22character%22%3A2%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/json/main.json:11](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D))_"
+        "value": "```\nclass User → object\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**User** — class, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: referenced by [$ref](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A22%2C%22character%22%3A0%7D%5D), [$ref — main.json:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [$ref — main.json:23](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A22%2C%22character%22%3A0%7D%5D)\n2. [$ref — main.json:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 2 members, declared in 1 (declaration containment; never a usage)\ndeclares [properties](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A12%2C%22character%22%3A6%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A11%2C%22character%22%3A6%7D%5D)\ndeclared in [$defs](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A9%2C%22character%22%3A2%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22User%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/json/main.json:11](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fjson%2Fmain.json%22%2C%22line%22%3A10%2C%22character%22%3A4%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -893,10 +893,12 @@
           "lineStart": 11,
           "name": "User",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "main.$defs.User",
-          "signature": "public class User → object",
+          "signature": "class User → object",
           "stale": false,
           "symbolType": "class",
           "typeLine": {
@@ -975,7 +977,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:29.936Z",
-    "contentSha256": "7f884abc1be64f4d7a6f67bb76f3060e27a690b9df100a6fc05dd36ab319362d"
+    "sealedAt": "2026-12-19T03:19:26.959Z",
+    "contentSha256": "27496c8e93c5d4a00e842d1625d2db3a4d8793ffd8b54291c73aa8e939c6f599"
   }
 }

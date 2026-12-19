@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\", \"Greeter\", \"Greeter::r#impl\" }",
+      "detail": "{ \"main\", \"Greeter\", \"prefix\", \"Greeter::r#impl\", \"new\", \"greet\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "rust",
   "raw": {
     "definition": {
@@ -131,68 +131,6 @@
                 "line": 7
               }
             }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "1aff06c6d47436ef6d3b3521487c761b5d2f94f8:main.rs:new:12",
-              "notIndexed": false
-            },
-            "detail": "Greeter::new",
-            "kind": 6,
-            "name": "new",
-            "range": {
-              "end": {
-                "character": 5,
-                "line": 13
-              },
-              "start": {
-                "character": 4,
-                "line": 11
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 5,
-                "line": 13
-              },
-              "start": {
-                "character": 4,
-                "line": 11
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "1aff06c6d47436ef6d3b3521487c761b5d2f94f8:main.rs:greet:16",
-              "notIndexed": false
-            },
-            "detail": "Greeter::greet",
-            "kind": 6,
-            "name": "greet",
-            "range": {
-              "end": {
-                "character": 5,
-                "line": 17
-              },
-              "start": {
-                "character": 4,
-                "line": 15
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 5,
-                "line": 17
-              },
-              "start": {
-                "character": 4,
-                "line": 15
-              }
-            }
           }
         ],
         "data": {
@@ -232,7 +170,7 @@
           "notIndexed": false
         },
         "detail": "Greeter::r#impl",
-        "kind": 2,
+        "kind": 23,
         "name": "Greeter::r#impl",
         "range": {
           "end": {
@@ -254,12 +192,74 @@
             "line": 10
           }
         }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "1aff06c6d47436ef6d3b3521487c761b5d2f94f8:main.rs:new:12",
+          "notIndexed": false
+        },
+        "detail": "Greeter::new",
+        "kind": 6,
+        "name": "new",
+        "range": {
+          "end": {
+            "character": 5,
+            "line": 13
+          },
+          "start": {
+            "character": 4,
+            "line": 11
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 5,
+            "line": 13
+          },
+          "start": {
+            "character": 4,
+            "line": 11
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "1aff06c6d47436ef6d3b3521487c761b5d2f94f8:main.rs:greet:16",
+          "notIndexed": false
+        },
+        "detail": "Greeter::greet",
+        "kind": 6,
+        "name": "greet",
+        "range": {
+          "end": {
+            "character": 5,
+            "line": 17
+          },
+          "start": {
+            "character": 4,
+            "line": 15
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 5,
+            "line": 17
+          },
+          "start": {
+            "character": 4,
+            "line": 15
+          }
+        }
       }
     ],
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\nprivate method greet(self: any, name: &str) → String\n```\n\ntype: String _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based, usage_contextual\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/rust/main.rs:16](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D))_"
+        "value": "```\nprivate method greet(self: any, name: &str) → String\n```\n\ntype: String _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based, usage_contextual\n\n**usages omitted** — 2 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/rust/main.rs:16](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Frust%2Fmain.rs%22%2C%22line%22%3A15%2C%22character%22%3A4%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -294,6 +294,8 @@
           "lineStart": 16,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 2,
             "unresolvable": 0
           },
           "parameters": [
@@ -363,7 +365,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:09.515Z",
-    "contentSha256": "94cdc8528f10f7a7d7795718696b8ef25ea9f4201d74eaa6c0dc22a594493372"
+    "sealedAt": "2026-12-19T03:19:03.780Z",
+    "contentSha256": "717a158b3c0c382e411d569b1a54a0cdef41e93e800d37166ce20ccc86ebb9aa"
   }
 }

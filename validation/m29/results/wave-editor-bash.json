@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main.sh\" }",
+      "detail": "{ \"main.sh\", \"GREETING\", \"greet\", \"items\", \"main\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "bash",
   "raw": {
     "definition": {
@@ -77,7 +77,7 @@
               "id": "00854b2ef73f51070fc9fe48694597987f13e402:main.sh:GREETING:8",
               "notIndexed": false
             },
-            "detail": "main.sh.GREETING",
+            "detail": "script/m29/wave-fixtures/bash/main_sh.GREETING",
             "kind": 13,
             "name": "GREETING",
             "range": {
@@ -140,7 +140,7 @@
               "id": "00854b2ef73f51070fc9fe48694597987f13e402:main.sh:greet:10",
               "notIndexed": false
             },
-            "detail": "main.sh.greet",
+            "detail": "script/m29/wave-fixtures/bash/main_sh.greet",
             "kind": 12,
             "name": "greet",
             "range": {
@@ -171,7 +171,7 @@
               "id": "00854b2ef73f51070fc9fe48694597987f13e402:main.sh:main:15",
               "notIndexed": false
             },
-            "detail": "main.sh.main",
+            "detail": "script/m29/wave-fixtures/bash/main_sh.main",
             "kind": 12,
             "name": "main",
             "range": {
@@ -206,8 +206,8 @@
         "name": "main.sh",
         "range": {
           "end": {
-            "character": 0,
-            "line": 20
+            "character": 4,
+            "line": 19
           },
           "start": {
             "character": 0,
@@ -216,8 +216,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 20
+            "character": 4,
+            "line": 19
           },
           "start": {
             "character": 0,
@@ -229,7 +229,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic function greet()\n```\n\ntype: unknown _(not resolved — the engine answered `void` at high confidence, but the tree shows no valueless return and no explicit void annotation — that answer means the grammar's return form was not recognized, so it is withheld)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D); called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.sh:16](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 1 member, declared in 1 (declaration containment; never a usage)\ndeclares [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D)\ndeclared in [main.sh](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/bash/main.sh:10](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic function greet()\n```\n\ntype: unknown _(not resolved — the engine answered `void` at high confidence, but the tree shows no valueless return and no explicit void annotation — that answer means the grammar's return form was not recognized, so it is withheld)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.sh:16](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 1 member, declared in 0 (declaration containment; never a usage)\ndeclares [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/bash/main.sh:10](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -244,8 +244,8 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A9%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D); called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
-          "containmentSection": "**contained** — declares 1 member, declared in 1 (declaration containment; never a usage)\ndeclares [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D)\ndeclared in [main.sh](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)",
+          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A15%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)",
+          "containmentSection": "**contained** — declares 1 member, declared in 0 (declaration containment; never a usage)\ndeclares [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fbash%2Fmain.sh%22%2C%22line%22%3A10%2C%22character%22%3A8%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
             "character": 0,
@@ -263,10 +263,12 @@
           "lineStart": 10,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [],
-          "qualifiedName": "main.sh.greet",
+          "qualifiedName": "script/m29/wave-fixtures/bash/main_sh.greet",
           "signature": "public function greet()",
           "stale": false,
           "symbolType": "function",
@@ -342,7 +344,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:16.678Z",
-    "contentSha256": "09edf9a68082892064563a559fd0ad8560df414efbe3a2453615731434d10ea2"
+    "sealedAt": "2026-12-19T03:20:12.828Z",
+    "contentSha256": "f7ec69b63f86ad00408eec740dd2e29db4267e5d7244b3b3ea77e81a728d1eda"
   }
 }

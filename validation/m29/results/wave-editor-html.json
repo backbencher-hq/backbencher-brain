@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\" }",
+      "detail": "{ \"main\", \"content\", \"page-title\", \"signup\", \"email\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "html",
   "raw": {
     "definition": {
@@ -207,8 +207,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 18
+            "character": 7,
+            "line": 17
           },
           "start": {
             "character": 0,
@@ -217,8 +217,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 18
+            "character": 7,
+            "line": 17
           },
           "start": {
             "character": 0,
@@ -230,7 +230,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic class email\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**email** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: used by [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [signup — main.html:11](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A9%2C%22character%22%3A6%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/html/main.html:12](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D))_"
+        "value": "```\npublic class email\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**email** — class, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural\n\n**connected**: used by [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [signup — main.html:11](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A9%2C%22character%22%3A6%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/html/main.html:12](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -245,7 +245,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22email%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A11%2C%22character%22%3A8%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: used by [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: used by [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A10%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [signup](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fhtml%2Fmain.html%22%2C%22line%22%3A9%2C%22character%22%3A6%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -263,6 +263,8 @@
           "lineStart": 12,
           "name": "email",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "email",
@@ -332,7 +334,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:23.520Z",
-    "contentSha256": "203ae728bd74ea6da318689c9c0ad136047e38d6b0da090b44850f73c2294851"
+    "sealedAt": "2026-12-19T03:19:19.616Z",
+    "contentSha256": "0e0800c195a045f1ac0552f080ec3af8996effe4b2874f3b1aad9d7d40c027ed"
   }
 }

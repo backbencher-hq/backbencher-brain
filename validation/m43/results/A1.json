@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "currentCommit": "7f32528dd5616b7cbd22ff1ee8689695212aba08",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-a1-mcp-auto-refresh.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-11-05T04:30:26.157Z",
+  "generatedAt": "2026-12-18T12:04:25.433Z",
   "passed": 25,
   "failed": 0,
   "negativeCases": 4,

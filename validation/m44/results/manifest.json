@@ -3,7 +3,7 @@
   "milestone": "M44",
   "githubMilestone": 47,
   "title": "The Understandable Hub (IDE v7)",
-  "status": "closed",
+  "status": "open",
   "authority": "docs/m44/M44-MASTER-PLAN.md (Issue groups table)",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md (§13 Understanding Rules, M44 amendment)",
   "prerequisite": "M29 + M42 completion bars met — verified at HEAD (re-audited by G1 on every run)",
@@ -12,7 +12,7 @@
       "code": "G1",
       "githubIssue": 687,
       "tool": "m44-governance",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "M44 ledger; closure gate re-auditing the M29+M42 bars; §13 Understanding Rules in the contract doc, machine-gated",
       "acceptanceCriteria": [
         "gate exits 0 at a HEAD where M24→M42 governance all exit 0; exits non-zero when any ledger item lacks evidence or a bar fails (proven by mutant ledger entries)",
@@ -25,15 +25,15 @@
         "verify-chain + CI wiring present (verify:fast and verify)"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+        "status": "known-gap",
+        "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
         "verifierCommand": "npx tsx script/m44/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 26,
-        "failed": 0,
+        "passed": 24,
+        "failed": 2,
         "realFailed": 0,
         "negativeCases": 9,
-        "blockedReason": "1 check(s) failed: G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
+        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
       }
     },
     {
@@ -54,7 +54,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m44/verify-usages-groups.ts",
         "evidenceFile": "U1.json",
         "passed": 20,
@@ -84,7 +84,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
         "verifierCommand": "npx tsx script/m44/verify-hub-list.ts",
         "evidenceFile": "U2.json",
         "passed": 41,
@@ -115,7 +115,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "e70fd853b602605d4b31ae4eef668c4aa7aad77a",
         "verifierCommand": "npx tsx script/m44/verify-hub-tree.ts",
         "evidenceFile": "U3.json",
         "passed": 32,
@@ -143,10 +143,10 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "verifierCommand": "npx tsx script/m44/verify-legend.ts",
         "evidenceFile": "U4.json",
-        "passed": 25,
+        "passed": 28,
         "failed": 0,
         "mutantsCaught": 4,
         "mutantsTotal": 4,
@@ -172,7 +172,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "verifierCommand": "npx tsx script/m44/verify-impact-resolution.ts",
         "evidenceFile": "U5.json",
         "passed": 33,
@@ -205,14 +205,14 @@
         "status": "verified",
         "verifierCommand": "npx tsx script/m44/verify-usages-fallback.ts",
         "evidenceFile": "U6.json",
-        "passed": 31,
+        "passed": 37,
         "failed": 0,
         "mutantsCaught": 6,
         "mutantsTotal": 6,
         "negativeCases": 2,
         "inEditor": "E5 88/88 (E5-U6 click leg: declared surface + data landing + identity + legacy reveal floor)",
         "docs": "docs/m44/M44-MASTER-PLAN.md U6 decision",
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "blockedReason": "The vscode command handler cannot execute headlessly; its wiring is pinned structurally (R3) and executed live by the E5 in-editor leg (click show-all-usages → native peek OR usages fallback, never a bare message)."
       }
     },
@@ -252,7 +252,7 @@
   "closedAt": "2026-09-09",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:21:04.839Z",
-    "contentSha256": "89ec482879aeff782c9fd6953eb631c8f8a8f2e0c576ac6a9740b9a81e4f1b60"
+    "sealedAt": "2026-12-18T11:52:03.591Z",
+    "contentSha256": "f3eda694cf8ca0f2b2a627c0b79ae6999fb29e26b650a5ac529d85cce1194869"
   }
 }

@@ -1,11 +1,11 @@
 {
-  "status": "verified",
-  "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
+  "status": "failed",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "verifierCommand": "bun run script/m48/verify-l1-coordination.ts",
   "evidenceFile": "L1.json",
-  "generatedAt": "2026-11-05T04:31:51.409Z",
-  "passed": 19,
-  "failed": 0,
+  "generatedAt": "2026-12-18T11:57:18.866Z",
+  "passed": 18,
+  "failed": 1,
   "negativeCases": 2,
   "failures": [],
   "exercised": [

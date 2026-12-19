@@ -11,13 +11,13 @@
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m21/verify-postprocessing-passes.ts",
   "evidenceFile": "R2.json",
-  "generatedAt": "2026-11-13T21:36:39.134Z",
+  "generatedAt": "2026-12-18T12:04:45.790Z",
   "limitations": [
-    "Error: no index found for project 7de270f9525714fa776b1b17aad09ae9dc91482c-missing: /tmp/bb-m21-data/projects/7de270f9525714fa776b1b17aad09ae9dc91482c-missing/brain.db — run: bb index <project>"
+    "Error: no index found for project 58962b5be4c0209a6e9680479fb46c9fad52f353-missing: /tmp/tmp.isQNcploaa/projects/58962b5be4c0209a6e9680479fb46c9fad52f353-missing/brain.db — run: bb index <project>"
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-13T21:36:39.359Z",
-    "contentSha256": "e11dca47e9427e17c34b4073864aebc6361ee383f8468da695ff4b74e1cc0124"
+    "sealedAt": "2026-12-18T12:04:46.289Z",
+    "contentSha256": "2a8b9e59e8452bcc3d15a76a3c76edb584d8a4cbbe774e5ca5457aed90a3dd2e"
   }
 }

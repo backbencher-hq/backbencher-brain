@@ -3,10 +3,10 @@
   "code": "D6",
   "tool": "bb_doc",
   "title": "docs honesty",
-  "verified": true,
+  "verified": false,
   "checks": 20,
-  "passed": 21,
-  "failed": 0,
+  "passed": 20,
+  "failed": 1,
   "negatives": 1,
-  "generatedAt": "2026-11-05T04:20:57.778Z"
+  "generatedAt": "2026-12-18T06:44:23.538Z"
 }

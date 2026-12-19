@@ -21,12 +21,12 @@
       "ok": true
     },
     {
-      "detail": "```\npublic function greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type co",
+      "detail": "```\nfunction greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage ",
       "name": "S6: hover renders the symbol",
       "ok": true
     },
     {
-      "detail": "```\npublic function greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type co",
+      "detail": "```\nfunction greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage ",
       "name": "S6: hover carries evidence tier (contract §2)",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"greeter\" }",
+      "detail": "{ \"greeter\", \"GREETING\", \"greet\", \"main\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "erlang",
   "raw": {
     "definition": {
@@ -69,101 +69,7 @@
     },
     "documentSymbol": [
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:GREETING:7",
-              "notIndexed": false
-            },
-            "detail": "GREETING",
-            "kind": 2,
-            "name": "GREETING",
-            "range": {
-              "end": {
-                "character": 27,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 27,
-                "line": 6
-              },
-              "start": {
-                "character": 0,
-                "line": 6
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:greet:9",
-              "notIndexed": false
-            },
-            "detail": "greet",
-            "kind": 12,
-            "name": "greet",
-            "range": {
-              "end": {
-                "character": 55,
-                "line": 9
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 5,
-                "line": 8
-              },
-              "start": {
-                "character": 0,
-                "line": 8
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:main:12",
-              "notIndexed": false
-            },
-            "detail": "main",
-            "kind": 12,
-            "name": "main",
-            "range": {
-              "end": {
-                "character": 35,
-                "line": 13
-              },
-              "start": {
-                "character": 0,
-                "line": 11
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 4,
-                "line": 11
-              },
-              "start": {
-                "character": 0,
-                "line": 11
-              }
-            }
-          }
-        ],
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:greeter:4",
@@ -192,12 +98,105 @@
             "line": 3
           }
         }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:GREETING:7",
+          "notIndexed": false
+        },
+        "detail": "GREETING",
+        "kind": 14,
+        "name": "GREETING",
+        "range": {
+          "end": {
+            "character": 27,
+            "line": 6
+          },
+          "start": {
+            "character": 0,
+            "line": 6
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 27,
+            "line": 6
+          },
+          "start": {
+            "character": 0,
+            "line": 6
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:greet:9",
+          "notIndexed": false
+        },
+        "detail": "greeter:greet/1",
+        "kind": 12,
+        "name": "greet",
+        "range": {
+          "end": {
+            "character": 55,
+            "line": 9
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 5,
+            "line": 8
+          },
+          "start": {
+            "character": 0,
+            "line": 8
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "cf106823ccefa311fb081874e388dcf8c03e8ef9:main.erl:main:12",
+          "notIndexed": false
+        },
+        "detail": "greeter:main/0",
+        "kind": 12,
+        "name": "main",
+        "range": {
+          "end": {
+            "character": 35,
+            "line": 13
+          },
+          "start": {
+            "character": 0,
+            "line": 11
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 4,
+            "line": 11
+          },
+          "start": {
+            "character": 0,
+            "line": 11
+          }
+        }
       }
     ],
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic function greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for erlang; it returned nothing rather than a type)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, reference_qualified\n\n**connected**: references [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_; called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.erl:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/erlang/main.erl:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\nfunction greet(Items: unknown)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for erlang; it returned nothing rather than a type)_\n\n**greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, reference_qualified\n\n**connected**: references [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.erl:13](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n_(also declared by exports, contains)_\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/erlang/main.erl:9](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -212,8 +211,8 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: references [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_; called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
-          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_",
+          "connectedSection": "**connected**: references [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
+          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ferlang%2Fmain.erl%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n_(also declared by exports, contains)_",
           "crossLanguageSection": "",
           "definition": {
             "character": 0,
@@ -232,6 +231,8 @@
           "lineStart": 9,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [
@@ -241,8 +242,8 @@
               "name": "Items"
             }
           ],
-          "qualifiedName": "greet",
-          "signature": "public function greet(Items: unknown)",
+          "qualifiedName": "greeter:greet/1",
+          "signature": "function greet(Items: unknown)",
           "stale": false,
           "symbolType": "function",
           "typeLine": {
@@ -308,7 +309,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:04.987Z",
-    "contentSha256": "d052c4d89e8c863878b0220a63c37b1cc674d4aab79dcd838c8b04012f0e6172"
+    "sealedAt": "2026-12-19T03:19:59.654Z",
+    "contentSha256": "6da42070a05a09598f290f96f143e36b5739dfc599e7d102d848bb02c3448fe6"
   }
 }

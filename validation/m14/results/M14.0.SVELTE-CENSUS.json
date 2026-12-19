@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "1da6ec2fcf3b1b86bb2faef9e34d147c4b792cd5953f7b12a451f1f5e61a84d7",
-    "sealedAt": "2026-11-05T16:51:20.000Z"
+    "contentSha256": "16a3f8ae09e63e938e3056986a25b561573e40d968926445557ad92cd063c858",
+    "sealedAt": "2026-12-18T05:17:59.000Z"
   },
   "checks": [
     {
@@ -47,8 +47,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "9f055ece80622bb9d86b0e38ff0b1d5e8a09951f",
-  "committedAt": "2026-11-05T11:51:20-05:00",
+  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "committedAt": "2026-12-18T00:17:59-05:00",
   "data": {
     "bareDollarForms": 102,
     "blockConstructs": 15,
@@ -92,8 +92,8 @@
     "The completeness rule binds only forms whose base is a declared rune base. A new rune FAMILY ($newthing.x) would need its base declared, and until then it is classified as user data rather than failing — declared as a known gap rather than papered over.",
     "This gate reads the corpus, not the analyzer's tables, so a rune the analyzer has never heard of and the corpus never uses is invisible to it. That is the $effect.untracked / $props.is_safe / $render case: 3 declared runes are corpus-absent and are carried on the spec surface, reported as such on every run."
   ],
-  "regeneratedAt": "2026-11-05T11:51:20-05:00",
-  "regeneratedAtCommit": "9f055ece80622bb9d86b0e38ff0b1d5e8a09951f",
+  "regeneratedAt": "2026-12-18T00:17:59-05:00",
+  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "svelte construct census — the check that consults neither the analyzer nor the oracle"

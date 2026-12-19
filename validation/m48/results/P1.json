@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "786e03a8b0b493834eaca7fc4317a50307b348d4",
+  "currentCommit": "998871af96aa439389918d9757596b243038b678",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p1-impact-unity.ts",
   "evidenceFile": "P1.json",
-  "generatedAt": "2026-12-15T01:38:37.216Z",
+  "generatedAt": "2026-12-18T08:40:38.216Z",
   "passed": 67,
   "failed": 0,
   "negativeCases": 6,

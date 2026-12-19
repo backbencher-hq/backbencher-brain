@@ -34,24 +34,24 @@
     {
       "name": "wait=false: REFRESH_STARTED warning is present",
       "pass": true,
-      "detail": "[\"REFRESH_STARTED\"]"
+      "detail": "[\"REFRESH_STARTED\",\"EMBEDDINGS_BACKFILL_PENDING\"]"
     },
     {
       "name": "wait=false: formatted report never claims completed [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-refresh-MuSG79\nprojectId: 3ae7a942f170486e25038c3aeff29d455cd06744\nfiles=2 symbols=2 relationships=2 imports=0 synta"
+      "detail": "project: /tmp/bb-health-refresh-GH1ceV\nprojectId: 60db3fb1df0b16172df9f02fb79384973d676bd7\nhealth: UNDETERMINED — the integrity battery did "
     },
     {
       "name": "wait=false: formatted report does not mislabel it failed [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-refresh-MuSG79\nprojectId: 3ae7a942f170486e25038c3aeff29d455cd06744\nfiles=2 symbols=2 relationships=2 imports=0 synta"
+      "detail": "project: /tmp/bb-health-refresh-GH1ceV\nprojectId: 60db3fb1df0b16172df9f02fb79384973d676bd7\nhealth: UNDETERMINED — the integrity battery did "
     },
     {
       "name": "wait=false: formatted report labels it started (pending)",
       "pass": true,
-      "detail": "project: /tmp/bb-health-refresh-MuSG79\nprojectId: 3ae7a942f170486e25038c3aeff29d455cd06744\nfiles=2 symbols=2 relationships=2 imports=0 synta"
+      "detail": "project: /tmp/bb-health-refresh-GH1ceV\nprojectId: 60db3fb1df0b16172df9f02fb79384973d676bd7\nhealth: UNDETERMINED — the integrity battery did "
     },
     {
       "name": "failure: injected refresh failure surfaces as REFRESH_FAILED [negative]",
@@ -69,12 +69,12 @@
       "name": "failure: formatted report never claims completed [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-refresh-fail-cPHHON\nprojectId: c654160dbea3900f4f5ca84cfb2fc213332176ea\nfiles=0 symbols=0 relationships=0 imports=0 "
+      "detail": "project: /tmp/bb-health-refresh-fail-qajArZ\nprojectId: 3a30c35681d96bd03e7c160c97345d2b8c522754\nhealth: UNHEALTHY — REFRESH_FAILED: the refr"
     },
     {
       "name": "failure: formatted report labels the refresh failed",
       "pass": true,
-      "detail": "project: /tmp/bb-health-refresh-fail-cPHHON\nprojectId: c654160dbea3900f4f5ca84cfb2fc213332176ea\nfiles=0 symbols=0 relationships=0 imports=0 "
+      "detail": "project: /tmp/bb-health-refresh-fail-qajArZ\nprojectId: 3a30c35681d96bd03e7c160c97345d2b8c522754\nhealth: UNHEALTHY — REFRESH_FAILED: the refr"
     }
   ],
   "negativeCases": 5,
@@ -91,5 +91,5 @@
   "limitations": [
     "Failure injection relies on the filesystem (deleting the DB dir); it is deterministic in this harness."
   ],
-  "generatedAt": "2026-11-05T04:13:20.341Z"
+  "generatedAt": "2026-12-18T06:24:05.548Z"
 }

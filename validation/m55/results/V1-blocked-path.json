@@ -8,7 +8,7 @@
   },
   "editor": {
     "binary": "/usr/bin/code",
-    "version": "1.150.0",
+    "version": "1.151.0",
     "pinnedDeclared": "1.85.0 (.vscode-test)",
     "pinHonored": false
   },
@@ -25,11 +25,11 @@
     "indexedProjectDir": null
   },
   "flows": [],
-  "generatedAt": "2026-12-13T19:21:11.898Z",
+  "generatedAt": "2026-12-18T12:38:28.323Z",
   "reason": "rig prerequisites absent: Xvfb (display tooling), xdotool (display tooling), import (display tooling), declared fixture workspace (<corpus-root>/mcp/backbencher-brain/validation/m55/.blocked-path-fixture-absent)",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:21:13.215Z",
-    "contentSha256": "911d5a38923f86f0c854124888d1b5aac47db355a9ae351619bd0ea47ae8437c"
+    "sealedAt": "2026-12-18T12:38:28.451Z",
+    "contentSha256": "7f630ed5d74a86a0af8da077a0b8f6292572af55714cee8f9592241bb52f5569"
   }
 }

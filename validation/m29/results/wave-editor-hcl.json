@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\" }",
+      "detail": "{ \"main\", \"locals\", \"app_name\", \"greeting\", \"service.greeter\", \"name\", \"message\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "hcl",
   "raw": {
     "definition": {
@@ -269,8 +269,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 12
+            "character": 1,
+            "line": 11
           },
           "start": {
             "character": 0,
@@ -279,8 +279,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 12
+            "character": 1,
+            "line": 11
           },
           "start": {
             "character": 0,
@@ -326,6 +326,8 @@
           "lineStart": 5,
           "name": "app_name",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "locals.app_name",
@@ -408,7 +410,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:56.142Z",
-    "contentSha256": "5cd2c513bceff18a599e7570a66552621f4ade80bbf2d8f7dbc8b657ba234599"
+    "sealedAt": "2026-12-19T03:20:52.142Z",
+    "contentSha256": "6178323a9fd5dfada64d0de298cff7678c88f9246baf6cc56933a6c80818b972"
   }
 }

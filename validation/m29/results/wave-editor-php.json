@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"GREETING\", \"Greeter\" }",
+      "detail": "{ \"GREETING\", \"Greeter\", \"items\", \"__construct\", \"greet\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "php",
   "raw": {
     "definition": {
@@ -76,7 +76,7 @@
           "notIndexed": false
         },
         "detail": "GREETING",
-        "kind": 2,
+        "kind": 14,
         "name": "GREETING",
         "range": {
           "end": {
@@ -228,7 +228,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method greet() → string\n```\n\ntype: string _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A5%2C%22character%22%3A6%7D%5D), [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A9%2C%22character%22%3A18%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/php/main.php:17](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D))_"
+        "value": "```\npublic method greet() → string\n```\n\ntype: string _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A9%2C%22character%22%3A18%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A5%2C%22character%22%3A6%7D%5D)\n\n**name matches without identity** — 1 stored row name `greet` but resolve to no indexed declaration (0 classified external, 1 unresolved); these are not counted as usages.\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/php/main.php:17](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -243,7 +243,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A16%2C%22character%22%3A4%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A5%2C%22character%22%3A6%7D%5D), [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A9%2C%22character%22%3A18%7D%5D)",
+          "connectedSection": "**connected**: uses [items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A9%2C%22character%22%3A18%7D%5D), [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A5%2C%22character%22%3A6%7D%5D)",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fphp%2Fmain.php%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -262,6 +262,8 @@
           "lineStart": 17,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "parameters": [],
@@ -270,8 +272,12 @@
           "stale": false,
           "symbolType": "method",
           "typeLine": {
+            "engineDisagreement": {
+              "reason": "engine-disagrees-with-stored-type",
+              "text": "unknown"
+            },
             "provenance": "stored",
-            "reason": "type as stored in the index; the index records no marker of whether the analyzer read it from an explicit annotation or inferred it, so its own provenance is unstated",
+            "reason": "type as stored in the index, which WINS (§15.1); the engine's own inference disagreed and proposed \"unknown\", recorded here rather than rendered as a second answer",
             "stale": false,
             "storedProvenanceUnknown": true,
             "text": "string"
@@ -279,8 +285,8 @@
           "unresolvedNameMatches": {
             "external": 0,
             "name": "greet",
-            "total": 0,
-            "unresolved": 0
+            "total": 1,
+            "unresolved": 1
           },
           "usageCount": 0,
           "usagesSection": ""
@@ -318,7 +324,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:58.340Z",
-    "contentSha256": "3e03797ab25eb4f68158a23a613c67e09175fa6ab247e400703fd338ab47445e"
+    "sealedAt": "2026-12-19T03:19:52.336Z",
+    "contentSha256": "eee7db59550c645e84f1a9846d30b60494e3bec00c6a75ba9ada384e8c213ed0"
   }
 }

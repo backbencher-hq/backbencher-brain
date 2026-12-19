@@ -1,0 +1,2331 @@
+{
+ "Documenter.jl/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "ANSIColoredPrinters",
+   "AbstractTrees",
+   "Base64",
+   "CodecZlib",
+   "Dates",
+   "DocStringExtensions",
+   "Downloads",
+   "Git",
+   "IOCapture",
+   "InteractiveUtils",
+   "JSON",
+   "Logging",
+   "Markdown",
+   "MarkdownAST",
+   "Pkg",
+   "PrecompileTools",
+   "REPL",
+   "RegistryInstances",
+   "SHA",
+   "TOML",
+   "Test",
+   "Unicode"
+  ],
+  "extras": [
+   "Crayons",
+   "DocInventories",
+   "PrettyTables",
+   "Random",
+   "UUIDs"
+  ],
+  "targets": {
+   "test": [
+    "Random",
+    "UUIDs",
+    "DocInventories",
+    "Crayons",
+    "PrettyTables"
+   ]
+  }
+ },
+ "Documenter.jl/docs/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Changelog",
+   "Documenter",
+   "DocumenterTools",
+   "MarkdownAST"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/coverage/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Coverage"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/assets/html/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "DocumenterTools",
+   "libsass_jll"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/test/search/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Crayons",
+   "Dates",
+   "Documenter",
+   "JSON",
+   "NodeJS_22_jll",
+   "Statistics",
+   "PrettyTables"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/test/examples/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "IOCapture",
+   "tectonic_jll"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/test/prerender/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "NodeJS_16_jll",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/test/search_edge_cases/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Documenter"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Documenter.jl/test/online/Project.toml": {
+  "root": "Documenter.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "HTTP",
+   "IOCapture",
+   "MarkdownAST",
+   "Random",
+   "RegistryInstances",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "LanguageServer.jl/Project.toml": {
+  "root": "LanguageServer.jl",
+  "name": null,
+  "deps": [
+   "JSONRPC",
+   "Dates",
+   "JuliaWorkspaces",
+   "JSON",
+   "PrecompileTools",
+   "Logging",
+   "URIs",
+   "LoggingExtras",
+   "Markdown",
+   "UUIDs",
+   "Salsa"
+  ],
+  "extras": [
+   "SHA",
+   "LibGit2",
+   "Test",
+   "TestItemRunner",
+   "Serialization",
+   "Pkg",
+   "Sockets"
+  ],
+  "targets": {
+   "test": [
+    "Test",
+    "Sockets",
+    "LibGit2",
+    "Serialization",
+    "SHA",
+    "TestItemRunner",
+    "Pkg"
+   ]
+  }
+ },
+ "LanguageServer.jl/docs/Project.toml": {
+  "root": "LanguageServer.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "LanguageServer"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "ADTypes",
+   "Adapt",
+   "BFloat16s",
+   "ChainRulesCore",
+   "Compat",
+   "EnzymeCore",
+   "Functors",
+   "GPUArrays",
+   "LinearAlgebra",
+   "MLCore",
+   "MLDataDevices",
+   "MLUtils",
+   "MacroTools",
+   "NNlib",
+   "OneHotArrays",
+   "Optimisers",
+   "Preferences",
+   "ProgressLogging",
+   "Random",
+   "Reexport",
+   "Setfield",
+   "SparseArrays",
+   "SpecialFunctions",
+   "Statistics",
+   "Zygote"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/examples/resnet_tinyimagenet/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "ArgParse",
+   "CUDA",
+   "Flux",
+   "HuggingFaceDatasets",
+   "MLUtils",
+   "Random",
+   "Reactant",
+   "Statistics",
+   "cuDNN"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/perf/caching_allocator/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "CUDA",
+   "Flux",
+   "GPUArrays",
+   "Printf",
+   "Statistics",
+   "cuDNN"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/perf/layers/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "BenchmarkTools",
+   "CUDA",
+   "Flux",
+   "Zygote"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/perf/reactant/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "CUDA",
+   "Enzyme",
+   "Flux",
+   "MLDataDevices",
+   "Optimisers",
+   "Printf",
+   "Reactant",
+   "Statistics",
+   "cuDNN"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/docs/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "BSON",
+   "ChainRulesCore",
+   "DataFrames",
+   "Documenter",
+   "Flux",
+   "Functors",
+   "JLD2",
+   "MLCore",
+   "MLDataDevices",
+   "MLDatasets",
+   "MLUtils",
+   "Mooncake",
+   "NNlib",
+   "OneHotArrays",
+   "Optimisers",
+   "Plots",
+   "Statistics",
+   "Zygote"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Flux.jl/test/Project.toml": {
+  "root": "Flux.jl",
+  "name": null,
+  "deps": [
+   "BSON",
+   "ComponentArrays",
+   "Documenter",
+   "Enzyme",
+   "FillArrays",
+   "FiniteDifferences",
+   "Flux",
+   "ForwardDiff",
+   "Functors",
+   "GPUArraysCore",
+   "GPUCompiler",
+   "IterTools",
+   "LinearAlgebra",
+   "MLUtils",
+   "MPI",
+   "Mooncake",
+   "Optimisers",
+   "ParallelTestRunner",
+   "Pkg",
+   "Random",
+   "SparseArrays",
+   "Statistics",
+   "Test",
+   "Tracker",
+   "Zygote"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "GLM.jl/Project.toml": {
+  "root": "GLM.jl",
+  "name": null,
+  "deps": [
+   "Distributions",
+   "LinearAlgebra",
+   "LogExpFunctions",
+   "Printf",
+   "RDatasets",
+   "Reexport",
+   "SpecialFunctions",
+   "Statistics",
+   "StatsAPI",
+   "StatsBase",
+   "StatsModels",
+   "Tables"
+  ],
+  "extras": [
+   "CSV",
+   "CategoricalArrays",
+   "DataFrames",
+   "Downloads",
+   "RDatasets",
+   "StableRNGs",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "CategoricalArrays",
+    "CSV",
+    "DataFrames",
+    "Downloads",
+    "RDatasets",
+    "SparseArrays",
+    "StableRNGs",
+    "Test"
+   ]
+  }
+ },
+ "GLM.jl/docs/Project.toml": {
+  "root": "GLM.jl",
+  "name": null,
+  "deps": [
+   "CSV",
+   "CategoricalArrays",
+   "DataFrames",
+   "Distributions",
+   "Documenter",
+   "GLM",
+   "Optim",
+   "RDatasets",
+   "StableRNGs",
+   "StatsBase",
+   "StatsFuns",
+   "StatsModels"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/Parent.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [
+   "DepWithParentExt"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/HasExtensions.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [
+   "ExtDep3"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/ExtDep.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [
+   "SomePackage",
+   "SomeOtherPackage"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/DepWithParentExt.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/HasDepWithExtensions.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [
+   "ExtDep",
+   "ExtDep2",
+   "ExtDep3",
+   "HasExtensions"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/HasExtensions_v2.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "julia/test/project/Extensions/ExtDep3.jl/Project.toml": {
+  "root": "julia",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "StaticArrays.jl/Project.toml": {
+  "root": "StaticArrays.jl",
+  "name": null,
+  "deps": [
+   "LinearAlgebra",
+   "PrecompileTools",
+   "Random",
+   "StaticArraysCore",
+   "Statistics"
+  ],
+  "extras": [
+   "Aqua",
+   "BenchmarkTools",
+   "ChainRulesCore",
+   "ChainRulesTestUtils",
+   "InteractiveUtils",
+   "JLArrays",
+   "OffsetArrays",
+   "Statistics",
+   "Test",
+   "Unitful"
+  ],
+  "targets": {
+   "test": [
+    "InteractiveUtils",
+    "Test",
+    "BenchmarkTools",
+    "OffsetArrays",
+    "Statistics",
+    "Unitful",
+    "Aqua",
+    "ChainRulesTestUtils",
+    "ChainRulesCore",
+    "JLArrays"
+   ]
+  }
+ },
+ "StaticArrays.jl/benchmark/Project.toml": {
+  "root": "StaticArrays.jl",
+  "name": null,
+  "deps": [
+   "BenchmarkTools",
+   "LinearAlgebra",
+   "PkgBenchmark",
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "StaticArrays.jl/docs/Project.toml": {
+  "root": "StaticArrays.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "StaticArraysCore"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "DataFrames.jl/Project.toml": {
+  "root": "DataFrames.jl",
+  "name": null,
+  "deps": [
+   "Compat",
+   "DataAPI",
+   "DataStructures",
+   "Future",
+   "InlineStrings",
+   "InvertedIndices",
+   "IteratorInterfaceExtensions",
+   "LinearAlgebra",
+   "Markdown",
+   "Missings",
+   "PooledArrays",
+   "PrecompileTools",
+   "PrettyTables",
+   "Printf",
+   "Random",
+   "Reexport",
+   "SentinelArrays",
+   "SortingAlgorithms",
+   "Statistics",
+   "TableTraits",
+   "Tables",
+   "Unicode"
+  ],
+  "extras": [
+   "CategoricalArrays",
+   "Combinatorics",
+   "DataValues",
+   "Dates",
+   "Logging",
+   "OffsetArrays",
+   "ShiftedArrays",
+   "SparseArrays",
+   "StableRNGs",
+   "Test",
+   "Unitful"
+  ],
+  "targets": {
+   "test": [
+    "CategoricalArrays",
+    "Combinatorics",
+    "DataValues",
+    "Dates",
+    "Logging",
+    "OffsetArrays",
+    "ShiftedArrays",
+    "SparseArrays",
+    "StableRNGs",
+    "Test",
+    "Unitful"
+   ]
+  }
+ },
+ "DataFrames.jl/docs/Project.toml": {
+  "root": "DataFrames.jl",
+  "name": null,
+  "deps": [
+   "CSV",
+   "CategoricalArrays",
+   "Chain",
+   "DataFrameMacros",
+   "DataFrames",
+   "DataFramesMeta",
+   "Documenter",
+   "Missings",
+   "PrettyTables",
+   "Query",
+   "StableRNGs",
+   "Statistics",
+   "Tables",
+   "TidierData"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Query.jl/Project.toml": {
+  "root": "Query.jl",
+  "name": null,
+  "deps": [
+   "DataValues",
+   "QueryOperators",
+   "MacroTools",
+   "IterableTables",
+   "Statistics"
+  ],
+  "extras": [
+   "TypedTables",
+   "Documenter",
+   "Test",
+   "IndexedTables",
+   "Dates",
+   "TestItemRunner",
+   "DataFrames",
+   "Statistics",
+   "Random"
+  ],
+  "targets": {
+   "test": [
+    "Statistics",
+    "Test",
+    "DataFrames",
+    "TypedTables",
+    "Documenter",
+    "IndexedTables",
+    "Dates",
+    "TestItemRunner",
+    "Random"
+   ]
+  }
+ },
+ "Query.jl/docs/Project.toml": {
+  "root": "Query.jl",
+  "name": null,
+  "deps": [
+   "Query",
+   "TypedTables",
+   "Documenter",
+   "DataFrames",
+   "IndexedTables"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "json_jl/Project.toml": {
+  "root": "json_jl",
+  "name": null,
+  "deps": [
+   "Dates",
+   "Logging",
+   "Parsers",
+   "PrecompileTools",
+   "StructUtils",
+   "UUIDs",
+   "Unicode"
+  ],
+  "extras": [
+   "Arrow",
+   "ArrowTypes",
+   "Pkg",
+   "Tar",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Arrow",
+    "Pkg",
+    "Tar",
+    "Test"
+   ]
+  }
+ },
+ "json_jl/docs/Project.toml": {
+  "root": "json_jl",
+  "name": null,
+  "deps": [
+   "Documenter"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "json_jl/test/trim/Project.toml": {
+  "root": "json_jl",
+  "name": null,
+  "deps": [
+   "JuliaC",
+   "Parsers",
+   "StructUtils"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "Pkg",
+   "PrecompileTools",
+   "Test"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Aqua.jl/docs/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "Changelog",
+   "Documenter"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/FailsToPrecompile/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/WeakDep/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/TransientTask/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/UsesBoth/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "PersistentTask",
+   "TransientTask"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/WithWeakDep/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "TransientTask",
+   "WeakDep"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/UsesTransientTask/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "TransientTask"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/PersistentTask/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PersistentTasks/WithDevDep/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "TransientTask"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/PiracyForeignProject/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithoutDeps/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithPostJulia12Support/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Pkg",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Pkg",
+    "Test"
+   ]
+  }
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithPostJulia12Support/test/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "REPL",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithCompatibleTestProject/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Pkg",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Pkg",
+    "Test"
+   ]
+  }
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithCompatibleTestProject/test/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "Pkg",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithIncompatibleTestProject/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "REPL",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "REPL",
+    "Test"
+   ]
+  }
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithIncompatibleTestProject/test/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [
+   "Random",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Aqua.jl/test/pkgs/sample/PkgWithoutTestProject/Project.toml": {
+  "root": "Aqua.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Graphs.jl/Project.toml": {
+  "root": "Graphs.jl",
+  "name": null,
+  "deps": [
+   "ArnoldiMethod",
+   "DataStructures",
+   "Inflate",
+   "LinearAlgebra",
+   "Random",
+   "SimpleTraits",
+   "SparseArrays",
+   "Statistics"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Graphs.jl/benchmark/Project.toml": {
+  "root": "Graphs.jl",
+  "name": null,
+  "deps": [
+   "BenchmarkTools",
+   "Graphs",
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Graphs.jl/docs/Project.toml": {
+  "root": "Graphs.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "Graphs",
+   "IGraphs",
+   "NautyGraphs"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Graphs.jl/test/Project.toml": {
+  "root": "Graphs.jl",
+  "name": null,
+  "deps": [
+   "Aqua",
+   "ArnoldiMethod",
+   "Base64",
+   "DataStructures",
+   "DelimitedFiles",
+   "Distributed",
+   "Documenter",
+   "IGraphs",
+   "Inflate",
+   "JET",
+   "LinearAlgebra",
+   "Logging",
+   "NautyGraphs",
+   "Pkg",
+   "Random",
+   "SharedArrays",
+   "SimpleTraits",
+   "SparseArrays",
+   "StableRNGs",
+   "Statistics",
+   "Test",
+   "Unitful"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "DifferentialEquations.jl/Project.toml": {
+  "root": "DifferentialEquations.jl",
+  "name": null,
+  "deps": [
+   "OrdinaryDiffEq",
+   "PrecompileTools",
+   "Reexport",
+   "SciMLBase"
+  ],
+  "extras": [
+   "Random",
+   "SafeTestsets",
+   "SciMLTesting",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test",
+    "Random",
+    "SafeTestsets",
+    "SciMLTesting"
+   ]
+  }
+ },
+ "DifferentialEquations.jl/test/qa/Project.toml": {
+  "root": "DifferentialEquations.jl",
+  "name": null,
+  "deps": [
+   "Aqua",
+   "DifferentialEquations",
+   "JET",
+   "SafeTestsets",
+   "SciMLTesting",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ArgTools",
+   "Artifacts",
+   "Dates",
+   "Downloads",
+   "FileWatching",
+   "LibGit2",
+   "Libdl",
+   "Logging",
+   "Markdown",
+   "Printf",
+   "Random",
+   "SHA",
+   "TOML",
+   "Tar",
+   "UUIDs",
+   "Zstd_jll",
+   "p7zip_jll"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/docs/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Documenter",
+   "Pkg"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Aqua",
+   "Dates",
+   "Downloads",
+   "HistoricalStdlibVersions",
+   "LibGit2",
+   "Logging",
+   "Markdown",
+   "ParallelTestRunner",
+   "Pkg",
+   "Preferences",
+   "REPL",
+   "Random",
+   "SHA",
+   "Sockets",
+   "TOML",
+   "Tar",
+   "Test",
+   "UUIDs"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/formats/v2.1/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Logging",
+   "Random",
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/formats/v2.2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Logging",
+   "Random",
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/formats/v3.0_unknown/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Logging",
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/formats/v2.0/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Logging",
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/formats/v1.0/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Logging",
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/old/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "DelimitedFiles"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/unpruned/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/manifest/yanked/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Mocking"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/coverage/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Coverage"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/DependsOnExample/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/CompatExtras/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "DataFrames"
+  ],
+  "extras": [
+   "Aqua"
+  ],
+  "targets": {
+   "test": [
+    "Aqua"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/ExtraDirectDep/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Unicode"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/PackageWithDependency/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/force_latest_compatible_version/OldOnly2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "MLJModelInterface"
+  ],
+  "extras": [
+   "ScientificTypes",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "ScientificTypes",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/force_latest_compatible_version/NewOnly/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "MLJModelInterface"
+  ],
+  "extras": [
+   "ScientificTypes",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "ScientificTypes",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/force_latest_compatible_version/OldOnly1/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "MLJModelInterface"
+  ],
+  "extras": [
+   "ScientificTypes",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "ScientificTypes",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/force_latest_compatible_version/DirectDepWithoutCompatEntry/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "MLJModelInterface"
+  ],
+  "extras": [
+   "ScientificTypes",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "ScientificTypes",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/force_latest_compatible_version/BothOldAndNew/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "MLJModelInterface"
+  ],
+  "extras": [
+   "ScientificTypes",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "ScientificTypes",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/BuildProjectFixedDeps/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "BenchmarkTools",
+   "Pkg",
+   "TOML"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/FarPast/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TransferSubgraph/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "JSON",
+   "Random",
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TransferSubgraph/dev/Unregistered/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "JSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TransferSubgraph/dev/Unregistered/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestThreads/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ArtifactSelectorWithDependency/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ArtifactSelectorDependency",
+   "Artifacts",
+   "TOML"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Example/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceTestInstantiate/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceTestInstantiate/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ResolveWithRev/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/BasicTestTarget/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "UUIDs"
+  ],
+  "extras": [
+   "Markdown",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Markdown",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/SandboxFallback2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "JSON",
+   "Random",
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/SandboxFallback2/dev/Unregistered/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "JSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/SandboxFallback2/dev/Unregistered/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test",
+   "JSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ArtifactSelectorDependencyOld/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WithSources/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "LocalPkg"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WithSources/TestWithUnreg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "LocalPkg",
+   "Unregistered"
+  ],
+  "targets": {
+   "test": [
+    "LocalPkg",
+    "Unregistered"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/WithSources/LocalPkg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WithSources/TestMonorepo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Unregistered"
+  ],
+  "extras": [
+   "Example"
+  ],
+  "targets": {
+   "test": [
+    "Example"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/WithSources/TestProject/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WithSources/TestProject/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "TestProject"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WithSources/URLSourceInDevvedPackage/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "TestMonorepo"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ArtifactInstallation/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Libdl",
+   "Pkg",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/FarFuture/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/SameNameDifferentUUID/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/SameNameDifferentUUID/dev/Example/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/SameNameDifferentUUID/dev/Unregistered/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/x2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "x1"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/MainRepo/SubDir/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Rot13.jl/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ShouldPreserveDirect/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "LazyJSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ExtensionExamples/HasExtensions.jl/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "IndirectArrays"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "IndirectArrays",
+    "OffsetArrays",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/ExtensionExamples/HasDepWithExtensions.jl/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "HasExtensions",
+   "IndirectArrays",
+   "OffsetArrays"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/x3/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "x2"
+  ],
+  "targets": {
+   "test": [
+    "x2"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/TestDepCompat/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestDepCompat/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/CompatOutOfSync/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ArtifactSelectorDependencyNew/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Artifacts"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/sources_only_rev/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/monorepo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/monorepo/packages/D/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/monorepo/packages/B/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/monorepo/packages/C/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/RecurringPrecompile/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "CSV"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/BasicSandbox/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Random"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/BasicSandbox/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestWeakDepProject/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ForwardDiff"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Unpruned/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestTargetCompat/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Example"
+  ],
+  "targets": {
+   "test": [
+    "Example"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/BasicCompat/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/RecursiveSources/ChildPkg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "GrandchildPkg",
+   "SiblingPkg"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/RecursiveSources/ChildPkg/SiblingPkg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/RecursiveSources/ParentPkg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ChildPkg"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/RecursiveSources/GrandchildPkg/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/UnregisteredWithProject/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/A/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "B",
+   "C"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/A/dev/D/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/A/dev/B/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/A/dev/C/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "D"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/A/A/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "B"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestDepTrackingRepo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestDepTrackingRepo/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test",
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/FailBuild/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/SimplePackage/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Markdown"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ProjectPath/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ProjectPathDep"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ProjectPath/ProjectPathDep/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ShouldPreserveSemver/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "LightGraphs"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreserveTestDeps/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Foo"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreserveTestDeps/dev/Foo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreserveTestDeps/dev/Foo/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "JSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestTarget/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "UUIDs"
+  ],
+  "extras": [
+   "Markdown",
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Markdown",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/TestDepTrackingPath/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestDepTrackingPath/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestDepTrackingPath/test/dev/Unregistered/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/AugmentedPlatform/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "StructIO",
+   "Artifacts"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/WorkspaceTestMemberSources/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceTestMemberSources/A/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceTestMemberSources/B/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "A"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/TestFailure/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/BigProject/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test",
+   "Example"
+  ],
+  "targets": {
+   "test": [
+    "Example",
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/BigProject/RecursiveDep2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/BigProject/SubModule2/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/BigProject/SubModule/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "RecursiveDep",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/BigProject/RecursiveDep/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "RecursiveDep2"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceSourcesParent/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceSourcesParent/docs/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "WorkspaceSourcesParent",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Status/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Markdown"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ShouldPreserveAll/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "JSON"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/UnregisteredUUID/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ActiveProjectInTestSubgraph/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "B"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ActiveProjectInTestSubgraph/dev/B/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ActiveProjectInTestSubgraph"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ArtifactOverrideLoading/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Artifacts"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/x1/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/EmptyPackage/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestArguments/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceNestedPrecompile/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceNestedPrecompile/Inner/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspaceNestedPrecompile/Inner/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "InnerPkg",
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/ShouldPreserveNone/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "ArrayInterface"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreservePreferences/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example",
+   "Foo"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreservePreferences/dev/Foo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Preferences"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/Sandbox_PreservePreferences/dev/Foo/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Preferences",
+   "Foo"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/AllowReresolveTest/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [
+   "Test"
+  ],
+  "targets": {
+   "test": [
+    "Test"
+   ],
+   "build": [
+    "Test"
+   ]
+  }
+ },
+ "Pkg.jl/test/test_packages/NotUpdated/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Example"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestSubgraphTrackingRepo/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Unregistered"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TestSubgraphTrackingRepo/test/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "Test"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/TOML/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspacePathResolution/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspacePathResolution/SubProjectA/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [
+   "SubProjectB"
+  ],
+  "extras": [],
+  "targets": {}
+ },
+ "Pkg.jl/test/test_packages/WorkspacePathResolution/SubProjectB/Project.toml": {
+  "root": "Pkg.jl",
+  "name": null,
+  "deps": [],
+  "extras": [],
+  "targets": {}
+ }
+}

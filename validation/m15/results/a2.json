@@ -3,10 +3,10 @@
   "code": "A2",
   "tool": "bb_ask",
   "title": "regex census and page-size behaviour",
-  "verified": true,
+  "verified": false,
   "checks": 6,
-  "passed": 9,
-  "failed": 0,
+  "passed": 8,
+  "failed": 1,
   "negatives": 3,
-  "generatedAt": "2026-11-16T06:38:26.470Z"
+  "generatedAt": "2026-12-18T10:27:20.719Z"
 }

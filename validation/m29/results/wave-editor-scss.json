@@ -31,7 +31,7 @@
       "ok": true
     },
     {
-      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 20,\n      line = 1\n    },\n    start = {\n      character = 45,\n      line = 0\n    }\n  },\n  uri = \"file:///home/is",
+      "detail": "{\n  range = {\n    [\"end\"] = {\n      character = 22,\n      line = 1\n    },\n    start = {\n      character = 0,\n      line = 1\n    }\n  },\n  uri = \"file:///home/ish",
       "name": "S6: definition resolves",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main.scss\", \".card\", \".card-title\" }",
+      "detail": "{ \"main.scss\", \"$brand-color\", \"$space-md\", \"@mixin card-surface\", \".card\", \".card-title\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,18 +51,18 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "scss",
   "raw": {
     "definition": {
       "range": {
         "end": {
-          "character": 20,
+          "character": 22,
           "line": 1
         },
         "start": {
-          "character": 45,
-          "line": 0
+          "character": 0,
+          "line": 1
         }
       },
       "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/scss/main.scss"
@@ -82,22 +82,22 @@
             "name": "$brand-color",
             "range": {
               "end": {
-                "character": 20,
+                "character": 22,
                 "line": 1
               },
               "start": {
-                "character": 45,
-                "line": 0
+                "character": 0,
+                "line": 1
               }
             },
             "selectionRange": {
               "end": {
-                "character": 20,
+                "character": 12,
                 "line": 1
               },
               "start": {
-                "character": 45,
-                "line": 0
+                "character": 0,
+                "line": 1
               }
             }
           },
@@ -113,22 +113,22 @@
             "name": "$space-md",
             "range": {
               "end": {
-                "character": 14,
+                "character": 16,
                 "line": 2
               },
               "start": {
-                "character": 21,
-                "line": 1
+                "character": 0,
+                "line": 2
               }
             },
             "selectionRange": {
               "end": {
-                "character": 14,
+                "character": 9,
                 "line": 2
               },
               "start": {
-                "character": 21,
-                "line": 1
+                "character": 0,
+                "line": 2
               }
             }
           },
@@ -144,22 +144,22 @@
             "name": "@mixin card-surface",
             "range": {
               "end": {
-                "character": 33,
-                "line": 6
+                "character": 1,
+                "line": 7
               },
               "start": {
-                "character": 16,
-                "line": 2
+                "character": 0,
+                "line": 4
               }
             },
             "selectionRange": {
               "end": {
-                "character": 33,
-                "line": 6
+                "character": 19,
+                "line": 4
               },
               "start": {
-                "character": 16,
-                "line": 2
+                "character": 0,
+                "line": 4
               }
             }
           }
@@ -174,7 +174,7 @@
         "name": "main.scss",
         "range": {
           "end": {
-            "character": 0,
+            "character": 1,
             "line": 17
           },
           "start": {
@@ -184,7 +184,7 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
+            "character": 1,
             "line": 17
           },
           "start": {
@@ -205,22 +205,22 @@
         "name": ".card",
         "range": {
           "end": {
-            "character": 22,
-            "line": 11
+            "character": 1,
+            "line": 12
           },
           "start": {
-            "character": 1,
-            "line": 7
+            "character": 0,
+            "line": 9
           }
         },
         "selectionRange": {
           "end": {
-            "character": 22,
-            "line": 11
+            "character": 5,
+            "line": 9
           },
           "start": {
-            "character": 1,
-            "line": 7
+            "character": 0,
+            "line": 9
           }
         }
       },
@@ -236,22 +236,22 @@
         "name": ".card-title",
         "range": {
           "end": {
-            "character": 22,
-            "line": 16
+            "character": 1,
+            "line": 17
           },
           "start": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           }
         },
         "selectionRange": {
           "end": {
-            "character": 22,
-            "line": 16
+            "character": 11,
+            "line": 14
           },
           "start": {
-            "character": 1,
-            "line": 12
+            "character": 0,
+            "line": 14
           }
         }
       }
@@ -259,7 +259,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic variable $brand-color\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**$brand-color** — variable, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D), [@mixin card-surface](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [.card-title — main.scss:17](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D)\n2. [.card — main.scss:12](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n3. [@mixin card-surface — main.scss:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [main.scss](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/scss/main.scss:1](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D))_"
+        "value": "```\npublic variable $brand-color\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**$brand-color** — variable, 3 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D), [@mixin card-surface](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**usages** — 3 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [.card-title — main.scss:17](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D)\n2. [.card — main.scss:12](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n3. [@mixin card-surface — main.scss:7](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/scss/main.scss:2](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -272,14 +272,14 @@
           "stale": false
         },
         "symbol": {
-          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A45%7D%5D)",
+          "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22%24brand-color%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A1%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
           "connectedSection": "**connected**: referenced by [.card-title](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A16%2C%22character%22%3A0%7D%5D), [.card](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D), [@mixin card-surface](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A6%2C%22character%22%3A0%7D%5D)",
-          "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [main.scss](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fscss%2Fmain.scss%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)",
+          "containmentSection": "",
           "crossLanguageSection": "",
           "definition": {
-            "character": 45,
-            "line": 0
+            "character": 0,
+            "line": 1
           },
           "docComment": "",
           "evidenceTiers": [
@@ -293,6 +293,8 @@
           "lineStart": 2,
           "name": "$brand-color",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "script/m29/wave-fixtures/scss/main::$brand-color",
@@ -319,12 +321,12 @@
       },
       "range": {
         "end": {
-          "character": 20,
+          "character": 22,
           "line": 1
         },
         "start": {
-          "character": 45,
-          "line": 0
+          "character": 0,
+          "line": 1
         }
       }
     },
@@ -371,12 +373,12 @@
       {
         "range": {
           "end": {
-            "character": 20,
+            "character": 22,
             "line": 1
           },
           "start": {
-            "character": 45,
-            "line": 0
+            "character": 0,
+            "line": 1
           }
         },
         "uri": "file://<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/scss/main.scss"
@@ -388,7 +390,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:09:27.861Z",
-    "contentSha256": "2242948138921ee8ce4539d7a79e546033913f6234844c2ae1f738076224bab6"
+    "sealedAt": "2026-12-19T03:19:24.579Z",
+    "contentSha256": "647842ef1937a9227a44ff1d803fb173f2a8c437ddd7a517be739b7c7baec6b2"
   }
 }

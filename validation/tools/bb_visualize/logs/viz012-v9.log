@@ -1,0 +1,77 @@
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [23:38:58] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [23:38:58] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [23:39:01] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 127ms [plan=linear largest-intermediate=7]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [23:39:02] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8f9ec8c8","danglingSources":6,"totalRelationships":7}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 14ms
+        ⚠ context 100% of 1 reachable rows (6 sources dangle), 6 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 5ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [23:39:02] [project-health] project health computed {"projectId":"8f9ec8c883670d744ed152ca51075b4385cc57cf","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(2ms) + health(29ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 48ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 5 row(s) of 5 symbol(s) in 19ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  FAIL: attribution: the fixture excludes the vendored symbol {"symbols":0,"byPattern":{},"byRule":{},"suffixes":[".d.ts",".min.js",".map"],"patterns":["node_modules",".git",".next",".turbo",".cache","coverage","dist","build","out","target","vendor","__pycache__"],"includesTestFiles":true}
+  ok: attribution: every dropped symbol is attributed to a named rule attributed=0 symbols=0 byPattern={} byRule={}
+  FAIL: attribution: the segment rule is still named for what it removed [negative] {}
+  ok: attribution: and the suffix list is DECLARED in the reply [".d.ts",".min.js",".map"]
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 3 nodes, 1 links
+  FAIL: attribution: the test rule has a name of its own {}
+  FAIL: attribution: and the count grew with the rule that caused it 0 -> 0
+  ok: attribution: the larger exclusion set is still fully attributed [negative] attributed=0 symbols=0
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+  ok: unit attribution: five crafted symbols are dropped {"symbols":5,"byPattern":{"vendor":1},"byRule":{"build-suffix .d.ts":1,"build-suffix .min.js":1,"build-suffix .map":1,"test-sources":1},"suffixes":[".d.ts",".min.js",".map"],"patterns":["node_modules",".git",".next",".turbo",".cache","coverage","dist","build","out","target","vendor","__pycache__"],"includesTestFiles":false}
+  ok: unit attribution: every one is attributed (the old block attributed ONE) attributed=5 symbols=5 byPattern={"vendor":1} byRule={"build-suffix .d.ts":1,"build-suffix .min.js":1,"build-suffix .map":1,"test-sources":1}
+  ok: unit attribution: the three suffixes are counted under the suffix rule {"build-suffix .d.ts":1,"build-suffix .min.js":1,"build-suffix .map":1,"test-sources":1}
+  ok: unit attribution: the test rule is counted under its own name {"build-suffix .d.ts":1,"build-suffix .min.js":1,"build-suffix .map":1,"test-sources":1}
+  ok: unit attribution: the segment rule still names the segment {"vendor":1}
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+  ok: unit attribution: with tests included the test rule does not fire [negative] {"symbols":4,"byPattern":{"vendor":1},"byRule":{"build-suffix .d.ts":1,"build-suffix .min.js":1,"build-suffix .map":1},"suffixes":[".d.ts",".min.js",".map"],"patterns":["node_modules",".git",".next",".turbo",".cache","coverage","dist","build","out","target","vendor","__pycache__"],"includesTestFiles":true}
+  FAIL: attribution: the test rule appears in `byRule` rather than being folded into nothing {"symbols":0,"byPattern":{},"byRule":{},"suffixes":[".d.ts",".min.js",".map"],"patterns":["node_modules",".git",".next",".turbo",".cache","coverage","dist","build","out","target","vendor","__pycache__"],"includesTestFiles":false}
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 2 nodes, 0 links
+  ok: freshness: a stale file produces a remediation {"fresh":0,"stale":1,"missing":0,"staleRatio":1,"mode":"complete","remediation":"1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/api/handlers.ts\" (or the bb_index tool with that file path)"}
+  ok: freshness: the remediation names the manual reindex interface 1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file "src/api/handlers.ts" (or the bb_index tool with that file path)
+  ok: freshness: it does not claim this read auto-refreshes [negative] 1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file "src/api/handlers.ts" (or the bb_index tool with that file path)
+  ok: freshness: it does not name `refresh=false`, an option the schema does not publish [negative] 1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file "src/api/handlers.ts" (or the bb_index tool with that file path)
+  ok: freshness: file scope gets the FILE remediation, naming this file 1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file "src/api/handlers.ts" (or the bb_index tool with that file path)
+  ok: freshness: and not the directory remediation for a single file [negative] 1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file "src/api/handlers.ts" (or the bb_index tool with that file path)
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: freshness: project scope gets the directory remediation 1 stale/missing — this read does NOT auto-refresh — the rows describe the index as it stands; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)
+  ok: freshness: the schema publishes no `refresh` option for the text to name [negative] scope,target,maxNodes,maxLinks,offset,relationshipTypes,symbolKinds,languages,excludePatterns,includeTests,view,layout,format
+  ok: freshness: and passing `refresh` is refused by validation rather than ignored [negative] bb_visualize: unknown or irrelevant options: refresh — accepted options: scope, target, maxNodes, maxLinks, offset, relationshipTypes, symbolKinds, languages, e
+  ok: freshness: the generated page says this tool does not auto-refresh Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-node and per-link `stale` flags (links inherit worst-of-e
+  ok: freshness: and the page does not quote the auto-refresh remediation [negative] Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-node and per-link `stale` flags (links inherit worst-of-endpoints) + `freshness` envelope (`{ fre
+  ok: freshness: the page names the manual interface for both scopes Freshness applies to the tool's read output (no registered per-mode split). Staleness surfaces as: per-node and per-link `stale` flags (links inherit worst-of-endpoints) + `freshness` envelope (`{ fre
+[INFO] [23:39:02] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [23:39:02] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  ok: first paint: the graph document declares its layout no data-bb-layout on <html>
+  ok: first paint: the graph still ships its save control
+  ok: first paint: the picked-item box hides until something is selected
+V9: KNOWN-GAP (24/29 passed, 9 negatives)

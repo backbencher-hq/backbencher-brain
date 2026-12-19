@@ -2,27 +2,28 @@
   "issue": "M44.G1",
   "code": "G1",
   "milestone": "M44",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 32,
-  "passed": 32,
-  "failed": 0,
+  "passed": 30,
+  "failed": 2,
   "negativeCases": 9,
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m44/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-11-09T10:21:04.831Z",
+  "generatedAt": "2026-12-18T11:52:03.564Z",
   "ledger": "validation/m44/results/manifest.json",
   "m42Bar": {
-    "gateExit": 0
+    "gateExit": 1
   },
   "limitations": [
     "This gate validates governance metadata, mutation response, and the M42 bar (M29 re-audited transitively); it does not verify the hub features themselves (U1–U6 own those).",
     "A run with relevant uncommitted M44 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
+  "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:21:04.840Z",
-    "contentSha256": "e1f6193047646cddff6b8729e4e2ff8508f5308bd6f54d564367c54202b3e029"
+    "sealedAt": "2026-12-18T11:52:03.594Z",
+    "contentSha256": "f4c4783e1c821929f2c80fbd63631bd32d4ae54a3788a5acba4bda1082a2a74b"
   }
 }

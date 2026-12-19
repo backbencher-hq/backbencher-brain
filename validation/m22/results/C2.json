@@ -1,0 +1,19 @@
+{
+  "issue": "M22.C2",
+  "code": "C2",
+  "milestone": "M22",
+  "status": "verified",
+  "checks": 17,
+  "passed": 17,
+  "failed": 0,
+  "negativeCases": 2,
+  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+  "workingTreeRelevantChanges": [],
+  "verifierCommand": "bun run script/m22/verify-c2-help.ts",
+  "evidenceFile": "C2.json",
+  "generatedAt": "2026-12-18T11:25:51.068Z",
+  "command": "bun run script/m22/verify-c2-help.ts",
+  "limitations": [
+    "Help examples verified structurally + behaviorally for index; post-processing control verified by a full index run with --skip-post-processing (files stored, heavy phases skipped)."
+  ]
+}

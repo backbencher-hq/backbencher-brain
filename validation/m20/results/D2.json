@@ -2,20 +2,17 @@
   "issue": "M20.D2",
   "code": "D2",
   "milestone": "M20",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 10,
   "passed": 10,
   "failed": 0,
   "negativeCases": 3,
-  "currentCommit": "unknown",
-  "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
-  "workingTreeRelevantChanges": [
-    "docs/BB_DOC.md",
-    "src/intelligence/documentation/doc-engine.ts"
-  ],
+  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
+  "sourceFingerprint": "cf3ecfac61562601f376c13355ca715fa75dc7d7af3b2fac23e43e4434c83f5f",
+  "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-doc-citations.ts",
   "evidenceFile": "D2.json",
-  "generatedAt": "2026-11-19T00:35:43.114Z",
+  "generatedAt": "2026-12-18T07:02:17.190Z",
   "limitations": [
     "Fixture-level citation/freshness matrix; real-repository documentation coverage is owned by M20.X2."
   ]

@@ -1,0 +1,5 @@
+{"query":"handle","name":77,"qname":77,"doc":0,"body":494,"any_field":510}
+{"query":"wallet","name":11,"qname":25,"doc":0,"body":17,"any_field":32}
+{"query":"class","name":10,"qname":10,"doc":0,"body":206,"any_field":210}
+{"query":"ArpSpoofer","name":19,"qname":19,"doc":0,"body":30,"any_field":30}
+fts_tables []

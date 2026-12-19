@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"main\" }",
+      "detail": "{ \"main\", \"app_name\", \"type\", \"description\", \"default\", \"null_resource.greeter\", \"triggers\", \"greeting\", \"description\", \"value\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "terraform",
   "raw": {
     "definition": {
@@ -363,8 +363,8 @@
         "name": "main",
         "range": {
           "end": {
-            "character": 0,
-            "line": 19
+            "character": 1,
+            "line": 18
           },
           "start": {
             "character": 0,
@@ -373,8 +373,8 @@
         },
         "selectionRange": {
           "end": {
-            "character": 0,
-            "line": 19
+            "character": 1,
+            "line": 18
           },
           "start": {
             "character": 0,
@@ -386,7 +386,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic variable app_name\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**app_name** — variable, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified\n\n**connected**: referenced by [greeting](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D), [null_resource.greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [greeting — main.tf:18](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D)\n2. [null_resource.greeter — main.tf:12](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 3 members, declared in 1 (declaration containment; never a usage)\ndeclares [default](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D), [description](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D)\ndeclared in [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/terraform/main.tf:4](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic variable app_name\n```\n\ntype: unknown _(not resolved — not a callable symbol; no return type exists to report)_\n\n**app_name** — variable, 2 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, reference_qualified\n\n**connected**: referenced by [greeting](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D), [null_resource.greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n\n**usages** — 2 stored references (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [greeting — main.tf:18](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D)\n2. [null_resource.greeter — main.tf:12](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [default](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D), [description](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/terraform/main.tf:4](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -402,7 +402,7 @@
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22app_name%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A3%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
           "connectedSection": "**connected**: referenced by [greeting](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A17%2C%22character%22%3A0%7D%5D), [null_resource.greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A11%2C%22character%22%3A0%7D%5D)",
-          "containmentSection": "**contained** — declares 3 members, declared in 1 (declaration containment; never a usage)\ndeclares [default](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D), [description](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D)\ndeclared in [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A0%2C%22character%22%3A0%7D%5D)\n_(also declared by contains, exports)_",
+          "containmentSection": "**contained** — declares 3 members, declared in 0 (declaration containment; never a usage)\ndeclares [default](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A6%2C%22character%22%3A2%7D%5D), [description](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A5%2C%22character%22%3A2%7D%5D), [type](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fterraform%2Fmain.tf%22%2C%22line%22%3A4%2C%22character%22%3A2%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
             "character": 0,
@@ -420,6 +420,8 @@
           "lineStart": 4,
           "name": "app_name",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 0,
             "unresolvable": 0
           },
           "qualifiedName": "app_name",
@@ -502,7 +504,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:58.286Z",
-    "contentSha256": "b0b0b9076e66e3857aa199f04095c736b96f4d0c639a4c156d9ff52910051cbb"
+    "sealedAt": "2026-12-19T03:20:55.337Z",
+    "contentSha256": "59beecd3437e6f98810adeb7ea323bc7108fb92d07984a56ea07406a7cf41472"
   }
 }

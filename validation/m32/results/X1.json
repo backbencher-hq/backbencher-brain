@@ -22,10 +22,10 @@
     "H1": 566,
     "X1": 567
   },
-  "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
   "verifierCommand": "npx tsx script/m32/verify-closure.ts",
   "evidenceFile": "X1.json",
-  "generatedAt": "2026-12-18T07:47:18.909Z",
+  "generatedAt": "2026-12-18T10:47:56.307Z",
   "limitations": [
     "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the six verifiers (those are gated separately in npm run verify and re-run at closure).",
     "Evidence-freshness check requires the evidence commit to be an ancestor of HEAD at audit time; the closure commits that pin the evidence land after the evidence commit by design (house pattern).",

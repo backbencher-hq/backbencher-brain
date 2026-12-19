@@ -1,0 +1,27 @@
+answer: Exact name match in the AST index (`cookie`, a class):
+
+`cookie` is a symbol in this project (class). Matched by NAME, not by similarity — this is an exact lookup, so what follows is its neighbours, not better matches.
+
+--- modules/ui/ui/assets/fontawesome/metadata/icons.yml:4472 — class cookie-bite
+--- modules/http_proxy/http_proxy_base_cookietracker.go:13 — struct CookieTracker
+--- modules/http_proxy/http_proxy_base_sslstriper.go:35 — property cookies
+
+If you meant to look a NAME up rather than ask about behaviour, `bb_search` is the dedicated door for that: it queries the symbol index directly (exact, prefix and substring name matching) and returns the symbol's own source. This answer came from that same index by exact name, so the two agree here — the difference is that `bb_search` is built for lookup and this tool is built for questions.
+
+
+confidence: 0.9 (exact name lookup, not a similarity claim)
+
+1. modules/ui/ui/assets/fontawesome/metadata/icons.yml:4455
+   cookie
+2. modules/ui/ui/assets/fontawesome/metadata/icons.yml:4472
+   cookie-bite
+3. modules/http_proxy/http_proxy_base_cookietracker.go:13
+   CookieTracker
+4. modules/http_proxy/http_proxy_base_sslstriper.go:35
+   cookies
+
+[retrieval: method=exact-name, queryModel=name-lookup, indexModel=name-lookup, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=16% (9033/55838 across all models), neighbourScanReason=embedding-timeout, scanned=0/20000, candidates=0, embeddingTimeout=2000ms (fell back to keyword-fallback)]
+
+[bounds: returned=4, totalMatches=4, truncated=false]
+
+[provenance: indexed via quick-answer@intelligence (retrieval)]

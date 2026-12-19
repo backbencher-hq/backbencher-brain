@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "truncated": false,
+    "truncationReason": null,
+    "truncationReasons": [],
+    "symbol": "NumAPs",
+    "shownCount": 0,
+    "directCount": 0,
+    "totalCountIfKnown": 0,
+    "budget": {
+      "maxNodes": 200,
+      "maxDepth": 5,
+      "totalScanCeiling": 50000,
+      "totalExpansionCeiling": 2000,
+      "totalTimeCeilingMs": 2988,
+      "walkTimeCeilingMs": 1500,
+      "callDeadlineMs": 3000,
+      "nodeBudgetMeans": "bounds the dependent NODES in data.impact[] — NOT the graph engine's caller rows (summary.traversal.engineCallerRows)"
+    },
+    "traversal": {
+      "depthReached": 0,
+      "engineTruncated": false,
+      "engineTruncationReason": null,
+      "edgeLimit": 200,
+      "cappedQueries": 0,
+      "callersIfUncapped": null,
+      "noiseFilteredCallers": 0,
+      "walkTimeBudgetMs": 1500,
+      "walkTimeExhausted": false,
+      "totalsAreLowerBounds": false,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      },
+      "engineCallerRows": 0
+    },
+    "cascade": {
+      "exact": 0,
+      "member": 0,
+      "rangeFolded": 0
+    },
+    "absenceDeclaration": {
+      "declaredAbsent": true,
+      "reason": "excluded-by-relationship-filter",
+      "detail": "1 stored relationship(s) ARE bound to \"NumAPs\" as their target, but none are of the kind(s) this call counted (calls, instantiates, extends, implements). The empty set is a consequence of the relationshipTypes filter, NOT a measurement that nothing depends on this symbol. Re-ask with relationshipTypes including the kind(s) you need — or omit the option — to see those dependents.",
+      "unboundEdges": 0
+    },
+    "confidenceCalibration": {
+      "meaning": "the stored relationship row's resolution-strength weight (how strongly the resolver believed the binding), NOT a measured probability that the binding is correct",
+      "highConfidenceEntries": 0,
+      "highConfidenceCrossLanguageEntries": 0,
+      "note": "0 entr(y/ies) are at confidence >= 0.99 and none of them bind across a file-language boundary, i.e. none sit in the class with the measured 96.9% error rate. The confidence is still a resolution-strength weight rather than a verified probability."
+    },
+    "countVerification": {
+      "ran": false,
+      "skipped": false,
+      "timedOut": false,
+      "boundarySuspect": false,
+      "complete": null
+    },
+    "crossCopy": null,
+    "scope": {
+      "aggregation": "single-copy",
+      "ambiguousCrossCopies": false,
+      "pickedDependents": 0,
+      "dependentsOnOtherCopies": 0
+    },
+    "noisePolicy": {
+      "policy": "hard-noise symbol names and paths are excluded, as in every other analysis surface",
+      "filteredCallerRows": 0,
+      "statement": "no stored caller row was removed by the noise policy"
+    },
+    "scopeStatement": null,
+    "reproducible": true,
+    "freshness": {
+      "fresh": 1,
+      "stale": 0,
+      "missing": 0,
+      "staleRatio": 0,
+      "mode": "complete",
+      "remediation": ""
+    },
+    "payloadBytes": 4335,
+    "payloadBudgetBytes": 262144,
+    "droppedRows": 0,
+    "droppedByArray": {},
+    "byteBudgetRule": "payload-byte-budget",
+    "byteBudgetExhausted": false
+  },
+  "data": {
+    "root": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:network/wifi.go:NumAPs:220",
+      "name": "NumAPs",
+      "file": "network/wifi.go",
+      "filePath": "<corpus-root>/bettercap/network/wifi.go",
+      "line": 220,
+      "symbolType": "method",
+      "language": "go"
+    },
+    "rootStale": false,
+    "rootMatch": {
+      "requested": "NumAPs",
+      "via": "exact",
+      "nameMatches": 1,
+      "answeredAbout": null
+    },
+    "resolution": {
+      "through": "direct"
+    },
+    "rule": {
+      "relationshipTypes": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements"
+      ],
+      "cascade": "owner-cascade: a relationship stored against a member of a class is attributed to the whole owner family. The RANGE that implements it widens to the member's whole container, so siblings are folded in too; `cascade.rangeFolded` counts how many rows that accounts for in this answer",
+      "noisePolicy": "hard-noise symbol names and paths are excluded, as in every other analysis surface",
+      "maxDepth": 5
+    },
+    "impact": []
+  }
+}

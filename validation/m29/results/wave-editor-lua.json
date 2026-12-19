@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"GREETING\", \"Greeter\", \"g\" }",
+      "detail": "{ \"GREETING\", \"Greeter\", \"new\", \"greet\", \"g\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "lua",
   "raw": {
     "definition": {
@@ -100,70 +100,7 @@
         }
       },
       {
-        "children": [
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "b51044d383dc71333a4e3ced538fb8ebc0e79430:main.lua:new:10",
-              "notIndexed": false
-            },
-            "detail": "Greeter.new",
-            "kind": 6,
-            "name": "new",
-            "range": {
-              "end": {
-                "character": 3,
-                "line": 11
-              },
-              "start": {
-                "character": 0,
-                "line": 9
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 3,
-                "line": 11
-              },
-              "start": {
-                "character": 0,
-                "line": 9
-              }
-            }
-          },
-          {
-            "children": [],
-            "data": {
-              "evidenceTier": "indexed",
-              "id": "b51044d383dc71333a4e3ced538fb8ebc0e79430:main.lua:greet:14",
-              "notIndexed": false
-            },
-            "detail": "Greeter:greet",
-            "kind": 6,
-            "name": "greet",
-            "range": {
-              "end": {
-                "character": 3,
-                "line": 15
-              },
-              "start": {
-                "character": 0,
-                "line": 13
-              }
-            },
-            "selectionRange": {
-              "end": {
-                "character": 3,
-                "line": 15
-              },
-              "start": {
-                "character": 0,
-                "line": 13
-              }
-            }
-          }
-        ],
+        "children": [],
         "data": {
           "evidenceTier": "indexed",
           "id": "b51044d383dc71333a4e3ced538fb8ebc0e79430:main.lua:Greeter:7",
@@ -190,6 +127,68 @@
           "start": {
             "character": 6,
             "line": 6
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "b51044d383dc71333a4e3ced538fb8ebc0e79430:main.lua:new:10",
+          "notIndexed": false
+        },
+        "detail": "Greeter.new",
+        "kind": 6,
+        "name": "new",
+        "range": {
+          "end": {
+            "character": 3,
+            "line": 11
+          },
+          "start": {
+            "character": 0,
+            "line": 9
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 3,
+            "line": 11
+          },
+          "start": {
+            "character": 0,
+            "line": 9
+          }
+        }
+      },
+      {
+        "children": [],
+        "data": {
+          "evidenceTier": "indexed",
+          "id": "b51044d383dc71333a4e3ced538fb8ebc0e79430:main.lua:greet:14",
+          "notIndexed": false
+        },
+        "detail": "Greeter:greet",
+        "kind": 6,
+        "name": "greet",
+        "range": {
+          "end": {
+            "character": 3,
+            "line": 15
+          },
+          "start": {
+            "character": 0,
+            "line": 13
+          }
+        },
+        "selectionRange": {
+          "end": {
+            "character": 3,
+            "line": 15
+          },
+          "start": {
+            "character": 0,
+            "line": 13
           }
         }
       },
@@ -228,7 +227,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method greet()\n```\n\ntype: unknown _(not resolved — the engine returned no entry for this function; no type is asserted)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based, usage_contextual\n\n**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A4%2C%22character%22%3A6%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A6%2C%22character%22%3A6%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/lua/main.lua:14](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic method greet()\n```\n\ntype: unknown _(not resolved — the engine returned no entry for this function; no type is asserted)_\n\n**greet** — method, 0 usages in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, import_based, usage_contextual\n\n**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A4%2C%22character%22%3A6%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages omitted** — 2 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A6%2C%22character%22%3A6%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/lua/main.lua:14](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -243,7 +242,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A13%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A4%2C%22character%22%3A6%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: uses [GREETING](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A4%2C%22character%22%3A6%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Flua%2Fmain.lua%22%2C%22line%22%3A6%2C%22character%22%3A6%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -263,6 +262,8 @@
           "lineStart": 14,
           "name": "greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 2,
             "unresolvable": 0
           },
           "parameters": [],
@@ -320,7 +321,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:00.497Z",
-    "contentSha256": "4c8f6c98e2a1710461998a208c0955ec03754c1451364e99bfa430499816b06f"
+    "sealedAt": "2026-12-19T03:19:54.744Z",
+    "contentSha256": "861a67d7e512dabc552b439db8403c9037038fa0acf2f06b44150625fc54445c"
   }
 }

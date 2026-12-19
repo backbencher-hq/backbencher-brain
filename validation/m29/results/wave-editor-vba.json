@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"Greeter\", \"Greet\", \"GreetAll\" }",
+      "detail": "{ \"Greeter\", \"Items\", \"Greet\", \"GreetAll\", \"greeter\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "vba",
   "raw": {
     "definition": {
@@ -108,7 +108,7 @@
           "notIndexed": false
         },
         "detail": "Greeter",
-        "kind": 2,
+        "kind": 26,
         "name": "Greeter",
         "range": {
           "end": {
@@ -229,7 +229,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic function Greet(greeter: Greeter) → String\n```\n\n''' <summary>Returns the greeting for a greeter.</summary>\n\n\n\ntype: String _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**Greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, inferred\n\n**connected**: uses [Items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A8%2C%22character%22%3A4%7D%5D), [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A18%2C%22character%22%3A4%7D%5D); called by [GreetAll](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; references [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [GreetAll — main.bas:21](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/vba/main.bas:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D))_"
+        "value": "```\npublic function Greet(greeter: Greeter) → String\n```\n\n''' <summary>Returns the greeting for a greeter.</summary>\n\n\n\ntype: String _(stored in the bb index · its explicit-vs-inferred origin is not recorded)_\n\n**Greet** — function, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual, inferred\n\n**connected**: uses [Items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A8%2C%22character%22%3A4%7D%5D), [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A18%2C%22character%22%3A4%7D%5D); called by [GreetAll](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; references [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [GreetAll — main.bas:21](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D)\n\n**usages omitted** — 5 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/vba/main.bas:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -244,7 +244,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A12%2C%22character%22%3A0%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: uses [Items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A8%2C%22character%22%3A4%7D%5D), [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A18%2C%22character%22%3A4%7D%5D); called by [GreetAll](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_; references [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: uses [Items](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A8%2C%22character%22%3A4%7D%5D), [greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A18%2C%22character%22%3A4%7D%5D); called by [GreetAll](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A20%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_; references [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Fvba%2Fmain.bas%22%2C%22line%22%3A7%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 2 referring rows · low criticality (enriched by index)_",
           "containmentSection": "",
           "crossLanguageSection": "",
           "definition": {
@@ -264,6 +264,8 @@
           "lineStart": 13,
           "name": "Greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 5,
             "unresolvable": 0
           },
           "parameters": [
@@ -279,8 +281,12 @@
           "stale": false,
           "symbolType": "function",
           "typeLine": {
+            "engineDisagreement": {
+              "reason": "engine-disagrees-with-stored-type",
+              "text": "void"
+            },
             "provenance": "stored",
-            "reason": "type as stored in the index; the index records no marker of whether the analyzer read it from an explicit annotation or inferred it, so its own provenance is unstated",
+            "reason": "type as stored in the index, which WINS (§15.1); the engine's own inference disagreed and proposed \"void\", recorded here rather than rendered as a second answer",
             "stale": false,
             "storedProvenanceUnknown": true,
             "text": "String"
@@ -340,7 +346,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:49.205Z",
-    "contentSha256": "5ad49c69cd7503b282f0200508a1e7ff7423eec5fdcd4a67c93676b0088e8d4f"
+    "sealedAt": "2026-12-19T03:20:41.686Z",
+    "contentSha256": "dfc6faa017d3c9af283c7186101acf406fa2abbb1d50d445592c504dd778b0e2"
   }
 }

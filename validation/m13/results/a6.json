@@ -303,5 +303,5 @@
     "Page byte-freshness is proven by the generator's own verify mode for this tool only (the campaign regenerates shared artifacts centrally).",
     "Lane evidence is produced by validation/tools/bb_ask/work/run-gates.mjs; this gate reads it rather than trusting the tree."
   ],
-  "generatedAt": "2026-12-18T06:25:54.950Z"
+  "generatedAt": "2026-12-18T10:24:55.828Z"
 }

@@ -1,0 +1,30 @@
+answer: Exact name match in the AST index (`CookieTracker`, a struct):
+
+`CookieTracker` is a symbol in this project (struct). Matched by NAME, not by similarity — this is an exact lookup, so what follows is its neighbours, not better matches.
+
+--- modules/http_proxy/http_proxy_base_cookietracker.go:18 — function NewCookieTracker
+--- modules/http_proxy/http_proxy_base_cookietracker.go:62 — method Track
+--- modules/http_proxy/http_proxy_base_cookietracker.go:38 — method IsClean
+--- modules/http_proxy/http_proxy_base_cookietracker.go:68 — method Expire
+
+If you meant to look a NAME up rather than ask about behaviour, `bb_search` is the dedicated door for that: it queries the symbol index directly (exact, prefix and substring name matching) and returns the symbol's own source. This answer came from that same index by exact name, so the two agree here — the difference is that `bb_search` is built for lookup and this tool is built for questions.
+
+
+confidence: 0.9 (exact name lookup, not a similarity claim)
+
+1. modules/http_proxy/http_proxy_base_cookietracker.go:13
+   CookieTracker
+2. modules/http_proxy/http_proxy_base_cookietracker.go:18
+   NewCookieTracker
+3. modules/http_proxy/http_proxy_base_cookietracker.go:62
+   Track
+4. modules/http_proxy/http_proxy_base_cookietracker.go:38
+   IsClean
+5. modules/http_proxy/http_proxy_base_cookietracker.go:68
+   Expire
+
+[retrieval: method=exact-name, queryModel=name-lookup, indexModel=name-lookup, embeddingCoverage=15% (8343/55829 symbols embedded in this model space), libraryCoverage=20% (11287/55829 across all models), scanned=1239/20000, pool=code of 1,239, scored=1239, candidates=6]
+
+[bounds: returned=5, totalMatches=5, truncated=false]
+
+[provenance: indexed via quick-answer@intelligence (retrieval)]

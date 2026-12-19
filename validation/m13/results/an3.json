@@ -19,7 +19,7 @@
     {
       "name": "CLI dependencies: JSON answer",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"75d3a56b7d8e1b7597bb818f98b"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"5eee9b8d7fc1530e16cb5664e60"
     },
     {
       "name": "CLI stats: answers through the source door",
@@ -49,7 +49,7 @@
     {
       "name": "CLI test_mapping: JSON answer",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"75d3a56b7d8e1b7597bb818f98be8986bc39df15:src/app.ts:a:1\",\n"
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"5eee9b8d7fc1530e16cb5664e6040a46d9770b7b:src/app.ts:a:1\",\n"
     },
     {
       "name": "CLI test_gaps: answers through the source door",
@@ -59,7 +59,7 @@
     {
       "name": "CLI test_gaps: JSON answer",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"75d3a56b7d8e1b7597bb818f98be8986bc39df15:src/app.ts:a:1\",\n   "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"5eee9b8d7fc1530e16cb5664e6040a46d9770b7b:src/app.ts:a:1\",\n   "
     },
     {
       "name": "CLI test_impact: answers through the source door",
@@ -111,7 +111,7 @@
     {
       "name": "MCP dependencies: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"75d3a56b7d8e1b7597bb818f98be8986bc39df15:src/ap"
+      "detail": "{\n  \"dependencies\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"5eee9b8d7fc1530e16cb5664e6040a46d9770b7b:src/ap"
     },
     {
       "name": "MCP stats: answers with JSON and isError=false",
@@ -126,12 +126,12 @@
     {
       "name": "MCP test_mapping: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"75d3a56b7d8e1b7597bb818f98be8986bc39df15:src/app.ts:a:1\",\n      \"name\": \"a\",\n "
+      "detail": "{\n  \"entries\": [\n    {\n      \"symbolId\": \"5eee9b8d7fc1530e16cb5664e6040a46d9770b7b:src/app.ts:a:1\",\n      \"name\": \"a\",\n "
     },
     {
       "name": "MCP test_gaps: answers with JSON and isError=false",
       "pass": true,
-      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"75d3a56b7d8e1b7597bb818f98be8986bc39df15:src/app.ts:a:1\",\n      \"name\": \"a\",\n    "
+      "detail": "{\n  \"gaps\": [\n    {\n      \"symbolId\": \"5eee9b8d7fc1530e16cb5664e6040a46d9770b7b:src/app.ts:a:1\",\n      \"name\": \"a\",\n    "
     },
     {
       "name": "MCP test_impact: answers with JSON and isError=false",
@@ -203,5 +203,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-12-17T06:31:13.443Z"
+  "generatedAt": "2026-12-18T06:34:36.417Z"
 }

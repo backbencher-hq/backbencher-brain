@@ -47,10 +47,10 @@
     "ok: M: clobber-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
   "verifierCommand": "npx tsx script/m61/verify-reproducibility.ts",
   "evidenceFile": "V3.json",
-  "generatedAt": "2026-11-09T10:34:45.222Z",
+  "generatedAt": "2026-12-18T12:47:11.142Z",
   "sample": {
     "file": "script/m61/reproducibility-sample.json",
     "declaredMinimum": 5,
@@ -96,7 +96,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T10:34:45.222Z",
-    "contentSha256": "3f7e9e84350bf44df7fa0de3bc6a95e4c08e21ac2ae8ea64d5d99b0aea97515a"
+    "sealedAt": "2026-12-18T12:47:11.142Z",
+    "contentSha256": "f90c4c2e57d52b430c6b9a3a8c9d9df615d2d9ef8bc68890ee819fe4a934410f"
   }
 }

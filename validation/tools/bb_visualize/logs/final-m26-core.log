@@ -1,0 +1,7 @@
+  caught: M1 hidden truncation
+  caught: M2 wrong tier label (sub-floor calls as structural)
+  caught: M3 stored class ignored
+  caught: M4 nondeterminism
+  caught: M5 fabricated rowId
+  caught: M6 budget lifted
+W1: VERIFIED (23/23 passed, 6/6 mutants caught)

@@ -1,0 +1,47 @@
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:33:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:33:02] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [20:33:03] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 76ms [plan=linear largest-intermediate=7]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:33:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"4e29fa7a","danglingSources":6,"totalRelationships":7}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 17ms
+        ⚠ context 100% of 1 reachable rows (6 sources dangle), 6 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:33:03] [project-health] project health computed {"projectId":"4e29fa7aee78da8d15a196b21f78dadbd238dd40","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(18ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 38ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 6ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 5 row(s) of 5 symbol(s) in 18ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[INFO] [20:33:03] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [20:33:03] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 1 links
+  FAIL: attribution: the fixture excludes the vendored symbol
+ 98 |   const attributed = Object.values(byPattern).reduce((a: number, b: any) => a + Number(b), 0) + Object.values(byRule).reduce((a: number, b: any) => a + Number(b), 0)
+ 99 |   // The indexer stores no `.d.ts`, `.min.js` or `.map` symbol at all, so the SUFFIX rule cannot
+100 |   // fire through a fixture (asserted at the unit level below, which is how the review measured
+101 |   // it). What a fixture DOES exercise is the segment rule and the test rule.
+102 |   harness.check("attribution: the fixture excludes the vendored symbol", (base.excluded?.symbols ?? 0) >= 1 && (base.excluded?.byPattern?.vendor ?? 0) === 1, JSON.stringify(base.excluded))
+103 |   harness.check("attribution: every dropped symbol is attributed to a named rule", attributed === base.excluded.symbols, `attributed=${attributed} symbols=${base.excluded.symbols} byPattern=${JSON.stringify(byPattern)} byRule=${JSON.stringify(byRule)}`)
+                                                                                                             ^
+TypeError: undefined is not an object (evaluating 'base.excluded.symbols')
+      at <corpus-root>/mcp/backbencher-brain/script/m13/verify-visualize-honesty.ts:103:104
+
+Bun v1.3.14 (Linux x64)

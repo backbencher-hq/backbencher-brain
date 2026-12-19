@@ -3,10 +3,10 @@
   "code": "P3",
   "tool": "bb_patterns",
   "title": "cross-file orphan + rules correctness",
-  "verified": true,
+  "verified": false,
   "checks": 5,
-  "passed": 5,
-  "failed": 0,
+  "passed": 3,
+  "failed": 2,
   "negatives": 0,
-  "generatedAt": "2026-11-05T04:23:16.129Z"
+  "generatedAt": "2026-12-18T06:42:29.957Z"
 }

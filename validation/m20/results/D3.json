@@ -7,12 +7,12 @@
   "passed": 10,
   "failed": 0,
   "negativeCases": 3,
-  "currentCommit": "922b4f883f3c07f8fbd9da3217458d7b9ee1cc7d",
-  "sourceFingerprint": "5ff20da8f86be854936d18a0995efe2608d3741168dc66d936decc2c207e19cf",
+  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
+  "sourceFingerprint": "cf3ecfac61562601f376c13355ca715fa75dc7d7af3b2fac23e43e4434c83f5f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-doc-examples-diagrams.ts",
   "evidenceFile": "D3.json",
-  "generatedAt": "2026-11-05T04:28:26.072Z",
+  "generatedAt": "2026-12-18T07:02:19.239Z",
   "limitations": [
     "Fixture-level examples/diagrams honesty and tamper response; real-repository documentation coverage is owned by M20.X2."
   ]

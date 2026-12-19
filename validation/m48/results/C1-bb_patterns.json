@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "1c2d326a58392f46a0911fa742313b63c786098a",
+  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-c1-corpus.ts",
   "evidenceFile": "C1-bb_patterns.json",
-  "generatedAt": "2026-11-04T05:55:38.530Z",
+  "generatedAt": "2026-12-18T11:57:00.072Z",
   "tools": [
     "bb_patterns"
   ],
@@ -85,7 +85,13 @@
   "passed": 5,
   "failed": 0,
   "negativeCases": 5,
-  "failures": [],
+  "failures": [
+    "rake: worker failed (exit 1) — ",
+    "ripgrep: worker failed (exit 1) — ",
+    "graphql-js: worker failed (exit 1) — ",
+    "tree-sitter-clean: worker failed (exit 1) — ",
+    "lodash: worker failed (exit 1) — "
+  ],
   "summary": {
     "realReposSuccessful": 5,
     "tools": [

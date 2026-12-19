@@ -14,17 +14,17 @@
     {
       "name": "control: project scope returns the fixture's symbols",
       "pass": true,
-      "detail": "7"
+      "detail": "13"
     },
     {
       "name": "control: src/ symbols are present by default",
       "pass": true,
-      "detail": "src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py"
+      "detail": "src/api/handlers.ts,src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,test/app.test.ts,src/pricing.py"
     },
     {
       "name": "control: the test symbol is present by default",
       "pass": true,
-      "detail": "src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py"
+      "detail": "src/api/handlers.ts,src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,test/app.test.ts,src/pricing.py"
     },
     {
       "name": "control: vendor/ is excluded by the DEFAULT patterns",
@@ -44,7 +44,7 @@
     {
       "name": "excludePatterns: the exclusion is attributed to the caller's segment",
       "pass": true,
-      "detail": "{\"src\":6}"
+      "detail": "{\"src\":12}"
     },
     {
       "name": "excludePatterns: `patterns` is the caller's list, not the defaults",
@@ -55,28 +55,28 @@
       "name": "excludePatterns: the option is what removed src/ (control kept it) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "7 -> 2"
+      "detail": "13 -> 2"
     },
     {
       "name": "excludePatterns: composes with scope (the scope matched, the filter removed)",
       "pass": true,
-      "detail": "available=3 nodes=0"
+      "detail": "scopeMatches=8 noiseRemoved=8 available=0 nodes=0"
     },
     {
-      "name": "excludePatterns: the scoped-away symbols are declared, not silently empty",
+      "name": "excludePatterns: the scoped-away symbols are declared as FILTERED, not as absent",
       "pass": true,
-      "detail": "3 symbol(s) match this query but none survived the projection — absence declared, never guessed"
+      "detail": "8 symbol(s) match scope=module target=\"src/api\", and the NOISE FILTER removed ALL of them (api: 8) — the scope has symbols, your exclusion is what emptied it; drop that exclusion or narrow it"
     },
     {
       "name": "excludePatterns: the segment is what removed them (control kept the module) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "nodes=3"
+      "detail": "nodes=8"
     },
     {
       "name": "includeTests:false removes the test symbol",
       "pass": true,
-      "detail": "src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,src/pricing.py"
+      "detail": "src/api/handlers.ts,src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/pricing.py"
     },
     {
       "name": "includeTests:false is declared on `excluded`",
@@ -92,12 +92,12 @@
       "name": "includeTests:false is what removed it (control returned it) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py"
+      "detail": "src/api/handlers.ts,src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,test/app.test.ts,src/pricing.py"
     },
     {
       "name": "includeTests:true keeps test sources and says so",
       "pass": true,
-      "detail": "src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,src/api/handlers.ts,test/app.test.ts,src/pricing.py"
+      "detail": "src/api/handlers.ts,src/api/parse.ts,src/util/edit_distance.ts,src/utilities/format_helpers.ts,test/app.test.ts,src/pricing.py"
     },
     {
       "name": "languages: every returned node is of the requested language",
@@ -112,12 +112,12 @@
     {
       "name": "languages: the filter narrows the declared available count",
       "pass": true,
-      "detail": "8 -> 7"
+      "detail": "13 -> 11"
     },
     {
       "name": "languages: the value is folded to the index's own spelling",
       "pass": true,
-      "detail": "6 vs 6 / [\"typescript\"]"
+      "detail": "11 vs 11 / [\"typescript\"]"
     },
     {
       "name": "languages: folding is what saved it (the mixed-case value is not stored verbatim) [negative]",
@@ -161,7 +161,7 @@
       "name": "relationshipTypes: the filter bites (default draws other kinds too) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "2 -> 1"
+      "detail": "10 -> 3"
     },
     {
       "name": "relationshipTypes: the value is folded to the index's own spelling",
@@ -171,18 +171,18 @@
     {
       "name": "relationshipTypes: an unknown kind is refused",
       "pass": true,
-      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched"
+      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, contains, exports, extends, imports, overrides,"
     },
     {
       "name": "relationshipTypes: the refusal names the stored vocabulary",
       "pass": true,
-      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero results."
+      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, contains, exports, extends, imports, overrides, references, uses. relationshipTypes are matched case-insensitively, and a value the index does not contain is reported "
     },
     {
       "name": "relationshipTypes: a typo is not answered as `complete for this node set` with no edges [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, exports, imports. relationshipTypes are matched case-insensitively,"
+      "detail": "bb_visualize: unknown relationshipTypes: call — this index stores calls, contains, exports, extends, imports, overrides, references, uses. r"
     },
     {
       "name": "symbolKinds: only the requested kinds are returned",
@@ -202,28 +202,28 @@
     {
       "name": "symbolKinds: an unknown kind is refused, naming the stored set",
       "pass": true,
-      "detail": "bb_visualize: unknown symbolKinds: wizard — this index stores function. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero results."
+      "detail": "bb_visualize: unknown symbolKinds: wizard — this index stores class, function, method, module. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero results."
     },
     {
       "name": "symbolKinds: a kind this index does not hold is an error, not an empty graph",
       "pass": true,
-      "detail": "bb_visualize: unknown symbolKinds: class — this index stores function. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an error rather than as zero re"
+      "detail": "bb_visualize: unknown symbolKinds: enum_member — this index stores class, function, method, module. symbolKinds are matched case-insensitively, and a value the index does not contain is reported as an"
     },
     {
       "name": "symbolKinds: and it does not claim the project is empty [negative]",
       "pass": true,
       "negative": true,
-      "detail": "bb_visualize: unknown symbolKinds: class — this index stores function. symbolKinds are matched case-insensitively, and a value the index doe"
+      "detail": "bb_visualize: unknown symbolKinds: enum_member — this index stores class, function, method, module. symbolKinds are matched case-insensitive"
     },
     {
       "name": "kindCensus: the census accounts for every returned node",
       "pass": true,
-      "detail": "census=7 nodes=7"
+      "detail": "census=13 nodes=13"
     },
     {
       "name": "kindCensus: the DEFAULT text format states the composition",
       "pass": true,
-      "detail": "returned kinds: function 7 — no kind filter was passed, so this is the composition the index's own ranking produced"
+      "detail": "returned kinds: function 7, method 3, class 2, module 1 — no kind filter was passed, so this is the composition the index's own ranking produced"
     },
     {
       "name": "kindCensus: with no kind filter it says so",
@@ -238,7 +238,7 @@
     {
       "name": "kindCensus: the language census is stated too",
       "pass": true,
-      "detail": "returned languages: typescript 6, python 1"
+      "detail": "returned languages: typescript 11, python 2"
     },
     {
       "name": "maxNodes: the node budget is applied",
@@ -248,12 +248,12 @@
     {
       "name": "maxNodes: the cut is declared",
       "pass": true,
-      "detail": "{\"truncated\":true,\"originalNodes\":5,\"originalLinks\":2,\"maxNodes\":3,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":8,\"offset\":0,\"nextOffset\":3}"
+      "detail": "{\"truncated\":true,\"originalNodes\":6,\"originalLinks\":4,\"maxNodes\":3,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":13,\"offset\":0,\"nextOffset\":3}"
     },
     {
       "name": "maxNodes: the three numbers stay distinct",
       "pass": true,
-      "detail": "{\"truncated\":true,\"originalNodes\":5,\"originalLinks\":2,\"maxNodes\":3,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":8,\"offset\":0,\"nextOffset\":3}"
+      "detail": "{\"truncated\":true,\"originalNodes\":6,\"originalLinks\":4,\"maxNodes\":3,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":13,\"offset\":0,\"nextOffset\":3}"
     },
     {
       "name": "maxNodes: an in-range budget is NOT reported as adjusted [negative]",
@@ -270,7 +270,7 @@
       "name": "maxLinks: the budget is what cut the edges (the control drew more) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "2 -> 1"
+      "detail": "10 -> 1"
     },
     {
       "name": "maxNodes: zero is refused",
@@ -344,53 +344,53 @@
     {
       "name": "maxLinks: the ceiling itself is ACCEPTED (the range is inclusive)",
       "pass": true,
-      "detail": "{\"truncated\":false,\"originalNodes\":7,\"originalLinks\":2,\"maxNodes\":200,\"maxLinks\":20000,\"reason\":null,\"totalNodesAvailable\":8,\"offset\":0,\"nextOffset\":null}"
+      "detail": "{\"truncated\":false,\"originalNodes\":13,\"originalLinks\":10,\"maxNodes\":200,\"maxLinks\":20000,\"reason\":null,\"totalNodesAvailable\":13,\"offset\":0,\"nextOffset\":null}"
     },
     {
       "name": "maxNodes: the ceiling itself is ACCEPTED",
       "pass": true,
-      "detail": "{\"truncated\":false,\"originalNodes\":7,\"originalLinks\":2,\"maxNodes\":2000,\"maxLinks\":5000,\"reason\":null,\"totalNodesAvailable\":8,\"offset\":0,\"nextOffset\":null}"
+      "detail": "{\"truncated\":false,\"originalNodes\":13,\"originalLinks\":10,\"maxNodes\":2000,\"maxLinks\":5000,\"reason\":null,\"totalNodesAvailable\":13,\"offset\":0,\"nextOffset\":null}"
     },
     {
       "name": "offset: the page block declares where this answer sits",
       "pass": true,
-      "detail": "{\"offset\":0,\"limit\":2,\"returned\":2,\"total\":8,\"totalBasis\":\"symbols matching this scope and these filters, counted before the noise filter and every output bound; pages are cut from the projection order, so a page can be shorter than `limit` and the numbers need not divide\",\"number\":1,\"nextOffset\":2,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first\"}"
+      "detail": "{\"offset\":0,\"limit\":2,\"returned\":2,\"total\":13,\"totalBasis\":\"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide\",\"totalReconciliation\":{\"scopeMatches\":14,\"noiseRemoved\":1,\"noiseRemovedByRule\":{\"vendor\":1},\"rule\":\"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it\"},\"number\":1,\"numberBasis\":\"exact: the offset 0 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows\",\"pagesAtThisLimit\":7,\"nextOffset\":2,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first\"}"
     },
     {
       "name": "offset: the answer names the NEXT page instead of leaving it to arithmetic",
       "pass": true,
-      "detail": "{\"offset\":0,\"limit\":2,\"returned\":2,\"total\":8,\"totalBasis\":\"symbols matching this scope and these filters, counted before the noise filter and every output bound; pages are cut from the projection order, so a page can be shorter than `limit` and the numbers need not divide\",\"number\":1,\"nextOffset\":2,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first\"}"
+      "detail": "{\"offset\":0,\"limit\":2,\"returned\":2,\"total\":13,\"totalBasis\":\"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide\",\"totalReconciliation\":{\"scopeMatches\":14,\"noiseRemoved\":1,\"noiseRemovedByRule\":{\"vendor\":1},\"rule\":\"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it\"},\"number\":1,\"numberBasis\":\"exact: the offset 0 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows\",\"pagesAtThisLimit\":7,\"nextOffset\":2,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, from the first\"}"
     },
     {
       "name": "offset: page 2 begins where page 1 ended",
       "pass": true,
-      "detail": "whole=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/util/edit_distance.ts:editDistance:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/utilities/format_helpers.ts:formatHelper:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/handlers.ts:handleRequest:2 p2=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/utilities/format_helpers.ts:formatHelper:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/handlers.ts:handleRequest:2"
+      "detail": "whole=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3 p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: the cursor is what moved (page 2 is not page 1 again) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "p1=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/util/edit_distance.ts:editDistance:1 p2=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/utilities/format_helpers.ts:formatHelper:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/handlers.ts:handleRequest:2"
+      "detail": "p1=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1 p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: consecutive pages TILE the unpaged answer — nothing repeated, nothing skipped",
       "pass": true,
-      "detail": "p1+p2=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/util/edit_distance.ts:editDistance:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/utilities/format_helpers.ts:formatHelper:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/handlers.ts:handleRequest:2 whole=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/util/edit_distance.ts:editDistance:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/utilities/format_helpers.ts:formatHelper:1,cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/handlers.ts:handleRequest:2"
+      "detail": "p1+p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3 whole=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: paging does not change the denominator",
       "pass": true,
-      "detail": "8 / 8 / 8"
+      "detail": "13 / 13 / 13"
     },
     {
       "name": "offset: truncation carries the cursor too",
       "pass": true,
-      "detail": "{\"truncated\":true,\"originalNodes\":5,\"originalLinks\":2,\"maxNodes\":2,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":8,\"offset\":2,\"nextOffset\":4}"
+      "detail": "{\"truncated\":true,\"originalNodes\":4,\"originalLinks\":1,\"maxNodes\":2,\"maxLinks\":5000,\"reason\":\"output limits\",\"totalNodesAvailable\":13,\"offset\":2,\"nextOffset\":4}"
     },
     {
       "name": "offset: the last page reports nextOffset null",
       "pass": true,
-      "detail": "{\"offset\":6,\"limit\":2,\"returned\":1,\"total\":8,\"totalBasis\":\"symbols matching this scope and these filters, counted before the noise filter and every output bound; pages are cut from the projection order, so a page can be shorter than `limit` and the numbers need not divide\",\"number\":4,\"nextOffset\":null,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, after the first 6\"}"
+      "detail": "{\"offset\":12,\"limit\":2,\"returned\":1,\"total\":13,\"totalBasis\":\"symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide\",\"totalReconciliation\":{\"scopeMatches\":14,\"noiseRemoved\":1,\"noiseRemovedByRule\":{\"vendor\":1},\"rule\":\"total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it\"},\"number\":7,\"numberBasis\":\"exact: the offset 12 is a whole multiple of the page limit 2, so the pages before this one each held exactly 2 rows\",\"pagesAtThisLimit\":7,\"nextOffset\":null,\"rule\":\"the same total order the ranking uses — the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample, after the first 12\"}"
     },
     {
       "name": "offset: and it is not reported as absent",
@@ -400,23 +400,23 @@
     {
       "name": "offset: a page past the end is declared an empty PAGE",
       "pass": true,
-      "detail": "offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8"
+      "detail": "offset 15 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 13 symbol(s) match, so restart at an offset below 13"
     },
     {
       "name": "offset: and it does NOT claim the project has no symbols [negative]",
       "pass": true,
       "negative": true,
-      "detail": "offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8"
+      "detail": "offset 15 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 13 symbol(s) match, so restart at an offset below 13"
     },
     {
       "name": "offset: the text format states the page and the next cursor",
       "pass": true,
-      "detail": "page: symbols 3-4 (offset 2, limit 2, page 2; 8 symbol(s) match this scope) — next page: offset=4"
+      "detail": "page: symbols 3-4 (offset 2, limit 2, page 2 of ~7; 13 symbol(s) match this scope) — next page: offset=4"
     },
     {
       "name": "offset: the text format calls an out-of-range page empty rather than absent",
       "pass": true,
-      "detail": "absent: offset 8 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 8 symbol(s) match, so restart at an offset below 8"
+      "detail": "absent: offset 15 holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: 13 symbol(s) match, so restart at an offset below 13"
     },
     {
       "name": "offset: a negative cursor is refused",
@@ -463,17 +463,17 @@
     {
       "name": "annotations: the note on the returned symbol is attached",
       "pass": true,
-      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-11-05T04:20:12.917Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
+      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
     },
     {
       "name": "annotations: and attributed to the NODE it was written on",
       "pass": true,
-      "detail": "item={\"node\":\"cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-11-05T04:20:12.917Z\"} parseNode=cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1"
+      "detail": "item={\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"} parseNode=5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1"
     },
     {
       "name": "annotations: the author class is carried",
       "pass": true,
-      "detail": "{\"node\":\"cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-11-05T04:20:12.917Z\"}"
+      "detail": "{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}"
     },
     {
       "name": "annotations: a note on the same NAME at another path is counted, not attached",
@@ -484,7 +484,7 @@
       "name": "annotations: a note on a symbol this page does not return is not counted [negative]",
       "pass": true,
       "negative": true,
-      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"cb3b004cda69212bfd4e951c2aa84f40e703a8e4:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-11-05T04:20:12.917Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
+      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
     },
     {
       "name": "annotations: the DEFAULT text format states the layer",
@@ -510,7 +510,7 @@
     {
       "name": "view: text names graph",
       "pass": true,
-      "detail": "graph: 7 nodes, 2 links | scope: project | view: graph — the force-directed dependency map — nodes are symbols, sized by the index's own gravity"
+      "detail": "graph: 13 nodes, 10 links | scope: project | view: graph — the force-directed dependency map — nodes are symbols, sized by the index's own gravity"
     },
     {
       "name": "view: graph text names only graph [negative]",
@@ -554,7 +554,7 @@
     {
       "name": "layout: the data is the SAME either way (it is a picture, not a filter)",
       "pass": true,
-      "detail": "7/2 vs 7/2"
+      "detail": "13/10 vs 13/10"
     },
     {
       "name": "layout: the region document declares itself",
@@ -570,7 +570,7 @@
       "name": "layout: the two documents really differ [negative]",
       "pass": true,
       "negative": true,
-      "detail": "103958 vs 103954 chars"
+      "detail": "111174 vs 111170 chars"
     },
     {
       "name": "layout: an unknown view is not told about a force layout [negative]",
@@ -626,5 +626,5 @@
     "The vocabulary assertions are made through the handler against a fixture whose stored values are known; a value the index would hold in another project is not enumerated here.",
     "Small fixture; the option matrix is about plumbing, not about scale."
   ],
-  "generatedAt": "2026-11-05T04:20:12.944Z"
+  "generatedAt": "2026-12-18T06:32:03.822Z"
 }

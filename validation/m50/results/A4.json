@@ -1,6 +1,6 @@
 {
   "probe": "M50.A4-adoption",
-  "at": "2026-12-15T02:16:29.006Z",
+  "at": "2026-12-18T12:03:06.557Z",
   "issue": 766,
   "fixture": {
     "dir": true,
@@ -46,7 +46,7 @@
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"7ee5bd"
+      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"5972cd"
     },
     {
       "from": "A1: unknown or irrelevant options: target, direction (bb_graph)",
@@ -59,7 +59,7 @@
       "ok": true,
       "taught": false,
       "outcome": "fixed",
-      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"7ee5bd"
+      "text": "{\n  \"summary\": {\n    \"rootMatch\": {\n      \"requested\": \"adoptProbeTarget\",\n      \"via\": \"exact\",\n      \"nameMatches\": 1,\n      \"picked\": {\n        \"id\": \"5972cd"
     },
     {
       "from": "A1: analyze family takes target (bb_analyze)",
@@ -309,7 +309,7 @@
   },
   "gate": "M50.A4",
   "milestone": "M50",
-  "commit": "0af4b95e92bbe0edc45fa7bae3f531f73ab338f1",
+  "commit": "7f32528dd5616b7cbd22ff1ee8689695212aba08",
   "checks": 15,
   "passed": 15,
   "failed": 0,

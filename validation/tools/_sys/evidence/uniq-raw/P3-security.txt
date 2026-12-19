@@ -1,0 +1,9 @@
+⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING
+tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here
+not scanned by bb_security (no executable source model): css, html, json, markdown, scss, xml, yaml — stylesheet text; no executable source/sink surface
+leads tier: 5 language(s) present; lexical output only
+[coverage: go 3992/4643 symbol(s) reachable in 378 file(s), 0 lead(s); javascript 2830/2854 symbol(s) reachable in 12 file(s), 0 lead(s); make 19/20 symbol(s) reachable in 1 file(s), 0 lead(s); objective-c 3/3 symbol(s) reachable in 1 file(s), 0 lead(s); python 17/17 symbol(s) reachable in 1 file(s), 0 lead(s). A reachable symbol is one the pipeline could slice a body for; leads are what those bodies produced, so a language with reachable symbols and 0 leads was genuinely scanned and clean.]
+[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]
+security leads: 0 stored lead(s) (none stored for this project — declared empty, not a clean result)
+  no stored leads on this page
+[leads: showing 0 of 0; offset 0; page size 3; tier=leads]

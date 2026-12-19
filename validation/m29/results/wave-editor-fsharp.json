@@ -21,12 +21,12 @@
       "ok": true
     },
     {
-      "detail": "```\npublic method Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fs",
+      "detail": "```\nmethod Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fsharp; i",
       "name": "S6: hover renders the symbol",
       "ok": true
     },
     {
-      "detail": "```\npublic method Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fs",
+      "detail": "```\nmethod Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fsharp; i",
       "name": "S6: hover carries evidence tier (contract §2)",
       "ok": true
     },
@@ -41,7 +41,7 @@
       "ok": true
     },
     {
-      "detail": "{ \"WaveTest\" }",
+      "detail": "{ \"WaveTest\", \"Greeter\", \"Items\", \"Greet\", \"main\" }",
       "name": "S6: documentSymbols include the class",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "a4a58c5e1911be6c4460ff428bbea0c3b4f332e2",
+  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "language": "fsharp",
   "raw": {
     "definition": {
@@ -229,7 +229,7 @@
     "hover": {
       "contents": {
         "kind": "markdown",
-        "value": "```\npublic method Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fsharp; it returned nothing rather than a type)_\n\n**Greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.fs:19](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D)\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/fsharp/main.fs:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D))_"
+        "value": "```\nmethod Greet(…)\n```\n\ntype: unknown _(not resolved — the inference engine has no node-type coverage for fsharp; it returned nothing rather than a type)_\n\n**Greet** — method, 1 usage in 2 indexed files _(usage sites only; declaration and callees excluded)_\n\nevidence: structural, usage_contextual\n\n**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_\n\n**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — each opens the stored call site _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\n1. [main — main.fs:19](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D)\n\n**usages omitted** — 2 stored rows name no resolvable symbol at the other end (the row exists but the index holds no name or path for what it points at), so they are not served (§15.3: omitted and counted).\n\n**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)\n\n**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D)\n\n_source: bb index ([<corpus-root>/mcp/backbencher-brain/script/m29/wave-fixtures/fsharp/main.fs:13](command:bb.openDefinition?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D))_"
       },
       "data": {
         "provenance": {
@@ -244,7 +244,7 @@
         "symbol": {
           "actionsSection": "**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22Greet%22%2C%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A12%2C%22character%22%3A4%7D%5D)",
           "annotationSection": "",
-          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 3 referring rows · low criticality (enriched by index)_",
+          "connectedSection": "**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A18%2C%22character%22%3A0%7D%5D) · _role consumer · layer core→core · 1 referring row · low criticality (enriched by index)_",
           "containmentSection": "**contained** — declares 0 members, declared in 1 (declaration containment; never a usage)\ndeclared in [Greeter](command:bb.openUsage?%5B%7B%22file%22%3A%22%2F<corpus-root>%2Fmcp%2Fbackbencher-brain%2Fscript%2Fm29%2Fwave-fixtures%2Ffsharp%2Fmain.fs%22%2C%22line%22%3A8%2C%22character%22%3A0%7D%5D)",
           "crossLanguageSection": "",
           "definition": {
@@ -263,10 +263,12 @@
           "lineStart": 13,
           "name": "Greet",
           "omittedUsageRows": {
+            "unmappableOtherEnd": 0,
+            "unnamedOtherEnd": 2,
             "unresolvable": 0
           },
           "qualifiedName": "Greeter.Greet",
-          "signature": "public method Greet(…)",
+          "signature": "method Greet(…)",
           "stale": false,
           "symbolType": "method",
           "typeLine": {
@@ -332,7 +334,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-08T21:10:37.000Z",
-    "contentSha256": "f5610d712445996fd707800e6f399768f7635d543bb5078919af735b1da0db1d"
+    "sealedAt": "2026-12-19T03:20:30.059Z",
+    "contentSha256": "1f7c4bf2f30b97ea873b05dbbde8d337dd1ea41efed33f29945204e8ae627779"
   }
 }
