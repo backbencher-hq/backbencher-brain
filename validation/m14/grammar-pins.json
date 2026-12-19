@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T05:31:18.093Z",
-  "commit": "3efd64de37874208831d9d1b8be4e69971a2f3c7",
+  "generatedAt": "2026-12-19T05:33:03.914Z",
+  "commit": "d8db94f0809d4626f69eb3f84223512297b73a89",
   "scope": "the functional-family lanes (clean, clojure, elixir, erlang, fsharp, haskell) plus every lane registered in this file (hcl joined 2026-09-26, M60 data/config wave); the shape extends to any lane with an entry here",
   "rule": "A pinned grammar is its wired bytes (sha256+length), its enumerable surface (id-order, type-set and field-set digests through web-tree-sitter, with the id/named/anonymous vocabularies recorded separately), the local copies those bytes are byte-identical to, the vendored source files (per-file sha256), and the authored provenance/decision record. Verification re-measures all of it and fails on ANY drift — including a vendored source edit, a vanished copy, or a name the vendored source declares that the wired wasm does not have. Regenerating the record is an explicit act (--write), never a silent side effect of verifying.",
   "lanes": {
@@ -319,6 +319,10 @@
             "sha256": "c0e6d3f4e5b909d9ae18bba968340bd82d6299d71a3f7cbb9543e7ecd047f597",
             "bytes": 991
           },
+          "PROVENANCE.md": {
+            "sha256": "72eebb8dd0010561ee4363880ba05aefc9622c4be50089edecf4a66826c010c4",
+            "bytes": 575
+          },
           "queries/highlights-nvim.scm": {
             "sha256": "70f892f7dedebb239605a6c7ce5e1e2bc1e4b68b4e5df328d6ffb6d24304bf51",
             "bytes": 4285
@@ -364,8 +368,8 @@
             "bytes": 709
           }
         },
-        "digest": "3132cf33383ea12dad67594b7d4ed1f24a99c657311b8cb63832b0480b444077",
-        "fileCount": 14
+        "digest": "5ea576352c011da4bcfd37b49ebbae546da7319e13b6e579e2849452b54a64ce",
+        "fileCount": 15
       },
       "sourceVsWasm": {
         "nodeTypesJson": "grammars/tree-sitter-solidity/src/node-types.json",
