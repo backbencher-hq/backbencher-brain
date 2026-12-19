@@ -18,7 +18,7 @@
     "minCount": 1
   },
   "documentSymbols": [
-    "main.ps1"
+    "Greet"
   ],
   "declaredAbsence": {
     "symbol": "nonexistent_symbol_xyz",

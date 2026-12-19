@@ -8,20 +8,20 @@
     "evidenceClassRequired": true
   },
   "definition": {
-    "symbol": "versions",
+    "symbol": "groovy",
     "minLocations": 1
   },
   "references": {
-    "symbol": "versions",
+    "symbol": "groovy",
     "minCount": 1
   },
   "documentSymbols": [
-    "main"
+    "versions.groovy"
   ],
   "declaredAbsence": {
     "symbol": "waveAbsentSymbolProbe",
     "note": "absence must be declared, never fabricated"
   },
   "hoverLine": 4,
-  "definitionLine": 4
+  "definitionLine": 5
 }

@@ -18,7 +18,7 @@
     "minCount": 1
   },
   "documentSymbols": [
-    "main"
+    "app_name"
   ],
   "declaredAbsence": {
     "symbol": "nonexistent_symbol_xyz",

@@ -12,7 +12,7 @@
     "symbol": "Greeter",
     "minLocations": 1
   },
-  "definitionLine": 12,
+  "definitionLine": 5,
   "references": {
     "symbol": "greet",
     "minCount": 1

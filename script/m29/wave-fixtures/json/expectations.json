@@ -16,7 +16,7 @@
     "minCount": 1
   },
   "documentSymbols": [
-    "main"
+    "$defs"
   ],
   "declaredAbsence": {
     "symbol": "waveAbsentSymbolProbe",

@@ -18,7 +18,7 @@
     "minCount": 1
   },
   "documentSymbols": [
-    "main"
+    "locals"
   ],
   "declaredAbsence": {
     "symbol": "nonexistent_symbol_xyz",

@@ -208,14 +208,44 @@ export async function executeWaveLeg(language: string): Promise<WaveLegResult> {
       assert("L2: hover renders the symbol", hoverText.includes(sym) || hover?.data?.name === sym, hoverText.slice(0, 120))
       assert("L2: hover carries the evidence tier", hover?.data?.tier !== undefined || hoverText.includes("evidence:"), hoverText.slice(0, 120))
 
-      const def = (await transport.request("textDocument/definition", { textDocument: { uri }, position: pos }))?.result
+      // L3 ASKS WHERE THE PACK SAYS TO ASK. Every pack declares its definition target
+      // separately (`definition.symbol` + `definitionLine`) because a wave pack hovers a
+      // CALL SITE and defines the DECLARATION — java hovers `greet` on line 14 and defines
+      // `Greeter` on line 6. This step used to send the definition and references requests
+      // to the HOVER position, so it asked "define the call to greet" and "does the call
+      // site have references". Measured: 19 packs declare a definitionLine that differs
+      // from hoverLine and 15 declare a different definition symbol, so for those the arm
+      // was judging a different question than the fixture was written to answer.
+      //
+      // toml shows the cost plainly: its hover target is the `[versions]` table header,
+      // which the analyzer stores as a `namespace` and reports as "not resolved — not a
+      // callable symbol", so a definition there cannot exist while the pack's real target
+      // (`groovy`, declared on line 5 and referenced by version.ref on line 10) has both.
+      // A SEPARATE TARGET IS USED ONLY WHEN THE PACK DECLARES ONE. Four packs (c, cpp, go,
+      // rust) name a `definition.symbol` but carry no `definitionLine` — they were written
+      // when L3 ignored both fields. Mixing a declared symbol with the hover line would ask
+      // for `Greeter` on the call-site line and fail a pack that is perfectly correct, so an
+      // omitted `definitionLine` means "no separate target": the hover position and symbol
+      // stay paired, exactly as before.
+      const hasSeparateTarget = typeof expectations.definitionLine === "number"
+      const defSymbol = hasSeparateTarget ? (expectations.definition?.symbol ?? sym) : sym
+      const defLineNo = hasSeparateTarget ? (expectations.definitionLine as number) : expectations.hoverLine
+      const defChar = hasSeparateTarget ? hoverCharacter(packDir, ext, defLineNo, defSymbol) : (pos.character as number)
+      assert(
+        "fixture: definition position derivable",
+        defChar !== null,
+        `definition symbol ${defSymbol} not on line ${defLineNo + 1}`,
+      )
+      const defPos = { line: defLineNo, character: defChar ?? 0 }
+
+      const def = (await transport.request("textDocument/definition", { textDocument: { uri }, position: defPos }))?.result
       const defLocs: any[] = Array.isArray(def) ? def : def ? [def] : []
       const defOk = def?.found === true || defLocs.some((d) => d?.range !== undefined || d?.line !== undefined || d?.location?.line !== undefined)
-      assert("L3: definition resolves", defOk, JSON.stringify(def ?? null).slice(0, 150))
+      assert("L3: definition resolves", defOk, `${defSymbol}@${defLineNo + 1}: ${JSON.stringify(def ?? null).slice(0, 130)}`)
 
-      const refs = (await transport.request("textDocument/references", { textDocument: { uri }, position: pos, context: { includeDeclaration: true } }))?.result
+      const refs = (await transport.request("textDocument/references", { textDocument: { uri }, position: defPos, context: { includeDeclaration: true } }))?.result
       const refList = Array.isArray(refs?.locations) ? refs.locations : Array.isArray(refs) ? refs : []
-      assert("L3: references non-empty", refList.length >= (expectations.references.minCount ?? 1), `got ${refList.length}`)
+      assert("L3: references non-empty", refList.length >= (expectations.references.minCount ?? 1), `${defSymbol}@${defLineNo + 1}: got ${refList.length}`)
 
       const docSym = (await transport.request("textDocument/documentSymbol", { textDocument: { uri } }))?.result
       const symList: any[] = Array.isArray(docSym) ? docSym : Array.isArray(docSym?.symbols) ? docSym.symbols : []
