@@ -28999,12 +28999,51 @@ async function main() {
     if (Object.keys(zeroTruthUnmeasured).length > 0) {
       carried.unmeasured = { ...((carried.unmeasured as object) ?? {}), ...zeroTruthUnmeasured }
     }
+    // A LANE THIS RUN MEASURED BUT REFUSED TO PIN CANNOT KEEP ASSERTING ITS OLD CLEAN
+    // ALLOWANCE. The merge below used to be `{...previous.counts, ...clean}`, so a lane the
+    // pin gate declined (it carries missing/unexplained — #870) simply kept whatever row it
+    // had, usually the `0/0` it earned on some earlier, cleaner tree. The next sweep then
+    // compared a lane with 4 unexplained rows against an allowance of zero and called it a
+    // REGRESSION, forever, with no way to green except `--update-baseline` — which is
+    // exactly the "widen the allowance" move that would bury the anomaly the refusal exists
+    // to protect.
+    //
+    // Measured on this tree: 41 of the baseline's 198 rows sat at `0/0` while the committed
+    // per-lane record said `pinned: false` with non-zero counts for that same lane. The two
+    // artifacts disagreed because only one of them was ever updated.
+    //
+    // The stale row is therefore REMOVED for every lane measured this run and not pinned,
+    // and the measured debt is RECORDED by name with its numbers — so the lane is neither
+    // scored against a false zero nor silently forgotten. This is the same shape the file
+    // already uses for `unmeasured` (a row that is not a floor) and it is what the lane
+    // record has been saying all along; the baseline now agrees with it.
+    const previousCounts: Record<string, any> = { ...(previous.counts ?? previous) }
+    const measuredNotPinned: Record<string, any> = {}
+    for (const entry of pinSkipped) {
+      const k = entry.slice(0, entry.indexOf(" ("))
+      // ONLY THE MEASURED-DEBT REFUSAL PRUNES. A dirty-corpus lane was skipped because its
+      // measurement is not trustworthy (`pinned tree could not be materialized`), so its old
+      // allowance is still the best record we have and is left untouched.
+      if (entry.endsWith("pinned tree could not be materialized)")) continue
+      const v = (current as any)[k] ?? (currentSecond as any)[k]
+      if (v === undefined) continue
+      delete previousCounts[k]
+      delete hashes[k]
+      measuredNotPinned[k] = {
+        missing: v.missing ?? 0,
+        unexplained: v.unexplained ?? 0,
+        heuristic: v.heuristic ?? 0,
+        sampleSetHash: v.sampleHash ?? null,
+        why: "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record.",
+      }
+    }
+    if (Object.keys(measuredNotPinned).length > 0) carried.measuredNotPinned = measuredNotPinned
     const merged = {
       samplePerLang: SAMPLE_PER_LANG,
       // #871 §1: the load context the pinned rows were measured under — a
       // later breach can now be told apart from a busy machine.
       loadContext: { loadAvgStart: runLoadAvgStart, loadAvgEnd: loadAvg1(), sliceCount: willBatch ? Math.ceil(lanes.length / BATCH_SIZE) : 1 },
-      counts: { ...(previous.counts ?? previous), ...clean },
+      counts: { ...previousCounts, ...clean },
       hashes,
       ...carried,
     }
