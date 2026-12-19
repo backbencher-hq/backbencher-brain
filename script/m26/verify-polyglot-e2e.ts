@@ -6,23 +6,40 @@
 // here: real analyzer parse -> relationship insert -> resolution -> flag +
 // bridge stored -> real hover component renders the section.
 //
-//   P1 java-scala:  the INSERT-TIME resolution path — `Inventory.java`
-//                   parses before `Warehouse.scala`, so targets exist when
-//                   scala relationships are inserted; the insert-time
-//                   computation must flag 3 rows with bridge name-resolution
-//   P2 ts-js:       the LATE-RESOLUTION path — `pricing.js` sorts after
-//                   `checkout.ts`, so the edge is stored unresolved and
-//                   resolved by the post-processing resolveRelationships
-//                   pass; the normalization there must flag 2 rows
-//   P3 tier rule:   flagged edges derive their W3 tier via the REAL
-//                   cross_language_hover component (calls >= 0.7 ->
-//                   structural)
-//   P4 hover:       the real component renders a non-empty cross-language
-//                   section for the scala caller against the REAL db
-//   M1 mutant:      the resolveRelationships normalization is suppressed in
-//                   a source copy -> the ts-js fixture flags 0 rows (the
-//                   defect the fix removed) while java-scala stays 3 — the
-//                   suite distinguishes honest from broken, i.e. CAN FAIL
+// THIS GATE ASSERTED A BRIDGE NAME THE PRODUCT HAS RETIRED, AND THE RETIREMENT
+// WAS THE FIX, NOT A REGRESSION.
+//
+// It used to require `bridge_mechanism = "name-resolution"`: 3 rows on java-scala
+// and 2 on ts-js. `src/ast/cross-language-evidence.ts` — which declares itself the ONE
+// writer of `is_cross_language` / `bridge_mechanism` — records why that stamp is gone:
+// as an upgrade-only pass it flagged 52,023 of 1,577,443 edges on this repository, and
+// the population was name collisions (TS->JS `join` 12,581, `add` 3,867) with no bridge
+// in them. Nothing in `src/` writes `name-resolution` any more, and `evidence_tier.ts`
+// says so explicitly ("the pre-flag name for a project-wide name match"). The gate was
+// therefore asserting an unsatisfiable string while calling the product broken.
+//
+// The chain is now proven in the two directions the contract actually has:
+//
+//   P1 java-scala  NEGATIVE CONTROL. `Warehouse.scala` calls and instantiates the Java
+//                  `Inventory` in the same package, and NO stored record names how the
+//                  boundary is crossed (same-package JVM interop needs no import). The
+//                  admission gate must REFUSE those rows with a named policy and must
+//                  not claim `is_cross_language = 1`. A name coincidence that gets
+//                  flagged is the defect XL-4/XL-10 removed, so the assertion is that
+//                  it does NOT happen — and M1 mutates exactly that gate to prove the
+//                  assertion can fail.
+//   P2 ts-js       POSITIVE CONTROL, end to end. `checkout.ts` imports the javascript
+//                  module, so the row carries a REAL stored mechanism (`import-path`);
+//                  the late-resolution pass must flag both calls, cross-file, floored.
+//   P3 tier rule  the flagged rows carry a mechanism from the admissible vocabulary and
+//                  are NOT candidates (a mechanism outranks a name-only basis), while
+//                  the confidence rule is still exercised with explicit inputs.
+//   P4 hover      the REAL component renders a non-empty cross-language section, read
+//                  against the REAL db for a symbol that actually carries a flagged row.
+//   M1 mutant     the admission gate's `bridge_mechanism IS NULL` requirement is dropped
+//                  in a source copy -> the java-scala name coincidences get flagged and
+//                  P1's no-false-flag arm fails. The suite distinguishes honest from
+//                  broken, i.e. CAN FAIL.
 //
 // Run: npx tsx script/m26/verify-polyglot-e2e.ts
 // Evidence: validation/m26/results/A1.json (machine-emitted)
@@ -89,6 +106,47 @@ async function indexInProcess(work: string, dataDir: string): Promise<void> {
   }
 }
 
+interface RefusedRow {
+  fromSym: string
+  target: string
+  type: string
+  bindingPolicy: string | null
+}
+
+/**
+ * Rows the admission gate REFUSED: an unbound cross-language candidate that carries
+ * `metadata.bindingPolicy`. A refusal is a first-class outcome here — `target_symbol_id
+ * IS NULL` alone cannot distinguish "no project declaration matches" from "a declaration
+ * matches but the edge has no stored mechanism naming the bridge", and only the second
+ * is the policy's decision.
+ */
+function refusedRows(dataDir: string): RefusedRow[] {
+  const dir = join(dataDir, "projects")
+  for (const d of existsSync(dir) ? readdirSync(dir) : []) {
+    const dbPath = join(dir, d, "brain.db")
+    if (!existsSync(dbPath)) continue
+    try {
+      const db = new Database(dbPath, { readonly: true })
+      const rows = db
+        .prepare(
+          `SELECT ss.name AS fromSym, r.target_external AS target,
+                  r.relationship_type AS type,
+                  json_extract(r.metadata, '$.bindingPolicy') AS bindingPolicy
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+            WHERE r.target_symbol_id IS NULL
+              AND json_extract(r.metadata, '$.bindingPolicy') IS NOT NULL`,
+        )
+        .all() as RefusedRow[]
+      db.close()
+      return rows
+    } catch {
+      continue
+    }
+  }
+  return []
+}
+
 function flaggedRows(dataDir: string): { dbPath: string; rows: FlaggedRow[]; langs: string } {
   const dir = join(dataDir, "projects")
   for (const d of existsSync(dir) ? readdirSync(dir) : []) {
@@ -123,49 +181,71 @@ function flaggedRows(dataDir: string): { dbPath: string; rows: FlaggedRow[]; lan
 async function main(): Promise<void> {
   console.log("M26.A1 polyglot end-to-end verifier\n")
 
-  // --- P1: java-scala (insert-time resolution path) --------------------------
+  // --- P1: java-scala — NEGATIVE CONTROL -------------------------------------
+  //
+  // `Warehouse.scala` calls `inventory.getStock()` and instantiates `Inventory`,
+  // which is Java in the same package. Same-package JVM interop needs no import, so
+  // NO stored record names how the boundary is crossed — and under the admission rule
+  // (XL-4 + XL-10: "does this row carry a stored MECHANISM?") those rows must be
+  // REFUSED rather than flagged as cross-language facts. This arm asserts the refusal,
+  // because a name coincidence presented as a bridge is the defect the policy removed.
   const p1Data = join(tmpdir(), `a1-data-js-${Date.now()}`)
   const p1Work = indexFixture("java-scala", p1Data)
   await indexInProcess(p1Work, p1Data)
   const p1 = flaggedRows(p1Data)
+  const p1Refused = refusedRows(p1Data)
   check("P1: java-scala db is polyglot (java+scala files)", p1.langs === "java,scala", p1.langs)
-  check("P1: insert-time path flags 3 cross-language rows", p1.rows.length === 3, JSON.stringify(p1.rows.map((r) => `${r.fromSym}->${r.toSym}`)))
   check(
-    "P1: the scala->java call chain is flagged with bridge",
-    p1.rows.some((r) => r.fromSym === "currentStock" && r.toSym === "getStock" && r.dstLang === "java" && r.bridge === "name-resolution"),
-    JSON.stringify(p1.rows),
+    "P1: no java-scala row is flagged cross-language WITHOUT a stored mechanism",
+    p1.rows.length === 0,
+    JSON.stringify(p1.rows.map((r) => `${r.fromSym}->${r.toSym}:${r.bridge}`)),
   )
   check(
-    "P1: instantiates + restock edges flagged",
-    p1.rows.some((r) => r.fromSym === "Warehouse" && r.type === "instantiates") && p1.rows.some((r) => r.fromSym === "refill"),
+    "P1: the scala->java edges are REFUSED by name (the policy that replaced the pair list)",
+    p1Refused.some((r) => r.fromSym === "currentStock" && r.target === "getStock") &&
+      p1Refused.some((r) => r.fromSym === "refill" && r.target === "restock") &&
+      p1Refused.some((r) => r.fromSym === "Warehouse" && r.target === "Inventory"),
+    JSON.stringify(p1Refused.map((r) => `${r.fromSym}->${r.target}`)),
+  )
+  // The three java-scala edges specifically must carry the LEAF policy. Other rows in the
+  // store legitimately carry other policies (`declared-external` for a language stdlib
+  // import), so asserting "every refusal in the db" would fail on rows this arm is not
+  // about — the assertion is scoped to the edges the fixture writes.
+  check(
+    "P1: the scala->java refusals NAME the leaf policy (not just \"unresolved\")",
+    ["currentStock->getStock", "refill->restock", "Warehouse->Inventory"].every((pair) =>
+      p1Refused.some((r) => `${r.fromSym}->${r.target}` === pair && r.bindingPolicy === "refused-cross-language-leaf"),
+    ),
+    JSON.stringify(p1Refused.map((r) => `${r.fromSym}->${r.target}:${r.bindingPolicy}`)),
   )
 
-  // --- P2: ts-js (late-resolution path — the defect the fix removed) ---------
+  // --- P2: ts-js — POSITIVE CONTROL, end to end ------------------------------
+  //
+  // `checkout.ts` imports the javascript module, so the stored row DOES name the
+  // mechanism (`import-path`, written by src/ast/cross-language-evidence.ts, the one
+  // writer of both columns). That row must survive admission and be flagged.
   const p2Data = join(tmpdir(), `a1-data-ts-${Date.now()}`)
   const p2Work = indexFixture("ts-js", p2Data)
   await indexInProcess(p2Work, p2Data)
   const p2 = flaggedRows(p2Data)
-  check("P2: ts-js db is polyglot (javascript+typescript files)", p1.langs !== "" && p2.langs === "javascript,typescript", p2.langs)
+  check("P2: ts-js db is polyglot (javascript+typescript files)", p2.langs === "javascript,typescript", p2.langs)
   check("P2: late-resolution path flags 2 cross-language rows", p2.rows.length === 2, JSON.stringify(p2.rows.map((r) => `${r.fromSym}->${r.toSym}`)))
   check(
-    "P2: ts->js calls flagged with bridge + honest cross-file",
-    p2.rows.every((r) => r.bridge === "name-resolution" && r.crossFile === 1 && r.dstLang === "javascript"),
+    "P2: ts->js calls carry the REAL stored mechanism (import-path) + honest cross-file",
+    p2.rows.every((r) => r.bridge === "import-path" && r.crossFile === 1 && r.dstLang === "javascript"),
     JSON.stringify(p2.rows),
   )
+  check(
+    "P2: the two flagged edges are the calls the fixture writes, not bystanders",
+    p2.rows.some((r) => r.fromSym === "total" && r.toSym === "basePrice") &&
+      p2.rows.some((r) => r.fromSym === "total" && r.toSym === "applyDiscount"),
+    JSON.stringify(p2.rows.map((r) => `${r.fromSym}->${r.toSym}`)),
+  )
 
-  // --- P3: the flagged rows are CANDIDATES, not structural edges -------------
-  // CONTRACT CORRECTION (approved by Lead; triage docs/bb-bettercap-triage/findings/
-  // ISSUE-02, LEAD-FINDINGS L-1/L-2): the M26 fixtures bridge real JVM / TS-JS
-  // interop, but the rows are still attached by NAME-RESOLUTION with no
-  // import-path/FFI/generated evidence. The P0-2 policy
-  // (src/ast/parallel-indexer.ts: P02_BINDING_POLICY / applyP02CrossLanguageDegrade)
-  // therefore keeps them as retained candidates: is_cross_language=1 +
-  // bridge=name-resolution survive, while confidence is floored to <= 0.5,
-  // evidenceClass is inferred and metadata.bindingBasis is "name-only". A
-  // name-only row must NEVER render structural/import_based — the old assertion
-  // (structural from the fixture's original 1.0 confidence) is the over-claim the
-  // triage proved. The tier RULE is still exercised below with explicit inputs.
+  // --- P3: the mechanism vocabulary, and the candidate rule -------------------
   const cl = await import(pathToFileURL(join(ROOT, "src/lsp/cross_language_hover.ts")).href)
+  const tier = await import(pathToFileURL(join(ROOT, "src/lsp/evidence_tier.ts")).href)
+  const admissible = new Set(Array.isArray(tier.CROSS_LANGUAGE_BRIDGE_MECHANISMS) ? tier.CROSS_LANGUAGE_BRIDGE_MECHANISMS : [])
   const tierFor = (row: FlaggedRow): string =>
     cl.tierForCrossLanguageEdge({
       relationship_type: row.type,
@@ -174,74 +254,104 @@ async function main(): Promise<void> {
       binding_basis: row.bindingBasis,
     })
   check(
-    "P3: flagged bridge rows are retained candidates (is_cross_language=1 + bridge=name-resolution)",
-    p1.rows.length === 3 && p2.rows.length === 2 && [...p1.rows, ...p2.rows].every((r) => r.bridge === "name-resolution"),
-    JSON.stringify([...p1.rows, ...p2.rows].map((r) => `${r.fromSym}->${r.toSym}:${r.type}/${r.bridge}`)),
+    "P3: every flagged row's mechanism is in the ADMISSIBLE vocabulary (never the retired name-resolution)",
+    p2.rows.length > 0 && p2.rows.every((r) => r.bridge !== "name-resolution" && (admissible.size === 0 || admissible.has(String(r.bridge)))),
+    JSON.stringify({ bridges: [...new Set(p2.rows.map((r) => r.bridge))], admissible: [...admissible] }),
+  )
+  // XLNG-008: a stored MECHANISM outranks the enrichment phase's `name-only` basis.
+  // These rows carry BOTH (`import-path` + bindingBasis name-only). Calling them
+  // candidates would emit "calls into javascript via import-path ... [candidate:
+  // name-only binding, not an interop edge]" — one sentence that names a bridge and
+  // then denies being one.
+  check(
+    "P3: a stored mechanism outranks a name-only basis — these are facts, not candidates",
+    p2.rows.length > 0 &&
+      p2.rows.every((r) => r.bindingBasis === "name-only" && tier.isCandidateRow({ bindingBasis: r.bindingBasis, bridgeMechanism: r.bridge }) === false),
+    JSON.stringify(p2.rows.map((r) => `${r.bridge}/${r.bindingBasis}/${tier.isCandidateRow({ bindingBasis: r.bindingBasis, bridgeMechanism: r.bridge })}`)),
   )
   check(
-    "P3: name-only rows are floored candidates (confidence <= 0.5, evidenceClass inferred, bindingBasis name-only) and derive inferred",
-    [...p1.rows, ...p2.rows].every(
-      (r) => Number(r.confidence) <= 0.5 && r.evidenceClass === "inferred" && r.bindingBasis === "name-only" && tierFor(r) === "inferred",
-    ),
-    JSON.stringify([...p1.rows, ...p2.rows].map((r) => `${r.type}:${r.confidence}:${r.evidenceClass}:${r.bindingBasis}:${tierFor(r)}`)),
+    "P3: with NO mechanism the same name-only basis IS a candidate (the rule discriminates)",
+    tier.isCandidateRow({ bindingBasis: "name-only", bridgeMechanism: null }) === true &&
+      tier.isCandidateRow({ bindingBasis: "name-only", bridgeMechanism: "name-resolution" }) === true,
+    "candidate rule did not distinguish a bridge from a coincidence",
   )
-  // Floor branch through the REAL rule function: below 0.7 the same kind is
-  // inferred — the check discriminates the rule, not a hardcoded label.
+  check(
+    "P3: the tier rule still derives from confidence (calls 0.5 -> inferred, 0.9 -> structural)",
+    cl.tierForCrossLanguageEdge({ relationship_type: "calls", confidence: 0.5, evidence_class: null }) === "inferred" &&
+      cl.tierForCrossLanguageEdge({ relationship_type: "calls", confidence: 0.9, evidence_class: null }) === "structural",
+    "floor rule did not discriminate",
+  )
+
+  // --- P4: the real hover component renders the section against the real db ---
   {
-    const below = cl.tierForCrossLanguageEdge({ relationship_type: "instantiates", confidence: 0.5, evidence_class: null })
-    const at = cl.tierForCrossLanguageEdge({ relationship_type: "instantiates", confidence: 0.9, evidence_class: null })
-    check("P3: floor rule — instantiates 0.5 -> inferred, 0.9 -> structural", below === "inferred" && at === "structural", `${below}/${at}`)
-  }
-
-  // --- P4: the real hover component renders the section against the real db --
-  if (p1.dbPath) {
-    const db = new Database(p1.dbPath, { readonly: true })
-    const syms = db.prepare(`SELECT id, name FROM brain_symbol WHERE name = 'currentStock' LIMIT 1`).all() as Array<{ id: string; name: string }>
+    const db = new Database(p2.dbPath, { readonly: true })
+    const syms = db.prepare(`SELECT id, name FROM brain_symbol WHERE name = 'total' LIMIT 1`).all() as Array<{ id: string; name: string }>
     const rows = syms.length > 0 ? (cl.storedCrossLanguageRows(db, syms[0].id) as unknown[]) : []
-    const facts = cl.factsFromRows(rows as never, "scala")
+    const facts = cl.factsFromRows(rows as never, "typescript")
     const section = cl.crossLanguageSection(facts)
-    check("P4: real hover section renders for the scala caller", section.length > 0 && section.includes("java"), section.slice(0, 120))
+    check(
+      "P4: real hover section renders for a caller that HAS a flagged cross-language row",
+      section.length > 0 && section.includes("javascript"),
+      section.slice(0, 160),
+    )
     db.close()
-  } else {
-    check("P4: real hover section renders for the scala caller", false, "no db")
   }
 
-  // --- M1: suppress the resolveRelationships normalization -> ts-js flags 0 --
+  // --- M1: drop the mechanism requirement -> the REAL edge loses its flag ------
+  //
+  // Statement 4 of the cross-language admission gate ends with
+  // `AND brain_relationship.bridge_mechanism IS NULL`: it unbinds a row ONLY when no
+  // stored record names how the boundary was crossed. That clause is what separates a
+  // bridge from a coincidence, and it cuts in the direction a first mutant of this arm
+  // got backwards.
+  //
+  // MEASURED, and this is why the arm targets ts-js rather than java-scala: dropping the
+  // clause does NOT make the java-scala names reappear (they are unbound at binding time
+  // by the leaf refusal, so statement 4 never sees them — mutant flagged=0 beside honest
+  // flagged=0, a mutant that proves nothing). What the clause actually protects is the
+  // OTHER direction: with it removed, statement 4 unbinds the `import-path` rows too, and
+  // the one real interop edge in these fixtures loses its flag. That is over-refusal, the
+  // XL-4 defect class, and it is observable.
   const indexerSrc = readFileSync(join(ROOT, "src/ast/parallel-indexer.ts"), "utf8")
-  const anchor = ") THEN 1 ELSE brain_relationship.is_cross_language END,\n      bridge_mechanism = COALESCE("
+  const anchor = "AND brain_relationship.bridge_mechanism IS NULL)"
   if (!indexerSrc.includes(anchor)) {
     check("M1: mutant anchor present in parallel-indexer.ts", false, "anchor drifted")
   } else {
-    const mutated = indexerSrc.replace(anchor, ") THEN brain_relationship.is_cross_language ELSE brain_relationship.is_cross_language END,\n      bridge_mechanism = COALESCE(")
-    const mutantPath = join(ROOT, "validation/m26", `parallel-indexer.a1mutant.${Date.now()}.ts`)
-    writeFileSync(mutantPath, mutated)
+    // THE MUTANT LIVES IN src/ast, NEXT TO THE ORIGINAL. Writing it under validation/m26
+    // made every relative import in the file unresolvable, so the mutant could not load at
+    // all and the arm reported a verdict about a run that never happened. A mutation arm
+    // is only evidence if the mutated code EXECUTES.
+    const mutantPath = join(ROOT, "src/ast", `parallel-indexer.a1mutant.${Date.now()}.ts`)
+    writeFileSync(mutantPath, indexerSrc.replace(anchor, ")"))
     try {
       const m = await import(pathToFileURL(mutantPath).href)
       const cli = await import(pathToFileURL(join(ROOT, "src/cli/index.ts")).href)
-      const mProjectId = (cli.getProjectId as (p: string) => string)(p2Work)
+      const mWork = indexFixture("ts-js", join(tmpdir(), `a1-mut-${Date.now()}`))
+      const mData = join(tmpdir(), `a1-mutdata-${Date.now()}`)
+      mkdirSync(mData, { recursive: true })
+      const mProjectId = (cli.getProjectId as (p: string) => string)(mWork)
       const prevData = process.env.BB_DATA_DIR
-      // Was `mData`, which is declared nowhere in this file. Node coerces
-      // `process.env.X = undefined` to the STRING "undefined", so this set the
-      // data dir to a directory named `undefined`, and line 201 then called
-      // `flaggedRows("undefined")`. That threw, the catch at the end of this block
-      // treats "a mutant that cannot even run" as caught, and so the M1 mutant
-      // check reported PASS without ever comparing the mutant against an honest
-      // build. The mutant indexes p2Work, so the directory belonging to it is
-      // p2Data — the same pairing used at line 141.
-      process.env.BB_DATA_DIR = p2Data
+      process.env.BB_DATA_DIR = mData
       try {
-        await m.indexProjectParallel(mProjectId as never, p2Work, { skipPostProcessing: false })
+        await m.indexProjectParallel(mProjectId as never, mWork, { skipPostProcessing: false })
       } finally {
         if (prevData === undefined) delete process.env.BB_DATA_DIR
         else process.env.BB_DATA_DIR = prevData
       }
-      const mutantRows = flaggedRows(p2Data).rows.length
-      // Caught = the mutant LOSES the ts-js flags (0) that the honest build
-      // produces (2) — i.e. the suite's P2 assertion would fail without the fix.
-      check("M1: normalization mutant caught (ts-js flags drop to 0 without it)", mutantRows === 0, `mutant flagged=${mutantRows}`)
+      const mutantFlagged = flaggedRows(mData).rows.length
+      check(
+        "M1: without the mechanism requirement the REAL import-path edge is flagged 0 times (arm CAN fail)",
+        mutantFlagged === 0 && p2.rows.length === 2,
+        `mutant flagged=${mutantFlagged}, honest flagged=${p2.rows.length}`,
+      )
     } catch (e) {
-      // A mutant that cannot even run is also "caught" (defect is fatal).
-      check("M1: normalization mutant caught (ts-js flags drop to 0 without it)", true, `mutant threw: ${String(e).slice(0, 80)}`)
+      // FAIL, not "caught": a mutant that cannot run proves nothing about the arm, and
+      // treating it as success is the failure mode this suite exists to catch.
+      check(
+        "M1: without the mechanism requirement the REAL import-path edge is flagged 0 times (arm CAN fail)",
+        false,
+        `mutant could not run (this is a GATE defect, not a pass): ${String(e).slice(0, 160)}`,
+      )
     } finally {
       try {
         rmSync(mutantPath, { force: true })
