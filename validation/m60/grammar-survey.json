@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "artifact": "grammar-survey",
   "milestone": "M60",
-  "generatedAt": "2026-11-04T04:18:37.077Z",
+  "generatedAt": "2026-12-19T05:29:20.818Z",
   "generator": "script/m60/build-grammar-survey.ts",
   "generatorMode": "cached-or-fetch",
-  "networkCalls": 9,
+  "networkCalls": 0,
   "role": "OBSERVATION, not a contract. The pin contract is validation/m14/grammar-pins.json, which owns bytes, surface and provenance; this file owns the UPSTREAM LANDSCAPE and is expected to change whenever anybody publishes a release.",
   "rulings": {
     "source": "validation/m60/grammar-adjudications.json — hand-authored; THIS file is generated and must never be hand-edited",
@@ -143,8 +143,8 @@
     "claimArtifactNotBoundToGrammar": 44,
     "claimArtifactGrammarHashMismatch": 0,
     "declaredSha256Mismatch": 0,
-    "noF5OrF10Guard": 16,
-    "notRebuildableFromRepo": 21,
+    "noF5OrF10Guard": 5,
+    "notRebuildableFromRepo": 20,
     "authoredRulings": 4,
     "rulingsApplied": 4,
     "orphanedRulings": 0
@@ -212,29 +212,17 @@
     "claimArtifactGrammarHashMismatch": [],
     "declaredSha256Mismatch": [],
     "noF5OrF10Guard": [
-      "graphql",
       "hcl",
-      "lua",
-      "matlab",
-      "nim",
-      "perl",
-      "protobuf",
-      "r",
       "sass",
-      "sql",
       "terraform",
       "tsx",
-      "vb",
-      "vba",
-      "xml",
-      "yaml"
+      "vb"
     ],
     "notRebuildableFromRepo": [
       "bash",
       "clean",
       "csharp",
       "erlang",
-      "go",
       "java",
       "javascript",
       "json",
@@ -304,7 +292,7 @@
         "present": true,
         "sha256": "f55f3f6c780e79fadd929af5ec254b3ef92d8cc455044cca62c7585edb821604",
         "bytes": 1405135,
-        "mtime": "2026-09-26T18:12:38.081Z",
+        "mtime": "2026-12-02T04:32:52.280Z",
         "chain": [
           "tree-sitter-bash/tree-sitter-bash.wasm"
         ]
@@ -942,7 +930,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/bash-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.207Z",
+          "artifactMtime": "2026-11-16T00:30:51.777Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "fsharp",
           "revision": "22a8a5dcc724",
@@ -970,7 +958,12 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "otp:bash": {
+            "eitherPct": 5.063,
+            "sampleDigest": "211314411084e991"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -1024,7 +1017,7 @@
         "present": true,
         "sha256": "f9a2d771d989495b3211b5e24672509fa11a9279793209a1f1de2803d9ddd5b7",
         "bytes": 650175,
-        "mtime": "2026-09-26T20:41:32.443Z",
+        "mtime": "2026-12-02T04:32:52.284Z",
         "chain": [
           "tree-sitter-c/tree-sitter-c.wasm"
         ]
@@ -1416,7 +1409,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/c-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.035Z",
+          "artifactMtime": "2026-11-16T00:30:51.778Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "jq",
           "revision": "41b8edfe5437",
@@ -1456,12 +1449,12 @@
         },
         "f10Floors": {
           "sqlite:c": {
-            "eitherPct": 57.803,
-            "sampleDigest": "cef7a60c8e8e204d"
+            "eitherPct": 57.983,
+            "sampleDigest": "e85f31d73682080c"
           },
           "jq:c": {
-            "eitherPct": 34.211,
-            "sampleDigest": "3e7d968ab5d19000"
+            "eitherPct": 35.065,
+            "sampleDigest": "b2dd48ebda7dd93e"
           }
         }
       },
@@ -1498,13 +1491,8 @@
         "rebuild": null,
         "declaredFromCensus": false,
         "sha256": "001361f63df7d8bfbb1a17ca746fa3555f395e462a3d6bd168414bd4c8a8feea",
-        "sha256File": "script/m14/spec/clean-completeness.superseded-e7c9819f4.json",
+        "sha256File": "script/m14/spec/clean-completeness.json",
         "sources": [
-          {
-            "file": "script/m14/spec/clean-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-clean.wasm v1.2.8 (wasm sha256 001361f63df7d8bfbb1a17ca746fa3555f395e462a3d6bd168414bd4c8a8feea; grammar source ishaq2321/tree-sitter-clean v1.2.8 @ 7dfe6d12b5cba14b64c4358558c1d409a9a4f434, published to npm, crates.io and PyPI — reviews/clean/m14-0-clean-completeness.md)"
-          },
           {
             "file": "script/m14/spec/clean-completeness.json",
             "field": "grammar",
@@ -1513,7 +1501,7 @@
           {
             "file": "docs/analyzers/clean.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-clean` **v1.2.8** (authored by the project owner; pinned `wasm/tree-sitter-clean.wasm` rebuilt from `tree-sitter-clean@7dfe6d12` release v1.2.8, published 2026-09-30 to npm, crates.io and PyPI — the prior v1.2.7 adoption is recorded in `reviews/m60-clean-grammar-127-adjudication.md`). The pin is recorded in `validation/m14/grammar-pins.json` (sha256 `001361f63d…`, 6,791,209 B; round record `reviews/functional-family/m60-grammar-pins.md`). Two facts govern how that hash may be used. **npm's `tree-sitter-clean@1.2.8` publishes `grammar.js` / `scanner.c` / `grammar.json` / `node-types.json` but no wasm**, so the wired bytes are not claimed to be hash-matched to a published artifact. And **a `tree-sitter build --wasm` is not byte-deterministic** — two consecutive builds of one `parser.c` at v1.2.8 produced different sha256s — so the hash pins the bytes in this tree, not a function of the source. What a consumer can require is the reproducible part: the id-order, type-set and field-set digests in the same block, measured through web-tree-sitter 0.25.9."
+            "raw": "- Parser: `tree-sitter-clean` **v1.2.8** (authored by the project owner; pinned `wasm/tree-sitter-clean.wasm` rebuilt from `tree-sitter-clean@7dfe6d12` release v1.2.8, published 2026-09-30 to npm, crates.io and PyPI — the prior v1.2.7 adoption is recorded in `reviews/m60-clean-grammar-127-adjudication.md`). The pin is recorded in `validation/m14/grammar-pins.json` (sha256 `001361f63d…`, 6,791,209 B; verifier `script/m14/verify-grammar-pins.ts`; the round record `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree). Two facts govern how that hash may be used. **npm's `tree-sitter-clean@1.2.8` publishes `grammar.js` / `scanner.c` / `grammar.json` / `node-types.json` but no wasm**, so the wired bytes are not claimed to be hash-matched to a published artifact. And **a `tree-sitter build --wasm` is not byte-deterministic** — two consecutive builds of one `parser.c` at v1.2.8 produced different sha256s — so the hash pins the bytes in this tree, not a function of the source. What a consumer can require is the reproducible part: the id-order, type-set and field-set digests in the same block, measured through web-tree-sitter 0.25.9."
           }
         ]
       },
@@ -1522,7 +1510,7 @@
         "present": true,
         "sha256": "001361f63df7d8bfbb1a17ca746fa3555f395e462a3d6bd168414bd4c8a8feea",
         "bytes": 6791209,
-        "mtime": "2026-10-02T04:58:43.161Z",
+        "mtime": "2026-12-02T04:32:52.353Z",
         "chain": [
           "tree-sitter-clean/tree-sitter-clean.wasm"
         ]
@@ -1747,7 +1735,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/clean-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.083Z",
+          "artifactMtime": "2026-11-16T00:30:51.779Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "clean-stdlib",
           "revision": "6971a8af309b",
@@ -1785,7 +1773,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "Clyde:clean": {
+            "eitherPct": 14.679,
+            "sampleDigest": "5a098308ffd09f07"
+          },
+          "clean-stdlib:clean": {
+            "eitherPct": 1.351,
+            "sampleDigest": "191a8a3276090a11"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -1839,7 +1836,7 @@
         "present": true,
         "sha256": "90f8866b74d04e1643ed73cce25720c732df2aaa38b45da9dcc773bae8181c27",
         "bytes": 91957,
-        "mtime": "2026-09-26T18:12:38.173Z",
+        "mtime": "2026-12-02T04:32:52.355Z",
         "chain": [
           "tree-sitter-clojure/tree-sitter-clojure.wasm"
         ]
@@ -2084,7 +2081,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/clojure-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.087Z",
+          "artifactMtime": "2026-11-16T00:30:51.779Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "clojure",
           "revision": "2cea69253b9e",
@@ -2185,7 +2182,7 @@
         "present": true,
         "sha256": "0821b6f64ea5444e8c79d1f4362b1a19d3e9ba5b406a8c371082454d81a71a6b",
         "bytes": 3520521,
-        "mtime": "2026-10-02T05:14:35.114Z",
+        "mtime": "2026-12-02T04:32:52.388Z",
         "chain": [
           "tree-sitter-cpp/tree-sitter-cpp.wasm"
         ]
@@ -2573,7 +2570,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/cpp-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.089Z",
+          "artifactMtime": "2026-11-16T00:30:51.781Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "zig",
           "revision": "738d2be9d6b6",
@@ -2614,11 +2611,11 @@
         "f10Floors": {
           "fmt:cpp": {
             "eitherPct": 52.778,
-            "sampleDigest": "9ead203f49487775"
+            "sampleDigest": "6b5f10f785ea9b17"
           },
           "nlohmann-json:cpp": {
-            "eitherPct": 31.5,
-            "sampleDigest": "37598684f01e21c6"
+            "eitherPct": 31.25,
+            "sampleDigest": "bcfbce76355317f1"
           }
         }
       },
@@ -2663,14 +2660,9 @@
             "raw": "tree-sitter-c_sharp.wasm"
           },
           {
-            "file": "script/m14/spec/csharp-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-c_sharp.wasm"
-          },
-          {
             "file": "docs/analyzers/csharp.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-c-sharp` **v0.23.5** (WASM in `wasm/tree-sitter-c_sharp.wasm`; also mirrored to `~/.bb/wasm`)"
+            "raw": "- Parser: the pinned **`wasm/tree-sitter-c_sharp.wasm`** — `sha256 6f69e1cae44e1c32…`, **239 named node types over 533 ids**, resolved at `engine.ts:1210` (the wasm lookup; the grammar NAME is at `engine.ts:320`). **The upstream package version (`v0.23.5`, quoted in the M12.07 notes below) is NOT pinned in this tree**: there is no `tree-sitter-c-sharp` dependency and no version registry, so the artifact digest is the identifier a reader can actually check. The served build's own node-type names are enumerated in `validation/m14/measurements/csharp-grammar-nodes.json`, regenerated with `bun script/m14/grammar-node-inventory.ts csharp`."
           }
         ]
       },
@@ -2679,7 +2671,7 @@
         "present": true,
         "sha256": "6f69e1cae44e1c32c1eccc170dc5a9778fb94ff716f71113fe1f8c4299aa2f40",
         "bytes": 5350581,
-        "mtime": "2026-09-26T18:12:38.121Z",
+        "mtime": "2026-12-02T04:32:52.313Z",
         "chain": [
           "tree-sitter-c-sharp/tree-sitter-c_sharp.wasm"
         ]
@@ -2768,7 +2760,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/csharp-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.123Z",
+          "artifactMtime": "2026-11-16T00:30:51.781Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "roslyn",
           "revision": "73241b4beacc",
@@ -2858,11 +2850,6 @@
             "raw": "tree-sitter-css.wasm"
           },
           {
-            "file": "script/m14/spec/css-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-css.wasm"
-          },
-          {
             "file": "docs/analyzers/css.md",
             "field": "Parser:",
             "raw": "- Parser: `tree-sitter-css` **0.25.0** (npm, published 2025-09-28 — upgraded from the previously pinned grammar in this milestone; `stylesheet` → `rule_set`/`media_statement`/`keyframes_statement`/`at_rule`/ `import_statement` tree; `selectors` → `class_selector`/`id_selector`/ `tag_name`/`descendant_selector`/`attribute_selector`/ `pseudo_class_selector`/`pseudo_element_selector`; `declaration` → `property_name` + value nodes; `nesting_selector` for `&`)"
@@ -2874,7 +2861,7 @@
         "present": true,
         "sha256": "e3ef97f902f804b733662853a5aca3a24eb1618ebcde282fcc8caf18b150d0c2",
         "bytes": 156495,
-        "mtime": "2026-09-27T22:36:32.706Z",
+        "mtime": "2026-12-02T04:32:52.389Z",
         "chain": [
           "tree-sitter-css/tree-sitter-css.wasm"
         ]
@@ -3149,7 +3136,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/css-corpus-errors.json",
-          "artifactMtime": "2026-09-26T23:59:27.699Z",
+          "artifactMtime": "2026-11-16T00:30:51.781Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "svelte",
           "revision": "26786e929858",
@@ -3187,7 +3174,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "svelte:css": {
+            "eitherPct": 6.452,
+            "sampleDigest": "3bf679c38a434d71"
+          },
+          "grails-core:css": {
+            "eitherPct": 1.571,
+            "sampleDigest": "b709bf9a3c9dd1a8"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -3230,11 +3226,6 @@
             "raw": "tree-sitter-dart (pinned wasm/tree-sitter-dart.wasm)"
           },
           {
-            "file": "script/m14/spec/dart-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-dart (pinned wasm/tree-sitter-dart.wasm)"
-          },
-          {
             "file": "docs/analyzers/dart.md",
             "field": "Parser:",
             "raw": "- Parser: `tree-sitter-dart` **rebuilt from upstream master** (`UserNobody14/tree-sitter-dart` `be07cf7`, 2026-07-06; WASM at `wasm/tree-sitter-dart.wasm`, loaded by `engine.ts` via `resolveWasm`). The previously pinned grammar predated Dart 3 class modifiers (`abstract final class`, `sealed`, `base`, `interface class`) and errored on **302/400 (75.5%)** of the flutter corpus sample; the upgraded grammar parses **0/400** files with zero ERROR nodes (0 crashes, 0 timeouts)."
@@ -3246,7 +3237,7 @@
         "present": true,
         "sha256": "7d05aa385f3b59a6fa9c10263c1cbabcd002ca5d0880b8b9cd61b3db169d98f1",
         "bytes": 1158738,
-        "mtime": "2026-09-26T18:12:38.204Z",
+        "mtime": "2026-12-02T04:32:52.394Z",
         "chain": [
           "tree-sitter-dart/tree-sitter-dart.wasm"
         ]
@@ -3585,7 +3576,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/dart-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.160Z",
+          "artifactMtime": "2026-11-16T00:30:51.782Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "dart-http",
           "revision": "92b20d125ffc",
@@ -3609,7 +3600,7 @@
               "missingFiles": 0,
               "eitherPct": 0,
               "emptyFiles": 0,
-              "sampleDigest": "a0e1923e2720e578"
+              "sampleDigest": "2f21397bae2265aa"
             },
             {
               "lane": "dart-http:dart",
@@ -3626,7 +3617,7 @@
         "f10Floors": {
           "sampleapp:dart": {
             "eitherPct": 0,
-            "sampleDigest": "98ad89b2dd62526a"
+            "sampleDigest": "2f21397bae2265aa"
           },
           "dart-http:dart": {
             "eitherPct": 0,
@@ -3677,7 +3668,7 @@
           {
             "file": "docs/analyzers/elixir.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-elixir` **v0.3.5** (pinned `wasm/tree-sitter-elixir.wasm`, sha256 `ed99093c…`; **swapped in** by the 2026-09-26 grammar-pin round — the incumbent 2024 prebuilt was byte-identical to tree-sitter-wasms@0.1.13's build and carried one legacy anonymous token, `^^`, under which `x = ^^y` parsed into an ERROR node while v0.3.5 parses it cleanly, and the two builds produce identical trees on 773/773 corpus files; the npm tarball's source is vendored in `grammars/tree-sitter-elixir/`. Registry: `validation/m14/grammar-pins.json`; round: `reviews/functional-family/m60-grammar-pins.md`. `source` → `call` (identifier target) tree: `defmodule`/`def`/`defp`/`defmacro`/ `defprotocol`/`defimpl`/`defstruct`/`use`/`import`/`alias`/`require` are all calls whose first child is the keyword identifier; module attributes are `unary_operator` (`@` + call); struct literals are `map` nodes with a `struct` child; pipelines are `binary_operator` (`|>`); function bodies are `do_block` or single-line `do:` keyword pairs)"
+            "raw": "- Parser: `tree-sitter-elixir` **v0.3.5** (pinned `wasm/tree-sitter-elixir.wasm`, sha256 `ed99093c…`; **swapped in** by the 2026-09-26 grammar-pin round — the incumbent 2024 prebuilt was byte-identical to tree-sitter-wasms@0.1.13's build and carried one legacy anonymous token, `^^`, under which `x = ^^y` parsed into an ERROR node while v0.3.5 parses it cleanly, and the two builds produce identical trees on 773/773 corpus files; the npm tarball's source is vendored in `grammars/tree-sitter-elixir/`. Registry: `validation/m14/grammar-pins.json`; verifier: `script/m14/verify-grammar-pins.ts`. (The round record `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree — reported to the lead rather than invented here.) `source` → `call` (identifier target) tree: `defmodule`/`def`/`defp`/`defmacro`/ `defprotocol`/`defimpl`/`defstruct`/`use`/`import`/`alias`/`require` are all calls whose first child is the keyword identifier; module attributes are `unary_operator` (`@` + call); struct literals are `map` nodes with a `struct` child; pipelines are `binary_operator` (`|>`); function bodies are `do_block` or single-line `do:` keyword pairs)"
           }
         ]
       },
@@ -3686,7 +3677,7 @@
         "present": true,
         "sha256": "ed99093c548c12d43f7e337fd3440e9e2daa2ec671a5e29aadb6c6dcb2232a62",
         "bytes": 1412267,
-        "mtime": "2026-08-14T02:47:45.745Z",
+        "mtime": "2026-12-02T04:32:52.401Z",
         "chain": [
           "tree-sitter-elixir/tree-sitter-elixir.wasm"
         ]
@@ -3931,7 +3922,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/elixir-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.194Z",
+          "artifactMtime": "2026-11-16T00:30:51.782Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "elixir",
           "revision": "024beb1bfcca",
@@ -4024,7 +4015,7 @@
           {
             "file": "docs/analyzers/erlang.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-erlang` (pinned `wasm/tree-sitter-erlang.wasm`, sha256 `8d20d814…`; the wired bytes are byte-identical to `@lumis-sh/wasm-erlang@0.26.0`, whose metadata names WhatsApp/tree-sitter-erlang v0.15.0 at rev `f21023bb` built with tree-sitter 0.26. The M12.24 A/B on the corpus had found 11 vs 11 grammar-error files, 0 fixed, 0 regressed — no swap; upstream has moved past v0.15.0, but no newer source or build is obtainable offline, so that upgrade is not claimed, and npm's tree-sitter-erlang is a `0.0.1-security` placeholder with no build. Registry: `validation/m14/grammar-pins.json`; round: `reviews/functional-family/m60-grammar-pins.md`. Tree: `-module`/`-export`/`-import`/`-include`/`-include_lib`/`-behaviour`/ `-define`/`-record`/`-type` are `attribute` nodes; functions are `fun_decl` → `function_clause` → `expr_args` + `clause_body` (a NEW `fun_decl` opens at every semicolon-separated clause, so merging clauses into one symbol is the analyzer's job — measured 2026-09-25); calls are `call` (`Module:func(...)` → `remote` → `remote_module` (atom) + the function `atom`; local calls are `call` with a bare `atom` callee); `#state{...}` construction is `record_expr`, `State#state{...}` update is `record_update_expr`, `State#state.q` access is `record_field_expr` (all three distinct node types); `receive ... end` is `receive_expr` with optional `receive_after`; the `!` send operator parses as `binary_op_expr` (the `send_expression` branch never fires in this grammar))"
+            "raw": "- Parser: `tree-sitter-erlang` (pinned `wasm/tree-sitter-erlang.wasm`, sha256 `8d20d814…`; the wired bytes are byte-identical to `@lumis-sh/wasm-erlang@0.26.0`, whose metadata names WhatsApp/tree-sitter-erlang v0.15.0 at rev `f21023bb` built with tree-sitter 0.26. The M12.24 A/B on the corpus had found 11 vs 11 grammar-error files, 0 fixed, 0 regressed — no swap; upstream has moved past v0.15.0, but no newer source or build is obtainable offline, so that upgrade is not claimed, and npm's tree-sitter-erlang is a `0.0.1-security` placeholder with no build. Registry: `validation/m14/grammar-pins.json`; verifier: `script/m14/verify-grammar-pins.ts`. (The round record `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree — reported to the lead rather than invented here.) Tree: `-module`/`-export`/`-import`/`-include`/`-include_lib`/`-behaviour`/ `-define`/`-record`/`-type` are `attribute` nodes; functions are `fun_decl` → `function_clause` → `expr_args` + `clause_body` (a NEW `fun_decl` opens at every semicolon-separated clause, so merging clauses into one symbol is the analyzer's job — measured 2026-09-25); calls are `call` (`Module:func(...)` → `remote` → `remote_module` (atom) + the function `atom`; local calls are `call` with a bare `atom` callee); `#state{...}` construction is `record_expr`, `State#state{...}` update is `record_update_expr`, `State#state.q` access is `record_field_expr` (all three distinct node types); `receive ... end` is `receive_expr` with optional `receive_after`; the `!` send operator parses as `binary_op_expr` …[truncated]"
           }
         ]
       },
@@ -4033,7 +4024,7 @@
         "present": true,
         "sha256": "8d20d814b7ad9b6991212ea7b334bc6eb3d71cc7209f0c1f43765885bd2b69e6",
         "bytes": 401807,
-        "mtime": "2026-09-26T18:12:38.218Z",
+        "mtime": "2026-12-02T04:32:52.405Z",
         "chain": [
           "tree-sitter-erlang/tree-sitter-erlang.wasm",
           "@lumis-sh/wasm-erlang/tree-sitter-erlang.wasm"
@@ -4171,7 +4162,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/erlang-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.195Z",
+          "artifactMtime": "2026-11-16T00:30:51.782Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "otp",
           "revision": "9e84d463ac3d",
@@ -4258,12 +4249,7 @@
           {
             "file": "script/m14/spec/fsharp-completeness.json",
             "field": "grammar",
-            "raw": "tree-sitter-fsharp.wasm sha256 16cb8779a76bf127497a601cc6b7a546d78a5f44aef27ce6d6120339d53d5c0e, 12,613,928 B — a local rebuild of ionide/tree-sitter-fsharp v0.3.11 plus exactly `module_val_declaration` and `nullable_type` (pin: validation/m14/grammar-pins.json; round: reviews/functional-family/m60-grammar-pins.md). The surfaces below were measured, not read off the grammar: validation/m14/results/fsharp-shape-census.json (a deterministic 120-file draw of .fs/.fsi >= 1KB under the fsharp corpus, every node type counted, subtree shapes dumped for the constructs the oracle must read)."
-          },
-          {
-            "file": "script/m14/spec/fsharp-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-fsharp.wasm sha256 16cb8779a76bf127497a601cc6b7a546d78a5f44aef27ce6d6120339d53d5c0e, 12,613,928 B — a local rebuild of ionide/tree-sitter-fsharp v0.3.11 plus exactly `module_val_declaration` and `nullable_type` (pin: validation/m14/grammar-pins.json; round: reviews/functional-family/m60-grammar-pins.md). The surfaces below were measured, not read off the grammar: validation/m14/results/fsharp-shape-census.json (a deterministic 120-file draw of .fs/.fsi >= 1KB under the fsharp corpus, every node type counted, subtree shapes dumped for the constructs the oracle must read)."
+            "raw": "tree-sitter-fsharp.wasm sha256 16cb8779a76bf127497a601cc6b7a546d78a5f44aef27ce6d6120339d53d5c0e, 12,613,928 B — a local rebuild of ionide/tree-sitter-fsharp v0.3.11 plus exactly `module_val_declaration` and `nullable_type` (pin: validation/m14/grammar-pins.json; round: reviews/functional-family/m60-grammar-pins.md). The surfaces below were measured, not read off the grammar: validation/m14/results/archive/fsharp-shape-census.json (a deterministic 120-file draw of .fs/.fsi >= 1KB under the fsharp corpus, every node type counted, subtree shapes dumped for the constructs the oracle must read)."
           },
           {
             "file": "docs/analyzers/fsharp.md",
@@ -4277,7 +4263,7 @@
         "present": true,
         "sha256": "16cb8779a76bf127497a601cc6b7a546d78a5f44aef27ce6d6120339d53d5c0e",
         "bytes": 12613928,
-        "mtime": "2026-09-27T00:33:54.601Z",
+        "mtime": "2026-12-02T04:32:52.469Z",
         "chain": [
           "tree-sitter-fsharp/tree-sitter-fsharp.wasm"
         ]
@@ -4535,7 +4521,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/fsharp-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.237Z",
+          "artifactMtime": "2026-11-16T00:30:51.782Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "fsharp",
           "revision": "22a8a5dcc724",
@@ -4560,10 +4546,29 @@
               "eitherPct": 19.25,
               "emptyFiles": 0,
               "sampleDigest": "d087c19c8326daea"
+            },
+            {
+              "lane": "FSharp.Data:fsharp",
+              "which": "second",
+              "files": 135,
+              "errorFiles": 5,
+              "missingFiles": 7,
+              "eitherPct": 5.926,
+              "emptyFiles": 1,
+              "sampleDigest": "154691243550ab8b"
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "fsharp:fsharp": {
+            "eitherPct": 19.25,
+            "sampleDigest": "d087c19c8326daea"
+          },
+          "FSharp.Data:fsharp": {
+            "eitherPct": 5.926,
+            "sampleDigest": "154691243550ab8b"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -4620,9 +4625,9 @@
       "shipped": {
         "file": "tree-sitter-go.wasm",
         "present": true,
-        "sha256": "9963ca89b616eaf04b08a43bc1fb0f07b85395bec313330851f1f1ead2f755b6",
-        "bytes": 235957,
-        "mtime": "2026-09-26T18:12:38.327Z",
+        "sha256": "cc55ee8a3579e03a1b94e5371f92f6a5c92045308ee633c25360ab7789573a08",
+        "bytes": 212660,
+        "mtime": "2026-12-02T04:32:52.498Z",
         "chain": [
           "tree-sitter-go/tree-sitter-go.wasm"
         ]
@@ -5082,7 +5087,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/go-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.238Z",
+          "artifactMtime": "2026-11-16T00:30:51.782Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "go-tools",
           "revision": "bf54bcd2f14a",
@@ -5102,9 +5107,9 @@
               "lane": "go-tools:go",
               "which": "primary",
               "files": 400,
-              "errorFiles": 8,
-              "missingFiles": 2,
-              "eitherPct": 2,
+              "errorFiles": 6,
+              "missingFiles": 0,
+              "eitherPct": 1.5,
               "emptyFiles": 0,
               "sampleDigest": "25b3ce0a1d85aa8d"
             },
@@ -5122,7 +5127,7 @@
         },
         "f10Floors": {
           "go-tools:go": {
-            "eitherPct": 2,
+            "eitherPct": 1.5,
             "sampleDigest": "25b3ce0a1d85aa8d"
           },
           "terraform:go": {
@@ -5137,8 +5142,8 @@
         "f1GrammarAudit": true
       },
       "source": {
-        "vendored": null,
-        "rebuildable": false
+        "vendored": "grammars/tree-sitter-go",
+        "rebuildable": true
       }
     },
     {
@@ -5183,7 +5188,7 @@
         "present": true,
         "sha256": "f988e0a0c38e27493ff345382f004ac5fd6c5b7525f55af718406b90401bf6c4",
         "bytes": 58115,
-        "mtime": "2026-09-29T05:29:18.134Z",
+        "mtime": "2026-12-02T04:32:52.499Z",
         "chain": [
           "tree-sitter-graphql/tree-sitter-graphql.wasm"
         ]
@@ -5320,7 +5325,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/graphql-corpus-errors.json",
-          "artifactMtime": "2026-10-03T10:40:16.547Z",
+          "artifactMtime": "2026-11-16T00:30:51.783Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "graphql_js",
           "revision": "9c2450184846",
@@ -5335,13 +5340,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "gql-graphql-platform:graphql",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 29,
+              "missingFiles": 5,
+              "eitherPct": 7.5,
+              "emptyFiles": 0,
+              "sampleDigest": "2241dee74b9e2c31"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "gql-graphql-platform:graphql": {
+            "eitherPct": 7.5,
+            "sampleDigest": "2241dee74b9e2c31"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -5396,7 +5417,7 @@
         "present": true,
         "sha256": "f1e68cb398e63f3498c63b1675bb65496a33bd194efb65ec461bb3f589cece04",
         "bytes": 4388255,
-        "mtime": "2026-10-02T05:14:35.135Z",
+        "mtime": "2026-12-02T04:32:52.551Z",
         "chain": [
           "tree-sitter-groovy/tree-sitter-groovy.wasm"
         ]
@@ -5710,7 +5731,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/groovy-corpus-errors.json",
-          "artifactMtime": "2026-10-02T04:38:41.239Z",
+          "artifactMtime": "2026-11-16T00:30:51.784Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "grails-core",
           "revision": "a83f87480e0c",
@@ -5796,11 +5817,6 @@
         "sha256File": null,
         "sources": [
           {
-            "file": "script/m14/spec/haskell-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-haskell.wasm"
-          },
-          {
             "file": "script/m14/spec/haskell-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-haskell.wasm"
@@ -5808,7 +5824,7 @@
           {
             "file": "docs/analyzers/haskell.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-haskell` **v0.23.1** (pinned `wasm/tree-sitter-haskell.wasm`, sha256 `37a6b07b…`; the wired bytes are **byte-identical** to the wasm published in npm tree-sitter-haskell 0.23.1 — the newest release of a dormant grammar — and that tarball's source is vendored in `grammars/tree-sitter-haskell/`; the M12.26 A/B on the corpus agreed: 7 vs 7 grammar-error files, 0 fixed, 0 regressed. Registry: `validation/m14/grammar-pins.json`; round: `reviews/functional-family/m60-grammar-pins.md`. Tree: `header` → `module`/`module_id` (dotted names assemble from chained `module_id` children) + `exports`; imports are `import` nodes with `module` + `import_list` (+ `qualified`/`hiding`/`as` tokens); `data_type` wraps `data_constructors` → `data_constructor` → `prefix` (→ `constructor`) or `record` (→ `constructor` + `fields` → `field` → `field_name`); `newtype` has `newtype_constructor`; `deriving` → `tuple` → `name`; `class` → `context` (superclasses) + `name` + `class_declarations`; `instance` → `name` (class) + `type_patterns` → `parens` → `apply` (target type) + `instance_declarations`; top-level declarations are `function`/`bind` nodes (first child `variable` = name, then `patterns` + `match` body); calls are `apply` nodes whose head is `variable` (local) or `qualified` (→ `module` with trailing dot + `variable`); constructor application heads are `constructor`; where/let locals live under `local_binds`; do-notation binds are `bind` nodes with a `<-` child; guards are `guards` nodes; if is `conditional`; case branches are `alternative` under `case`.)"
+            "raw": "- Parser: `tree-sitter-haskell` **v0.23.1** (pinned `wasm/tree-sitter-haskell.wasm`, sha256 `37a6b07b…`; the wired bytes are **byte-identical** to the wasm published in npm tree-sitter-haskell 0.23.1 — the newest release of a dormant grammar — and that tarball's source is vendored in `grammars/tree-sitter-haskell/`; the M12.26 A/B on the corpus agreed: 7 vs 7 grammar-error files, 0 fixed, 0 regressed. Registry: `validation/m14/grammar-pins.json`; verifier: `script/m14/verify-grammar-pins.ts`. (The round record `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree — reported to the lead rather than invented here.) Tree: `header` → `module`/`module_id` (dotted names assemble from chained `module_id` children) + `exports`; imports are `import` nodes with `module` + `import_list` (+ `qualified`/`hiding`/`as` tokens); `data_type` wraps `data_constructors` → `data_constructor` → `prefix` (→ `constructor`) or `record` (→ `constructor` + `fields` → `field` → `field_name`); `newtype` has `newtype_constructor`; `deriving` → `tuple` → `name`; `class` → `context` (superclasses) + `name` + `class_declarations`; `instance` → `name` (class) + `type_patterns` → `parens` → `apply` (target type) + `instance_declarations`; top-level declarations are `function`/`bind` nodes (first child `variable` = name, then `patterns` + `match` body); calls are `apply` nodes whose head is `variable` (local) or `qualified` (→ `module` with trailing dot + `variable`); constructor application heads are `constructor`; where/let locals live under `local_binds`; do-notation binds …[truncated]"
           }
         ]
       },
@@ -5817,7 +5833,7 @@
         "present": true,
         "sha256": "37a6b07b1a838d02ffb4f4c2a06863637a8efe48432d60a275f50f1d08f1092c",
         "bytes": 3805902,
-        "mtime": "2026-09-26T18:12:38.376Z",
+        "mtime": "2026-12-02T04:32:52.565Z",
         "chain": [
           "tree-sitter-haskell/tree-sitter-haskell.wasm",
           "@tree-sitter-grammars/tree-sitter-haskell/tree-sitter-haskell.wasm"
@@ -6035,7 +6051,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/haskell-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.314Z",
+          "artifactMtime": "2026-11-16T00:30:51.784Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "cabal",
           "revision": "670955a4fb51",
@@ -6144,7 +6160,7 @@
         "present": true,
         "sha256": "86bb80cd151bd3ab1e44ed431a9c1874978db31519c62055efb50f028a1d0118",
         "bytes": 92478,
-        "mtime": "2026-09-26T18:12:38.377Z",
+        "mtime": "2026-12-02T04:32:52.566Z",
         "chain": [
           "tree-sitter-hcl/tree-sitter-hcl.wasm"
         ]
@@ -6331,7 +6347,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/hcl-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.359Z",
+          "artifactMtime": "2026-11-16T00:30:51.784Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "terraform",
           "revision": "db4eef44f5bb",
@@ -6398,7 +6414,7 @@
         "present": true,
         "sha256": "11b3405c1543fb012f5ed7f8ee73125076dce8b168301e1e787e4c717da6b456",
         "bytes": 18468,
-        "mtime": "2026-09-26T18:12:38.378Z",
+        "mtime": "2026-12-02T04:32:52.566Z",
         "chain": [
           "tree-sitter-html/tree-sitter-html.wasm"
         ]
@@ -6754,7 +6770,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/html-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.353Z",
+          "artifactMtime": "2026-11-16T00:30:51.785Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "svelte",
           "revision": "26786e929858",
@@ -6792,7 +6808,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "otp:html": {
+            "eitherPct": 7.576,
+            "sampleDigest": "46970e12eaa7c1f1"
+          },
+          "sqlite:html": {
+            "eitherPct": 4.762,
+            "sampleDigest": "271943dcd5290c64"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -6841,7 +6866,7 @@
         "present": true,
         "sha256": "637aac4415fb39a211a4f4292d63c66b5ce9c32fa2cd35464af4f681d91b9a1f",
         "bytes": 430239,
-        "mtime": "2026-09-26T18:12:38.381Z",
+        "mtime": "2026-12-02T04:32:52.569Z",
         "chain": [
           "tree-sitter-java/tree-sitter-java.wasm"
         ]
@@ -7213,7 +7238,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/java-corpus-errors.json",
-          "artifactMtime": "2026-10-02T04:38:41.240Z",
+          "artifactMtime": "2026-11-16T00:30:51.786Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "intellij-community",
           "revision": "cfda6881ef1c",
@@ -7303,11 +7328,6 @@
             "raw": "tree-sitter-javascript.wasm"
           },
           {
-            "file": "script/m14/spec/javascript-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-javascript.wasm"
-          },
-          {
             "file": "docs/analyzers/javascript.md",
             "field": "Parser:",
             "raw": "- Parser: `tree-sitter-javascript` 0.23.1 (npm, latest release; WASM at `node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm`, loaded by `engine.ts` via `resolveWasm`)"
@@ -7319,7 +7339,7 @@
         "present": true,
         "sha256": "63812b9e275d26851264734868d27a1656bd44a2ef6eb3e85e6b03728c595ab5",
         "bytes": 647334,
-        "mtime": "2026-09-26T18:12:38.385Z",
+        "mtime": "2026-12-02T04:32:52.572Z",
         "chain": [
           "tree-sitter-javascript/tree-sitter-javascript.wasm"
         ]
@@ -7710,7 +7730,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/javascript-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.398Z",
+          "artifactMtime": "2026-11-16T00:30:51.786Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "svelte",
           "revision": "26786e929858",
@@ -7749,9 +7769,9 @@
           ]
         },
         "f10Floors": {
-          "grails-core:javascript": {
+          "svelte:javascript": {
             "eitherPct": 0,
-            "sampleDigest": "1cae6be9638003dc"
+            "sampleDigest": "c7ab89f52757cd96"
           },
           "lodash:javascript": {
             "eitherPct": 0,
@@ -7807,7 +7827,7 @@
         "present": true,
         "sha256": "fdb5219abe058369e16897aaa11eecf47ef4f546752c3ddbac339cdd89e1e667",
         "bytes": 5961,
-        "mtime": "2026-09-26T18:12:38.385Z",
+        "mtime": "2026-12-02T04:32:52.572Z",
         "chain": [
           "tree-sitter-json/tree-sitter-json.wasm"
         ]
@@ -8236,7 +8256,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/json-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.404Z",
+          "artifactMtime": "2026-11-16T00:30:51.787Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "roslyn",
           "revision": "73241b4beacc",
@@ -8264,7 +8284,12 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "terraform:json": {
+            "eitherPct": 0.5,
+            "sampleDigest": "f6f6210d5c66c114"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -8307,14 +8332,9 @@
             "raw": "tree-sitter-julia.wasm"
           },
           {
-            "file": "script/m14/spec/julia-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-julia.wasm"
-          },
-          {
             "file": "docs/analyzers/julia.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-julia`"
+            "raw": null
           }
         ]
       },
@@ -8323,7 +8343,7 @@
         "present": true,
         "sha256": "6a4569abd693ab2042f05c06a845ae5e2f96db95f55b8a334380eabf7c8849f7",
         "bytes": 5926972,
-        "mtime": "2026-10-28T02:27:21.760Z",
+        "mtime": "2026-12-02T04:32:52.598Z",
         "chain": [
           "tree-sitter-julia/tree-sitter-julia.wasm"
         ]
@@ -8378,15 +8398,20 @@
               "lane": "julia:julia",
               "which": "primary",
               "files": 400,
-              "errorFiles": 89,
+              "errorFiles": 80,
               "missingFiles": 21,
-              "eitherPct": 23.5,
+              "eitherPct": 21.5,
               "emptyFiles": 1,
               "sampleDigest": "4a0a7da767b55c99"
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "julia:julia": {
+            "eitherPct": 21.5,
+            "sampleDigest": "4a0a7da767b55c99"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -8440,7 +8465,7 @@
         "present": true,
         "sha256": "abe1b9bdb746cbd8622250ec71e1a125e7cacda228a3ceb96fd4c24e60008bb9",
         "bytes": 5837109,
-        "mtime": "2026-09-26T18:12:38.418Z",
+        "mtime": "2026-12-02T04:32:52.617Z",
         "chain": [
           "tree-sitter-kotlin/tree-sitter-kotlin.wasm"
         ]
@@ -8931,7 +8956,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/kotlin-corpus-errors.json",
-          "artifactMtime": "2026-10-02T04:38:41.240Z",
+          "artifactMtime": "2026-11-16T00:30:51.787Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "intellij-community",
           "revision": "cfda6881ef1c",
@@ -9033,7 +9058,7 @@
         "present": true,
         "sha256": "9ebb71c0a6acc4791ba7b46624900584024646af2ac9c3c036775c7e5c937f3a",
         "bytes": 50917,
-        "mtime": "2026-09-26T18:12:38.419Z",
+        "mtime": "2026-12-02T04:32:52.618Z",
         "chain": [
           "tree-sitter-lua/tree-sitter-lua.wasm",
           "@tree-sitter-grammars/tree-sitter-lua/tree-sitter-lua.wasm"
@@ -9400,7 +9425,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/lua-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.405Z",
+          "artifactMtime": "2026-11-16T00:30:51.788Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "luvit",
           "revision": "a63febcb9108",
@@ -9415,13 +9440,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "kong:lua",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 1,
+              "missingFiles": 0,
+              "eitherPct": 0.25,
+              "emptyFiles": 0,
+              "sampleDigest": "f1c79b529a3fbaf4"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "kong:lua": {
+            "eitherPct": 0.25,
+            "sampleDigest": "f1c79b529a3fbaf4"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -9455,11 +9496,6 @@
         "sha256File": null,
         "sources": [
           {
-            "file": "script/m14/spec/make-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-make.wasm"
-          },
-          {
             "file": "script/m14/spec/make-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-make.wasm"
@@ -9476,7 +9512,7 @@
         "present": true,
         "sha256": "af93a7597fd11dda62f5c4496fff828956c0a78656323785975ab96e3ae900ab",
         "bytes": 177291,
-        "mtime": "2026-11-01T11:24:16.302Z",
+        "mtime": "2026-12-02T04:32:52.619Z",
         "chain": [
           "tree-sitter-make/tree-sitter-make.wasm"
         ]
@@ -9670,6 +9706,16 @@
         "f10": {
           "rows": [
             {
+              "lane": "redis:make",
+              "which": "primary",
+              "files": 18,
+              "errorFiles": 1,
+              "missingFiles": 0,
+              "eitherPct": 5.556,
+              "emptyFiles": 0,
+              "sampleDigest": "3b44404794209a06"
+            },
+            {
               "lane": "consul:make",
               "which": "second",
               "files": 5,
@@ -9681,7 +9727,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "redis:make": {
+            "eitherPct": 5.556,
+            "sampleDigest": "3b44404794209a06"
+          },
+          "consul:make": {
+            "eitherPct": 0,
+            "sampleDigest": "f48c14a7b98e8c7d"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -9730,7 +9785,7 @@
         "present": true,
         "sha256": "3e13182f21373634c40653f170e6f2d2790914eb2c243927086d79023c534f7a",
         "bytes": 421534,
-        "mtime": "2026-09-26T18:12:38.423Z",
+        "mtime": "2026-12-02T04:32:52.622Z",
         "chain": [
           "tree-sitter-markdown/tree-sitter-markdown.wasm"
         ]
@@ -10098,7 +10153,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/markdown-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.442Z",
+          "artifactMtime": "2026-11-16T00:30:51.788Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "scala3",
           "revision": "18df09c05fa4",
@@ -10136,7 +10191,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "scala3:markdown": {
+            "eitherPct": 0.5,
+            "sampleDigest": "dabcccce4585ebf2"
+          },
+          "kubernetes:markdown": {
+            "eitherPct": 0.5,
+            "sampleDigest": "5e10a9e8fdf98801"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -10190,7 +10254,7 @@
         "present": true,
         "sha256": "0f2f381f010d81af18a9f132e77606dceb02ae705c5b2e3cb0eabff3f42083c3",
         "bytes": 426535,
-        "mtime": "2026-10-29T20:06:57.595Z",
+        "mtime": "2026-12-02T04:32:52.627Z",
         "chain": [
           "tree-sitter-matlab.wasm"
         ]
@@ -10240,13 +10304,29 @@
           "artifact": null
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": ".corpus-tail/robotics-toolbox-matlab:matlab",
+              "which": "primary",
+              "files": 365,
+              "errorFiles": 6,
+              "missingFiles": 17,
+              "eitherPct": 6.301,
+              "emptyFiles": 0,
+              "sampleDigest": "366dd06aa4f54373"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          ".corpus-tail/robotics-toolbox-matlab:matlab": {
+            "eitherPct": 6.301,
+            "sampleDigest": "366dd06aa4f54373"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": false
       },
       "source": {
@@ -10279,11 +10359,6 @@
         "sha256": null,
         "sha256File": null,
         "sources": [
-          {
-            "file": "script/m14/spec/nim-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-nim.wasm"
-          },
           {
             "file": "script/m14/spec/nim-completeness.json",
             "field": "grammar",
@@ -10336,13 +10411,43 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "nim:nim",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 11,
+              "missingFiles": 2,
+              "eitherPct": 2.75,
+              "emptyFiles": 2,
+              "sampleDigest": "55ed59311cfc5ce1"
+            },
+            {
+              "lane": "nim-lang-nimble:nim",
+              "which": "second",
+              "files": 400,
+              "errorFiles": 1,
+              "missingFiles": 1,
+              "eitherPct": 0.25,
+              "emptyFiles": 20,
+              "sampleDigest": "713b41e6fb4349ec"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "nim:nim": {
+            "eitherPct": 2.75,
+            "sampleDigest": "55ed59311cfc5ce1"
+          },
+          "nim-lang-nimble:nim": {
+            "eitherPct": 0.25,
+            "sampleDigest": "713b41e6fb4349ec"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": false
       },
       "source": {
@@ -10392,7 +10497,7 @@
         "present": true,
         "sha256": "520bf5e05a6c36f45f57d1466646baba0be8d6ec574044f84d2dfaa74c7b8bcb",
         "bytes": 5625072,
-        "mtime": "2026-10-02T04:58:43.204Z",
+        "mtime": "2026-12-02T04:32:52.712Z",
         "chain": [
           "tree-sitter-objc/tree-sitter-objc.wasm"
         ]
@@ -10640,12 +10745,12 @@
             {
               "lane": "sdwebimage:objc",
               "which": "primary",
-              "files": 190,
+              "files": 189,
               "errorFiles": 7,
               "missingFiles": 8,
-              "eitherPct": 6.842,
+              "eitherPct": 6.878,
               "emptyFiles": 0,
-              "sampleDigest": "de86476b82d763ed"
+              "sampleDigest": "362a8affab5f832a"
             },
             {
               "lane": "afnetworking:objc",
@@ -10661,11 +10766,11 @@
         },
         "f10Floors": {
           "sdwebimage:objc": {
-            "eitherPct": 13.684,
-            "sampleDigest": "de86476b82d763ed"
+            "eitherPct": 6.878,
+            "sampleDigest": "362a8affab5f832a"
           },
           "afnetworking:objc": {
-            "eitherPct": 25.333,
+            "eitherPct": 24,
             "sampleDigest": "5aa9905a85f22840"
           }
         }
@@ -10706,11 +10811,6 @@
         "sha256File": null,
         "sources": [
           {
-            "file": "script/m14/spec/perl-completeness.superseded-7ad65a375.json",
-            "field": "grammar",
-            "raw": "tree-sitter-perl.wasm"
-          },
-          {
             "file": "script/m14/spec/perl-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-perl.wasm"
@@ -10727,7 +10827,7 @@
         "present": true,
         "sha256": "ac0248edc4205816163f66d2cc2c99fa85a199eaf6535b2be590741ed293a169",
         "bytes": 4757625,
-        "mtime": "2026-09-26T18:12:38.532Z",
+        "mtime": "2026-12-02T04:32:52.776Z",
         "chain": [
           "tree-sitter-perl/tree-sitter-perl.wasm"
         ]
@@ -11055,7 +11155,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/perl-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.550Z",
+          "artifactMtime": "2026-11-16T00:30:51.790Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "mojo",
           "revision": "93f591742a7d",
@@ -11070,13 +11170,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "mojo:perl",
+              "which": "primary",
+              "files": 285,
+              "errorFiles": 3,
+              "missingFiles": 1,
+              "eitherPct": 1.404,
+              "emptyFiles": 0,
+              "sampleDigest": "25bdd049fbc9ae95"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "mojo:perl": {
+            "eitherPct": 1.404,
+            "sampleDigest": "25bdd049fbc9ae95"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -11115,14 +11231,9 @@
             "raw": "tree-sitter-php (pinned wasm/wasm/tree-sitter-php.wasm)"
           },
           {
-            "file": "script/m14/spec/php-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-php (pinned wasm/wasm/tree-sitter-php.wasm)"
-          },
-          {
             "file": "docs/analyzers/php.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-php` **0.24.2** (npm, upgraded in M12.29 from the stale pinned grammar; WASM at `wasm/tree-sitter-php.wasm`, loaded by `engine.ts` via `resolveWasm`)"
+            "raw": "- Parser: served WASM `wasm/tree-sitter-php.wasm`, **sha256 `d4df6a6ff08c…`, 1,058,041 B**. The bytes are byte-identical to two local copies — the `~/.bb/wasm` mirror and the npm `tree-sitter-php@0.24.2` package's wasm in the bun install cache — per `validation/m14/results/archive/wasm-provenance-census.json` (verdict: \"byte-identical to 2 local copy/copies\"). The grammar surface measured FROM THE LIVE PARSER is **432 type ids · 177 named ids · 157 distinct named type names** (`validation/m14/measurements/php-grammar-nodes.json`, measured 2026-10-26; 20 names are aliased to more than one id, so 177 named ids are 157 distinct names). There is **no vendored grammar source and no `PIN.md`**, so a source↔wasm rebuild proof does not apply and the grammar is not rebuildable offline — a recorded limit, not a glossed one. The lane has **no entry in `validation/m14/grammar-pins.json`**, so this page makes no pin/drift claim for it."
           },
           {
             "file": "docs/analyzers/php.md",
@@ -11136,7 +11247,7 @@
         "present": true,
         "sha256": "d4df6a6ff08c87c3ec4f9cbb785fe09998a0cb570e03f57d7b19b3acfb146aa7",
         "bytes": 1058041,
-        "mtime": "2026-09-26T18:12:38.539Z",
+        "mtime": "2026-12-02T04:32:52.781Z",
         "chain": [
           "tree-sitter-php/tree-sitter-php.wasm"
         ]
@@ -11516,7 +11627,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/php-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.551Z",
+          "artifactMtime": "2026-11-16T00:30:51.791Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "phpunit",
           "revision": "c8d6921fb601",
@@ -11556,8 +11667,8 @@
         },
         "f10Floors": {
           "phpunit:php": {
-            "eitherPct": 0.25,
-            "sampleDigest": "df56ebf98f168260"
+            "eitherPct": 28,
+            "sampleDigest": "dcb1406dafb878c7"
           },
           "phpmyadmin:php": {
             "eitherPct": 0,
@@ -11601,11 +11712,6 @@
         "sha256File": null,
         "sources": [
           {
-            "file": "script/m14/spec/powershell-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-powershell.wasm"
-          },
-          {
             "file": "script/m14/spec/powershell-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-powershell.wasm"
@@ -11613,7 +11719,7 @@
           {
             "file": "docs/analyzers/powershell.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-powershell` — **a local rebuild from vendored source of upstream 0.26.4, carrying 8 local patches** (WASM at `wasm/tree-sitter-powershell.wasm`, loaded by `engine.ts` via `resolveWasm`). This row previously read \"0.25.10 (npm, published 2025-12-08)\", which was true of the artifact the lane *started* with and is now false of the artifact it *ships*. See \"Provenance\" below for the history and the current pin. ## Provenance `wasm/tree-sitter-powershell.wasm` is `sha256 1d30b5a21866354aa2eb94845556f1e19126ff00e3335048719a0e6435b1c154`, 983,236 B, and it is **byte-for-byte** the `tree-sitter-powershell.wasm` inside the `tree-sitter-powershell@0.25.10` npm tarball. Neighbouring versions do not match: `0.25.9` is `2a46fff0…` / 944,125 B and `0.26.3` is `192fc7a4…` / 1,080,493 B. So the identity is 0.25.10 and the check is re-runnable with `npm pack tree-sitter-powershell@<v>` and a `sha256sum` of the extracted wasm — no build required, because upstream publishes the artifact we ship. Upstream latest is **0.26.4** (2026-05-04, `airbus-cert/tree-sitter-powershell`). It was fetched, **rebuilt from source with tree-sitter CLI 0.26.9, and the rebuild reproduced the published prebuilt byte-for-byte** (`796124137f0500e5…`, 1,088,467 B) — so the artifact adjudicated below is provably upstream's. It closes **0 of the named reproducible grammar limits** on this lane (`reviews/m60-powershell-grammar-0264-refused.md`). **The pin has since moved off 0.25.10, and the current pin is NOT an upstream artifact.** The lane now ships a **local rebuild from vendored 0.26.4 source with 8 patches applied**: …[truncated]"
+            "raw": "- Parser: `tree-sitter-powershell` — **a local rebuild from vendored source of upstream 0.26.4, carrying 8 local patches** (WASM at `wasm/tree-sitter-powershell.wasm`, loaded by `engine.ts` via `resolveWasm`). This row previously read \"0.25.10 (npm, published 2025-12-08)\", which was true of the artifact the lane *started* with and is now false of the artifact it *ships*. See \"Provenance\" below for the history and the current pin. ## Provenance > **THE ARTIFACT THAT SHIPS, MEASURED AT HEAD (2026-11-29) — this paragraph was FALSE and is > superseded, not rewritten.** `sha256sum wasm/tree-sitter-powershell.wasm` on this worktree > prints `df867849137e4e87d326a52dc88d502d366efddd19fff4dce6c83522eccbdfc6`, size `1,168,838 B`, > and `validation/m14/grammar-pins.json` (`lanes.powershell.wired`) records the same hash and > the same byte count. That is **not** any npm tarball's artifact, so the \"byte-for-byte > 0.25.10\" claim below is contradicted by the file it describes. **The artifact is authority > for what the analyzer runs; the pin file is authority for how it was produced**, and the two > agree with each other and disagree with the prose below. > > **AND THE PROSE IS WRONG IN THE SECOND DIRECTION TOO, which the same check exposed: the > `## Language` bullet said the shipped artifact \"is byte-identical to upstream > `tree-sitter-powershell@0.25.10`'s prebuilt wasm\". Both directions of the error are now > removed.** What the lane ships is a **local rebuild from vendored 0.26.4 source** > (`grammars/tree-sitter-powershell/`), kind `local-rebuild-from-vendored-source`, ABI 15, > 429 ids / 154 named / 14 fields — every one of those quoted from …[truncated]"
           }
         ]
       },
@@ -11622,7 +11728,7 @@
         "present": true,
         "sha256": "df867849137e4e87d326a52dc88d502d366efddd19fff4dce6c83522eccbdfc6",
         "bytes": 1168838,
-        "mtime": "2026-09-28T08:59:31.695Z",
+        "mtime": "2026-12-02T04:32:52.792Z",
         "chain": [
           "tree-sitter-powershell/tree-sitter-powershell.wasm"
         ]
@@ -11832,7 +11938,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/powershell-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.470Z",
+          "artifactMtime": "2026-11-16T00:30:51.792Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "powershell",
           "revision": "91ce9844e2a7",
@@ -11870,7 +11976,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "powershell:powershell": {
+            "eitherPct": 19.75,
+            "sampleDigest": "ebea7bcd867a3443"
+          },
+          "ansible:powershell": {
+            "eitherPct": 17.989,
+            "sampleDigest": "29e9ac5489c9d911"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -11913,11 +12028,6 @@
             "raw": "grammars/tree-sitter-proto (amaanq/tree-sitter-proto @ e9f6b43f, 8 local patches); wasm/tree-sitter-protobuf.wasm, sha256 4624eb6d4b7830dd"
           },
           {
-            "file": "script/m14/spec/protobuf-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "grammars/tree-sitter-proto (amaanq/tree-sitter-proto @ e9f6b43f, 8 local patches); wasm/tree-sitter-protobuf.wasm, sha256 4624eb6d4b7830dd"
-          },
-          {
             "file": "docs/analyzers/protobuf.md",
             "field": "Parser:",
             "raw": "- Parser: `tree-sitter-proto` — `grammars/tree-sitter-proto/`, `amaanq/tree-sitter-proto` @ `e9f6b43f`, plus **eight local patches** (each proven necessary in \"The eight patches\" below). **No protobuf grammar is published on npm** — `tree-sitter-protobuf`, `tree-sitter-proto` and `tree-sitter-protocolbuffers` are all absent from the registry — so the grammar is vendored and built locally rather than installed."
@@ -11929,7 +12039,7 @@
         "present": true,
         "sha256": "4624eb6d4b7830dd0ee7ba4d435935fe5f29f589ba9299944b70ad69ddf0a338",
         "bytes": 81735,
-        "mtime": "2026-09-29T05:29:18.291Z",
+        "mtime": "2026-12-02T04:32:52.792Z",
         "chain": [
           "tree-sitter-protobuf/tree-sitter-protobuf.wasm"
         ]
@@ -12018,7 +12128,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/protobuf-corpus-errors.json",
-          "artifactMtime": "2026-10-02T05:14:35.036Z",
+          "artifactMtime": "2026-11-16T00:30:51.793Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "protobuf-reference",
           "revision": "1eafbdec535c",
@@ -12033,13 +12143,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "pb-googleapis:protobuf",
+              "which": "primary",
+              "files": 128,
+              "errorFiles": 0,
+              "missingFiles": 0,
+              "eitherPct": 0,
+              "emptyFiles": 0,
+              "sampleDigest": "8704429eb7c05392"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "pb-googleapis:protobuf": {
+            "eitherPct": 0,
+            "sampleDigest": "8704429eb7c05392"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": false
       },
       "source": {
@@ -12078,11 +12204,6 @@
             "raw": "tree-sitter-python.wasm"
           },
           {
-            "file": "script/m14/spec/python-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-python.wasm"
-          },
-          {
             "file": "docs/analyzers/python.md",
             "field": "Parser:",
             "raw": "- Parser: **a VENDORED WASM build, not an installed npm package.** `package.json` carries no `tree-sitter-python` dependency and `node_modules/tree-sitter-python` does not exist, both verified 2026-11-03 — so the \"npm 0.25.0 (latest)\" provenance that stood here was wrong. The grammar that actually loads is the checked-in `wasm/tree-sitter-python.wasm`: `engine.ts:300` maps `python: \"tree-sitter-python\"` and `engine.ts:1113` resolves `resolveWasm(\"tree-sitter-python/tree-sitter-python.wasm\")`. Package-version provenance is **unknown** for this artifact — a vendored blob has no package version to state, and the pin that does exist is the byte pin on the next line."
@@ -12094,7 +12215,7 @@
         "present": true,
         "sha256": "16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47",
         "bytes": 457883,
-        "mtime": "2026-09-26T18:12:38.555Z",
+        "mtime": "2026-12-02T04:32:52.795Z",
         "chain": [
           "tree-sitter-python/tree-sitter-python.wasm"
         ]
@@ -12554,7 +12675,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/python-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.589Z",
+          "artifactMtime": "2026-11-16T00:30:51.793Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "sampleapp",
           "revision": "7163d9754737",
@@ -12663,7 +12784,7 @@
         "present": true,
         "sha256": "ea825fd3812bd0850e0a3ddef33a7abf02b8d0f140d4ef22d7a306f37265f9a6",
         "bytes": 501855,
-        "mtime": "2026-09-29T05:29:18.329Z",
+        "mtime": "2026-12-02T04:32:52.832Z",
         "chain": [
           "tree-sitter-r/tree-sitter-r.wasm"
         ]
@@ -12938,13 +13059,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "dplyr:r",
+              "which": "primary",
+              "files": 195,
+              "errorFiles": 0,
+              "missingFiles": 0,
+              "eitherPct": 0,
+              "emptyFiles": 0,
+              "sampleDigest": "706408d1f881d11d"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "dplyr:r": {
+            "eitherPct": 0,
+            "sampleDigest": "706408d1f881d11d"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -12994,7 +13131,7 @@
         "present": true,
         "sha256": "93a5022855314cdb45458c7bb026a24a0ebc3a5ff6439e542e881f14dfa13a39",
         "bytes": 2106447,
-        "mtime": "2026-09-26T18:12:38.604Z",
+        "mtime": "2026-12-02T04:32:52.846Z",
         "chain": [
           "tree-sitter-ruby/tree-sitter-ruby.wasm"
         ]
@@ -13438,7 +13575,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/ruby-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.616Z",
+          "artifactMtime": "2026-11-16T00:30:51.793Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "rake",
           "revision": "dd5e851d75fd",
@@ -13479,11 +13616,11 @@
         "f10Floors": {
           "rake:ruby": {
             "eitherPct": 0,
-            "sampleDigest": "7e172f9d2a96b1c0"
+            "sampleDigest": "003eb05123ba6b6e"
           },
           "rack:ruby": {
             "eitherPct": 0,
-            "sampleDigest": "3c111a4453e47a75"
+            "sampleDigest": "2bbdc3c9e3ca847f"
           }
         }
       },
@@ -13530,7 +13667,7 @@
           {
             "file": "docs/analyzers/rust.md",
             "field": "Parser:",
-            "raw": "- Parser: the wired `wasm/tree-sitter-rust.wasm`, sha256 `f65f354215611fd94ad34134b3427eb3d58cbb745df7b6509ba722184db73d57` (1,102,547 bytes; binding table `validation/m14/verification/GRAMMAR-BINDINGS-2026-10-21.md`, served digest = wired digest). Measured 2026-11-03 through `getParser(\"rust\")`: **355 type ids, 185 named ids, 163 unique named types**. The npm package version this wasm was built from is **not recorded in the tree — unknown**; the former \"0.24.0 npm\" claim is kept only as unverified history. Node shapes in use: `source_file` → `mod_item`/`struct_item`/`trait_item`/`enum_item`/ `impl_item`/`function_item`/`use_declaration`/`call_expression`/ `field_expression`/`struct_expression`/`macro_invocation`; `impl_item` → `trait` + `type` fields + `declaration_list`; `call_expression` → `function` (→ `field_expression`/`scoped_identifier`/`generic_function`) + `arguments`; `macro_invocation` → macro name + a `token_tree` **child** (there is no `token_tree` field — a dead field read was removed on 2026-11-03)."
+            "raw": "- Parser: the wired `wasm/tree-sitter-rust.wasm`, sha256 `f65f354215611fd94ad34134b3427eb3d58cbb745df7b6509ba722184db73d57` (1,102,547 bytes; served digest = wired digest). **CITATION CORRECTED 2026-11-20**: this line used to cite a \"binding table `validation/m14/verification/GRAMMAR-BINDINGS-2026-10-21.md`\" as the digest authority. That file is **not in the tree** — it is absent at HEAD, and the same dangling citation stands in `docs/analyzers/vba.md` and `src/ast/real-dart-analyzer.ts`, so it is a fleet-wide loss rather than a rust one. The digest and size are still verifiable directly (`sha256sum wasm/tree-sitter-rust.wasm` → the value above; `stat -c%s` → 1,102,547), and the type counts are re-derived by `npx tsx script/m14/grammar-node-inventory.ts --lang rust` → `validation/m14/measurements/rust-grammar-nodes.json`. Measured 2026-11-03 through `getParser(\"rust\")` and **re-verified 2026-11-20**: **355 type ids, 185 named ids, 163 unique named types**. The npm package version this wasm was built from is **not recorded in the tree — unknown**; the former \"0.24.0 npm\" claim is kept only as unverified history. Node shapes in use: `source_file` → `mod_item`/`struct_item`/`trait_item`/`enum_item`/ `impl_item`/`function_item`/`use_declaration`/`call_expression`/ `field_expression`/`struct_expression`/`macro_invocation`; `impl_item` → `trait` + `type` fields + `declaration_list`; `call_expression` → `function` (→ `field_expression`/`scoped_identifier`/`generic_function`) + `arguments`; `macro_invocation` → macro name + a `token_tree` **child** (there is no `token_tree` field — a dead field read was removed on 2026-11-03). …[truncated]"
           }
         ]
       },
@@ -13539,7 +13676,7 @@
         "present": true,
         "sha256": "f65f354215611fd94ad34134b3427eb3d58cbb745df7b6509ba722184db73d57",
         "bytes": 1102547,
-        "mtime": "2026-09-26T18:12:38.611Z",
+        "mtime": "2026-12-02T04:32:52.852Z",
         "chain": [
           "tree-sitter-rust/tree-sitter-rust.wasm"
         ]
@@ -13923,7 +14060,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/rust-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.617Z",
+          "artifactMtime": "2026-11-16T00:30:51.793Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "cargo",
           "revision": "94faf9175f01",
@@ -14013,7 +14150,7 @@
         "present": true,
         "sha256": "e3ef97f902f804b733662853a5aca3a24eb1618ebcde282fcc8caf18b150d0c2",
         "bytes": 156495,
-        "mtime": "2026-09-27T22:36:32.706Z",
+        "mtime": "2026-12-02T04:32:52.389Z",
         "chain": [
           "tree-sitter-css/tree-sitter-css.wasm"
         ]
@@ -14093,7 +14230,7 @@
         "present": true,
         "sha256": "393cc91ba940440f598a2102cddd6fee92217096cedaef7f793392598f0c9917",
         "bytes": 3971488,
-        "mtime": "2026-09-26T18:12:38.637Z",
+        "mtime": "2026-12-02T04:32:52.875Z",
         "chain": [
           "tree-sitter-scala/tree-sitter-scala.wasm"
         ]
@@ -14352,7 +14489,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/scala-corpus-errors.json",
-          "artifactMtime": "2026-09-30T12:25:30.810Z",
+          "artifactMtime": "2026-11-16T00:30:51.793Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "scala3",
           "revision": "18df09c05fa4",
@@ -14392,12 +14529,12 @@
         },
         "f10Floors": {
           "scala3:scala": {
-            "eitherPct": 2.5,
-            "sampleDigest": "6fce7dce0b44e60f"
+            "eitherPct": 2.25,
+            "sampleDigest": "5761ab0defe84718"
           },
           "cats-effect:scala": {
             "eitherPct": 0,
-            "sampleDigest": "9b46f6d54f08bfc5"
+            "sampleDigest": "15d7c01b2264014f"
           }
         }
       },
@@ -14437,11 +14574,6 @@
         "sha256File": "script/m14/spec/scss-completeness.json",
         "sources": [
           {
-            "file": "script/m14/spec/scss-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-scss@1.0.0 (vendored, 2 local patches) — wasm wasm/tree-sitter-scss.wasm, sha256 729731fb83e4…, 195 ids / 84 named / 7 fields"
-          },
-          {
             "file": "script/m14/spec/scss-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-scss@1.0.0 (vendored, 2 local patches that add NO named node type) — served bytes sha256 67b77cd800bead98dd9075361c37a79012901fd810541f18853bc6efd1301fb5, 195 ids / 90 named — measured by script/m14/grammar-node-inventory.ts → validation/m14/measurements/scss-grammar-nodes.json"
@@ -14458,7 +14590,7 @@
         "present": true,
         "sha256": "67b77cd800bead98dd9075361c37a79012901fd810541f18853bc6efd1301fb5",
         "bytes": 207571,
-        "mtime": "2026-09-30T03:45:18.408Z",
+        "mtime": "2026-12-02T04:32:52.876Z",
         "chain": [
           "tree-sitter-scss.wasm"
         ]
@@ -14480,7 +14612,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/scss-corpus-errors.json",
-          "artifactMtime": "2026-09-28T22:53:16.916Z",
+          "artifactMtime": "2026-11-16T00:30:51.794Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "element-plus",
           "revision": "1b45ace0a08d",
@@ -14508,7 +14640,12 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "element-plus:scss": {
+            "eitherPct": 32.353,
+            "sampleDigest": "5899ae70e7e66d27"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -14562,7 +14699,7 @@
         "present": true,
         "sha256": "07420813d7668445152a5d5d2017e0fb84cb27342257e1add3cc7462eec7f811",
         "bytes": 508582,
-        "mtime": "2026-09-30T06:47:07.893Z",
+        "mtime": "2026-12-02T04:32:52.885Z",
         "chain": [
           "tree-sitter-solidity.wasm"
         ]
@@ -14625,7 +14762,12 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "solidity:solidity": {
+            "eitherPct": 0,
+            "sampleDigest": "13016f38b6d81f82"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -14668,11 +14810,6 @@
             "raw": "tree-sitter-sql.wasm"
           },
           {
-            "file": "script/m14/spec/sql-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-sql.wasm"
-          },
-          {
             "file": "docs/analyzers/sql.md",
             "field": "Parser:",
             "raw": null
@@ -14689,7 +14826,7 @@
         "present": true,
         "sha256": "848e081247247db54545d4122a394dad3c85f79bb96a5713dbd658081b8eb819",
         "bytes": 12620599,
-        "mtime": "2026-10-02T05:14:35.210Z",
+        "mtime": "2026-12-02T04:32:53.004Z",
         "chain": [
           "tree-sitter-sql/tree-sitter-sql.wasm"
         ]
@@ -15338,7 +15475,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/sql-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.599Z",
+          "artifactMtime": "2026-11-16T00:30:51.794Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "SampleApp",
           "revision": null,
@@ -15353,13 +15490,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "duckdb:sql",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 132,
+              "missingFiles": 34,
+              "eitherPct": 33,
+              "emptyFiles": 1,
+              "sampleDigest": "bd726c6edb6de5bf"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "duckdb:sql": {
+            "eitherPct": 33,
+            "sampleDigest": "bd726c6edb6de5bf"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -15417,7 +15570,7 @@
         "present": true,
         "sha256": "3d601416b5955a872f044a861efde61081ad1920d26903e9e0b8c4ccebaf09b5",
         "bytes": 47873,
-        "mtime": "2026-09-26T18:12:38.660Z",
+        "mtime": "2026-12-02T04:32:53.007Z",
         "chain": [
           "tree-sitter-svelte/tree-sitter-svelte.wasm"
         ]
@@ -15693,7 +15846,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/svelte-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.673Z",
+          "artifactMtime": "2026-11-16T00:30:51.795Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "svelte",
           "revision": "26786e929858",
@@ -15794,7 +15947,7 @@
         "present": true,
         "sha256": "41c4fdb2249a3aa6d87eed0d383081ff09725c2248b4977043a43825980ffcc7",
         "bytes": 3147876,
-        "mtime": "2026-09-26T18:12:38.679Z",
+        "mtime": "2026-12-02T04:32:53.022Z",
         "chain": [
           "tree-sitter-swift/tree-sitter-swift.wasm"
         ]
@@ -16178,7 +16331,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/swift-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.674Z",
+          "artifactMtime": "2026-11-16T00:30:51.795Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "alamofire",
           "revision": "0455bfb65089",
@@ -16268,7 +16421,7 @@
         "present": true,
         "sha256": "86bb80cd151bd3ab1e44ed431a9c1874978db31519c62055efb50f028a1d0118",
         "bytes": 92478,
-        "mtime": "2026-09-26T18:12:38.377Z",
+        "mtime": "2026-12-02T04:32:52.566Z",
         "chain": [
           "tree-sitter-hcl/tree-sitter-hcl.wasm"
         ]
@@ -16344,7 +16497,7 @@
         "present": true,
         "sha256": "7849ac8ce9d10a4684ca189ea8ad3654c20c38acb2d674a014a164398cbd37a2",
         "bytes": 25436,
-        "mtime": "2026-09-26T18:12:38.706Z",
+        "mtime": "2026-12-02T04:32:53.040Z",
         "chain": [
           "tree-sitter-toml/tree-sitter-toml.wasm"
         ]
@@ -16856,7 +17009,16 @@
             }
           ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "cargo:toml": {
+            "eitherPct": 0.25,
+            "sampleDigest": "1fa96ef5673ea099"
+          },
+          "ripgrep:toml": {
+            "eitherPct": 0,
+            "sampleDigest": "a83be8ee3eed1091"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
@@ -16906,7 +17068,7 @@
         "present": true,
         "sha256": "6aa3b2c70e76f5d48eafef1093e9c4de383e13f2fdde2f4e9b98a378f6a8f1b6",
         "bytes": 2411272,
-        "mtime": "2026-09-26T18:12:38.729Z",
+        "mtime": "2026-12-02T04:32:53.051Z",
         "chain": [
           "tree-sitter-typescript/tree-sitter-tsx.wasm"
         ]
@@ -17194,7 +17356,7 @@
           {
             "file": "docs/analyzers/typescript.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-typescript` 0.23.2 (npm, latest release; WASM at `node_modules/tree-sitter-typescript/tree-sitter-typescript.wasm`, loaded by `engine.ts` via `resolveWasm`). TSX uses `tree-sitter-tsx.wasm`."
+            "raw": "- Parser: `tree-sitter-typescript` 0.23.2 (npm grammar source), and the **served WASM is the repository's own pinned build**, `wasm/tree-sitter-typescript.wasm`, whose sha256 `b75fa34cfde954d15429b39062d217e6fa99b425a0c3f1aaedd082116dd20335` is recorded in `engine.ts`'s `PATCHED_GRAMMAR_SHA256` table. The resolver consults that table BEFORE it reaches the dependency tree and serves the repo copy **only when the digest matches** — a file whose digest does not match is NOT served and the refusal is logged, so the pin is enforced rather than asserted. The pinned build differs from the npm build in one rule: it exposes the triple-slash reference directive as a `reference_directive` NODE, which is what makes `part_of` readable at all (`script/m14/ts-partof-grammar-proof.ts` hashes both builds and exits 1 if either stops behaving). TSX uses `tree-sitter-tsx.wasm`."
           }
         ]
       },
@@ -17203,7 +17365,7 @@
         "present": true,
         "sha256": "b75fa34cfde954d15429b39062d217e6fa99b425a0c3f1aaedd082116dd20335",
         "bytes": 1652888,
-        "mtime": "2026-10-23T19:42:18.223Z",
+        "mtime": "2026-12-02T04:32:53.056Z",
         "chain": [
           "tree-sitter-typescript/tree-sitter-typescript.wasm"
         ]
@@ -17583,7 +17745,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/typescript-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.715Z",
+          "artifactMtime": "2026-11-16T00:30:51.795Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "TypeScript",
           "revision": "b465fdbfe175",
@@ -17603,9 +17765,9 @@
               "lane": "vue-core:typescript",
               "which": "primary",
               "files": 400,
-              "errorFiles": 2,
+              "errorFiles": 1,
               "missingFiles": 0,
-              "eitherPct": 0.5,
+              "eitherPct": 0.25,
               "emptyFiles": 0,
               "sampleDigest": "bf91cc62697aea47"
             },
@@ -17623,12 +17785,12 @@
         },
         "f10Floors": {
           "vue-core:typescript": {
-            "eitherPct": 0.5,
-            "sampleDigest": "bc673c9fe44b76d8"
+            "eitherPct": 0.25,
+            "sampleDigest": "bf91cc62697aea47"
           },
           "element-plus:typescript": {
             "eitherPct": 0,
-            "sampleDigest": "c46c99e7eb9e978c"
+            "sampleDigest": "34fea2472f57ae91"
           }
         }
       },
@@ -17675,7 +17837,7 @@
           {
             "file": "docs/analyzers/vb.md",
             "field": "Parser:",
-            "raw": "- Parser: `tree-sitter-vbnet` — a **vendored and patched** grammar (18 repairs over `govindbanura/tree-sitter-vbnet`, which publishes no release). WASM in `wasm/tree-sitter-vbnet.wasm`; the `~/.bb/wasm` mirror is byte-identical and is the second copy the pin verifies."
+            "raw": "- Parser: `tree-sitter-vbnet` — a **vendored and patched** grammar (18 repairs over `govindbanura/tree-sitter-vbnet`, which publishes no release). WASM in `wasm/tree-sitter-vbnet.wasm` — 4,083,368 B, sha256 `4d8d8e0e81211696dee64ae2edadf8a3504a65e5daacbdcadfae0af5bec183de` — and those are the bytes `engine.ts` loads. `validation/m14/grammar-pins.json` → `lanes.vb` pins the wired bytes and the parser's enumerable surface (450 node-type ids / 449 distinct names / 167 named slots over 166 distinct named names / 54 fields); the two other copies the pin looks for (`~/.bb/wasm` mirror, local build output) are recorded ABSENT, so this is a single-copy pin."
           }
         ]
       },
@@ -17684,7 +17846,7 @@
         "present": true,
         "sha256": "4d8d8e0e81211696dee64ae2edadf8a3504a65e5daacbdcadfae0af5bec183de",
         "bytes": 4083368,
-        "mtime": "2026-10-08T20:10:07.466Z",
+        "mtime": "2026-12-02T04:32:53.103Z",
         "chain": [
           "tree-sitter-vbnet/tree-sitter-vbnet.wasm"
         ]
@@ -17831,7 +17993,7 @@
         "present": true,
         "sha256": "9e0615ad1a4fdf3abff07265fe84d95ba1f392df6f4bbecd0f3ddea92aee00de",
         "bytes": 7829271,
-        "mtime": "2026-10-29T04:27:52.068Z",
+        "mtime": "2026-12-02T04:32:53.089Z",
         "chain": [
           "tree-sitter-vba.wasm"
         ]
@@ -17881,13 +18043,29 @@
           "artifact": null
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": ".corpus-tail/VBA-Web:vba",
+              "which": "primary",
+              "files": 44,
+              "errorFiles": 0,
+              "missingFiles": 0,
+              "eitherPct": 0,
+              "emptyFiles": 0,
+              "sampleDigest": "b1e055b9a3210f9e"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          ".corpus-tail/VBA-Web:vba": {
+            "eitherPct": 0,
+            "sampleDigest": "b1e055b9a3210f9e"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": false
       },
       "source": {
@@ -17937,7 +18115,7 @@
         "present": true,
         "sha256": "6244521bb3fb60f34ce5f677f2af81facb2c38691193985ca5fa85e1b6f29250",
         "bytes": 23895,
-        "mtime": "2026-09-26T18:12:38.793Z",
+        "mtime": "2026-12-02T04:32:53.103Z",
         "chain": [
           "tree-sitter-vue/tree-sitter-vue.wasm"
         ]
@@ -18172,7 +18350,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/vue-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.716Z",
+          "artifactMtime": "2026-11-16T00:30:51.796Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "vue-core",
           "revision": "f8975657d745",
@@ -18262,11 +18440,6 @@
             "raw": "tree-sitter-xml.wasm"
           },
           {
-            "file": "script/m14/spec/xml-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-xml.wasm"
-          },
-          {
             "file": "docs/analyzers/xml.md",
             "field": "Parser:",
             "raw": "- Parser: vendored `wasm/tree-sitter-xml.wasm`"
@@ -18278,7 +18451,7 @@
         "present": true,
         "sha256": "2425a26e77dce87d7157f89b2e39920c67436a672263827dea3516210f93b1c8",
         "bytes": 50255,
-        "mtime": "2026-09-29T05:29:18.435Z",
+        "mtime": "2026-12-02T04:32:53.104Z",
         "chain": [
           "tree-sitter-xml/tree-sitter-xml.wasm"
         ]
@@ -18512,7 +18685,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/xml-corpus-errors.json",
-          "artifactMtime": "2026-09-29T05:29:14.610Z",
+          "artifactMtime": "2026-11-16T00:30:51.796Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "grails-core",
           "revision": "334007a8b562",
@@ -18527,13 +18700,29 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "grails-core:xml",
+              "which": "primary",
+              "files": 318,
+              "errorFiles": 4,
+              "missingFiles": 0,
+              "eitherPct": 1.258,
+              "emptyFiles": 0,
+              "sampleDigest": "d0963ec655cd3edb"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "grails-core:xml": {
+            "eitherPct": 1.258,
+            "sampleDigest": "d0963ec655cd3edb"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -18567,11 +18756,6 @@
         "sha256File": null,
         "sources": [
           {
-            "file": "script/m14/spec/yaml-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-yaml.wasm"
-          },
-          {
             "file": "script/m14/spec/yaml-completeness.json",
             "field": "grammar",
             "raw": "tree-sitter-yaml.wasm"
@@ -18588,7 +18772,7 @@
         "present": true,
         "sha256": "e752dc21c3591df9b45692fe417d101f45d1828c28c44d79005f4066dc7e4e91",
         "bytes": 189255,
-        "mtime": "2026-09-26T18:12:38.806Z",
+        "mtime": "2026-12-02T04:32:53.105Z",
         "chain": [
           "tree-sitter-yaml/tree-sitter-yaml.wasm"
         ]
@@ -18883,7 +19067,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/yaml-corpus-errors.json",
-          "artifactMtime": "2026-09-29T01:49:35.122Z",
+          "artifactMtime": "2026-11-16T00:30:51.797Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "kubernetes",
           "revision": "grails-core@",
@@ -18898,13 +19082,43 @@
           "bindsGrammar": false
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "kubernetes:yaml",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 1,
+              "missingFiles": 0,
+              "eitherPct": 0.25,
+              "emptyFiles": 0,
+              "sampleDigest": "b9ba7a4f2ca53800"
+            },
+            {
+              "lane": "ansible:yaml",
+              "which": "second",
+              "files": 400,
+              "errorFiles": 0,
+              "missingFiles": 0,
+              "eitherPct": 0,
+              "emptyFiles": 1,
+              "sampleDigest": "3fbc184b2d8d71ff"
+            }
+          ]
         },
-        "f10Floors": null
+        "f10Floors": {
+          "kubernetes:yaml": {
+            "eitherPct": 0.25,
+            "sampleDigest": "b9ba7a4f2ca53800"
+          },
+          "ansible:yaml": {
+            "eitherPct": 0,
+            "sampleDigest": "3fbc184b2d8d71ff"
+          }
+        }
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
@@ -18943,11 +19157,6 @@
             "raw": "tree-sitter-zig.wasm"
           },
           {
-            "file": "script/m14/spec/zig-completeness.superseded-e7c9819f4.json",
-            "field": "grammar",
-            "raw": "tree-sitter-zig.wasm"
-          },
-          {
             "file": "docs/analyzers/zig.md",
             "field": "Parser:",
             "raw": "- Parser: `tree-sitter-zig` (WASM at `wasm/tree-sitter-zig.wasm`, loaded by `engine.ts` via `resolveWasm`) <!-- provenance: find-grammar-provenance --> Provenance of the shipped bytes: a **REDISTRIBUTOR BUILD**, not a build of this lane's own npm package. `wasm/tree-sitter-zig.wasm` is byte-identical to `tree-sitter-wasms@0.1.13`'s `out/` wasm (sha256 `59cc4531aa661e2d…`). **That collection publishes no source** — 0 `grammar.js`, 0 `parser.c`, only prebuilt wasms — so these bytes cannot be regenerated from it, and the underlying GRAMMAR version is recorded nowhere in this repository and must not be inferred from the collection's version. Established by `script/m60/find-grammar-provenance.ts` (exact sha256 match, no inference from size or date); evidence in `validation/m60/results/G-PROVENANCE.json`. This matters for the web-tree-sitter 0.27.0 migration: this is one of the lanes whose wasm cannot simply be rebuilt from what we have, only re-sourced and re-admitted. ## Symbol contract | Field | Supported? | How extracted | | --- | --- | --- | | name | yes | declaration node name text | | kind | yes | struct/enum/union/interface → struct; fn → function; var → variable; const → constant | | qualified/container name | yes | scoped within struct/enum/union | | ownerName / ownerKind | yes | declarations owned by their enclosing struct/enum/union | | range (start/end line + column) | yes | node positions | | parameters | yes | function parameters from the parameter list | | returnType / type | yes | return type annotation | | documentation/comments | no | comments are not attached as documentation | …[truncated]"
@@ -18959,7 +19168,7 @@
         "present": true,
         "sha256": "59cc4531aa661e2de4c5bc04e4045b6bdd5d2bfa75045cbda5f673102d140eef",
         "bytes": 690754,
-        "mtime": "2026-09-26T18:12:38.820Z",
+        "mtime": "2026-12-02T04:32:53.108Z",
         "chain": [
           "tree-sitter-zig/tree-sitter-zig.wasm"
         ]
@@ -19203,7 +19412,7 @@
       "evidence": {
         "m12": {
           "artifact": "validation/m12/results/zig-corpus-errors.json",
-          "artifactMtime": "2026-09-26T18:12:32.757Z",
+          "artifactMtime": "2026-11-16T00:30:51.797Z",
           "artifactMtimeIsAuthoritative": false,
           "corpus": "zig",
           "revision": "738d2be9d6b6",
