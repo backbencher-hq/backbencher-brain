@@ -6950,7 +6950,19 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
               }
               p = p.parent
             }
-            pushRef(source, right.text)
+            // THE RIGHT OPERAND MUST NAME SOMETHING. `x instanceof T` and
+            // `x instanceof a.B` name a type; `object instanceof win[className]` is a
+            // COMPUTED SUBSCRIPT and names no symbol at all — its source text
+            // (`win[className]`) is not a name, and publishing it as a reference target
+            // asks the analyzer for an edge that must not exist. Measured on lodash:
+            // `references global -> win[className]` (vendor/firebug-lite) and
+            // `references actual -> Ctors[index]` (test/test.js) were 2 of the lane's 2
+            // residual MISSING rows. This is the same refusal the module-scope guard
+            // above states in its own words: the truth declines rather than inventing.
+            // An identifier or a member chain (`a.B`) is admitted; anything else is not.
+            const t = right.type
+            const nameable = t === "identifier" || t === "member_expression" || t === undefined
+            if (nameable) pushRef(source, right.text)
           }
         }
       }
