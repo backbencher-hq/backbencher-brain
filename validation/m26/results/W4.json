@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
+  "currentCommit": "c3918f4b9882f730047dafc63ea6d7eb0aef8d9e",
   "verifierCommand": "npx tsx script/m26/verify-evidence-badges.ts",
   "sourceFingerprint": "2a35e7b18ba496bc6a467b130f25cf2929b16b12244c058da37a63e797a3b3e4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -19,14 +19,14 @@
     "script/m26/graph-core.ts"
   ],
   "evidenceFile": "W4.json",
-  "generatedAt": "2026-12-19T01:32:26.967Z",
+  "generatedAt": "2026-12-19T03:58:29.196Z",
   "limitations": [
     "Badge styling (colors/shape) is per-editor CSS; the verified honesty surface is the class + data-attribute contract.",
     "Legend meanings are English UI terms; localization is not declared."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:32:26.967Z",
-    "contentSha256": "102c3d070c8d0e77b46679bf3936c6b94b76a37c26c5e23528ccd6a5602f626f"
+    "sealedAt": "2026-12-19T03:58:29.197Z",
+    "contentSha256": "94b189fcb63f6942686c883bd142a8a9e2d4ac248c68776b86a4a054240b6388"
   }
 }

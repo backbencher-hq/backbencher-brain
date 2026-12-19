@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
+  "currentCommit": "c3918f4b9882f730047dafc63ea6d7eb0aef8d9e",
   "verifierCommand": "npx tsx script/m26/verify-graph-transport.ts",
   "sourceFingerprint": "7e910e2a9ee2dc0bc239b122915dbc529bdc52c092ce3e3a33983fea6f2e521c",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -18,7 +18,7 @@
     "src/lsp/server.ts"
   ],
   "evidenceFile": "W2.json",
-  "generatedAt": "2026-12-19T01:32:20.812Z",
+  "generatedAt": "2026-12-19T03:58:24.434Z",
   "schemaVersion": 2,
   "method": "bb/graph",
   "limitations": [
@@ -27,7 +27,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:32:20.813Z",
-    "contentSha256": "99068a199abfaedf01d9fd95a4b24b235acb5e61692981b6de4354c63071d108"
+    "sealedAt": "2026-12-19T03:58:24.434Z",
+    "contentSha256": "234b0fdbd1c8e42f79e4ea9ecfe2446e5f784b00965eeda4fa3a624e49bce496"
   }
 }

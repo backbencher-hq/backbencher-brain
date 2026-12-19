@@ -186,9 +186,9 @@
     }
   ],
   "docFile": "docs/m26/GRAPH.md",
-  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
+  "currentCommit": "c3918f4b9882f730047dafc63ea6d7eb0aef8d9e",
   "verifierCommand": "npx tsx script/m26/verify-graph-docs.ts",
-  "sourceFingerprint": "f56de7a719862e51cd21bd628f5857cff5749ea0af5327e1dba536be34201801",
+  "sourceFingerprint": "22aec1373ebfe99166e84ed1bcb76b9dfbe423be6c9a73b6ab94d132eac4192c",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-graph-docs.ts",
@@ -198,14 +198,14 @@
     "script/m26/ambient-reality.ts",
     "script/m26/graph-core.ts"
   ],
-  "generatedAt": "2026-12-19T01:32:37.110Z",
+  "generatedAt": "2026-12-19T03:58:36.571Z",
   "limitations": [
     "The byte-gated doc asserts repository-derived facts only; machine reality (realDbsScanned/realPairRows) is recorded here and is specific to the machine that ran this gate.",
     "The drift gate compares the bytes on disk BEFORE writing, so the first run after a content change fails and regenerates; the run after that is the proof."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:32:37.111Z",
-    "contentSha256": "c9b25f6a321e6acd1db19cd2fd6d53aba8091e4a6fed1806946e72813dcd326a"
+    "sealedAt": "2026-12-19T03:58:36.571Z",
+    "contentSha256": "bf2deac7ba64f207199a04cb202b890b58187c9731b56765851c43f9400d8e57"
   }
 }
