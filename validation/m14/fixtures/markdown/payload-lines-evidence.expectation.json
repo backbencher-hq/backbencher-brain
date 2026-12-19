@@ -86,7 +86,12 @@
     "what": "`expectUniqueIds` is NOT used by this lane and cannot be.",
     "why": "The runner reads `symbol.id`, but markdown's symbols reach it through pool-worker's BasicSymbol projection, which does not carry `id` -- every symbol arrives with `id === undefined`, so a uniqueness check over two sites would fail for a reason that has nothing to do with identity. Site uniqueness is instead carried by the store's own `(file_id, name, start_line)` key, which the site-keyed analyzer now feeds distinct start lines for."
   },
-  "expectVisibility": [],
+  "expectVisibility": [
+    {
+      "symbol": "code_block.python",
+      "comment": "A document has ONE scope, so there is no private/package/protected value to vary; the pin exists so the channel's ABSENCE fails rather than passing silently as an unpinned default (the html lane's identical reasoning)."
+    }
+  ],
   "_payloadNote": {
     "range": "pinned by the `expectSymbolRanges` channel above (the runner's real one \u2014 this entry first named a singular `expectSymbolRange` that does not exist, and section C reads a named key, so an invented key is indistinguishable from an unpinned one). The lines are 1-BASED per M59 #825, and the store's `(file_id, name, line_start)` key is what makes two sites of one construct distinct rows \u2014 the mechanism the code-block identity fix depends on, so the range is pinned rather than assumed.",
     "visibility": "SC-16 (2d130cff0, 2026-12-05) WITHDREW THIS PIN AND IT WAS RIGHT TO. The previous note claimed `every markdown symbol is public: a document has no private or package scope, so the field is CONSTANT rather than absent`. That reasoning is backwards: markdown has no visibility concept, so there is no scope to be public IN, and `visibility: \"public\"` was not a constant fact about the language -- it was a hardcoded literal in five non-code analyzers (25 sites) that turned 'the analyzer reported nothing' into the positive claim 'this is public'. `doc-engine.ts:1313` reads exactly that value to decide a symbol is an EXPORT, so every markdown table cell and code fence was being treated as an exported API. The honest answer is `undefined`, and this fixture was asserting the fabrication. An absent fact is not a default value.",
