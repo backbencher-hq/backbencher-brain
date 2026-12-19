@@ -456,6 +456,24 @@ function sweepStateKey(repoPins: Record<string, string>, sampling: string): stri
   for (const f of fs.readdirSync(wasmDir).filter((f: string) => f.endsWith(".wasm")).sort()) {
     h.update(createHash("sha256").update(fs.readFileSync(path.join(wasmDir, f))).digest("hex"))
   }
+  // THE LANE-OWNED TRUTH MODULES ARE PART OF THE STATE, AND THEY WERE NOT HASHED.
+  // `script/m14/<lang>-truth.ts` is a first-class oracle: 18 of them exist, the repository's
+  // own rule prefers a lane-owned module over the shared filter, and `cpp-truth.ts` alone
+  // decides whether thousands of `contains`/`references` rows are truth. None of them was in
+  // this key, so editing one left it BYTE-IDENTICAL and the next sweep printed
+  // `RESUMED from journal` with the PREVIOUS truth function's numbers, undetectably.
+  //
+  // Measured, not theorised: after adding a `template_declaration` branch to
+  // `cpp-truth.ts` that derives namespace members the analyzer publishes, the cpp lane
+  // resumed and reported the old `missing=284 unexp=3508` — the fix could not be measured at
+  // all until this key changed. This is the same defect the `script/m14/oracles/` hash above
+  // was added to close, in the module family that fix missed, and its own header states the
+  // rule: "hashing the oracle is what stops that from reading as a pass."
+  const m14Dir = path.join(ROOT, "script", "m14")
+  for (const f of fs.readdirSync(m14Dir).filter((x: string) => x.endsWith("-truth.ts")).sort()) {
+    h.update(f)
+    h.update(createHash("sha256").update(fs.readFileSync(path.join(m14Dir, f))).digest("hex"))
+  }
   return h.digest("hex").slice(0, 16)
 }
 

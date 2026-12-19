@@ -333,6 +333,25 @@ function deriveContains(root: Node): CppTruthEdge[] {
             if (ct === "declaration" || ct === "field_declaration" || ct === "function_definition" || ct === "alias_declaration" || ct === "type_definition") {
               const dn = declaredName(c) ?? (ct === "type_definition" ? firstNamed(c, ["type_identifier"])?.text : null)
               if (dn) push(next, String(dn), lineOf(c))
+            } else if (ct === "template_declaration") {
+              // A TEMPLATE IS A DECLARATION TOO, and its member belongs to the namespace that
+              // encloses it exactly as a plain function's does. This branch handled every other
+              // declaration kind and skipped this one, so every `template <...> void f(...)` and
+              // `template <...> using x = ...` declared directly in a namespace derived NO
+              // `contains` row while the analyzer published one per (owner, name) pair.
+              //
+              // MEASURED on the fmt draw before this branch existed: `base.h` had 147 unexplained
+              // non-global contains rows of which 6 were template-declared namespace members, and
+              // `format.h` 203 of which 96 were — `detail -> ignore_unused`, `detail -> to_unsigned`,
+              // `std -> iterator_traits`, `detail -> bit_cast`. The class branch above already walks
+              // `template_declaration`; only the namespace branch did not.
+              for (const d of namedChildren(c)) {
+                const dt = d.type
+                if (dt === "declaration" || dt === "field_declaration" || dt === "function_definition" || dt === "alias_declaration" || dt === "type_definition") {
+                  const dn = declaredName(d) ?? (dt === "type_definition" ? firstNamed(d, ["type_identifier"])?.text : null)
+                  if (dn) push(next, String(dn), lineOf(d))
+                }
+              }
             }
             visit(c, next, nameLine(n), false)
           }
