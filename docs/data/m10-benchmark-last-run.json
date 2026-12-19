@@ -1,101 +1,101 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-16T19:08:49.894Z",
+  "generatedAt": "2026-12-18T10:24:51.468Z",
   "fixture": "contract-fixture",
   "measurements": [
     {
       "name": "bb_search_symbol",
-      "ms": 28.22,
+      "ms": 2.85,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_search_content",
-      "ms": 69.44,
+      "ms": 2.26,
       "budget": 500,
       "pass": true
     },
     {
       "name": "bb_ask_stat",
-      "ms": 28.58,
+      "ms": 2.15,
       "budget": 300,
       "pass": true
     },
     {
       "name": "bb_ask_semantic",
-      "ms": 463.76,
+      "ms": 1343.06,
       "budget": 2500,
       "pass": true
     },
     {
       "name": "bb_analyze_graph",
-      "ms": 118.15,
+      "ms": 19.9,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_impact",
-      "ms": 62.36,
+      "ms": 3.67,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_stats",
-      "ms": 11.86,
+      "ms": 3.23,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_complexity",
-      "ms": 21.28,
+      "ms": 3.39,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_dependencies",
-      "ms": 12.64,
+      "ms": 4.37,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_patterns_orphaned",
-      "ms": 20.48,
+      "ms": 8.26,
       "budget": 600,
       "pass": true
     },
     {
       "name": "bb_security_taint",
-      "ms": 39.39,
+      "ms": 2.81,
       "budget": 1200,
       "pass": true
     },
     {
       "name": "bb_analyze_testMapping",
-      "ms": 10.48,
+      "ms": 3.56,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testGaps",
-      "ms": 8.16,
+      "ms": 2.32,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testImpact",
-      "ms": 92.44,
+      "ms": 3.96,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testQuality",
-      "ms": 47.33,
+      "ms": 3.74,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_history_lookup",
-      "ms": 37.94,
+      "ms": 1.01,
       "budget": 300,
       "pass": true
     }
