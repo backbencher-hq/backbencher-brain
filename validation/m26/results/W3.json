@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
   "verifierCommand": "npx tsx script/m26/verify-cross-language-hover.ts",
   "sourceFingerprint": "c84293a3a25a131a73d3a007c1d1dff484fe19099574ae3c3af8474795684927",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -19,7 +19,7 @@
   ],
   "evidenceFile": "W3.json",
   "pairsFile": "W3-pairs.json",
-  "generatedAt": "2026-12-13T19:10:25.275Z",
+  "generatedAt": "2026-12-19T01:32:25.302Z",
   "fixturePairs": [
     {
       "source": "kotlin",
@@ -39,8 +39,8 @@
   "machineReality": {
     "dir": "<corpus-root>/.bb/projects",
     "present": true,
-    "scanned": 1003,
-    "skipped": 72
+    "scanned": 1220,
+    "skipped": 3
   },
   "storedPairs": [
     {
@@ -66,19 +66,19 @@
       "origin": "real project index"
     },
     {
+      "source": "vue",
+      "target": "typescript",
+      "edgeCount": 681,
+      "sampleBridge": "include-chain",
+      "database": "135afec85695664e5688b61c8c7513d029b32620",
+      "origin": "real project index"
+    },
+    {
       "source": "cpp",
       "target": "c",
       "edgeCount": 1,
       "sampleBridge": "import-path",
       "database": "155adaf85a42cfb73943791961b99a74f6ba24a2",
-      "origin": "real project index"
-    },
-    {
-      "source": "c",
-      "target": "cpp",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "38efa84d12ab7f95e13e5caf90bdf3dffce81cb4",
       "origin": "real project index"
     },
     {
@@ -133,15 +133,15 @@
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
-      "sampleBridge": "name-resolution",
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9",
       "origin": "real project index"
     },
     {
       "source": "vue",
       "target": "typescript",
-      "edgeCount": 2,
-      "sampleBridge": "name-resolution",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9",
       "origin": "real project index"
     },
@@ -151,14 +151,6 @@
       "edgeCount": 10,
       "sampleBridge": "name-resolution",
       "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a",
-      "origin": "real project index"
-    },
-    {
-      "source": "groovy",
-      "target": "java",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "5beed1b97e35797710f9e6bed37356d751da06be",
       "origin": "real project index"
     },
     {
@@ -251,18 +243,18 @@
       "database": "088b203c1e20bc17ed7f915d679822f7d258bc89"
     },
     {
+      "source": "vue",
+      "target": "typescript",
+      "edgeCount": 681,
+      "sampleBridge": "include-chain",
+      "database": "135afec85695664e5688b61c8c7513d029b32620"
+    },
+    {
       "source": "cpp",
       "target": "c",
       "edgeCount": 1,
       "sampleBridge": "import-path",
       "database": "155adaf85a42cfb73943791961b99a74f6ba24a2"
-    },
-    {
-      "source": "c",
-      "target": "cpp",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "38efa84d12ab7f95e13e5caf90bdf3dffce81cb4"
     },
     {
       "source": "go",
@@ -310,14 +302,14 @@
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
-      "sampleBridge": "name-resolution",
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9"
     },
     {
       "source": "vue",
       "target": "typescript",
-      "edgeCount": 2,
-      "sampleBridge": "name-resolution",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9"
     },
     {
@@ -326,13 +318,6 @@
       "edgeCount": 10,
       "sampleBridge": "name-resolution",
       "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a"
-    },
-    {
-      "source": "groovy",
-      "target": "java",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "5beed1b97e35797710f9e6bed37356d751da06be"
     },
     {
       "source": "javascript",
@@ -405,7 +390,7 @@
       "database": "f5c74c63ba6e0bda11b3925be552e77099c190b1"
     }
   ],
-  "realDbsScanned": 1003,
+  "realDbsScanned": 1220,
   "limitations": [
     "Launch-language pairs with no stored rows are declared absent; per-machine reality is recorded here, not in the byte-gated doc.",
     "Coverage scan reads real project dbs read-only; unreadable/absent dbs are skipped and counted in machineReality.",
@@ -413,7 +398,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:10:25.276Z",
-    "contentSha256": "115e8673ff84ed08a8ffa02b9a3676feec656ff14fae0ea373041bf0f602b88e"
+    "sealedAt": "2026-12-19T01:32:25.303Z",
+    "contentSha256": "c700a7c681630d82c942937903d5bf1f3bcf1b2c72a639eb76208ecae860e51d"
   }
 }

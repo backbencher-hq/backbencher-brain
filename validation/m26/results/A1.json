@@ -2,7 +2,7 @@
   "issue": "M26.A1",
   "githubIssue": 615,
   "status": "verified",
-  "passed": 12,
+  "passed": 14,
   "failed": 0,
   "mutants": [
     {
@@ -14,23 +14,21 @@
   "mutantsTotal": 1,
   "fixtures": {
     "java-scala": {
-      "flagged": 3,
+      "flagged": 0,
       "langs": "java,scala",
-      "bridges": [
-        "name-resolution"
-      ]
+      "bridges": []
     },
     "ts-js": {
       "flagged": 2,
       "langs": "javascript,typescript",
       "bridges": [
-        "name-resolution"
+        "import-path"
       ]
     }
   },
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
   "verifierCommand": "npx tsx script/m26/verify-polyglot-e2e.ts",
-  "sourceFingerprint": "e46c69642376e63a08d3b33a1a9554fba2f13405ea681a27c0d0f5c4ea1dedf3",
+  "sourceFingerprint": "6e7e4f2e1ef1a47b9d39a715d4d6811780f24e291c7e508f8ccdeb9ad2c36436",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-polyglot-e2e.ts",
@@ -39,10 +37,10 @@
     "src/lsp/cross_language_hover.ts"
   ],
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-11-20T05:57:42.156Z",
+  "generatedAt": "2026-12-19T01:30:32.806Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-20T05:57:42.156Z",
-    "contentSha256": "ef0cd6d786f39ceed7c8b63a870c41280b756ef01560c03403ded80b64eec311"
+    "sealedAt": "2026-12-19T01:30:32.807Z",
+    "contentSha256": "2eafb92629abf90d7a1eb558478715519e7461492edf132beaae2b23b8751c83"
   }
 }

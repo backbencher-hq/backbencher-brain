@@ -3,7 +3,7 @@
   "milestone": "M26",
   "githubMilestone": 26,
   "title": "The Graph (IDE Program v2)",
-  "status": "open",
+  "status": "closed",
   "authority": "docs/m26/M26-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "updatedAt": "2026-09-03T00:00:00.000Z",
@@ -26,7 +26,7 @@
       "code": "G1",
       "githubIssue": 508,
       "tool": "governance",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "M26 ledger, closure gate, verify wiring; standing M25 completion-bar re-audit automated; contract vocabulary lint over M26 artifacts",
       "acceptanceCriteria": [
         "ledger + gate + verify wiring as in M24/M25 G1",
@@ -39,14 +39,14 @@
         "clean rerun recorded"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+        "status": "verified",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 66,
-        "failed": 4,
+        "passed": 70,
+        "failed": 0,
         "negativeCases": 10,
-        "blockedReason": "not verified at ca413d271c6ebc1a6d8b9a6e03c6291f386399bd: G1: M25 bar — all 11 M25 issues verified, or blocked WITH a recorded reason (mechanical) ; G1: M25 bar — closure-gate evidence verified at an ancestor-or-equal commit ; G1: M25 bar — M25 governance gate exits 0 at HEAD (spawned) ; G1: every non-planned ledger item has matching persisted evidence at the current commit"
+        "blockedReason": "This gate validates governance metadata, mutation response, and the M25 bar; it does not verify graph features."
       }
     },
     {
@@ -67,7 +67,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "e70fd853b602605d4b31ae4eef668c4aa7aad77a",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-webview-core.ts",
         "evidenceFile": "W1.json",
         "passed": 23,
@@ -95,7 +95,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-graph-transport.ts",
         "evidenceFile": "W2.json",
         "passed": 35,
@@ -123,7 +123,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-cross-language-hover.ts",
         "evidenceFile": "W3.json",
         "passed": 21,
@@ -152,7 +152,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-evidence-badges.ts",
         "evidenceFile": "W4.json",
         "passed": 20,
@@ -180,7 +180,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-impact-mode.ts",
         "evidenceFile": "W5.json",
         "passed": 30,
@@ -208,7 +208,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "verifierCommand": "npx tsx script/m26/verify-content-security.ts",
         "evidenceFile": "W6.json",
         "passed": 24,
@@ -242,7 +242,7 @@
         "failed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "blockedReason": "The harness asserts the DOM contract (classes, data attributes, counts) over a stub DOM; CSS/paint is per-editor presentation."
       }
     },
@@ -271,7 +271,7 @@
         "negativeCases": 3,
         "mutantsCaught": 3,
         "mutantsTotal": 3,
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "blockedReason": "The byte-gated doc asserts repository-derived facts only; machine reality (realDbsScanned/realPairRows) is recorded here and is specific to the machine that ran this gate.",
         "mutants": [
           {
@@ -298,11 +298,11 @@
         "status": "verified",
         "verifierCommand": "npx tsx script/m26/verify-polyglot-e2e.ts",
         "evidenceFile": "A1.json",
-        "passed": 12,
+        "passed": 14,
         "failed": 0,
         "mutantsCaught": 1,
         "mutantsTotal": 1,
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "mutants": [
           {
             "name": "M1 resolveRelationships normalization suppressed",
@@ -347,7 +347,7 @@
         "passed": 50,
         "failed": 0,
         "negativeCases": 3,
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
         "blockedReason": "X1: W3 verifier passes at HEAD",
         "checks": 50
       }
@@ -355,7 +355,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:21:51.881Z",
-    "contentSha256": "365ae0232621fd55f64fa1fbf44cf6f67c933de14e1483b9fbcc2747436313c4"
+    "sealedAt": "2026-12-19T01:34:00.075Z",
+    "contentSha256": "2f6a02254d7746710cf794c2e32ca981b95b480815263f82e12ede95d4ad8aa8"
   }
 }

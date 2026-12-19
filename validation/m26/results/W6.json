@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 3,
   "mutantsTotal": 3,
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
   "verifierCommand": "npx tsx script/m26/verify-content-security.ts",
   "sourceFingerprint": "46293ea38a14d4555dc104e8e95fd9bc1379c397e4dfe4975b1d907a39f41ffa",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -17,7 +17,7 @@
     "script/m26/webview-html.ts"
   ],
   "evidenceFile": "W6.json",
-  "generatedAt": "2026-12-17T04:21:36.845Z",
+  "generatedAt": "2026-12-19T01:32:31.322Z",
   "adversarialFixtures": [
     "script tag in symbol name",
     "event handler attribute breakout",
@@ -32,7 +32,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:21:36.846Z",
-    "contentSha256": "c145cb0ea8a0262c3b27831c71b34491aa812698afac0ea0b49bdcca0734cef8"
+    "sealedAt": "2026-12-19T01:32:31.322Z",
+    "contentSha256": "05d7a21f906029ccbcc4f51e93372dd1ca876842dff42fc80615344d1615f34a"
   }
 }

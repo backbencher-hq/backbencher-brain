@@ -8,8 +8,8 @@
   "failed": 0,
   "failures": [],
   "negativeCases": 3,
-  "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
-  "sourceFingerprint": "c02a0c7cca7863ba5ee8dd477a3e0010e47f3429467fe593d51c609c4562188d",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
+  "sourceFingerprint": "121c1985004d826e5535557730ff236cef6ed086974714aa3f24f82cb5dae343",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-closure.ts",
@@ -213,7 +213,7 @@
         "caught": true
       },
       {
-        "name": "M3 raw markdown injection",
+        "name": "M3 raw state injection (payload embedded unescaped)",
         "caught": true
       }
     ],
@@ -254,10 +254,10 @@
       }
     ]
   },
-  "generatedAt": "2026-12-13T19:11:24.895Z",
+  "generatedAt": "2026-12-19T01:32:37.189Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:11:24.908Z",
-    "contentSha256": "0ec10b0d9e2a07ac2ea34b8e6e822f406cd664ffde48263e5c3fed8dba136456"
+    "sealedAt": "2026-12-19T01:32:37.190Z",
+    "contentSha256": "581053e2be98c4399e8a5352a0ac3be14fffab6d8ab419a09321e553def8160c"
   }
 }

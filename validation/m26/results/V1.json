@@ -8,9 +8,9 @@
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
   "verifierCommand": "npx tsx script/m26/verify-webview-harness.ts",
-  "sourceFingerprint": "da6044bf4096137c3867beab4330c2a5eca8a75e946e0aba36965f467aafc22b",
+  "sourceFingerprint": "1db7da6187972b091ca823c8cdc04601e64c4beab68ae34c8d92a6ada66d7ac5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-webview-harness.ts",
@@ -18,14 +18,14 @@
     "script/m26/webview-harness.ts"
   ],
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-12-13T19:11:10.022Z",
+  "generatedAt": "2026-12-19T01:32:33.333Z",
   "limitations": [
     "The harness asserts the DOM contract (classes, data attributes, counts) over a stub DOM; CSS/paint is per-editor presentation.",
     "Full-budget A4 profile: the pinned fixture's traversal truncation is declared, so the marker assertions are the expected failures there."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:11:10.045Z",
-    "contentSha256": "d13ffda1fcd106718cdcee6dcc1bc5cefc51e40abe15e809e8be15c7daa4b218"
+    "sealedAt": "2026-12-19T01:32:33.333Z",
+    "contentSha256": "dab561e08d3036b99164eadb37e5f17ae06390abef174e09d6ad27677d01494a"
   }
 }

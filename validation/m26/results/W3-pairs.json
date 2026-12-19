@@ -24,19 +24,19 @@
       "origin": "real project index"
     },
     {
+      "source": "vue",
+      "target": "typescript",
+      "edgeCount": 681,
+      "sampleBridge": "include-chain",
+      "database": "135afec85695664e5688b61c8c7513d029b32620",
+      "origin": "real project index"
+    },
+    {
       "source": "cpp",
       "target": "c",
       "edgeCount": 1,
       "sampleBridge": "import-path",
       "database": "155adaf85a42cfb73943791961b99a74f6ba24a2",
-      "origin": "real project index"
-    },
-    {
-      "source": "c",
-      "target": "cpp",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "38efa84d12ab7f95e13e5caf90bdf3dffce81cb4",
       "origin": "real project index"
     },
     {
@@ -91,15 +91,15 @@
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
-      "sampleBridge": "name-resolution",
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9",
       "origin": "real project index"
     },
     {
       "source": "vue",
       "target": "typescript",
-      "edgeCount": 2,
-      "sampleBridge": "name-resolution",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9",
       "origin": "real project index"
     },
@@ -109,14 +109,6 @@
       "edgeCount": 10,
       "sampleBridge": "name-resolution",
       "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a",
-      "origin": "real project index"
-    },
-    {
-      "source": "groovy",
-      "target": "java",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "5beed1b97e35797710f9e6bed37356d751da06be",
       "origin": "real project index"
     },
     {
@@ -209,18 +201,18 @@
       "database": "088b203c1e20bc17ed7f915d679822f7d258bc89"
     },
     {
+      "source": "vue",
+      "target": "typescript",
+      "edgeCount": 681,
+      "sampleBridge": "include-chain",
+      "database": "135afec85695664e5688b61c8c7513d029b32620"
+    },
+    {
       "source": "cpp",
       "target": "c",
       "edgeCount": 1,
       "sampleBridge": "import-path",
       "database": "155adaf85a42cfb73943791961b99a74f6ba24a2"
-    },
-    {
-      "source": "c",
-      "target": "cpp",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "38efa84d12ab7f95e13e5caf90bdf3dffce81cb4"
     },
     {
       "source": "go",
@@ -268,14 +260,14 @@
       "source": "javascript",
       "target": "typescript",
       "edgeCount": 1,
-      "sampleBridge": "name-resolution",
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9"
     },
     {
       "source": "vue",
       "target": "typescript",
-      "edgeCount": 2,
-      "sampleBridge": "name-resolution",
+      "edgeCount": 1,
+      "sampleBridge": "import-path",
       "database": "4ea1262456630e2bd44cbda7f4e98502f819abb9"
     },
     {
@@ -284,13 +276,6 @@
       "edgeCount": 10,
       "sampleBridge": "name-resolution",
       "database": "58f1f1d4080e5ef7360c5a62fa907a856868063a"
-    },
-    {
-      "source": "groovy",
-      "target": "java",
-      "edgeCount": 1,
-      "sampleBridge": "name-resolution",
-      "database": "5beed1b97e35797710f9e6bed37356d751da06be"
     },
     {
       "source": "javascript",
@@ -366,13 +351,13 @@
   "machineReality": {
     "dir": "<corpus-root>/.bb/projects",
     "present": true,
-    "scanned": 1003,
-    "skipped": 72
+    "scanned": 1220,
+    "skipped": 3
   },
-  "generatedAt": "2026-12-13T19:10:25.275Z",
+  "generatedAt": "2026-12-19T01:32:25.302Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:10:25.279Z",
-    "contentSha256": "9a1897d787619f498aa6d5d35397615567cd42d8e65834664614fdff05155fc0"
+    "sealedAt": "2026-12-19T01:32:25.304Z",
+    "contentSha256": "a2d25fecc164f08ff71555b5de84975c9cc89c0826b14e8b3ad412e1d0956eac"
   }
 }

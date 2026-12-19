@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 6,
   "mutantsTotal": 6,
-  "currentCommit": "e70fd853b602605d4b31ae4eef668c4aa7aad77a",
+  "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
   "verifierCommand": "npx tsx script/m26/verify-webview-core.ts",
   "sourceFingerprint": "7eb05287eb1223a007b21ab7820804b714cd5e315b08cf90b15e3294bacc56bb",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -17,14 +17,14 @@
     "script/m26/graph-core.ts"
   ],
   "evidenceFile": "W1.json",
-  "generatedAt": "2026-12-14T00:33:03.022Z",
+  "generatedAt": "2026-12-19T01:32:15.393Z",
   "limitations": [
     "DOM-port stub is the harness surface; real webview CSS/positioning is verified in-editor by later legs (E5/E6 pattern).",
     "Render budget (300/1000 ms) is measured by the caller per contract section 3; this suite pins the structural budget only."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-14T00:33:03.023Z",
-    "contentSha256": "b58ff0ea5749481822020a820aef36f4c06919496d04e0ee7071216f5eb7b7e8"
+    "sealedAt": "2026-12-19T01:32:15.394Z",
+    "contentSha256": "9d4c81ce3e05d8285596f7248c67c71f771faeeadd47a5bcb719a626e8be6636"
   }
 }
