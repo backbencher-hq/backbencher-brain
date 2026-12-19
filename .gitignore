@@ -34,6 +34,53 @@ validation/m60/grammar-survey.cache.json
 !grammars/tree-sitter-powershell/src/scanner.c
 !grammars/tree-sitter-yaml/src/*
 grammars/tree-sitter-yaml/src/parser.c
+!grammars/tree-sitter-julia/src/tree_sitter/
+!grammars/tree-sitter-c/src/tree_sitter/
+!grammars/tree-sitter-cpp/src/tree_sitter/
+!grammars/tree-sitter-css/src/tree_sitter/
+!grammars/tree-sitter-scss/src/tree_sitter/
+!grammars/tree-sitter-powershell/src/tree_sitter/
+!grammars/tree-sitter-solidity/src/tree_sitter/
+!grammars/tree-sitter-haskell/src/tree_sitter/
+!grammars/tree-sitter-elixir/src/tree_sitter/
+# The durable source of every VENDORED lane, so a clone can regenerate the
+# generated trio. `tree-sitter generate` rebuilds parser.c / grammar.json /
+# node-types.json from grammar.js, but it cannot rebuild a hand-written scanner
+# or the tree_sitter/*.h the generated parser includes. Measured: 32 of the 271
+# files the grammar pin registry records were ignored, so a fresh clone failed
+# `audit:grammar-pins` with 57 drifts that no local state could explain.
+!grammars/tree-sitter-julia/src/tree_sitter/alloc.h
+!grammars/tree-sitter-julia/src/tree_sitter/array.h
+!grammars/tree-sitter-julia/src/tree_sitter/parser.h
+!grammars/tree-sitter-c/src/tree_sitter/alloc.h
+!grammars/tree-sitter-c/src/tree_sitter/array.h
+!grammars/tree-sitter-c/src/tree_sitter/parser.h
+!grammars/tree-sitter-cpp/src/tree_sitter/alloc.h
+!grammars/tree-sitter-cpp/src/tree_sitter/array.h
+!grammars/tree-sitter-cpp/src/tree_sitter/parser.h
+!grammars/tree-sitter-css/src/tree_sitter/alloc.h
+!grammars/tree-sitter-css/src/tree_sitter/array.h
+!grammars/tree-sitter-css/src/tree_sitter/parser.h
+!grammars/tree-sitter-scss/src/tree_sitter/alloc.h
+!grammars/tree-sitter-scss/src/tree_sitter/array.h
+!grammars/tree-sitter-scss/src/tree_sitter/parser.h
+!grammars/tree-sitter-powershell/src/tree_sitter/alloc.h
+!grammars/tree-sitter-powershell/src/tree_sitter/array.h
+!grammars/tree-sitter-powershell/src/tree_sitter/parser.h
+!grammars/tree-sitter-solidity/src/tree_sitter/alloc.h
+!grammars/tree-sitter-solidity/src/tree_sitter/array.h
+!grammars/tree-sitter-solidity/src/tree_sitter/parser.h
+!grammars/tree-sitter-haskell/src/tree_sitter/alloc.h
+!grammars/tree-sitter-haskell/src/tree_sitter/array.h
+!grammars/tree-sitter-haskell/src/tree_sitter/parser.h
+!grammars/tree-sitter-elixir/src/tree_sitter/alloc.h
+!grammars/tree-sitter-elixir/src/tree_sitter/array.h
+!grammars/tree-sitter-elixir/src/tree_sitter/parser.h
+!grammars/tree-sitter-julia/src/scanner.c
+!grammars/tree-sitter-haskell/src/scanner.c
+!grammars/tree-sitter-haskell/src/unicode.h
+!grammars/tree-sitter-elixir/src/scanner.c
+!grammars/tree-sitter-make/src/scanner.c
 /2300
 /400
 /600
