@@ -28,6 +28,13 @@ grammars/tree-sitter-*/tree-sitter-*.wasm
 !grammars/tree-sitter-cpp/src/scanner.c
 !grammars/tree-sitter-css/src/scanner.c
 !grammars/tree-sitter-scss/src/scanner.c
+# scss vendors its GENERATED parser too (the registry pins src/grammar.json,
+# src/node-types.json and src/parser.c for this lane), so the record can only be
+# true on a clone if those files travel with it. Precedent: the xml lane tracks
+# its generated src/ for the same reason.
+!grammars/tree-sitter-scss/src/grammar.json
+!grammars/tree-sitter-scss/src/node-types.json
+!grammars/tree-sitter-scss/src/parser.c
 validation/m60/grammar-survey.cache.json
 !grammars/tree-sitter-html/src/scanner.c
 !grammars/tree-sitter-html/src/tag.h
