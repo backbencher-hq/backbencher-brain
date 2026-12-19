@@ -166,6 +166,26 @@ async function main(): Promise<void> {
   writeFileSync(path.join(javaDir, "Inventory.java"), `package com.demo;\n\npublic class Inventory {\n    public int count() { return 42; }\n}\n`)
   writeFileSync(path.join(javaDir, "Barcode.java"), `package com.demo;\n\npublic class Barcode {\n    public String scan() { return "OK"; }\n}\n`)
   writeFileSync(path.join(scalaDir, "Warehouse.scala"), `package com.demo\n\nimport com.demo.Inventory\n\nclass Warehouse(inventory: Inventory) {\n  def stock: Int = inventory.count()\n}\n`)
+  // A PAIR THAT CAN PRODUCE A FACT, and it has to be here for this gate to mean anything.
+  //
+  // The java/scala fixture CANNOT yield a cross-language fact any more, and that is the
+  // correct behaviour: no stored record names how that boundary is crossed, so the
+  // admission rule (XL-4/XL-10) refuses those edges at binding time. MEASURED on the
+  // fixture below: `bb_impact("count")` has no callers and `bb_cross_language("Inventory")`
+  // has no pair — so the field-difference arms, which read `impact[0]` and `facts[0]`,
+  // were comparing `[]` against `[]` and reporting "EXACTLY the declared differences" for a
+  // payload that had no fields at all. They passed on emptiness.
+  //
+  // `pricing.js` is imported by `checkout.ts`, so those call rows carry a real
+  // `import-path` mechanism, survive admission, and give both doors facts to disagree
+  // about. java/scala stays: its refusal is asserted separately below.
+  const webDir = path.join(workspaceDir, "src", "web")
+  mkdirSync(webDir, { recursive: true })
+  writeFileSync(path.join(webDir, "pricing.js"), `export function basePrice() { return 10 }\nexport function applyDiscount(n) { return n - 1 }\n`)
+  writeFileSync(
+    path.join(webDir, "checkout.ts"),
+    `import { basePrice, applyDiscount } from "./pricing"\n\nexport function total(): number {\n  return applyDiscount(basePrice())\n}\n`,
+  )
   const canonical = execFileSync("node", ["-e", `console.log(require("fs").realpathSync(${JSON.stringify(workspaceDir)}))`], { encoding: "utf8" }).trim()
   const dist = await import(path.join(ROOT, "dist", "index.js"))
   const projectId: string = (dist as any).getProjectId(canonical)
@@ -176,17 +196,30 @@ async function main(): Promise<void> {
   // --- The two doors -----------------------------------------------------------
   const handlers = createToolHandlers() as Record<string, (args: any, ctx: { projectId: string; projectPath: string }) => Promise<{ content: Array<{ type: string; text: string }>; isError?: boolean }>>
   const ctx = { projectId, projectPath: canonical }
+  // ACCESS PATH ONLY — THE GRAPH FAMILY NOW EMITS ONE BOUNDED ENVELOPE.
+  //
+  // `bb_graph` answers `{ summary, data }`: the summary first so a caller reads the
+  // bounds before the payload. This gate predates that, so `mcpGraph.callers` on the
+  // envelope is `undefined` and the MCP door's edge list read EMPTY while the IDE
+  // door returned 7 — the two doors looked divergent because one of them was being
+  // read through the wrong shape. Flattening to the legacy flat view restores every
+  // predicate below to what it was written to test. (`verify-mcp-tools.ts` does the
+  // same thing for the same reason; a third reader should share this, not re-derive it.)
+  const flatten = (payload: any): any =>
+    payload && typeof payload === "object" && "summary" in payload && "data" in payload
+      ? { ...payload.data, ...payload.summary, summary: payload.summary, data: payload.data }
+      : payload
   const callMcp = async (tool: string, args: any) => {
     const result = await handlers[tool](args, ctx)
     const text = result.content?.[0]?.text ?? ""
-    try { return { isError: result.isError === true, data: JSON.parse(text) as any } } catch { return { isError: result.isError === true, data: null } }
+    try { return { isError: result.isError === true, data: flatten(JSON.parse(text)) as any } } catch { return { isError: result.isError === true, data: null } }
   }
   /** Call a handler MODULE's tool with the same ctx the real door used. A mutant
    *  is its own module instance, so it cannot share `callMcp`. */
   const callMcpThrough = async (mod: any, tool: string, args: any): Promise<any> => {
     const result = await mod[tool](args, ctx)
     const text = result.content?.[0]?.text ?? ""
-    try { return JSON.parse(text) } catch { return null }
+    try { return flatten(JSON.parse(text)) } catch { return null }
   }
   // DOOR B uses the same imports the LSP handlers use.
   const lsp = await import(path.join(ROOT, "src", "intelligence", "graph", "graph-engine.ts"))
@@ -303,8 +336,11 @@ async function main(): Promise<void> {
   }
 
   // --- R3: impact union ------------------------------------------------------------
-  const mcpImpact = (await callMcp("bb_impact", { symbol: "count" })).data
-  const ideImpact = await (impactMod as any).computeImpact(raw, projectId as string, "count")
+  // `basePrice` is called from `checkout.ts`, so this walk crosses a language boundary
+  // through a REAL mechanism. `count` (scala -> java) does not, and would have measured
+  // the field-difference arms against an empty payload.
+  const mcpImpact = (await callMcp("bb_impact", { symbol: "basePrice" })).data
+  const ideImpact = await (impactMod as any).computeImpact(raw, projectId as string, "basePrice")
   const mcpImpactFacts = (mcpImpact?.impact ?? []).map((d: any) => impactFactKey(d))
   const ideImpactFacts = (ideImpact.impact ?? []).map((d: any) => impactFactKey(d))
   check("U1: impact sets identical on every shared declared fact (id, name, file, line, depth, kind, confidence, tier, bridge, via)", JSON.stringify(mcpImpactFacts) === JSON.stringify(ideImpactFacts), JSON.stringify({ mcp: mcpImpactFacts, ide: ideImpactFacts }).slice(0, 200))
@@ -321,8 +357,8 @@ async function main(): Promise<void> {
   check("U1: unknown-symbol behavior identical (both loud, both refuse empty sets)", mcpImpactMiss.isError === true && ideImpactMissThrew)
 
   // --- R4: cross-language union --------------------------------------------------------
-  const mcpCross = (await callMcp("bb_cross_language", { symbol: "Inventory" })).data
-  const invRow = raw.prepare("SELECT s.id, f.language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = 'Inventory'").get(projectId) as { id: string; language: string } | undefined
+  const mcpCross = (await callMcp("bb_cross_language", { symbol: "total" })).data
+  const invRow = raw.prepare("SELECT s.id, f.language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = 'total'").get(projectId) as { id: string; language: string } | undefined
   const ideFacts = invRow ? (crossMod as any).factsFromRows((crossMod as any).storedCrossLanguageRows(raw, invRow.id), invRow.language) : []
   check("U1: cross-language fact counts identical", mcpCross?.facts?.length === ideFacts.length, `${mcpCross?.facts?.length} vs ${ideFacts.length}`)
   // Same story: bb_cross_language DELIBERATELY publishes more per fact than the
@@ -337,7 +373,19 @@ async function main(): Promise<void> {
   const crossToolKeys = new Set(Object.keys(mcpCross?.facts?.[0] ?? {}))
   const crossIdeKeys = new Set(Object.keys(ideFacts[0] ?? {}))
   const crossToolOnly = [...crossToolKeys].filter((k) => !crossIdeKeys.has(k)).sort()
-  check("U1: the cross-language tool publishes EXACTLY the declared identity fields the hover card has no use for (match, other, rowId, self)", JSON.stringify(crossToolOnly) === JSON.stringify(["match", "other", "rowId", "self"]), `tool-only=${JSON.stringify(crossToolOnly)}`)
+  // THE DECLARED SET IS PART OF THE CONTRACT, so it has to list what the fact type
+  // actually adds. `callSiteLine` / `callSiteSource` joined it in XLNG-001: they record
+  // WHERE a stored row was called from and which column that line came from, which is the
+  // difference between a RESOLVED call and a spelling collision (a row with a call site is
+  // a call the index saw; one without matched a bare identifier). The hover card collapses
+  // a fact to its hovered symbol and has no use for either, while an agent asking about a
+  // pair does. MEASURED: the tool published both and this arm reported them as undeclared.
+  const DECLARED_TOOL_ONLY = ["callSiteLine", "callSiteSource", "match", "other", "rowId", "self"]
+  check(
+    `U1: the cross-language tool publishes EXACTLY the declared extra fields (${DECLARED_TOOL_ONLY.join(", ")})`,
+    JSON.stringify(crossToolOnly) === JSON.stringify(DECLARED_TOOL_ONLY),
+    `tool-only=${JSON.stringify(crossToolOnly)}`,
+  )
   check("U1: every tool fact names its counterparty and a stored row id (§15.2 identity is stated, never guessed)", (mcpCross?.facts ?? []).every((f: any) => f.self?.symbol && f.other?.symbol && typeof f.rowId === "string"), JSON.stringify((mcpCross?.facts ?? []).slice(0, 1)))
   const mcpAbsent = (await callMcp("bb_cross_language", { symbol: "Barcode" })).data
   const barRow = raw.prepare("SELECT s.id, f.language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = 'Barcode'").get(projectId) as { id: string; language: string } | undefined
@@ -402,8 +450,27 @@ async function main(): Promise<void> {
     // matcher terminates inside the signature and leaves a module that cannot
     // parse — and a mutant that fails to transform reports an import error, which
     // banked as a catch is exactly the CL5 trap.
-    const delegation = /const tierFor = \(e: \{[^\n]*\}\): string =>\s*\n\s*classifyTier\(\{[^\n]*\}\)\n/
-    if (!delegation.test(handlerSource)) {
+    //
+    // THE ANCHOR IS SLICE-BASED, NOT LINE-SHAPED. It used to be a regex that assumed
+    // `const tierFor = (e: {...})` sat on ONE line; the real declaration spans seven
+    // (a five-field parameter type literal, then `classifyTier({` with two documented
+    // inputs). The regex could therefore never match, the arm reported UNVERIFIABLE
+    // without planting anything, and an unplanted arm counted as a SURVIVED mutant —
+    // a can-fail proof that proved nothing. Slicing from the declaration to the call's
+    // closing `})` is what the code actually looks like.
+    const declAt = handlerSource.indexOf("const tierFor = (e: {")
+    const callAt = declAt < 0 ? -1 : handlerSource.indexOf("classifyTier({", declAt)
+    // The call closes at SIX spaces (`      })`), not four. A four-space search skipped
+    // past it and swallowed the rest of the handler, so the planted module lost
+    // `callerEdges` and died on import — reported as UNREACHABLE, which is a gate break
+    // dressed as a survived mutant. The closer is found at the indentation the file
+    // actually uses.
+    const callEnd = callAt < 0 ? -1 : handlerSource.indexOf("\n      })", callAt)
+    const delegation =
+      declAt >= 0 && callAt > declAt && callEnd > callAt
+        ? handlerSource.slice(declAt, callEnd + "\n      })".length)
+        : null
+    if (delegation === null) {
       negative("U1 mutant: the agent door's drifted tier copy (planted in the real module, stored claim removed) is caught by the tier equality", false)
       console.log("    UNVERIFIABLE: bb_graph's tierFor is not the delegation this gate anchors on — the mutant was never planted, so nothing was measured")
     } else {

@@ -98,6 +98,28 @@ async function main(): Promise<void> {
   // is a true property of the indexed reality, not an assertion shortcut.
   writeFileSync(path.join(javaDir, "Barcode.java"), `package com.demo;\n\npublic class Barcode {\n    public String scan() { return "OK"; }\n}\n`)
   writeFileSync(path.join(scalaDir, "Warehouse.scala"), `package com.demo\n\nimport com.demo.Inventory\n\nclass Warehouse(inventory: Inventory) {\n  def stock: Int = inventory.count()\n}\n`)
+  // A SECOND PAIR, and the reason it is here is the whole point of this gate.
+  //
+  // The java/scala fixture cannot produce a cross-language FACT any more, and that is
+  // correct: `Warehouse.scala` imports `com.demo.Inventory`, no stored record names how
+  // that boundary is crossed, and the admission rule (XL-4/XL-10: "does this row carry a
+  // stored MECHANISM?") therefore refuses it at binding time with
+  // `bindingPolicy: refused-cross-language-leaf`. MEASURED: bb_graph reports
+  // crossLanguageEdges 0 and bb_cross_language returns no pair for this fixture — so the
+  // two arms below were asserting a fact the fixture cannot produce, while the tools
+  // themselves were returning the honest answer.
+  //
+  // What DOES produce a fact is an import the index can read: `pricing.js` is imported by
+  // `checkout.ts`, so the call rows carry `import-path`. That is a real stored mechanism,
+  // it survives admission, and it is what the tools must report. java/scala stays as the
+  // refused negative control (asserted below), so both directions are pinned.
+  const webDir = path.join(workspaceDir, "src", "web")
+  mkdirSync(webDir, { recursive: true })
+  writeFileSync(path.join(webDir, "pricing.js"), `export function basePrice() { return 10 }\nexport function applyDiscount(n) { return n - 1 }\n`)
+  writeFileSync(
+    path.join(webDir, "checkout.ts"),
+    `import { basePrice, applyDiscount } from "./pricing"\n\nexport function total(): number {\n  return applyDiscount(basePrice())\n}\n`,
+  )
   const canonical = execFileSync("node", ["-e", `console.log(require("fs").realpathSync(${JSON.stringify(workspaceDir)}))`], { encoding: "utf8" }).trim()
   const dist = await import(path.join(ROOT, "dist", "index.js"))
   const projectId: string = (dist as any).getProjectId(canonical)
@@ -128,7 +150,20 @@ async function main(): Promise<void> {
   const declaredTiers = ["structural", "import_based", "usage_contextual", "reference_qualified", "inferred"]
   check("T1: bb_graph every edge carries a declared tier", allEdges.length > 0 && allEdges.every((e: any) => declaredTiers.includes(e.tier)), JSON.stringify(allEdges.slice(0, 2)))
   check("T1: bb_graph summary carries truncation fields", graph?.summary && typeof graph.summary.truncated === "boolean" && ("truncationReason" in graph.summary))
-  check("T1: bb_graph cross-language edge counted (scala→java stored edge)", graph?.summary?.crossLanguageEdges >= 1, String(graph?.summary?.crossLanguageEdges))
+  // THE COUNT IS ASSERTED ON THE PAIR THAT HAS A MECHANISM. The java/scala ids in the
+  // fixture are refused by the admission rule (no stored record names the crossing), so
+  // asking `Warehouse` for cross-language edges asks for a fact that must not exist.
+  const graphTotal = parse((await call("bb_graph", { symbol: "total" })).text)
+  check(
+    "T1: bb_graph counts the stored cross-language edge (ts->js import-path)",
+    graphTotal?.summary?.crossLanguageEdges >= 1,
+    `Warehouse=${String(graph?.summary?.crossLanguageEdges)} total=${String(graphTotal?.summary?.crossLanguageEdges)}`,
+  )
+  check(
+    "T1: bb_graph does NOT claim a scala->java edge the admission rule refused",
+    (graph?.summary?.crossLanguageEdges ?? 0) === 0,
+    String(graph?.summary?.crossLanguageEdges),
+  )
 
   const graphMiss = await call("bb_graph", { symbol: "definitely-not-a-symbol-xyz" })
   check("T1: bb_graph unknown symbol is a loud declared error", graphMiss.isError && graphMiss.text.includes("bb_graph"), graphMiss.text.slice(0, 100))
@@ -142,8 +177,16 @@ async function main(): Promise<void> {
   check("T1: bb_impact unknown symbol is a loud declared error (no empty set invented)", impactMiss.isError && impactMiss.text.includes("not found"), impactMiss.text.slice(0, 120))
 
   // --- R3: bb_cross_language semantics -----------------------------------------
-  const cross = parse((await call("bb_cross_language", { symbol: "Inventory" })).text)
-  check("T1: bb_cross_language returns the stored scala pair", cross?.pairCount >= 1, JSON.stringify(cross?.facts ?? null).slice(0, 200))
+  const cross = parse((await call("bb_cross_language", { symbol: "total" })).text)
+  check("T1: bb_cross_language returns the stored ts->js pair", cross?.pairCount >= 1, JSON.stringify(cross?.facts ?? null).slice(0, 200))
+  // The refused pair must read as an honest absence, not as a fact — the same rule the
+  // admission gate enforces, seen from the tool surface.
+  const crossRefused = parse((await call("bb_cross_language", { symbol: "Warehouse" })).text)
+  check(
+    "T1: bb_cross_language declares absence for the refused scala->java pair (never invents one)",
+    crossRefused?.declaredAbsent === true || (crossRefused?.pairCount ?? 0) === 0,
+    JSON.stringify(crossRefused ?? null).slice(0, 160),
+  )
   check("T1: bb_cross_language facts carry tier + bridge", (cross?.facts ?? []).every((f: any) => declaredTiers.includes(f.tier) && typeof f.bridge === "string"), JSON.stringify(cross?.facts?.[0] ?? null))
   // The count fields are a contract, not decoration: factCount must equal the
   // number of facts actually published (base + member), and pairCount must be
@@ -209,7 +252,12 @@ async function main(): Promise<void> {
   // never a payload carrying invented facts.
   await mutateAndProbe(
     "T1 mutant: fabricated cross-language fact for unknown symbol is caught",
-    'return textResult(`bb_cross_language: symbol \'${symbol}\' not found — declared error, not an empty set`, true)',
+    // The anchor must be the REAL source bytes. It previously stopped at
+    // "not an empty set`", but the handler continues with ". " and a five-form
+    // explanation, so `includes(from)` never matched, the arm reported
+    // "mutant anchor not found", and mutantsCaught read 1/2 by construction —
+    // a suite that could not run one of its own arms.
+    'return textResult(\n      `bb_cross_language: symbol \'${symbol}\' not found — declared error, not an empty set. ` +',
     'return textResult(JSON.stringify({ symbol, facts: [{ pair: "java → scala", tier: "inferred" }], declaredAbsent: false }, null, 2))',
     async (mh) => {
       const r = await mh["bb_cross_language"]({ symbol: "definitely-not-a-symbol-zz" }, { projectId: "no-such-project", projectPath: "/x" })
