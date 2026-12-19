@@ -31,8 +31,23 @@ function writeProject() {
   // c header + implementation
   fs.writeFileSync(path.join(TMP, "src", "math.h"),
     "#ifndef MATH_H\n#define MATH_H\n\ntypedef struct { int w; int h; } Rect;\nint rect_area(const Rect* r);\n\n#endif\n")
+  // THE DECLARED CROSS-LANGUAGE BOUNDARY. `main.c` includes a C++ HEADER, so the store
+  // holds an import record naming the other language's file — which is the `import-path`
+  // mechanism. A bare `extern int run_engine(void);` is not one: it is a name with no
+  // stored evidence of where it comes from, and the admission policy (18889baea) refuses
+  // to call a name coincidence a cross-language fact. Measured before asserting: with this
+  // include the engine flags `calls run_engine` as `import-path=1`; with the `extern` alone
+  // it flags 0, no matter how the fixture is laid out.
+  // DEFINED HERE, not merely declared: `inline` is the C++ idiom that lets a definition
+  // live in a header, and it is what makes the C file's include name a file that
+  // actually DEFINES the callee. Measured: with a bare declaration here and the body in
+  // `engine.cpp` (a file the C translation unit never names) the call resolves to nothing
+  // and no mechanism exists to record, so the flag cannot be set without guessing — which
+  // is exactly what the admission policy forbids.
+  fs.writeFileSync(path.join(TMP, "src", "engine.hpp"),
+    '#ifndef ENGINE_HPP\n#define ENGINE_HPP\n\ninline int run_engine(void) {\n  return 7;\n}\n\n#endif\n')
   fs.writeFileSync(path.join(TMP, "src", "math.c"),
-    '#include "math.h"\n#include <stdio.h>\n\nint rect_area(const Rect* r) {\n  return r->w * r->h;\n}\n\nextern int run_engine(void);\n\nint main(void) {\n  Rect r = { 3, 4 };\n  printf("%d\\n", rect_area(&r) + run_engine());\n  return 0;\n}\n')
+    '#include "math.h"\n#include <stdio.h>\n#include "engine.hpp"\n\nint rect_area(const Rect* r) {\n  return r->w * r->h;\n}\n\nint main(void) {\n  Rect r = { 3, 4 };\n  printf("%d\\n", rect_area(&r) + run_engine());\n  return 0;\n}\n')
 
   // cpp — provides run_engine (c-callable) + a class method.
   //
@@ -49,7 +64,7 @@ function writeProject() {
   // came first. Two same-named structs in two namespaces is the legal C++ shape
   // that repeats one: only one of them can enclose the member's own line.
   fs.writeFileSync(path.join(TMP, "src", "engine.cpp"),
-    '#include <string>\n\nclass Engine {\npublic:\n  int run() { return 7; }\n  int width;\n};\n\nclass Turbine {\npublic:\n  int width;\n};\n\nnamespace alpha {\nstruct Box { int w; };\n}\n\nnamespace beta {\nstruct Box { int h; };\n}\n\nint run_engine(void) {\n  Engine e;\n  return e.run();\n}\n')
+    '#include <string>\n#include "engine.hpp"\n\nclass Engine {\npublic:\n  int run() { return 7; }\n  int width;\n};\n\nclass Turbine {\npublic:\n  int width;\n};\n\nnamespace alpha {\nstruct Box { int w; };\n}\n\nnamespace beta {\nstruct Box { int h; };\n}\n\nint run_engine_via_engine(void) {\n  Engine e;\n  return e.run();\n}\n')
 
   // rust — use import + fn
   fs.writeFileSync(path.join(TMP, "src", "util.rs"),
@@ -95,8 +110,33 @@ async function main() {
 
   // 3. cross-language edges: c main.c calls run_engine (defined in engine.cpp)
   //    -> leaf-name resolution across files must flag is_cross_language=1.
-  const xl = db.prepare(`SELECT COUNT(*) c FROM brain_relationship WHERE is_cross_language = 1`).get() as any
-  expect(Number(xl.c) > 0, `cross-language edges exist (c->cpp run_engine) (got ${xl.c})`)
+  // 3. cross-language edges: the C file's include of the C++ header is the recorded
+  //    mechanism, and the call it licenses is what must be flagged. Asserting the flag
+  //    ALONE would let a regression that stamps is_cross_language=1 on a name coincidence
+  //    pass this gate, so the mechanism is asserted with it — and the row must be the
+  //    c->cpp call the fixture's own comment names, not a bystander.
+  const xl = db
+    .prepare(
+      `SELECT r.relationship_type t, r.target_external te, r.bridge_mechanism bm,
+              f1.language l1, f2.language l2
+         FROM brain_relationship r
+         LEFT JOIN brain_symbol s1 ON s1.id = r.source_symbol_id
+         LEFT JOIN brain_symbol s2 ON s2.id = r.target_symbol_id
+         LEFT JOIN brain_file f1 ON f1.id = s1.file_id
+         LEFT JOIN brain_file f2 ON f2.id = s2.file_id
+        WHERE r.is_cross_language = 1`,
+    )
+    .all() as Array<{ t: string; te: string; bm: string | null; l1: string; l2: string }>
+  const runEngine = xl.find(r => r.t === "calls" && r.te === "run_engine" && r.l1 === "c" && r.l2 === "cpp")
+  expect(!!runEngine, `cross-language c->cpp run_engine call is flagged (got ${JSON.stringify(xl)})`)
+  expect(
+    runEngine?.bm === "import-path",
+    `that edge names its mechanism (got ${JSON.stringify(runEngine?.bm)}; the include is the record, so import-path is the only truthful value)`,
+  )
+  expect(
+    xl.every(r => r.bm),
+    `no flagged row is missing a mechanism (got ${JSON.stringify(xl.filter(r => !r.bm))})`,
+  )
 
   // 4. relationships persisted per systems language (source symbols carry
   //    the file; external-source edges are excluded from the per-language
