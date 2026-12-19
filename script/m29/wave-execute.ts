@@ -248,7 +248,24 @@ export async function executeWaveLeg(language: string): Promise<WaveLegResult> {
       assert("L3: references non-empty", refList.length >= (expectations.references.minCount ?? 1), `${defSymbol}@${defLineNo + 1}: got ${refList.length}`)
 
       const docSym = (await transport.request("textDocument/documentSymbol", { textDocument: { uri } }))?.result
-      const symList: any[] = Array.isArray(docSym) ? docSym : Array.isArray(docSym?.symbols) ? docSym.symbols : []
+      const docRoots: any[] = Array.isArray(docSym) ? docSym : Array.isArray(docSym?.symbols) ? docSym.symbols : []
+      // `documentSymbol` RETURNS A TREE, AND THIS ARM READ ONLY ITS TOP LEVEL.
+      //
+      // LSP says each entry MAY carry `children`, and this server nests a file's
+      // declarations under its module symbol. Reading roots only made the arm's answer
+      // depend on whether the module row happened to convert: while a span-fix bug dropped
+      // the module as unconvertible, the real declarations were pushed to the top level and
+      // the arm passed BY ACCIDENT; once the module converts, they nest and the arm read
+      // `["main"]` and failed a correct server. Flattening the tree is what "the document
+      // declares X" means, so the arm now asks the tree and not the first level of it.
+      const symList: any[] = []
+      const flattenSymbols = (list: any[]): void => {
+        for (const entry of list) {
+          symList.push(entry)
+          if (Array.isArray(entry?.children)) flattenSymbols(entry.children)
+        }
+      }
+      flattenSymbols(docRoots)
       assert("L4: documentSymbols include the class", expectations.documentSymbols.every((n) => symList.some((s: any) => s.name === n)), JSON.stringify(symList.map((s: any) => s.name)).slice(0, 150))
 
       const ws = (await transport.request("workspace/symbol", { query: sym }))?.result

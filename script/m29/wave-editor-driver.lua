@@ -160,14 +160,28 @@ results.raw.documentSymbol = doc_sym
 local sym_list = nil
 if type(doc_sym) == "table" and type(doc_sym.symbols) == "table" then sym_list = doc_sym.symbols
 elseif type(doc_sym) == "table" and #doc_sym > 0 then sym_list = doc_sym end
+-- `documentSymbol` RETURNS A TREE. LSP lets each entry carry `children`, and this server
+-- nests a file's declarations under its module symbol, so a reader that walks only the top
+-- level answers "which symbols are roots" rather than "what does this document declare".
+-- MEASURED: while a span-conversion bug dropped the module symbol, the declarations were
+-- pushed to the top level and this check passed by accident; as soon as the module converts
+-- they nest and the same check failed a correct server. The S5 arm in wave-execute.ts had
+-- the identical defect and was fixed with it, so the two legs agree on what they measure.
 local want_class = expect.documentSymbols[1]
+local seen_names = {}
 local found_class = false
-if sym_list then
-  for _, s in ipairs(sym_list) do
-    if s.name == want_class then found_class = true end
+local function walk_symbols(list)
+  if type(list) ~= "table" then return end
+  for _, s in ipairs(list) do
+    if type(s) == "table" and s.name ~= nil then
+      table.insert(seen_names, s.name)
+      if s.name == want_class then found_class = true end
+      if type(s.children) == "table" then walk_symbols(s.children) end
+    end
   end
 end
-record("S6: documentSymbols include the class", found_class, vim.inspect(sym_list and vim.tbl_map(function(s) return s.name end, sym_list) or {}):sub(1, 160))
+walk_symbols(sym_list)
+record("S6: documentSymbols include the class", found_class, vim.inspect(seen_names):sub(1, 160))
 
 local ws_sym = request("workspace/symbol", { query = expect.declaredAbsence.symbol })
 results.raw.workspaceAbsence = ws_sym
