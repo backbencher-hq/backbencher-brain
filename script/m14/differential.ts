@@ -3680,6 +3680,30 @@ export function deriveKotlinContainsTruth(root: any): { label: string; from: str
     }
     return null
   }
+  /**
+   * A declaration's TYPE PARAMETER names, from the grammar's own `type_parameters` node.
+   *
+   * Kotlin spells them on the declaration (`class Foo<T>`, `fun <T> f()`, `typealias X<T> = …`)
+   * and nests each as `type_parameter` around a `type_identifier`; a variance annotation
+   * (`out T`, `in T`) wraps it again. Read structurally rather than by text so an annotated
+   * parameter yields `T` and not `out T`.
+   */
+  const typeParametersOf = (decl: any, pushParam: (name: string) => void): void => {
+    for (let i = 0; i < (decl?.namedChildCount ?? 0); i++) {
+      const tp = decl.namedChild(i)
+      if (!tp || tp.type !== "type_parameters") continue
+      for (let j = 0; j < tp.namedChildCount; j++) {
+        const param = tp.namedChild(j)
+        if (!param) continue
+        const walk = (c: any): void => {
+          if (!c) return
+          if (c.type === "type_identifier" || c.type === "simple_identifier") { pushParam(String(c.text ?? "")); return }
+          for (let k = 0; k < (c.namedChildCount ?? 0); k++) walk(c.namedChild(k))
+        }
+        walk(param)
+      }
+    }
+  }
   const bodyOf = (decl: any): any => namedOf(decl, "class_body") || namedOf(decl, "enum_class_body")
   const declaredName = (decl: any): string | null => {
     if (!decl) return null
@@ -3742,6 +3766,17 @@ export function deriveKotlinContainsTruth(root: any): { label: string; from: str
                 d.type === "enum_entry"
               ) {
                 push(ownerName, declaredName(d) ?? "")
+                // A GENERIC DECLARATION'S TYPE PARAMETERS ARE ITS MEMBERS, and this walker
+                // did not look at them while the analyzer publishes one `contains` row per
+                // parameter. Kotlin's grammar puts them on the declaration itself
+                // (`class Foo<T>`, `fun <T> f()`, `val <T> x`), so the walk reaches them
+                // here, per member, rather than as a separate tree pass.
+                //
+                // MEASURED, and this is the whole of the shape: `dbQuery -> T`,
+                // `collect -> T`, `zipImpl -> T1`, `zipImpl -> T2`, `identitySet -> E`,
+                // `WorkaroundAtomicReference -> V` — the residual kotlin `contains` rows were
+                // generic parameters (`T`, `T1`, `E`, `V`) and nothing else in that class.
+                typeParametersOf(d, (tp) => push(ownerName, tp))
               }
               // A companion's members are the owner's.
               if (d.type === "companion_object") {
