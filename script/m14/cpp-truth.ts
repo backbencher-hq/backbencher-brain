@@ -75,7 +75,13 @@
  * forgotten (the same standard `ruby-truth.ts` sets).
  */
 import type { Node } from "web-tree-sitter"
-import { cppPureVirtualDeclaration, extendsTargetName, isCppSpelledName } from "../../src/ast/real-cpp-analyzer"
+import {
+  CPP_BUILTIN_TYPE_KEYWORDS,
+  CPP_NON_CLASS_STANDARD_TYPES,
+  cppPureVirtualDeclaration,
+  extendsTargetName,
+  isCppSpelledName,
+} from "../../src/ast/real-cpp-analyzer"
 import { deriveCppBareUses, deriveCppEdges, deriveTreeEdges } from "./differential"
 
 export type CppTruthLabel =
@@ -468,7 +474,10 @@ function deriveImportsAndReferences(root: Node): { imports: CppTruthEdge[]; refe
     // rather than reading only the translation unit's direct children.
     for (const c of namedChildren(n)) stack.push(c)
   }
-  return { imports, references }
+  // THE TYPE HALF IS RETURNED FROM THIS ONE PLACE so `deriveCppTruth` and
+  // `deriveCppUnadmittedTruth` (which both call this helper, and of which the differential
+  // calls exactly one) receive it without either having to remember to add it.
+  return { imports, references: [...references, ...deriveTypeReferences(root)] }
 }
 function insideClassOrFunction(n: any): boolean {
   let cur = n.parent, guard = 0
@@ -479,6 +488,124 @@ function insideClassOrFunction(n: any): boolean {
     cur = cur.parent
   }
   return false
+}
+
+/**
+ * `references` truth, TYPE HALF: a type NAMED IN A DECLARATION is a reference to that type.
+ *
+ * WHY THIS EXISTED AS A GAP AND HOW IT WAS FOUND. The oracle's `references` derivation read
+ * file-scope `using`-dependencies only, so every row the analyzer publishes as
+ * `type_reference` / `reasonCode: type-named-in-a-declaration` was truth the mirror never
+ * derived and therefore counted as a FABRICATION. Measured on the fmt draw: 1,368 of the
+ * lane's 3,369 unexplained rows were this one shape (`message -> string`,
+ * `vwindows_error -> string_view`, `system_category -> FMT_API`), and nlohmann-json showed
+ * 185 more. It is the same one-sided gap the C lane had, and the same contract: C++ has no
+ * implicit type declaration either, so a name written in a declaration IS a reference to a
+ * type declared elsewhere.
+ *
+ * DERIVED FROM THE GRAMMAR, NOT FROM THE ANALYZER. The rule is the language's reading of a
+ * declaration -- a type is named by the TYPE node of a field, a parameter, a local, a return
+ * or an alias -- plus the three shapes where a `type_identifier` is NOT a type mention, each
+ * of which the grammar makes visible: a MACRO INVOCATION's arguments (a parameter_declaration
+ * with no declarator, `TEST(a, b)`), a TYPEDEF'S OWN NEW NAME (the declarator, not the `type`
+ * field), and a prototype's return position (`declaration` whose declarator is a function).
+ * Only the vocabulary sets are imported -- `CPP_BUILTIN_TYPE_KEYWORDS` and
+ * `CPP_NON_CLASS_STANDARD_TYPES` say what the LANGUAGE calls a non-class name, which no
+ * derivation may re-decide; the walk itself is independent, so the two sides can still
+ * disagree.
+ */
+function deriveTypeReferences(root: Node): CppTruthEdge[] {
+  const TYPE_POSITIONS: Record<string, string> = {
+    field_declaration: "field",
+    parameter_declaration: "parameter",
+    declaration: "local",
+    function_definition: "return",
+    type_definition: "alias",
+  }
+  const out: CppTruthEdge[] = []
+  const seen = new Set<string>()
+  const lastDeclaratorLeaf = (n: any): string | null => {
+    let cur = n
+    let guard = 0
+    while (cur && guard++ < 12) {
+      const t = cur.type
+      if (t === "identifier" || t === "field_identifier" || t === "operator_name" || t === "destructor_name") return String(cur.text ?? "")
+      const next = cur.childForFieldName?.("declarator") ?? namedChildren(cur)[namedChildren(cur).length - 1]
+      cur = next
+    }
+    return null
+  }
+  /** A `declaration` whose declarator is a FUNCTION is a prototype: its type is a return type. */
+  const isPrototypeReturn = (decl: any): boolean => {
+    const d = decl?.childForFieldName?.("declarator")
+    if (!d) return false
+    const t = String(d.type)
+    if (t !== "function_declarator" && t !== "pointer_declarator" && t !== "reference_declarator") return false
+    return String(d.text ?? "").includes("(")
+  }
+  /** The published owner: the nearest enclosing named class/function, else `global`. */
+  const ownerOf = (n: any): string => {
+    let cur = n?.parent
+    let guard = 0
+    while (cur && guard++ < 64) {
+      const t = cur.type
+      if (t === "function_definition") {
+        const d = cur.childForFieldName?.("declarator")
+        const leaf = d ? lastDeclaratorLeaf(d) : null
+        if (leaf) return leaf
+      }
+      if (t === "class_specifier" || t === "struct_specifier" || t === "union_specifier") {
+        const nm = cur.childForFieldName?.("name")?.text
+        if (nm) return String(nm)
+      }
+      cur = cur.parent
+    }
+    return "global"
+  }
+  const stack: any[] = [root]
+  while (stack.length > 0) {
+    const n = stack.pop()!
+    if (n.type === "type_identifier" || n.type === "qualified_identifier" || n.type === "template_type") {
+      const parent = n.parent
+      if (parent) {
+        const position = TYPE_POSITIONS[parent.type] === "local" && isPrototypeReturn(parent) ? "return" : TYPE_POSITIONS[parent.type]
+        const macroArgumentShape = parent.type === "parameter_declaration" && parent.childForFieldName?.("declarator") == null
+        const typedefDeclaratorName = parent.type === "type_definition" && parent.childForFieldName?.("type") !== n
+        if (position !== undefined && !macroArgumentShape && !typedefDeclaratorName) {
+          let written = String(n.text ?? "").trim()
+          if (n.type === "template_type") {
+            const nameNode = n.childForFieldName?.("name") ?? n.namedChild(0)
+            written = String(nameNode?.text ?? written).trim()
+          }
+          // ONE TOKEN, NOT A DECLARATION FRAGMENT: a type node's text can carry the declarator
+          // with it (macro-expanded parameter lists), and the type is the FIRST token.
+          let cut = written.length
+          for (const sep of [" ", "\t", "\n", "\r"]) {
+            const i = written.indexOf(sep)
+            if (i >= 0 && i < cut) cut = i
+          }
+          written = written.slice(0, cut)
+          while (written.length > 0 && (written.endsWith("*") || written.endsWith("&"))) written = written.slice(0, -1)
+          const lt = written.indexOf("<")
+          if (lt > 0) written = written.slice(0, lt)
+          const sepIdx = written.lastIndexOf("::")
+          const leaf = (sepIdx >= 0 ? written.slice(sepIdx + 2) : written).trim()
+          const isNameShape = leaf.length > 0 && !CPP_BUILTIN_TYPE_KEYWORDS.has(leaf) && !CPP_NON_CLASS_STANDARD_TYPES.has(leaf) && isCppSpelledName(leaf)
+          if (isNameShape) {
+            const owner = ownerOf(n)
+            const line = lineOf(n)
+            const key = `${owner}\u0000${leaf}\u0000${line}`
+            if (!seen.has(key)) {
+              seen.add(key)
+              out.push({ label: "references", from: owner, target: leaf, line })
+            }
+          }
+        }
+      }
+    }
+    for (const c of namedChildren(n)) stack.push(c)
+  }
+  return out
 }
 
 /**
