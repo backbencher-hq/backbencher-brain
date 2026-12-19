@@ -62,10 +62,10 @@
       "where": "planted HERE against the status surface's law-budget"
     }
   ],
-  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
+  "currentCommit": "bf886efd6cf0ef8424a23f756560b33eb61bb9b1",
   "verifierCommand": "npx tsx script/m25/verify-closure.ts",
   "evidenceFile": "X1.json",
-  "generatedAt": "2026-12-19T01:20:03.124Z",
+  "generatedAt": "2026-12-19T03:50:44.388Z",
   "limitations": [
     "Editor-leg regeneration is 're-runs green at the same HEAD', not byte-identity: E5/E6/D1-install evidence embeds live timings and machine data by design; their freshness at HEAD is the governance stale-commit gate's contract.",
     "The completion bar's publish item is met at the pipeline level (E4 verified; live OpenVSX publish is owner-gated via OVSX_PAT and recorded blocked-with-reason — the waiver decision stays the owner's).",
@@ -73,7 +73,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:20:03.125Z",
-    "contentSha256": "7c525d05e9056ce8064faa3b81db4d0e4df63a6de94be91fff40983df3f19b83"
+    "sealedAt": "2026-12-19T03:50:44.389Z",
+    "contentSha256": "ff69b3dc12b927d30d306ebcba0d39d28cd191ec4fa4916d0611673223684143"
   }
 }

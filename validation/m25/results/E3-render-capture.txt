@@ -1,5 +1,5 @@
 # E3 render capture — canonical rendered states (log evidence)
-# generated: 2026-12-19T01:19:10.666Z
+# generated: 2026-12-19T03:49:36.247Z
 
 ## state: ready + fresh file
 badge: $(check) bb

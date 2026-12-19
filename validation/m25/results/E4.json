@@ -9,12 +9,12 @@
   "mutantsCaught": 5,
   "mutantsTotal": 5,
   "negativeCases": 5,
-  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
+  "currentCommit": "bf886efd6cf0ef8424a23f756560b33eb61bb9b1",
   "verifierCommand": "npx tsx script/m25/verify-packaging.ts",
   "evidenceFile": "E4.json",
   "publishRecord": "validation/m25/results/E4-openvsx.json",
   "vsix": "ide/vscode/bb-lsp-vscode-0.1.0.vsix",
-  "generatedAt": "2026-12-19T01:19:35.892Z",
+  "generatedAt": "2026-12-19T03:50:23.433Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -26,7 +26,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:19:35.892Z",
-    "contentSha256": "e477ab51bef4943025a2eb697c4f252e3095975a24f8b7ba8805d3e6859056a6"
+    "sealedAt": "2026-12-19T03:50:23.433Z",
+    "contentSha256": "53ac68d4ea323dc84b0dffc6088197aaef48ffc36b12dae9982aae5b6f158b78"
   }
 }
