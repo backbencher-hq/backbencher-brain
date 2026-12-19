@@ -2,8 +2,8 @@
   "issue": "495",
   "code": "V1",
   "status": "verified",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-  "sourceFingerprint": "663cd8f8a505107bb57de1cdd8181f8ba7f0d1f8bcaaa313b20dc5f412315ad2",
+  "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+  "sourceFingerprint": "48d4d14da245397b0cb333db731bd824809729befbd13323564490d2ff8df3e4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-harness.ts",
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-harness.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-11-19T06:35:07.884Z",
+  "generatedAt": "2026-12-19T03:13:02.092Z",
   "passed": 26,
   "failed": 0,
   "failures": [],
@@ -26,7 +26,7 @@
     {
       "runtime": "node-source",
       "status": "verified",
-      "commit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -34,7 +34,7 @@
         "cpuSource": "os.cpus()[0].model",
         "ramGb": 16.6,
         "ramSource": "os.totalmem()",
-        "node": "v22.22.1",
+        "node": "v24.24.0",
         "runtime": "node-source"
       },
       "machineFactsAudit": [],
@@ -46,43 +46,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 10.281802999999854,
+          "p95WarmMs": 7.932619000000159,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 2.7435530000002473,
+          "p95WarmMs": 3.1997819999996864,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 4.52321000000029,
+          "p95WarmMs": 4.001639000000068,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 4.175882000000456,
+          "p95WarmMs": 3.7657030000000304,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 3.7091440000003786,
+          "p95WarmMs": 3.424644000000171,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 3.8081419999998616,
+          "p95WarmMs": 5.7233500000002095,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 5.493523000000096,
+          "p95WarmMs": 8.818208000000595,
           "samples": 60,
           "passed": true
         }
@@ -91,7 +91,7 @@
     {
       "runtime": "node-dist",
       "status": "verified",
-      "commit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -99,7 +99,7 @@
         "cpuSource": "os.cpus()[0].model",
         "ramGb": 16.6,
         "ramSource": "os.totalmem()",
-        "node": "v22.22.1",
+        "node": "v24.24.0",
         "runtime": "node-dist"
       },
       "machineFactsAudit": [],
@@ -111,43 +111,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 7.955058999999892,
+          "p95WarmMs": 8.441802999999709,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 3.02277900000081,
+          "p95WarmMs": 3.5078020000000834,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 3.8033350000005157,
+          "p95WarmMs": 3.2268809999995938,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 3.387226999999257,
+          "p95WarmMs": 3.418192999999519,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 3.0380960000002233,
+          "p95WarmMs": 3.925170000000435,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 2.6611250000005384,
+          "p95WarmMs": 3.548595999999634,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 4.356926999998905,
+          "p95WarmMs": 5.226469999999608,
           "samples": 60,
           "passed": true
         }
@@ -156,7 +156,7 @@
     {
       "runtime": "bun-source",
       "status": "verified",
-      "commit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -164,7 +164,7 @@
         "cpuSource": "os.cpus()[0].model",
         "ramGb": 16.6,
         "ramSource": "os.totalmem()",
-        "node": "v22.22.1",
+        "node": "v24.24.0",
         "runtime": "bun-source"
       },
       "machineFactsAudit": [],
@@ -176,43 +176,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 16.019924000000174,
+          "p95WarmMs": 10.451982000000498,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 4.248653000000559,
+          "p95WarmMs": 4.413066000000981,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 4.499496000000363,
+          "p95WarmMs": 4.079695000000356,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 4.947754000000714,
+          "p95WarmMs": 3.7549790000011853,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 4.177717000000484,
+          "p95WarmMs": 3.891195999998672,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 5.020723999999973,
+          "p95WarmMs": 6.138175000000047,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 6.1355769999991026,
+          "p95WarmMs": 5.845215999999709,
           "samples": 60,
           "passed": true
         }
@@ -291,7 +291,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:35:07.889Z",
-    "contentSha256": "bddbde9b144bc1e92b3b5a9edc92e93aea3b7bfb47294a915d6f68aee3cf2cbf"
+    "sealedAt": "2026-12-19T03:13:02.095Z",
+    "contentSha256": "e197b5e0f11ad2d1d03ed096bd915d4b54dde76fd03ded736a91319828911072"
   }
 }

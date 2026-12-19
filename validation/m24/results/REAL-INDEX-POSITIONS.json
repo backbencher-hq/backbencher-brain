@@ -54,7 +54,7 @@
     "R4 asserts the hover RANGE lies inside the stored span; it does not assert the range is exactly the identifier, which is a separate precision claim owned by script/m55/verify-signatures.ts.",
     "M1 compares resolution RULES on the fixture's stored rows rather than driving a mutated server end to end (the compiled artifact cannot be patched); the equivalence it tests is the one the defect consists of."
   ],
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "currentCommit": "e0b28595c32f83f5e504e7bd8bd173d27cc38f85",
   "sourceFingerprint": "f22d8c48160d749b692b9db9198fb0490caaa5ba9978b9d0afb1daf951681ff1",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -64,10 +64,10 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-real-index-positions.ts",
   "evidenceFile": "REAL-INDEX-POSITIONS.json",
-  "generatedAt": "2026-12-17T04:03:06.518Z",
+  "generatedAt": "2026-12-18T10:12:49.737Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:03:06.518Z",
-    "contentSha256": "899ad1272fb73761a9c4f9f7ddf5a0caba4ed47c6d19cf0037e6cb86b3dcf075"
+    "sealedAt": "2026-12-18T10:12:49.737Z",
+    "contentSha256": "435bad313860e4c8b2a9c45b6221293678fb930551c5f1b48805223ede2de9b3"
   }
 }

@@ -1,8 +1,8 @@
 {
   "code": "CALLSITE-AGREEMENT",
   "status": "known-gap",
-  "currentCommit": "55df89c3e52009b0ee09d50c20103b37ee6cc964",
-  "sourceFingerprint": "ff1bb8d6cebebe7ad15f8113207f551235b8526014e47736cbefe515b20e081b",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "sourceFingerprint": "45921d35372fb95f059c25ce3a1caa2133d338e3f1482a0772b3ae32e5caccc5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-callsite-agreement.ts",
@@ -14,22 +14,25 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-callsite-agreement.ts",
   "evidenceFile": "CALLSITE-AGREEMENT.json",
-  "generatedAt": "2026-11-01T23:31:32.641Z",
-  "passed": 10,
-  "failed": 3,
+  "generatedAt": "2026-12-18T13:08:27.958Z",
+  "passed": 7,
+  "failed": 6,
   "failures": [
     "A1: every served position EQUALS the index-stored line for its own row (differential against the store, not a recomputation)",
     "A1: the measurement is not vacuous — the real index served EXACT call sites, differentially checked against their own stored rows",
-    "A1-SOURCE: the served line's own text usually NAMES the callee — a rate near zero would mean the store's lines are unrelated to their rows and the differential above would be arithmetically right and semantically empty"
+    "A1-SOURCE: the served line's own text usually NAMES the callee — a rate near zero would mean the store's lines are unrelated to their rows and the differential above would be arithmetically right and semantically empty",
+    "A2: every references result's totalCount equals the rows it actually rendered (§13.4)",
+    "D: every planted defect that this index can EXERCISE is caught by a named law (a differential that cannot fail is not a differential; a gate the index cannot engage is BLOCKED with its reason, never scored)",
+    "D: the declaration-position plant is caught, and the law that caught it is RECORDED rather than assumed — the name test alone does not see this defect on a real index (a caller's declaration line often contains the callee further down), which is why the accounting law exists alongside it"
   ],
   "index": {
-    "path": "<corpus-root>/.bb/projects/php-store-census-1791476878516-641485/brain.db",
-    "mtime": "2026-10-08T16:30:42.331Z",
-    "selectionRule": "most relationship rows (326968), ties broken by path",
+    "path": "<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db",
+    "mtime": "2026-12-08T04:59:49.974Z",
+    "selectionRule": "most relationship rows (1956428), ties broken by path",
     "selectionCaveat": "machine-local: these numbers describe ONE index on ONE machine. Reproducing them elsewhere needs `--db` pointed at an equivalent index. The rule is declared and deterministic (most relationship rows, ties by path) so two runs on an unchanged store read the same input — the first version of this harness picked the NEWEST index by mtime and two consecutive runs read different stores (601 checked positions vs 7), which is the §8.2 failure one level up: a byte-stable record carrying an unstable claim."
   },
   "measured": {
-    "symbolsWithIncomingRows": 598,
+    "symbolsWithIncomingRows": 468,
     "positionsChecked": 0,
     "exactCallSitesServed": 0,
     "sourceTextCheck": {
@@ -39,15 +42,15 @@
     "labelledDeclarationSubstitutes": 0,
     "sourcesUnreadable": 0,
     "surfaceAgreement": {
-      "agree": 398,
+      "agree": 0,
       "differ": 0,
       "declarationsObserved": 0,
       "examples": []
     },
     "rowAccountability": {
-      "agreements": 0,
+      "agreements": 468,
       "disagreements": 0,
-      "behindLaunchGate": 598,
+      "behindLaunchGate": 0,
       "declaredAbsentForOtherReasons": 0,
       "examples": [],
       "harnessDefectFoundAndFixed": "The first version of A2-STORE ignored the §11.7 launch gate and reported 73 'unaccounted rows' on the 765k-row index — every one a yaml/python file the launch set had refused on purpose. Reading a declared absence as a missing row is precisely what §11.7 calls a violation, and the harness was committing it against the component. The gate is now counted as declared absence."
@@ -58,19 +61,19 @@
       "reported": []
     },
     "plantedDefects": {
-      "caught": 2,
+      "caught": 0,
       "total": 2,
       "blocked": 1,
-      "detail": "served line points at the caller's DECLARATION while the payload keeps the store's line (only a source-text check sees this): caught by A2-STORE | a served position is attributed to a rowId the store does not hold: caught by A2-STORE | an omission counter is zeroed, so a row vanishes with nothing declared: BLOCKED — among the rows this surface actually serves on this index, 0 are unpositionable (the index holds 0 NULL-line rows, all behind the launch gate or the relation vocabulary), so zeroing an already-zero counter is a no-op and the gate was never engaged. Judged on the fixture instead (verify-navigation.ts U4/U5 and their mutants).",
-      "declarationPlantCaughtBy": "A2-STORE",
+      "detail": "served line points at the caller's DECLARATION while the payload keeps the store's line (only a source-text check sees this): SURVIVED (A1-SOURCE did not see it) | a served position is attributed to a rowId the store does not hold: SURVIVED (A1 did not see it) | an omission counter is zeroed, so a row vanishes with nothing declared: BLOCKED — among the rows this surface actually serves on this index, 0 are unpositionable (the index holds 103 NULL-line rows, all behind the launch gate or the relation vocabulary), so zeroing an already-zero counter is a no-op and the gate was never engaged. Judged on the fixture instead (verify-navigation.ts U4/U5 and their mutants).",
+      "declarationPlantCaughtBy": "NONE",
       "blockedNote": "A plant whose precondition the real index does not meet is BLOCKED with its reason and excluded from the denominator, rather than counted as a survivor. The omission-counter law is exercised on the fixture instead (verify-navigation.ts U4/U5 and their mutants).",
       "discriminationNote": "The served-line name test (A1-SOURCE) does NOT, on this index, discriminate a declaration position from a call-site position: the caller's declaration line of a multi-line function often contains the callee's name further down, so the text test passes. The accounting law (A2-STORE) is what catches that plant here. The name test's discriminating power is proven on the FIXTURE instead, where the caller's declaration is a single line with no call sites on it (verify-navigation.ts, mutant 'the old declaration position is served for a stored call site')."
     },
     "storeCoverage": {
-      "relationshipRows": 326968,
-      "realLine": 326968,
+      "relationshipRows": 1956428,
+      "realLine": 1956325,
       "legacyZero": 0,
-      "nullOrAbsent": 0
+      "nullOrAbsent": 103
     }
   },
   "§15.1": {
@@ -93,7 +96,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-01T23:31:32.642Z",
-    "contentSha256": "d396b2898f43b7f2e186f3aadd7cc4b7d73b1af0d18f710ab7a648af3903e2c9"
+    "sealedAt": "2026-12-18T13:08:27.958Z",
+    "contentSha256": "eaefb51f5591dd76179cece7294f3b5089ba70e22de9fdc8a28ddc02ba290105"
   }
 }

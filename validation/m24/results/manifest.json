@@ -3,7 +3,7 @@
   "milestone": "M24",
   "githubMilestone": 24,
   "title": "bb_lsp — The Server (IDE Program v0)",
-  "status": "open",
+  "status": "closed",
   "authority": "docs/m24/M24-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "updatedAt": "2026-08-31T00:00:00.000Z",
@@ -26,7 +26,7 @@
       "code": "G1",
       "githubIssue": 487,
       "tool": "governance",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "authority, ledger, closure gate, npm run verify wiring",
       "acceptanceCriteria": [
         "machine-readable ledger with all 11 M24 issues",
@@ -39,12 +39,12 @@
         "document limitations"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+        "status": "verified",
+        "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
         "verifierCommand": "npx tsx script/m24/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 23,
-        "failed": 1,
+        "passed": 24,
+        "failed": 0,
         "negativeCases": 11,
         "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit — the relevant tree was clean at measure time"
       }
@@ -57,7 +57,7 @@
       "scope": "LSP 0-based UTF-16 <-> index 1-based lines/byte columns conversion component with mutation suite",
       "evidence": {
         "status": "verified",
-        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-positions.ts",
         "evidenceFile": "P1.json",
         "passed": 49,
@@ -84,7 +84,7 @@
       "scope": "file-watch, incremental reindex, machine-readable stale markers with declared debounce/catch-up guarantees",
       "evidence": {
         "status": "verified",
-        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-freshness.ts",
         "evidenceFile": "P2.json",
         "passed": 43,
@@ -124,7 +124,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-server.ts",
         "evidenceFile": "L1.json",
         "passed": 142,
@@ -154,7 +154,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "92e6ecacf5a7ba70c78c694fa51291ec607cfaa9",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-hover.ts",
         "evidenceFile": "L2.json",
         "passed": 65,
@@ -184,7 +184,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-navigation.ts",
         "evidenceFile": "L3.json",
         "passed": 122,
@@ -214,7 +214,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-symbols.ts",
         "evidenceFile": "L4.json",
         "passed": 61,
@@ -244,7 +244,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-call-hierarchy.ts",
         "evidenceFile": "L5.json",
         "passed": 104,
@@ -274,7 +274,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
         "verifierCommand": "npx tsx script/m24/verify-harness.ts",
         "evidenceFile": "V1.json",
         "passed": 26,
@@ -302,7 +302,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
         "verifierCommand": "npx tsx script/m24/verify-docs.ts",
         "evidenceFile": "D1.json",
         "passed": 47,
@@ -330,7 +330,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+        "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
         "verifierCommand": "npx tsx script/m24/verify-closure.ts",
         "evidenceFile": "X1.json",
         "passed": 107,
@@ -342,7 +342,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:19:09.515Z",
-    "contentSha256": "08f57523a57e207bc0795067bbb58b7f5629f598b40946e99fbc777907106fc5"
+    "sealedAt": "2026-12-19T03:37:22.764Z",
+    "contentSha256": "9fd4c42e2ce6297e2fa7347cb6c3a3ddbe7c28e458dafb6c4d92e004ea8a7e5c"
   }
 }

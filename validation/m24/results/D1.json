@@ -2,7 +2,7 @@
   "issue": "496",
   "code": "D1",
   "status": "verified",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "sourceFingerprint": "f8a9005d8fad7268eb61afcb29c6e642c68930e6a9e7601f3c9126fb2021e910",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -11,7 +11,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-docs.ts",
   "evidenceFile": "D1.json",
-  "generatedAt": "2026-11-19T06:35:11.289Z",
+  "generatedAt": "2026-12-19T03:37:14.528Z",
   "passed": 47,
   "failed": 0,
   "failures": [],
@@ -27,9 +27,9 @@
       "evidenceFile": "validation/m24/results/L2.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-      "generatedAt": "2026-11-19T06:34:30.883Z",
-      "passed": 59,
+      "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "generatedAt": "2026-12-19T03:12:45.055Z",
+      "passed": 65,
       "failed": 0,
       "upstreamFailures": [],
       "verdictOk": true
@@ -39,8 +39,8 @@
       "evidenceFile": "validation/m24/results/L3.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-      "generatedAt": "2026-11-19T06:34:42.700Z",
+      "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "generatedAt": "2026-12-19T03:12:47.078Z",
       "passed": 122,
       "failed": 0,
       "upstreamFailures": [],
@@ -51,9 +51,9 @@
       "evidenceFile": "validation/m24/results/L4.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-      "generatedAt": "2026-11-19T06:34:44.879Z",
-      "passed": 50,
+      "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "generatedAt": "2026-12-19T03:12:49.167Z",
+      "passed": 61,
       "failed": 0,
       "upstreamFailures": [],
       "verdictOk": true
@@ -63,9 +63,9 @@
       "evidenceFile": "validation/m24/results/L5.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
-      "generatedAt": "2026-11-19T06:34:48.222Z",
-      "passed": 97,
+      "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "generatedAt": "2026-12-19T03:12:52.117Z",
+      "passed": 104,
       "failed": 0,
       "upstreamFailures": [],
       "verdictOk": true
@@ -79,7 +79,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:35:11.289Z",
-    "contentSha256": "111ffdf231c9e504098f688b6c262d22aa0a349eb70094b6c102f7569ad7bc7f"
+    "sealedAt": "2026-12-19T03:37:14.528Z",
+    "contentSha256": "807a8c3061fe3fdb8a6889152b294302a74c1342b2ab51f6d2c9d008c5a3dae2"
   }
 }

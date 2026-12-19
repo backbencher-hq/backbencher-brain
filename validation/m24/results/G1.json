@@ -2,25 +2,24 @@
   "issue": "M24.G1",
   "code": "G1",
   "milestone": "M24",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 30,
-  "passed": 29,
-  "failed": 1,
+  "passed": 30,
+  "failed": 0,
   "negativeCases": 11,
-  "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+  "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m24/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-17T23:19:09.487Z",
+  "generatedAt": "2026-12-19T03:37:22.749Z",
   "ledger": "validation/m24/results/manifest.json",
   "limitations": [
     "This gate validates governance metadata and mutation response; it does not verify LSP feature implementations.",
     "A run with relevant uncommitted M24 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
-  "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:19:09.516Z",
-    "contentSha256": "35856ceeab22608287861ddd6b44aa83f9833b6effe58d640751f57c294d6527"
+    "sealedAt": "2026-12-19T03:37:22.767Z",
+    "contentSha256": "bd8efe8b07521857551c936f5ff20e46aac5508191e1d58bb620dd7ec97f08b5"
   }
 }
