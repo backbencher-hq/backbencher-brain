@@ -109,6 +109,20 @@ function revertHeritageLeaf(r: any) {
   return changed ? { ...r, relationships: out } : r;
 }
 
+/** Clear the owner channel on the rows a fixture pins for `source`, which is the
+ *  PRE-FIX shape every `missing-whole-position` mutant below documents: the receiver
+ *  carried no `metadata.owner`, so the store fell back to its NAME model. Rewriting the
+ *  row — rather than dropping it — keeps the edge itself, so the fixture still sees a
+ *  `calls` row and judges it on the field that regressed. */
+const withdrawOwnerFor = (r: any, sources: string[], targets: string[]) => ({
+  ...r,
+  relationships: (r.relationships ?? []).map((x: any) =>
+    sources.includes(x.source) && targets.includes(x.target)
+      ? { ...x, metadata: { ...(x.metadata ?? {}), owner: null, ownerEvidence: undefined } }
+      : x,
+  ),
+})
+
 export const TS_MUTANTS: TsMutant[] = [
   {
     id: "typescript/parameterized-heritage-raw-text-target",
@@ -171,7 +185,22 @@ export const TS_MUTANTS: TsMutant[] = [
     defectClass: "grammar-loss-recovery",
     description:
       "The pinned grammar loses the name of a field legitimately NAMED `accessor` (`accessor: T` reads `accessor` as the auto-accessor keyword and emits a MISSING name token). PRE-FIX the analyzer published a symbol with an EMPTY name and a `contains X -> <empty>` edge — the whole-population arm's single NO-TARGET LANE DEFECT (992,652 edges, 1 empty target; located at redwood/packages/jobs/src/adapters/PrismaAdapter/PrismaAdapter.ts:75). The mutant disables the recovery, which removes the field symbol; caught by typescript/field-named-accessor, which expects the recovered `accessor` member and forbids an empty containment target.",
-    transform: (_r: any) => _r,
+        transform: (r: any) => {
+      // PRE-FIX: the recovered name is gone, so the field publishes EMPTY (or with the
+      // annotation as its name) and `contains Config -> <empty>` is the NO-TARGET edge
+      // this mutant exists to catch. typescript/field-named-accessor forbids that edge
+      // and expects the recovered `accessor` member, so silencing the name must fail it.
+      const symbols = (r.symbols ?? []).map((x: any) =>
+        x.name === "accessor" && x.kind === "property" ? { ...x, name: "" } : x,
+      )
+      return {
+        ...r,
+        symbols,
+        relationships: (r.relationships ?? []).map((x: any) =>
+          x.type === "contains" && x.target === "accessor" ? { ...x, target: "" } : x,
+        ),
+      }
+    },
   },
   {
     id: "typescript/new-expression-receiver-owner-lost",
@@ -179,7 +208,7 @@ export const TS_MUTANTS: TsMutant[] = [
     defectClass: "missing-whole-position",
     description:
       "`new Worker().run()` states the receiver class in the new_expression's own `constructor` field, but receiverOwnerType had branches only for identifier / subscript_expression / member_expression. The row carried no metadata.owner, the store fell back to the NAME model, and the call bound to a same-named member in a DIFFERENT file — measured on a three-file repro where main.ts imports only Worker and bb bound run to Other.run. Caught by typescript/new-expression-receiver-owner, which declares the rival class on purpose and forbids an Other owner and a null owner.",
-    transform: (_r: any) => _r,
+        transform: (r: any) => withdrawOwnerFor(r, ["viaNewExpression"], ["run"]),
   },
   {
     id: "typescript/receiver-wrapper-not-unwrapped",
@@ -187,7 +216,8 @@ export const TS_MUTANTS: TsMutant[] = [
     defectClass: "missing-whole-position",
     description:
       "`receiverOwnerType` branches on the receiver node's own type, so a parenthesis or a `!` hid the node underneath: `(new Worker()).run()` and `w!.run()` matched no branch and carried no metadata.owner, leaving the store's NAME model to bind `run` to a same-named member in a file the caller never imports. Caught by typescript/receiver-wrapper-unwrap, which declares the rival class on purpose and forbids both an Other owner and a null owner.",
-    transform: (_r: any) => _r,
+        transform: (r: any) =>
+      withdrawOwnerFor(r, ["viaParenthesizedNew"], ["run"]),
   },
   {
     id: "typescript/cast-receiver-not-stated",
@@ -195,14 +225,14 @@ export const TS_MUTANTS: TsMutant[] = [
     defectClass: "missing-whole-position",
     description:
       "A cast STATES a receiver's type: `(value as Worker).run()` against `let value: unknown` must report Worker with evidence `cast`. Without the branch the cast receiver carried no owner and the name model decided the binding, and unwrapping the cast (the obvious-looking mistake) re-derives from the `unknown` operand and loses the statement entirely.",
-    transform: (_r: any) => _r,
+        transform: (r: any) => withdrawOwnerFor(r, ["viaCast"], ["run"]),
   },
   {
     id: "typescript/nonnull-unwrap-disabled",
     language: "typescript",
     defectClass: "missing-whole-position",
     description: "The non-null assertion is not stripped from a receiver: w!.run() arrives as a non_null_expression, matches no receiverOwnerType branch, carries no metadata.owner, and the store its name model decides the binding. Caught by typescript/receiver-wrapper-unwrap.",
-    transform: (_r: any) => _r,
+        transform: (r: any) => withdrawOwnerFor(r, ["viaNonNull"], ["run"]),
   },
   {
     id: "typescript/unproven-receiver-not-withdrawn",
@@ -210,7 +240,21 @@ export const TS_MUTANTS: TsMutant[] = [
     defectClass: "wrong-owner-binding",
     description:
       "`import { w } from ./used; w.run()` states no type — the declaration is in another file, so this pass has no member set to resolve inside. Without the withdrawal the row fell to the store's tie-break and bound to a same-named member in a THIRD file (measured: workerInstance.run bound to other.ts while the import names used.ts). Caught by typescript/receiver-wrapper-unwrap.",
-    transform: (_r: any) => _r,
+        transform: (r: any) => ({
+      // PRE-FIX: the withdrawal never fired, so the row carried NO
+      // `typescriptUnresolvedReceiver` marker and the store's name model decided the bind.
+      // The fixture pins the marker itself (`meta.typescriptUnresolvedReceiver: true` on all
+      // four shapes) and forbids `false`, so clearing it is the faithful re-injection — the
+      // owner stays null because an unresolved receiver legitimately has none, which is why
+      // an owner-only transform could not move this fixture at all.
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        ["viaUnknownCall", "viaJsonParse", "viaSubscript", "viaCastOfCall"].includes(x.source) &&
+        x.target === "run"
+          ? { ...x, metadata: { ...(x.metadata ?? {}), typescriptUnresolvedReceiver: false } }
+          : x,
+      ),
+    }),
   },
   {
     id: "typescript/type-predicate-position-dropped",

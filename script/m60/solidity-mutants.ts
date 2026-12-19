@@ -366,19 +366,33 @@ export const SOLIDITY_MUTANTS: Mutant[] = [
     description:
       "SOL-3 REVERT, the collision form: the synthesised getter takes the plain variable name instead of its external signature, so a `public uint256 balance` yields a method named `balance` beside the property named `balance`. Two rows that both resolve and that nobody can tell apart, and `bb_graph` would answer a question about which one. This is the shape the lane's FIRST draft tried to avoid by recording the getter in `metadata` and publishing nothing — a decision `parseFile` never received, because pool-worker drops the metadata object at the worker boundary. Caught by getter-sol3's `forbidSymbols` row for a method named `balance`.",
     transform: (r: any) => {
-      const bare = new Map<string, string>()
-      for (const s of r.symbols ?? []) {
-        if (typeof s.name === "string" && s.name.endsWith("()")) bare.set(s.name.slice(0, -2), s.name)
-      }
-      if (bare.size === 0) return r
-      const rename = (n: any) => (typeof n === "string" && bare.has(n) ? bare.get(n) : n)
+      // THE PRE-FIX SHAPE, re-injected on the shape the PRODUCT NOW EMITS. This used to
+      // look for symbols NAMED "balance()" — the retired display spelling the fixture
+      // forbids outright — so `bare.size === 0` returned the result unchanged and the
+      // mutant could never fail. The synthesised getter now publishes the bare name with
+      // `metadata.getterFor`; the collision SOL-3 is about is the METHOD taking its
+      // source VARIABLE's name, which is what `getterFor` already records.
+      // THE PREMISE WAS STALE, and the fixture says so in its own words. The description
+      // still frames the defect as "the getter takes the plain variable name", but the
+      // plain name IS the shipped shape now: getter-sol3 EXPECTS a method named `balance`
+      // and FORBIDS `balance()` — "THE SHAPE SOL-31 RETIRED ... published as a DISPLAY
+      // spelling is a name no consumer can resolve: `()` is a call, not part of a Solidity
+      // identifier." So a transform that writes the plain name reproduces the current
+      // output exactly and can never fail a fixture.
+      //
+      // The regression this lane can still suffer is the OPPOSITE direction: the retired
+      // display spelling coming back. Re-inject that — it is the row the fixture forbids.
+      const getters = (r.symbols ?? []).filter(
+        (x: any) => (x.metadata ?? {}).isSynthesisedGetter === true,
+      )
+      if (getters.length === 0) return r
       return {
         ...r,
-        symbols: (r.symbols ?? []).map((s: any) =>
-          (s.metadata ?? {}).isSynthesisedGetter === true ? { ...s, name: rename(s.name) } : s),
-        relationships: (r.relationships ?? []).map((x: any) => ({
-          ...x, source: rename(x.source), target: rename(x.target),
-        })),
+        symbols: (r.symbols ?? []).map((x: any) =>
+          (x.metadata ?? {}).isSynthesisedGetter === true && !String(x.name).endsWith("()")
+            ? { ...x, name: `${x.name}()` }
+            : x,
+        ),
       }
     },
   },
@@ -1011,12 +1025,18 @@ export const SOLIDITY_MUTANTS: Mutant[] = [
         (r.relationships ?? []).map((x: any) => `${x.type}|${x.target}`))
       const extra: any[] = []
       for (const imp of r.imports ?? []) {
-        const path = String(imp?.source ?? "")
+        // THE PAYLOAD FIELDS ARE `module` / `items` / `isDefault` — this read
+        // `imp.source` and `imp.imported`, NEITHER OF WHICH THE ANALYZER EVER WRITES, so
+        // every iteration hit `continue` and the mutant proved nothing. A bare import
+        // (`import "./Bare.sol";`) is the shape F9 refuses: `items: ["*"]` with
+        // `isDefault: true`, which is exactly the pre-gate state that produced the
+        // path-named `references` edge the fixture forbids.
+        const path = String((imp as any)?.module ?? "")
         if (path.length === 0) continue
         if (have.has(`references|${path}`)) continue
-        // A bare import binds no name, so `imported` is the PATH itself — that is
-        // the pre-gate shape, and it is exactly why the gate exists.
-        if (String(imp?.imported ?? "") !== path) continue
+        const items = ((imp as any)?.items ?? []) as string[]
+        if ((imp as any)?.isDefault !== true) continue
+        if (!(Array.isArray(items) && items.length === 1 && items[0] === "*")) continue
         extra.push({
           source: file, target: path, type: "references", confidence: 1.0,
           line_number: imp?.line ?? 1,

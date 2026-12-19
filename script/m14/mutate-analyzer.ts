@@ -8096,7 +8096,11 @@ export const MUTANTS: Mutant[] = [
     language: "typescript",
     defectClass: "relationship-garbage",
     description: "reverts TSD4: top-level calls source to the '(script)' placeholder again (no consumer can resolve it; the module leaf is the contract)",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => (x.type === "calls" && x.source === "instantiation-refs" && x.target === "wrap") ? { ...x, source: "(script)" } : x) }),
+    // The row's source is "(file)" — the fixture's own expect pins `calls (file) -> wrap`
+    // — while this transform still looked for the retired raw-graph name
+    // "instantiation-refs", matched nothing, and proved nothing. Retargeted to the
+    // source the product emits, so the forbidden `calls (script) -> wrap` is re-injected.
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => (x.type === "calls" && x.source === "(file)" && x.target === "wrap") ? { ...x, source: "(script)" } : x) }),
   },
   {
     id: "typescript/reintroduce-qualified-new",
@@ -17706,7 +17710,10 @@ export const MUTANTS: Mutant[] = [
     language: "typescript",
     defectClass: "relationship-fabrication",
     description: "M4 regression: an anonymous default export emits an `exports` edge to `default` again — a target no symbol in this or any other file can own; arrow-contracts-and-exports forbidRelationships kills it",
-    transform: r => ({ ...r, relationships: [...((r as any).relationships ?? []), { source: "arrow-contracts-and-exports", target: "default", type: "exports", confidence: 1, metadata: {} }] }),
+    // The fixture forbids `exports (file) -> default`; this appended the FIXTURE NAME as
+    // the source instead, so no fixture ever saw its own forbidden row. Retargeted to
+    // "(file)", the source the product actually emits for a file-level export.
+    transform: r => ({ ...r, relationships: [...((r as any).relationships ?? []), { source: "(file)", target: "default", type: "exports", confidence: 1, metadata: {} }] }),
   },
   {
     id: "typescript/lines-of-code-nonempty",
