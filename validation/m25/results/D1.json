@@ -2,20 +2,18 @@
   "issue": "506",
   "code": "D1",
   "milestone": "M25",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 22,
-  "passed": 21,
-  "failed": 1,
-  "failures": [
-    "G2: listing claim levels == ledger + per-fork evidence (zero drift) — antigravity: claimed I4 without a verified pinned run; antigravity: blocked in evidence but not declared blocked on the listing"
-  ],
+  "passed": 22,
+  "failed": 0,
+  "failures": [],
   "negativeCases": 4,
-  "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
-  "readmeFingerprint": "f85b713ce5194c939e0cbc6f990f67f6a5f7d42dca10a261b74e96d14765c0ea",
+  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
+  "readmeFingerprint": "bdec10a55f579c839fef815fbabb480d35c2dadb27c9212cce83a3504fcea455",
   "listingPath": "ide/vscode/README.md",
   "verifierCommand": "npx tsx script/m25/verify-listing.ts",
   "evidenceFile": "D1.json",
-  "generatedAt": "2026-12-13T19:19:29.473Z",
+  "generatedAt": "2026-12-19T01:20:03.089Z",
   "limitations": [
     "The lint is lexical: it proves the listing avoids banned phrasing, not that every sentence is strategically perfect (that word is banned too).",
     "Claim drift is checked against the ledger and F-*.json evidence at run time; a re-run after any evidence change re-derives the allowed claims.",
@@ -23,7 +21,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:19:29.473Z",
-    "contentSha256": "e941b6cc2683d489f47dc22883f2c3182898921400d5f134506c425ad976495b"
+    "sealedAt": "2026-12-19T01:20:03.089Z",
+    "contentSha256": "141e0051debf3fdd8afd69273650915f69c444553edfa7b9235affe1f49750d7"
   }
 }

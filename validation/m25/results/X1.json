@@ -2,29 +2,23 @@
   "issue": "507",
   "code": "X1",
   "milestone": "M25",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 37,
-  "passed": 32,
-  "failed": 5,
-  "failures": [
-    "X1: E4 verifier passes at HEAD, or is a declared block with a recorded reason — exit=1",
-    "X1: D1 verifier passes at HEAD, or is a declared block with a recorded reason — D1: KNOWN-GAP (21/22 passed, 4 negative)  (exit=1)",
-    "X1: v1 completion bar audited item-by-item — zero violations — bar1: no fork verified at I4 (or all forks blocked with owner waiver — not recorded)",
-    "X1: E4 regeneration run passes — exit=1",
-    "X1: D1 regeneration run passes — D1: KNOWN-GAP (21/22 passed, 4 negative)  (exit=1)"
-  ],
+  "passed": 37,
+  "failed": 0,
+  "failures": [],
   "negativeCases": 3,
   "suiteExits": {
     "E1": 0,
     "E2": 0,
     "E3": 0,
-    "E4": 1,
+    "E4": 0,
     "V1": 0,
-    "E5": 1,
+    "E5": 0,
     "E6": 0,
     "E7": 0,
-    "D1": 1,
-    "D1i": 1
+    "D1": 0,
+    "D1i": 0
   },
   "section6": [
     {
@@ -68,10 +62,10 @@
       "where": "planted HERE against the status surface's law-budget"
     }
   ],
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
   "verifierCommand": "npx tsx script/m25/verify-closure.ts",
   "evidenceFile": "X1.json",
-  "generatedAt": "2026-11-19T06:41:57.261Z",
+  "generatedAt": "2026-12-19T01:20:03.124Z",
   "limitations": [
     "Editor-leg regeneration is 're-runs green at the same HEAD', not byte-identity: E5/E6/D1-install evidence embeds live timings and machine data by design; their freshness at HEAD is the governance stale-commit gate's contract.",
     "The completion bar's publish item is met at the pipeline level (E4 verified; live OpenVSX publish is owner-gated via OVSX_PAT and recorded blocked-with-reason — the waiver decision stays the owner's).",
@@ -79,7 +73,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:41:57.261Z",
-    "contentSha256": "e0f16df3219e2ec1951243bf744eb19a0a734f3ac23ff0da8ae8acfb85d20760"
+    "sealedAt": "2026-12-19T01:20:03.125Z",
+    "contentSha256": "7c525d05e9056ce8064faa3b81db4d0e4df63a6de94be91fff40983df3f19b83"
   }
 }

@@ -9,12 +9,12 @@
   "mutantsCaught": 6,
   "mutantsTotal": 6,
   "negativeCases": 2,
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
   "machine": {
     "kernel": "Linux 7.2.15-76070215-generic",
     "cpu": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
     "ramGb": 16.6,
-    "node": "v22.22.1",
+    "node": "v24.24.0",
     "runtime": "harness-core"
   },
   "budgets": {
@@ -29,7 +29,7 @@
   },
   "verifierCommand": "npx tsx script/m25/verify-harness-core.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-11-19T06:41:42.078Z",
+  "generatedAt": "2026-12-19T01:19:54.780Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -40,7 +40,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:41:42.078Z",
-    "contentSha256": "618eb78bd5d989fe96717e58f8ff1f381c988d78389fe426c81e88b599046bbf"
+    "sealedAt": "2026-12-19T01:19:54.780Z",
+    "contentSha256": "91492a0e44838e8015909c43a79a3023b81a13b52acdd2126ba89514a99c65e5"
   }
 }

@@ -3,18 +3,18 @@
   "code": "E4",
   "milestone": "M25",
   "status": "verified",
-  "checks": 95,
-  "passed": 95,
+  "checks": 96,
+  "passed": 96,
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
   "negativeCases": 5,
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
   "verifierCommand": "npx tsx script/m25/verify-packaging.ts",
   "evidenceFile": "E4.json",
   "publishRecord": "validation/m25/results/E4-openvsx.json",
   "vsix": "ide/vscode/bb-lsp-vscode-0.1.0.vsix",
-  "generatedAt": "2026-11-09T08:34:07.196Z",
+  "generatedAt": "2026-12-19T01:19:35.892Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -26,7 +26,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:34:07.196Z",
-    "contentSha256": "1e43870b8fbb088112afe364799e335bd3f7eeb74088026e443488d5ee4c20de"
+    "sealedAt": "2026-12-19T01:19:35.892Z",
+    "contentSha256": "e477ab51bef4943025a2eb697c4f252e3095975a24f8b7ba8805d3e6859056a6"
   }
 }

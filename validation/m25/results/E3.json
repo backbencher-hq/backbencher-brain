@@ -9,11 +9,11 @@
   "mutantsCaught": 4,
   "mutantsTotal": 4,
   "negativeCases": 4,
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "currentCommit": "0731d4e8654e7db180d80b26e2639ad1682bfeeb",
   "verifierCommand": "npx tsx script/m25/verify-status-surface.ts",
   "evidenceFile": "E3.json",
   "renderCapture": "validation/m25/results/E3-render-capture.txt",
-  "generatedAt": "2026-12-17T04:21:35.285Z",
+  "generatedAt": "2026-12-19T01:19:13.275Z",
   "os": "linux",
   "verdict": {
     "realComponentFailures": 0
@@ -25,7 +25,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:21:35.285Z",
-    "contentSha256": "8543458304df0af8cf36e1f9f5d0d506eac16999f9664eefe1ab69df990acab2"
+    "sealedAt": "2026-12-19T01:19:13.275Z",
+    "contentSha256": "b32e39cd032a1cf7961f3107420c48ea5df9ff5b2d12d133826f5bed5f3ae3e6"
   }
 }
