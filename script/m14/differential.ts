@@ -28350,13 +28350,44 @@ async function main() {
           ? `EXACT:${t}`
           : normTarget(auditTarget(t))
       }
+      // ── THE COMPARISON IS INDEXED, NOT QUADRATIC, AND THAT IS A CORRECTNESS FIX ──────────────
+      // These two loops were `truth × analyzer` and `analyzer × truth` with `matchKey` called
+      // inside, which is fine for the hundred-edge lanes and catastrophic for one that is not:
+      // `gql-graphql-platform` ships `onegraph.graphql`, a 6.5 MB document whose oracle derives
+      // **144,759** truth edges (measured: parse 872 ms, oracle 2.1 s). At that size the nested
+      // scan is ~10^10 `matchKey` calls and the lane does not finish — measured three times this
+      // session as a sweep parked on `[cold-pool] gql-graphql-platform:graphql` at 100% CPU for
+      // more than twenty minutes, with the differential never reaching its verdict.
+      //
+      // The semantics below are IDENTICAL to the loops they replace: same `label` equality, same
+      // `matchKey`, and the same `te.target.includes(normTarget(auditTarget(r.target)))` fallback
+      // for every label except `imports`. Only the lookup changed — a Set keyed on
+      // `label NUL matchKey` for the exact half, and a per-label list of raw truth targets for the
+      // fallback, so the fallback still scans only the rows that carry the same label.
+      const truthKeys = new Set<string>()
+      const truthTargetsByLabel = new Map<string, string[]>()
       for (const te of truth) {
-        const hit = rels.some((r: any) => r.label === te.label && matchKey(r.label, r.target) === matchKey(te.label, te.target))
+        truthKeys.add(`${te.label}\u0000${matchKey(te.label, te.target)}`)
+        const arr = truthTargetsByLabel.get(te.label)
+        if (arr) arr.push(String(te.target))
+        else truthTargetsByLabel.set(te.label, [String(te.target)])
+      }
+      const relKeys = new Set<string>()
+      for (const r of rels) relKeys.add(`${r.label}\u0000${matchKey(r.label, r.target)}`)
+
+      for (const te of truth) {
+        const hit = relKeys.has(`${te.label}\u0000${matchKey(te.label, te.target)}`)
         if (hit) coveredByAnalyzer++
         else { missingInAnalyzer++; if (samples.length < F5_SAMPLE_CAP) samples.push({ dir: "MISSING", file: relPath, ...te }) }
       }
       for (const r of rels) {
-        const hit = truth.some(te => te.label === r.label && (matchKey(te.label, te.target) === matchKey(r.label, r.target) || (r.label !== "imports" && te.target.includes(normTarget(auditTarget(r.target))))))
+        const key = `${r.label}\u0000${matchKey(r.label, r.target)}`
+        let hit = truthKeys.has(key)
+        if (!hit && r.label !== "imports") {
+          const needle = normTarget(auditTarget(r.target))
+          const pool = truthTargetsByLabel.get(r.label)
+          if (pool) hit = pool.some((t) => t.includes(needle))
+        }
         if (hit) { explainableByTree++; continue }
         // Evidence-tier split for unmatched analyzer edges: a low-confidence
         // edge is DECLARED HEURISTIC (honest suspicion), not fabrication.
