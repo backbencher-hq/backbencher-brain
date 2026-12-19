@@ -51,6 +51,26 @@ class GroovyChild extends BaseService {
     }
 }
 `)
+  // typescript -> javascript: THE DECLARED BRIDGE. The import names the target FILE
+  // (`./pricing.js`), which is the `import-path` mechanism, so the cross-language flag
+  // has a stored record to stand on. This is the shape the assertion below must be
+  // written against — see the note at its call site for why the groovy pair cannot be.
+  fs.writeFileSync(path.join(TMP, "src", "checkout.ts"), `import { basePrice, applyDiscount } from "./pricing.js"
+
+export function total(item: { price?: number }, discountPct: number): number {
+  const price = basePrice(item)
+  return applyDiscount(price, discountPct)
+}
+`)
+  fs.writeFileSync(path.join(TMP, "src", "pricing.js"), `function basePrice(item) {
+  return item.price || 10;
+}
+
+function applyDiscount(price, pct) {
+  return price - price * (pct / 100);
+}
+module.exports = { basePrice, applyDiscount };
+`)
   // erlang (M14 #384 BEAM seam): module + behaviour contract + record decl +
   // arity-distinct local calls + remote call + record construction + include.
   // Every construct asserted below is one the erlang analyzer emits through
@@ -693,8 +713,36 @@ async function main() {
     LEFT JOIN brain_file f1 ON f1.id = s1.file_id
     LEFT JOIN brain_file f2 ON f2.id = s2.file_id
     WHERE r.is_cross_language = 1`).all() as any[]
-  const groovyExtendsJava = xlang.find(r => r.t === "extends" && r.p1?.endsWith(".groovy") && r.p2?.endsWith(".java"))
-  expect(!!groovyExtendsJava, "cross-language groovy->java extends edge flagged is_cross_language=1")
+  // THE POSITIVE DIRECTION: an edge with a DECLARED bridge is flagged, and the flag
+  // carries the mechanism — `is_cross_language = 1` without a mechanism is exactly what
+  // the admission policy forbids, so asserting the flag alone would let a regression
+  // that stamps 1 on a name coincidence pass this gate.
+  const tsJsCalls = xlang.filter(r => r.t === "calls" && r.p1?.endsWith(".ts") && r.p2?.endsWith(".js"))
+  expect(tsJsCalls.length >= 1, `cross-language ts->js calls flagged is_cross_language=1 (got ${tsJsCalls.length}; the import names the target file, so import-path must fire)`)
+  expect(
+    tsJsCalls.every(r => r.b === "import-path"),
+    `every flagged ts->js call names its mechanism (got ${JSON.stringify(tsJsCalls.map(r => r.b))}; a flag with no mechanism is the coincidence this policy refuses)`,
+  )
+  // THE NEGATIVE DIRECTION, pinned in the same store. `GroovyChild extends BaseService`
+  // is a same-package name resolution with no stored record, so it must be REFUSED —
+  // and refused BY NAME, not merely left unresolved: `target_symbol_id IS NULL` alone
+  // cannot tell "no declaration matched" from "a declaration matched and the policy
+  // declined it". Asserting only the positive side would leave the refusal unpinned, so
+  // the next "fix" that stamps the flag on could pass this gate while re-introducing the
+  // coincidence bridge the policy exists to prevent.
+  const refusedGroovy = db
+    .prepare(
+      `SELECT r.target_external te, json_extract(r.metadata,'$.bindingPolicy') bp
+         FROM brain_relationship r
+         JOIN brain_symbol s ON s.id = r.source_symbol_id
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.path LIKE '%.groovy' AND r.relationship_type = 'extends' AND r.target_symbol_id IS NULL`,
+    )
+    .all() as Array<{ te: string; bp: string | null }>
+  expect(
+    refusedGroovy.some(r => r.te === "BaseService" && r.bp === "refused-cross-language-leaf"),
+    `same-package groovy->java extends is refused BY NAME (got ${JSON.stringify(refusedGroovy)})`,
+  )
 
   // --- idempotency: re-index must not grow rows (deterministic storage) ---
   const before = {
