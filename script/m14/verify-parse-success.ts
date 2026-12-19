@@ -137,7 +137,20 @@ interface Lane {
  * the kind of zero this gate exists to refuse, so it is named here rather than
  * discovered as a 0-file lane.
  */
-const DETECTED_ID: Record<string, string> = { objc: "objective-c" }
+const DETECTED_ID: Record<string, string> = {
+  objc: "objective-c",
+  // HCL'S CORPUS IS TERRAFORM, AND THE PRODUCT SAYS SO ITSELF. The `hcl` lane's pinned
+  // corpus (`tf-aws-components`) holds 1,801 `.tf` files and ZERO `.hcl` files, and the
+  // router deliberately sends `.tf`/`.tfvars`/`.tofu` to `terraform` (see the comment on
+  // `tf: "terraform"` in `src/ast/language-detection.ts`: "the lane is named after the
+  // thing the files are"). Measuring this lane with the detector id `hcl` therefore drew
+  // 0 candidates and the gate refused it — correctly, because a 0-file lane is the silent
+  // zero it exists to catch. But the refusal is about the NAME, not the measurement:
+  // `engine.ts` maps BOTH `hcl` and `terraform` to `RealHclAnalyzer` with the same
+  // tree-sitter-hcl grammar, so the analyzer under test and the population are the ones
+  // the lane intends. This is the `objc` case exactly, and the map exists for it.
+  hcl: "terraform",
+}
 
 /**
  * A lane's wasm comes from the sweep's own map (`LANGS`), never from a name this
