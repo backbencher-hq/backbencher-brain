@@ -10607,7 +10607,7 @@ export const MUTANTS: Mutant[] = [
     id: "groovy/decorates-claim-list-blind",
     language: "groovy",
     defectClass: "false-positive",
-    description: "THE OVER-CLAIM DIRECTION, which is the one that would make this fix WORSE than the gap it closes: a list-BLIND rule that certifies EVERY decorates target as external, including a project's own `@interface ProjectMarker`. That is the fabrication java's citation pass refuses with a COMPLETE-index requirement. Caught by groovy/decorates-namespace-claim's NEGATIVE half (meta.languageNamespace: null on the ProjectMarker row) — the positive half passes under this mutant, which is precisely why the fixture needs both arms.",
+    description: "THE OVER-CLAIM DIRECTION, which is the one that would make this fix WORSE than the gap it closes: a list-BLIND rule that certifies EVERY decorates target as external, including a project's own `@interface ProjectMarker`. That is the fabrication java's citation pass refuses unless the target exists in the index. Caught by groovy/decorates-namespace-claim's NEGATIVE half (meta.languageNamespace: null on the ProjectMarker row) — the positive half passes under this mutant, which is precisely why the fixture needs both arms.",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => {
       if (String(x.type) !== "decorates") return x
       return { ...x, metadata: { ...(x.metadata ?? {}), languageNamespace: [String(x.target)], languageNamespacePolicy: "strict-absent" } }
