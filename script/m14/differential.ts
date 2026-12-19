@@ -9383,7 +9383,16 @@ export function deriveCCalls(root: any, sourceText?: string): { label: string; f
       // child, so check parent type_identifier positions only).
       if (!isDeclaringIdentifier(n) && !isDirectiveConditionText(n)) {
         const name = n.text
-        if (name && declaredTypes.has(name) && !seen.has("ref:" + name)) {
+        // A TYPE NAMED IN A DECLARATION IS A TYPE WHETHER OR NOT THIS FILE DECLARES IT,
+        // and the lane's own fixture pins the row: `type-reference-outside-file-1003`
+        // expects `references uses_foreign -> foreign_t` with
+        // `reasonCode: type-position-declaration-outside-this-file`, explicitly because
+        // C has no implicit type declaration (6.2.1 / 6.7.2). The oracle required
+        // `declaredTypes.has(name)`, i.e. it mirrored only the IN-FILE half, so every
+        // header-supplied type was truth the analyzer had already published and this
+        // mirror called fabricated — measured on jq src/util.c: 240 unexplained
+        // `references` rows, all of them `FILE` / `wchar_t` / `time_t` / `jv` style.
+        if (name && !seen.has("ref:" + name)) {
           seen.add("ref:" + name)
           edges.push({ label: "references", from: "(expr)", target: name })
         }
@@ -9401,9 +9410,31 @@ export function deriveCCalls(root: any, sourceText?: string): { label: string; f
       const pathNode = n.namedChildren.find((c: any) => c.type === "string_literal" || c.type === "system_lib_string")
       if (pathNode) {
         const raw = pathNode.text.replace(/^["<]/, "").replace(/[">]$/, "")
-        if (raw && !seen.has("inc:" + raw)) {
-          seen.add("inc:" + raw)
-          edges.push({ label: "imports", from: "(expr)", target: raw })
+        // THE KIND FOLLOWS THE WRITTEN FORM, which is the analyzer's own rule and is
+        // pinned by `type-reference-outside-file-1003` ("CONTROL: the quoted include is
+        // a part_of, by the written form"). A system header `<x.h>` is an `imports`
+        // naming the raw path; a QUOTED include `"x.h"` is a `part_of` naming the module
+        // base. This branch emitted `imports` for both, so every quoted include in a C
+        // file was truth the analyzer (correctly) never produced — measured on jq
+        // src/util.c: 4 missing rows (util.h, jq.h, jv_alloc.h, jv_unicode.h) whose
+        // analyzer rows are `part_of util|jq|jv_alloc|jv_unicode`, present and ignored.
+        const isSystem = pathNode.type === "system_lib_string"
+        const key = (isSystem ? "inc:" : "po:") + raw
+        if (raw && !seen.has(key)) {
+          seen.add(key)
+          if (isSystem) {
+            edges.push({ label: "imports", from: "(expr)", target: raw })
+          } else {
+            // The module base is the file name without its extension — stripped by a
+            // character scan, not a pattern, so this adds no regex literal to the lane.
+            let leaf = raw.slice(raw.lastIndexOf("/") + 1)
+            let cut = -1
+            for (let i = leaf.length - 1; i >= 0; i--) {
+              if (leaf.charCodeAt(i) === 46) { cut = i; break }
+            }
+            if (cut > 0) leaf = leaf.slice(0, cut)
+            if (leaf) edges.push({ label: "part_of", from: "(expr)", target: leaf })
+          }
         }
       }
     } else if (n.type === "identifier") {
@@ -27658,7 +27689,14 @@ async function main() {
           ...(lang === "matlab" ? ["exports", "extends", "implements", "contains", "calls", "uses", "references", "imports"] : []),
           // C contains/exports (2026-10-18): truth pushed from the lane-owned oracle in the c block; admitted
           // in the same change or the oracle compares nothing — the two-sided rule this file records.
-          ...(lang === "c" ? ["contains", "exports"] : []),
+          // `part_of` JOINS THE C COMPARISON because the analyzer emits it and the lane's
+          // own fixture pins the rule: `type-reference-outside-file-1003` expects
+          // `part_of global -> types` with the note "the quoted include is a part_of, by
+          // the written form". The label was in no C admission entry, so the analyzer's
+          // rows were never compared AND a truth row for them could never match —
+          // measured on jq: 158 truth rows reported MISSING while the analyzer published
+          // exactly those `part_of` edges to basenames (util, jq, jv_alloc, jv_unicode).
+          ...(lang === "c" ? ["contains", "exports", "part_of"] : []),
           // CPP (2026-10-18): the five labels the lane's truth module derives and this file never admitted —
           // both halves in the same change (the rule this file records).
           ...(lang === "cpp" ? ["contains", "references", "imports", "exports", "overrides"] : []),
