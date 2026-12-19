@@ -65,7 +65,7 @@
 
 import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
-import { createPositionMapper, resolveRowByteColumns, splitSourceLines, PositionError } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, endOfLineColumn, splitSourceLines, PositionError } from "./positions";
 // M62 §2: the ONE owner of what a stored call-site line IS. This module does
 // not classify a stored line, does not decide whether it may be shown, and
 // does not convert its line base — it reads the column exactly once, hands the
@@ -611,7 +611,15 @@ function symbolLocation(symbol: SymbolRow): NavigationLocation | null {
   // see positions.ts resolveRowByteColumns). Unconvertible rows return
   // null: declared absence, never a fabricated position.
   const startCol = resolveRowByteColumns(sourceText, symbol.line_start, symbol.byte_start);
-  const endCol = resolveRowByteColumns(sourceText, symbol.line_end, symbol.byte_end);
+  // THE SAME END-ONLY FALLBACK `symbols.ts` USES, through the same function. A row whose
+  // START converts but whose END does not is not an unplaceable row — it is a row whose
+  // stored end byte runs one past its own line (markdown `## Configure`: bytes 237-248,
+  // stored 250) or describes a different block than its `endLine` (CSS merged `.card`).
+  // Returning null here declared those symbols UNRESOLVABLE while the symbol tree could
+  // now place them, so the two surfaces disagreed about the same row.
+  const endCol =
+    resolveRowByteColumns(sourceText, symbol.line_end, symbol.byte_end) ??
+    endOfLineColumn(sourceText, symbol.line_end);
   if (startCol === null || endCol === null) return null;
   const mapper = createPositionMapper(sourceText);
   const range = mapper.indexRangeToLsp({

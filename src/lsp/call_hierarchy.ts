@@ -165,7 +165,7 @@ import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
 import { checkFileFreshness } from "../brain/freshness";
 import type { ProjectID } from "../project/schema";
-import { createPositionMapper, resolveRowByteColumns, splitSourceLines } from "./positions";
+import { createPositionMapper, endOfLineColumn, resolveRowByteColumns, splitSourceLines } from "./positions";
 // The launch set is read from its SINGLE owner (src/lsp/launch_languages.ts),
 // never through hover's re-export chain — the chain is a drift hazard, and a
 // caller hierarchy that answers "no callers" for a language the server does not
@@ -1142,7 +1142,17 @@ export function prepareCallHierarchy(
     };
   }
   const startCol = resolveRowByteColumns(sourceText, symbol.line_start, symbol.byte_start);
-  const endCol = resolveRowByteColumns(sourceText, symbol.line_end, symbol.byte_end);
+  // THE SAME END-ONLY FALLBACK THE OTHER TWO OWNERS USE, via the shared function.
+  //
+  // This site dropped the whole item when either endpoint failed, so a row whose stored
+  // END runs past its own line got no CallHierarchyItem while the SAME row appeared in
+  // `documentSymbols` — measured on the vb wave leg: `Greet` is a stored `method` with a
+  // convertible start, and this function answered `coordinates_missing` ("the indexed
+  // span could not be resolved against the file's own byte columns"), so the leg reported
+  // "callable target 'Greet' (method) must prepare an item".
+  const endCol =
+    resolveRowByteColumns(sourceText, symbol.line_end, symbol.byte_end) ??
+    endOfLineColumn(sourceText, symbol.line_end);
   if (startCol === null || endCol === null) {
     return {
       item: null,

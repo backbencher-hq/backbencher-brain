@@ -168,6 +168,30 @@ export function resolveRowByteColumns(
 }
 
 /**
+ * The 1-based byte column just past the last character of `line` (1-based) — a valid
+ * END position for a range ending on that line. `null` when the line does not exist.
+ *
+ * WHY THIS EXISTS. A stored row can carry a start that converts and an end that does
+ * not: markdown's `## Configure` occupies bytes 237-248 while its row stores 250 (one
+ * byte past the newline); CSS's merged `.card` carries its FIRST block's byte span
+ * beside an `endLine` that reaches its LAST block. Two surfaces converted those rows
+ * and both returned "unconvertible", which reads to a client as "this file declares
+ * nothing" — VB's documentSymbols reported one symbol (`_items`) for a file holding
+ * `Public Class Greeter`.
+ *
+ * The end of `line_end` is not an invented coordinate: the row states how far the
+ * declaration reaches, and a range ending at the end of that line is the widest extent
+ * the row justifies. It is a SHARED owner on purpose — `symbols.ts` and `navigation.ts`
+ * both need it, and a second copy of this arithmetic is how the two drifted apart.
+ */
+export function endOfLineColumn(sourceText: string, line: number): { line: number; column: number } | null {
+  if (!Number.isInteger(line) || line < 1) return null;
+  const lines = splitSourceLines(sourceText);
+  if (line > lines.length) return null;
+  return { line, column: Buffer.byteLength(lines[line - 1] ?? "", "utf8") + 1 };
+}
+
+/**
  * THE line split for LSP position work — ONE owner, because two tables disagree.
  *
  * `PositionMapper` splits on `/[\r\n|\r|\n]/`, so on a CRLF file its line N

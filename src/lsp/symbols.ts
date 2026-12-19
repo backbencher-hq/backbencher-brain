@@ -65,7 +65,7 @@
 import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
 import { checkFileFreshness } from "../brain/freshness";
-import { createPositionMapper, resolveRowByteColumns, splitSourceLines, PositionError, type LspRange } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, endOfLineColumn, PositionError, type LspRange } from "./positions";
 import {
   LAUNCH_LANGUAGES,
   isLaunchLanguage,
@@ -370,15 +370,6 @@ function identifierSpanAt(
     endLine: start.line,
     endCharacter: start.character + name.length,
   };
-}
-
-/** The 1-based byte column just past the last character of `line` (1-based), which is a
- *  valid END position for a range on that line. `null` when the line does not exist. */
-function endOfLineColumn(sourceText: string, line: number): { line: number; column: number } | null {
-  if (!Number.isInteger(line) || line < 1) return null;
-  const lines = splitSourceLines(sourceText);
-  if (line > lines.length) return null;
-  return { line, column: Buffer.byteLength(lines[line - 1] ?? "", "utf8") + 1 };
 }
 
 /** Build a P1-converted range from an index symbol row. Returns null when
