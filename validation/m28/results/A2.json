@@ -61,7 +61,7 @@
     }
   ],
   "blockedLegs": [],
-  "currentCommit": "7038a4b8fd5ccafc540902a0815bce4aa42af1ff",
+  "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
   "sourceFingerprint": "9eecb536e1e28ed015ed434a7ec2ba01b903486507db0ec3d80030e74ebb2810",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -72,12 +72,12 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-annotation-ui.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-12-19T01:50:31.532Z",
+  "generatedAt": "2026-12-19T04:03:07.363Z",
   "claimLevel": "annotations render in the real editor hover (author-labeled) and ride bb/graph — verified for every executable leg; the in-editor leg is a declared blocked leg when no editor binary exists",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:50:31.532Z",
-    "contentSha256": "b111d26715f5874b75011c96d8fd06a3b9be02dc137d183f46d211af48f0bec5"
+    "sealedAt": "2026-12-19T04:03:07.363Z",
+    "contentSha256": "1e908b1e4c592e72f2eafd39e9984e856ac8ffab0e1b01531c59736b8a2707f3"
   }
 }
