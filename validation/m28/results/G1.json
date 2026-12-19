@@ -2,20 +2,20 @@
   "issue": "M28.G1",
   "code": "G1",
   "milestone": "M28",
-  "status": "known-gap",
-  "checks": 72,
-  "passed": 68,
-  "failed": 4,
-  "negativeCases": 12,
-  "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+  "status": "verified",
+  "checks": 74,
+  "passed": 74,
+  "failed": 0,
+  "negativeCases": 14,
+  "currentCommit": "7038a4b8fd5ccafc540902a0815bce4aa42af1ff",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m28/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-17T23:18:22.166Z",
+  "generatedAt": "2026-12-19T01:50:54.140Z",
   "ledger": "validation/m28/results/manifest.json",
   "m27Bar": {
-    "ledgerStatus": "open",
-    "m27GateExit": 1
+    "ledgerStatus": "closed",
+    "m27GateExit": 0
   },
   "limitations": [
     "This gate validates governance metadata, mutation response, and the M26 bar; it does not verify MCP tools or annotations.",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:18:22.168Z",
-    "contentSha256": "3f7db107c07338b530d8b1f62fd0550d921bc15ff9af7d3450eab0c1e22a37d0"
+    "sealedAt": "2026-12-19T01:50:54.142Z",
+    "contentSha256": "fd805addb99065deb1ef559bd35812b7a6db4017d7954bb335123e4e1e668580"
   }
 }

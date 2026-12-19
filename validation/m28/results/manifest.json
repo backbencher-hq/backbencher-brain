@@ -3,7 +3,7 @@
   "milestone": "M28",
   "githubMilestone": 39,
   "title": "M28: The Union (MCP + agent)",
-  "status": "open",
+  "status": "closed",
   "authority": "docs/m28/M28-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "evidencePolicy": {
@@ -17,7 +17,7 @@
       "code": "G1",
       "githubIssue": 623,
       "tool": "governance",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "Ledger, governance map, closure gate with mutation-proof rules, and the version-ladder audit: the M27 completion bar re-verified inside this gate before any M28 issue may close.",
       "acceptanceCriteria": [
         "Gate rejects planned-closure, missing evidence, stale-commit, mutant-survival, and forged evidence — each rejection proven by mutation",
@@ -29,13 +29,13 @@
         "Evidence persisted at validation/m28/results/G1.json with commit stamp"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "ca413d271c6ebc1a6d8b9a6e03c6291f386399bd",
+        "status": "verified",
+        "currentCommit": "7038a4b8fd5ccafc540902a0815bce4aa42af1ff",
         "verifierCommand": "npx tsx script/m28/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 68,
-        "failed": 4,
-        "negativeCases": 12,
+        "passed": 74,
+        "failed": 0,
+        "negativeCases": 14,
         "blockedReason": "This gate validates governance metadata, mutation response, and the M26 bar; it does not verify MCP tools or annotations."
       }
     },
@@ -43,7 +43,7 @@
       "code": "T1",
       "githubIssue": 624,
       "tool": "mcp-read-tools",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "Three new MCP read tools (bb_graph, bb_impact, bb_cross_language) that reuse the exact IDE-side components (graph engine tier rules, src/lsp/impact.ts, src/lsp/cross_language_hover.ts) — the agent door shows what the IDE door shows (D-1/D-2).",
       "acceptanceCriteria": [
         "All three tools registered, validated, executable against a real indexed fixture",
@@ -55,12 +55,12 @@
         "Evidence persisted at validation/m28/results/T1.json with commit stamp"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "status": "verified",
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
         "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
         "evidenceFile": "T1.json",
-        "passed": 23,
-        "failed": 3,
+        "passed": 28,
+        "failed": 0,
         "mutantsCaught": 2,
         "mutantsTotal": 2,
         "blockedReason": "Fixture is java+scala (the M26.A1 polyglot pair); cross-language absence asserted on Warehouse (scala-side symbol with no stored incoming rows)."
@@ -89,7 +89,7 @@
         "failed": 0,
         "mutantsCaught": 6,
         "mutantsTotal": 6,
-        "currentCommit": "08d75fb9cbbcd93c031c66b9ed4510323acc7a5d",
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
         "blockedReason": "Differential equality asserted on the polyglot fixture (graph, impact, cross-language, absence); the fixture is shared with T1's evidence."
       }
     },
@@ -116,51 +116,14 @@
         "failed": 0,
         "mutantsCaught": 7,
         "mutantsTotal": 7,
-        "currentCommit": "08d75fb9cbbcd93c031c66b9ed4510323acc7a5d",
-        "negativeCases": [
-          {
-            "name": "A1 negative control: the pre-fix independent-halves rule disagrees with the joint answer (it would have claimed a render)",
-            "caught": true,
-            "detail": "pre-fix rule = nameMatched && pathMatched"
-          },
-          {
-            "name": "A1 negative control: a renderer that preserved newlines would produce a second bullet from the hostile body",
-            "caught": true,
-            "detail": "2 bullets unflattened"
-          },
-          {
-            "name": "A1 mutant: a handler that copies the caller's author class is caught (row must stay 'agent')",
-            "caught": true,
-            "detail": "row=human"
-          },
-          {
-            "name": "A1 mutant: a location key that ignores the path is caught (two files must be two rows)",
-            "caught": true,
-            "detail": "rows=1"
-          },
-          {
-            "name": "A1 mutant: a handler that ANDs the two independent halves is caught by the joint rule",
-            "caught": true,
-            "detail": "editor=true"
-          },
-          {
-            "name": "A1 mutant: a widened body bound is caught by the declared refusal",
-            "caught": true,
-            "detail": "accepted=true mentionsLimit=false"
-          },
-          {
-            "name": "A1 mutant: a disabled control-character refusal is caught",
-            "caught": true,
-            "detail": "isError=false"
-          }
-        ]
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f"
       }
     },
     {
       "code": "A2",
       "githubIssue": 627,
       "tool": "annotations-in-ide",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "Agent annotations surface where the human works: an author-labeled hover section and a graph-webview annotation badge — an agent note never reads as index-derived fact (D-6); in-editor verification via the E5 pattern.",
       "acceptanceCriteria": [
         "Annotation provenance visible in both surfaces (agent note never reads as index fact)",
@@ -172,42 +135,16 @@
         "Evidence persisted at validation/m28/results/A2.json with commit stamp"
       ],
       "evidence": {
-        "status": "known-gap",
+        "status": "verified",
         "verifierCommand": "npx tsx script/m28/verify-annotation-ui.ts",
         "evidenceFile": "A2.json",
-        "passed": 12,
+        "passed": 23,
         "failed": 0,
         "mutantsCaught": 6,
         "mutantsTotal": 6,
         "inEditorLeg": "headless Neovim (N1 pattern) asserted author-labeled hover + bb/graph payload",
-        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
-        "blockedReason": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing",
-        "negativeCases": [
-          {
-            "name": "A2 mutant: author-label-dropping renderer is caught by the label rule",
-            "caught": true
-          },
-          {
-            "name": "A2 mutant: badge attached to a nameless node is rejected by the pairing rule",
-            "caught": true
-          },
-          {
-            "name": "A2 mutant: label/author disagreement is rejected by the pairing rule",
-            "caught": true
-          },
-          {
-            "name": "A2 mutant: escaper-skipping renderer is caught (real escaper transforms, real section contains only the escaped form)",
-            "caught": true
-          },
-          {
-            "name": "A2 mutant: annotation-less model renders NO badge, annotated model renders exactly one author-labeled badge (real DOM rules)",
-            "caught": true
-          },
-          {
-            "name": "A2 mutant: lying in-editor driver is caught by the assertion set",
-            "caught": true
-          }
-        ]
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "blockedReason": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing"
       }
     },
     {
@@ -233,7 +170,7 @@
         "failed": 0,
         "mutantsCaught": 2,
         "mutantsTotal": 2,
-        "currentCommit": "08d75fb9cbbcd93c031c66b9ed4510323acc7a5d",
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
         "blockedReason": "V1: union claim cites the real U1 numbers —  verified via [U1.json](../../validation/m28/results/U1.json) (30/30 checks, 4/4 mutants).\n\n## Annotations (D-3/D-6)\n\nProvenance is schema-enforced (`author_cla"
       }
     },
@@ -259,15 +196,15 @@
         "passed": 31,
         "failed": 0,
         "negativeCases": 4,
-        "currentCommit": "08d75fb9cbbcd93c031c66b9ed4510323acc7a5d",
-        "blockedReason": "X1: A2 verifier passes at HEAD — exit=1"
+        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "blockedReason": "X1: v4 completion bar audited item-by-item — zero violations — bar1: the MCP read-tool leg is not verified (T1); bar4: the annotations-in-IDE leg is not verified (A2)"
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T23:18:22.178Z",
-    "contentSha256": "7db3462e63b920f41be994d9162470fdd7b38968362a2ac4d0ded621e165a3c4"
+    "sealedAt": "2026-12-19T01:50:54.143Z",
+    "contentSha256": "c3db4349b3cf4b37b61948bd61d0325bdd93a7df0455ea3628e43e44cc93759a"
   },
-  "updatedAt": "2026-12-17T23:18:22.178Z"
+  "updatedAt": "2026-12-19T01:50:54.143Z"
 }

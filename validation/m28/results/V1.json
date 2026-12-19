@@ -18,8 +18,8 @@
       "caught": true
     }
   ],
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "36a0428ea83b89808e6ab4deda1fd61cf0926179877c3cff8a78ca50fc551858",
+  "currentCommit": "7038a4b8fd5ccafc540902a0815bce4aa42af1ff",
+  "sourceFingerprint": "51bae0b9b672a8a74b59714676985431735875e33fe4124144a953640963b0ff",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m28/verify-mcp-surface.ts",
@@ -28,12 +28,12 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-mcp-surface.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-11-09T08:40:57.851Z",
+  "generatedAt": "2026-12-19T01:50:34.106Z",
   "claimLevel": "n/a — this issue produces a generated truth doc, not a claim",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:40:57.851Z",
-    "contentSha256": "a1be11e11ee19cb6c851f226e51de9a01d6418d13902fedce050bd3ab1efc173"
+    "sealedAt": "2026-12-19T01:50:34.106Z",
+    "contentSha256": "77ecf8065906783908b78fc8929993cfffd16ed831d27c6e5431957756cf792a"
   }
 }

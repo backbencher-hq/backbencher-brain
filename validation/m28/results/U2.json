@@ -4,8 +4,8 @@
   "milestone": "M28",
   "status": "known-gap",
   "checks": 39,
-  "passed": 28,
-  "failed": 11,
+  "passed": 27,
+  "failed": 12,
   "mutantsCaught": 1,
   "mutantsTotal": 5,
   "mutantRecords": [
@@ -40,8 +40,8 @@
       "observed": "anchor not found in src/mcp/tools/bb_graph/handler.ts"
     }
   ],
-  "currentCommit": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
-  "sourceFingerprint": "d986db376a73679cafb74aca66c737072ab25479d8cbade89d646e3b0a86d3bc",
+  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "sourceFingerprint": "7cf574d162855d374378e39e3334ef88b184a5e33b68c7cd9cd129c05b64fcae",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m28/verify-surface-parity.ts",
@@ -54,15 +54,15 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-surface-parity.ts",
   "evidenceFile": "U2.json",
-  "generatedAt": "2026-11-19T00:47:17.455Z",
+  "generatedAt": "2026-12-18T13:08:34.131Z",
   "counts": {
     "seededRelationshipShapes": 400,
     "seededShapesReturnedByBbGraph": 0,
     "hubEdgesRead": 0,
     "hubTierDivergences": 0,
     "seedTierDivergences": 0,
-    "crossLanguageFacts": 1,
-    "hoverCrossLanguageFacts": 1,
+    "crossLanguageFacts": 0,
+    "hoverCrossLanguageFacts": 0,
     "parameterShapesProbed": 9,
     "rawJsonLeaksInHumanText": 0
   },
@@ -102,12 +102,12 @@
   "notes": [
     "fixture relationship kinds: calls,contains,exports,imports,references",
     "seeded 400 relationship shapes across 24 probe symbols (400 kind x confidence x stored-class combinations)",
-    "seed reachability: 0 rows returned for 400 seeded; 24 of 24 pages declared the requested filter (filterNarrowed), 0 declared a bound (truncated)",
-    "seeded a member-through-owner shape: u2SeedMember (field) owned by Barcode (class)"
+    "seed reachability: 0 rows returned for 400 seeded; 0 of 24 pages declared the requested filter (filterNarrowed), 0 declared a bound (truncated)",
+    "seeded a member-through-owner shape: u2SeedMember (field) owned by Warehouse (class)"
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T00:47:17.456Z",
-    "contentSha256": "99daf1ef6852694e3bfb796f510f807a32818744651bfb4f7fa614dd3a1da595"
+    "sealedAt": "2026-12-18T13:08:34.131Z",
+    "contentSha256": "4eff42e28fa5dafdbb3592ac144f0115c31863960b4adcb66af969e6dfba8a5e"
   }
 }
