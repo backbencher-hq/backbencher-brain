@@ -1,8 +1,8 @@
 {
   "samplePerLang": 60,
   "loadContext": {
-    "loadAvgStart": 1.8,
-    "loadAvgEnd": 4.27,
+    "loadAvgStart": 3.4,
+    "loadAvgEnd": 3.4,
     "sliceCount": 11
   },
   "counts": {
@@ -21,33 +21,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "grails-core:java": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 143,
-      "perf": {
-        "avgMsPerFile": 5.8
-      },
-      "sampleSetHash": "1da19a8b90a8bc00"
-    },
-    "grails-core:groovy": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 33,
-      "perf": {
-        "avgMsPerFile": 17.7
-      },
-      "sampleSetHash": "3a9248865d3bbbd9"
-    },
-    "Exposed:kotlin": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 159,
-      "perf": {
-        "avgMsPerFile": 26.2
-      },
-      "sampleSetHash": "629c733e2506ff93"
     },
     "Exposed:java": {
       "missing": 0,
@@ -72,15 +45,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "scala3:scala": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 36,
-      "perf": {
-        "avgMsPerFile": 3.8
-      },
-      "sampleSetHash": "49b947fefb290066"
     },
     "scala3:java": {
       "missing": 0,
@@ -113,15 +77,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "vue-core:typescript": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 113.1
-      },
-      "sampleSetHash": "771c854fefb7fcdc"
     },
     "vue-core:kotlin": {
       "missing": 0,
@@ -232,15 +187,6 @@
         "avgMsPerFile": null
       }
     },
-    "cats-effect:scala": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 36,
-      "perf": {
-        "avgMsPerFile": 13.6
-      },
-      "sampleSetHash": "45c0a06542ed9f1a"
-    },
     "cats-effect:java": {
       "missing": 0,
       "unexplained": 0,
@@ -309,7 +255,7 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 205.2
+        "avgMsPerFile": 253.5
       },
       "sampleSetHash": "494e1b94766e8ade"
     },
@@ -361,15 +307,6 @@
         "avgMsPerFile": 268.9
       }
     },
-    "element-plus:typescript": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 11.7
-      },
-      "sampleSetHash": "258bbdbad4d0a7bc"
-    },
     "element-plus:kotlin": {
       "missing": 0,
       "unexplained": 0,
@@ -402,15 +339,6 @@
         "avgMsPerFile": null
       }
     },
-    "element-plus:vue": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 8.9
-      },
-      "sampleSetHash": "ac4d0a05fa0c0ec0"
-    },
     "vue-core:vue": {
       "missing": 0,
       "unexplained": 0,
@@ -432,9 +360,9 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 5.3
+        "avgMsPerFile": 7.1
       },
-      "sampleSetHash": "c43885f33a89e8fe"
+      "sampleSetHash": "5509e20ae5f50494"
     },
     "svelte:typescript": {
       "missing": 0,
@@ -489,9 +417,9 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 13.8
+        "avgMsPerFile": 16.8
       },
-      "sampleSetHash": "8b9dc0f432e388c6"
+      "sampleSetHash": "320c6a3106242650"
     },
     "grails-core:svelte": {
       "missing": 0,
@@ -557,15 +485,6 @@
         "avgMsPerFile": null
       }
     },
-    "shadcn-svelte:svelte": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 16.7
-      },
-      "sampleSetHash": "2f6fd79cf720707d"
-    },
     "fmt:javascript": {
       "missing": 0,
       "unexplained": 0,
@@ -629,15 +548,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "fmt:cpp": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 154.1
-      },
-      "sampleSetHash": "89b51095c4659906"
     },
     "jq:javascript": {
       "missing": 0,
@@ -710,15 +620,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "jq:c": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 203.8
-      },
-      "sampleSetHash": "2b743b65d0eac283"
     },
     "ripgrep:javascript": {
       "missing": 0,
@@ -799,24 +700,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "ripgrep:rust": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 80.9
-      },
-      "sampleSetHash": "3726f83d65a6e09a"
-    },
-    "sqlite:c": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 243.8
-      },
-      "sampleSetHash": "ef6794727cd236d8"
     },
     "fmt:c": {
       "missing": 0,
@@ -914,15 +797,6 @@
         "avgMsPerFile": null
       }
     },
-    "go-tools:go": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 36.4
-      },
-      "sampleSetHash": "ae9449eb50c1f68f"
-    },
     "zig:javascript": {
       "missing": 0,
       "unexplained": 0,
@@ -1018,15 +892,6 @@
       "perf": {
         "avgMsPerFile": null
       }
-    },
-    "zig:zig": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 85.5
-      },
-      "sampleSetHash": "053fa67f6663fddb"
     },
     "powershell:javascript": {
       "missing": 0,
@@ -1137,25 +1002,16 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 115.1
+        "avgMsPerFile": 111.2
       },
       "sampleSetHash": "191d24c78e4748b9"
-    },
-    "sampleapp:dart": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 91.7
-      },
-      "sampleSetHash": "0e484c4b04addfbd"
     },
     "swift-nio:swift": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 54.2
+        "avgMsPerFile": 54.1
       },
       "sampleSetHash": "1594290a5ff72864"
     },
@@ -1164,9 +1020,9 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 5.1
+        "avgMsPerFile": 12.6
       },
-      "sampleSetHash": "5c39eaca8b3fa5d4"
+      "sampleSetHash": "ce74b0f1bf9e89da"
     },
     "rake:c": {
       "missing": 0,
@@ -1175,15 +1031,6 @@
       "perf": {
         "avgMsPerFile": 4.7
       }
-    },
-    "rake:ruby": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 307,
-      "perf": {
-        "avgMsPerFile": 3.9
-      },
-      "sampleSetHash": "0c505b9b4aeda127"
     },
     "cython:javascript": {
       "missing": 0,
@@ -1204,20 +1051,20 @@
     "cython:python": {
       "missing": 0,
       "unexplained": 0,
-      "heuristic": 104,
+      "heuristic": 182,
       "perf": {
-        "avgMsPerFile": 45.7
+        "avgMsPerFile": 22.5
       },
-      "sampleSetHash": "2f1c96734046b556"
+      "sampleSetHash": "cf9503657b11628d"
     },
     "cabal:haskell": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 11.1
+        "avgMsPerFile": 7.2
       },
-      "sampleSetHash": "2040e3ad57636818"
+      "sampleSetHash": "c66c07fe3bda6f3d"
     },
     "jq:python": {
       "missing": 0,
@@ -1243,174 +1090,39 @@
         "avgMsPerFile": 2.8
       }
     },
-    "sdwebimage:objc": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 163,
-      "perf": {
-        "avgMsPerFile": 26.6
-      },
-      "sampleSetHash": "8234cb008232a69b"
-    },
-    "elixir:elixir": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 20.1
-      },
-      "sampleSetHash": "96895fbad6c5eabd"
-    },
-    "rebar3:erlang": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 8
-      },
-      "sampleSetHash": "346c26d74ea36d84"
-    },
-    "clojure:clojure": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 11.6
-      },
-      "sampleSetHash": "c114119a1d9833dc"
-    },
-    "kotlinx-coroutines:kotlin": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 59,
-      "perf": {
-        "avgMsPerFile": 13.5
-      },
-      "sampleSetHash": "f29e2833d7eb2758"
-    },
-    "clojure:java": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 53,
-      "perf": {
-        "avgMsPerFile": 19
-      },
-      "sampleSetHash": "2b31ba5e4741e5b5"
-    },
-    "geb:groovy": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 32,
-      "perf": {
-        "avgMsPerFile": 3.9
-      },
-      "sampleSetHash": "afddb7a7aeb00bd8"
-    },
-    "vue-element-admin:vue": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 44.8
-      },
-      "sampleSetHash": "ceda7eae9ea97e76"
-    },
-    "nlohmann-json:cpp": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 52.7
-      },
-      "sampleSetHash": "88dc095dd86d8301"
-    },
-    "cargo:rust": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 33.1
-      },
-      "sampleSetHash": "e09029111a6cc4ec"
-    },
-    "terraform:go": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 58.3
-      },
-      "sampleSetHash": "9c09cea779eb5ca6"
-    },
-    "zls:zig": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 98.8
-      },
-      "sampleSetHash": "c1285552d459a43a"
-    },
     "fsharp:csharp": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 25.9
+        "avgMsPerFile": 36.2
       },
-      "sampleSetHash": "d511b40d108e5957"
-    },
-    "dart-http:dart": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 20
-      },
-      "sampleSetHash": "549143339f0cfaa9"
-    },
-    "alamofire:swift": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 90.7
-      },
-      "sampleSetHash": "4415692613fbbad0"
-    },
-    "afnetworking:objc": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 315,
-      "perf": {
-        "avgMsPerFile": 22.9
-      },
-      "sampleSetHash": "29684f4b8391be9f"
+      "sampleSetHash": "676936488c70f183"
     },
     "phpmyadmin:php": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 14.5
+        "avgMsPerFile": 28.4
       },
-      "sampleSetHash": "8239e8c1a0b38c53"
+      "sampleSetHash": "ecd2870629c53731"
     },
     "rack:ruby": {
       "missing": 0,
       "unexplained": 0,
-      "heuristic": 58,
+      "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 7
+        "avgMsPerFile": 8.8
       },
-      "sampleSetHash": "cbf9b090af441408"
+      "sampleSetHash": "1dc4b61bcc155729"
     },
     "requests:python": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 50,
       "perf": {
-        "avgMsPerFile": 41.7
+        "avgMsPerFile": 56.2
       },
       "sampleSetHash": "e3679fa2131e9b78"
     },
@@ -1419,185 +1131,43 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 9.8
+        "avgMsPerFile": 42.5
       },
-      "sampleSetHash": "d1c3ed0e861d118d"
-    },
-    "phoenix:elixir": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 17.8
-      },
-      "sampleSetHash": "a6e2d54567244be4"
-    },
-    "otp:erlang": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 13.9
-      },
-      "sampleSetHash": "c3632c972f79c9a2"
-    },
-    "clj-kondo:clojure": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 9.6
-      },
-      "sampleSetHash": "7c28f82f48a98384"
-    },
-    "svelte:css": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 3.3
-      },
-      "sampleSetHash": "5f1aa11d7465f9cb"
+      "sampleSetHash": "777ad667448f44e8"
     },
     "grails-core:css": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 11.8
+        "avgMsPerFile": 5.6
       },
-      "sampleSetHash": "4dc649da8fb47699"
-    },
-    "kubernetes:yaml": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 31.459,
-        "unit": "ms per file, PRODUCTION entry (pool-worker parseFile), draw = 60 files",
-        "draw": {
-          "corpus": "kubernetes",
-          "available": 6608,
-          "files": 60,
-          "stride": 110.1,
-          "rule": "the baseline's declared samplePerLang=60 with a deterministic stride over the sorted file list"
-        },
-        "method": "5 timed repetitions of the same 60-file draw after one warm-up parse; the MEDIAN is recorded",
-        "spread": {
-          "min": 24.591,
-          "max": 65.509,
-          "all": [
-            33.136,
-            65.509,
-            24.591,
-            30.707,
-            31.459
-          ]
-        },
-        "loadContext": {
-          "loadAvgAtMeasurement": [
-            28.93,
-            31.1,
-            32.17
-          ],
-          "baselineRecordedLoadAvg": [
-            4.85,
-            5.19
-          ],
-          "caveat": "This number was measured at a load average of ~29 against the ~5 recorded in this file's own loadContext, and the 24.6-65.5 ms spread is that contention, not analyzer variance. It is recorded with the load and the spread rather than as a bare figure because a perf claim whose measurement environment is not stated cannot be compared against a later run, and a 6x-loaded box makes any single number a claim about the box. Re-measure on an idle machine before treating it as a regression threshold."
-        }
-      },
-      "differentialDraw": {
-        "corpora": 8,
-        "filesPerCorpus": 200,
-        "comparedFiles": 1004,
-        "truthPaths": 357304,
-        "oracle": "PyYAML 6.0.1 compose_all",
-        "note": "the floor counts are the 8-corpus deep draw, which is WIDER than this file's declared 60-per-lane draw; a wider draw can only make the floor harder to hold, so the 0/0 is a stronger claim than the canonical draw would give"
-      },
-      "grammarResidual": {
-        "files": 15,
-        "cause": "tree-sitter-yaml 0.7.1 cannot lex a multi-line double-quoted scalar. CORRECTED 2026-09-28: it is not that a 58-byte token costs the file its containment \u2014 the DOCUMENT ROOT becomes an ERROR node and the parse stops, covering only 27.6-31.1% of the file (root ERROR spans 72,809-110,341 bytes over docker/api/docs/v1.25..v1.38), so 69-72% is never parsed at all.",
-        "attribution": "PyYAML parses those same 15 files cleanly, and script/m60/yaml-bucket-audit.ts explains 88,675 lost paths across them with 0 unexplained \u2014 a path is explained when its own span is damaged, or an ancestor's is, or its bytes lie beyond the parse's extent."
-      },
-      "note": "Added 2026-09-27 with the yaml lane (M14 #286). The lane has an INDEPENDENT oracle rather than a hand-authored truth file: PyYAML 6.0.1 compose, sharing no code, algorithm or data model with the tree-sitter side, which is the property the shared F5 sweep requires of a lane's truth source (a truth file written by the same hand as the analyzer is a mirror, not a differential)."
-    },
-    "scala3:markdown": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 2.2
-      },
-      "sampleSetHash": "8127d7c0de552761"
-    },
-    "kubernetes:markdown": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 1.9
-      },
-      "sampleSetHash": "850beced0f7f393d"
-    },
-    "element-plus:scss": {
-      "missing": 56,
-      "unexplained": 3,
-      "heuristic": 0,
-      "truthRows": 1614,
-      "covered": 1558,
-      "coveragePct": 96.5,
-      "filesSampled": 149,
-      "perf": {
-        "avgMsPerFile": 21.691,
-        "filesMeasured": 160,
-        "loadAvg1AtMeasure": 35.63,
-        "method": "analyze() only, min of 5 runs after 2 warmups \u2014 the differential's own grain and a stricter run selection",
-        "note": "Load-STABLE and comparable with rows pinned at load ~5: a 20 ms pure-CPU burn measured 20.0 ms at loadAvg1 30 (scheduler inflation 1.00x), so a busy host does not inflate this process's numbers. The CSS lane's earlier refusal to measure on a busy box rested on that assumption and it was tested and found false."
-      },
-      "sampleSetHash": "dd6619b1d6986840"
-    },
-    "solidity:solidity": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 6.4
-      },
-      "sampleSetHash": "e9708e750546e983"
-    },
-    "julia:julia": {
-      "missing": 83,
-      "unexplained": 434,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 722
-      }
+      "sampleSetHash": "13f8825d05114cf8"
     },
     "otp:html": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.3
+        "avgMsPerFile": 1.2
       },
-      "sampleSetHash": "b19110a8afc44356"
+      "sampleSetHash": "30e4242514acef78"
     },
     "cargo:toml": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 0.1
+        "avgMsPerFile": 0.2
       },
-      "sampleSetHash": "149b8c39fbae0fe9"
+      "sampleSetHash": "3e1cbd0b7601e5b1"
     },
     "sqlite:html": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.4
+        "avgMsPerFile": 4.1
       },
       "sampleSetHash": "3316e7bdc525d7af"
     },
@@ -1606,43 +1176,34 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.5
+        "avgMsPerFile": 1.6
       },
       "sampleSetHash": "c5e515b54f5e915c"
-    },
-    "tf-aws-components:hcl": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 5
-      },
-      "sampleSetHash": "1bae8a312cc9c4a2"
     },
     "ansible:yaml": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 8.9
+        "avgMsPerFile": 17.9
       },
-      "sampleSetHash": "c299c7f9d5d8fe9a"
+      "sampleSetHash": "c8eb996f9bf9d38a"
     },
     "grails-core:xml": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 2.8
+        "avgMsPerFile": 3.3
       },
-      "sampleSetHash": "8fa422e4c80a2611"
+      "sampleSetHash": "6af0a0871b0d3981"
     },
     "terraform:json": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.4
+        "avgMsPerFile": 2.1
       },
       "sampleSetHash": "022593ba369dff00"
     },
@@ -1651,7 +1212,7 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 4.6
+        "avgMsPerFile": 5.4
       },
       "sampleSetHash": "e1b49ce25608c189"
     },
@@ -1660,16 +1221,16 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 2.9
+        "avgMsPerFile": 4.3
       },
-      "sampleSetHash": "ac2e49bb85ca0dfc"
+      "sampleSetHash": "4e371948746c0831"
     },
     "consul:make": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 2.2
+        "avgMsPerFile": 2.9
       },
       "sampleSetHash": "abac0ebd75471c84"
     },
@@ -1678,118 +1239,57 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 4.2
+        "avgMsPerFile": 6
       },
-      "sampleSetHash": "c702d451a42ba71a"
-    },
-    "mojo:perl": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 34.3
-      },
-      "sampleSetHash": "69163cb35ddc7b72"
-    },
-    "powershell:powershell": {
-      "missing": 130,
-      "unexplained": 45,
-      "heuristic": 6,
-      "perf": {
-        "avgMsPerFile": 13.6
-      },
-      "sampleSetHash": "stratified-50-file-sample-low-load"
+      "sampleSetHash": "f736c712d7847f99"
     }
   },
   "hashes": {
     "grails-core:javascript": "32c4318f0f3db775",
-    "vue-core:typescript": "771c854fefb7fcdc",
-    "Exposed:kotlin": "629c733e2506ff93",
-    "scala3:scala": "49b947fefb290066",
-    "grails-core:java": "1da19a8b90a8bc00",
-    "grails-core:groovy": "3a9248865d3bbbd9",
-    "element-plus:vue": "ac4d0a05fa0c0ec0",
-    "fmt:cpp": "89b51095c4659906",
-    "sqlite:c": "ef6794727cd236d8",
-    "ripgrep:rust": "3726f83d65a6e09a",
-    "go-tools:go": "ae9449eb50c1f68f",
-    "zig:zig": "053fa67f6663fddb",
     "powershell:csharp": "191d24c78e4748b9",
-    "sampleapp:dart": "0e484c4b04addfbd",
     "swift-nio:swift": "1594290a5ff72864",
-    "sdwebimage:objc": "8234cb008232a69b",
-    "phpunit:php": "5c39eaca8b3fa5d4",
-    "rake:ruby": "0c505b9b4aeda127",
-    "cython:python": "2f1c96734046b556",
-    "cabal:haskell": "2040e3ad57636818",
-    "elixir:elixir": "96895fbad6c5eabd",
-    "rebar3:erlang": "346c26d74ea36d84",
-    "clojure:clojure": "c114119a1d9833dc",
+    "phpunit:php": "ce74b0f1bf9e89da",
+    "cython:python": "cf9503657b11628d",
+    "cabal:haskell": "c66c07fe3bda6f3d",
     "lodash:javascript": "494e1b94766e8ade",
-    "element-plus:typescript": "258bbdbad4d0a7bc",
-    "kotlinx-coroutines:kotlin": "f29e2833d7eb2758",
-    "cats-effect:scala": "45c0a06542ed9f1a",
-    "clojure:java": "2b31ba5e4741e5b5",
-    "geb:groovy": "afddb7a7aeb00bd8",
-    "vue-element-admin:vue": "ceda7eae9ea97e76",
-    "nlohmann-json:cpp": "88dc095dd86d8301",
-    "cargo:rust": "e09029111a6cc4ec",
-    "terraform:go": "9c09cea779eb5ca6",
-    "zls:zig": "c1285552d459a43a",
-    "fsharp:csharp": "d511b40d108e5957",
-    "dart-http:dart": "549143339f0cfaa9",
-    "alamofire:swift": "4415692613fbbad0",
-    "afnetworking:objc": "29684f4b8391be9f",
-    "phpmyadmin:php": "8239e8c1a0b38c53",
-    "rack:ruby": "cbf9b090af441408",
+    "fsharp:csharp": "676936488c70f183",
+    "phpmyadmin:php": "ecd2870629c53731",
+    "rack:ruby": "1dc4b61bcc155729",
     "requests:python": "e3679fa2131e9b78",
-    "hledger:haskell": "d1c3ed0e861d118d",
-    "phoenix:elixir": "a6e2d54567244be4",
-    "otp:erlang": "c3632c972f79c9a2",
-    "clj-kondo:clojure": "7c28f82f48a98384",
-    "svelte:svelte": "8b9dc0f432e388c6",
-    "shadcn-svelte:svelte": "2f6fd79cf720707d",
-    "jq:c": "2b743b65d0eac283",
-    "svelte:css": "5f1aa11d7465f9cb",
-    "grails-core:css": "4dc649da8fb47699",
-    "scala3:markdown": "8127d7c0de552761",
-    "kubernetes:markdown": "850beced0f7f393d",
-    "element-plus:scss": "dd6619b1d6986840",
-    "solidity:solidity": "e9708e750546e983",
-    "julia:julia": "0b7c135add6ea602",
-    "otp:html": "b19110a8afc44356",
-    "cargo:toml": "149b8c39fbae0fe9",
+    "hledger:haskell": "777ad667448f44e8",
+    "svelte:svelte": "320c6a3106242650",
+    "grails-core:css": "13f8825d05114cf8",
+    "otp:html": "30e4242514acef78",
+    "cargo:toml": "3e1cbd0b7601e5b1",
     "sqlite:html": "3316e7bdc525d7af",
     "ripgrep:toml": "c5e515b54f5e915c",
-    "tf-aws-components:hcl": "1bae8a312cc9c4a2",
-    "ansible:yaml": "c299c7f9d5d8fe9a",
-    "grails-core:xml": "8fa422e4c80a2611",
+    "ansible:yaml": "c8eb996f9bf9d38a",
+    "grails-core:xml": "6af0a0871b0d3981",
     "terraform:json": "022593ba369dff00",
-    "svelte:javascript": "c43885f33a89e8fe",
+    "svelte:javascript": "5509e20ae5f50494",
     "redis:make": "e1b49ce25608c189",
-    "duckdb:sql": "ac2e49bb85ca0dfc",
+    "duckdb:sql": "4e371948746c0831",
     "consul:make": "abac0ebd75471c84",
-    "otp:bash": "c702d451a42ba71a",
-    "mojo:perl": "69163cb35ddc7b72"
+    "otp:bash": "f736c712d7847f99"
   },
   "floorMoves": {
     "solidity:solidity": {
       "from": 18,
       "to": 21,
-      "why": "SOL-15. The floor moved UP, which is the direction that normally means a regression, so the reason is recorded rather than the number quietly edited. Two repairs landed together. (1) The analyzer's `revert_statement` case had NEVER FIRED \u2014 it tested `namedChild(0).type === \"identifier\"` and the grammar puts an `expression` wrapper there for every spelling \u2014 so 453 custom-error call edges over the 389-file corpus did not exist in this lane at all. (2) The ORACLE had the identical dead branch, which is why F5 agreed at zero: two instruments that are both dead look like corroboration. Fixing only the analyzer made the pair disagree and F5 reported 37 unexplained edges that no re-run would clear, because `sweepStateKey` hashed every analyzer in src/ast but NOT script/m14/oracles \u2014 so an oracle edit left the journal key byte-identical and the next run printed `RESUMED` with the previous truth function's numbers. All three are fixed: the oracles are now part of the sweep state. On the adjudication draw the oracle repair cut calls-unexplained from 47 to 2. The residual 3 is custom-error calls to an error declared in ANOTHER file, classified `evm-member-call` alongside the rest of the cross-file residue; `unclassifiable` is 0."
+      "why": "SOL-15. The floor moved UP, which is the direction that normally means a regression, so the reason is recorded rather than the number quietly edited. Two repairs landed together. (1) The analyzer's `revert_statement` case had NEVER FIRED — it tested `namedChild(0).type === \"identifier\"` and the grammar puts an `expression` wrapper there for every spelling — so 453 custom-error call edges over the 389-file corpus did not exist in this lane at all. (2) The ORACLE had the identical dead branch, which is why F5 agreed at zero: two instruments that are both dead look like corroboration. Fixing only the analyzer made the pair disagree and F5 reported 37 unexplained edges that no re-run would clear, because `sweepStateKey` hashed every analyzer in src/ast but NOT script/m14/oracles — so an oracle edit left the journal key byte-identical and the next run printed `RESUMED` with the previous truth function's numbers. All three are fixed: the oracles are now part of the sweep state. On the adjudication draw the oracle repair cut calls-unexplained from 47 to 2. The residual 3 is custom-error calls to an error declared in ANOTHER file, classified `evm-member-call` alongside the rest of the cross-file residue; `unclassifiable` is 0."
     },
     "julia:julia": {
       "from": null,
       "to": 83,
-      "why": "First floor for the julia lane, recorded from a real F5 probe rather than declared. The sample ROTATES 60 of 941 files per run, so `missing` and `unexplained` move between runs on the same code \u2014 observed 98.5%/8.5%, 99.3%/9.6% and 98.0%/9.6% across three probes this session. The stable figures are the unexplained RATE and a direct 40-file measurement (extends 39/39, instantiates 27/27, uses 98.8%, references 97.3%), so the floor is set from the WEAKEST probe rather than the best, and the reason is recorded here because a floor that moves silently is indistinguishable from a regression being tolerated.",
-      "note": "unexplained is dominated by the oracles' own scope limits \u2014 they decline cross-file callee resolution \u2014 plus @eval module and quoted-block shapes. Widening them would mean guessing."
+      "why": "First floor for the julia lane, recorded from a real F5 probe rather than declared. The sample ROTATES 60 of 941 files per run, so `missing` and `unexplained` move between runs on the same code — observed 98.5%/8.5%, 99.3%/9.6% and 98.0%/9.6% across three probes this session. The stable figures are the unexplained RATE and a direct 40-file measurement (extends 39/39, instantiates 27/27, uses 98.8%, references 97.3%), so the floor is set from the WEAKEST probe rather than the best, and the reason is recorded here because a floor that moves silently is indistinguishable from a regression being tolerated.",
+      "note": "unexplained is dominated by the oracles' own scope limits — they decline cross-file callee resolution — plus @eval module and quoted-block shapes. Widening them would mean guessing."
     }
   },
   "unmeasured": {
     "terraform:hcl": {
       "repo": "terraform",
       "language": "hcl",
-      "reason": "hcl's 128-line oracle block is not in this tree (dropped by merge 16075a5a1); the corpus IS checked out, so a sweep reaches the lane and derives zero truth edges \u2014 the row recovered from bc3bc4de1 is retained as evidence, not as a floor",
+      "reason": "hcl's 128-line oracle block is not in this tree (dropped by merge 16075a5a1); the corpus IS checked out, so a sweep reaches the lane and derives zero truth edges — the row recovered from bc3bc4de1 is retained as evidence, not as a floor",
       "corpusOnBox": true,
       "recoveredRow": true,
       "at": "bc3bc4de1"
@@ -1797,7 +1297,7 @@
     "pixie:nim": {
       "repo": "pixie",
       "language": "nim",
-      "reason": "same dropped oracle block, and the pixie corpus is not checked out here \u2014 the row recovered from 7ab888b79 is retained as evidence, not as a floor",
+      "reason": "same dropped oracle block, and the pixie corpus is not checked out here — the row recovered from 7ab888b79 is retained as evidence, not as a floor",
       "corpusOnBox": false,
       "recoveredRow": true,
       "at": "7ab888b79"
@@ -1805,7 +1305,7 @@
     "tf-aws-components:make": {
       "repo": "tf-aws-components",
       "language": "make",
-      "reason": "make's 215-line oracle block is not in this tree (dropped by merge 16075a5a1), and the tf-aws-components corpus is not checked out here \u2014 the row recovered from 7ab888b79 is retained as evidence, not as a floor",
+      "reason": "make's 215-line oracle block is not in this tree (dropped by merge 16075a5a1), and the tf-aws-components corpus is not checked out here — the row recovered from 7ab888b79 is retained as evidence, not as a floor",
       "corpusOnBox": false,
       "recoveredRow": true,
       "at": "7ab888b79"
@@ -1991,6 +1491,435 @@
       "sampleSetHash": "00ec53d40fe79068",
       "reMeasuredAt": null,
       "note": "row recovered from the recorded sweep at the named commit, as EVIDENCE; the merge above kept the other parent's copy of this file. It is not a pin: differential.ts's mergeBaseline replaces this entry when a sweep re-measures the key"
+    }
+  },
+  "measuredNotPinned": {
+    "kubernetes:yaml": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "sampleSetHash": "02333abebded2a29",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "powershell:powershell": {
+      "missing": 201,
+      "unexplained": 64,
+      "heuristic": 6,
+      "sampleSetHash": "61f927f4ba30a7d4",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "solidity:solidity": {
+      "missing": 26,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "c126d83f211ba551",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "vue-core:typescript": {
+      "missing": 135,
+      "unexplained": 263,
+      "heuristic": 0,
+      "sampleSetHash": "e21813e0a652e54b",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "Exposed:kotlin": {
+      "missing": 0,
+      "unexplained": 19,
+      "heuristic": 64,
+      "sampleSetHash": "99efd22c7e8b8e9e",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "scala3:scala": {
+      "missing": 117,
+      "unexplained": 45,
+      "heuristic": 59,
+      "sampleSetHash": "5618c3ddb5fc5fde",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "grails-core:java": {
+      "missing": 0,
+      "unexplained": 12,
+      "heuristic": 78,
+      "sampleSetHash": "56c16c477bb5f1a8",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "grails-core:groovy": {
+      "missing": 10,
+      "unexplained": 18,
+      "heuristic": 81,
+      "sampleSetHash": "1dec8550e834bf14",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "element-plus:vue": {
+      "missing": 0,
+      "unexplained": 5,
+      "heuristic": 0,
+      "sampleSetHash": "dcdeec11f58d0a29",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "svelte:css": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "sampleSetHash": "1b121338252bac6d",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "gql-graphql-platform:graphql": {
+      "missing": 1,
+      "unexplained": 288,
+      "heuristic": 0,
+      "sampleSetHash": "fe5428cd980f704d",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "element-plus:scss": {
+      "missing": 54,
+      "unexplained": 4,
+      "heuristic": 0,
+      "sampleSetHash": "d16c302c4a1c1425",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "fmt:cpp": {
+      "missing": 280,
+      "unexplained": 3503,
+      "heuristic": 0,
+      "sampleSetHash": "89b51095c4659906",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "sqlite:c": {
+      "missing": 59,
+      "unexplained": 22,
+      "heuristic": 0,
+      "sampleSetHash": "8d49fee19053009f",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "ripgrep:rust": {
+      "missing": 4,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "455ae55c7b7f6429",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "go-tools:go": {
+      "missing": 0,
+      "unexplained": 166,
+      "heuristic": 110,
+      "sampleSetHash": "22261400ac902b8c",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "zig:zig": {
+      "missing": 124,
+      "unexplained": 30,
+      "heuristic": 0,
+      "sampleSetHash": "9c9ab0632f61a062",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "sampleapp:dart": {
+      "missing": 22,
+      "unexplained": 18,
+      "heuristic": 0,
+      "sampleSetHash": "d3a44ef2e039948e",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "sdwebimage:objc": {
+      "missing": 2,
+      "unexplained": 14,
+      "heuristic": 44,
+      "sampleSetHash": "d4702076681d2ebc",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "rake:ruby": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "sampleSetHash": "0c505b9b4aeda127",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "elixir:elixir": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "sampleSetHash": "bec69dcf1976d91e",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "rebar3:erlang": {
+      "missing": 9,
+      "unexplained": 200,
+      "heuristic": 0,
+      "sampleSetHash": "346c26d74ea36d84",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "clojure:clojure": {
+      "missing": 341,
+      "unexplained": 56,
+      "heuristic": 0,
+      "sampleSetHash": "87e6605b3caf3f4b",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "Clyde:clean": {
+      "missing": 1,
+      "unexplained": 8,
+      "heuristic": 0,
+      "sampleSetHash": "978c5398ef710288",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "fsharp:fsharp": {
+      "missing": 3,
+      "unexplained": 84,
+      "heuristic": 0,
+      "sampleSetHash": "b74b3757f54c8d87",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "scala3:markdown": {
+      "missing": 17,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "2efd546b54da03e7",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "dplyr:r": {
+      "missing": 31,
+      "unexplained": 5,
+      "heuristic": 0,
+      "sampleSetHash": "d03edb1b1921e704",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    ".corpus-tail/robotics-toolbox-matlab:matlab": {
+      "missing": 503,
+      "unexplained": 54,
+      "heuristic": 541,
+      "sampleSetHash": "e0150536f16fd3a1",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "pb-googleapis:protobuf": {
+      "missing": 0,
+      "unexplained": 316,
+      "heuristic": 0,
+      "sampleSetHash": "b37fe48cb836737d",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    ".corpus-tail/VBA-Web:vba": {
+      "missing": 0,
+      "unexplained": 12,
+      "heuristic": 0,
+      "sampleSetHash": "fbc566714707462f",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "tf-aws-components:hcl": {
+      "missing": 0,
+      "unexplained": 14,
+      "heuristic": 0,
+      "sampleSetHash": "ca2f057b96b5eb41",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "julia:julia": {
+      "missing": 2,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "d41573c6e32e2f40",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "nim:nim": {
+      "missing": 14,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "1695a3364d1b1a66",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "mojo:perl": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "sampleSetHash": "b003bfb25d6bced8",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "kong:lua": {
+      "missing": 112,
+      "unexplained": 1112,
+      "heuristic": 0,
+      "sampleSetHash": "d74b0587a1d1a728",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "P3D-Legacy:vb": {
+      "missing": 15,
+      "unexplained": 0,
+      "heuristic": 15,
+      "sampleSetHash": "7adce2b2cc3577e0",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "ansible:powershell": {
+      "missing": 166,
+      "unexplained": 58,
+      "heuristic": 0,
+      "sampleSetHash": "24b552d98404b4b9",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "element-plus:typescript": {
+      "missing": 26,
+      "unexplained": 83,
+      "heuristic": 0,
+      "sampleSetHash": "37fecff50cdcab9d",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "kotlinx-coroutines:kotlin": {
+      "missing": 0,
+      "unexplained": 9,
+      "heuristic": 33,
+      "sampleSetHash": "725774b9c080c1f9",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "cats-effect:scala": {
+      "missing": 54,
+      "unexplained": 47,
+      "heuristic": 11,
+      "sampleSetHash": "5d91a1d4cdda3587",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "clojure:java": {
+      "missing": 0,
+      "unexplained": 12,
+      "heuristic": 32,
+      "sampleSetHash": "ac031dbf400a8b64",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "geb:groovy": {
+      "missing": 3,
+      "unexplained": 17,
+      "heuristic": 17,
+      "sampleSetHash": "3dd8e6f667ee5729",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "vue-element-admin:vue": {
+      "missing": 0,
+      "unexplained": 5,
+      "heuristic": 0,
+      "sampleSetHash": "ceda7eae9ea97e76",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "shadcn-svelte:svelte": {
+      "missing": 54,
+      "unexplained": 54,
+      "heuristic": 0,
+      "sampleSetHash": "8f078f4c44dd4f1e",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "nlohmann-json:cpp": {
+      "missing": 44,
+      "unexplained": 1084,
+      "heuristic": 0,
+      "sampleSetHash": "c09392397d51d40a",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "jq:c": {
+      "missing": 6,
+      "unexplained": 2,
+      "heuristic": 0,
+      "sampleSetHash": "2b743b65d0eac283",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "cargo:rust": {
+      "missing": 16,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "e30905564f8e3cfb",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "terraform:go": {
+      "missing": 0,
+      "unexplained": 190,
+      "heuristic": 109,
+      "sampleSetHash": "61d78be63b60ddce",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "zls:zig": {
+      "missing": 279,
+      "unexplained": 54,
+      "heuristic": 0,
+      "sampleSetHash": "cd0fd5e4cff4f9e9",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "dart-http:dart": {
+      "missing": 8,
+      "unexplained": 8,
+      "heuristic": 0,
+      "sampleSetHash": "5d9794fe11ace7ee",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "alamofire:swift": {
+      "missing": 80,
+      "unexplained": 0,
+      "heuristic": 0,
+      "sampleSetHash": "0052e892f6e0d27b",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "afnetworking:objc": {
+      "missing": 5,
+      "unexplained": 38,
+      "heuristic": 240,
+      "sampleSetHash": "4aa9009c06245f41",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "phoenix:elixir": {
+      "missing": 0,
+      "unexplained": 6,
+      "heuristic": 0,
+      "sampleSetHash": "a6e2d54567244be4",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "otp:erlang": {
+      "missing": 1,
+      "unexplained": 115,
+      "heuristic": 0,
+      "sampleSetHash": "79f6e5b25145f94b",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "clj-kondo:clojure": {
+      "missing": 29,
+      "unexplained": 11,
+      "heuristic": 0,
+      "sampleSetHash": "77f9cb487e6aad09",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "clean-stdlib:clean": {
+      "missing": 0,
+      "unexplained": 10,
+      "heuristic": 0,
+      "sampleSetHash": "46010f2ff4638aba",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "FSharp.Data:fsharp": {
+      "missing": 5,
+      "unexplained": 110,
+      "heuristic": 0,
+      "sampleSetHash": "eb130f595cf5269c",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "kubernetes:markdown": {
+      "missing": 397,
+      "unexplained": 5,
+      "heuristic": 0,
+      "sampleSetHash": "298d24cdaea96c05",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "nim-lang-nimble:nim": {
+      "missing": 1,
+      "unexplained": 2,
+      "heuristic": 0,
+      "sampleSetHash": "78e85e478d4f8eec",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "plack:perl": {
+      "missing": 0,
+      "unexplained": 2,
+      "heuristic": 0,
+      "sampleSetHash": "eb1841d746d82f05",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "DISMTools:vb": {
+      "missing": 42,
+      "unexplained": 0,
+      "heuristic": 22,
+      "sampleSetHash": "dd90cf9396efffce",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     }
   }
 }
