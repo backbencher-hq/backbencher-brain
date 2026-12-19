@@ -94,7 +94,7 @@
         },
         "bbLsp.minServerVersion": {
           "type": "string",
-          "default": "0.1.0",
+          "default": "0.2.4",
           "description": "Minimum bb_lsp server version this extension accepts (version-compatibility matrix, contract \u00a72 honesty)."
         },
         "bbLsp.activationBudgetMs": {

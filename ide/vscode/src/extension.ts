@@ -212,7 +212,10 @@ function readLaunchConfig(): { mode: SourceMode; serverPath: string; minVersion:
   const cfg = workspace.getConfiguration()
   const mode = cfg.get<SourceMode>(BB_SOURCE_MODE_SETTING) ?? "auto"
   const serverPath = cfg.get<string>(BB_SERVER_PATH_SETTING) ?? ""
-  const minVersion = cfg.get<string>(BB_MIN_SERVER_VERSION_SETTING) ?? "0.1.0"
+  // The fallback is the manifest's declared default, kept equal to it by
+  // `script/m25/verify-packaging.ts` G4: a fallback BELOW the manifest would accept a server
+  // the manifest rejects, so the two must state one version.
+  const minVersion = cfg.get<string>(BB_MIN_SERVER_VERSION_SETTING) ?? "0.2.4"
   const budgetMs = cfg.get<number>(BB_ACTIVATION_BUDGET_SETTING) ?? 150
   return { mode, serverPath, minVersion, budgetMs }
 }

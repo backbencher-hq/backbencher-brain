@@ -235,8 +235,35 @@ if (existsSync(serverDist)) {
   const declared = (manifest.activationEvents ?? [])
     .map((e) => { const m = /^onLanguage:([a-z0-9+]+)$/.exec(e); return m ? m[1] : null })
     .filter((e) => e !== null)
-  const missing = launchLanguages.filter((l) => !declared.includes(l))
-  const extra = declared.filter((d) => !launchLanguages.includes(d))
+  // THE COMPARISON MUST BE IN VS CODE'S VOCABULARY, NOT THE LAUNCH SET'S.
+  //
+  // `launchLanguages` are the SERVER's names. Three of them are NOT VS Code language ids, and E1
+  // measured that the identity assumption was false: `.tsx` is `typescriptreact`, `.sh` is
+  // `shellscript`, `.mk` is `makefile`. `ide/vscode/src/extension.ts` carries the correction in
+  // `VSCODE_LANGUAGE_ID` (typed `Record<LaunchLanguage, string>`, so a new launch language cannot
+  // be added without answering the question), and `package.json`'s activationEvents were corrected
+  // to the real ids — because `onLanguage:tsx` / `:bash` / `:make` NEVER FIRED, so the extension did
+  // not activate for TypeScript React, Bash or Makefile files at all.
+  //
+  // This assertion then started failing on the fix it was supposed to protect: it compared the raw
+  // server names to the corrected ids and reported "Missing: tsx, bash, make. Extra:
+  // typescriptreact, shellscript, makefile" — i.e. the manifest was right and the check was stale.
+  // Comparing through the map is what makes both sides speak the same language, and the map is read
+  // from the one file that owns it rather than restated here.
+  const extSrc = readFileSync(path.join(here, "src", "extension.ts"), "utf8")
+  const mapBody = /VSCODE_LANGUAGE_ID[\s\S]*?=\s*\{([\s\S]*?)\n\}\s*as const/.exec(extSrc)
+  if (!mapBody) throw new Error("could not read VSCODE_LANGUAGE_ID from src/extension.ts — the activation check needs the id map it is asserting about")
+  const idMap = new Map([...mapBody[1].matchAll(/(\w+)\s*:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]))
+  const unmapped = launchLanguages.filter((l) => !idMap.has(l))
+  if (unmapped.length > 0) {
+    throw new Error(
+      `bb_lsp activation drift: launch language(s) with no VSCODE_LANGUAGE_ID entry: ${unmapped.join(", ")}. ` +
+      `Every launch language must state the id VS Code uses for it, or activationEvents cannot be checked.`,
+    )
+  }
+  const declaredIds = launchLanguages.map((l) => idMap.get(l))
+  const missing = declaredIds.filter((l) => !declared.includes(l))
+  const extra = declared.filter((d) => !declaredIds.includes(d))
   if (missing.length > 0 || extra.length > 0) {
     throw new Error(
       `bb_lsp activation drift: package.json activationEvents do not match the launch set ` +
@@ -262,14 +289,22 @@ if (existsSync(serverDist)) {
     svelte: ["tree-sitter-svelte.wasm"],
     // M29 wave 3 (owner-approved 2026-11-08): grammar for every launch language.
     // Where the wasm file name differs from the language id (c_sharp, vbnet,
-    // tsx) the mapping names the actual file; where no wasm exists yet (sass)
-    // the entry is still declared so the build does not throw, and the copy
-    // loop warns honestly instead of silently omitting the grammar.
+    // tsx) the mapping names the actual file.
+    //
+    // SASS IS SERVED BY THE CSS GRAMMAR, and this table used to disagree with that.
+    // It listed `tree-sitter-sass.wasm`, a file that has never existed, on the stated premise that
+    // "no wasm exists yet" — so every build warned `declared wasm asset missing from repo registry:
+    // wasm/tree-sitter-sass.wasm`. But the engine is explicit in two places: `SUPPORTED_LANGUAGES`
+    // maps `sass: "tree-sitter-css"` (engine.ts:288) and `case "sass"` resolves
+    // `tree-sitter-css.wasm` (engine.ts:1131), with the measured reason recorded there — `.scss` is
+    // its own grammar, while `.sass` (indented syntax) and `.less` stay on CSS and are DECLARED,
+    // because 0 files of each appear in 13 corpora. Naming the CSS wasm is what the extension
+    // actually ships for a `.sass` file; the old entry shipped nothing and then said so.
     tsx: ["tree-sitter-tsx.wasm"],
     html: ["tree-sitter-html.wasm"],
     css: ["tree-sitter-css.wasm"],
     scss: ["tree-sitter-scss.wasm"],
-    sass: ["tree-sitter-sass.wasm"],
+    sass: ["tree-sitter-css.wasm"],
     json: ["tree-sitter-json.wasm"],
     yaml: ["tree-sitter-yaml.wasm"],
     toml: ["tree-sitter-toml.wasm"],
