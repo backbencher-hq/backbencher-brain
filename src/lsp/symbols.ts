@@ -65,7 +65,7 @@
 import { readFileSync } from "node:fs";
 import type { CoreDatabase } from "../brain/database";
 import { checkFileFreshness } from "../brain/freshness";
-import { createPositionMapper, resolveRowByteColumns, PositionError, type LspRange } from "./positions";
+import { createPositionMapper, resolveRowByteColumns, splitSourceLines, PositionError, type LspRange } from "./positions";
 import {
   LAUNCH_LANGUAGES,
   isLaunchLanguage,
@@ -372,6 +372,15 @@ function identifierSpanAt(
   };
 }
 
+/** The 1-based byte column just past the last character of `line` (1-based), which is a
+ *  valid END position for a range on that line. `null` when the line does not exist. */
+function endOfLineColumn(sourceText: string, line: number): { line: number; column: number } | null {
+  if (!Number.isInteger(line) || line < 1) return null;
+  const lines = splitSourceLines(sourceText);
+  if (line > lines.length) return null;
+  return { line, column: Buffer.byteLength(lines[line - 1] ?? "", "utf8") + 1 };
+}
+
 /** Build a P1-converted range from an index symbol row. Returns null when
  *  the row lacks the coordinates needed (never guesses). */
 function symbolRanges(
@@ -391,7 +400,28 @@ function symbolRanges(
   // Normalize the index's dual byte conventions (per-line declared vs
   // file-absolute stored by the parallel indexer — see positions.ts).
   const startCol = resolveRowByteColumns(sourceText, row.line_start, row.byte_start);
-  const endCol = resolveRowByteColumns(sourceText, row.line_end, row.byte_end);
+  // THE END IS THE ONLY HALF THAT GOES UNRESOLVABLE, AND DROPPING THE SYMBOL FOR IT
+  // WAS LOSING REAL DECLARATIONS.
+  //
+  // Measured on the M29 wave fixtures: `## Configure` occupies bytes 237-248 but the row
+  // stores `byte_end` 250 — one byte past the newline, so it lands outside the line and
+  // converts to nothing. `.card` (CSS) stores `line_end` 25 from its MERGED second block
+  // while `byte_start`/`byte_end` still describe the FIRST (the analyzer's recorded
+  // multi-block convention, see `widenScopeSymbol`), so start and end are not one
+  // contiguous span at all. `Greeter` (VB) ends at byte 619 on a file of 787 bytes.
+  // In every case the START resolved and only the END did not, and `return null` turned
+  // that into "this language has no symbols" — `documentSymbols` reported `_items` for a
+  // VB file containing `Public Class Greeter`.
+  //
+  // The fallback is the END OF `line_end`, the last line the row itself claims. That is
+  // not an invented coordinate: the row states which line the declaration reaches, and a
+  // range that ends at the end of that line is the widest extent the row justifies. It is
+  // also exactly what the CSS multi-block convention means (the line extent covers every
+  // block, the byte span only the first), so the fallback lands on the intended range
+  // rather than approximating it.
+  const endCol =
+    resolveRowByteColumns(sourceText, row.line_end, row.byte_end) ??
+    endOfLineColumn(sourceText, row.line_end);
   if (startCol === null || endCol === null) return null;
   const mapper = createPositionMapper(sourceText);
   let selection: LspRange;
