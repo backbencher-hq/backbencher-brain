@@ -26,8 +26,8 @@
       "caught": true
     }
   ],
-  "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
-  "sourceFingerprint": "a9f036f38c785b2518caab7f4dc05e3effe54a1105b56d1e95a10e8eb54ec8af",
+  "currentCommit": "411ee720a28040a7e036293f53d02b4a55791d84",
+  "sourceFingerprint": "032e66f0ba20e3f0798398c2a99507eecb5371445aaa37e5269790116fc6fab6",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m27/verify-helix.ts",
@@ -37,7 +37,7 @@
   ],
   "verifierCommand": "npx tsx script/m27/verify-helix.ts",
   "evidenceFile": "H1.json",
-  "generatedAt": "2026-12-13T19:11:51.055Z",
+  "generatedAt": "2026-12-19T01:38:21.562Z",
   "claimLevel": "I2 — configuration verified against the real server's advertised capabilities; no driven hx session on this machine (D-7)",
   "blockedLegs": [
     {
@@ -51,7 +51,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-13T19:11:51.062Z",
-    "contentSha256": "6c60168514a2632cfcde6344e387c575ae004f64f121704adb14b66d902081c4"
+    "sealedAt": "2026-12-19T01:38:21.562Z",
+    "contentSha256": "60dbe4eb1760ff91b9721ae10b05da930b8dac45b9e48a561e4da87be23fbdec"
   }
 }
