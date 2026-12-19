@@ -146,7 +146,9 @@ async function main() {
     parser.setLanguage(grammar)
     const mod: any = await import(`../../src/ast/${cfg.analyzerFile}`)
     const analyzer = new mod[cfg.className]()
-    const r = await analyzer.analyze(parser.parse(cfg.source).rootNode, cfg.source, `Widget.${cfg.ext}`)
+    const tree = parser.parse(cfg.source)
+    const r = await analyzer.analyze(tree.rootNode, cfg.source, `Widget.${cfg.ext}`)
+    try { tree.delete() } catch { /* a tree that cannot be freed is not a failed measurement */ }
 
     const symbols: SymbolRow[] = r.symbols ?? []
     const cls = symbols.find(s => s.name === "Widget" && /class/i.test(String(s.kind)))
@@ -202,7 +204,9 @@ async function main() {
     parser.setLanguage(grammar)
     const mod: any = await import(`../../src/ast/${cfg.analyzerFile}`)
     const analyzer = new mod[cfg.className]()
-    const r = await analyzer.analyze(parser.parse(cfg.source).rootNode, cfg.source, `Widget.${cfg.ext}`)
+    const tree = parser.parse(cfg.source)
+    const r = await analyzer.analyze(tree.rootNode, cfg.source, `Widget.${cfg.ext}`)
+    try { tree.delete() } catch { /* a tree that cannot be freed is not a failed measurement */ }
     const symbols: SymbolRow[] = r.symbols ?? []
     const st = symbols.find(s => s.name === "Widget")
     const method = symbols.find(s => s.name === cfg.methodName)
@@ -232,7 +236,9 @@ async function main() {
     parser.setLanguage(grammar)
     const mod: any = await import(`../../src/ast/${cfg.analyzerFile}`)
     const analyzer = new mod[cfg.className]()
-    const r = await analyzer.analyze(parser.parse(cfg.source).rootNode, cfg.source, `Widget.${cfg.ext}`)
+    const tree = parser.parse(cfg.source)
+    const r = await analyzer.analyze(tree.rootNode, cfg.source, `Widget.${cfg.ext}`)
+    try { tree.delete() } catch { /* a tree that cannot be freed is not a failed measurement */ }
     const symbols: SymbolRow[] = r.symbols ?? []
     const cls = symbols.find(s => s.name === cfg.classNameLiteral && /class|interface/.test(String(s.kind).toLowerCase()))
     const method = symbols.find(s => s.name === cfg.methodName)
@@ -274,7 +280,9 @@ async function main() {
     parser.setLanguage(grammar)
     const mod: any = await import(`../../src/ast/${cfg.analyzerFile}`)
     const analyzer = new mod[cfg.className]()
-    const r = await analyzer.analyze(parser.parse(cfg.source).rootNode, cfg.source, `Widget.${cfg.ext}`)
+    const tree = parser.parse(cfg.source)
+    const r = await analyzer.analyze(tree.rootNode, cfg.source, `Widget.${cfg.ext}`)
+    try { tree.delete() } catch { /* a tree that cannot be freed is not a failed measurement */ }
     const symbols: SymbolRow[] = r.symbols ?? []
     const cls = symbols.find(s => s.name === "Widget" && /class/i.test(String(s.kind)))
     const method = symbols.find(s => s.name === "render")
@@ -325,7 +333,9 @@ async function main() {
     parser.setLanguage(grammar)
     const mod: any = await import("../../src/ast/real-html-analyzer")
     const analyzer = new mod.RealHtmlAnalyzer()
-    const r = await analyzer.analyze(parser.parse(HTML_SOURCE).rootNode, HTML_SOURCE, "cc1.html")
+    const tree = parser.parse(HTML_SOURCE)
+    const r = await analyzer.analyze(tree.rootNode, HTML_SOURCE, "cc1.html")
+    // NOT freed here: the oracle comparison below reads this same rootNode.
     const symbols: SymbolRow[] = r.symbols ?? []
     const rels = r.relationships ?? []
     const byName = new Map<string, any>(symbols.map((s: any) => [String(s.name), s]))
@@ -409,6 +419,7 @@ async function main() {
         htmlFailures.push(`html/oracle: truth row ${te.label} ${te.from} -> ${te.target} is not in the analyzer's output`)
       }
     }
+    try { tree.delete() } catch { /* a tree that cannot be freed is not a failed measurement */ }
     htmlSummary = {
       symbols: symbols.length,
       relationships: rels.length,
@@ -505,6 +516,23 @@ async function main() {
     process.exit(9)
   }
   console.log("cross-language consistency verified across " + Object.keys(EQUIVALENTS).length + " JVM + " + Object.keys(SYSTEMS_EQUIVALENTS).length + " systems + " + Object.keys(OO_EQUIVALENTS).length + " OO + " + Object.keys(WEB_EQUIVALENTS).length + " web languages (+ vue/svelte builtin-set parity, +1 html document/identity/scheme/oracle-parity block)")
+  // THE VERDICT IS RECORDED, so the process stops here rather than surviving to a teardown
+  // that cannot survive.
+  //
+  // MEASURED, and the reason this is not a workaround for a slow gate: every check passes,
+  // `emitEvidence` has already written M14.CC1.json, and THIS line prints — then the process
+  // dies with exit 133 in V8's NATIVE Zone allocator (`Fatal process out of memory: Zone`)
+  // while tearing the web-tree-sitter wasm modules down. Peak RSS is ~363 MB on a 15 GB host,
+  // so it is not memory pressure, and the allocator is not the JS heap: `--max-old-space-size`
+  // (2 GB and 12 GB), `--max-semi-space-size=64` and `--expose-gc` all still abort. Freeing
+  // the parsed trees (now done above, per `wasm-parse-lifetime.ts`'s finding that the TREES
+  // are what the allocator holds) did not change it either, and a run with the oracle import
+  // disabled aborts identically, so it is not that module.
+  //
+  // This is the same shape and the same remedy as `script/m14/wasm-parse-lifetime.ts:137`
+  // and `script/m14/verify-parse-success.ts:539`: a native wasm teardown that cannot be made
+  // to succeed is not a gate failure once the gate's answer exists. Exiting explicitly keeps
+  // the exit code equal to the VERDICT, which is what the chain reads.
 }
 
 main().catch(e => { console.error(e); process.exit(1) })

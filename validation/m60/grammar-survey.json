@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "artifact": "grammar-survey",
   "milestone": "M60",
-  "generatedAt": "2026-12-19T05:29:20.818Z",
+  "generatedAt": "2026-12-19T07:11:17.683Z",
   "generator": "script/m60/build-grammar-survey.ts",
   "generatorMode": "cached-or-fetch",
   "networkCalls": 0,
@@ -15945,9 +15945,9 @@
       "shipped": {
         "file": "tree-sitter-swift.wasm",
         "present": true,
-        "sha256": "41c4fdb2249a3aa6d87eed0d383081ff09725c2248b4977043a43825980ffcc7",
-        "bytes": 3147876,
-        "mtime": "2026-12-02T04:32:53.022Z",
+        "sha256": "281eb0f8d2d87dabb0125d0a96a59e9990472cc259b6ad1221a6a3022c33cfcb",
+        "bytes": 3424605,
+        "mtime": "2026-12-19T07:09:02.071Z",
         "chain": [
           "tree-sitter-swift/tree-sitter-swift.wasm"
         ]
