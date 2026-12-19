@@ -9,7 +9,7 @@
   "failures": [],
   "failureCount": 0,
   "negativeCases": 6,
-  "currentCommit": "411ee720a28040a7e036293f53d02b4a55791d84",
+  "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
   "verifierCommand": "npx tsx script/m27/verify-closure.ts",
   "barViolations": [],
   "perMutantRecords": {
@@ -19,10 +19,10 @@
     "H1": [],
     "V1": []
   },
-  "generatedAt": "2026-12-19T01:38:24.611Z",
+  "generatedAt": "2026-12-19T04:01:28.823Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:38:24.612Z",
-    "contentSha256": "0a6b2eb64480d1b980afb22a135811c840af248095241821c099440d34a8ca39"
+    "sealedAt": "2026-12-19T04:01:28.824Z",
+    "contentSha256": "163dc9100e61b38d3dc4f45e24b62617368602d55c5a44eaf03d61a7c864091d"
   }
 }

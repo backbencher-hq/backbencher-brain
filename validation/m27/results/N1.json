@@ -27,10 +27,10 @@
     }
   ],
   "nvim": "NVIM v0.13.0",
-  "currentCommit": "411ee720a28040a7e036293f53d02b4a55791d84",
+  "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
   "verifierCommand": "npx tsx script/m27/verify-nvim.ts",
   "evidenceFile": "N1.json",
-  "generatedAt": "2026-12-19T01:38:04.953Z",
+  "generatedAt": "2026-12-19T04:01:14.598Z",
   "claimLevel": "I3 — real editor session, machine-driven, real server over stdio",
   "limitations": [
     "Fixture seeded with the shared-core convention (real hash + stat) — the same shape M25.E5 uses.",
@@ -38,7 +38,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:38:04.954Z",
-    "contentSha256": "7be836c9ba53d04bf41b84ee204777bf1afd8eeff65b4877ddde15adfca48baa"
+    "sealedAt": "2026-12-19T04:01:14.598Z",
+    "contentSha256": "a92462445bb3b24f8ad112550ac5d9d3f78a8c2fb4473197163be5fa37f94b41"
   }
 }

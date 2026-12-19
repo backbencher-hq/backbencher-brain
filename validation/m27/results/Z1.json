@@ -30,7 +30,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "411ee720a28040a7e036293f53d02b4a55791d84",
+  "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
   "sourceFingerprint": "de3e7dd8ebe46a63b0ae11eb8cb6513e7b9729a5790577fe29fe25f1b8bf8702",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -46,7 +46,7 @@
   },
   "verifierCommand": "npx tsx script/m27/verify-zed.ts",
   "evidenceFile": "Z1.json",
-  "generatedAt": "2026-12-19T01:38:16.067Z",
+  "generatedAt": "2026-12-19T04:01:22.485Z",
   "claimLevel": "I2 — the shipped launcher was EXECUTED for real (server-beside, ../../../dist fallback, both declared-error paths, node via $HOME prefix with an empty PATH; 4 launcher mutants caught); the in-editor session leg is blocked-with-reason",
   "blockedLegs": [
     {
@@ -60,7 +60,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:38:16.067Z",
-    "contentSha256": "334b6638d335bef740e93c5f6db8f03899530449c5ebc4299d65196b0700fe86"
+    "sealedAt": "2026-12-19T04:01:22.485Z",
+    "contentSha256": "95060356afb2bfd52b934d2a2d04284f11a438fc18192e6a1d1b30577686316c"
   }
 }

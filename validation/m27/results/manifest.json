@@ -30,13 +30,13 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "411ee720a28040a7e036293f53d02b4a55791d84",
+        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
         "verifierCommand": "npx tsx script/m27/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 71,
         "failed": 0,
         "negativeCases": 11,
-        "blockedReason": "not verified at 411ee720a28040a7e036293f53d02b4a55791d84: G1: every non-planned ledger item has matching persisted evidence at the current commit"
+        "blockedReason": "not verified at 98f3699b9c69739d369dbb8cc34762132cc2858f: G1: M26 bar — M26 governance gate exits 0 at HEAD (spawned)"
       }
     },
     {
@@ -203,8 +203,8 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T01:38:45.215Z",
-    "contentSha256": "3d5dd41f471c340c2f8e0c8137422d4d282139ddea04ce038e706002bc0db0c8"
+    "sealedAt": "2026-12-19T04:00:24.067Z",
+    "contentSha256": "598a0229997304d90a152de917f8b4552fc2f833fe4baccff13fddea5772aaa3"
   },
-  "updatedAt": "2026-12-19T01:38:45.215Z"
+  "updatedAt": "2026-12-19T04:00:24.067Z"
 }
