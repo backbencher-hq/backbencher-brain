@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T05:33:03.914Z",
-  "commit": "d8db94f0809d4626f69eb3f84223512297b73a89",
+  "generatedAt": "2026-12-19T05:51:57.426Z",
+  "commit": "0700cd11bbb2b272b5e4377b16eda20362a7b810",
   "scope": "the functional-family lanes (clean, clojure, elixir, erlang, fsharp, haskell) plus every lane registered in this file (hcl joined 2026-09-26, M60 data/config wave); the shape extends to any lane with an entry here",
   "rule": "A pinned grammar is its wired bytes (sha256+length), its enumerable surface (id-order, type-set and field-set digests through web-tree-sitter, with the id/named/anonymous vocabularies recorded separately), the local copies those bytes are byte-identical to, the vendored source files (per-file sha256), and the authored provenance/decision record. Verification re-measures all of it and fails on ANY drift — including a vendored source edit, a vanished copy, or a name the vendored source declares that the wired wasm does not have. Regenerating the record is an explicit act (--write), never a silent side effect of verifying.",
   "lanes": {
@@ -2121,6 +2121,10 @@
             "sha256": "3c62d074511966dce882ae171b1a249c316234f055cb16a8f8cb01b536b7ae5c",
             "bytes": 19724
           },
+          "LICENSE": {
+            "sha256": "0eea8dc45e89deeb03c7799bbbc7b4688f365fb274562f4540ecfebdea82e727",
+            "bytes": 1101
+          },
           "package.json": {
             "sha256": "54e98062a571d17679b85c3f8da6cc37a2693c65783ef8bc6359435240f6e328",
             "bytes": 2156
@@ -2130,16 +2134,16 @@
             "bytes": 1053
           },
           "src/grammar.json": {
-            "sha256": "a625a134dc9de1166ccb8a1025d1be527e79160f8d5a84c90b8af5c17ae143ad",
-            "bytes": 76234
+            "sha256": "4a8669a3ee6c63c72f88fd5fd3b431f32a7b3aff43dd01d2e8e3f126be351411",
+            "bytes": 75098
           },
           "src/node-types.json": {
             "sha256": "72d4b34b325af4c7181e676c0e30f519e584143b90a9323c87b8dc590c9ff2fa",
             "bytes": 80603
           },
           "src/parser.c": {
-            "sha256": "c3bf6146a64a4e5328da0aea7290e44a6c1ce52320c84c3285a00b7245e6ccd6",
-            "bytes": 873997
+            "sha256": "db76f8feb575487ee7011144579b32f4be023dae7cf23b2ad1b828c9b60d3a31",
+            "bytes": 892865
           },
           "src/scanner.c": {
             "sha256": "161546c39369051c9cb6bfa374d62be90aaaa8c673bca68c4a06b2524706e7db",
@@ -2162,8 +2166,8 @@
             "bytes": 834
           }
         },
-        "digest": "41a8fb652efdf0a8adc35867c222622d0f87560c29cf978ad266084b04c59988",
-        "fileCount": 11
+        "digest": "900b6b41ef3e2e1d54e63eb9b1df784492a883f7edb9d1e6909b87fdec02cdc1",
+        "fileCount": 12
       },
       "sourceVsWasm": {
         "nodeTypesJson": "grammars/tree-sitter-scss/src/node-types.json",
@@ -3569,7 +3573,7 @@
           "_include_arguments (LOCAL PATCH 5): the `@include` CLOSING delimiter no longer demands immediacy. The rule used `token.immediate` on BOTH parens, and `token.immediate` means zero intervening whitespace, so an `@include` whose argument list was not written with the parens hard against the argument did not parse at all -- `@include f( 1px );` fails on a single SPACE on one line, and the multi-line form (a design-system stylesheet's house style) fails too. A plain call with the same layout always parsed, which localises the fault to this rule's delimiters rather than to Sass or the lexer. It is the FIRST error in 15 of the 63 element-plus files that still failed, across `set-css-var-value` (10) and `css-var-from-global` (5). Only the closing delimiter is relaxed; `token.immediate('(')` stays because Sass genuinely forbids whitespace between a mixin name and its argument list. Measured: +8 files, 0 regressed, ERROR 3,340 -> 3,089.",
           "DECLARED, NOT PATCHED: `@forward 'x' as prefix-*;`, the PREFIX form of the `as` clause. It requires `repeat1(seq('-', …))` after the name, which tree-sitter reports as an unresolved conflict with `binary_expression` (a `$._value` can itself be `a - b`). It occurs ZERO times in 40,521 lines of corpus, where 359 uses are `as *` and 1 is `as common`. The A/B carries it as `forward-as-dashed-prefix` with verdict `unchanged-broken` rather than omitting it, so the unsupported form is named in the evidence instead of absent from it. A grammar conflict taken on for a construct with no evidence is a risk incurred on somebody else's behalf."
         ],
-        "patchEvidence": "validation/m14/results/scss-grammar-ab.json — an A/B over the 244 non-empty .scss files in 4 corpora (element-plus, phpmyadmin, vue-core, vue-element-admin), instrument script/m14/tmp/scss-grammar-ab.ts. Both patches together: 73 -> 149 files parsing clean (29.9% -> 61.1%), 76 FIXED, 0 REGRESSED, ERROR nodes 5,624 -> 3,900, and all 3 regression controls (`!important`, mixin+include, `#{$p}` interpolation) unchanged-clean; and the byte-reproducibility check that the locally generated parser matches the package's own shipped src/parser.c exactly (73/244 and 5,624 ERROR nodes on both) — which is the measurement that identifies the base dependency version rather than assuming it. Per corpus: element-plus 16 -> 90, phpmyadmin 50 -> 52, vue-core 1 -> 1, vue-element-admin 6 -> 6, which is why the instrument reports per-repo rather than an aggregate — 17.6% average is element-plus at 16/160 and phpmyadmin at 50/74 wearing the same number. This is the FIRST grammar lane whose win is measured on a corpus the grammar was not written for: 0.20.0 is the version the package declares, not one chosen for the corpus.",
+        "patchEvidence": "validation/m14/results/archive/scss-grammar-ab.json — an A/B over the 244 non-empty .scss files in 4 corpora (element-plus, phpmyadmin, vue-core, vue-element-admin), instrument script/m14/tmp/scss-grammar-ab.ts. Both patches together: 73 -> 149 files parsing clean (29.9% -> 61.1%), 76 FIXED, 0 REGRESSED, ERROR nodes 5,624 -> 3,900, and all 3 regression controls (`!important`, mixin+include, `#{$p}` interpolation) unchanged-clean; and the byte-reproducibility check that the locally generated parser matches the package's own shipped src/parser.c exactly (73/244 and 5,624 ERROR nodes on both) — which is the measurement that identifies the base dependency version rather than assuming it. Per corpus: element-plus 16 -> 90, phpmyadmin 50 -> 52, vue-core 1 -> 1, vue-element-admin 6 -> 6, which is why the instrument reports per-repo rather than an aggregate — 17.6% average is element-plus at 16/160 and phpmyadmin at 50/74 wearing the same number. This is the FIRST grammar lane whose win is measured on a corpus the grammar was not written for: 0.20.0 is the version the package declares, not one chosen for the corpus.",
         "buildRequires": [
           "`npm install --no-save tree-sitter-css@0.20.0` inside grammars/tree-sitter-scss/ before `tree-sitter generate`. grammar.js line 9 is `const CSS = require('tree-sitter-css/grammar')`, so the build is NOT self-contained and fails with `Cannot find module 'tree-sitter-css/grammar'` without it.",
           "tree-sitter.json is REQUIRED for ABI 15 and is NOT in the npm tarball. Without it `tree-sitter generate` warns and silently emits ABI 14. It was authored here, and the wired bytes are ABI 15."
@@ -3585,22 +3589,22 @@
         {
           "option": "leave .scss routed to the CSS lane and declare the dialect unsupported",
           "measured": "Rejected on measurement: 43/244 clean (17.6%) and 30,767 ERROR nodes, and the lane would carry a routing claim for a dialect its grammar cannot read. This is the status quo and it is the thing the SCSS lane exists to replace.",
-          "artifact": "validation/m14/results/scss-grammar-ab.json"
+          "artifact": "validation/m14/results/archive/scss-grammar-ab.json"
         },
         {
           "option": "wire tree-sitter-scss@1.0.0's shipped src/parser.c as-is, unpatched",
           "measured": "Rejected on measurement: 73/244 clean (29.9%). It is 1.4x better than the CSS grammar and still leaves 171 files failing, dominated by the `as` clause at 277 error spans. Its value was as the BASE — and it did establish something worth keeping, since the locally generated parser reproduces its shipped parser.c exactly (73/244, 5,624 ERROR nodes both), which is how the 0.20.0 dependency was identified rather than assumed.",
-          "artifact": "validation/m14/results/scss-grammar-ab.json"
+          "artifact": "validation/m14/results/archive/scss-grammar-ab.json"
         },
         {
           "option": "rebuild SCSS on top of this repo's patched tree-sitter-css 0.25.0 instead of the 0.20.0 it declares",
           "measured": "NOT POSSIBLE as written, and worth recording because it was the more attractive option — it would have inherited all four CSS patches for free. tree-sitter-scss 1.0.0 is CommonJS (`module.exports = grammar(require('tree-sitter-css/grammar'), {...})`) and tree-sitter-css 0.25.0 ships an ES-module grammar.js, so `require` of it fails with `ReferenceError: grammar is not defined` under the CLI's loader. Bridging it needs either a CJS shim that re-exports the ESM grammar or a port of the SCSS extension to ESM, and the port would also have to reconcile rule-name drift between 0.20 and 0.25 across the ~20 rules the extension overrides. That is a real project with a real risk of silent shape change, and it was declined in favour of two measured patches. The cost of declining is that SCSS does not inherit the CSS lane's `url(../)`, float-keyframe, IE-`progid:` or at-rule-ident fixes; measured cost is unquantified, which is itself the honest statement.",
-          "artifact": "validation/m14/results/scss-grammar-ab.json"
+          "artifact": "validation/m14/results/archive/scss-grammar-ab.json"
         }
       ],
       "evidence": [
-        "validation/m14/results/scss-grammar-ab.json",
-        "validation/m14/results/wasm-provenance-census.json",
+        "validation/m14/results/archive/scss-grammar-ab.json",
+        "validation/m14/results/archive/wasm-provenance-census.json",
         "reviews/m49-css-review.md"
       ],
       "notVendored": [
