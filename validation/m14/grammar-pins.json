@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-04T04:19:17.595Z",
-  "commit": "6759da3550316761fd311a449a90c4a7d417f8ab",
-  "scope": "the six functional-family lanes (clean, clojure, elixir, erlang, fsharp, haskell) plus every lane registered in this file (hcl joined 2026-09-26, M60 data/config wave); the shape extends to any lane with an entry here",
+  "generatedAt": "2026-12-19T05:30:15.674Z",
+  "commit": "1e5be4c9390c8f3e6bf808a319128ea3ad436afc",
+  "scope": "the functional-family lanes (clean, clojure, elixir, erlang, fsharp, haskell) plus every lane registered in this file (hcl joined 2026-09-26, M60 data/config wave); the shape extends to any lane with an entry here",
   "rule": "A pinned grammar is its wired bytes (sha256+length), its enumerable surface (id-order, type-set and field-set digests through web-tree-sitter, with the id/named/anonymous vocabularies recorded separately), the local copies those bytes are byte-identical to, the vendored source files (per-file sha256), and the authored provenance/decision record. Verification re-measures all of it and fails on ANY drift — including a vendored source edit, a vanished copy, or a name the vendored source declares that the wired wasm does not have. Regenerating the record is an explicit act (--write), never a silent side effect of verifying.",
   "lanes": {
     "julia": {
@@ -1765,28 +1765,28 @@
       "copies": [
         {
           "label": "pre-repair wired bytes",
-          "path": "~/bb_tests/xml/out/tree-sitter-xml.WIRED-BEFORE-REPAIR.wasm",
+          "path": "<corpus-root>/bb_tests/xml/out/tree-sitter-xml.WIRED-BEFORE-REPAIR.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "upstream 0.7.0 build (the base)",
-          "path": "~/bb_tests/xml/grammar/v070-xml.wasm",
+          "path": "<corpus-root>/bb_tests/xml/grammar/v070-xml.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "upstream 0.5.0 build (the older candidate)",
-          "path": "~/bb_tests/xml/grammar/v050-xml.wasm",
+          "path": "<corpus-root>/bb_tests/xml/grammar/v050-xml.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "upstream 0.7.0 dtd grammar build (NOT wired)",
-          "path": "~/bb_tests/xml/grammar/v070-dtd.wasm",
+          "path": "<corpus-root>/bb_tests/xml/grammar/v070-dtd.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
@@ -1885,28 +1885,28 @@
       "copies": [
         {
           "label": "upstream pristine 0.3.11 (kept for A/B, NOT wired)",
-          "path": "~/bb_tests/sql/grammar/pristine-sql.wasm",
+          "path": "<corpus-root>/bb_tests/sql/grammar/pristine-sql.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "V3 candidate (opaque DO, REJECTED)",
-          "path": "~/bb_tests/sql/grammar/patched-sql-v3.wasm",
+          "path": "<corpus-root>/bb_tests/sql/grammar/patched-sql-v3.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "V8 (WIRED: psql meta-commands as an extra, quoted LANGUAGE, C-language body)",
-          "path": "~/bb_tests/sql/grammar/patched-sql-v8.wasm",
+          "path": "<corpus-root>/bb_tests/sql/grammar/patched-sql-v8.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
         },
         {
           "label": "V6 (plpgsql scaffolding; the previous wired bytes)",
-          "path": "~/bb_tests/sql/grammar/patched-sql-v6.wasm",
+          "path": "<corpus-root>/bb_tests/sql/grammar/patched-sql-v6.wasm",
           "sha256": null,
           "byteIdentical": false,
           "absent": true
