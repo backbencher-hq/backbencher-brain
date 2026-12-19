@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T05:30:15.674Z",
-  "commit": "1e5be4c9390c8f3e6bf808a319128ea3ad436afc",
+  "generatedAt": "2026-12-19T05:31:18.093Z",
+  "commit": "3efd64de37874208831d9d1b8be4e69971a2f3c7",
   "scope": "the functional-family lanes (clean, clojure, elixir, erlang, fsharp, haskell) plus every lane registered in this file (hcl joined 2026-09-26, M60 data/config wave); the shape extends to any lane with an entry here",
   "rule": "A pinned grammar is its wired bytes (sha256+length), its enumerable surface (id-order, type-set and field-set digests through web-tree-sitter, with the id/named/anonymous vocabularies recorded separately), the local copies those bytes are byte-identical to, the vendored source files (per-file sha256), and the authored provenance/decision record. Verification re-measures all of it and fails on ANY drift — including a vendored source edit, a vanished copy, or a name the vendored source declares that the wired wasm does not have. Regenerating the record is an explicit act (--write), never a silent side effect of verifying.",
   "lanes": {
@@ -1390,8 +1390,8 @@
             "bytes": 430
           },
           "README.md": {
-            "sha256": "a44823ac31d356092e8ee1143e8ff77f98cf4bd93f63b3d6419733da66afe2dd",
-            "bytes": 7080
+            "sha256": "050d63d8cb2866dc9c1b405e70fb1969183daf20d0ca01761d8e232055ac549d",
+            "bytes": 7078
           },
           "src/grammar.json": {
             "sha256": "771e67bc143004a588a5f938f18ca41a1ae25d1f7d2ee6f893fc15e7cc4ea976",
@@ -1422,7 +1422,7 @@
             "bytes": 521
           }
         },
-        "digest": "ce9f50a911da377564049bc6e5538fa317642b09c66c57b96aba1fa54eeba3da",
+        "digest": "bf6d3496d5b116cfbcbbe69fde9eb408bb39f9c5e3bcd047ea13c692d3da75a6",
         "fileCount": 14
       },
       "sourceVsWasm": {
@@ -1484,12 +1484,12 @@
             "bytes": 660
           },
           "port.py": {
-            "sha256": "9b21dea300e37ac505dc3249da07afd4fbbb9ebbe58975decd066b6702a975b0",
-            "bytes": 12292
+            "sha256": "3cc2c03185be73bfbb1b9eba520326c6ed18e30d49e3c473eb350b79a05c6994",
+            "bytes": 12288
           },
           "README.md": {
-            "sha256": "aa62710cf538071fc1c321d059608092a5aeb403a52b1158495e4fb7ef2c9cde",
-            "bytes": 6410
+            "sha256": "385272c6baec3cc1b5c27f94030484557f35a0a3000e557f4ec993bc98b12174",
+            "bytes": 6404
           },
           "src/grammar.json": {
             "sha256": "b6c9ba6a307da042e26f33042328879d1a17d2fe2c534a1b8c48fef3082f5a98",
@@ -1520,7 +1520,7 @@
             "bytes": 683
           }
         },
-        "digest": "e30b37ed0ac961a527c063a59f83fa552fc40baa8be06202c0d73591bcbd6c72",
+        "digest": "9f4089a6e2e62001ad64c32f8b048058b7e256eae2a8adc6a5bef8d706ca6395",
         "fileCount": 13
       },
       "sourceVsWasm": {
@@ -1579,8 +1579,8 @@
             "bytes": 795
           },
           "PIN.md": {
-            "sha256": "8c696910fe2c9904412ab0cee94fc144806c2c939d92ecd134ec22f9716c09fe",
-            "bytes": 10533
+            "sha256": "7126989433de4dd525daef30f73575a0ef24011c34003be45006648cec4f6977",
+            "bytes": 10525
           },
           "queries/highlights.scm": {
             "sha256": "feda18993ae651016a36a3d9e936715e6bc31626ecad9ae29006996d597256a8",
@@ -1599,8 +1599,8 @@
             "bytes": 385671
           },
           "src/node-types.json": {
-            "sha256": "2bee8072add9c5c547578fc47ec2e7c0f2dafd9f897eebde9e56900a8132de8c",
-            "bytes": 248704
+            "sha256": "638a741735d6f6564788b838f0952ebb15029f9b893e1e0061ece4746b7264ea",
+            "bytes": 248780
           },
           "test/corpus/declarations.txt": {
             "sha256": "e66098e6e2d3f0c70b374acfca00790586e3a475d5c2a70f4640ffcf9189715a",
@@ -1643,7 +1643,7 @@
             "bytes": 952
           }
         },
-        "digest": "300d77fe963c632b07bff9bf1e6298ecc77200ab2e57429c00bce9b1fd487d42",
+        "digest": "bcbf460997d1f331fc65c840d50646cee42b3f65bdb83c25c5a8dff7fdc25f21",
         "fileCount": 19
       },
       "sourceVsWasm": {
@@ -1709,8 +1709,8 @@
             "bytes": 787
           },
           "PIN.md": {
-            "sha256": "79cf5f95bdba5cb26f58efde373ae958d96ec588518c01c6685004e108d011dd",
-            "bytes": 12315
+            "sha256": "a65bdc1c91b0b24b171734b71dfe45f547dffd9ea37712414825eb8784463e1c",
+            "bytes": 12311
           },
           "README.md": {
             "sha256": "9889ad6e5cfce5a48f3eec592950ad96b15a56c0b0b73abff725d204efebcec5",
@@ -1729,7 +1729,7 @@
             "bytes": 370
           }
         },
-        "digest": "8faecdf850dd477685df0c6dc7e5d4899e0481e315c7d30f899294e9e0d21e67",
+        "digest": "13da7dda7116b810862ac8f9c5b487896a548555bbfbad2fb2b4946fef998349",
         "fileCount": 8
       },
       "sourceVsWasm": {
