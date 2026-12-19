@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "artifact": "grammar-survey",
   "milestone": "M60",
-  "generatedAt": "2026-12-19T07:11:17.683Z",
+  "generatedAt": "2026-12-19T07:43:00.300Z",
   "generator": "script/m60/build-grammar-survey.ts",
   "generatorMode": "cached-or-fetch",
   "networkCalls": 0,
@@ -143,7 +143,7 @@
     "claimArtifactNotBoundToGrammar": 44,
     "claimArtifactGrammarHashMismatch": 0,
     "declaredSha256Mismatch": 0,
-    "noF5OrF10Guard": 5,
+    "noF5OrF10Guard": 4,
     "notRebuildableFromRepo": 20,
     "authoredRulings": 4,
     "rulingsApplied": 4,
@@ -215,8 +215,7 @@
       "hcl",
       "sass",
       "terraform",
-      "tsx",
-      "vb"
+      "tsx"
     ],
     "notRebuildableFromRepo": [
       "bash",
@@ -15945,9 +15944,9 @@
       "shipped": {
         "file": "tree-sitter-swift.wasm",
         "present": true,
-        "sha256": "281eb0f8d2d87dabb0125d0a96a59e9990472cc259b6ad1221a6a3022c33cfcb",
-        "bytes": 3424605,
-        "mtime": "2026-12-19T07:09:02.071Z",
+        "sha256": "41c4fdb2249a3aa6d87eed0d383081ff09725c2248b4977043a43825980ffcc7",
+        "bytes": 3147876,
+        "mtime": "2026-12-19T07:36:12.414Z",
         "chain": [
           "tree-sitter-swift/tree-sitter-swift.wasm"
         ]
@@ -17937,13 +17936,24 @@
           "artifact": null
         },
         "f10": {
-          "rows": []
+          "rows": [
+            {
+              "lane": "P3D-Legacy:vb",
+              "which": "primary",
+              "files": 400,
+              "errorFiles": 37,
+              "missingFiles": 205,
+              "eitherPct": 56.75,
+              "emptyFiles": 0,
+              "sampleDigest": "f82256b4977ec9ce"
+            }
+          ]
         },
         "f10Floors": null
       },
       "guard": {
         "f5DifferentialLane": false,
-        "f10ParseSuccessFloor": false,
+        "f10ParseSuccessFloor": true,
         "f1GrammarAudit": true
       },
       "source": {
