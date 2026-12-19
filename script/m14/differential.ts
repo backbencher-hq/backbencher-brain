@@ -9392,7 +9392,18 @@ export function deriveCCalls(root: any, sourceText?: string): { label: string; f
         // header-supplied type was truth the analyzer had already published and this
         // mirror called fabricated — measured on jq src/util.c: 240 unexplained
         // `references` rows, all of them `FILE` / `wchar_t` / `time_t` / `jv` style.
-        if (name && !seen.has("ref:" + name)) {
+        // ...BUT A FUNCTION-LOCAL BINDING IS STILL NOT A REFERENCE. Dropping
+        // `declaredTypes.has(name)` above (correctly) let header types through, and it
+        // also let through every local that happens to parse as a `type_identifier` —
+        // `yy_state_t *yyss = yyssa`, `int flags` in a parameter list. The analyzer
+        // suppresses those (C-D1: a function-local binds nothing), so truth demanded
+        // rows that are right not to exist: measured on jq, the ten residual MISSING
+        // rows were exactly `yyss`/`yyssp`/`yykind`/`flags`/`buffer`/`e`/`x`.
+        let encFn: any = n.parent
+        while (encFn && encFn.type !== "function_definition") encFn = encFn.parent
+        const fnLocalsHere = encFn ? fnLocals.get(encFn.startIndex) : undefined
+        const isFnLocal = !!fnLocalsHere && fnLocalsHere.has(name)
+        if (name && !isFnLocal && !seen.has("ref:" + name)) {
           seen.add("ref:" + name)
           edges.push({ label: "references", from: "(expr)", target: name })
         }
