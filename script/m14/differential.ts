@@ -28757,7 +28757,23 @@ async function main() {
     perf: { avgMsPerFile: r.perf.avgMsPerFile },
     sampleHash: r.sampleSetHash,
   }
-  const baselineHashes: Record<string, string> = parsedBaseline.hashes ?? {}
+  // A LANE'S DRAWN SET CAN BE RECORDED IN ITS OWN COUNTS ROW, AND ONE LANE'S IS.
+  // `hashes` is the map the comparison reads, but the row is the record: measured over the
+  // 198-row baseline, 69 counts rows carry a `sampleSetHash`, 68 of them also appear in
+  // `hashes` with the identical value, and `powershell:powershell` is the 69th — its
+  // ceremony recorded the PROSE marker `stratified-50-file-sample-low-load` instead of a
+  // digest, so it never entered the map. The loader then had no hash for that lane and
+  // fell through to the strict count comparison, which the file itself says "can
+  // false-positive after a rotation". A marker in the row means exactly what a differing
+  // digest means: the counts were drawn by a different ceremony, so growth is
+  // UNATTRIBUTABLE and the lane is triaged rather than scored. Taking the row's value
+  // feeds it into that existing path — no new rule, and a lane with no recorded set at all
+  // still keeps the strict comparison.
+  const baselineHashes: Record<string, string> = { ...(parsedBaseline.hashes ?? {}) }
+  for (const [lane, row] of Object.entries(parsedBaseline.counts ?? {})) {
+    const recorded = (row as any)?.sampleSetHash
+    if (typeof recorded === "string" && recorded.length > 0 && !baselineHashes[lane]) baselineHashes[lane] = recorded
+  }
   const evaluation = evaluateDifferential(report, current, baselineCounts, parsedBaseline.samplePerLang, SAMPLE_PER_LANG, (lang: string) => repoFor(lang), baselineHashes)
   // Second-corpus evaluation: same baseline file (repo:lang rows), report keyed
   // repo:lang, so evaluateDifferential's failed-set must match full lane keys.
