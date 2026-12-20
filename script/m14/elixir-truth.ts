@@ -254,6 +254,52 @@ export function deriveElixirTruthEdges(root: Node): ElixirTruthEdge[] {
     return parts.join(".")
   }
 
+  /**
+   * THE MODULE A `defimpl` CREATES IS `Protocol.Type`, and Elixir itself names it that way
+   * (protocol consolidation dispatches to `Protocol.Type`). This scope used to be the literal
+   * `impl` (or `<enclosing>.impl`), so every member of an implementation was attributed to a
+   * module that does not exist while the analyzer attributed it to `Protocol.Type`.
+   *
+   * MEASURED — and it is the whole of this lane's residual `contains`/`exports` debt, in
+   * matched pairs: `NaiveDateTime -> String.Chars.NaiveDateTime` and
+   * `NaiveDateTime -> Inspect.NaiveDateTime` appeared as BOTH `contains` and `exports`
+   * unexplained rows on `lib/elixir/lib/calendar/naive_datetime.ex`.
+   *
+   * The protocol is the first alias argument, the type is the `for:` value (an alias or a
+   * list, of which the FIRST type owns the shared body — the same rule the analyzer applies),
+   * and single-argument `defimpl String.Chars do` nested in a module implements it for the
+   * ENCLOSING module. Read from the AST, with this module's own `resolveAlias`.
+   */
+  const defimplModuleName = (n: Node, protocolRaw: string, enclosing: string | undefined): string => {
+    const protocol = resolveAlias(protocolRaw)
+    let forType = ""
+    const argsNode = findDeep(n, (c) => c.type !== "identifier" && c.type !== "do_block")
+    const args = argsNode ? findDeep(argsNode, (c) => c.type === "call" || c.type === "arguments") ?? argsNode : null
+    const aliasNodes: Node[] = []
+    if (args) for (let i = 0; i < (args.namedChildCount ?? 0); i++) { const c = args.namedChild(i); if (c && c.type === "alias") aliasNodes.push(c) }
+    const keywords = args ? findDeep(args, (c) => c.type === "keywords") : null
+    if (keywords) {
+      for (let i = 0; i < keywords.namedChildCount; i++) {
+        const pair = keywords.namedChild(i)
+        if (!pair || pair.type !== "pair") continue
+        const kw = pair.namedChild(0)
+        if (!kw || String(kw.text ?? "").replace(/:$/, "") !== "for") continue
+        const val = pair.namedChild(pair.namedChildCount - 1)
+        if (!val) continue
+        forType = val.type === "list"
+          ? resolveAlias(String(findDeep(val, (c) => c.type === "alias")?.text ?? ""))
+          : resolveAlias(String(val.text ?? ""))
+        break
+      }
+    }
+    // The second alias is the single-argument form's target type when no `for:` is written.
+    const second = aliasNodes.length > 1 ? resolveAlias(String(aliasNodes[1].text)) : ""
+    const implFor = forType || second || (enclosing ?? "")
+    if (!protocol) return implFor || "impl"
+    if (!implFor || implFor === protocol) return protocol
+    return `${protocol}.${implFor}`
+  }
+
   // ---- pass 1: declarations (names per module, `defoverridable` marks, aliases)
   const declPass = (n: Node, module: string | undefined) => {
     if (isQuote(n)) return
@@ -271,7 +317,7 @@ export function deriveElixirTruthEdges(root: Node): ElixirTruthEdge[] {
       if (t === "defimpl") {
         const nm = moduleName(n.namedChildCount > 1 ? n.namedChild(1) : undefined)
         if (!nm) { for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) skipIds.add(c.id) } return }
-        const full = module ? `${module}.impl` : "impl"
+        const full = defimplModuleName(n, nm, module)
         stack.push({ module: full, fnScope: undefined, kind: "impl", firstDecl: new Map(), overridable: new Map(), aritylessMarked: new Set() })
         for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) declPass(c, full) }
         stack.pop()
