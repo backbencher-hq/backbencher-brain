@@ -214,6 +214,27 @@ const LITERAL_ALLOWLIST: Record<string, Set<string>> = {
     // clause reading its comment says was measured.
     "implements_clause",
     "generic_type",
+    // THE CAST / NON-NULL RECEIVER BRANCH (2026-11-25). The same analyzer reads
+    // Flow-annotated `.js` sources that `maybeFlowFallback` reparses with the
+    // tree-sitter-typescript grammar (`src/ast/engine.ts`), which DOES produce
+    // `as_expression`, `type_assertion`, `satisfies_expression`, `type_identifier`
+    // and `non_null_expression`. They read as dead against the plain JavaScript
+    // grammar the fixture lane parses — not against the analyzer's full input
+    // surface. Deleting the branch would silently drop a stated receiver type.
+    "as_expression",
+    "type_assertion",
+    "satisfies_expression",
+    "type_identifier",
+    "non_null_expression",
+  ]),
+  clojure: new Set([
+    // Relationship-kind comparisons (`r.type !== "uses"`) on a relationship row,
+    // not AST node types: the dead-literal scan reads any `.<x>.type` comparison.
+    // The kinds are the relationship vocabulary (see the spec's inherited-types
+    // section), not node literals, so the grammar has no such node type.
+    "uses",
+    "implements",
+    "instantiates",
   ]),
   vue: new Set([]),
   svelte: new Set([]),

@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "b34b4c549bbb01f8e248cbe4f004df7063eba16fc689e6c447f26edaae88e043",
-    "sealedAt": "2026-12-18T10:13:42.000Z"
+    "contentSha256": "40b43dd46342c7e4b6e613a4e0846d286c90fb89107716161e8746261dc0834d",
+    "sealedAt": "2026-12-20T22:41:43.000Z"
   },
   "checks": [
     {
@@ -41,16 +41,10 @@
       "uncovered": []
     },
     {
-      "deadLiterals": [
-        "as_expression",
-        "non_null_expression",
-        "satisfies_expression",
-        "type_assertion",
-        "type_identifier"
-      ],
+      "deadLiterals": [],
       "description": "every handled_verified type exercised by a fixture; no dead analyzer literals (89 spec types, 177 fixture types)",
       "id": "fixture-coverage-javascript",
-      "status": "fail",
+      "status": "pass",
       "uncovered": []
     },
     {
@@ -159,14 +153,10 @@
       "uncovered": []
     },
     {
-      "deadLiterals": [
-        "implements",
-        "instantiates",
-        "uses"
-      ],
+      "deadLiterals": [],
       "description": "every handled_verified type exercised by a fixture; no dead analyzer literals (16 spec types, 46 fixture types)",
       "id": "fixture-coverage-clojure",
-      "status": "fail",
+      "status": "pass",
       "uncovered": []
     },
     {
@@ -206,8 +196,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
-  "committedAt": "2026-12-18T05:13:42-05:00",
+  "commit": "4f0ee0ebee8bce8f393e0f2f342841ae43dfa367",
+  "committedAt": "2026-12-20T17:41:43-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F6",
   "layers": [
@@ -218,8 +208,8 @@
       "description": "Coverage checked against single-file fixtures; per-language multi-file construct families (e.g. cross-file extends) rely on the differential gate instead"
     }
   ],
-  "regeneratedAt": "2026-12-18T05:13:42-05:00",
-  "regeneratedAtCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+  "regeneratedAt": "2026-12-20T17:41:43-05:00",
+  "regeneratedAtCommit": "4f0ee0ebee8bce8f393e0f2f342841ae43dfa367",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Fixture-coverage gate: spec-handled node types must be exercised by fixtures; no dead analyzer literals"
