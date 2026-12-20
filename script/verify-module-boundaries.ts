@@ -27,7 +27,17 @@ try {
   check("strict search module returns freshness metadata", results.freshCount !== undefined && results.staleCount !== undefined)
   check("strict stats module returns project identity", stats.projectId === projectId)
   check("strict stats module returns positive indexed counts", stats.files > 0 && stats.symbols > 0)
-  check("strict stats module returns numeric aggregates", Object.entries(stats).filter(([k]) => k !== "provenance").every(([, value]) => typeof value === "number" || typeof value === "string"))
+  // Scalar aggregates are numeric/string; two structured fields are arrays by design
+  // (per-language breakdown rows, coupling relationship-type names). Validate those
+  // shapes rather than rejecting every non-scalar field.
+  const scalarOk = Object.entries(stats)
+    .filter(([k]) => k !== "provenance" && k !== "languages" && k !== "couplingRelationshipTypes")
+    .every(([, value]) => typeof value === "number" || typeof value === "string")
+  const languagesOk = Array.isArray((stats as any).languages)
+    && (stats as any).languages.every((row: any) => row && typeof row.language === "string" && typeof row.files === "number")
+  const couplingOk = Array.isArray((stats as any).couplingRelationshipTypes)
+    && (stats as any).couplingRelationshipTypes.every((name: unknown) => typeof name === "string")
+  check("strict stats module returns numeric aggregates", scalarOk && languagesOk && couplingOk, JSON.stringify({ scalarOk, languagesOk, couplingOk }))
 } catch (error) {
   check("strict module boundary session", false, error instanceof Error ? error.message : String(error))
 } finally {
