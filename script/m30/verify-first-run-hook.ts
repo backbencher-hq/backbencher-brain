@@ -87,7 +87,13 @@ async function runHook(script: string, env: Record<string, string>, componentPat
   // failed while the bun arm passed. `.mts` is unambiguously ESM in both runners.
   const scriptPath = path.join(dir, "fixture.mts")
   const dataDir = path.join(dir, "bbdata")
+  // Isolate HOME: homeConfigPath() (SYS-011) reads $HOME/.bb/config.json even under
+  // BB_DATA_DIR, so a developer's configured key would make every "first-run"
+  // fixture report reason=configured instead of exercising the hook.
+  const homeDir = path.join(dir, "home")
+  mkdirSync(homeDir, { recursive: true })
   mkdirSync(dataDir, { recursive: true })
+  env = { ...env, HOME: homeDir }
   writeFileSync(scriptPath, script.replaceAll("__COMPONENT__", JSON.stringify(componentPath)).replaceAll("__DATADIR__", JSON.stringify(dataDir)))
   const result = await new Promise<HookResult>((resolve) => {
     const child = spawn(RUNNER.cmd, [...RUNNER.args, scriptPath], {
@@ -289,12 +295,14 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   const dir = mkdtempSync(path.join(os.tmpdir(), "m30-s2-pty-"))
   const scriptPath = path.join(dir, "fixture.ts")
   const dataDir = path.join(dir, "bbdata")
+  const homeDir = path.join(dir, "home")
+  mkdirSync(homeDir, { recursive: true })
   mkdirSync(dataDir, { recursive: true })
   writeFileSync(scriptPath, PTY_SCRIPT.replaceAll("__COMPONENT__", JSON.stringify(COMPONENT)).replaceAll("__DATADIR__", JSON.stringify(dataDir)))
   const result = await new Promise<{ ok: boolean; stdout: string; timedOut: boolean }>((resolve) => {
     const child = spawn("script", ["-qec", `${RUNNER.cmd} ${RUNNER.args.join(" ")} ${scriptPath}`.trim(), "/dev/null"], {
       cwd: dir,
-      env: { ...process.env, BB_DATA_DIR: dataDir, TERM: "xterm" },
+      env: { ...process.env, BB_DATA_DIR: dataDir, HOME: homeDir, TERM: "xterm" },
       stdio: ["pipe", "pipe", "pipe"],
     })
     let stdout = ""

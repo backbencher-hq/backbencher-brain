@@ -88,7 +88,14 @@ async function runFixture(script: string, env: Record<string, string>, component
   const dir = mkdtempSync(path.join(os.tmpdir(), "m30-s1-"))
   const scriptPath = path.join(dir, "fixture.ts")
   const dataDir = path.join(dir, "bbdata")
+  // Isolate HOME too: SYS-011 makes homeConfigPath() read $HOME/.bb/config.json even
+  // when BB_DATA_DIR is set (a user's real key must not vanish under a sandbox
+  // override), so the "nothing configured" fixtures would otherwise see this host's
+  // ~/.bb/config.json and report source=global.
+  const homeDir = path.join(dir, "home")
   mkdirSync(dataDir, { recursive: true })
+  mkdirSync(homeDir, { recursive: true })
+  env = { ...env, HOME: homeDir }
   writeFileSync(scriptPath, script.replaceAll("__COMPONENT__", JSON.stringify(componentPath)).replaceAll("__DATADIR__", JSON.stringify(dataDir)))
   // Async spawn on purpose: the mock /embeddings server lives in THIS
   // process, and a blocking spawnSync would freeze the event loop so the
