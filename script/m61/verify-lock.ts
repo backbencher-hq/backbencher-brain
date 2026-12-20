@@ -331,6 +331,7 @@ try {
     "script/m25/verify-install-docs.ts", // transient vscode-test results.json (harness output, not a record)
     "script/m61/verify-governance.ts", // G1's tampered-record fixture (written to a temp path, then removed)
     "script/m55/verify-relations.ts", // R5's fixture workspace: a package.json for the INDEXER to read, not a record
+    "script/m28/verify-mcp-stdout.ts", // fixture workspace: a package.json and module for the INDEXER to read, not a record
     "script/m61/verify-seal-audit.ts", // A5's tamper fixtures (edited/stripped/malformed copies in a temp dir, removed after) — the same shape as verify-sealing and verify-governance above
   ])
 

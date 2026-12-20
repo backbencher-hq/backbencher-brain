@@ -18,6 +18,7 @@ import { execFileSync, spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import path from "node:path"
 import { writeSealed } from "../lib/evidence.ts"
+import { withLock } from "../lib/lock.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const OUT = path.join(ROOT, "validation/m53/results/R1.json")
@@ -227,7 +228,11 @@ if (resume) {
 const resumedFrom: string[] = []
 const saveState = (gates: Record<string, { rc: number; verdict: string }>): void => {
   mkdirSync(path.dirname(STATE_PATH), { recursive: true })
-  writeFileSync(STATE_PATH, JSON.stringify({ commit: head, gates }, null, 2))
+  // Resume state is an evidence-adjacent JSON write in the results dir; it
+  // takes the shared dir lock like every other record write (M61.V2 L4).
+  withLock(path.dirname(STATE_PATH), () => {
+    writeFileSync(STATE_PATH, JSON.stringify({ commit: head, gates }, null, 2))
+  })
 }
 const stateGates: Record<string, { rc: number; verdict: string }> = { ...(prior?.gates ?? {}) }
 
