@@ -93,6 +93,13 @@ export interface IdentifierOccurrence {
    *  fills no named field. Lets classification distinguish `x = <ref>` (right
    *  side is a use) from `x = <binding>` (left side binds) without text scans. */
   parentField: string | null
+  /** Set when the occurrence is a Python import-statement name, naming its role:
+   *  `module` is a path/package component (`target` in `import target` or the
+   *  module half of `from target import target`), `symbol` is the imported item
+   *  (`target` after `import`), and `alias` is the local binding after `as`.
+   *  Only the imported symbol can be renamed with the declaration; rewriting a
+   *  module path or the user's chosen alias would corrupt the import. */
+  importRole?: "module" | "symbol" | "alias"
   /** 1-indexed line/column (column is 1-indexed to match tree-sitter display). */
   startLine: number
   startColumn: number
@@ -268,6 +275,78 @@ export function parentFieldOf(node: any): string | null {
     if (child && child.startIndex === node.startIndex && child.endIndex === node.endIndex) return f
   }
   return null
+}
+
+/** True when an `import_statement` node is the Python shape: a `dotted_name` or
+ *  `aliased_import` child (or `.`/`*` for relative/wildcard) with no `source`
+ *  string field, which TS/JS always carries. Structural — never by file name. */
+function isPythonImportStatement(node: any): boolean {
+  if (typeof node.childForFieldName === "function" && node.childForFieldName("source")) return false
+  for (let i = 0; i < node.namedChildCount; i++) {
+    const child = node.namedChild(i)
+    const type = String(child?.type ?? "")
+    if (type === "dotted_name" || type === "aliased_import" || type === "namespace_import" || type === "wildcard_import") return true
+  }
+  return false
+}
+
+/**
+ * The role a Python import-statement identifier plays, derived from the node's
+ * ancestors and named fields (never from text):
+ *
+ *   `module` — a module/package path component (`target` in `import target`, or
+ *              the `module_name` field of `from target import target`).
+ *   `symbol` — the imported item named after `import`.
+ *   `alias`  — the local binding named after `as`.
+ *
+ * Returns undefined when the identifier is not inside an import statement. The
+ * walk climbs ancestors and checks the grammar's own fields, so nested shapes
+ * (`from . import x`, `from m import (a, b)`, `import a.b as c`) all classify.
+ */
+export function pythonImportRoleOf(node: any): "module" | "symbol" | "alias" | undefined {
+  let insideAlias = false
+  let cur = node
+  while (cur && cur.parent) {
+    const parent = cur.parent
+    if (typeof parent.childForFieldName === "function") {
+      const aliasField = parent.childForFieldName("alias")
+      if (aliasField && aliasField.startIndex <= node.startIndex && node.endIndex <= aliasField.endIndex) {
+        insideAlias = true
+      }
+    }
+    if (parent.type === "import_from_statement") {
+      if (insideAlias) return "alias"
+      const moduleField = typeof parent.childForFieldName === "function" ? parent.childForFieldName("module_name") : null
+      if (moduleField && moduleField.startIndex <= node.startIndex && node.endIndex <= moduleField.endIndex) return "module"
+      return "symbol"
+    }
+    // `import_statement` is shared by TS/JS (`import { x } from './a'`) and
+    // Python (`import target`, `import target as t`). Only the Python shape is
+    // claimed here: its children are `dotted_name`/`aliased_import` directly and
+    // it has no `source` string field. A TS/JS specifier is left unclassified.
+    if (parent.type === "import_statement" && isPythonImportStatement(parent)) {
+      if (insideAlias) return "alias"
+      return "module"
+    }
+    // A rename to a Python keyword (`target` → `class`) turns the import into an
+    // ERROR node. The module path still sits between the `from` and `import`
+    // tokens, so recover its role structurally rather than re-flagging it as a
+    // leftover reference; the syntax failure itself is reported by validateFile.
+    if (parent.type === "ERROR" || parent.type === "ERROR_NODE") {
+      let fromEnd = -1
+      let importStart = -1
+      let hasStringChild = false
+      for (let i = 0; i < parent.childCount; i++) {
+        const c = parent.child(i)
+        if (c.type === "from" && fromEnd < 0) fromEnd = c.endIndex
+        if (c.type === "import" && importStart < 0) importStart = c.startIndex
+        if (c.type === "string" || c.type === "string_fragment") hasStringChild = true
+      }
+      if (!hasStringChild && fromEnd >= 0 && importStart >= 0 && fromEnd <= node.startIndex && node.endIndex <= importStart) return "module"
+    }
+    cur = parent
+  }
+  return undefined
 }
 
 /**
@@ -554,6 +633,7 @@ export function extractIdentifierOccurrences(tree: any, content: string): Identi
     const text = content.substring(node.startIndex, node.endIndex)
     if (text.length === 0) continue
     const memberName = isMemberNameNode(node)
+    const importRole = pythonImportRoleOf(node)
     out.push({
       text,
       startIndex: node.startIndex,
@@ -563,6 +643,7 @@ export function extractIdentifierOccurrences(tree: any, content: string): Identi
       isMemberName: memberName,
       memberReceiver: memberName ? memberReceiverName(node) : null,
       parentField: parentFieldOf(node),
+      ...(importRole !== undefined ? { importRole } : {}),
       startLine: node.startPosition.row + 1,
       startColumn: node.startPosition.column + 1,
       endLine: node.endPosition.row + 1,

@@ -655,6 +655,10 @@ const VALUE_SIDE_BINDING_PARENTS = new Set([
  *  `const x = prerequisite_tasks` in TS) is a real reference and must be
  *  renameable — proven missing on rake without this. */
 export function isReferenceSite(o: IdentifierOccurrence, _relType: string): boolean {
+  // A Python import's module path (`target` in `import target` or the module
+  // half of `from target import target`) and its local alias after `as` are not
+  // references to the imported symbol: rewriting them corrupts the import.
+  if (o.importRole === "module" || o.importRole === "alias") return false
   if (o.isMemberName) return false
   if (isBindingParentType(o.parentType)) {
     if (VALUE_SIDE_BINDING_PARENTS.has(o.parentType) && (o.parentField === "value" || o.parentField === "right" || o.parentField === "initializer")) return true
@@ -965,9 +969,51 @@ const MODULE_EXTENSIONS: readonly string[] = Object.freeze(
  *  This is a real blind spot and it is recorded as one in script/m70 rather than
  *  papered over: a project using path aliases gets no importer-based protection
  *  from this guard, and its only remaining signal is the indexed `calls` edge. */
+const PYTHON_MODULE_EXTENSIONS: readonly string[] = Object.freeze([".py", ".pyi", ".pyw"])
+
+function isPythonModulePath(filePath: string): boolean {
+  return PYTHON_MODULE_EXTENSIONS.includes(path.posix.extname(filePath).toLowerCase())
+}
+
+/** Python module-file matching: `pkg/mod.py` is the module `pkg.mod`, and
+ *  `pkg/__init__.py` (or its `.pyi`/`.pyw` spellings) is the module `pkg`. */
+function pythonModulePathMatches(declStem: string, moduleBase: string): boolean {
+  if (moduleBase.length === 0) return false
+  return declStem === moduleBase || declStem === `${moduleBase}/__init__`
+}
+
 export function resolveImportToFile(importerRelPath: string, spec: string, declRelPath: string): boolean {
   if (!spec) return false
   const importerDir = path.posix.dirname(importerRelPath.replace(/\\/g, "/"))
+  const declExt = path.posix.extname(declRelPath)
+  const declStem = declRelPath.slice(0, declRelPath.length - declExt.length)
+
+  // Python spells modules with dots, not paths: `from target import target` in
+  // `src/caller.py` names `src/target.py` by importing `target` (script-relative
+  // sys.path), and `from pkg.mod import x` names `pkg/mod.py`. Relative
+  // specifiers carry one leading dot per package level (`.` = current package,
+  // `.target` = sibling module, `..pkg.mod` = parent + path). Without this,
+  // every bare Python specifier fell into the non-relative return below, so the
+  // importer was never discovered and a rename left its import and call stale.
+  if (isPythonModulePath(importerRelPath) && isPythonModulePath(declRelPath)) {
+    if (spec.startsWith(".")) {
+      let dots = 0
+      while (dots < spec.length && spec[dots] === ".") dots++
+      const rest = spec.slice(dots)
+      const up = "../".repeat(Math.max(0, dots - 1))
+      const tail = rest.split(".").join("/")
+      const relSpec = (up.length > 0 ? up : "./") + tail
+      const base = path.posix.normalize(path.posix.join(importerDir, relSpec))
+      return pythonModulePathMatches(declStem, base)
+    }
+    const moduleBase = spec.split(".").join("/")
+    const candidates = [
+      path.posix.normalize(path.posix.join(importerDir, moduleBase)),
+      path.posix.normalize(moduleBase),
+    ]
+    return candidates.some((base) => pythonModulePathMatches(declStem, base))
+  }
+
   let base: string
   if (spec.startsWith("./") || spec.startsWith("../") || spec === "." || spec === "..") {
     base = path.posix.normalize(path.posix.join(importerDir, spec))
@@ -975,8 +1021,6 @@ export function resolveImportToFile(importerRelPath: string, spec: string, declR
     base = path.posix.normalize(spec.slice(1))
   } else return false
 
-  const declExt = path.posix.extname(declRelPath)
-  const declStem = declRelPath.slice(0, declRelPath.length - declExt.length)
   // `path.posix.normalize` has already collapsed `.` and `..`, so the comparisons
   // below need no further cleanup.
   //
@@ -1938,6 +1982,11 @@ async function planEditInto(
       for (const o of parsed.occurrences) {
         if (o.text !== symbolName) continue
         if (!IMPORT_SPECIFIER_PARENTS.has(o.parentType)) continue
+        // The module path in a Python import is not a reference to the deleted
+        // symbol (`from target import target` leaves `from target import` valid
+        // only if the module file still exists — deleting the FILE is the
+        // file-level delete this guard refuses through the importer rows).
+        if (o.importRole === "module" || o.importRole === "alias") continue
         importerLeftovers.push(`${relativeTo(projectPath, importer.path)}:${o.startLine} (${o.parentType})`)
       }
     }
@@ -2200,7 +2249,8 @@ async function planEditInto(
     // below are anchored on the declaration's own name, or (for an importing file)
     // on the import specifier, so the anchor itself is never read as a shadow.
     const importAnchor = parsed.occurrences.find(
-      (o) => o.text === symbolName && IMPORT_SPECIFIER_PARENTS.has(o.parentType),
+      (o) => o.text === symbolName && IMPORT_SPECIFIER_PARENTS.has(o.parentType)
+        && (o.importRole === undefined || o.importRole === "symbol"),
     )?.startIndex
     const shadowScopes = collectShadowScopes(parsed, symbolName, declStart ?? importAnchor ?? 0)
 
@@ -2285,7 +2335,13 @@ async function planEditInto(
       for (const binding of ranges.imports) {
         const onLine = binding.line == null ? [] : specifiers.filter((o) => o.startLine === binding.line)
         const chosen = onLine.length > 0 ? onLine : specifiers
-        for (const o of chosen) sites.add(o.startIndex)
+        for (const o of chosen) {
+          // A Python import line can spell the same name twice (`from target
+          // import target`): only the imported symbol is the binding, never the
+          // module path beside it.
+          if (o.importRole === "module" || o.importRole === "alias") continue
+          sites.add(o.startIndex)
+        }
       }
       if (ranges.imports.some((b) => !b.aliased)) {
         // The import binds the symbol under its own name, so every reference site of
@@ -2316,6 +2372,7 @@ async function planEditInto(
       for (const o of parsed.occurrences) {
         if (o.text !== symbolName) continue
         if (sites.has(o.startIndex) || shadowedSites.has(o.startIndex)) continue
+        if (o.importRole === "module" || o.importRole === "alias") continue
         if (!IMPORT_SPECIFIER_PARENTS.has(o.parentType) && classifyRefactorSite(o, qualifiedForFile, match.symbolType) !== "reference") continue
         unrenamed.push(`${relativeTo(projectPath, file)}:${o.startLine} (${o.parentType || "reference"})`)
       }

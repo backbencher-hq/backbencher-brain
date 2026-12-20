@@ -17,5 +17,5 @@
       "delete lookup_prerequisite: import cleanup was not attempted — import pruning is implemented for TypeScript/JavaScript only; ruby imports were left unchanged rather than pattern-matched"
     ]
   },
-  "generatedAt": "2026-12-18T06:46:51.149Z"
+  "generatedAt": "2026-12-20T07:45:57.783Z"
 }

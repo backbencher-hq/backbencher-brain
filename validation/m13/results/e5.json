@@ -14,7 +14,7 @@
     {
       "name": "fresh caller: refactor succeeds",
       "pass": true,
-      "detail": "[\"/tmp/bb-e5-fresh-Damo4K/src/target.ts\",\"/tmp/bb-e5-fresh-Damo4K/src/caller.ts\"]"
+      "detail": "[\"/tmp/bb-e5-fresh-TY18wc/src/target.ts\",\"/tmp/bb-e5-fresh-TY18wc/src/caller.ts\"]"
     },
     {
       "name": "fresh caller: declaration renamed",
@@ -102,5 +102,5 @@
     "allowStaleIndex only bypasses the declaration file's freshness gate; caller freshness is always enforced (safer, never a silent partial rename).",
     "Cross-file import specifiers are not renamed (imports live in brain_import, not calls/references) — unchanged from E2, tracked separately."
   ],
-  "generatedAt": "2026-12-18T05:26:25.312Z"
+  "generatedAt": "2026-12-20T07:49:56.299Z"
 }

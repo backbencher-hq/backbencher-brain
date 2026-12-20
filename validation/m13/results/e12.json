@@ -445,5 +445,5 @@
     "This gate covers bb_edit only; every other tool has its own verifier.",
     "The hand-page checks are phrase-level: they prove the page STATES each contract and that the enumerations it must match (the accepted sets, the entry cap) come from the enforcing constants, not that every sentence on the page is checked."
   ],
-  "generatedAt": "2026-12-18T05:29:25.318Z"
+  "generatedAt": "2026-12-20T07:48:55.529Z"
 }

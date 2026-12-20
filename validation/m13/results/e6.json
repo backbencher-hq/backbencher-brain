@@ -19,7 +19,7 @@
     {
       "name": "success: refactor completes",
       "pass": true,
-      "detail": "[\"/tmp/bb-e6-success-g7lpPI/src/target.py\"]"
+      "detail": "[\"/tmp/bb-e6-success-kwD5PZ/src/target.py\",\"/tmp/bb-e6-success-kwD5PZ/src/caller1.py\",\"/tmp/bb-e6-success-kwD5PZ/src/caller0.py\"]"
     },
     {
       "name": "success: declaration renamed",
@@ -60,7 +60,7 @@
     {
       "name": "newfile: validateFile rejected invalid content",
       "pass": true,
-      "detail": "Error: validation failed for /tmp/bb-e6-newfile-l63svB/src/newmod.py: Syntax ERR"
+      "detail": "Error: validation failed for /tmp/bb-e6-newfile-fT0AXJ/src/newmod.py: Syntax ERR"
     },
     {
       "name": "newfile: created file removed on rollback",
@@ -98,5 +98,5 @@
     "Rollback restores file content but cannot undo a cross-process concurrent edit that raced between planEdit and executeEdit (no file locking).",
     "If renameSync itself fails on the first file, no later file is touched — the snapshot loop is a no-op for untouched files."
   ],
-  "generatedAt": "2026-12-10T21:13:32.039Z"
+  "generatedAt": "2026-12-20T07:43:59.144Z"
 }

@@ -2,11 +2,11 @@
   "issue": "M15.E2",
   "code": "E2",
   "tool": "bb_edit",
-  "verified": false,
-  "state": "known-gap",
+  "verified": true,
+  "state": "verified",
   "checks": 9,
-  "passed": 8,
-  "failed": 1,
+  "passed": 9,
+  "failed": 0,
   "negatives": 1,
   "surface": {
     "files": [
@@ -18,7 +18,7 @@
       "src/mcp/tools/bb_edit/descriptor.ts"
     ],
     "uses": 14,
-    "snapshotRows": 13
+    "snapshotRows": 14
   },
-  "generatedAt": "2026-12-18T10:26:53.985Z"
+  "generatedAt": "2026-12-20T07:43:17.689Z"
 }

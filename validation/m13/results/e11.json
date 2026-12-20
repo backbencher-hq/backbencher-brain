@@ -43,12 +43,12 @@
     {
       "name": "honesty audit: no unjustified regex (every op has a justification)",
       "pass": true,
-      "detail": "L548:exec(line), L1042:test(error.message), L1807:test(indent), L1994:test(newName)"
+      "detail": "L548:exec(line), L1086:test(error.message), L1851:test(indent), L2043:test(newName)"
     },
     {
       "name": "honesty audit: text slice/split ops are byte-offset manipulations (justified)",
       "pass": true,
-      "detail": "27 slice/split calls (all byte-range/line ops)"
+      "detail": "28 slice/split calls (all byte-range/line ops)"
     },
     {
       "name": "honesty audit: safety-primitives.ts has zero regex/text-scan in code (pure AST)",
@@ -76,5 +76,5 @@
   "limitations": [
     "A handful of justified regexes remain (identifier validation, whitespace checks, syntax-error filter) — each enumerated below."
   ],
-  "generatedAt": "2026-12-18T05:29:08.338Z"
+  "generatedAt": "2026-12-20T07:49:56.397Z"
 }

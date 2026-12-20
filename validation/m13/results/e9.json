@@ -13,7 +13,7 @@
     {
       "name": "CLI write dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/written.ts\",\n      \"before\": \"\",\n      \"after\": \"export c"
+      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/written.ts\",\n      \"before\": \"\",\n      \"after\": \"export c"
     },
     {
       "name": "CLI write dry-run performs zero writes",
@@ -23,17 +23,17 @@
     {
       "name": "CLI update dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"update\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
+      "detail": "{\n  \"mode\": \"update\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
     },
     {
       "name": "CLI insert dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"insert\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
+      "detail": "{\n  \"mode\": \"insert\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
     },
     {
       "name": "CLI delete dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"delete\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/solo.ts\",\n      \"before\": \"export function solo(): numbe"
+      "detail": "{\n  \"mode\": \"delete\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/solo.ts\",\n      \"before\": \"export function solo(): numbe"
     },
     {
       "name": "CLI delete dry-run leaves the file untouched",
@@ -43,7 +43,7 @@
     {
       "name": "CLI refactor dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"refactor\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget():"
+      "detail": "{\n  \"mode\": \"refactor\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget():"
     },
     {
       "name": "CLI rejects write without filePath [negative]",
@@ -66,7 +66,7 @@
     {
       "name": "MCP write dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/mcp-written.ts\",\n      \"before\": \"\",\n      \"after\": \"expo"
+      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/mcp-written.ts\",\n      \"before\": \"\",\n      \"after\": \"expo"
     },
     {
       "name": "MCP write dry-run performs zero writes",
@@ -76,22 +76,22 @@
     {
       "name": "MCP update dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"update\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
+      "detail": "{\n  \"mode\": \"update\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
     },
     {
       "name": "MCP insert dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"insert\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
+      "detail": "{\n  \"mode\": \"insert\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget(): n"
     },
     {
       "name": "MCP delete dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"delete\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/solo.ts\",\n      \"before\": \"export function solo(): numbe"
+      "detail": "{\n  \"mode\": \"delete\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/solo.ts\",\n      \"before\": \"export function solo(): numbe"
     },
     {
       "name": "MCP refactor dry-run succeeds",
       "pass": true,
-      "detail": "{\n  \"mode\": \"refactor\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/app.ts\",\n      \"before\": \"export function e2eTarget():"
+      "detail": "{\n  \"mode\": \"refactor\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/app.ts\",\n      \"before\": \"export function e2eTarget():"
     },
     {
       "name": "MCP rejects write without filePath [negative]",
@@ -115,30 +115,30 @@
       "name": "no-index wire: update is refused with the remediation and the exemption named [negative]",
       "pass": true,
       "negative": true,
-      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-Vi1Oic. Run: bb index \"/tmp/bb-edit-e2e-noindex-Vi1Oic\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
+      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-kJUn0G. Run: bb index \"/tmp/bb-edit-e2e-noindex-kJUn0G\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
     },
     {
       "name": "no-index wire: insert is refused with the remediation and the exemption named [negative]",
       "pass": true,
       "negative": true,
-      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-Vi1Oic. Run: bb index \"/tmp/bb-edit-e2e-noindex-Vi1Oic\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
+      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-kJUn0G. Run: bb index \"/tmp/bb-edit-e2e-noindex-kJUn0G\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
     },
     {
       "name": "no-index wire: delete is refused with the remediation and the exemption named [negative]",
       "pass": true,
       "negative": true,
-      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-Vi1Oic. Run: bb index \"/tmp/bb-edit-e2e-noindex-Vi1Oic\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
+      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-kJUn0G. Run: bb index \"/tmp/bb-edit-e2e-noindex-kJUn0G\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
     },
     {
       "name": "no-index wire: refactor is refused with the remediation and the exemption named [negative]",
       "pass": true,
       "negative": true,
-      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-Vi1Oic. Run: bb index \"/tmp/bb-edit-e2e-noindex-Vi1Oic\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
+      "detail": "isError=true No index found for /tmp/bb-edit-e2e-noindex-kJUn0G. Run: bb index \"/tmp/bb-edit-e2e-noindex-kJUn0G\". bb_edit needs that index for `update`, `insert`, `delete`, `refactor`, `batch`;"
     },
     {
       "name": "no-index wire: write reaches the engine and reports reindexed:true",
       "pass": true,
-      "detail": "isError=false {\n  \"mode\": \"write\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-noindex-Vi1Oic/src/created.ts\",\n      \"before\": \"\",\n      \"after\": \"export function cre"
+      "detail": "isError=false {\n  \"mode\": \"write\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-noindex-kJUn0G/src/created.ts\",\n      \"before\": \"\",\n      \"after\": \"export function cre"
     },
     {
       "name": "no-index wire: the file exists with the requested bytes",
@@ -148,7 +148,7 @@
     {
       "name": "no-index wire: the write unblocks the symbol modes on the same project",
       "pass": true,
-      "detail": "isError=false {\n  \"mode\": \"update\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-noindex-Vi1Oic/src/created.ts\",\n      \"before\": \"export function created(): number { r"
+      "detail": "isError=false {\n  \"mode\": \"update\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-noindex-kJUn0G/src/created.ts\",\n      \"before\": \"export function created(): number { r"
     },
     {
       "name": "overwrite wire: a destructive write arrives as an ERROR naming the remedy [negative]",
@@ -186,7 +186,7 @@
     {
       "name": "overwrite wire: overwrite:false still creates when nothing is there",
       "pass": true,
-      "detail": "isError=false {\n  \"mode\": \"write\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-gezewh/src/wire-fresh.ts\",\n      \"before\": \"\",\n      \"after\": \"expo"
+      "detail": "isError=false {\n  \"mode\": \"write\",\n  \"dryRun\": false,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-e2e-5dOPR7/src/wire-fresh.ts\",\n      \"before\": \"\",\n      \"after\": \"expo"
     },
     {
       "name": "overwrite wire: a non-boolean overwrite is refused by the schema, not coerced [negative]",
@@ -210,5 +210,5 @@
     "The CLI transport reads the prebuilt bin/bb; run `npm run build` before this verifier.",
     "MCP stdio under Bun executes src/mcp/server.ts directly (no build needed for that path)."
   ],
-  "generatedAt": "2026-12-18T05:27:15.273Z"
+  "generatedAt": "2026-12-20T07:49:08.171Z"
 }

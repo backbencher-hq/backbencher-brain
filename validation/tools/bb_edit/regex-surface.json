@@ -48,6 +48,12 @@
     {
       "file": "src/intelligence/edit/edit-engine.ts",
       "kind": "literal",
+      "source": "/^(method|constructor)$/i",
+      "reason": "Classifies the analyzer's symbol-TYPE vocabulary string (e.g. `method_declaration`) in the refactor classifier, never source text."
+    },
+    {
+      "file": "src/intelligence/edit/edit-engine.ts",
+      "kind": "literal",
       "source": "/method|constructor/i",
       "reason": "Classifies the analyzer's symbol-TYPE vocabulary string (e.g. `method_declaration`), never source text."
     },
