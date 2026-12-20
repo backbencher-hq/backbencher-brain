@@ -1,11 +1,13 @@
 // verify-embed.ts — Phase 4 acceptance:
 //  1. A mock OpenAI-compatible /embeddings endpoint serves deterministic
-//     vectors; the core's embedMany must call it (not the local fallback).
+//     vectors; the core's embedMany must call it.
 //  2. A fixture project indexed WITH the API configured stores embeddings
 //     under the API model name with the API dimension.
 //  3. Semantic query: the nearest stored vector by cosine must be the
 //     conceptually matching symbol.
-//  4. Without API config, embedMany falls back to local word vectors.
+//  4. Without API config, embedMany returns NO vectors — the local word-vector
+//     space was removed (commit 824fdb8ea); the read path declares a keyword/
+//     FTS fallback instead of ranking in a space over 0.17% of the index.
 //
 //   bun run script/verify-embed.ts      (and npx tsx under Node)
 import { SemanticEngine } from "../src/brain/semantic/engine"
@@ -149,12 +151,30 @@ console.log(`  best semantic match: ${best?.entity_id?.split(":").slice(-2).join
 const bestName = best?.entity_id?.split(":").slice(-2, -1)[0] ?? ""
 check("semantic query matches the note symbol", /saveNote|listNotes/.test(bestName), `got ${bestName}`)
 
-// ── 4. fallback without API config ───────────────────────────────────────
-delete process.env.BB_EMBEDDING_BASE_URL
-delete process.env.BB_EMBEDDING_API_KEY
-delete process.env.BB_EMBEDDING_MODEL
-const fallback = await SemanticEngine.embedMany(["fallback test text"])
-check("no-API fallback returns local word vectors", fallback.length === 1 && fallback[0].length > 0, `got ${fallback[0]?.length}`)
+// ── 4. NO local fallback: without API config, embedMany returns no vectors ──
+// The 50-dim local word-vector space was removed (commit 824fdb8ea): it covered
+// 0.17% of the index and was ranked as semantic similarity. The honest outcome is
+// an empty vector list; the read path then declares keyword/FTS over the store.
+// Run this phase in a child process with no inherited provider env/config so the
+// engine's one-time availability check sees the keyless state on a clean slate.
+const { execFileSync } = await import("node:child_process")
+const keylessHome = mkdtempSync(path.join(tmpdir(), "bb-embed-keyless-"))
+const keylessEnv: Record<string, string | undefined> = { ...process.env, HOME: keylessHome }
+delete keylessEnv.BB_EMBEDDING_BASE_URL
+delete keylessEnv.BB_EMBEDDING_API_KEY
+delete keylessEnv.BB_EMBEDDING_MODEL
+delete keylessEnv.BB_EMBEDDING_FALLBACK_BASE_URL
+delete keylessEnv.BB_EMBEDDING_FALLBACK_API_KEY
+delete keylessEnv.BB_EMBEDDING_FALLBACK_MODEL
+keylessEnv.BB_CONFIG_FILE = path.join(keylessHome, "bb.json")
+const keylessProbe = path.join(keylessHome, "probe.mjs")
+const engineModule = path.resolve(import.meta.dirname ?? ".", "../src/brain/semantic/engine")
+writeFileSync(keylessProbe, `import { SemanticEngine } from ${JSON.stringify(engineModule)}\nconst out = await SemanticEngine.embedMany(["fallback test text"])\nconsole.log("KEYLESS=" + JSON.stringify(out))\n`)
+const probeOutput = execFileSync(process.execPath, [keylessProbe], { encoding: "utf8", env: keylessEnv })
+const keylessLine = probeOutput.split("\n").find((line) => line.startsWith("KEYLESS=")) ?? "KEYLESS=null"
+const keylessVectors = JSON.parse(keylessLine.slice("KEYLESS=".length)) as number[][]
+check("no-API embedMany returns NO vectors (local word-vector space is gone)", Array.isArray(keylessVectors) && keylessVectors.length === 0, `got ${JSON.stringify(keylessVectors)}`)
+rmSync(keylessHome, { recursive: true, force: true })
 
 server.close()
 rmSync(root, { recursive: true, force: true })
