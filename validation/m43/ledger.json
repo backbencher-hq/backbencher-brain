@@ -18,11 +18,11 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "4aa5861bd13a8942420f613c165c553a2c7c6bc1",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-p1-index-lock.ts",
       "evidenceFile": "P1.json",
-      "generatedAt": "2026-11-04T22:49:37.852Z",
+      "generatedAt": "2026-12-20T14:40:43.248Z",
       "passed": 22,
       "failed": 0,
       "negativeCases": 2
@@ -47,11 +47,11 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "4aa5861bd13a8942420f613c165c553a2c7c6bc1",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a1-mcp-auto-refresh.ts",
       "evidenceFile": "A1.json",
-      "generatedAt": "2026-11-04T22:50:04.410Z",
+      "generatedAt": "2026-12-20T14:40:52.904Z",
       "passed": 25,
       "failed": 0,
       "negativeCases": 4
@@ -75,11 +75,11 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "4aa5861bd13a8942420f613c165c553a2c7c6bc1",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a2-cli-auto-refresh.ts",
       "evidenceFile": "A2.json",
-      "generatedAt": "2026-11-04T22:50:44.876Z",
+      "generatedAt": "2026-12-20T14:41:08.161Z",
       "passed": 18,
       "failed": 0,
       "negativeCases": 5
@@ -102,11 +102,11 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "4aa5861bd13a8942420f613c165c553a2c7c6bc1",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a3-flag-semantics.ts",
       "evidenceFile": "A3.json",
-      "generatedAt": "2026-11-04T22:51:22.546Z",
+      "generatedAt": "2026-12-20T14:41:27.244Z",
       "passed": 32,
       "failed": 0,
       "negativeCases": 2
@@ -128,11 +128,11 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a4-corpus.ts",
       "evidenceFile": "A4.json",
-      "generatedAt": "2026-09-05T22:37:33.445Z",
+      "generatedAt": "2026-12-20T14:45:20.340Z",
       "passed": 45,
       "failed": 0,
       "negativeCases": 1
@@ -153,14 +153,14 @@
       "evidence file + ledger sync + evidence comment"
     ],
     "evidence": {
-      "status": "blocked",
-      "currentCommit": "d79ded9ef9a9dba97d7f32fc03687dec7198e68c",
+      "status": "verified",
+      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-governance.ts",
       "evidenceFile": "G1.json",
-      "generatedAt": "2026-11-04T01:07:02.351Z",
-      "passed": 57,
-      "failed": 8,
+      "generatedAt": "2026-12-20T14:46:05.407Z",
+      "passed": 70,
+      "failed": 0,
       "negativeCases": 2
     }
   },
@@ -180,13 +180,13 @@
     ],
     "evidence": {
       "status": "blocked",
-      "currentCommit": "4d0d44a0e4747f2fa01b598ecf9f8023b372faba",
+      "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-closure.ts",
       "evidenceFile": "X1.json",
-      "generatedAt": "2026-10-15T07:20:19.258Z",
-      "passed": 48,
-      "failed": 10,
+      "generatedAt": "2026-12-20T13:20:21.531Z",
+      "passed": 56,
+      "failed": 3,
       "negativeCases": 3
     }
   }

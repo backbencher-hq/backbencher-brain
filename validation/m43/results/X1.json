@@ -1,24 +1,15 @@
 {
   "status": "blocked",
-  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-closure.ts",
-  "generatedAt": "2026-12-18T11:50:41.522Z",
-  "passed": 47,
-  "failed": 12,
+  "generatedAt": "2026-12-20T13:20:21.531Z",
+  "passed": 56,
+  "failed": 3,
   "negativeCases": 3,
   "failures": [
-    "ledger: P1 evidence block byte-conformant",
-    "ledger: A1 evidence block byte-conformant",
-    "ledger: A2 evidence block byte-conformant",
-    "ledger: A3 evidence block byte-conformant",
-    "stamps: all subordinate evidence at one commit — 9287515,48f27f0",
-    "stamps: consensus commit is HEAD or an ancestor of HEAD — no-consensus",
-    "live: A4 gate passes — FAIL [S1-edit-reflect]: S1: baseline finds real class Task —   define_task [method] (ruby, lib/rake/task_manager.rb:23) | FAIL [S1-edit-reflect]: S1: read auto-refreshes the real repo (declared) —   define_task [method] (ruby, lib/rake/task_manager.rb:23) | FAIL [S1-edit-reflect]: S1: renamed symbol is in the repaired index — no results for \"TaskA4real\"",
-    "G1: status verified — blocked",
-    "G1: zero failures — 8",
     "selftest: status verified — blocked",
-    "selftest: every non-infra gate has a proven mutation — P1,A1,A2,A4",
-    "residue: no uncommitted changes on governed M43 surfaces —  M script/m43/verify-a1-mcp-auto-refresh.ts |  M script/m43/verify-a2-cli-auto-refresh.ts"
+    "selftest: every non-infra gate has a proven mutation — P1",
+    "residue: no uncommitted changes on governed M43 surfaces —  M validation/m43/ledger.json"
   ]
 }

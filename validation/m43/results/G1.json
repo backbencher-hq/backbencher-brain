@@ -1,11 +1,11 @@
 {
-  "status": "blocked",
-  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "status": "verified",
+  "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-governance.ts",
-  "generatedAt": "2026-12-18T11:45:33.567Z",
-  "passed": 62,
-  "failed": 8,
+  "generatedAt": "2026-12-20T14:46:05.407Z",
+  "passed": 70,
+  "failed": 0,
   "negativeCases": 2,
   "negatives": [
     {
@@ -17,14 +17,5 @@
       "note": "evidence files stamped at different commits fail check 5 (proven by mutation in gate-selftest when G1 delivers it)"
     }
   ],
-  "failures": [
-    "ledger P1: evidence.currentCommit matches on-disk file — ledger=\"4aa5861bd13a8942420f613c165c553a2c7c6bc1\" disk=\"9287515aa89eac626202f3e9f05d3fb2a4800fca\"",
-    "ledger A1: evidence.currentCommit matches on-disk file — ledger=\"4aa5861bd13a8942420f613c165c553a2c7c6bc1\" disk=\"9287515aa89eac626202f3e9f05d3fb2a4800fca\"",
-    "ledger A2: evidence.currentCommit matches on-disk file — ledger=\"4aa5861bd13a8942420f613c165c553a2c7c6bc1\" disk=\"9287515aa89eac626202f3e9f05d3fb2a4800fca\"",
-    "ledger A3: evidence.currentCommit matches on-disk file — ledger=\"4aa5861bd13a8942420f613c165c553a2c7c6bc1\" disk=\"9287515aa89eac626202f3e9f05d3fb2a4800fca\"",
-    "ledger X1: evidence.currentCommit matches on-disk file — ledger=\"4d0d44a0e4747f2fa01b598ecf9f8023b372faba\" disk=\"998871af96aa439389918d9757596b243038b678\"",
-    "ledger X1: evidence.passed matches on-disk file — ledger=48 disk=45",
-    "ledger X1: evidence.failed matches on-disk file — ledger=10 disk=14",
-    "evidence stamp agreement (content evidence at one commit) — divergent stamps: 9287515,48f27f0"
-  ]
+  "failures": []
 }
