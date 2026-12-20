@@ -60,7 +60,12 @@ function tmpEnv(): { dir: string; dataDir: string; proj: string; cleanup: () => 
   const proj = path.join(dir, "proj")
   mkdirSync(dataDir, { recursive: true })
   mkdirSync(proj, { recursive: true })
-  return { dir, dataDir, proj, cleanup: () => rmSync(dir, { recursive: true, force: true }) }
+  // SYS-011/SYS-024: the doctor reads $HOME/.bb/config.json even under a scratch
+  // dataDir; isolate HOME so this host's real config cannot turn "no-config" into
+  // "configured".
+  const priorHome = process.env.HOME
+  process.env.HOME = dir
+  return { dir, dataDir, proj, cleanup: () => { if (priorHome === undefined) delete process.env.HOME; else process.env.HOME = priorHome; rmSync(dir, { recursive: true, force: true }) } }
 }
 
 function writeGlobalConfig(dataDir: string, obj: unknown, mode: number): void {

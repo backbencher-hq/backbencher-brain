@@ -7,8 +7,17 @@
 import { homedir } from "os"
 import path from "path"
 
+/** The home directory the process should honour. `os.homedir()` reads the passwd
+ *  entry / startup HOME; Node re-reads process.env.HOME but Bun caches it, so a
+ *  fixture or extension host that pins HOME in-process would otherwise still see
+ *  the developer's real ~/.bb (and real provider key). Prefer the env var the way
+ *  the pool worker already does. */
+export function bbHomeDir(): string {
+  return process.env.HOME || process.env.USERPROFILE || homedir()
+}
+
 export function bbDataDir(): string {
-  return process.env.BB_DATA_DIR ? path.resolve(process.env.BB_DATA_DIR) : path.join(homedir(), ".bb")
+  return process.env.BB_DATA_DIR ? path.resolve(process.env.BB_DATA_DIR) : path.join(bbHomeDir(), ".bb")
 }
 
 /**
@@ -27,7 +36,7 @@ export function bbDataDir(): string {
  * read the same file twice.
  */
 export function homeConfigPath(dataDir: string = bbDataDir()): string | null {
-  const home = path.join(homedir(), ".bb", "config.json")
+  const home = path.join(bbHomeDir(), ".bb", "config.json")
   return path.resolve(home) === path.resolve(path.join(dataDir, "config.json")) ? null : home
 }
 

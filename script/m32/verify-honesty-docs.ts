@@ -210,13 +210,18 @@ check("H1: every planted doc mutant was caught", docMutantResults.every((m) => m
   const bb = path.join(ROOT, "bin", "bb")
   const dir = mkdtempSync(path.join(os.tmpdir(), "m32-h1-"))
   const dataDir = path.join(dir, "bbdata")
+  // SYS-011/SYS-024 isolate: the binary reads $HOME/.bb/config.json even under
+  // BB_DATA_DIR, so a developer's real key would turn the "no-config" arm into
+  // "configured". Pin HOME to the fixture (same as verify-setup-show.ts).
+  const homeDir = path.join(dir, "home")
+  mkdirSync(homeDir, { recursive: true })
   mkdirSync(dataDir, { recursive: true })
   // The docs' show output must match the binary's actual rendering shape.
   // Both commands exit 1 on an unconfigured fixture (honest failure) — accept
   // that exit and assert the emitted text.
   function runCaptured(args: string[]): string {
     try {
-      return execFileSync(bb, args, { cwd: dir, env: { ...process.env, BB_DATA_DIR: dataDir }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).toString()
+      return execFileSync(bb, args, { cwd: dir, env: { ...process.env, HOME: homeDir, BB_DATA_DIR: dataDir }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).toString()
     } catch (e: any) {
       return String(e?.stdout ?? "")
     }
