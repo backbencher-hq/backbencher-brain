@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "97114ac645506d9de599f78e0096b38f6318e8fd46e5fa8156fe67c22b9809a8",
-    "sealedAt": "2026-12-19T13:15:13.000Z"
+    "contentSha256": "7af5df7432a23ac3fe02f740e8ae3ff5557c2a8f2235f7b3775b5c5cfc3b5b53",
+    "sealedAt": "2026-12-20T02:08:19.000Z"
   },
   "checks": [
     {
@@ -523,8 +523,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
-  "committedAt": "2026-12-19T08:15:13-05:00",
+  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "committedAt": "2026-12-19T21:08:19-05:00",
   "corpusPins": {
     "Clyde": "8fec41dd6ee03f863643aa958425c8bb4a6673ae",
     "DISMTools": "dc802e665c964bbc86dc800775e7d0826cd82d58",
@@ -592,7 +592,7 @@
     "zls": "3df042851351abdcfcdab9e133f3e144fe37b783"
   },
   "data": {
-    "atCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+    "atCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
     "baseline": "validation/m14/parse-success-baseline.json",
     "failures": 0,
     "improved": 0,
@@ -5924,8 +5924,8 @@
       "description": "The rate is the full production-routed surface, so the c figure includes plain C headers and the cpp figure includes the headers production sniffs as C++. The per-extension split is recorded beside every row so these reconcile with the .c-only census in reviews/m49-w17-parse-success-census.md."
     }
   ],
-  "regeneratedAt": "2026-12-19T08:15:13-05:00",
-  "regeneratedAtCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+  "regeneratedAt": "2026-12-19T21:08:19-05:00",
+  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "corpus parse-success floor — how much of each corpus the pinned grammar can parse"

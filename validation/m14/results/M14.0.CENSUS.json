@@ -1,12 +1,12 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "fbd4968219b32f6a5d5b79770ea9b3d125777b262da0edb44b86cd9a4614da42",
-    "sealedAt": "2026-12-18T05:17:59.000Z"
+    "contentSha256": "9bfbe0648107a71012518e42259f5d6cc5f31953bee225ea46550dc52ee8c713",
+    "sealedAt": "2026-12-20T02:08:19.000Z"
   },
   "checks": [
     {
-      "description": "every reference-shaped (tag@attr) pair in 4000 corpus files carries a ruling (149 pairs, 127949 occurrences)",
+      "description": "every reference-shaped (tag@attr) pair in 4000 corpus files carries a ruling (149 pairs, 130877 occurrences)",
       "id": "census-pairs-ruled",
       "status": "pass"
     },
@@ -22,8 +22,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
-  "committedAt": "2026-12-18T00:17:59-05:00",
+  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "committedAt": "2026-12-19T21:08:19-05:00",
   "data": {
     "claimedCarriersBroken": [],
     "claimedCarriersProbed": 38,
@@ -31,10 +31,10 @@
     "conditionalCarriersBroken": [],
     "distinctPairs": 149,
     "files": 4000,
-    "occurrencesRuled": 127949,
+    "occurrencesRuled": 130877,
     "pairsRuled": 149,
-    "referenceShapedOccurrences": 127949,
-    "repos": 199,
+    "referenceShapedOccurrences": 130877,
+    "repos": 202,
     "unreviewedPairs": []
   },
   "governance": "docs/M14-HONESTY-CONTRACT.md",
@@ -53,8 +53,8 @@
       "description": "the corpus is the pinned bb_tests repositories and rotates as a pool; the census reports what those files contain, not what the HTML specification permits, so a carrier that no corpus exercises is outside its reach and is covered only by CARRIER_PROBES"
     }
   ],
-  "regeneratedAt": "2026-12-18T00:17:59-05:00",
-  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "regeneratedAt": "2026-12-19T21:08:19-05:00",
+  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "html carrier census"

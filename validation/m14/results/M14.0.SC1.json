@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "73f2441c1ba7ae8b21dc481d7b90cebc3075e53e4063672c6bcf6d7278859451",
-    "sealedAt": "2026-12-19T13:15:13.000Z"
+    "contentSha256": "18d4e2505669fed498e7e93618c4abb2d096ba16ce4dd1675c9227c38b80dce4",
+    "sealedAt": "2026-12-20T02:08:19.000Z"
   },
   "checks": [
     {
@@ -12,8 +12,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
-  "committedAt": "2026-12-19T08:15:13-05:00",
+  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "committedAt": "2026-12-19T21:08:19-05:00",
   "data": {
     "failures": []
   },
@@ -27,8 +27,8 @@
       "description": "covers systems cluster (c, cpp, rust, go, zig); managed-OO/functional clusters still pending their gates"
     }
   ],
-  "regeneratedAt": "2026-12-19T08:15:13-05:00",
-  "regeneratedAtCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+  "regeneratedAt": "2026-12-19T21:08:19-05:00",
+  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Systems-cluster e2e gate"

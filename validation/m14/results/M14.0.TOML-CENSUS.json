@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "1d26ce01d54a9c2faa418e37741f94ac0e8def88a7520b6ca0440fec2ca3b2db",
-    "sealedAt": "2026-12-18T05:17:59.000Z"
+    "contentSha256": "9e6e7ead21248f32e87edc516290afd9f8a42168fa057d361588bddbc38d9c90",
+    "sealedAt": "2026-12-20T02:08:19.000Z"
   },
   "checks": [
     {
@@ -17,8 +17,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
-  "committedAt": "2026-12-18T00:17:59-05:00",
+  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "committedAt": "2026-12-19T21:08:19-05:00",
   "data": {
     "claimedTypes": [
       {
@@ -54,7 +54,7 @@
     "files": 1574,
     "filesWithParseErrors": 18,
     "observedTypes": 20,
-    "repos": 199,
+    "repos": 202,
     "ruledSilentTypes": [
       {
         "n": 211,
@@ -145,8 +145,8 @@
       "description": "the corpus is the pinned bb_tests repositories and rotates as a pool, so a construct no corpus exercises is reported as NOT SEEN rather than unaccounted — `MISSING` is in that state today, handled and pinned by fixture instead"
     }
   ],
-  "regeneratedAt": "2026-12-18T00:17:59-05:00",
-  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "regeneratedAt": "2026-12-19T21:08:19-05:00",
+  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "toml construct census"
