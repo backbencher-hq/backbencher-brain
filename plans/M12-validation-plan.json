@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M12",
+  "title": "Per-Analyzer AST Perfection",
+  "status": "planned",
+  "externalCloneRoot": "<corpus-root>/bb_tests/repositories",
+  "evidenceRoot": "validation/m12",
+  "repositoryRoot": "<corpus-root>/bb_tests/repositories",
+  "priorityOrder": {
+    "family1_jvm": ["java", "kotlin", "clojure", "scala", "groovy"],
+    "family2_dotnet": ["csharp", "fsharp"],
+    "family3_web": ["typescript", "javascript", "dart", "vue", "svelte", "html", "css"],
+    "family4_systems": ["c", "cpp", "rust", "objective-c", "zig", "swift", "go"],
+    "family5_functional": ["elixir", "erlang", "haskell", "clean"],
+    "family6_dynamic": ["python", "ruby", "php", "perl", "r", "lua"],
+    "family7_data_shell": ["sql", "json", "xml", "yaml", "hcl", "graphql", "bash", "powershell", "make", "markdown"]
+  },
+  "analyzerCount": 41,
+  "coreIssues": {
+    "foundation": "M12.01",
+    "perAnalyzerRange": "M12.02-M12.42",
+    "finalAudit": "M12.43"
+  },
+  "integrationIssues": {
+    "wiringPipeline": "M12.44",
+    "toolsAndAnalyzers": "M12.45",
+    "frameworkLibraryIntelligence": "M12.46",
+    "mcpCliCompleteness": "M12.47"
+  },
+  "perAnalyzerContract": [
+    "regex_census_machine_checked",
+    "ast_purity_audit",
+    "complexity_envelope_measured",
+    "symbol_contract_full",
+    "relationship_ontology_full",
+    "differential_verification_positive_negative",
+    "real_corpus_validation_pinned",
+    "analyzer_documentation_file"
+  ],
+  "regexPolicy": {
+    "preferred": "tree_sitter_node_field_access",
+    "allowedWhen": "grammar_cannot_express_construct",
+    "everyInstance": ["named", "located", "justified", "negative_fixture_covered"],
+    "regressionCheck": "regex_census_fails_on_unjustified_new_regex",
+    "infrastructureRegex": "governed_separately_language_detection_indexing_storage"
+  },
+  "complexityContract": [
+    "no_quadratic_or_per_symbol_linear_scans",
+    "prebuilt_lookup_maps",
+    "measure_wall_time_symbols_per_second_relationships_per_second",
+    "measure_peak_rss_database_growth",
+    "before_after_recording",
+    "declared_budget_per_analyzer"
+  ],
+  "coreRelationshipFamilies": [
+    "calls", "extends", "implements", "instantiates", "uses", "imports",
+    "exports", "overrides", "references", "contains", "depends", "field_access",
+    "ownership", "regex_usage", "variable_binding", "type_binding"
+  ],
+  "relationshipContract": {
+    "closedSet": false,
+    "requiresCurrentSchemaInventory": true,
+    "requiresPerLanguageOntology": true,
+    "requiresIndependentGroundTruth": true,
+    "requiresExplicitUnsupportedState": true
+  },
+  "stages": [
+    "corpus_inventory",
+    "parser_wasm",
+    "source_discovery",
+    "ast_extraction",
+    "persistence",
+    "relationships",
+    "intelligence",
+    "lifecycle",
+    "interfaces",
+    "complexity"
+  ],
+  "metrics": [
+    "wall_time_ms", "cpu_time_ms", "peak_rss_bytes", "database_bytes",
+    "files", "symbols", "relationships", "symbols_per_second",
+    "relationships_per_second", "precision", "recall", "false_positive_rate",
+    "false_negative_rate", "unknown_rate"
+  ],
+  "repositories": {
+    "existing": [
+      "<corpus-root>/TypeScript",
+      "<corpus-root>/vscode",
+      "<corpus-root>/flutter",
+      "<corpus-root>/SampleApp",
+      "<corpus-root>/roslyn",
+      "<corpus-root>/intellij-community"
+    ],
+    "downloadRoot": "<corpus-root>/bb_tests/repositories",
+    "externalContents": "cloned_repositories_only"
+  },
+  "evidence": {
+    "location": "validation/m12",
+    "versionControlled": true,
+    "includes": [
+      "corpus_manifests", "pinned_revisions", "expected_facts",
+      "minimized_fixtures", "measurements", "benchmark_history",
+      "raw_results", "normalized_results", "audits", "harness_code",
+      "per_analyzer_docs"
+    ]
+  },
+  "rules": [
+    "pin_exact_revision",
+    "independent_expected_results",
+    "minimize_failures",
+    "no_project_specific_filters",
+    "fix_earliest_failing_layer",
+    "report_unknowns_explicitly",
+    "language_general_fixes_with_positive_and_negative_fixtures",
+    "regex_census_green_before_close"
+  ]
+}

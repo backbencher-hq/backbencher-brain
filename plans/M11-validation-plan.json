@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M11",
+  "title": "Real-Repository Analyzer Correctness",
+  "status": "planned",
+  "externalCloneRoot": "<corpus-root>/bb_tests/repositories",
+  "evidenceRoot": "validation/m11",
+  "repositoryRoot": "<corpus-root>/bb_tests/repositories",
+  "tiers": {
+    "tier1": ["typescript", "javascript", "dart", "python", "elixir", "clojure", "go", "kotlin", "c", "cpp", "csharp", "rust", "ruby", "sql", "xml", "bash", "haskell", "clean", "java", "swift", "html", "css"],
+    "tier2": ["graphql", "yaml", "json", "vue", "svelte", "php", "perl", "r", "lua", "erlang", "fsharp", "scala", "groovy", "hcl", "powershell", "objective-c", "zig", "cython", "make", "markdown"]
+  },
+  "coreRelationshipFamilies": ["calls", "extends", "implements", "instantiates", "uses", "imports", "exports", "overrides", "references", "contains", "depends", "field_access", "ownership", "regex_usage", "variable_binding", "type_binding"],
+  "relationshipContract": {
+    "closedSet": false,
+    "requiresCurrentSchemaInventory": true,
+    "requiresPerLanguageOntology": true,
+    "requiresIndependentGroundTruth": true,
+    "requiresExplicitUnsupportedState": true,
+    "illustrativeLanguageSpecificFamilies": ["declaration_definition", "overload", "trait_impl", "protocol_conformance", "mixin", "extension", "part_library", "include_preprocessor", "macro_expansion", "behaviour_callback", "typeclass_instance", "module_alias", "re_export", "partial_type", "generic_specialization", "schema_dependency", "selector_template", "data_flow", "capture", "annotation_decorator", "generated_origin"]
+  },
+  "stages": [
+    "corpus_inventory",
+    "parser_wasm",
+    "source_discovery",
+    "ast_extraction",
+    "persistence",
+    "relationships",
+    "intelligence",
+    "lifecycle",
+    "interfaces",
+    "complexity"
+  ],
+  "metrics": ["wall_time_ms", "cpu_time_ms", "peak_rss_bytes", "database_bytes", "files", "symbols", "relationships", "symbols_per_second", "relationships_per_second", "precision", "recall", "false_positive_rate", "false_negative_rate", "unknown_rate"],
+  "repositories": {
+    "existing": ["<corpus-root>/TypeScript", "<corpus-root>/vscode", "<corpus-root>/flutter", "<corpus-root>/SampleApp", "<corpus-root>/roslyn", "<corpus-root>/intellij-community"],
+    "downloadRoot": "<corpus-root>/bb_tests/repositories",
+    "externalContents": "cloned_repositories_only"
+  },
+  "evidence": {
+    "location": "validation/m11",
+    "versionControlled": true,
+    "includes": ["corpus_manifests", "pinned_revisions", "expected_facts", "minimized_fixtures", "measurements", "benchmark_history", "raw_results", "normalized_results", "audits", "harness_code"]
+  },
+  "rules": [
+    "pin_exact_revision",
+    "independent_expected_results",
+    "minimize_failures",
+    "no_project_specific_filters",
+    "fix_earliest_failing_layer",
+    "report_unknowns_explicitly"
+  ]
+}

@@ -1,0 +1,177 @@
+# M12 Per-Analyzer AST Perfection
+
+Status: complete — all 47 issues closed; GitHub milestone #12 closed
+External clone root: `<corpus-root>/bb_tests/repositories`
+
+M12 is the deepest correctness milestone in the project. Where M11 proved the
+full pipeline on real repositories, M12 verifies **each language analyzer
+alone, one by one**, in a fixed priority order, to a bar of AST purity,
+complexity, symbol completeness, and relationship completeness that no prior
+milestone attempted. Each analyzer gets its own issue, its own session, its
+own fixtures and ground truth, its own complexity envelope, its own corpus
+run, and its own documentation file.
+
+## Objective
+
+For each of the 41 wired language analyzers, prove:
+
+1. **Pure AST extraction** — symbols and relationships are derived from
+   Tree-sitter node structure, never from source-text scanning. Regex is
+   permitted only where the grammar cannot express the construct, and every
+   remaining regex is inventoried, justified, and covered by a negative
+   fixture. Zero unclassified regex.
+2. **Optimal time complexity** — no `O(n²)` or per-symbol `O(n)` array scans
+   in extraction hot paths; lookups use pre-built maps; measured wall time,
+   symbols/s, and relationships/s on fixture and corpus, recorded before/after.
+3. **Complete symbol extraction** — the full universal symbol contract:
+   stable identity, kind, qualified/container name, owner, exact ranges,
+   declarations, parameters, return/type info, documentation, complexity
+   metrics, syntax errors, and explicit unsupported constructs.
+4. **Complete relationship extraction** — the full universal relationship
+   contract plus the language-specific ontology, each edge with identity,
+   type, location, confidence, and explicit unresolved state.
+5. **Differential verification** — positive and negative fixtures with
+   independently produced ground truth; precision, recall, false-positive
+   rate, false-negative rate, and unknown rate reported separately.
+6. **Real-corpus validation** — a pinned, language-representative corpus
+   subset per analyzer: 0 parse errors, 0 timeouts, no phantom rows.
+7. **Per-analyzer documentation** — every analyzer gets
+   `docs/analyzers/<lang>.md` describing its contract mapping,
+   supported and unsupported constructs, regex inventory, complexity
+   envelope, and evidence pointers.
+
+## Priority Order
+
+The issue sequence is fixed. Each issue depends on its predecessor; no
+analyzer is considered done until its issue is closed with evidence.
+
+| # | Family | Analyzers |
+| --- | --- | --- |
+| 1 | JVM | Java, Kotlin, Clojure, Scala, Groovy |
+| 2 | .NET | C#, F# |
+| 3 | Web | TypeScript, JavaScript, Dart, Vue, Svelte, HTML, CSS |
+| 4 | Systems | C, C++, Rust, Objective-C, Zig, Swift, Go |
+| 5 | Functional | Elixir, Erlang, Haskell, Clean |
+| 6 | Dynamic | Python, Ruby, PHP, Perl, R, Lua |
+| 7 | Data/Shell | SQL, JSON, XML, YAML, HCL, GraphQL, Bash, PowerShell, Make, Markdown |
+
+This is the user-confirmed order (JVM first, web before systems, functional
+before dynamic, data/shell last). It deliberately front-loads the languages
+with the most complex grammars and the largest real-world corpora.
+
+## Issue Structure
+
+The milestone is split into **43 core issues** plus **integration issues**:
+
+- **M12.01** — Foundation: per-analyzer verification harness, regex census
+  automation, complexity measurement tooling, governance, and the
+  `docs/analyzers/` template. Baseline regex census for all 41 analyzers is
+  recorded here so every later issue has a measurable start state.
+- **M12.02 – M12.42** — One issue per analyzer, in priority order. Each issue
+  delivers the 7-point contract above and closes only with evidence.
+- **M12.43** — Final per-analyzer audit and release-readiness decision (the
+  only issue authorized to close M12's core track).
+- **M12.44+** — Integration track: full wiring and pipeline
+  (analyzer → database → pool-worker → indexer), tools + analyzers working
+  together, framework/library intelligence, and MCP + CLI completeness across
+  all 41 languages.
+
+## Per-Analyzer Contract (all 41 issues)
+
+Each analyzer issue must ship:
+
+1. **Regex census** — enumerate every regex/fallback in the analyzer;
+   classify each as (a) replaceable with AST node access or (b) unavoidable
+   with a written justification. Zero unclassified. The census is
+   machine-checked by the foundation harness.
+2. **AST purity audit** — extraction derives from Tree-sitter nodes and
+   fields. No content scanning beyond grammar-exposed tokens.
+3. **Complexity envelope** — no superlinear hot paths; measured wall time,
+   symbols/s, relationships/s on the fixture and a corpus subset, with
+   before/after values when the issue fixes complexity defects.
+4. **Symbol contract** — as defined in Objective (3).
+5. **Relationship ontology** — universal families + language-specific
+   families, with independent ground truth per family.
+6. **Differential verification** — positive and negative fixtures; probe
+   reports precision/recall/fp/fn/unknown.
+7. **Real-corpus validation** — pinned corpus subset, 0 errors/timeouts.
+8. **Documentation** — `docs/analyzers/<lang>.md`.
+
+The evidence root is `validation/m12/<language>/` with the same machine
+readable schemas as M11 (ground truth, observed facts, differential results).
+
+## Regex Policy
+
+- **Preferred:** Tree-sitter node/field access for every symbol and
+  relationship.
+- **Allowed only when the grammar cannot express the construct** — and each
+  instance must be named, located, justified, and covered by a negative
+  fixture.
+- The foundation harness ships a **regex census regression check** that fails
+  when a new regex appears without a documented justification, keeping the
+  analyzer family permanently regex-disciplined.
+- Regex in shared infrastructure (language detection, indexing, storage) is
+  governed separately and only counted when it leaks into per-language
+  extraction.
+
+## Complexity Contract
+
+- No `O(n²)` or `O(n·m)` scans in extraction hot paths.
+- Container/name lookups use pre-built maps (the pattern established in
+  M11.x `parallel-indexer.ts`).
+- Each analyzer issue records: wall time, symbols/s, relationships/s, peak
+  RSS, and database growth on fixture + corpus, with a declared budget.
+- Measured evidence lives in `validation/m12/results/`.
+
+## Verification Stages (per analyzer, reuse M11 harness)
+
+1. Corpus inventory: per-language corpus target and pinned revision.
+2. Parser/WASM: parser selection, WASM loading, worker isolation.
+3. Source discovery: deterministic file set for the corpus subset.
+4. AST extraction: symbols, ranges, containers, declarations, errors.
+5. Persistence: stable identities, no phantom/duplicate rows.
+6. Relationships: universal + language-specific edges, resolution, unknowns.
+7. Intelligence: the language's facts feed search/graph/complexity correctly.
+8. Lifecycle: cold, warm, incremental, deletion for the language.
+9. Interfaces: library, Bun CLI, compiled Node CLI, MCP parity.
+10. Complexity: measured envelope per the contract above.
+
+## Evidence Rules (inherited from M11)
+
+- Real repositories are pinned to exact revisions.
+- Expected results are produced independently (source, compiler, language
+  service, IDE index, or manual audit) — never copied from the analyzer under
+  test.
+- Every failure records the earliest failing layer and a minimized fixture.
+- Fixes must be language-general and pass at least one positive and one
+  negative fixture for the affected grammar/relationship.
+- Project-specific exclusions or post-processing are prohibited unless part
+  of a documented language-wide rule.
+- Precision, recall, false-positive rate, false-negative rate, and unknown
+  rate are reported separately; a passing exit code alone is insufficient.
+
+## External Corpus
+
+Reuses the M11 corpus inventory plus per-language targets:
+
+- `<corpus-root>/TypeScript`, `<corpus-root>/vscode`,
+  `<corpus-root>/flutter`, `<corpus-root>/SampleApp`,
+  `<corpus-root>/roslyn`, `<corpus-root>/intellij-community`
+- `<corpus-root>/bb_tests/repositories` (pinned M11 clones)
+- New per-language acquisitions cloned only under
+  `<corpus-root>/bb_tests/repositories`, recorded in
+  `validation/m12/corpus-manifest.json`.
+
+## Exit Criteria
+
+- All 41 per-analyzer issues closed with fixture + ground truth + probe +
+  corpus + complexity + documentation evidence.
+- Regex census green: zero unclassified regex; every remaining regex
+  justified and fixture-covered in its analyzer doc.
+- No `O(n²)` hot paths; complexity envelopes measured and recorded per
+  analyzer.
+- Integration issues closed: pipeline wiring (analyzer → DB → pool-worker →
+  indexer), tools + analyzers working together, framework/library
+  intelligence, and MCP + CLI completeness across all 41 languages.
+- M12.43 final audit closed with an explicit release and advertised-language
+  decision.

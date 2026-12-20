@@ -14,7 +14,16 @@ function check(label: string, condition: boolean): void {
 }
 
 check("manifest schema is version 1", manifest.schemaVersion === 1)
-check("manifest uses repository-only external root", manifest.externalCloneRoot === "<corpus-root>/bb_tests/repositories")
+// The manifest records the real corpus root it was measured against (the M20
+// registry reads it as a filesystem path), while a scrubbed checkout may spell
+// the same location as the portable placeholder. The property under test is
+// "external root is the cloned-repositories shelf", not one machine's prefix.
+const externalRoot = String(manifest.externalCloneRoot ?? "")
+check(
+  "manifest uses repository-only external root",
+  externalRoot === "<corpus-root>/bb_tests/repositories" ||
+    (externalRoot.startsWith("/") && externalRoot.endsWith("/bb_tests/repositories")),
+)
 check("evidence is repository-owned", manifest.evidenceRoot === "validation/m11")
 check("external policy allows cloned repositories only", manifest.externalDirectoryPolicy === "cloned_repositories_only")
 check("evidence policy is repository-owned", manifest.evidencePolicy.includes("versioned_here"))
