@@ -33,6 +33,18 @@ const baselineArg = process.argv.indexOf("--baseline")
 const BASELINE_PATH = baselineArg >= 0 && process.argv[baselineArg + 1] ? path.resolve(process.argv[baselineArg + 1]) : BASELINE
 const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8")) as any
 const cliSource = readFileSync(CLI, "utf8")
+// THE PACKAGE VERSION IS A MECHANICAL FACT ABOUT THIS TREE, and it was the ONE frozen field
+// this tool did not re-cut. The header lists what counts as a HUMAN decision and is deliberately
+// left untouched — schemaVersion, milestone/issue identity, library exports, legacy inventory,
+// verification notes, CLI option contracts — and `packageVersion` is in none of them: it is
+// whatever `package.json` says.
+//
+// MEASURED COST OF THE OMISSION: `docs/data/m10-baseline.json` froze 0.1.0 at 6b4d5c20d, where
+// package.json was also 0.1.0. The release commit d1d42c23b (2026-11-29, "0.2.4 — the analyzer
+// lanes at boom") moved package.json to 0.2.4 and the baseline stayed at 0.1.0, so
+// `verify-m10-baseline` has carried `FAIL: package version matches baseline` ever since — a red
+// check in the verify chain that no re-freeze could clear, because every cut skipped this field.
+const packageJson = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { version?: string }
 
 const descriptors: Record<string, unknown> = {}
 for (const d of PUBLIC_TOOL_DESCRIPTORS) {
@@ -51,6 +63,8 @@ const cliCommands = (cliSource.match(/\.command\("([a-z-]+)"\)/g) ?? [])
   .filter((c, i, all) => all.indexOf(c) === i)
 
 const next = JSON.parse(JSON.stringify(baseline))
+// Re-cut from package.json, the same way toolNames is re-cut from the registry.
+if (typeof packageJson.version === "string" && packageJson.version.length > 0) next.packageVersion = packageJson.version
 next.runtimeMcp.toolNames = PUBLIC_TOOL_DESCRIPTORS.map((d) => d.name)
 next.runtimeMcp.descriptors = descriptors
 next.cli.commands = [...new Set([...cliCommands, "--version"])]
@@ -64,6 +78,7 @@ next.runtimeMcp.postBaselineRepairs = {
   // verify-contract-diff (12). A re-freeze is the mechanism this file uses for
   // that (M50.A5 above, M35.E1 before it) — the entries below name what moved so
   // the cut is auditable rather than a silent "live == live".
+  "packageVersion re-cut": "the frozen `packageVersion` is now re-cut from package.json on every re-freeze, beside toolNames/descriptors/commands. It had frozen 0.1.0 and stopped tracking the release line at 0.2.4 (d1d42c23b), leaving `verify-m10-baseline`'s `package version matches baseline` red in a way no cut could clear.",
   "M71 audit re-freeze":
     "re-cut every descriptor's properties/defaults/modes from the live registry. Growth since the M50.A5 cut: bb_health paths+checkUnindexed (788647abc, M64), bb_visualize symbolKinds/excludePatterns/includeTests+view+layout (M48/M13.44/codemap+class+regions), bb_migrate paths+symbolIds (16d789d78), bb_doc refresh, bb_impact refresh+relationshipTypes, bb_graph relationshipTypes/edgeLimit/maxEdges/timeBudgetMs (7aec61416)/direction/includeCrossLanguage plus the `direction` default, bb_cross_language limit plus its default, bb_annotations includeNameLevel+path (fb2c4b715), bb_patterns' confidenceThreshold default 0.6 -> 0, and bb_edit's overwrite/edits/files plus the `batch` mode (M13.E13/M71.D9). The CLI `search` contract is a human decision and stays hand-maintained: `[query]` is optional now (--symbol-name/--file-path may stand in) and the action refuses a search that supplies neither, so its frozen `required` is empty and that refusal is asserted behaviorally in script/m40/verify-a7-cli-parity.ts.",
 }
