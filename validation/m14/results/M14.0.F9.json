@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "180b7de37b7419abd0ef2af1f9daf0c2c6f7ac10dc7b44a1158de2107223d6c8",
-    "sealedAt": "2026-12-18T10:13:42.000Z"
+    "contentSha256": "e9c0a7bed8a64b99870f294c0cdae0cd3ea3252cdc47d9ff1c4471c74c914b8f",
+    "sealedAt": "2026-12-20T22:52:10.000Z"
   },
   "checks": [
     {
@@ -139,9 +139,9 @@
     },
     {
       "description": "external-base override emits Pass-3 guess @0.5/inferred; in-file verified @0.95 (M37.10 fix)",
-      "detail": "in-file overrides edge missing; external-base guess edge missing",
+      "detail": "ok",
       "id": "F9-PROBE-M3710-SWIFT",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "description": "external-base override emits Pass-3 guess @0.5/inferred; in-file verified @0.95 (Pass-3 already in place; guards regressions)",
@@ -175,9 +175,9 @@
     },
     {
       "description": "bare-`private` base member seeds no override pair (not inherited); qualified `private[pkg]` still pairs",
-      "detail": "missing: overrides:Child.open->Base.open, overrides:Child.scoped->Base.scoped",
+      "detail": "ok (oracle agrees, no collusion on the forbidden set)",
       "id": "F9-PROBE-SCAD11",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "description": "a reference link resolves to the destination its own `link_reference_definition` declares",
@@ -235,9 +235,9 @@
     },
     {
       "description": "a bare callee resolves to a DECLARED function or method only: an interface-method name is not callable (package-scope and body sites alike), and a type never implements itself — the same rule the F5 oracle already applies",
-      "detail": "fabricated: calls:Handle",
+      "detail": "ok (oracle agrees, no collusion on the forbidden set)",
       "id": "F9-PROBE-GO-BARE-CALLABLE-SET",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "description": "implements compares Go METHOD SETS: variadic interface params, receiver-only implementors, alias interfaces and diamond embedding all derive on BOTH sides, and a same-name/different-signature pair derives on NEITHER",
@@ -319,8 +319,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
-  "committedAt": "2026-12-18T05:13:42-05:00",
+  "commit": "29856d6bf085bc5523397953accc56a0b1610b00",
+  "committedAt": "2026-12-20T17:52:10-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F9",
   "layers": [
@@ -331,8 +331,8 @@
       "description": "Probe snippets are minimal shapes per defect class, not full programs; cross-file resolution classes remain covered by the differential corpora (F5)"
     }
   ],
-  "regeneratedAt": "2026-12-18T05:13:42-05:00",
-  "regeneratedAtCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+  "regeneratedAt": "2026-12-20T17:52:10-05:00",
+  "regeneratedAtCommit": "29856d6bf085bc5523397953accc56a0b1610b00",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Defect-class probe battery: historical defect classes asserted on analyzer AND oracle, plus gate self-tests"

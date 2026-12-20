@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "40b43dd46342c7e4b6e613a4e0846d286c90fb89107716161e8746261dc0834d",
-    "sealedAt": "2026-12-20T22:41:43.000Z"
+    "contentSha256": "b83f1393d4064ba6193bf9cfb888c7061cc9d1c704207f07cf6175b463b4e70a",
+    "sealedAt": "2026-12-20T22:52:10.000Z"
   },
   "checks": [
     {
@@ -196,8 +196,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "4f0ee0ebee8bce8f393e0f2f342841ae43dfa367",
-  "committedAt": "2026-12-20T17:41:43-05:00",
+  "commit": "29856d6bf085bc5523397953accc56a0b1610b00",
+  "committedAt": "2026-12-20T17:52:10-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F6",
   "layers": [
@@ -208,8 +208,8 @@
       "description": "Coverage checked against single-file fixtures; per-language multi-file construct families (e.g. cross-file extends) rely on the differential gate instead"
     }
   ],
-  "regeneratedAt": "2026-12-20T17:41:43-05:00",
-  "regeneratedAtCommit": "4f0ee0ebee8bce8f393e0f2f342841ae43dfa367",
+  "regeneratedAt": "2026-12-20T17:52:10-05:00",
+  "regeneratedAtCommit": "29856d6bf085bc5523397953accc56a0b1610b00",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Fixture-coverage gate: spec-handled node types must be exercised by fixtures; no dead analyzer literals"

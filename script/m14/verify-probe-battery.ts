@@ -234,13 +234,23 @@ async function probeLang(
     let oracleDetail = ""
     if (oracleFn && missing.length === 0 && fabricated.length === 0) {
       const oracle = await oracleFor(lang, oracleFn, src)
+      // Match oracle targets the way the differential does (label + normTarget):
+      // a lane that publishes the member LEAF (SDJ-14 scala, 77566408c swift) and
+      // an oracle that still derives the qualified `Owner.member` are the same
+      // edge, which is exactly the equalization `normTarget` performs.
+      const diffMod: any = await import("./differential")
+      const normKey = (k: string): string => {
+        const i = k.indexOf(":")
+        return i < 0 ? k : `${k.slice(0, i)}:${diffMod.normTarget(k.slice(i + 1))}`
+      }
+      const oracleNorm = new Set([...oracle].map(normKey))
       const oracleMiss = expect.filter((e) => {
         const label = e.split(":")[0]
         const rest = e.slice(label.length + 1)
         // expectations may be written `label:target` or `label:source->target`;
         // oracle edges are site-agnostic `label:target` pairs.
         const target = oracleBareTarget(rest.includes("->") ? rest.split("->")[1] : rest)
-        return !oracle.has(`${label}:${target}`)
+        return !oracleNorm.has(normKey(`${label}:${target}`))
       })
       if (oracleMiss.length > 0) {
         record(id, lang, description, false, `oracle no longer derives: ${oracleMiss.join(", ")} (oracle regression)`)
@@ -252,7 +262,7 @@ async function probeLang(
         const collusion = forbid.filter((f) => {
           const [label, rest] = f.split(":")
           const target = oracleBareTarget(rest.includes("->") ? rest.split("->")[1] : rest)
-          return oracle.has(`${label}:${target}`)
+          return oracleNorm.has(normKey(`${label}:${target}`))
         })
         if (collusion.length > 0) {
           record(id, lang, description, false, `oracle colludes: truth also derives ${collusion.join(", ")} (lockstep mirrored a fabrication — lane cannot see it)`)
@@ -699,16 +709,16 @@ class Host
       // THE OVERRIDE TARGET SPELLING IS PER-LANE, AND THE PROBE MUST READ IT FROM THE
       // LANE'S OWN CONTRACT. The class-family lanes moved the target to the member NAME
       // (the go precedent 2abb2f33c: "THE TARGET IS THE MEMBER NAME … the pair moves to
-      // metadata; the SOURCE keeps Receiver.Method"), while php/ruby/swift (and perl's
-      // EXTERNAL guess) still publish the qualified target. Measured at HEAD before this
-      // change — python/javascript/java: `InService.handle->handle` + external
-      // `AuditService.handle->handle`; perl: in-file `->handle`, external
-      // `->ExternalBase.handle`; php/ruby/swift unchanged. The in-file verified tier and
-      // the 0.5/first-parent-guess external contract below are unchanged; only the
-      // spelling each lane publishes is read from the lane.
-      const leafTarget = lang === "python" || lang === "javascript" || lang === "java" || lang === "perl"
+      // metadata; the SOURCE keeps Receiver.Method"). Swift followed in 77566408c and
+      // scala in SDJ-14 (706280143); php and ruby (and perl's EXTERNAL guess) still
+      // publish the qualified target. Measured at HEAD — python/javascript/java/swift/
+      // perl: in-file `->handle`; swift external `->handle` with metadata.overriddenOwner
+      // (`Base` in-file, `ExternalBase` on the 0.5 guess); php/ruby unchanged. The
+      // in-file verified tier and the 0.5/first-parent-guess external contract below
+      // are unchanged; only the spelling each lane publishes is read from the lane.
+      const leafTarget = lang === "python" || lang === "javascript" || lang === "java" || lang === "perl" || lang === "swift"
       const inSvc = rels.find((r: any) => r.source === "InService.handle" && r.target === (leafTarget ? "handle" : "Base.handle"))
-      const externalQualified = lang === "php" || lang === "ruby" || lang === "swift" || lang === "perl"
+      const externalQualified = lang === "php" || lang === "ruby" || lang === "perl"
       const audit = rels.find((r: any) => r.source === "AuditService.handle" && r.target === (externalQualified ? "ExternalBase.handle" : "handle"))
       // The qualified pair is not lost: where a lane publishes the leaf it records the
       // base it guessed in metadata. Assert it where the lane does record it, so this
@@ -1004,8 +1014,12 @@ class Host
       `  def open(x: Int): Int = 4`,
       "}", "",
     ].join("\n"),
-    ["overrides:Child.open->Base.open", "overrides:Child.scoped->Base.scoped"],
-    ["overrides:Child.secret->Base.secret"],
+    // SDJ-14 (706280143): the analyzer's `overrides` target is the member leaf and
+    // the declaring owner moves to metadata.declaringType (the java/groovy contract).
+    // The oracle's deriveTreeEdges still spells the qualified pair; the probe compares
+    // oracle targets through the differential's normTarget, so both spellings agree.
+    ["overrides:Child.open->open", "overrides:Child.scoped->scoped"],
+    ["overrides:Child.secret->secret"],
     { oracleForbid: true },
   )
 

@@ -6900,6 +6900,15 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
     // A CONVERSION is not a call: `float64(x)` has call_expression shape but names a
     // predeclared TYPE. `go/relationship-and-payloads` forbids `calls -> float64` and
     // caught the relaxation publishing exactly that, so the guard lives here.
+    //
+    // A NAME THIS FILE DECLARES AS A NON-CALLABLE IS NOT A SIBLING-FILE CALL. An interface
+    // `method_spec` is published as a Method symbol but is not a package-scope callable
+    // (`isGoPackageCallable` excludes it); the sibling-file fallback above must not resurrect
+    // it as `calls -> Handle` when the only same-file declaration of that name is the
+    // interface method. The probe pins exactly this (`F9-PROBE-GO-BARE-CALLABLE-SET`): the
+    // F5 oracle's declaredFns holds function_declaration + method_declaration only, so the
+    // fallback firing here was a fabrication the oracle correctly refused.
+    if (findSymbol(symbols, (s) => s.name === callExpression && !this.isGoPackageCallable(s))) return undefined
     if (RealGoAnalyzer.GO_PREDECLARED_TYPES.has(callExpression)) return undefined
     if (boundNames && !boundNames.has(callExpression)) return callExpression
     return undefined
