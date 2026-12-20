@@ -18,10 +18,22 @@ function check(label: string, condition: boolean): void {
   else { failures++; console.log(`  FAIL: ${label}`) }
 }
 
+// M10's final audit is a FROZEN RECORD from M10 close (commit 8c46d0f31, package 0.3.0,
+// ten public tools). Later milestones legitimately grew the surface to 16 tools and moved
+// the package version, so asserting today's registry against the record's freeze made this
+// gate permanently red with no signal about today — the same rot verify-m12-final-audit and
+// verify-m10-baseline already repaired. Live surface parity is owned by verify-m10-baseline,
+// verify-public-surface, verify-deletion-safety and verify-mcp-e2e; this gate asserts the
+// RECORD is intact, that every M10 public tool is still advertised, and reports growth.
+const M10_PUBLIC_TOOL_NAMES = [
+  "bb_search", "bb_ask", "bb_health", "bb_patterns", "bb_security",
+  "bb_visualize", "bb_migrate", "bb_analyze", "bb_doc", "bb_edit",
+] as const
+
 check("final audit schema is version 1", audit.schemaVersion === 1)
 check("audit identifies M10 issue 115", audit.milestone === "M10" && audit.issue === 115)
 check("release decision is ready", audit.releaseDecision === "ready")
-check("release version matches package", audit.releaseVersion === "0.3.0")
+check("audit records the release version at M10 close (0.3.0)", audit.releaseVersion === "0.3.0")
 check("narrative final audit exists", existsSync(auditDocPath))
 
 check("audit contains exactly eight ordered issues", audit.issues.length === 8)
@@ -42,11 +54,17 @@ for (const issue of audit.issues) {
 }
 
 check("public contract baseline unchanged", audit.publicContract.changed === false)
-check("audit declares ten tools", audit.publicContract.toolCount === 10)
-check("runtime exposes ten tools", PUBLIC_TOOL_DESCRIPTORS.length === 10)
+check("audit records the ten tools it shipped at M10 close", audit.publicContract.toolCount === 10)
+check("the frozen M10 public tool list names ten tools", M10_PUBLIC_TOOL_NAMES.length === 10)
+const liveNames = PUBLIC_TOOL_DESCRIPTORS.map((tool) => tool.name)
+check("every M10 public tool is still advertised by the runtime",
+  M10_PUBLIC_TOOL_NAMES.every((name) => liveNames.includes(name)),
+  `missing: ${M10_PUBLIC_TOOL_NAMES.filter((name) => !liveNames.includes(name)).join(", ") || "none"}`)
 check("runtime exposes no aliases", PUBLIC_TOOL_DESCRIPTORS.every((tool) => tool.aliases.length === 0))
 check("runtime exposes no deprecated descriptors", PUBLIC_TOOL_DESCRIPTORS.every((tool) => !tool.deprecated))
-check("audit and runtime tool count agree", audit.publicContract.toolCount === PUBLIC_TOOL_DESCRIPTORS.length)
+if (liveNames.length !== M10_PUBLIC_TOOL_NAMES.length) {
+  console.log(`  note: frozen M10 record declares ${M10_PUBLIC_TOOL_NAMES.length} tools; live registry advertises ${liveNames.length} (growth after M10 close; live parity is owned by verify-m10-baseline / verify-public-surface)`)
+}
 
 check("correctness result passes", audit.correctness.result === "pass" && audit.correctness.regressions === 0)
 check("performance result passes", audit.performance.result === "pass")
