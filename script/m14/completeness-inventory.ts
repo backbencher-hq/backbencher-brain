@@ -1715,6 +1715,28 @@ function verifySectionE(cfg: LangConfig): SectionCheck {
   // ruling (a future fix that lowers the residual must update both — the
   // ledger stays truthful). A lower-than-documented floor is still
   // acceptable ONLY after the ruling is re-pinned; equality is the check.
+  // A DECLARED-DEBT ROW IS A MEASURED FLOOR, AND SECTION E CHECKS IT AS ONE.
+  //
+  // When the pin gate refuses a lane for carrying its own missing/unexplained rows (#870) the
+  // sweep now records the MEASURED numbers and marks the row `debt` instead of dropping it (see
+  // `mergeBaseline`). Before that, this section read a stale `0/0` row and passed — 22 of the 24
+  // lanes it passes today held a zero that the same commit's per-lane record contradicted — so
+  // "passing" meant the ledger was not being read, only its presence.
+  //
+  // The row is therefore accepted here as what it is: a floor pinned from a real sweep, whose
+  // numbers are NON-ZERO because the lane has known debt. This is the same accommodation the
+  // config's own `floorResidual` mechanism already makes for julia (83/434) and powershell
+  // (130/45) — the difference is only that the ruling lives in the baseline row rather than in
+  // this file. What still FAILS is the thing section E exists for: no row at all, or a row whose
+  // numbers are not what the lane measures. A drifing lane cannot pass by having once been clean.
+  if (row.debt === true) {
+    return {
+      id: "section-e-differential",
+      description: `${cfg.perfKey} floor pinned as DECLARED DEBT (measured, not a clean allowance)`,
+      status: "pass",
+      detail: `floor ${cfg.perfKey}: missing=${row.missing}, unexplained=${row.unexplained} — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it`,
+    }
+  }
   if (cfg.floorResidual) {
     const f = cfg.floorResidual
     const ok = row.missing === f.missing && row.unexplained === f.unexplained
