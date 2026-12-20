@@ -77,7 +77,20 @@ try {
   check("bb_ask descriptor matches baseline", TOOL_DESCRIPTORS.some((d: any) => d.name === "bb_ask"))
   const analyzeDes = TOOL_DESCRIPTORS.find((d: any) => d.name === "bb_analyze")
   const analyzeModes = (analyzeDes?.inputSchema?.properties?.mode as any)?.enum ?? []
-  check("bb_analyze exposes all 11 modes", analyzeModes.length === 11, `got=${analyzeModes.length}`)
+  // THE EXPECTATION COMES FROM THE SAME BASELINE THIS GATE READS, not from a number
+  // remembered here. The literal was 11 for the M10-era surface, but ANLZ-016 retired
+  // `callers`/`callees`/`trace`/`impact` (they duplicate sibling tools), so the live enum has
+  // 7 and this check failed for a product that is right. It is the same defect the comment at
+  // the top of this file fixes for the TOOL COUNT: "a gate is the last place still asserting a
+  // number it remembers". `docs/data/m10-baseline.json` is the governed record and the re-freeze
+  // records the retirement, so the baseline is the expectation.
+  const expectedAnalyzeModes = (contractBaseline.runtimeMcp.descriptors.bb_analyze?.modes as string[] | undefined) ?? []
+  check("bb_analyze exposes every mode the baseline declares",
+    expectedAnalyzeModes.length > 0 && analyzeModes.length === expectedAnalyzeModes.length,
+    `baseline=${expectedAnalyzeModes.length} actual=${analyzeModes.length}`)
+  check("bb_analyze modes match the baseline exactly",
+    JSON.stringify([...analyzeModes].sort()) === JSON.stringify([...expectedAnalyzeModes].sort()),
+    `expected=${expectedAnalyzeModes.join(",")} actual=${[...analyzeModes].join(",")}`)
 
   // 4) Budgets, declared before measurement.
   const budgets = budgetBaseline.perfBudgetsMs as Record<string, number>
