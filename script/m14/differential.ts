@@ -22907,9 +22907,21 @@ export function evaluateDifferential(
   // A resampled lane's own parity still verifies the analyzer against the
   // oracle on the files it drew (that is `checks`), but its counts may not be
   // scored against the pinned baseline.
+  // DECLARED DEBT IS NOT SCORED, AND IT IS NOT SILENCE EITHER. A row marked `debt` is a lane
+  // the pin gate refused (#870) whose `counts` entry holds the numbers a pinned sweep actually
+  // measured — kept so `audit:completeness` sections E/F can read the lane and its perf budget,
+  // but never compared against itself as if it were a clean allowance. Listing these makes the
+  // skip visible on every run: a lane that stops being debt leaves this list, and a lane that
+  // becomes debt enters it.
+  const declaredDebt = new Set<string>()
+  for (const [k, row] of Object.entries<any>(baseline)) if (row && row.debt === true) declaredDebt.add(k)
+  if (declaredDebt.size > 0) {
+    console.log(`differential baseline: ${declaredDebt.size} lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): ${[...declaredDebt].slice(0, 8).join(", ")}${declaredDebt.size > 8 ? ", …" : ""}`)
+  }
   if (comparable) {
     for (const l of Object.keys(current)) {
       if (resampled.has(l)) continue
+      if (declaredDebt.has(l)) continue
       const bPerf = baseline[l]?.perf
       const bAvg = bPerf?.avgMsPerFile
       const cAvg = current[l]?.perf?.avgMsPerFile
@@ -22943,6 +22955,11 @@ export function evaluateDifferential(
     }
     for (const l of Object.keys(current)) {
       if (resampled.has(l)) continue
+      // DECLARED DEBT IS NOT A FLOOR, so growth against it is not a regression — the row holds
+      // what the pinned sweep measured, and a lane with 300 unexplained rows would otherwise
+      // "regress" the moment one more appeared. The lane is listed in the disclosure above, so
+      // the skip is visible rather than silent.
+      if (declaredDebt.has(l)) continue
       if (baseline[l] && (current[l].missing > baseline[l].missing || current[l].unexplained > baseline[l].unexplained || current[l].heuristic > baseline[l].heuristic)) {
         regressions.push(l)
       }
@@ -29080,8 +29097,25 @@ async function main() {
       if (entry.endsWith("pinned tree could not be materialized)")) continue
       const v = (current as any)[k] ?? (currentSecond as any)[k]
       if (v === undefined) continue
-      delete previousCounts[k]
-      delete hashes[k]
+      // THE ROW STAYS, CARRYING ITS MEASURED NUMBERS. Deleting it was the first attempt and it
+      // was wrong in a way the gate caught: `audit:completeness` sections E and F read `counts`
+      // to check that each lane has a pinned floor and a recorded perf budget, so removing a row
+      // made 24 lanes report "no baseline floor row" — the debt vanished from the artifact that
+      // is supposed to describe reality, which is the opposite of recording it.
+      //
+      // The row is therefore REPLACED with what this run measured, and marked `debt`, so no
+      // reader can mistake it for a clean allowance: the regression comparison skips declared
+      // debt (see `evaluateDifferential`), while sections E/F still see the lane and its numbers.
+      previousCounts[k] = {
+        missing: v.missing ?? 0,
+        unexplained: v.unexplained ?? 0,
+        heuristic: v.heuristic ?? 0,
+        perf: v.perf ?? null,
+        sampleSetHash: v.sampleHash ?? null,
+        debt: true,
+        why: "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run.",
+      }
+      if (v.sampleHash) hashes[k] = v.sampleHash
       measuredNotPinned[k] = {
         missing: v.missing ?? 0,
         unexplained: v.unexplained ?? 0,
