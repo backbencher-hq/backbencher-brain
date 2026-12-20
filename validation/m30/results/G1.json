@@ -2,14 +2,14 @@
   "status": "verified",
   "milestone": "M30",
   "issue": "G1",
-  "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+  "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
   "verifierCommand": "bun run script/m30/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-18T07:44:53.011Z",
+  "generatedAt": "2026-12-20T12:34:32.053Z",
   "passed": 24,
   "failed": 0,
   "negativeCases": 8,
-  "trackedFilesScanned": 23071,
+  "trackedFilesScanned": 23728,
   "keyPatternsChecked": [
     "openrouter",
     "nvidia"

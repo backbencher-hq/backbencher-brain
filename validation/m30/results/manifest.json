@@ -6,7 +6,7 @@
   "status": "closed",
   "authority": "docs/m30/M30-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
-  "updatedAt": "2026-12-18T07:45:35.361Z",
+  "updatedAt": "2026-12-20T12:35:12.742Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -36,10 +36,10 @@
       "scope": "master plan, ledger, npm run verify wiring, secret-hygiene guard",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "bun run script/m30/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "generatedAt": "2026-12-18T07:44:53.011Z",
+        "generatedAt": "2026-12-20T12:34:32.053Z",
         "passed": 24,
         "failed": 0,
         "negativeCases": 8,
@@ -64,10 +64,10 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "npx tsx script/m30/verify-setup.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-12-18T07:44:58.198Z",
+        "generatedAt": "2026-12-20T12:34:34.467Z",
         "passed": 39,
         "failed": 0,
         "negativeCases": 11,
@@ -152,10 +152,10 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "npx tsx script/m30/verify-first-run-hook.ts",
         "evidenceFile": "S2.json",
-        "generatedAt": "2026-12-18T07:45:09.613Z",
+        "generatedAt": "2026-12-20T12:34:39.654Z",
         "passed": 25,
         "failed": 0,
         "negativeCases": 6,
@@ -215,10 +215,10 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "npx tsx script/m30/verify-key-validation.ts",
         "evidenceFile": "S3.json",
-        "generatedAt": "2026-12-18T07:45:11.633Z",
+        "generatedAt": "2026-12-20T12:34:40.402Z",
         "passed": 29,
         "failed": 0,
         "negativeCases": 8,
@@ -288,10 +288,10 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "npx tsx script/m30/verify-rate-limit.ts",
         "evidenceFile": "Q1.json",
-        "generatedAt": "2026-12-18T07:45:25.282Z",
+        "generatedAt": "2026-12-20T12:34:52.366Z",
         "passed": 24,
         "failed": 0,
         "negativeCases": 4,
@@ -341,10 +341,10 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
         "verifierCommand": "npx tsx script/m30/verify-honesty-docs.ts",
         "evidenceFile": "H1.json",
-        "generatedAt": "2026-12-18T07:45:27.023Z",
+        "generatedAt": "2026-12-20T12:34:52.421Z",
         "passed": 29,
         "failed": 0,
         "negativeCases": 5,
@@ -398,15 +398,15 @@
       "status": "verified",
       "evidence": {
         "status": "verified",
-        "currentCommit": "48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7",
+        "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
         "verifierCommand": "npx tsx script/m30/verify-closure.ts",
         "evidenceFile": "X1.json",
-        "generatedAt": "2026-09-02T16:16:02.270Z",
-        "passed": 50,
+        "generatedAt": "2026-12-18T10:47:31.505Z",
+        "passed": 53,
         "failed": 0,
         "negativeCases": 5,
         "sourceFingerprint": null,
-        "checks": 50,
+        "checks": 53,
         "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the six verifiers (those are gated separately in npm run verify and re-run at closure)."
       },
       "scope": "closure gate: all M30 mutants fail the combined suite; gates permanent in npm run verify; completion bar audited",
@@ -424,7 +424,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T07:45:35.362Z",
-    "contentSha256": "068c0656781a4c00754e76a7f049777508bee1646f3222fb21634e3b93f12925"
+    "sealedAt": "2026-12-20T12:35:12.742Z",
+    "contentSha256": "0eba7999c7c5a99f21e43847db0f78a8836fb3b953a1a70f7e003658a2aea151"
   }
 }

@@ -39,11 +39,11 @@
       "detail": "caught"
     }
   ],
-  "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+  "currentCommit": "7922903b11d5d1d3e806387d6440aaf2da2a9e18",
   "sourceFingerprint": "b0e99d746999829f3b9b766ea7ab96fd3064bf6790be3f274aab3db492c231ba",
   "verifierCommand": "npx tsx script/m30/verify-first-run-hook.ts",
   "evidenceFile": "S2.json",
-  "generatedAt": "2026-12-18T07:45:09.613Z",
+  "generatedAt": "2026-12-20T12:34:39.654Z",
   "limitations": [
     "Pseudo-TTY test uses util-linux `script`; on systems without it the TTY-branch check is skipped (recorded as a limitation, not a pass).",
     "Full interactive wizard keystroke flow under TTY (provider selection through key entry) is covered by S1/S3 verifiers and manual testing, not here.",
