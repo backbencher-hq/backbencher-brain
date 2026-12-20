@@ -1255,6 +1255,7 @@ async function keywordFallback(
     similarity: null,
     language: row.language,
     stale: row.stale === true || undefined,
+    ...(row.missing === true ? { missing: true } : {}),
     fileId: row.fileId,
   }))
   return {

@@ -590,8 +590,10 @@ function applyFreshness(raw: any, results: SearchResults): void {
     const freshness = checkResultsFreshness(raw, results.map((result) => ({ fileId: result.fileId })))
     let staleCount = 0
     for (const result of results) {
-      if (["stale", "missing"].includes(freshness.get(result.fileId) ?? "")) {
+      const status = freshness.get(result.fileId)
+      if (status === "stale" || status === "missing") {
         result.stale = true
+        if (status === "missing") result.missing = true
         staleCount++
       }
     }

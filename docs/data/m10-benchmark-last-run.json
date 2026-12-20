@@ -1,101 +1,101 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T02:59:55.634Z",
+  "generatedAt": "2026-12-20T08:53:44.134Z",
   "fixture": "contract-fixture",
   "measurements": [
     {
       "name": "bb_search_symbol",
-      "ms": 4.58,
+      "ms": 4.47,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_search_content",
-      "ms": 3.2,
+      "ms": 3.19,
       "budget": 500,
       "pass": true
     },
     {
       "name": "bb_ask_stat",
-      "ms": 3.33,
+      "ms": 3.09,
       "budget": 300,
       "pass": true
     },
     {
       "name": "bb_ask_semantic",
-      "ms": 2011.66,
+      "ms": 106.99,
       "budget": 2500,
       "pass": true
     },
     {
       "name": "bb_analyze_graph",
-      "ms": 15.32,
+      "ms": 7.11,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_impact",
-      "ms": 2.52,
+      "ms": 2.63,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_stats",
-      "ms": 2.32,
+      "ms": 2.65,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_complexity",
-      "ms": 5.08,
+      "ms": 3.29,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_dependencies",
-      "ms": 5.31,
+      "ms": 5.06,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_patterns_orphaned",
-      "ms": 12.22,
+      "ms": 8.93,
       "budget": 600,
       "pass": true
     },
     {
       "name": "bb_security_taint",
-      "ms": 3.99,
+      "ms": 3.4,
       "budget": 1200,
       "pass": true
     },
     {
       "name": "bb_analyze_testMapping",
-      "ms": 4.69,
+      "ms": 4.16,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testGaps",
-      "ms": 3.89,
+      "ms": 2.98,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testImpact",
-      "ms": 8,
+      "ms": 4.77,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_analyze_testQuality",
-      "ms": 7.42,
+      "ms": 5.88,
       "budget": 400,
       "pass": true
     },
     {
       "name": "bb_history_lookup",
-      "ms": 2.13,
+      "ms": 1.88,
       "budget": 300,
       "pass": true
     }

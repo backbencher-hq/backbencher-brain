@@ -65,7 +65,11 @@ export interface SearchResult {
   matchType: "symbol" | "content" | "comment"
   snippet: string
   complexity: number
+  /** True when the file changed on disk after indexing OR no longer exists. */
   stale?: boolean
+  /** True only when the indexed file no longer exists on disk — a different fact
+   *  from `stale`, which the freshness resolver also sets on a changed file. */
+  missing?: boolean
   _relevance: number
 }
 
