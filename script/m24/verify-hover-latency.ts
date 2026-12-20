@@ -29,6 +29,7 @@
  */
 import { execSync, spawn } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { writeSealed } from "../lib/evidence.ts"
 import * as path from "node:path"
 import * as os from "node:os"
 import { fileURLToPath } from "node:url"
@@ -311,7 +312,7 @@ async function main() {
     commit: (() => { try { return execSync("git rev-parse HEAD", { cwd: ROOT }).toString().trim() } catch { return null } })(),
   }
   mkdirSync(path.join(ROOT, "validation", "m24", "results"), { recursive: true })
-  writeFileSync(path.join(ROOT, "validation", "m24", "results", "L6.json"), JSON.stringify(record, null, 2) + "\n")
+  writeSealed(path.join(ROOT, "validation", "m24", "results", "L6.json"), record)
   if (!KEEP) rmSync(SCRATCH, { recursive: true, force: true })
   const failing = records.filter((r) => r.pass === false).length
   console.log(failures === 0 ? `\nPASS — every band inside budget, targeted lookups equivalent, cache key honest` : `\nFAIL — ${failures} contract(s) broken (bands failing: ${failing})`)

@@ -255,8 +255,7 @@ if (byOwner.size) {
 // ── evidence ────────────────────────────────────────────────────────────────────────────────────
 const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim()
 const ok = failed === 0
-if (ok) {
-  if (!existsSync(RESULTS_DIR)) writeFileSync(RESULTS_DIR, "")
+if (ok && process.env.BB_M43_READ_ONLY !== "1") {
   writeFileSync(path.join(RESULTS_DIR, "T1.json"), JSON.stringify({
     status: "verified",
     currentCommit: head,

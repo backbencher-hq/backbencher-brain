@@ -19,6 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { spawn } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { writeSealed } from "../lib/evidence.ts"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -199,7 +200,7 @@ const evidence = {
   verified: failed === 0,
   generatedAt: new Date().toISOString(),
 }
-writeFileSync(path.join(RESULTS, "mcp-stdout.json"), JSON.stringify(evidence, null, 2) + "\n")
+writeSealed(path.join(RESULTS, "mcp-stdout.json"), evidence)
 
 console.log(`\nMCP STDOUT PURITY: ${failed === 0 ? `PASS (${passed}/${checks})` : `${failed} FAILURES of ${checks}`}`)
 process.exit(failed === 0 ? 0 : 1)
