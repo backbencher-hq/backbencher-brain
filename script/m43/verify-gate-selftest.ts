@@ -66,7 +66,7 @@ const GATES: GateSpec[] = [
     // check (normal-run release, reclaim removal, re-acquire) must fail.
     mutation: {
       file: "src/ast/index-lock.ts",
-      from: "if (current.pid === process.pid) unlinkSync(lockPath)",
+      from: "if (current.token !== null && current.token === token) unlinkSync(lockPath)",
       to: "if (false) unlinkSync(lockPath) // MUT43: release never removes the lockfile",
     },
   },
