@@ -72,6 +72,7 @@ try {
     let fileShaped = 0
     let symbolShaped = 0
     let healthShaped = 0
+    let relationshipShaped = 0
     for (const citation of result.citations) {
       if (citation.path) {
         fileShaped++
@@ -92,6 +93,22 @@ try {
         // the first version of this assertion wrong — the fix is to accept it explicitly
         // rather than to loosen the rule for everything.
         healthShaped++
+      } else if (citation.kind === "relationship" && citation.id.startsWith("relationship:")) {
+        // A FOURTH legitimate shape, added for source-less edges (commit 5f7bb1149): an edge
+        // whose source has no stored symbol row has no citable file:line, so it is published
+        // as an index-scoped relationship citation naming both ends (`relationship:type:line:
+        // subject:other`). Verify it against the store — the relationship row must exist.
+        const parts = citation.id.split(":")
+        const type = parts[1] ?? ""
+        const line = Number(parts[2] ?? 0)
+        const subject = parts[3] ?? ""
+        const other = parts[4] ?? ""
+        const stored = raw.prepare(
+          "SELECT 1 FROM brain_relationship r WHERE r.project_id = ? AND r.relationship_type = ? AND (r.line_number = ? OR ? = 0) " +
+            "AND (r.source_external = ? OR r.target_external = ? OR r.target_external = ? OR r.source_external = ?) LIMIT 1",
+        ).get(projectId, type, line, line, subject, subject, other, other)
+        if (!stored) unresolved.push(`citation ${citation.id} (no stored ${type} relationship row)`)
+        relationshipShaped++
       } else {
         unresolved.push(`citation ${citation.id} (kind=${citation.kind}) names no path, symbolId or health check`)
       }
@@ -104,8 +121,8 @@ try {
     // Not vacuous: the mode actually emitted citations of the shape it claims to check.
     check(
       `${item.mode} citations were present to judge`,
-      result.citations.length === 0 || fileShaped + symbolShaped + healthShaped === result.citations.length,
-      `${fileShaped} file-shaped, ${symbolShaped} symbol-shaped, ${healthShaped} health, ${result.citations.length} total`,
+      result.citations.length === 0 || fileShaped + symbolShaped + healthShaped + relationshipShaped === result.citations.length,
+      `${fileShaped} file-shaped, ${symbolShaped} symbol-shaped, ${healthShaped} health, ${relationshipShaped} index-scoped relationship, ${result.citations.length} total`,
     )
     const json = JSON.parse(formatDocumentation(result, "json"))
     const markdown = formatDocumentation(result, "markdown")
