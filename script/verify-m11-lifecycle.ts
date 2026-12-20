@@ -68,7 +68,9 @@ try {
   const firstPaths = await dbPaths(projectId)
   check("cold index includes valid source files", firstPaths.some((path) => path.endsWith("keep.ts")) && firstPaths.some((path) => path.endsWith("types.pyi")))
   check("cold index excludes node_modules", !firstPaths.some((path) => path.includes("node_modules")))
-  check("cold index excludes vendor", !firstPaths.some((path) => path.includes("vendor")))
+  // `vendor/` is scanned on purpose: it is first-party source in Go and in repos that
+  // curate code under src/vendor (docs/indexing/discovery-matrix.md; verify-index-discovery-matrix).
+  check("cold index includes vendor source", firstPaths.some((path) => path.includes("vendor")))
   check("cold index excludes dist", !firstPaths.some((path) => path.includes("dist")))
   check("cold index excludes .bbignore directory", !firstPaths.some((path) => path.includes("generated")))
   check("cold index excludes nested repository boundary", !firstPaths.some((path) => path.includes("nested")))
