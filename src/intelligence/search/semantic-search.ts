@@ -875,17 +875,21 @@ export async function semanticVectorSearch(
   const runScan = (codeOnly: boolean): { rows: EmbeddingRow[]; poolRows: number; langOnlyRows: number } => {
     // Build the full FROM/WHERE for a given blob-column state. Rebuilt on the retry
     // below so the JSON-only predicate and the JSON-only column list travel together.
-    const fromFor = (blobColumn: boolean): string =>
+    const fromPrefixFor = (blobColumn: boolean): string =>
       "FROM brain_semantic_embedding " +
       (codeOnly ? codeFilterJoin : "") +
       scanWhereFor(blobColumn) +
-      (codeOnly ? codePoolWhere : "") +
-      (scanOrder === "hash"
+      (codeOnly ? codePoolWhere : "")
+    const orderFor = (): string =>
+      scanOrder === "hash"
         ? "ORDER BY (brain_semantic_embedding.rowid * 2654435761) % 4294967296 LIMIT ?"
-        : "ORDER BY brain_semantic_embedding.entity_id LIMIT ?")
+        : "ORDER BY brain_semantic_embedding.entity_id LIMIT ?"
+    const fromFor = (blobColumn: boolean): string => fromPrefixFor(blobColumn) + orderFor()
     const countPool = (blobColumn: boolean): number => {
       try {
-        return Number((raw.prepare(`SELECT COUNT(*) AS c ${fromFor(blobColumn).replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0)
+        // COUNT uses the same FROM/WHERE prefix without the ORDER BY/LIMIT suffix,
+        // built from the shared prefix rather than stripping it back with a regex.
+        return Number((raw.prepare(`SELECT COUNT(*) AS c ${fromPrefixFor(blobColumn)}`).get(projectId, queryModel, dimension) as any)?.c ?? 0)
       } catch {
         return 0
       }

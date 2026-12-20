@@ -145,9 +145,13 @@ try {
 
   const retiredRes: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "callees", target: "handle" } })
   const retiredText = (retiredRes.content ?? []).map((c: any) => c.text ?? "").join("\n")
+  // The refusal is a teaching message, not campaign bookkeeping: it states the
+  // boundary ("is not a mode of this tool"), names the sibling door, and carries
+  // no internal tracker id (the "RETIRED" wording was removed from user-facing
+  // strings — see script/m13/verify-analyze-handler.ts).
   check(
     "bb_analyze REFUSES the retired `callees` mode and names bb_graph",
-    retiredRes.isError === true && retiredText.includes("bb_graph") && retiredText.includes("RETIRED"),
+    retiredRes.isError === true && retiredText.includes("bb_graph") && retiredText.includes("is not a mode of this tool") && !/ANLZ-016|RETIRED/.test(retiredText),
     retiredText.slice(0, 200),
   )
 
