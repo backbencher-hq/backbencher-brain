@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "126d659b127dfc7b70bb6a84b08fac02466ba9588a25fe481d81af52008d6046",
-    "sealedAt": "2026-12-19T13:10:12.000Z"
+    "contentSha256": "97114ac645506d9de599f78e0096b38f6318e8fd46e5fa8156fe67c22b9809a8",
+    "sealedAt": "2026-12-19T13:15:13.000Z"
   },
   "checks": [
     {
@@ -12,8 +12,8 @@
       "status": "pass"
     },
     {
-      "description": "parse-success floor for P3D-Legacy:vb: 56.75% of 400 files carry an ERROR node or a MISSING token (floor unpinned)",
-      "detail": "files=400 ERROR=37 MISSING=205 either=227 damaged-lines median=12 max=596 digest=f82256b4977ec9ce verdict=pinned",
+      "description": "parse-success floor for P3D-Legacy:vb: 56.75% of 400 files carry an ERROR node or a MISSING token (floor 56.75)",
+      "detail": "files=400 ERROR=37 MISSING=205 either=227 damaged-lines median=12 max=596 digest=f82256b4977ec9ce verdict=pass",
       "id": "M14.0.F10.P3D-Legacy:vb",
       "status": "pass"
     },
@@ -234,8 +234,8 @@
       "status": "pass"
     },
     {
-      "description": "parse-success floor for tf-aws-components:hcl: 0% of 400 files carry an ERROR node or a MISSING token (floor unpinned)",
-      "detail": "files=400 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=bbc15f835c4cff3f verdict=pinned",
+      "description": "parse-success floor for tf-aws-components:hcl: 0% of 400 files carry an ERROR node or a MISSING token (floor 0)",
+      "detail": "files=400 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=bbc15f835c4cff3f verdict=pass",
       "id": "M14.0.F10.tf-aws-components:hcl",
       "status": "pass"
     },
@@ -324,14 +324,14 @@
       "status": "pass"
     },
     {
-      "description": "parse-success floor for DISMTools:vb: 17.25% of 400 files carry an ERROR node or a MISSING token (floor unpinned)",
-      "detail": "files=400 ERROR=38 MISSING=36 either=69 damaged-lines median=2 max=726 digest=efbc592fceefa1fa verdict=pinned",
+      "description": "parse-success floor for DISMTools:vb: 17.25% of 400 files carry an ERROR node or a MISSING token (floor 17.25)",
+      "detail": "files=400 ERROR=38 MISSING=36 either=69 damaged-lines median=2 max=726 digest=efbc592fceefa1fa verdict=pass",
       "id": "M14.0.F10.DISMTools:vb",
       "status": "pass"
     },
     {
-      "description": "parse-success floor for plack:perl: 0% of 231 files carry an ERROR node or a MISSING token (floor unpinned)",
-      "detail": "files=231 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=742fe6415e193ca6 verdict=pinned",
+      "description": "parse-success floor for plack:perl: 0% of 231 files carry an ERROR node or a MISSING token (floor 0)",
+      "detail": "files=231 ERROR=0 MISSING=0 either=0 damaged-lines median=0 max=0 digest=742fe6415e193ca6 verdict=pass",
       "id": "M14.0.F10.plack:perl",
       "status": "pass"
     },
@@ -523,8 +523,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "bfca944675adde3b6bfa99416b1979b2a8d8d620",
-  "committedAt": "2026-12-19T08:10:12-05:00",
+  "commit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+  "committedAt": "2026-12-19T08:15:13-05:00",
   "corpusPins": {
     "Clyde": "8fec41dd6ee03f863643aa958425c8bb4a6673ae",
     "DISMTools": "dc802e665c964bbc86dc800775e7d0826cd82d58",
@@ -592,7 +592,7 @@
     "zls": "3df042851351abdcfcdab9e133f3e144fe37b783"
   },
   "data": {
-    "atCommit": "bfca944675adde3b6bfa99416b1979b2a8d8d620",
+    "atCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
     "baseline": "validation/m14/parse-success-baseline.json",
     "failures": 0,
     "improved": 0,
@@ -742,12 +742,12 @@
         "lang": "vb",
         "missPct": 51.25,
         "missingFiles": 205,
-        "pinnedEitherPct": null,
+        "pinnedEitherPct": 56.75,
         "repo": "P3D-Legacy",
         "repoPin": "e9342bb651fb7284e33e8a41d1406b21fb9646f3",
         "sampleDigest": "f82256b4977ec9ce",
         "sampleLimit": 400,
-        "verdict": "pinned",
+        "verdict": "pass",
         "which": "primary"
       },
       {
@@ -3174,12 +3174,12 @@
         "lang": "hcl",
         "missPct": 0,
         "missingFiles": 0,
-        "pinnedEitherPct": null,
+        "pinnedEitherPct": 0,
         "repo": "tf-aws-components",
         "repoPin": "1f74a966a0b40ce7e5cae5baec690e5356cf46b8",
         "sampleDigest": "bbc15f835c4cff3f",
         "sampleLimit": 400,
-        "verdict": "pinned",
+        "verdict": "pass",
         "which": "primary"
       },
       {
@@ -4090,12 +4090,12 @@
         "lang": "vb",
         "missPct": 9,
         "missingFiles": 36,
-        "pinnedEitherPct": null,
+        "pinnedEitherPct": 17.25,
         "repo": "DISMTools",
         "repoPin": "dc802e665c964bbc86dc800775e7d0826cd82d58",
         "sampleDigest": "efbc592fceefa1fa",
         "sampleLimit": 400,
-        "verdict": "pinned",
+        "verdict": "pass",
         "which": "second"
       },
       {
@@ -4150,12 +4150,12 @@
         "lang": "perl",
         "missPct": 0,
         "missingFiles": 0,
-        "pinnedEitherPct": null,
+        "pinnedEitherPct": 0,
         "repo": "plack",
         "repoPin": null,
         "sampleDigest": "742fe6415e193ca6",
         "sampleLimit": 400,
-        "verdict": "pinned",
+        "verdict": "pass",
         "which": "second"
       },
       {
@@ -5924,8 +5924,8 @@
       "description": "The rate is the full production-routed surface, so the c figure includes plain C headers and the cpp figure includes the headers production sniffs as C++. The per-extension split is recorded beside every row so these reconcile with the .c-only census in reviews/m49-w17-parse-success-census.md."
     }
   ],
-  "regeneratedAt": "2026-12-19T08:10:12-05:00",
-  "regeneratedAtCommit": "bfca944675adde3b6bfa99416b1979b2a8d8d620",
+  "regeneratedAt": "2026-12-19T08:15:13-05:00",
+  "regeneratedAtCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "corpus parse-success floor — how much of each corpus the pinned grammar can parse"

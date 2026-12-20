@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "89243169ca54f59ef5c674924513b75376065dc53c795a097960bb4f272144be",
-    "sealedAt": "2026-12-18T05:17:59.000Z"
+    "contentSha256": "c3bb23a44ab70ac34431e9e98d3c89849ada78b2f121805b5c854b5d6ce81e97",
+    "sealedAt": "2026-12-19T13:15:13.000Z"
   },
   "checks": [
     {
@@ -12,8 +12,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
-  "committedAt": "2026-12-18T00:17:59-05:00",
+  "commit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+  "committedAt": "2026-12-19T08:15:13-05:00",
   "data": {
     "failures": []
   },
@@ -30,8 +30,8 @@
       "description": "the seam languages are asserted as a LIST plus a symbol floor (a probe name for svelte, any symbol for json): this proves each language is indexed and persisted, not that every construct in it is extracted — the per-language F3 fixtures carry that"
     }
   ],
-  "regeneratedAt": "2026-12-18T00:17:59-05:00",
-  "regeneratedAtCommit": "70c81528ed5c3d5e4786fe21e85dd9bb9069e5b9",
+  "regeneratedAt": "2026-12-19T08:15:13-05:00",
+  "regeneratedAtCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Web-cluster e2e gate"

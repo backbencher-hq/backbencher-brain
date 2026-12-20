@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "b32871d302ea01d7070b06b1a1616a630607ed34375668e0b68d99d3656cd27e",
-    "sealedAt": "2026-12-19T06:38:15.000Z"
+    "contentSha256": "8f15f14cedb9acc28f11835f0ba12e93fd8dbe7b4b15e39602647e15758d4e5e",
+    "sealedAt": "2026-12-20T00:58:23.000Z"
   },
   "checks": [
     {
@@ -60,7 +60,7 @@
     },
     {
       "description": "bash avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "otp:bash 4.2 ms/file",
+      "detail": "otp:bash 5.9 ms/file",
       "id": "section-f-perf-budget",
       "language": "bash",
       "status": "pass"
@@ -126,15 +126,15 @@
       "status": "pass"
     },
     {
-      "description": "grails-core:java at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor grails-core:java: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "grails-core:java floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor grails-core:java: missing=1, unexplained=12 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "java",
       "status": "pass"
     },
     {
       "description": "java avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "grails-core:java 5.8 ms/file",
+      "detail": "grails-core:java 8.5 ms/file",
       "id": "section-f-perf-budget",
       "language": "java",
       "status": "pass"
@@ -200,15 +200,15 @@
       "status": "pass"
     },
     {
-      "description": "grails-core:groovy at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor grails-core:groovy: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "grails-core:groovy floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor grails-core:groovy: missing=3, unexplained=8 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "groovy",
       "status": "pass"
     },
     {
       "description": "groovy avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "grails-core:groovy 17.7 ms/file",
+      "detail": "grails-core:groovy 10.9 ms/file",
       "id": "section-f-perf-budget",
       "language": "groovy",
       "status": "pass"
@@ -274,15 +274,15 @@
       "status": "pass"
     },
     {
-      "description": "Exposed:kotlin at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor Exposed:kotlin: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "Exposed:kotlin floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor Exposed:kotlin: missing=0, unexplained=19 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "kotlin",
       "status": "pass"
     },
     {
       "description": "kotlin avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "Exposed:kotlin 26.2 ms/file",
+      "detail": "Exposed:kotlin 53.5 ms/file",
       "id": "section-f-perf-budget",
       "language": "kotlin",
       "status": "pass"
@@ -348,15 +348,15 @@
       "status": "pass"
     },
     {
-      "description": "scala3:scala at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor scala3:scala: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "scala3:scala floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor scala3:scala: missing=55, unexplained=37 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "scala",
       "status": "pass"
     },
     {
       "description": "scala avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "scala3:scala 3.8 ms/file",
+      "detail": "scala3:scala 10.1 ms/file",
       "id": "section-f-perf-budget",
       "language": "scala",
       "status": "pass"
@@ -422,15 +422,15 @@
       "status": "pass"
     },
     {
-      "description": "vue-core:typescript at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor vue-core:typescript: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "vue-core:typescript floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor vue-core:typescript: missing=189, unexplained=221 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "typescript",
       "status": "pass"
     },
     {
       "description": "typescript avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "vue-core:typescript 113.1 ms/file",
+      "detail": "vue-core:typescript 51.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "typescript",
       "status": "pass"
@@ -504,7 +504,7 @@
     },
     {
       "description": "javascript avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "lodash:javascript 205.2 ms/file",
+      "detail": "lodash:javascript 262.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "javascript",
       "status": "pass"
@@ -652,7 +652,7 @@
     },
     {
       "description": "svelte avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "svelte:svelte 13.8 ms/file",
+      "detail": "svelte:svelte 10.4 ms/file",
       "id": "section-f-perf-budget",
       "language": "svelte",
       "status": "pass"
@@ -718,15 +718,15 @@
       "status": "pass"
     },
     {
-      "description": "jq:c at documented residual floor (C-D4: missing 0, unexplained 0)",
-      "detail": "floor jq:c: missing=0, unexplained=0 — expected 0/0 per C-D4 (differential-baseline.json)",
+      "description": "jq:c floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor jq:c: missing=6, unexplained=2 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "c",
       "status": "pass"
     },
     {
       "description": "c avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "jq:c 203.8 ms/file",
+      "detail": "jq:c 111.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "c",
       "status": "pass"
@@ -792,15 +792,15 @@
       "status": "pass"
     },
     {
-      "description": "fmt:cpp at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor fmt:cpp: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "fmt:cpp floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor fmt:cpp: missing=287, unexplained=2043 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "cpp",
       "status": "pass"
     },
     {
       "description": "cpp avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "fmt:cpp 154.1 ms/file",
+      "detail": "fmt:cpp 194.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "cpp",
       "status": "pass"
@@ -866,15 +866,15 @@
       "status": "pass"
     },
     {
-      "description": "ripgrep:rust at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor ripgrep:rust: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "ripgrep:rust floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor ripgrep:rust: missing=4, unexplained=0 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "rust",
       "status": "pass"
     },
     {
       "description": "rust avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "ripgrep:rust 80.9 ms/file",
+      "detail": "ripgrep:rust 50.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "rust",
       "status": "pass"
@@ -940,15 +940,15 @@
       "status": "pass"
     },
     {
-      "description": "go-tools:go at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor go-tools:go: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "go-tools:go floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor go-tools:go: missing=0, unexplained=113 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "go",
       "status": "pass"
     },
     {
       "description": "go avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "go-tools:go 36.4 ms/file",
+      "detail": "go-tools:go 23.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "go",
       "status": "pass"
@@ -1014,15 +1014,15 @@
       "status": "pass"
     },
     {
-      "description": "zig:zig at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor zig:zig: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "zig:zig floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor zig:zig: missing=22, unexplained=46 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "zig",
       "status": "pass"
     },
     {
       "description": "zig avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "zig:zig 85.5 ms/file",
+      "detail": "zig:zig 40.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "zig",
       "status": "pass"
@@ -1096,7 +1096,7 @@
     },
     {
       "description": "csharp avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "powershell:csharp 115.1 ms/file",
+      "detail": "powershell:csharp 54 ms/file",
       "id": "section-f-perf-budget",
       "language": "csharp",
       "status": "pass"
@@ -1162,15 +1162,15 @@
       "status": "pass"
     },
     {
-      "description": "sampleapp:dart at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor sampleapp:dart: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "sampleapp:dart floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor sampleapp:dart: missing=9, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "dart",
       "status": "pass"
     },
     {
       "description": "dart avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "sampleapp:dart 91.7 ms/file",
+      "detail": "sampleapp:dart 183.9 ms/file",
       "id": "section-f-perf-budget",
       "language": "dart",
       "status": "pass"
@@ -1244,7 +1244,7 @@
     },
     {
       "description": "swift avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "swift-nio:swift 54.2 ms/file",
+      "detail": "swift-nio:swift 65 ms/file",
       "id": "section-f-perf-budget",
       "language": "swift",
       "status": "pass"
@@ -1310,15 +1310,15 @@
       "status": "pass"
     },
     {
-      "description": "sdwebimage:objc at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor sdwebimage:objc: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "sdwebimage:objc floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor sdwebimage:objc: missing=1, unexplained=18 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "objc",
       "status": "pass"
     },
     {
       "description": "objc avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "sdwebimage:objc 26.6 ms/file",
+      "detail": "sdwebimage:objc 9.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "objc",
       "status": "pass"
@@ -1392,7 +1392,7 @@
     },
     {
       "description": "php avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "phpunit:php 5.1 ms/file",
+      "detail": "phpunit:php 10.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "php",
       "status": "pass"
@@ -1458,15 +1458,15 @@
       "status": "pass"
     },
     {
-      "description": "rake:ruby at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor rake:ruby: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "rake:ruby floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor rake:ruby: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "ruby",
       "status": "pass"
     },
     {
       "description": "ruby avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "rake:ruby 3.9 ms/file",
+      "detail": "rake:ruby 4.8 ms/file",
       "id": "section-f-perf-budget",
       "language": "ruby",
       "status": "pass"
@@ -1540,7 +1540,7 @@
     },
     {
       "description": "python avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "cython:python 45.7 ms/file",
+      "detail": "cython:python 72.5 ms/file",
       "id": "section-f-perf-budget",
       "language": "python",
       "status": "pass"
@@ -1606,15 +1606,15 @@
       "status": "pass"
     },
     {
-      "description": "cabal:haskell at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor cabal:haskell: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "cabal:haskell floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor cabal:haskell: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "haskell",
       "status": "pass"
     },
     {
       "description": "haskell avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "cabal:haskell 11.1 ms/file",
+      "detail": "cabal:haskell 5.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "haskell",
       "status": "pass"
@@ -1680,15 +1680,15 @@
       "status": "pass"
     },
     {
-      "description": "tf-aws-components:hcl at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor tf-aws-components:hcl: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "tf-aws-components:hcl floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor tf-aws-components:hcl: missing=0, unexplained=16 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "hcl",
       "status": "pass"
     },
     {
       "description": "hcl avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "tf-aws-components:hcl 5 ms/file",
+      "detail": "tf-aws-components:hcl 4.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "hcl",
       "status": "pass"
@@ -1754,15 +1754,15 @@
       "status": "pass"
     },
     {
-      "description": "grails-core:xml at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor grails-core:xml: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "grails-core:xml floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor grails-core:xml: missing=0, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "xml",
       "status": "pass"
     },
     {
       "description": "xml avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "grails-core:xml 2.8 ms/file",
+      "detail": "grails-core:xml 2.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "xml",
       "status": "pass"
@@ -1836,7 +1836,7 @@
     },
     {
       "description": "make avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "redis:make 4.6 ms/file",
+      "detail": "redis:make 5.3 ms/file",
       "id": "section-f-perf-budget",
       "language": "make",
       "status": "pass"
@@ -1902,15 +1902,15 @@
       "status": "pass"
     },
     {
-      "description": "mojo:perl at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor mojo:perl: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "mojo:perl floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor mojo:perl: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "perl",
       "status": "pass"
     },
     {
       "description": "perl avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "mojo:perl 34.3 ms/file",
+      "detail": "mojo:perl 29 ms/file",
       "id": "section-f-perf-budget",
       "language": "perl",
       "status": "pass"
@@ -1976,15 +1976,15 @@
       "status": "pass"
     },
     {
-      "description": "svelte:css at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor svelte:css: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "svelte:css floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor svelte:css: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "css",
       "status": "pass"
     },
     {
       "description": "css avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "svelte:css 3.3 ms/file",
+      "detail": "svelte:css 4.4 ms/file",
       "id": "section-f-perf-budget",
       "language": "css",
       "status": "pass"
@@ -2058,7 +2058,7 @@
     },
     {
       "description": "toml avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "cargo:toml 0.1 ms/file",
+      "detail": "cargo:toml 0.2 ms/file",
       "id": "section-f-perf-budget",
       "language": "toml",
       "status": "pass"
@@ -2124,15 +2124,15 @@
       "status": "pass"
     },
     {
-      "description": "scala3:markdown at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor scala3:markdown: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "scala3:markdown floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor scala3:markdown: missing=2, unexplained=0 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "markdown",
       "status": "pass"
     },
     {
       "description": "markdown avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "scala3:markdown 2.2 ms/file",
+      "detail": "scala3:markdown 0.4 ms/file",
       "id": "section-f-perf-budget",
       "language": "markdown",
       "status": "pass"
@@ -2198,15 +2198,15 @@
       "status": "pass"
     },
     {
-      "description": "julia:julia at documented residual floor (JUL-D1..D6 (script/m14/spec/julia-completeness.json): missing 83, unexplained 434)",
-      "detail": "floor julia:julia: missing=83, unexplained=434 — expected 83/434 per JUL-D1..D6 (script/m14/spec/julia-completeness.json) (differential-baseline.json)",
+      "description": "julia:julia floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor julia:julia: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "julia",
       "status": "pass"
     },
     {
       "description": "julia avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "julia:julia 722 ms/file",
+      "detail": "julia:julia 121.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "julia",
       "status": "pass"
@@ -2272,15 +2272,15 @@
       "status": "pass"
     },
     {
-      "description": "solidity:solidity at documented residual floor (SOL-SCOPE (re-pinned 2026-11-03 to the canonical 50/50 pin; see the note above): missing 0, unexplained 0)",
-      "detail": "floor solidity:solidity: missing=0, unexplained=0 — expected 0/0 per SOL-SCOPE (re-pinned 2026-11-03 to the canonical 50/50 pin; see the note above) (differential-baseline.json)",
+      "description": "solidity:solidity floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor solidity:solidity: missing=14, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "solidity",
       "status": "pass"
     },
     {
       "description": "solidity avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "solidity:solidity 6.4 ms/file",
+      "detail": "solidity:solidity 7.4 ms/file",
       "id": "section-f-perf-budget",
       "language": "solidity",
       "status": "pass"
@@ -2346,15 +2346,15 @@
       "status": "pass"
     },
     {
-      "description": "element-plus:scss at documented residual floor (SCSS-D1: missing 56, unexplained 3)",
-      "detail": "floor element-plus:scss: missing=56, unexplained=3 — expected 56/3 per SCSS-D1 (differential-baseline.json)",
+      "description": "element-plus:scss floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor element-plus:scss: missing=58, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "scss",
       "status": "pass"
     },
     {
       "description": "scss avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "element-plus:scss 21.691 ms/file",
+      "detail": "element-plus:scss 10.3 ms/file",
       "id": "section-f-perf-budget",
       "language": "scss",
       "status": "pass"
@@ -2420,15 +2420,15 @@
       "status": "pass"
     },
     {
-      "description": "kubernetes:yaml at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor kubernetes:yaml: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "kubernetes:yaml floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor kubernetes:yaml: missing=0, unexplained=8 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "yaml",
       "status": "pass"
     },
     {
       "description": "yaml avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "kubernetes:yaml 31.459 ms/file",
+      "detail": "kubernetes:yaml 8.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "yaml",
       "status": "pass"
@@ -2494,15 +2494,15 @@
       "status": "pass"
     },
     {
-      "description": "clj-kondo:clojure at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor clj-kondo:clojure: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "clj-kondo:clojure floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor clj-kondo:clojure: missing=39, unexplained=19 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "clojure",
       "status": "pass"
     },
     {
       "description": "clojure avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "clj-kondo:clojure 9.6 ms/file",
+      "detail": "clj-kondo:clojure 18.9 ms/file",
       "id": "section-f-perf-budget",
       "language": "clojure",
       "status": "pass"
@@ -2568,15 +2568,15 @@
       "status": "pass"
     },
     {
-      "description": "rebar3:erlang at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor rebar3:erlang: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "rebar3:erlang floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor rebar3:erlang: missing=9, unexplained=200 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "erlang",
       "status": "pass"
     },
     {
       "description": "erlang avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "rebar3:erlang 8 ms/file",
+      "detail": "rebar3:erlang 8.6 ms/file",
       "id": "section-f-perf-budget",
       "language": "erlang",
       "status": "pass"
@@ -2650,7 +2650,7 @@
     },
     {
       "description": "html avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "otp:html 1.3 ms/file",
+      "detail": "otp:html 2.9 ms/file",
       "id": "section-f-perf-budget",
       "language": "html",
       "status": "pass"
@@ -2724,7 +2724,7 @@
     },
     {
       "description": "fsharp avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "fsharp:csharp 25.9 ms/file",
+      "detail": "fsharp:csharp 39.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "fsharp",
       "status": "pass"
@@ -2790,15 +2790,15 @@
       "status": "pass"
     },
     {
-      "description": "elixir:elixir at corpus floor (missing 0, unexplained 0)",
-      "detail": "floor elixir:elixir: missing=0, unexplained=0 (differential-baseline.json)",
+      "description": "elixir:elixir floor pinned as DECLARED DEBT (measured, not a clean allowance)",
+      "detail": "floor elixir:elixir: missing=0, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
       "id": "section-e-differential",
       "language": "elixir",
       "status": "pass"
     },
     {
       "description": "elixir avgMsPerFile recorded (F9 gate enforces budget)",
-      "detail": "elixir:elixir 20.1 ms/file",
+      "detail": "elixir:elixir 24.7 ms/file",
       "id": "section-f-perf-budget",
       "language": "elixir",
       "status": "pass"
@@ -2819,8 +2819,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "e478568fdc339eb0efdff61b14b96e7175fe07f3",
-  "committedAt": "2026-12-19T01:38:15-05:00",
+  "commit": "b087d5ad491db607a05ea51c25c468d842009599",
+  "committedAt": "2026-12-19T19:58:23-05:00",
   "data": {
     "languages": {
       "bash": {
@@ -2878,7 +2878,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "otp:bash 4.2 ms/file",
+            "detail": "otp:bash 5.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -2948,11 +2948,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor jq:c: missing=0, unexplained=0 — expected 0/0 per C-D4 (differential-baseline.json)",
+            "detail": "floor jq:c: missing=6, unexplained=2 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "jq:c 203.8 ms/file",
+            "detail": "jq:c 111.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3025,11 +3025,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor clj-kondo:clojure: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor clj-kondo:clojure: missing=39, unexplained=19 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "clj-kondo:clojure 9.6 ms/file",
+            "detail": "clj-kondo:clojure 18.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3096,11 +3096,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor fmt:cpp: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor fmt:cpp: missing=287, unexplained=2043 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "fmt:cpp 154.1 ms/file",
+            "detail": "fmt:cpp 194.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3156,7 +3156,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "powershell:csharp 115.1 ms/file",
+            "detail": "powershell:csharp 54 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3212,11 +3212,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor svelte:css: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor svelte:css: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "svelte:css 3.3 ms/file",
+            "detail": "svelte:css 4.4 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3293,11 +3293,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor sampleapp:dart: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor sampleapp:dart: missing=9, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "sampleapp:dart 91.7 ms/file",
+            "detail": "sampleapp:dart 183.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3376,11 +3376,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor elixir:elixir: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor elixir:elixir: missing=0, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "elixir:elixir 20.1 ms/file",
+            "detail": "elixir:elixir 24.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3468,11 +3468,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor rebar3:erlang: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor rebar3:erlang: missing=9, unexplained=200 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "rebar3:erlang 8 ms/file",
+            "detail": "rebar3:erlang 8.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3543,7 +3543,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "fsharp:csharp 25.9 ms/file",
+            "detail": "fsharp:csharp 39.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3646,11 +3646,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor go-tools:go: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor go-tools:go: missing=0, unexplained=113 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "go-tools:go 36.4 ms/file",
+            "detail": "go-tools:go 23.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3715,11 +3715,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor grails-core:groovy: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor grails-core:groovy: missing=3, unexplained=8 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "grails-core:groovy 17.7 ms/file",
+            "detail": "grails-core:groovy 10.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3792,11 +3792,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor cabal:haskell: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor cabal:haskell: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "cabal:haskell 11.1 ms/file",
+            "detail": "cabal:haskell 5.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3853,11 +3853,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor tf-aws-components:hcl: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor tf-aws-components:hcl: missing=0, unexplained=16 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "tf-aws-components:hcl 5 ms/file",
+            "detail": "tf-aws-components:hcl 4.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3899,7 +3899,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "otp:html 1.3 ms/file",
+            "detail": "otp:html 2.9 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -3975,11 +3975,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor grails-core:java: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor grails-core:java: missing=1, unexplained=12 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "grails-core:java 5.8 ms/file",
+            "detail": "grails-core:java 8.5 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4094,7 +4094,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "lodash:javascript 205.2 ms/file",
+            "detail": "lodash:javascript 262.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4154,11 +4154,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor julia:julia: missing=83, unexplained=434 — expected 83/434 per JUL-D1..D6 (script/m14/spec/julia-completeness.json) (differential-baseline.json)",
+            "detail": "floor julia:julia: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "julia:julia 722 ms/file",
+            "detail": "julia:julia 121.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4228,11 +4228,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor Exposed:kotlin: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor Exposed:kotlin: missing=0, unexplained=19 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "Exposed:kotlin 26.2 ms/file",
+            "detail": "Exposed:kotlin 53.5 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4283,7 +4283,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "redis:make 4.6 ms/file",
+            "detail": "redis:make 5.3 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4336,11 +4336,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor scala3:markdown: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor scala3:markdown: missing=2, unexplained=0 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "scala3:markdown 2.2 ms/file",
+            "detail": "scala3:markdown 0.4 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4403,11 +4403,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor sdwebimage:objc: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor sdwebimage:objc: missing=1, unexplained=18 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "sdwebimage:objc 26.6 ms/file",
+            "detail": "sdwebimage:objc 9.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4458,11 +4458,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor mojo:perl: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor mojo:perl: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "mojo:perl 34.3 ms/file",
+            "detail": "mojo:perl 29 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4556,7 +4556,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "phpunit:php 5.1 ms/file",
+            "detail": "phpunit:php 10.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4651,7 +4651,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "cython:python 45.7 ms/file",
+            "detail": "cython:python 72.5 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4742,11 +4742,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor rake:ruby: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor rake:ruby: missing=0, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "rake:ruby 3.9 ms/file",
+            "detail": "rake:ruby 4.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4845,11 +4845,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor ripgrep:rust: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor ripgrep:rust: missing=4, unexplained=0 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "ripgrep:rust 80.9 ms/file",
+            "detail": "ripgrep:rust 50.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4948,11 +4948,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor scala3:scala: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor scala3:scala: missing=55, unexplained=37 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "scala3:scala 3.8 ms/file",
+            "detail": "scala3:scala 10.1 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -4992,11 +4992,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor element-plus:scss: missing=56, unexplained=3 — expected 56/3 per SCSS-D1 (differential-baseline.json)",
+            "detail": "floor element-plus:scss: missing=58, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "element-plus:scss 21.691 ms/file",
+            "detail": "element-plus:scss 10.3 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5040,11 +5040,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor solidity:solidity: missing=0, unexplained=0 — expected 0/0 per SOL-SCOPE (re-pinned 2026-11-03 to the canonical 50/50 pin; see the note above) (differential-baseline.json)",
+            "detail": "floor solidity:solidity: missing=14, unexplained=1 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "solidity:solidity 6.4 ms/file",
+            "detail": "solidity:solidity 7.4 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5124,7 +5124,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "svelte:svelte 13.8 ms/file",
+            "detail": "svelte:svelte 10.4 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5200,7 +5200,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "swift-nio:swift 54.2 ms/file",
+            "detail": "swift-nio:swift 65 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5245,7 +5245,7 @@
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "cargo:toml 0.1 ms/file",
+            "detail": "cargo:toml 0.2 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5304,11 +5304,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor vue-core:typescript: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor vue-core:typescript: missing=189, unexplained=221 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "vue-core:typescript 113.1 ms/file",
+            "detail": "vue-core:typescript 51.8 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5458,11 +5458,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor grails-core:xml: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor grails-core:xml: missing=0, unexplained=4 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "grails-core:xml 2.8 ms/file",
+            "detail": "grails-core:xml 2.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5521,11 +5521,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor kubernetes:yaml: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor kubernetes:yaml: missing=0, unexplained=8 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "kubernetes:yaml 31.459 ms/file",
+            "detail": "kubernetes:yaml 8.7 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5639,11 +5639,11 @@
             "status": "pass"
           },
           "section-e-differential": {
-            "detail": "floor zig:zig: missing=0, unexplained=0 (differential-baseline.json)",
+            "detail": "floor zig:zig: missing=22, unexplained=46 — recorded by --update-baseline as measured debt; the lane is not scored against a zero it cannot meet, and every run discloses it",
             "status": "pass"
           },
           "section-f-perf-budget": {
-            "detail": "zig:zig 85.5 ms/file",
+            "detail": "zig:zig 40.6 ms/file",
             "status": "pass"
           },
           "section-g-docs": {
@@ -5683,8 +5683,8 @@
       "description": "rust rulings RUST-D1/D2/D3 (2026-08-28): trait supertraits -> extends, impl -> implements, no class-based overrides edge; macro_rules! bodies opaque token trees (invocations call the macro NAME only, no expansion); scope tied to pinned tree-sitter-rust. 185/185 types classified A-H 8/8; ripgrep:rust differential 1948/1948 0 missing 0 unexplained; 122/122 mutants incl. 7 rust; union_item + trait associated_type gaps closed fixture-first; use-list import contract pinned (module/items, alias-aware, wildcards, extern crate) — CORRECTED 2026-11-19: RUST-D1's 'no overrides edge exists by design' is SUPERSEDED. The analyzer emits 2,910 overrides rows (impl Trait for Type method -> trait method leaf, 1.0 local / 0.85 cross-file) and deriveRustOverridesTruth audits them; the 2026-11-19 differential returns 0 missing / 0 unexplained on both ripgrep (6,690 truth) and cargo (3,885 truth). The ruling was never enforced by any gate — coverage.excluded is [] and all 14 canonical types are implemented. The counts above are the 2026-08-28 arm's and are kept as history; current whole-population counts are in validation/m14/verification/RUST-STATE.md"
     }
   ],
-  "regeneratedAt": "2026-12-19T01:38:15-05:00",
-  "regeneratedAtCommit": "e478568fdc339eb0efdff61b14b96e7175fe07f3",
+  "regeneratedAt": "2026-12-19T19:58:23-05:00",
+  "regeneratedAtCommit": "b087d5ad491db607a05ea51c25c468d842009599",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"

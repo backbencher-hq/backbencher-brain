@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "7c8fd6575bcf5e4019735fe0ec46abb9f2c08b168ef05f733c238b8559521d86",
-    "sealedAt": "2026-12-19T07:43:26.000Z"
+    "contentSha256": "9e6ba0173d581eccf29ccd861c68c7e53266437bbecbd1c8979d42670620ba1f",
+    "sealedAt": "2026-12-19T13:15:13.000Z"
   },
   "checks": [
     {
@@ -13639,8 +13639,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
-  "committedAt": "2026-12-19T02:43:26-05:00",
+  "commit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
+  "committedAt": "2026-12-19T08:15:13-05:00",
   "data": {
     "summary": {
       "caught": 2272,
@@ -27299,8 +27299,8 @@
       "mutant": "zig/test-scope-reads-attributed-to-global"
     }
   ],
-  "regeneratedAt": "2026-12-19T02:43:26-05:00",
-  "regeneratedAtCommit": "587f9f7dc2b3a957115e6abe1f4df1099f89e7f4",
+  "regeneratedAt": "2026-12-19T08:15:13-05:00",
+  "regeneratedAtCommit": "e191253c23eebefc2dccd135a7a77bbb5ed00dd5",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Mutation-testing harness"

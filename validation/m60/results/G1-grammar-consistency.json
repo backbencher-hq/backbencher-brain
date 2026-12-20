@@ -20,10 +20,10 @@
     },
     "rule": "one fact, one owner. Two files with disjoint responsibilities and an enforced cross-check is not drift; two files both claiming to be the version record is."
   },
-  "checkedAt": "2026-12-19T12:52:19.116Z",
+  "checkedAt": "2026-12-19T13:15:50.673Z",
   "survey": {
     "generatedAt": "2026-12-19T07:43:00.300Z",
-    "ageDays": 0.21,
+    "ageDays": 0.23,
     "maxAgeDays": 90
   },
   "pins": {
