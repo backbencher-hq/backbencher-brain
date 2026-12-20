@@ -37,7 +37,21 @@ try {
   const statFiles = await quickAnswer(projectId, "how many files are in this project")
   check("bb_ask file count branch returns count", /\d+ files/.test(statFiles.answer))
 
-  const fallback = await quickAnswer(projectId, "handleRequest")
+  // "handleRequest" IS A SYMBOL NAME IN THIS FIXTURE, so the exact-name route answers it
+  // (commit 9d14047db) and reports `indexed`: the identity comes straight from
+  // `brain_symbol.name`, which is the taxonomy's `indexed` class ("directly persisted from
+  // source, AST, schema or relationship data", docs/M10-EVIDENCE-GOVERNANCE.md) and the
+  // documented behaviour ("exact name lookup, not a similarity claim", docs/BB_ASK.md).
+  // This gate used to call that answer "the semantic path" and demand
+  // `semantic_candidate`; it was actually exercising the exact-name route, so the semantic
+  // path was never tested here at all. Both routes are now pinned as what they are.
+  const exactName = await quickAnswer(projectId, "handleRequest")
+  check("bb_ask exact-name route returns answer", typeof exactName.answer === "string" && exactName.answer.length > 0)
+  check("bb_ask exact-name route carries provenance", !!exactName.provenance && exactName.provenance.evidenceClass !== undefined)
+  check("bb_ask exact-name route evidence class is indexed (identity from brain_symbol.name)", exactName.provenance.evidenceClass === "indexed", exactName.provenance.evidenceClass)
+
+  // A DESCRIPTIVE query — not a symbol name — is what exercises the semantic path.
+  const fallback = await quickAnswer(projectId, "where is the request body handled")
   check("bb_ask semantic path returns answer", typeof fallback.answer === "string" && fallback.answer.length > 0)
   check("bb_ask semantic path carries provenance", !!fallback.provenance && fallback.provenance.evidenceClass !== undefined)
   check("bb_ask semantic path evidence class is semantic_candidate or unknown", ["semantic_candidate", "unknown"].includes(fallback.provenance.evidenceClass), fallback.provenance.evidenceClass)
@@ -64,9 +78,34 @@ try {
   })
   check("detectPatterns orphan rule yields same count as canonical detectOrphans", allPatterns.patterns.length === orphanReport.findings.length,
     `patterns=${allPatterns.patterns.length} orphans=${orphanReport.findings.length}`)
-  const orphanFnPattern = allPatterns.patterns.find((p) => p.type === "orphaned_function")
-  check("detectPatterns orphan rule maps description from canonical finding", !!orphanFnPattern && orphanFnPattern.description === orphanFinding?.description)
-  check("detectPatterns orphan rule maps evidence from canonical finding", !!orphanFnPattern && Array.isArray(orphanFnPattern.evidence))
+  // THE TWO LISTS ARE NOT IN THE SAME ORDER. `detectPatterns` ranks the whole census before
+  // slicing (src/ast/tools.ts: "Rank the whole census, then slice"), while `detectOrphans`
+  // returns discovery order. Taking `.find(orphaned_function)` from each therefore picked two
+  // DIFFERENT orphans — `helper` from the ranked patterns, `python_bridge` from the canonical
+  // findings — and compared their descriptions. The mapping itself was correct; the selection
+  // was not. Match the SAME finding by location and check EVERY orphaned_function row, which is
+  // stronger than the single pair the old check happened to compare.
+  // Rule AND symbol are part of the identity: the fixture has BOTH an `orphaned_file` and an
+  // `orphaned_function` at src/bridge.py:1, so file+line alone collided and compared the
+  // function's description against the file finding's. `detectPatterns` puts the rule in
+  // `type`, the canonical finding in `rule`; the symbol key is `symbol` in both.
+  const locKey = (f: any, rule = f?.rule ?? f?.type): string =>
+    `${String(rule)}:${f?.location?.file}:${f?.location?.line}:${f?.location?.symbol ?? ""}`
+  const canonicalByLoc = new Map<string, any>(orphanReport.findings.map((f: any) => [locKey(f), f]))
+  const orphanFnPatterns = allPatterns.patterns.filter((p: any) => p.type === "orphaned_function")
+  const matched = orphanFnPatterns.filter((p: any) => canonicalByLoc.has(locKey(p)))
+  check("detectPatterns orphan rule yields one pattern per canonical orphaned_function",
+    orphanFnPatterns.length > 0 && matched.length === orphanFnPatterns.length,
+    `patterns=${orphanFnPatterns.length} matched=${matched.length}`)
+  check("detectPatterns orphan rule maps description from canonical finding",
+    matched.length > 0 && matched.every((p: any) => p.description === canonicalByLoc.get(locKey(p))?.description),
+    `matched=${matched.length}`)
+  check("detectPatterns orphan rule maps evidence from canonical finding",
+    matched.length > 0 && matched.every((p: any) => {
+      const c = canonicalByLoc.get(locKey(p))
+      return Array.isArray(p.evidence) && p.evidence.length === (c?.evidence?.length ?? -1)
+    }),
+    `matched=${matched.length}`)
 
   // --- No active obsolete tables in bb_ask / bb_patterns / bb_security paths ---
   const joinGrep = (src: string): boolean => /sentinel_runs|sentinel_findings/.test(src)
