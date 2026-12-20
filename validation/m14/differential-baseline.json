@@ -1,8 +1,8 @@
 {
   "samplePerLang": 60,
   "loadContext": {
-    "loadAvgStart": 3.4,
-    "loadAvgEnd": 3.4,
+    "loadAvgStart": 3.17,
+    "loadAvgEnd": 3.97,
     "sliceCount": 11
   },
   "counts": {
@@ -255,7 +255,7 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 253.5
+        "avgMsPerFile": 325.8
       },
       "sampleSetHash": "494e1b94766e8ade"
     },
@@ -355,15 +355,6 @@
         "avgMsPerFile": null
       }
     },
-    "svelte:javascript": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 7.1
-      },
-      "sampleSetHash": "5509e20ae5f50494"
-    },
     "svelte:typescript": {
       "missing": 0,
       "unexplained": 0,
@@ -413,13 +404,15 @@
       }
     },
     "svelte:svelte": {
-      "missing": 0,
+      "missing": 1,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 16.8
+        "avgMsPerFile": 2.6
       },
-      "sampleSetHash": "320c6a3106242650"
+      "sampleSetHash": "43bfc7e28e7d8213",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
     },
     "grails-core:svelte": {
       "missing": 0,
@@ -1002,27 +995,18 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 111.2
+        "avgMsPerFile": 79.1
       },
-      "sampleSetHash": "191d24c78e4748b9"
-    },
-    "swift-nio:swift": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 54.1
-      },
-      "sampleSetHash": "1594290a5ff72864"
+      "sampleSetHash": "7ddd08303bf057d1"
     },
     "phpunit:php": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 12.6
+        "avgMsPerFile": 7.2
       },
-      "sampleSetHash": "ce74b0f1bf9e89da"
+      "sampleSetHash": "24fdede20b129287"
     },
     "rake:c": {
       "missing": 0,
@@ -1051,20 +1035,20 @@
     "cython:python": {
       "missing": 0,
       "unexplained": 0,
-      "heuristic": 182,
+      "heuristic": 127,
       "perf": {
-        "avgMsPerFile": 22.5
+        "avgMsPerFile": 60.8
       },
-      "sampleSetHash": "cf9503657b11628d"
+      "sampleSetHash": "d44b4e45b381caec"
     },
     "cabal:haskell": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 7.2
+        "avgMsPerFile": 21.8
       },
-      "sampleSetHash": "c66c07fe3bda6f3d"
+      "sampleSetHash": "055f2e121b5fbbd4"
     },
     "jq:python": {
       "missing": 0,
@@ -1095,34 +1079,34 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 36.2
+        "avgMsPerFile": 70.3
       },
-      "sampleSetHash": "676936488c70f183"
+      "sampleSetHash": "ff6eeb46eef5e9d4"
     },
     "phpmyadmin:php": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 28.4
+        "avgMsPerFile": 40.1
       },
-      "sampleSetHash": "ecd2870629c53731"
+      "sampleSetHash": "368b44d5d4e6c29b"
     },
     "rack:ruby": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 8.8
+        "avgMsPerFile": 11.1
       },
-      "sampleSetHash": "1dc4b61bcc155729"
+      "sampleSetHash": "bec502f02c53f6ed"
     },
     "requests:python": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 50,
       "perf": {
-        "avgMsPerFile": 56.2
+        "avgMsPerFile": 46.3
       },
       "sampleSetHash": "e3679fa2131e9b78"
     },
@@ -1131,7 +1115,7 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 42.5
+        "avgMsPerFile": 40.1
       },
       "sampleSetHash": "777ad667448f44e8"
     },
@@ -1140,34 +1124,34 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 5.6
+        "avgMsPerFile": 23.6
       },
-      "sampleSetHash": "13f8825d05114cf8"
+      "sampleSetHash": "cac34f04a7538b23"
     },
     "otp:html": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.2
+        "avgMsPerFile": 3
       },
-      "sampleSetHash": "30e4242514acef78"
+      "sampleSetHash": "435ca129b2b2ed47"
     },
     "cargo:toml": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 0.2
+        "avgMsPerFile": 0.1
       },
-      "sampleSetHash": "3e1cbd0b7601e5b1"
+      "sampleSetHash": "14bde0a95698da76"
     },
     "sqlite:html": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 4.1
+        "avgMsPerFile": 2.3
       },
       "sampleSetHash": "3316e7bdc525d7af"
     },
@@ -1176,7 +1160,7 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 1.6
+        "avgMsPerFile": 1.8
       },
       "sampleSetHash": "c5e515b54f5e915c"
     },
@@ -1185,27 +1169,18 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 17.9
+        "avgMsPerFile": 9.4
       },
-      "sampleSetHash": "c8eb996f9bf9d38a"
-    },
-    "grails-core:xml": {
-      "missing": 0,
-      "unexplained": 0,
-      "heuristic": 0,
-      "perf": {
-        "avgMsPerFile": 3.3
-      },
-      "sampleSetHash": "6af0a0871b0d3981"
+      "sampleSetHash": "755c36b4849ed2fe"
     },
     "terraform:json": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 2.1
+        "avgMsPerFile": 3.9
       },
-      "sampleSetHash": "022593ba369dff00"
+      "sampleSetHash": "0cd85610b2cfa625"
     },
     "redis:make": {
       "missing": 0,
@@ -1218,19 +1193,21 @@
     },
     "duckdb:sql": {
       "missing": 0,
-      "unexplained": 0,
+      "unexplained": 4,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 4.3
+        "avgMsPerFile": 5.2
       },
-      "sampleSetHash": "4e371948746c0831"
+      "sampleSetHash": "2b7523e2a9a08a44",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
     },
     "consul:make": {
       "missing": 0,
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
-        "avgMsPerFile": 2.9
+        "avgMsPerFile": 2.2
       },
       "sampleSetHash": "abac0ebd75471c84"
     },
@@ -1239,38 +1216,797 @@
       "unexplained": 0,
       "heuristic": 0,
       "perf": {
+        "avgMsPerFile": 3
+      },
+      "sampleSetHash": "c702d451a42ba71a"
+    },
+    "element-plus:vue": {
+      "missing": 0,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 10.8
+      },
+      "sampleSetHash": "1fff5343192610ea"
+    },
+    "kubernetes:yaml": {
+      "missing": 0,
+      "unexplained": 6,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 15.8
+      },
+      "sampleSetHash": "4f2c7d08b9c3ab84",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "powershell:powershell": {
+      "missing": 161,
+      "unexplained": 29,
+      "heuristic": 11,
+      "perf": {
+        "avgMsPerFile": 47.3
+      },
+      "sampleSetHash": "5bdec3ed435aa323",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "solidity:solidity": {
+      "missing": 14,
+      "unexplained": 1,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 7.3
+      },
+      "sampleSetHash": "e9708e750546e983",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "vue-core:typescript": {
+      "missing": 189,
+      "unexplained": 221,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 76.5
+      },
+      "sampleSetHash": "771c854fefb7fcdc",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "Exposed:kotlin": {
+      "missing": 2,
+      "unexplained": 4,
+      "heuristic": 134,
+      "perf": {
+        "avgMsPerFile": 76.7
+      },
+      "sampleSetHash": "f4d84013192121f4",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "scala3:scala": {
+      "missing": 94,
+      "unexplained": 16,
+      "heuristic": 55,
+      "perf": {
+        "avgMsPerFile": 15.2
+      },
+      "sampleSetHash": "2767fbe0f2347c04",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "grails-core:java": {
+      "missing": 17,
+      "unexplained": 21,
+      "heuristic": 88,
+      "perf": {
+        "avgMsPerFile": 10.6
+      },
+      "sampleSetHash": "73a1e52d1ca68a6a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "grails-core:groovy": {
+      "missing": 0,
+      "unexplained": 15,
+      "heuristic": 39,
+      "perf": {
+        "avgMsPerFile": 12.4
+      },
+      "sampleSetHash": "1661c49d1d4489aa",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "svelte:css": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 4.5
+      },
+      "sampleSetHash": "43dbbd2690be0a2c",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "gql-graphql-platform:graphql": {
+      "missing": 18,
+      "unexplained": 193,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 42.9
+      },
+      "sampleSetHash": "36493bcc74ff8a2a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "element-plus:scss": {
+      "missing": 58,
+      "unexplained": 4,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 12.4
+      },
+      "sampleSetHash": "09fd97de2a99a550",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "fmt:cpp": {
+      "missing": 286,
+      "unexplained": 2046,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 171.8
+      },
+      "sampleSetHash": "cc978fc36b6019f0",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "sqlite:c": {
+      "missing": 62,
+      "unexplained": 22,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 288.8
+      },
+      "sampleSetHash": "4208fc042688eea4",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "ripgrep:rust": {
+      "missing": 4,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 42.6
+      },
+      "sampleSetHash": "4c955af0d44db231",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "go-tools:go": {
+      "missing": 1,
+      "unexplained": 112,
+      "heuristic": 41,
+      "perf": {
+        "avgMsPerFile": 28.8
+      },
+      "sampleSetHash": "030c34dbb3c5b1e9",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "zig:zig": {
+      "missing": 46,
+      "unexplained": 101,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 29.8
+      },
+      "sampleSetHash": "dce82485a0c7e6b9",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "sampleapp:dart": {
+      "missing": 12,
+      "unexplained": 54,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 184.7
+      },
+      "sampleSetHash": "31863e9c370d2bb1",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "sdwebimage:objc": {
+      "missing": 1,
+      "unexplained": 18,
+      "heuristic": 87,
+      "perf": {
+        "avgMsPerFile": 9.7
+      },
+      "sampleSetHash": "34ae730653481ed1",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "rake:ruby": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 4.7
+      },
+      "sampleSetHash": "0c505b9b4aeda127",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "elixir:elixir": {
+      "missing": 0,
+      "unexplained": 4,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 21.1
+      },
+      "sampleSetHash": "43441a7dd30d8800",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "rebar3:erlang": {
+      "missing": 9,
+      "unexplained": 200,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 9.3
+      },
+      "sampleSetHash": "346c26d74ea36d84",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "clojure:clojure": {
+      "missing": 357,
+      "unexplained": 63,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 38.3
+      },
+      "sampleSetHash": "c114119a1d9833dc",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "Clyde:clean": {
+      "missing": 1,
+      "unexplained": 12,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 14.7
+      },
+      "sampleSetHash": "8e6c387284727dbd",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "fsharp:fsharp": {
+      "missing": 3,
+      "unexplained": 81,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 8.1
+      },
+      "sampleSetHash": "51ed218988a4c59f",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "scala3:markdown": {
+      "missing": 10,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 21.2
+      },
+      "sampleSetHash": "a3f42d43c4b1e04e",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "dplyr:r": {
+      "missing": 31,
+      "unexplained": 5,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 10.7
+      },
+      "sampleSetHash": "d03edb1b1921e704",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    ".corpus-tail/robotics-toolbox-matlab:matlab": {
+      "missing": 834,
+      "unexplained": 94,
+      "heuristic": 816,
+      "perf": {
+        "avgMsPerFile": 14
+      },
+      "sampleSetHash": "b21c90671b755238",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "pb-googleapis:protobuf": {
+      "missing": 0,
+      "unexplained": 328,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 2
+      },
+      "sampleSetHash": "e205890f8d12a61a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    ".corpus-tail/VBA-Web:vba": {
+      "missing": 0,
+      "unexplained": 12,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 14.6
+      },
+      "sampleSetHash": "fbc566714707462f",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "tf-aws-components:hcl": {
+      "missing": 0,
+      "unexplained": 16,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 1.3
+      },
+      "sampleSetHash": "80e2587a6d47a7ed",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "julia:julia": {
+      "missing": 1,
+      "unexplained": 1,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 34.8
+      },
+      "sampleSetHash": "ab6eb3aa54fad598",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "nim:nim": {
+      "missing": 3,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 16.5
+      },
+      "sampleSetHash": "6388bf4196f0a436",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "mojo:perl": {
+      "missing": 0,
+      "unexplained": 1,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 5.3
+      },
+      "sampleSetHash": "7be930ccd5fc1142",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "kong:lua": {
+      "missing": 175,
+      "unexplained": 1219,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 23.8
+      },
+      "sampleSetHash": "bfd0e7df3114f087",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "P3D-Legacy:vb": {
+      "missing": 19,
+      "unexplained": 5,
+      "heuristic": 13,
+      "perf": {
+        "avgMsPerFile": 72.1
+      },
+      "sampleSetHash": "a1c8a3dae38320d1",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "grails-core:xml": {
+      "missing": 0,
+      "unexplained": 4,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 2.8
+      },
+      "sampleSetHash": "22528b10f518c3e5",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "ansible:powershell": {
+      "missing": 162,
+      "unexplained": 56,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 20.4
+      },
+      "sampleSetHash": "8ecb1c63e3d36758",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "element-plus:typescript": {
+      "missing": 59,
+      "unexplained": 84,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 21.3
+      },
+      "sampleSetHash": "115d2d2e7f8989f8",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "kotlinx-coroutines:kotlin": {
+      "missing": 3,
+      "unexplained": 10,
+      "heuristic": 42,
+      "perf": {
+        "avgMsPerFile": 17.9
+      },
+      "sampleSetHash": "ce2dfcda8963115d",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "cats-effect:scala": {
+      "missing": 133,
+      "unexplained": 35,
+      "heuristic": 83,
+      "perf": {
+        "avgMsPerFile": 25.4
+      },
+      "sampleSetHash": "8e07cd86346c004a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "clojure:java": {
+      "missing": 0,
+      "unexplained": 12,
+      "heuristic": 32,
+      "perf": {
+        "avgMsPerFile": 26.8
+      },
+      "sampleSetHash": "90600034a67c8d99",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "geb:groovy": {
+      "missing": 4,
+      "unexplained": 17,
+      "heuristic": 20,
+      "perf": {
+        "avgMsPerFile": 14.7
+      },
+      "sampleSetHash": "79c9f983e2411b3c",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "vue-element-admin:vue": {
+      "missing": 0,
+      "unexplained": 5,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 8.8
+      },
+      "sampleSetHash": "99dbb8982ead4b6c",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "shadcn-svelte:svelte": {
+      "missing": 50,
+      "unexplained": 50,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 11.1
+      },
+      "sampleSetHash": "4b19e54fbca375c0",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "nlohmann-json:cpp": {
+      "missing": 20,
+      "unexplained": 44,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 19.3
+      },
+      "sampleSetHash": "5f1b2d74e86ad2e2",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "jq:c": {
+      "missing": 6,
+      "unexplained": 2,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 104
+      },
+      "sampleSetHash": "2b743b65d0eac283",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "cargo:rust": {
+      "missing": 22,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 37
+      },
+      "sampleSetHash": "e4c8cc179926f95d",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "terraform:go": {
+      "missing": 0,
+      "unexplained": 209,
+      "heuristic": 117,
+      "perf": {
+        "avgMsPerFile": 90.3
+      },
+      "sampleSetHash": "1793e552ac2aa74d",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "zls:zig": {
+      "missing": 282,
+      "unexplained": 54,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 111.3
+      },
+      "sampleSetHash": "ea3c1f966888e23a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "dart-http:dart": {
+      "missing": 11,
+      "unexplained": 9,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 23
+      },
+      "sampleSetHash": "549143339f0cfaa9",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "alamofire:swift": {
+      "missing": 79,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 44.9
+      },
+      "sampleSetHash": "4a523db91388d37a",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "afnetworking:objc": {
+      "missing": 5,
+      "unexplained": 38,
+      "heuristic": 263,
+      "perf": {
+        "avgMsPerFile": 11.7
+      },
+      "sampleSetHash": "5350ce62ad870eb8",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "phoenix:elixir": {
+      "missing": 0,
+      "unexplained": 6,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 20.5
+      },
+      "sampleSetHash": "1a7c455c625fe044",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "otp:erlang": {
+      "missing": 30,
+      "unexplained": 125,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 10.6
+      },
+      "sampleSetHash": "593ddf6dcb57d05e",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "clj-kondo:clojure": {
+      "missing": 44,
+      "unexplained": 20,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 15
+      },
+      "sampleSetHash": "93bd5239a044ad6d",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "clean-stdlib:clean": {
+      "missing": 0,
+      "unexplained": 9,
+      "heuristic": 0,
+      "perf": {
         "avgMsPerFile": 6
       },
-      "sampleSetHash": "f736c712d7847f99"
+      "sampleSetHash": "91b3ab9c7fcd5d18",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "FSharp.Data:fsharp": {
+      "missing": 5,
+      "unexplained": 110,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 61.5
+      },
+      "sampleSetHash": "eb130f595cf5269c",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "kubernetes:markdown": {
+      "missing": 434,
+      "unexplained": 4,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 1.8
+      },
+      "sampleSetHash": "e6daa535a3109a5c",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "nim-lang-nimble:nim": {
+      "missing": 1,
+      "unexplained": 2,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 17
+      },
+      "sampleSetHash": "79cdce9529f54de4",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "plack:perl": {
+      "missing": 0,
+      "unexplained": 2,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 9.3
+      },
+      "sampleSetHash": "cb45d9c2215f5851",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "DISMTools:vb": {
+      "missing": 28,
+      "unexplained": 1,
+      "heuristic": 27,
+      "perf": {
+        "avgMsPerFile": 32.8
+      },
+      "sampleSetHash": "2b7f35ae5a8ba30f",
+      "debt": true,
+      "why": "measured debt, NOT a clean allowance: this lane carries its own missing/unexplained rows, so it has no floor to compare against (#870). The numbers are what the pinned sweep measured; the regression gate does not score declared debt, and the row is refreshed by every --update-baseline run."
+    },
+    "svelte:javascript": {
+      "missing": 0,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 24.6
+      },
+      "sampleSetHash": "d2d82c7d30c8b9c7"
+    },
+    "swift-nio:swift": {
+      "missing": 0,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 39.5
+      },
+      "sampleSetHash": "b090aaeb698b54ce"
     }
   },
   "hashes": {
     "grails-core:javascript": "32c4318f0f3db775",
-    "powershell:csharp": "191d24c78e4748b9",
-    "swift-nio:swift": "1594290a5ff72864",
-    "phpunit:php": "ce74b0f1bf9e89da",
-    "cython:python": "cf9503657b11628d",
-    "cabal:haskell": "c66c07fe3bda6f3d",
+    "powershell:csharp": "7ddd08303bf057d1",
+    "phpunit:php": "24fdede20b129287",
+    "cython:python": "d44b4e45b381caec",
+    "cabal:haskell": "055f2e121b5fbbd4",
     "lodash:javascript": "494e1b94766e8ade",
-    "fsharp:csharp": "676936488c70f183",
-    "phpmyadmin:php": "ecd2870629c53731",
-    "rack:ruby": "1dc4b61bcc155729",
+    "fsharp:csharp": "ff6eeb46eef5e9d4",
+    "phpmyadmin:php": "368b44d5d4e6c29b",
+    "rack:ruby": "bec502f02c53f6ed",
     "requests:python": "e3679fa2131e9b78",
     "hledger:haskell": "777ad667448f44e8",
-    "svelte:svelte": "320c6a3106242650",
-    "grails-core:css": "13f8825d05114cf8",
-    "otp:html": "30e4242514acef78",
-    "cargo:toml": "3e1cbd0b7601e5b1",
+    "svelte:svelte": "43bfc7e28e7d8213",
+    "grails-core:css": "cac34f04a7538b23",
+    "otp:html": "435ca129b2b2ed47",
+    "cargo:toml": "14bde0a95698da76",
     "sqlite:html": "3316e7bdc525d7af",
     "ripgrep:toml": "c5e515b54f5e915c",
-    "ansible:yaml": "c8eb996f9bf9d38a",
-    "grails-core:xml": "6af0a0871b0d3981",
-    "terraform:json": "022593ba369dff00",
-    "svelte:javascript": "5509e20ae5f50494",
+    "ansible:yaml": "755c36b4849ed2fe",
+    "terraform:json": "0cd85610b2cfa625",
     "redis:make": "e1b49ce25608c189",
-    "duckdb:sql": "4e371948746c0831",
+    "duckdb:sql": "2b7523e2a9a08a44",
     "consul:make": "abac0ebd75471c84",
-    "otp:bash": "f736c712d7847f99"
+    "otp:bash": "c702d451a42ba71a",
+    "element-plus:vue": "1fff5343192610ea",
+    "svelte:javascript": "d2d82c7d30c8b9c7",
+    "swift-nio:swift": "b090aaeb698b54ce",
+    "kubernetes:yaml": "4f2c7d08b9c3ab84",
+    "powershell:powershell": "5bdec3ed435aa323",
+    "solidity:solidity": "e9708e750546e983",
+    "vue-core:typescript": "771c854fefb7fcdc",
+    "Exposed:kotlin": "f4d84013192121f4",
+    "scala3:scala": "2767fbe0f2347c04",
+    "grails-core:java": "73a1e52d1ca68a6a",
+    "grails-core:groovy": "1661c49d1d4489aa",
+    "svelte:css": "43dbbd2690be0a2c",
+    "gql-graphql-platform:graphql": "36493bcc74ff8a2a",
+    "element-plus:scss": "09fd97de2a99a550",
+    "fmt:cpp": "cc978fc36b6019f0",
+    "sqlite:c": "4208fc042688eea4",
+    "ripgrep:rust": "4c955af0d44db231",
+    "go-tools:go": "030c34dbb3c5b1e9",
+    "zig:zig": "dce82485a0c7e6b9",
+    "sampleapp:dart": "31863e9c370d2bb1",
+    "sdwebimage:objc": "34ae730653481ed1",
+    "rake:ruby": "0c505b9b4aeda127",
+    "elixir:elixir": "43441a7dd30d8800",
+    "rebar3:erlang": "346c26d74ea36d84",
+    "clojure:clojure": "c114119a1d9833dc",
+    "Clyde:clean": "8e6c387284727dbd",
+    "fsharp:fsharp": "51ed218988a4c59f",
+    "scala3:markdown": "a3f42d43c4b1e04e",
+    "dplyr:r": "d03edb1b1921e704",
+    ".corpus-tail/robotics-toolbox-matlab:matlab": "b21c90671b755238",
+    "pb-googleapis:protobuf": "e205890f8d12a61a",
+    ".corpus-tail/VBA-Web:vba": "fbc566714707462f",
+    "tf-aws-components:hcl": "80e2587a6d47a7ed",
+    "julia:julia": "ab6eb3aa54fad598",
+    "nim:nim": "6388bf4196f0a436",
+    "mojo:perl": "7be930ccd5fc1142",
+    "kong:lua": "bfd0e7df3114f087",
+    "P3D-Legacy:vb": "a1c8a3dae38320d1",
+    "grails-core:xml": "22528b10f518c3e5",
+    "ansible:powershell": "8ecb1c63e3d36758",
+    "element-plus:typescript": "115d2d2e7f8989f8",
+    "kotlinx-coroutines:kotlin": "ce2dfcda8963115d",
+    "cats-effect:scala": "8e07cd86346c004a",
+    "clojure:java": "90600034a67c8d99",
+    "geb:groovy": "79c9f983e2411b3c",
+    "vue-element-admin:vue": "99dbb8982ead4b6c",
+    "shadcn-svelte:svelte": "4b19e54fbca375c0",
+    "nlohmann-json:cpp": "5f1b2d74e86ad2e2",
+    "jq:c": "2b743b65d0eac283",
+    "cargo:rust": "e4c8cc179926f95d",
+    "terraform:go": "1793e552ac2aa74d",
+    "zls:zig": "ea3c1f966888e23a",
+    "dart-http:dart": "549143339f0cfaa9",
+    "alamofire:swift": "4a523db91388d37a",
+    "afnetworking:objc": "5350ce62ad870eb8",
+    "phoenix:elixir": "1a7c455c625fe044",
+    "otp:erlang": "593ddf6dcb57d05e",
+    "clj-kondo:clojure": "93bd5239a044ad6d",
+    "clean-stdlib:clean": "91b3ab9c7fcd5d18",
+    "FSharp.Data:fsharp": "eb130f595cf5269c",
+    "kubernetes:markdown": "e6daa535a3109a5c",
+    "nim-lang-nimble:nim": "79cdce9529f54de4",
+    "plack:perl": "cb45d9c2215f5851",
+    "DISMTools:vb": "2b7f35ae5a8ba30f"
   },
   "floorMoves": {
     "solidity:solidity": {
@@ -1496,135 +2232,135 @@
   "measuredNotPinned": {
     "kubernetes:yaml": {
       "missing": 0,
-      "unexplained": 1,
+      "unexplained": 6,
       "heuristic": 0,
-      "sampleSetHash": "02333abebded2a29",
+      "sampleSetHash": "4f2c7d08b9c3ab84",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "powershell:powershell": {
-      "missing": 201,
-      "unexplained": 64,
-      "heuristic": 6,
-      "sampleSetHash": "61f927f4ba30a7d4",
+      "missing": 161,
+      "unexplained": 29,
+      "heuristic": 11,
+      "sampleSetHash": "5bdec3ed435aa323",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "solidity:solidity": {
-      "missing": 26,
-      "unexplained": 0,
+      "missing": 14,
+      "unexplained": 1,
       "heuristic": 0,
-      "sampleSetHash": "c126d83f211ba551",
+      "sampleSetHash": "e9708e750546e983",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "vue-core:typescript": {
-      "missing": 135,
-      "unexplained": 263,
+      "missing": 189,
+      "unexplained": 221,
       "heuristic": 0,
-      "sampleSetHash": "e21813e0a652e54b",
+      "sampleSetHash": "771c854fefb7fcdc",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "Exposed:kotlin": {
-      "missing": 0,
-      "unexplained": 19,
-      "heuristic": 64,
-      "sampleSetHash": "99efd22c7e8b8e9e",
+      "missing": 2,
+      "unexplained": 4,
+      "heuristic": 134,
+      "sampleSetHash": "f4d84013192121f4",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "scala3:scala": {
-      "missing": 117,
-      "unexplained": 45,
-      "heuristic": 59,
-      "sampleSetHash": "5618c3ddb5fc5fde",
+      "missing": 94,
+      "unexplained": 16,
+      "heuristic": 55,
+      "sampleSetHash": "2767fbe0f2347c04",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "grails-core:java": {
-      "missing": 0,
-      "unexplained": 12,
-      "heuristic": 78,
-      "sampleSetHash": "56c16c477bb5f1a8",
+      "missing": 17,
+      "unexplained": 21,
+      "heuristic": 88,
+      "sampleSetHash": "73a1e52d1ca68a6a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "grails-core:groovy": {
-      "missing": 10,
-      "unexplained": 18,
-      "heuristic": 81,
-      "sampleSetHash": "1dec8550e834bf14",
+      "missing": 0,
+      "unexplained": 15,
+      "heuristic": 39,
+      "sampleSetHash": "1661c49d1d4489aa",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
-    "element-plus:vue": {
-      "missing": 0,
-      "unexplained": 5,
+    "svelte:svelte": {
+      "missing": 1,
+      "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "dcdeec11f58d0a29",
+      "sampleSetHash": "43bfc7e28e7d8213",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "svelte:css": {
       "missing": 0,
       "unexplained": 1,
       "heuristic": 0,
-      "sampleSetHash": "1b121338252bac6d",
+      "sampleSetHash": "43dbbd2690be0a2c",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "gql-graphql-platform:graphql": {
-      "missing": 1,
-      "unexplained": 288,
+      "missing": 18,
+      "unexplained": 193,
       "heuristic": 0,
-      "sampleSetHash": "fe5428cd980f704d",
+      "sampleSetHash": "36493bcc74ff8a2a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "element-plus:scss": {
-      "missing": 54,
+      "missing": 58,
       "unexplained": 4,
       "heuristic": 0,
-      "sampleSetHash": "d16c302c4a1c1425",
+      "sampleSetHash": "09fd97de2a99a550",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "fmt:cpp": {
-      "missing": 280,
-      "unexplained": 3503,
+      "missing": 286,
+      "unexplained": 2046,
       "heuristic": 0,
-      "sampleSetHash": "89b51095c4659906",
+      "sampleSetHash": "cc978fc36b6019f0",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "sqlite:c": {
-      "missing": 59,
+      "missing": 62,
       "unexplained": 22,
       "heuristic": 0,
-      "sampleSetHash": "8d49fee19053009f",
+      "sampleSetHash": "4208fc042688eea4",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "ripgrep:rust": {
       "missing": 4,
       "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "455ae55c7b7f6429",
+      "sampleSetHash": "4c955af0d44db231",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "go-tools:go": {
-      "missing": 0,
-      "unexplained": 166,
-      "heuristic": 110,
-      "sampleSetHash": "22261400ac902b8c",
+      "missing": 1,
+      "unexplained": 112,
+      "heuristic": 41,
+      "sampleSetHash": "030c34dbb3c5b1e9",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "zig:zig": {
-      "missing": 124,
-      "unexplained": 30,
+      "missing": 46,
+      "unexplained": 101,
       "heuristic": 0,
-      "sampleSetHash": "9c9ab0632f61a062",
+      "sampleSetHash": "dce82485a0c7e6b9",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "sampleapp:dart": {
-      "missing": 22,
-      "unexplained": 18,
+      "missing": 12,
+      "unexplained": 54,
       "heuristic": 0,
-      "sampleSetHash": "d3a44ef2e039948e",
+      "sampleSetHash": "31863e9c370d2bb1",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "sdwebimage:objc": {
-      "missing": 2,
-      "unexplained": 14,
-      "heuristic": 44,
-      "sampleSetHash": "d4702076681d2ebc",
+      "missing": 1,
+      "unexplained": 18,
+      "heuristic": 87,
+      "sampleSetHash": "34ae730653481ed1",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "rake:ruby": {
@@ -1636,9 +2372,9 @@
     },
     "elixir:elixir": {
       "missing": 0,
-      "unexplained": 1,
+      "unexplained": 4,
       "heuristic": 0,
-      "sampleSetHash": "bec69dcf1976d91e",
+      "sampleSetHash": "43441a7dd30d8800",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "rebar3:erlang": {
@@ -1649,31 +2385,31 @@
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "clojure:clojure": {
-      "missing": 341,
-      "unexplained": 56,
+      "missing": 357,
+      "unexplained": 63,
       "heuristic": 0,
-      "sampleSetHash": "87e6605b3caf3f4b",
+      "sampleSetHash": "c114119a1d9833dc",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "Clyde:clean": {
       "missing": 1,
-      "unexplained": 8,
+      "unexplained": 12,
       "heuristic": 0,
-      "sampleSetHash": "978c5398ef710288",
+      "sampleSetHash": "8e6c387284727dbd",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "fsharp:fsharp": {
       "missing": 3,
-      "unexplained": 84,
+      "unexplained": 81,
       "heuristic": 0,
-      "sampleSetHash": "b74b3757f54c8d87",
+      "sampleSetHash": "51ed218988a4c59f",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "scala3:markdown": {
-      "missing": 17,
+      "missing": 10,
       "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "2efd546b54da03e7",
+      "sampleSetHash": "a3f42d43c4b1e04e",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "dplyr:r": {
@@ -1684,17 +2420,17 @@
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     ".corpus-tail/robotics-toolbox-matlab:matlab": {
-      "missing": 503,
-      "unexplained": 54,
-      "heuristic": 541,
-      "sampleSetHash": "e0150536f16fd3a1",
+      "missing": 834,
+      "unexplained": 94,
+      "heuristic": 816,
+      "sampleSetHash": "b21c90671b755238",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "pb-googleapis:protobuf": {
       "missing": 0,
-      "unexplained": 316,
+      "unexplained": 328,
       "heuristic": 0,
-      "sampleSetHash": "b37fe48cb836737d",
+      "sampleSetHash": "e205890f8d12a61a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     ".corpus-tail/VBA-Web:vba": {
@@ -1706,107 +2442,121 @@
     },
     "tf-aws-components:hcl": {
       "missing": 0,
-      "unexplained": 14,
+      "unexplained": 16,
       "heuristic": 0,
-      "sampleSetHash": "ca2f057b96b5eb41",
+      "sampleSetHash": "80e2587a6d47a7ed",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "julia:julia": {
-      "missing": 2,
-      "unexplained": 0,
+      "missing": 1,
+      "unexplained": 1,
       "heuristic": 0,
-      "sampleSetHash": "d41573c6e32e2f40",
+      "sampleSetHash": "ab6eb3aa54fad598",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "nim:nim": {
-      "missing": 14,
+      "missing": 3,
       "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "1695a3364d1b1a66",
+      "sampleSetHash": "6388bf4196f0a436",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "mojo:perl": {
       "missing": 0,
       "unexplained": 1,
       "heuristic": 0,
-      "sampleSetHash": "b003bfb25d6bced8",
+      "sampleSetHash": "7be930ccd5fc1142",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "kong:lua": {
-      "missing": 112,
-      "unexplained": 1112,
+      "missing": 175,
+      "unexplained": 1219,
       "heuristic": 0,
-      "sampleSetHash": "d74b0587a1d1a728",
+      "sampleSetHash": "bfd0e7df3114f087",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "duckdb:sql": {
+      "missing": 0,
+      "unexplained": 4,
+      "heuristic": 0,
+      "sampleSetHash": "2b7523e2a9a08a44",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "P3D-Legacy:vb": {
-      "missing": 15,
-      "unexplained": 0,
-      "heuristic": 15,
-      "sampleSetHash": "7adce2b2cc3577e0",
+      "missing": 19,
+      "unexplained": 5,
+      "heuristic": 13,
+      "sampleSetHash": "a1c8a3dae38320d1",
+      "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
+    },
+    "grails-core:xml": {
+      "missing": 0,
+      "unexplained": 4,
+      "heuristic": 0,
+      "sampleSetHash": "22528b10f518c3e5",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "ansible:powershell": {
-      "missing": 166,
-      "unexplained": 58,
+      "missing": 162,
+      "unexplained": 56,
       "heuristic": 0,
-      "sampleSetHash": "24b552d98404b4b9",
+      "sampleSetHash": "8ecb1c63e3d36758",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "element-plus:typescript": {
-      "missing": 26,
-      "unexplained": 83,
+      "missing": 59,
+      "unexplained": 84,
       "heuristic": 0,
-      "sampleSetHash": "37fecff50cdcab9d",
+      "sampleSetHash": "115d2d2e7f8989f8",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "kotlinx-coroutines:kotlin": {
-      "missing": 0,
-      "unexplained": 9,
-      "heuristic": 33,
-      "sampleSetHash": "725774b9c080c1f9",
+      "missing": 3,
+      "unexplained": 10,
+      "heuristic": 42,
+      "sampleSetHash": "ce2dfcda8963115d",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "cats-effect:scala": {
-      "missing": 54,
-      "unexplained": 47,
-      "heuristic": 11,
-      "sampleSetHash": "5d91a1d4cdda3587",
+      "missing": 133,
+      "unexplained": 35,
+      "heuristic": 83,
+      "sampleSetHash": "8e07cd86346c004a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "clojure:java": {
       "missing": 0,
       "unexplained": 12,
       "heuristic": 32,
-      "sampleSetHash": "ac031dbf400a8b64",
+      "sampleSetHash": "90600034a67c8d99",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "geb:groovy": {
-      "missing": 3,
+      "missing": 4,
       "unexplained": 17,
-      "heuristic": 17,
-      "sampleSetHash": "3dd8e6f667ee5729",
+      "heuristic": 20,
+      "sampleSetHash": "79c9f983e2411b3c",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "vue-element-admin:vue": {
       "missing": 0,
       "unexplained": 5,
       "heuristic": 0,
-      "sampleSetHash": "ceda7eae9ea97e76",
+      "sampleSetHash": "99dbb8982ead4b6c",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "shadcn-svelte:svelte": {
-      "missing": 54,
-      "unexplained": 54,
+      "missing": 50,
+      "unexplained": 50,
       "heuristic": 0,
-      "sampleSetHash": "8f078f4c44dd4f1e",
+      "sampleSetHash": "4b19e54fbca375c0",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "nlohmann-json:cpp": {
-      "missing": 44,
-      "unexplained": 1084,
+      "missing": 20,
+      "unexplained": 44,
       "heuristic": 0,
-      "sampleSetHash": "c09392397d51d40a",
+      "sampleSetHash": "5f1b2d74e86ad2e2",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "jq:c": {
@@ -1817,73 +2567,73 @@
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "cargo:rust": {
-      "missing": 16,
+      "missing": 22,
       "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "e30905564f8e3cfb",
+      "sampleSetHash": "e4c8cc179926f95d",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "terraform:go": {
       "missing": 0,
-      "unexplained": 190,
-      "heuristic": 109,
-      "sampleSetHash": "61d78be63b60ddce",
+      "unexplained": 209,
+      "heuristic": 117,
+      "sampleSetHash": "1793e552ac2aa74d",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "zls:zig": {
-      "missing": 279,
+      "missing": 282,
       "unexplained": 54,
       "heuristic": 0,
-      "sampleSetHash": "cd0fd5e4cff4f9e9",
+      "sampleSetHash": "ea3c1f966888e23a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "dart-http:dart": {
-      "missing": 8,
-      "unexplained": 8,
+      "missing": 11,
+      "unexplained": 9,
       "heuristic": 0,
-      "sampleSetHash": "5d9794fe11ace7ee",
+      "sampleSetHash": "549143339f0cfaa9",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "alamofire:swift": {
-      "missing": 80,
+      "missing": 79,
       "unexplained": 0,
       "heuristic": 0,
-      "sampleSetHash": "0052e892f6e0d27b",
+      "sampleSetHash": "4a523db91388d37a",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "afnetworking:objc": {
       "missing": 5,
       "unexplained": 38,
-      "heuristic": 240,
-      "sampleSetHash": "4aa9009c06245f41",
+      "heuristic": 263,
+      "sampleSetHash": "5350ce62ad870eb8",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "phoenix:elixir": {
       "missing": 0,
       "unexplained": 6,
       "heuristic": 0,
-      "sampleSetHash": "a6e2d54567244be4",
+      "sampleSetHash": "1a7c455c625fe044",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "otp:erlang": {
-      "missing": 1,
-      "unexplained": 115,
+      "missing": 30,
+      "unexplained": 125,
       "heuristic": 0,
-      "sampleSetHash": "79f6e5b25145f94b",
+      "sampleSetHash": "593ddf6dcb57d05e",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "clj-kondo:clojure": {
-      "missing": 29,
-      "unexplained": 11,
+      "missing": 44,
+      "unexplained": 20,
       "heuristic": 0,
-      "sampleSetHash": "77f9cb487e6aad09",
+      "sampleSetHash": "93bd5239a044ad6d",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "clean-stdlib:clean": {
       "missing": 0,
-      "unexplained": 10,
+      "unexplained": 9,
       "heuristic": 0,
-      "sampleSetHash": "46010f2ff4638aba",
+      "sampleSetHash": "91b3ab9c7fcd5d18",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "FSharp.Data:fsharp": {
@@ -1894,31 +2644,31 @@
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "kubernetes:markdown": {
-      "missing": 397,
-      "unexplained": 5,
+      "missing": 434,
+      "unexplained": 4,
       "heuristic": 0,
-      "sampleSetHash": "298d24cdaea96c05",
+      "sampleSetHash": "e6daa535a3109a5c",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "nim-lang-nimble:nim": {
       "missing": 1,
       "unexplained": 2,
       "heuristic": 0,
-      "sampleSetHash": "78e85e478d4f8eec",
+      "sampleSetHash": "79cdce9529f54de4",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "plack:perl": {
       "missing": 0,
       "unexplained": 2,
       "heuristic": 0,
-      "sampleSetHash": "eb1841d746d82f05",
+      "sampleSetHash": "cb45d9c2215f5851",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     },
     "DISMTools:vb": {
-      "missing": 42,
-      "unexplained": 0,
-      "heuristic": 22,
-      "sampleSetHash": "dd90cf9396efffce",
+      "missing": 28,
+      "unexplained": 1,
+      "heuristic": 27,
+      "sampleSetHash": "2b7f35ae5a8ba30f",
       "why": "measured and NOT pinned: the lane carries its own missing/unexplained rows, so it has no clean allowance to compare against (#870). Debt recorded, not suppressed — it is reported by every run and by the per-lane verdict record."
     }
   }
