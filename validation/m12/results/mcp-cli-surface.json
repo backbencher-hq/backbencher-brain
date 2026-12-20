@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "name": "m12.47-mcp-cli-surface",
-  "passed": false,
+  "passed": true,
   "advertisedLanguages": 45,
-  "corpusFiles": 120,
-  "indexedFiles": 120,
+  "corpusFiles": 121,
+  "indexedFiles": 121,
   "toolCount": 16,
   "capabilities": [
     "indexed",
@@ -33,15 +33,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "c",
@@ -54,15 +51,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "clean",
@@ -75,15 +69,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "clojure",
@@ -96,15 +87,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "cpp",
@@ -117,15 +105,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "csharp",
@@ -138,15 +123,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "css",
@@ -159,15 +141,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "dart",
@@ -180,15 +159,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "elixir",
@@ -201,15 +177,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "erlang",
@@ -222,20 +195,17 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "fsharp",
-      "file": "fsharp/Services.fs",
-      "symbol": "Services",
+      "file": "fsharp/Domain.fs",
+      "symbol": "Domain",
       "line": 1,
       "capabilities": {
         "indexed": true,
@@ -243,15 +213,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "go",
@@ -264,15 +231,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "graphql",
@@ -285,15 +249,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "groovy",
@@ -306,15 +267,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "haskell",
@@ -327,15 +285,30 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
+    },
+    {
+      "language": "hcl",
+      "file": "hcl/Config.hcl",
+      "symbol": "Config",
+      "line": 1,
+      "capabilities": {
+        "indexed": true,
+        "queried": true,
+        "analyzed": true,
+        "documented": true,
+        "migrated": true,
+        "visualized": true,
+        "edited": true,
+        "cli": true,
+        "mcp": true
+      },
+      "errors": []
     },
     {
       "language": "html",
@@ -348,15 +321,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "java",
@@ -369,15 +339,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "javascript",
@@ -390,15 +357,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "json",
@@ -411,15 +375,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "kotlin",
@@ -432,15 +393,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "lua",
@@ -453,15 +411,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "make",
@@ -474,15 +429,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "markdown",
@@ -495,15 +447,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "matlab",
@@ -516,20 +465,17 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "nim",
-      "file": "nim/helpers.nim",
-      "symbol": "helpers",
+      "file": "nim/mac.nim",
+      "symbol": "mac",
       "line": 1,
       "capabilities": {
         "indexed": true,
@@ -537,15 +483,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "objective-c",
@@ -558,15 +501,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "perl",
@@ -579,15 +519,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "php",
@@ -600,15 +537,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "powershell",
@@ -621,36 +555,30 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "python",
       "file": "python/Service.py",
-      "symbol": "logged",
-      "line": 9,
+      "symbol": "Service",
+      "line": 1,
       "capabilities": {
         "indexed": true,
         "queried": true,
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "r",
@@ -663,15 +591,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "ruby",
@@ -684,15 +609,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "rust",
@@ -705,15 +627,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "scala",
@@ -726,15 +645,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "scss",
@@ -747,15 +663,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "sql",
@@ -768,15 +681,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "svelte",
@@ -789,15 +699,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": false,\n    \"truncationReason\": null,\n    \"truncationReasons\": [],\n    \"scope\": \"project\",\n    \"target\": null,\n    \"view\": \"graph\",\n    \"layout\": \"",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "swift",
@@ -810,15 +717,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "toml",
@@ -831,15 +735,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "typescript",
@@ -852,15 +753,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "vue",
@@ -873,19 +771,16 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "xml",
-      "file": "xml/ConditionalSection.xml",
+      "file": "xml/Schema.xsd",
       "symbol": "catalog",
       "line": 2,
       "capabilities": {
@@ -894,15 +789,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "yaml",
@@ -915,15 +807,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     },
     {
       "language": "zig",
@@ -936,15 +825,12 @@
         "analyzed": true,
         "documented": true,
         "migrated": true,
-        "visualized": false,
+        "visualized": true,
         "edited": true,
         "cli": true,
-        "mcp": false
+        "mcp": true
       },
-      "errors": [
-        "handler visualize: {\n  \"summary\": {\n    \"truncated\": true,\n    \"truncationReason\": \"output limits\",\n    \"truncationReasons\": [\n      \"output limits\"\n    ],\n    \"scope\": \"project\",\n    \"target\": null,",
-        "MCP search: No index found for /tmp/bb-m12-surface-1Jfe6m. Run: bb index \"/tmp/bb-m12-surface-1Jfe6m\"."
-      ]
+      "errors": []
     }
   ]
 }

@@ -15,7 +15,7 @@
 // Usage: bun script/m12/verify-m12-surface.ts
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { fileURLToPath } from "node:url"
@@ -35,7 +35,7 @@ const CLI = join(ROOT, "bin/bb")
 // Bun is the evidence-script runtime, but the compiled CLI/MCP contract is
 // explicitly the Node + better-sqlite3 runtime. Never use Bun's execPath here.
 const NODE_RUNTIME = process.env.BB_NODE_RUNTIME ?? "node"
-const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((entry) => !entry.startsWith(".")).sort()
+const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((entry) => !entry.startsWith(".") && statSync(join(FIXTURE_ROOT, entry)).isDirectory()).sort()
 const CAPABILITIES = ["indexed", "queried", "analyzed", "documented", "migrated", "visualized", "edited", "cli", "mcp"] as const
 
 type Capability = (typeof CAPABILITIES)[number]
@@ -52,7 +52,7 @@ function shellText(result: ReturnType<typeof spawnSync>): string { return `${res
 
 const matrix = JSON.parse(readFileSync(MATRIX_FILE, "utf8")) as { advertisedLanguages: number; capabilities: string[]; languages: Array<{ language: string; parser: string }> }
 const matrixLanguages = matrix.languages.map((entry) => entry.language).sort()
-check("published matrix declares 41 languages", matrix.advertisedLanguages === 41)
+check(`published matrix declares ${matrixLanguages.length} languages`, matrix.advertisedLanguages === matrixLanguages.length)
 check("published matrix capability list is complete", CAPABILITIES.every((capability) => matrix.capabilities.includes(capability)))
 check("published matrix matches fixture language set", JSON.stringify(matrixLanguages) === JSON.stringify(LANGUAGES), `matrix=${matrixLanguages.length} fixtures=${LANGUAGES.length}`)
 // The count comes from the CONTRACT, never a literal: this said ten while the registry
@@ -67,7 +67,7 @@ for (const language of LANGUAGES) {
   const source = join(FIXTURE_ROOT, language)
   const target = join(corpus, language)
   mkdirSync(target, { recursive: true })
-  filesByLanguage[language] = readdirSync(source).filter((file) => !file.startsWith("Negative")).sort()
+  filesByLanguage[language] = readdirSync(source).filter((file) => !file.startsWith("Negative") && statSync(join(source, file)).isFile()).sort()
   for (const file of filesByLanguage[language]) copyFileSync(join(source, file), join(target, file))
 }
 const corpusFileCount = Object.values(filesByLanguage).flat().length
@@ -103,7 +103,7 @@ for (const language of LANGUAGES) {
   if (target) targets.set(language, target)
   check(`${language} has an indexed smoke target`, Boolean(target))
 }
-check("indexed target set covers all 41 languages", targets.size === LANGUAGES.length, `${targets.size}/${LANGUAGES.length}`)
+check(`indexed target set covers all ${LANGUAGES.length} languages`, targets.size === LANGUAGES.length, `${targets.size}/${LANGUAGES.length}`)
 
 const surfaceRows: SurfaceRow[] = []
 for (const language of LANGUAGES) {
@@ -135,7 +135,7 @@ for (const language of LANGUAGES) {
 
   const visualize = await handlerCall("bb_visualize", { scope: "project", languages: [language], format: "json", maxNodes: 20, maxLinks: 100 })
   const visualizeJson = safeJson(visualize.text)
-  capabilities.visualized = !visualize.isError && Array.isArray(visualizeJson?.nodes) && visualizeJson?.provenance != null
+  capabilities.visualized = !visualize.isError && Boolean(visualizeJson?.summary) && Array.isArray(visualizeJson?.data?.nodes) && visualizeJson?.data?.provenance != null
   if (!capabilities.visualized) errors.push(`handler visualize: ${visualize.thrown || visualize.text.slice(0, 180)}`)
 
   // A dry-run write is deliberately used: it proves the public mutation path
@@ -156,7 +156,10 @@ for (const language of LANGUAGES) {
 
 // Actual MCP stdio transport: one server process, all language targets, then
 // every public tool once on the same corpus.
-const transport = new StdioClientTransport({ command: NODE_RUNTIME, args: [CLI, "mcp", "--dir", corpus], cwd: ROOT, stderr: "pipe" })
+// StdioClientTransport uses getDefaultEnvironment() (HOME/PATH/...) when env is omitted,
+// which dropped BB_DATA_DIR and made the spawned server look in ~/.bb for an index the
+// gate had just built in its own data dir.
+const transport = new StdioClientTransport({ command: NODE_RUNTIME, args: [CLI, "mcp", "--dir", corpus], cwd: ROOT, stderr: "pipe", env: { ...process.env } as Record<string, string> })
 const client = new Client({ name: "m12-surface-verifier", version: "1.0.0" })
 let mcpConnected = false
 let mcpStructuredErrors = false
@@ -182,7 +185,7 @@ try {
     ["bb_health", {}, (text, error) => !error && /files=\d+ symbols=\d+ relationships=\d+/.test(text)],
     ["bb_patterns", { scope: "orphaned", limit: 2 }, (text, error) => !error && text.length > 0],
     ["bb_security", {}, (text, error) => !error && text.length > 0],
-    ["bb_visualize", { scope: "project", format: "json", maxNodes: 20, maxLinks: 100 }, (text, error) => !error && safeJson(text)?.provenance != null],
+    ["bb_visualize", { scope: "project", format: "json", maxNodes: 20, maxLinks: 100 }, (text, error) => !error && safeJson(text)?.summary != null && safeJson(text)?.data?.provenance != null],
     ["bb_migrate", { symbolName: representative?.symbol ?? "main", targetLanguage: "rust", format: "json" }, (text, error) => !error && Array.isArray(safeJson(text)?.unsupported)],
     ["bb_analyze", { mode: "stats" }, (text, error) => !error && Number(safeJson(text)?.symbols ?? 0) > 0],
     ["bb_doc", { mode: "symbol", target: representative?.symbol ?? "main", format: "json" }, (text, error) => !error && safeJson(text)?.mode === "symbol"],
@@ -241,4 +244,4 @@ if (!allPassed) {
   console.error(`\nM12.47 SURFACE: FAIL (${failures} failures)`)
   process.exit(1)
 }
-console.log("\nM12.47 SURFACE: PASS — 41 languages × 9 capabilities")
+console.log(`\nM12.47 SURFACE: PASS — ${LANGUAGES.length} languages × ${CAPABILITIES.length} capabilities`)

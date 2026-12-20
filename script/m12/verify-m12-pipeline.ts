@@ -12,7 +12,7 @@
 //  5. No analyzer is bypassed by a generic fallback without a documented reason.
 //
 //   bun run script/m12/verify-m12-pipeline.ts
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, readdirSync } from "fs"
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, readdirSync, statSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { getProjectId } from "../../src/cli/index"
@@ -28,8 +28,8 @@ console.log(`runtime: ${process.version} (${typeof Bun !== "undefined" ? "bun" :
 
 const root = path.resolve(path.join(import.meta.dir ?? ".", "..", ".."))
 const FIXTURE_ROOT = path.join(root, "validation/m12/fixtures")
-const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((d) => !d.startsWith(".")).sort()
-check("fixture root covers 41 languages", LANGUAGES.length === 41)
+const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((d) => !d.startsWith(".") && statSync(path.join(FIXTURE_ROOT, d)).isDirectory()).sort()
+check(`fixture root covers ${LANGUAGES.length} languages`, LANGUAGES.length > 0)
 
 // ── Build the multi-language corpus ─────────────────────────────────────────
 // Positive fixtures only (Negative.* carry intentional grammar-error data that
@@ -41,7 +41,7 @@ for (const lang of LANGUAGES) {
   const srcDir = path.join(FIXTURE_ROOT, lang)
   const dstDir = path.join(corpus, lang)
   mkdirSync(dstDir, { recursive: true })
-  const files = readdirSync(srcDir).filter((f) => !f.startsWith("Negative"))
+  const files = readdirSync(srcDir).filter((f) => !f.startsWith("Negative") && statSync(path.join(srcDir, f)).isFile())
   filesByLanguage[lang] = files
   for (const f of files) copyFileSync(path.join(srcDir, f), path.join(dstDir, f))
 }
@@ -63,7 +63,7 @@ check("all corpus files persisted as brain_file rows", fileRows.length === corpu
 // 1a. Every language detected + persisted with the correct language label.
 const langsPersisted = new Set(fileRows.map((r) => (r.language || "").toLowerCase()))
 const missingLangs = LANGUAGES.filter((l) => !langsPersisted.has(l))
-check("all 41 languages persisted with a file row", missingLangs.length === 0, `missing=${missingLangs.join(",")}`)
+check(`all ${LANGUAGES.length} languages persisted with a file row`, missingLangs.length === 0, `missing=${missingLangs.join(",")}`)
 
 // 1b. Every language produces >=1 symbol and >=1 relationship in the DB.
 const perLangSymbols = new Map<string, number>()
@@ -88,7 +88,7 @@ const totalSymbols = [...perLangSymbols.values()].reduce((a, b) => a + b, 0)
 const totalRels = [...perLangRels.values()].reduce((a, b) => a + b, 0)
 check("aggregate symbol persistence is substantial", totalSymbols > 1000, `symbols=${totalSymbols}`)
 check("aggregate relationship persistence is substantial", totalRels > 1000, `rels=${totalRels}`)
-console.log(`    -> ${totalSymbols} symbols / ${totalRels} relationships across 41 languages`)
+console.log(`    -> ${totalSymbols} symbols / ${totalRels} relationships across ${LANGUAGES.length} languages`)
 
 // 1c. No analyzer bypassed: every fixture language resolves through a real
 //     analyzer, not the generic fallback. The generic fallback emits line

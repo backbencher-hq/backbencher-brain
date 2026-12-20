@@ -11,7 +11,7 @@
 //     the handler output byte-for-byte.
 //
 //   bun run script/m12/verify-m12-tools.ts
-import { mkdtempSync, mkdirSync, copyFileSync, rmSync, readdirSync, readFileSync, existsSync } from "fs"
+import { mkdtempSync, mkdirSync, copyFileSync, rmSync, readdirSync, readFileSync, existsSync, statSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { spawnSync } from "child_process"
@@ -29,8 +29,8 @@ function check(label: string, cond: boolean, detail = ""): void {
 const root = path.resolve(path.join(import.meta.dir ?? ".", "..", ".."))
 const FIXTURE_ROOT = path.join(root, "validation/m12/fixtures")
 const GT_ROOT = path.join(root, "validation/m12/ground-truth")
-const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((d) => !d.startsWith(".")).sort()
-check("fixture root covers 41 languages", LANGUAGES.length === 41)
+const LANGUAGES = readdirSync(FIXTURE_ROOT).filter((d) => !d.startsWith(".") && statSync(path.join(FIXTURE_ROOT, d)).isDirectory()).sort()
+check(`fixture root covers ${LANGUAGES.length} languages`, LANGUAGES.length > 0)
 
 // ── Build the multi-language corpus (mirrors M12.44) ────────────────────────
 const corpus = mkdtempSync(path.join(tmpdir(), "bb-m12-tools-"))
@@ -39,7 +39,7 @@ for (const lang of LANGUAGES) {
   const srcDir = path.join(FIXTURE_ROOT, lang)
   const dstDir = path.join(corpus, lang)
   mkdirSync(dstDir, { recursive: true })
-  const files = readdirSync(srcDir).filter((f) => !f.startsWith("Negative"))
+  const files = readdirSync(srcDir).filter((f) => !f.startsWith("Negative") && statSync(path.join(srcDir, f)).isFile())
   filesByLanguage[lang] = files
   for (const f of files) copyFileSync(path.join(srcDir, f), path.join(dstDir, f))
 }
@@ -126,7 +126,7 @@ for (const lang of LANGUAGES) {
     sweepChecks++
   }
 }
-check("search sweep covered all 41 languages", Object.keys(probesPerLang).length === 41, `${Object.keys(probesPerLang).length}/41`)
+check(`search sweep covered all ${LANGUAGES.length} languages`, Object.keys(probesPerLang).length === LANGUAGES.length, `${Object.keys(probesPerLang).length}/${LANGUAGES.length}`)
 console.log(`    -> ${sweepChecks} per-language symbol probes, ${sweepChecks - sweepFailures}/${sweepChecks} resolved`)
 
 // ── 2. bb_search content mode ───────────────────────────────────────────────
