@@ -92,10 +92,14 @@ async function main() {
     check(`${d.name}: doc exists`, existsSync(docPath), docPath)
     if (!existsSync(docPath)) continue
     const doc = readFileSync(docPath, "utf8")
-    const secMatch = doc.match(/## Staleness\n\n([^\n]+)/)
-    check(`${d.name}: Staleness section present`, secMatch !== null, "")
-    if (!secMatch) continue
-    const sec = secMatch[1]
+    // The section runs from its heading to the next `## ` heading. Reading ONLY
+    // the first paragraph dropped the remediation paragraph the generator emits
+    // below the surface sentence, so every page failed the reindex-interface
+    // assertion while carrying the interface verbatim one paragraph down.
+    const secStart = doc.indexOf("## Staleness")
+    const secEnd = secStart < 0 ? -1 : doc.indexOf("\n## ", secStart + 3)
+    const sec = secStart < 0 ? "" : doc.slice(secStart, secEnd < 0 ? undefined : secEnd)
+    check(`${d.name}: Staleness section present`, secStart >= 0, "")
     const claims = FRESHNESS_TOOLS[d.name] !== undefined || CUSTOM_STALENESS_TOOLS.has(d.name)
     if (claims) {
       check(`${d.name}: a page with a freshness surface does not deny it`, !/does not report per-file index staleness|does not report index staleness/.test(sec), sec.slice(0, 120))
