@@ -56,7 +56,17 @@ function isClosable(issue: Issue): boolean {
   if (issue.status === "planned") return false
   if (!issue.evidence) return false
   const e = issue.evidence
-  return Boolean(e.status === issue.status && e.currentCommit && Array.isArray(e.workingTreeRelevantChanges) && e.workingTreeRelevantChanges.length === 0 && e.verifierCommand && e.evidenceFile && e.generatedAt && e.passed > 0 && e.failed === 0 && e.negativeCases > 0)
+  const common = Boolean(e.status === issue.status && e.currentCommit && Array.isArray(e.workingTreeRelevantChanges) && e.workingTreeRelevantChanges.length === 0 && e.verifierCommand && e.evidenceFile && e.generatedAt && e.passed > 0 && e.negativeCases > 0)
+  if (!common) return false
+  // Only a `verified` claim asserts the work is done; it must carry a clean run.
+  // A `known-gap`/`blocked` entry is the honest record of work that is NOT done:
+  // its evidence may legitimately report failed > 0 (that IS the gap). Requiring
+  // failed === 0 here would force the ledger to either lie about a gap or delete
+  // the measured record — the opposite of what this gate exists to prevent.
+  if (issue.status === "verified") return e.failed === 0
+  // known-gap / blocked: failed may be positive (that is the recorded gap), but it
+  // must be a real non-negative count, not a missing or negative value.
+  return typeof e.failed === "number" && !(e.failed < 0)
 }
 
 function sameValue(left: unknown, right: unknown): boolean {
@@ -164,9 +174,13 @@ for (const issue of ledger.issues.filter((item) => item.status !== "planned" && 
   }
   try {
     const persisted = JSON.parse(readFileSync(evidencePath, "utf8")) as Record<string, unknown>
-    for (const [field, expected] of [["issue", `M20.${issue.code}`], ["code", issue.code], ["status", issue.status], ["failed", 0], ["checks", evidence.passed], ["passed", evidence.passed], ["negativeCases", evidence.negativeCases], ["currentCommit", evidence.currentCommit], ["workingTreeRelevantChanges", evidence.workingTreeRelevantChanges], ["verifierCommand", evidence.verifierCommand], ["evidenceFile", evidence.evidenceFile]] as const) {
+    for (const [field, expected] of [["issue", `M20.${issue.code}`], ["code", issue.code], ["status", issue.status], ["failed", evidence.failed], ["passed", evidence.passed], ["negativeCases", evidence.negativeCases], ["currentCommit", evidence.currentCommit], ["workingTreeRelevantChanges", evidence.workingTreeRelevantChanges], ["verifierCommand", evidence.verifierCommand], ["evidenceFile", evidence.evidenceFile]] as const) {
       if (!sameValue(persisted[field], expected)) evidenceErrors.push(`${issue.code}:${field}`)
     }
+    // `checks` is the run's arithmetic total (passed + failed) and is not carried in
+    // the ledger block; the old `["checks", evidence.passed]` comparison only held
+    // while failed === 0, and fails every honest known-gap that records failures.
+    if (typeof persisted.checks !== "number" || persisted.checks !== (persisted.passed as number) + (persisted.failed as number)) evidenceErrors.push(`${issue.code}:checks`)
     if (typeof persisted.generatedAt !== "string" || !Number.isFinite(Date.parse(persisted.generatedAt))) evidenceErrors.push(`${issue.code}:generatedAt`)
     if (typeof persisted.currentCommit !== "string" || !evidenceRevisionIsFresh(persisted.currentCommit, typeof persisted.sourceFingerprint === "string" ? persisted.sourceFingerprint : undefined, issue)) evidenceErrors.push(`${issue.code}:stale-source`)
     if (typeof persisted.sourceFingerprint !== "string" || persisted.sourceFingerprint !== sourceFingerprintFor(issue)) evidenceErrors.push(`${issue.code}:sourceFingerprint`)
