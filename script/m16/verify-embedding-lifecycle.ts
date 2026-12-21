@@ -1,14 +1,20 @@
 // script/m16/verify-embedding-lifecycle.ts — shared embedding lifecycle gate.
 //
 // Proves the shared indexer/embedding contract independently of analyzers:
-//   1. flushBackgroundEmbeddings makes queued local vectors durable;
+//   1. flushBackgroundEmbeddings makes queued provider vectors durable;
 //   2. every symbol in a small fixture receives a valid vector;
 //   3. removing a temporary project immediately after indexing does not let the
 //      queued worker recreate its database or write through a stale handle.
 //
-// API routing and API dimensions are covered separately by script/verify-embed.ts.
+// The provider is a deterministic in-process mock endpoint (the same shape
+// script/verify-embed.ts uses). This gate used to run with NO API variables and
+// assert the "always-available local vector fallback"; that fallback space was
+// removed in 824fdb8ea (0.17% coverage presented as semantic similarity), so the
+// keyless run legitimately persists zero vectors. API routing and dimensions
+// are covered separately by script/verify-embed.ts.
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { getProjectId } from "../../src/cli/index"
@@ -59,12 +65,36 @@ let durableRoot = ""
 let durableProject = ""
 let removedRoot = ""
 let removedProject = ""
+let providerServer: ReturnType<typeof createServer> | null = null
 try {
-  // No API variables: this gate intentionally verifies the always-available
-  // local vector fallback. API behavior has its own deterministic verifier.
-  delete process.env.BB_EMBEDDING_BASE_URL
-  delete process.env.BB_EMBEDDING_API_KEY
-  delete process.env.BB_EMBEDDING_MODEL
+  // Deterministic in-process provider: the embedding pipeline only produces
+  // vectors when a provider is configured (the local fallback space is gone).
+  const mockVector = (text: string): number[] => {
+    const v = new Array(8).fill(0.1)
+    for (const ch of text.toLowerCase()) v[ch.charCodeAt(0) % 8] += 1
+    const norm = Math.sqrt(v.reduce((a, b) => a + b * b, 0))
+    return v.map((x) => x / norm)
+  }
+  providerServer = createServer((req, res) => {
+    if (req.url === "/embeddings" && req.method === "POST") {
+      let raw = ""
+      req.on("data", (c) => (raw += c))
+      req.on("end", () => {
+        const body = JSON.parse(raw)
+        const inputs = Array.isArray(body.input) ? body.input : [body.input]
+        res.writeHead(200, { "Content-Type": "application/json" })
+        res.end(JSON.stringify({ model: body.model, data: inputs.map((t: string) => ({ embedding: mockVector(t), index: 0 })), usage: { total_tokens: inputs.length } }))
+      })
+      return
+    }
+    res.writeHead(404)
+    res.end("not found")
+  })
+  await new Promise<void>((resolve) => providerServer!.listen(0, "127.0.0.1", resolve))
+  const addr = providerServer.address() as any
+  process.env.BB_EMBEDDING_BASE_URL = `http://127.0.0.1:${addr.port}`
+  process.env.BB_EMBEDDING_API_KEY = "test-key"
+  process.env.BB_EMBEDDING_MODEL = "mock-embed-8d"
 
   // EMB1/EMB2: index, flush, and inspect durable vectors.
   durableRoot = fixture()
@@ -119,6 +149,7 @@ try {
   if (removedRoot) rmSync(removedRoot, { recursive: true, force: true })
   if (durableProject) rmSync(path.dirname(BrainDatabase.getDbPath(durableProject)), { recursive: true, force: true })
   if (removedProject) rmSync(path.dirname(BrainDatabase.getDbPath(removedProject)), { recursive: true, force: true })
+  if (providerServer) await new Promise<void>((resolve) => providerServer!.close(() => resolve()))
 }
 
 const evidence = {
