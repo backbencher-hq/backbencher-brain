@@ -40,13 +40,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "b512d9f8001a7fc12b23f45e8f6ce4b05d788c70",
+        "currentCommit": "fd566e924e5e1573d2c85674437665fa0f60312c",
         "verifierCommand": "npx tsx script/m26/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 69,
         "failed": 1,
         "negativeCases": 10,
-        "blockedReason": "not verified at b512d9f8001a7fc12b23f45e8f6ce4b05d788c70: G1: every non-planned ledger item has matching persisted evidence at the current commit"
+        "blockedReason": "not verified at fd566e924e5e1573d2c85674437665fa0f60312c: G1: every non-planned ledger item has matching persisted evidence at the current commit"
       }
     },
     {
@@ -293,16 +293,16 @@
       "code": "A1",
       "issue": 615,
       "title": "Polyglot end-to-end: cross-language write-path proven via real indexing",
-      "status": "known-gap",
+      "status": "verified",
       "evidence": {
-        "status": "known-gap",
+        "status": "verified",
         "verifierCommand": "npx tsx script/m26/verify-polyglot-e2e.ts",
         "evidenceFile": "A1.json",
         "passed": 14,
         "failed": 0,
         "mutantsCaught": 1,
         "mutantsTotal": 1,
-        "currentCommit": "f939c7b5d97ab51b334efe7d27f510a91d0e0521",
+        "currentCommit": "fd566e924e5e1573d2c85674437665fa0f60312c",
         "mutants": [
           {
             "name": "M1 resolveRelationships normalization suppressed",
@@ -356,7 +356,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.097Z",
-    "contentSha256": "30e0138d0182bd548f9f3238ed40ffdeabd90562f2c2a10452bac203efbf2045"
+    "sealedAt": "2026-12-21T05:23:28.583Z",
+    "contentSha256": "73e041cc332da4bccd930aa96a4bbb3c929d4bda15a9fa60bfaa2a03910be4be"
   }
 }
