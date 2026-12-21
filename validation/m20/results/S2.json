@@ -8,19 +8,19 @@
   "failed": 0,
   "negativeCases": 15,
   "negativePassed": 15,
-  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
-  "sourceFingerprint": "1c912732c66a567b56165ba65eb16b76d59dc41098ba3fe68226c686e7ca397d",
+  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+  "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m20/verify-security-adversarial.ts",
   "evidenceFile": "S2.json",
-  "generatedAt": "2026-12-18T07:02:09.536Z",
+  "generatedAt": "2026-12-21T06:29:58.150Z",
   "limitations": [
     "Policy matrix and real-behavior fixtures cover classification, calibration, dedup, filters, and mutation response; they do not prove real-world taint recall.",
     "Real-repository security coverage is measured by the m15 corpus leg and validation/tools/bb_security/REAL-CORPUS.json; template-literal XSS and cross-symbol Python CMDi remain analyzer blind spots documented in docs/BB_SECURITY.md."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T07:02:09.537Z",
-    "contentSha256": "0980aac410de9f9a3cdedd28df647f625b83b1f42ef96a35f7df051401753831"
+    "sealedAt": "2026-12-21T06:29:58.150Z",
+    "contentSha256": "acb478edce055f4ea16b0f507d42d95b311cac14faf58ee5b4789d25c10588fb"
   }
 }

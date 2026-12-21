@@ -5,7 +5,7 @@
   "title": "Niche Intelligence Tools Correctness & Trust",
   "status": "open",
   "authority": "docs/m20/M20-MASTER-PLAN.md",
-  "updatedAt": "2026-12-17T23:18:50.770Z",
+  "updatedAt": "2026-12-21T06:31:39.538Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -25,7 +25,7 @@
       "code": "C1",
       "githubIssue": 428,
       "tool": "governance",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "authority, ledger, closure gate",
       "acceptanceCriteria": [
         "machine-readable ledger",
@@ -38,17 +38,16 @@
         "document limitations"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "36d62d6e5757cce0692b09e7f3c6e3fe9a06ea892cd1ae06a47d2404cd880803",
+        "status": "verified",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-governance.ts",
         "evidenceFile": "C1.json",
-        "generatedAt": "2026-12-17T23:18:24.753Z",
-        "passed": 13,
-        "failed": 2,
-        "negativeCases": 5,
-        "blockedReason": "This gate validates governance metadata and mutation response; it does not verify the four tool implementations."
+        "generatedAt": "2026-12-21T06:31:37.624Z",
+        "passed": 15,
+        "failed": 0,
+        "negativeCases": 5
       }
     },
     {
@@ -69,16 +68,15 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-corpus-registry.ts",
         "evidenceFile": "C2.json",
-        "generatedAt": "2026-11-04T04:03:47.424Z",
+        "generatedAt": "2026-12-21T06:29:45.428Z",
         "passed": 18,
         "failed": 2,
-        "negativeCases": 3,
-        "blockedReason": "This registry checks reproducible repository identity and availability; it does not parse every source file."
+        "negativeCases": 3
       }
     },
     {
@@ -99,18 +97,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "703f410bf4f440ddd4a62e65ceac912e66d3eb0b27b13bdeb607e1f55a9d8889",
-        "workingTreeRelevantChanges": [
-          "git-status-unavailable"
-        ],
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
+        "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-order.ts",
         "evidenceFile": "M1.json",
-        "generatedAt": "2026-12-13T08:45:29.112Z",
+        "generatedAt": "2026-12-21T06:29:46.041Z",
         "passed": 13,
         "failed": 0,
-        "negativeCases": 3,
-        "blockedReason": "This verifier proves deterministic ordering of the available resolved symbol graph; it does not prove that analyzers resolved every real-world dependency."
+        "negativeCases": 3
       }
     },
     {
@@ -131,16 +126,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "aeb22159af512299d7e54c4d45f3eba46991b1f9c21c771c26ba17aa3911225d",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-methodology.ts",
         "evidenceFile": "M2.json",
-        "generatedAt": "2026-12-09T22:45:14.532Z",
+        "generatedAt": "2026-12-21T06:29:46.363Z",
         "passed": 17,
         "failed": 0,
-        "negativeCases": 3,
-        "blockedReason": "This gate proves methodology arithmetic and relationship evidence boundaries; it does not prove that the analyzer resolved every real-world relationship."
+        "negativeCases": 3
       }
     },
     {
@@ -161,16 +155,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "aeb22159af512299d7e54c4d45f3eba46991b1f9c21c771c26ba17aa3911225d",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-mappings.ts",
         "evidenceFile": "M3.json",
-        "generatedAt": "2026-12-09T22:45:25.861Z",
+        "generatedAt": "2026-12-21T06:29:46.633Z",
         "passed": 15,
         "failed": 0,
-        "negativeCases": 5,
-        "blockedReason": "Mappings are advisory equivalence guidance, not translated source or proof of semantic compatibility."
+        "negativeCases": 5
       }
     },
     {
@@ -191,18 +184,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "dd7e16daf0bf79788e11539093b786f66a03177e661fe950fd70d32046dfaabd",
-        "workingTreeRelevantChanges": [
-          "docs/tools/bb_patterns.md"
-        ],
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
+        "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-parameter-scan.ts",
         "evidenceFile": "P1.json",
-        "generatedAt": "2026-12-09T12:03:59.261Z",
+        "generatedAt": "2026-12-21T06:29:48.476Z",
         "passed": 7,
         "failed": 0,
-        "negativeCases": 1,
-        "blockedReason": "Fixture-level parameter-scan coverage; real-repository corpus coverage is owned by M20.X2."
+        "negativeCases": 1
       }
     },
     {
@@ -223,18 +213,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
-        "sourceFingerprint": "2579ee37cb4697a8da72b205b1dbff4908db1dd497d00a20421ad552b2bdcb05",
-        "workingTreeRelevantChanges": [
-          "package.json"
-        ],
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
+        "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-orphan-semantics.ts",
         "evidenceFile": "P2.json",
-        "generatedAt": "2026-11-20T05:58:48.957Z",
+        "generatedAt": "2026-12-21T06:29:50.713Z",
         "passed": 7,
         "failed": 0,
-        "negativeCases": 1,
-        "blockedReason": "Engine-level invariants: the gate builds the unanchored name rows a resolver records, rather than asserting the indexer produced one."
+        "negativeCases": 1
       }
     },
     {
@@ -255,16 +242,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "e848a4a098f19fd67617f7715e526e49917c691484b508c33eb34592f4cf618b",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-pagination-history.ts",
         "evidenceFile": "P3.json",
-        "generatedAt": "2026-11-05T04:28:32.761Z",
+        "generatedAt": "2026-12-21T06:29:53.763Z",
         "passed": 9,
         "failed": 0,
-        "negativeCases": 1,
-        "blockedReason": "Fixture-level pagination/history/transport coverage; real-repository corpus coverage is owned by M20.X2."
+        "negativeCases": 1
       }
     },
     {
@@ -285,16 +271,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-flow-boundary.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-12-17T17:01:36.396Z",
+        "generatedAt": "2026-12-21T06:29:55.659Z",
         "passed": 22,
         "failed": 0,
-        "negativeCases": 4,
-        "blockedReason": "Fixture-level endpoint-state and evidence coverage; static taint remains heuristic and is not a runtime exploit proof."
+        "negativeCases": 4
       }
     },
     {
@@ -315,16 +300,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-adversarial.ts",
         "evidenceFile": "S2.json",
-        "generatedAt": "2026-12-17T17:01:42.878Z",
+        "generatedAt": "2026-12-21T06:29:58.150Z",
         "passed": 58,
         "failed": 0,
-        "negativeCases": 15,
-        "blockedReason": "Policy matrix and real-behavior fixtures cover classification, calibration, dedup, filters, and mutation response; they do not prove real-world taint recall."
+        "negativeCases": 15
       }
     },
     {
@@ -345,16 +329,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "365d67de0b49c1460eedba130b558f731cf66d1d84b68a6de7e0d1e533497c11",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-history.ts",
         "evidenceFile": "S3.json",
-        "generatedAt": "2026-12-17T17:01:51.774Z",
+        "generatedAt": "2026-12-21T06:30:01.241Z",
         "passed": 39,
         "failed": 0,
-        "negativeCases": 7,
-        "blockedReason": "Deterministic fixture-level history matrix over the M72 store; real-repository history parity is covered by the m17 corpus verifiers."
+        "negativeCases": 7
       }
     },
     {
@@ -375,19 +358,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
-        "workingTreeRelevantChanges": [
-          "docs/BB_DOC.md",
-          "src/intelligence/documentation/doc-engine.ts"
-        ],
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
+        "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-modes.ts",
         "evidenceFile": "D1.json",
-        "generatedAt": "2026-11-19T00:34:43.145Z",
+        "generatedAt": "2026-12-21T06:30:03.828Z",
         "passed": 34,
         "failed": 0,
-        "negativeCases": 8,
-        "blockedReason": "Fixture-level mode/contract matrix; real-repository documentation coverage is owned by M20.X2."
+        "negativeCases": 8
       }
     },
     {
@@ -408,19 +387,15 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "f3c57aaa1f59be3235d4b21eb8ff9d48862e72b7e16e90b4f1a349bb0f33cd71",
-        "workingTreeRelevantChanges": [
-          "docs/BB_DOC.md",
-          "src/intelligence/documentation/doc-engine.ts"
-        ],
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
+        "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-citations.ts",
         "evidenceFile": "D2.json",
-        "generatedAt": "2026-11-19T00:35:43.114Z",
+        "generatedAt": "2026-12-21T06:30:05.865Z",
         "passed": 10,
         "failed": 0,
-        "negativeCases": 3,
-        "blockedReason": "Fixture-level citation/freshness matrix; real-repository documentation coverage is owned by M20.X2."
+        "negativeCases": 3
       }
     },
     {
@@ -441,23 +416,22 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "5ff20da8f86be854936d18a0995efe2608d3741168dc66d936decc2c207e19cf",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-examples-diagrams.ts",
         "evidenceFile": "D3.json",
-        "generatedAt": "2026-11-05T04:28:26.072Z",
+        "generatedAt": "2026-12-21T06:30:08.005Z",
         "passed": 10,
         "failed": 0,
-        "negativeCases": 3,
-        "blockedReason": "Fixture-level examples/diagrams honesty and tamper response; real-repository documentation coverage is owned by M20.X2."
+        "negativeCases": 3
       }
     },
     {
       "code": "X1",
       "githubIssue": 442,
       "tool": "cross-tool",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "engine/handler/CLI/MCP parity and mutation",
       "acceptanceCriteria": [
         "equivalent facts",
@@ -470,24 +444,23 @@
         "scope report"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "152d58153052fadef3d7b1e37c8c6b6c88d2f809f148876a4eb49e86ce34fc81",
+        "status": "verified",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "76fe474f21df29f49d396a1b23c6cdaddfe9554ef4d0058197cae1a00f9bcb74",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-cross-tool-parity.ts",
         "evidenceFile": "X1.json",
-        "generatedAt": "2026-11-05T04:28:23.576Z",
-        "passed": 11,
-        "failed": 1,
-        "negativeCases": 4,
-        "blockedReason": "Fixture-level transport parity and read-only proof; real-repository parity is owned by M20.X2."
+        "generatedAt": "2026-12-21T06:30:18.197Z",
+        "passed": 12,
+        "failed": 0,
+        "negativeCases": 4
       }
     },
     {
       "code": "X2",
       "githubIssue": 443,
       "tool": "cross-tool",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "real repositories and complexity ledger",
       "acceptanceCriteria": [
         "revisioned corpus runs",
@@ -500,17 +473,16 @@
         "blocked states visible"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "7dd2e7b3eba9f639697f7e55d3b53d18904e0b29",
-        "sourceFingerprint": "d3b67c2fe1e642a2997966e19a176348c17bcd84653754f7028d1a8a1ab9840c",
+        "status": "verified",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "76fe474f21df29f49d396a1b23c6cdaddfe9554ef4d0058197cae1a00f9bcb74",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-real-repo-ledger.ts",
         "evidenceFile": "X2.json",
-        "generatedAt": "2026-11-04T04:05:54.890Z",
+        "generatedAt": "2026-12-21T06:31:00.296Z",
         "passed": 10,
         "failed": 0,
-        "negativeCases": 1,
-        "blockedReason": "Wall-clock measurements are environment-dependent (concurrent co-agent indexing may inflate times); they prove completion and scale, not a performance guarantee."
+        "negativeCases": 1
       }
     },
     {
@@ -531,22 +503,21 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "4cda8178afb1d46b76e5f3127abc5bcfc1f4b46d",
-        "sourceFingerprint": "116450a6177c98419c34bb8818d6db8cfa10aafa8f563941b57e5ea3696d0c4c",
+        "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+        "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-closure-C3.ts",
         "evidenceFile": "C3.json",
-        "generatedAt": "2026-11-04T04:41:19.420Z",
+        "generatedAt": "2026-12-21T06:31:00.490Z",
         "passed": 19,
         "failed": 2,
-        "negativeCases": 2,
-        "blockedReason": "Closure audit reads persisted tool evidence; it does not re-run tool verifiers."
+        "negativeCases": 2
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.076Z",
-    "contentSha256": "9c7c053a9ac37f576dabf9f842df17720f18c23af9a566f91ee07c2273b49e47"
+    "sealedAt": "2026-12-21T06:31:39.540Z",
+    "contentSha256": "9524601dfc01d2982feb0df12d748f8a9dba8c78ae3bfdde186edde9154dd029"
   }
 }

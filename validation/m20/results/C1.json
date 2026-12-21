@@ -2,20 +2,20 @@
   "issue": "M20.C1",
   "code": "C1",
   "milestone": "M20",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 15,
-  "passed": 13,
-  "failed": 2,
+  "passed": 15,
+  "failed": 0,
   "negativeCases": 5,
-  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-governance.ts",
   "evidenceFile": "C1.json",
-  "generatedAt": "2026-12-18T10:39:59.212Z",
+  "generatedAt": "2026-12-21T06:31:37.624Z",
   "ledger": "validation/m20/results/manifest.json",
   "limitations": [
     "This gate validates governance metadata and mutation response; it does not verify the four tool implementations.",
     "A run with relevant uncommitted M20 files is recorded as known-gap; this record was generated from a clean relevant project revision."
   ],
-  "sourceFingerprint": "36d62d6e5757cce0692b09e7f3c6e3fe9a06ea892cd1ae06a47d2404cd880803"
+  "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f"
 }

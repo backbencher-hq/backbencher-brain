@@ -7,12 +7,12 @@
   "passed": 18,
   "failed": 2,
   "negativeCases": 3,
-  "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
-  "sourceFingerprint": "36d62d6e5757cce0692b09e7f3c6e3fe9a06ea892cd1ae06a47d2404cd880803",
+  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+  "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-corpus-registry.ts",
   "evidenceFile": "C2.json",
-  "generatedAt": "2026-12-18T10:40:02.342Z",
+  "generatedAt": "2026-12-21T06:29:45.428Z",
   "registryFile": "C2-registry.json",
   "corpusStatus": "known-gap",
   "counts": {
@@ -21,7 +21,7 @@
     "revisionMismatch": 0,
     "dirty": 0,
     "missing": 4,
-    "undeclaredLocalRepositories": 174
+    "undeclaredLocalRepositories": 177
   },
   "deliberateMissingState": "missing",
   "limitations": [

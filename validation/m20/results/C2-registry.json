@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "milestone": "M20",
   "issue": "M20.C2",
-  "generatedAt": "2026-12-18T10:40:02.342Z",
+  "generatedAt": "2026-12-21T06:29:45.428Z",
   "sourceManifest": "validation/m11/corpus-manifest.json",
   "externalCloneRoot": "<corpus-root>/bb_tests/repositories",
   "setup": {
@@ -17,7 +17,7 @@
     "revisionMismatch": 0,
     "dirty": 0,
     "missing": 4,
-    "undeclaredLocalRepositories": 174
+    "undeclaredLocalRepositories": 177
   },
   "snapshotManifest": "validation/m20/corpus-snapshots.json",
   "snapshotPolicy": "Snapshots are extracted from local Git objects at the M11-pinned commit. Active repositories are never reset, cleaned, or modified.",
@@ -915,6 +915,7 @@
     "<corpus-root>/bb_tests/repositories/Aqua.jl",
     "<corpus-root>/bb_tests/repositories/Argu",
     "<corpus-root>/bb_tests/repositories/Bolero",
+    "<corpus-root>/bb_tests/repositories/DISMTools",
     "<corpus-root>/bb_tests/repositories/DataFrames.jl",
     "<corpus-root>/bb_tests/repositories/Deedle",
     "<corpus-root>/bb_tests/repositories/DifferentialEquations.jl",
@@ -936,6 +937,7 @@
     "<corpus-root>/bb_tests/repositories/Graphs.jl",
     "<corpus-root>/bb_tests/repositories/LanguageServer.jl",
     "<corpus-root>/bb_tests/repositories/Matrix",
+    "<corpus-root>/bb_tests/repositories/P3D-Legacy",
     "<corpus-root>/bb_tests/repositories/PSScriptAnalyzer",
     "<corpus-root>/bb_tests/repositories/Paket",
     "<corpus-root>/bb_tests/repositories/Pkg.jl",
@@ -1072,6 +1074,7 @@
     "<corpus-root>/bb_tests/repositories/suave",
     "<corpus-root>/bb_tests/repositories/terraform-aws-components",
     "<corpus-root>/bb_tests/repositories/terragrunt",
+    "<corpus-root>/bb_tests/repositories/tf-aws-components",
     "<corpus-root>/bb_tests/repositories/tflint",
     "<corpus-root>/bb_tests/repositories/tfsec",
     "<corpus-root>/bb_tests/repositories/traefik",

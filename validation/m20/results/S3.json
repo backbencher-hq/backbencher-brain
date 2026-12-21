@@ -8,12 +8,12 @@
   "failed": 0,
   "negativeCases": 7,
   "negativePassed": 7,
-  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
-  "sourceFingerprint": "1c912732c66a567b56165ba65eb16b76d59dc41098ba3fe68226c686e7ca397d",
+  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+  "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m20/verify-security-history.ts",
   "evidenceFile": "S3.json",
-  "generatedAt": "2026-12-18T07:02:12.728Z",
+  "generatedAt": "2026-12-21T06:30:01.241Z",
   "skipped": [],
   "limitations": [
     "Deterministic fixture-level history matrix over the M72 store; real-repository history parity is covered by the m17 corpus verifiers.",
@@ -21,7 +21,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T07:02:12.728Z",
-    "contentSha256": "f115192c82b317f1f1bb6404a6b5ef380924f68967532d37465c74389cbe24fa"
+    "sealedAt": "2026-12-21T06:30:01.241Z",
+    "contentSha256": "d55ca7e0acffded1ec84b33b80ac51319f8c07f8bedf0b9587dc7372224abf20"
   }
 }

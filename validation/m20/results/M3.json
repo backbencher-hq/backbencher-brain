@@ -7,12 +7,12 @@
   "passed": 15,
   "failed": 0,
   "negativeCases": 5,
-  "currentCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
-  "sourceFingerprint": "36d62d6e5757cce0692b09e7f3c6e3fe9a06ea892cd1ae06a47d2404cd880803",
+  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+  "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-migration-mappings.ts",
   "evidenceFile": "M3.json",
-  "generatedAt": "2026-12-18T07:01:56.169Z",
+  "generatedAt": "2026-12-21T06:29:46.633Z",
   "limitations": [
     "Mappings are advisory equivalence guidance, not translated source or proof of semantic compatibility.",
     "Only fixture-level mapping boundaries are measured here; real-repository coverage remains a later M20 item."
