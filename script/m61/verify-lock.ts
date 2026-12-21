@@ -40,7 +40,7 @@ import os from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { GateLockError, LOCK_FILE, acquireLock, lockExists } from "../lib/lock.ts"
-import { readEvidence, writeSealed } from "../lib/evidence.ts"
+import { readEvidence, writeSealed, canFailFromChecks } from "../lib/evidence.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..")
 const RESULTS = path.join(ROOT, "validation/m61/results")
@@ -545,6 +545,13 @@ try {
   check("R: no lock file is left behind in the results dir", !lockExists(RESULTS))
 
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim()
+  // The can-fail proof is DERIVED from this run's own check list (the M61.V1
+  // convention: a mutant check is named `M: …`, a negative case says so). The
+  // record previously carried neither count, so the ledger-truth gate read this
+  // gate's `verified` as having no can-fail proof at all (V7.G3b; measured
+  // 2026-12-20: negativeCases=absent mutantsCaught=absent/absent) — the proof was
+  // in the RUN, not in the RECORD, where nothing downstream could see it.
+  const canFail = canFailFromChecks(checks)
   const buildEvidence = () => ({
     issue: "M61.V2 gate serialization lock (issue #843)",
     code: "V2",
@@ -554,6 +561,10 @@ try {
     passed,
     failed,
     realFailed: failed,
+    negativeCases: canFail.negatives,
+    mutantsCaught: canFail.mutants,
+    mutantsTotal: canFail.mutants,
+    canFail,
     failures,
     checksList: checks,
     currentCommit: commit,

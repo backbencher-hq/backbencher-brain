@@ -2,14 +2,19 @@
   "issue": "M61.V2 gate serialization lock (issue #843)",
   "code": "V2",
   "milestone": "M61",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 32,
-  "passed": 31,
-  "failed": 1,
-  "realFailed": 1,
-  "failures": [
-    "L4: no evidence-shaped bare write outside the declared exclusions — script/m24/verify-hover-latency.ts: writeFileSync(path.join(ROOT, \"validation\", \"m24\", \"results\", \"L6.json\"), JSON.s | script/m28/verify-mcp-stdout.ts: writeFileSync(path.join(root, \"package.json\"), JSON.stringify({ name: \"bb-mcp-st | script/m28/verify-mcp-stdout.ts: writeFileSync(path.join(RESULTS, \"mcp-stdout.json\"), JSON.stringify(evidence, nu | script/m53/verify-r1-ladder.ts: writeFileSync(STATE_PATH, JSON.stringify({ commit: head, gates }, null, 2))"
-  ],
+  "passed": 32,
+  "failed": 0,
+  "realFailed": 0,
+  "negativeCases": 0,
+  "mutantsCaught": 6,
+  "mutantsTotal": 6,
+  "canFail": {
+    "mutants": 6,
+    "negatives": 0
+  },
+  "failures": [],
   "checksList": [
     "ok: L1: the holder process announced the lock (marker + lock file)",
     "ok: L1: a contended acquisition is refused loudly",
@@ -34,7 +39,7 @@
     "ok: L5: nothing was written while the lock was held",
     "ok: L5: the holder released its lock after the refusal",
     "ok: L4: the adoption scanner can fail (a bare write is reported; the same write under withLock is not)",
-    "FAIL: L4: no evidence-shaped bare write outside the declared exclusions — script/m24/verify-hover-latency.ts: writeFileSync(path.join(ROOT, \"validation\", \"m24\", \"results\", \"L6.json\"), JSON.s | script/m28/verify-mcp-stdout.ts: writeFileSync(path.join(root, \"package.json\"), JSON.stringify({ name: \"bb-mcp-st | script/m28/verify-mcp-stdout.ts: writeFileSync(path.join(RESULTS, \"mcp-stdout.json\"), JSON.stringify(evidence, nu | script/m53/verify-r1-ladder.ts: writeFileSync(STATE_PATH, JSON.stringify({ commit: head, gates }, null, 2))",
+    "ok: L4: no evidence-shaped bare write outside the declared exclusions",
     "ok: M: no-refusal (a disabled timeout branch lets a second PROCESS proceed)",
     "ok: M: release-no-unlink",
     "ok: M: no-stale-detect",
@@ -44,10 +49,10 @@
     "ok: R: no lock file is left behind in the results dir",
     "ok: R: this verifier's own evidence verifies through the trusted read"
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "b512d9f8001a7fc12b23f45e8f6ce4b05d788c70",
   "verifierCommand": "npx tsx script/m61/verify-lock.ts",
   "evidenceFile": "V2.json",
-  "generatedAt": "2026-12-18T12:46:16.090Z",
+  "generatedAt": "2026-12-21T01:53:46.278Z",
   "lock": {
     "file": ".bb-gate.lock",
     "defaultWaitMs": 5000,
@@ -70,7 +75,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:46:16.090Z",
-    "contentSha256": "8f299a8ca3d63aa714345f7e233dc4fc0adf43823393ebd072be9ca803b53d8d"
+    "sealedAt": "2026-12-21T01:53:46.278Z",
+    "contentSha256": "f664c82ef4353912ee66f36e44d421ef2bbbc37714f63b0ccc867e3159e62aca"
   }
 }
