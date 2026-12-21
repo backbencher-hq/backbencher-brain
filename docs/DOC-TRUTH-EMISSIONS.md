@@ -10,11 +10,11 @@ For each `src/ast/real-<lang>-analyzer.ts` and `docs/analyzers/<lang>.md`: the a
 | --- | --- | --- |
 | analyzers examined | 50 | — |
 | analyzers with a canonical doc | 50 | — |
-| FALSE_NEGATIVE — doc says "not emitted", analyzer emits it | 5 | **yes** |
+| FALSE_NEGATIVE — doc says "not emitted", analyzer emits it | 0 | **yes** |
 | FALSE_POSITIVE — doc says "emitted", nothing emits it | 0 | **yes** |
-| UNDOCUMENTED — live channel, no checkable claim | 20 | no (measured here) |
+| UNDOCUMENTED — live channel, no checkable claim | 14 | no (measured here) |
 | MISSING_DOC — no canonical doc | 0 | no (owned by verify-analyzer-docs.ts) |
-| NO_CLAIM_TABLE — no ontology table to compare | 0 | no |
+| NO_CLAIM_TABLE — no ontology table to compare | 1 | no |
 | NON_ENGINE_KIND — row is not a RelationshipType alias | 22 | no |
 | MIXED_ROW — engine and non-kind names share one cell | 0 | no |
 | COMPOUND_ROW — verdict from a multi-name row | 0 | no |
@@ -24,13 +24,7 @@ The export-site: ExportInfo[] channel is live in **38 of 50** analyzers.
 
 ## FALSE_NEGATIVE — the lies that block
 
-| Analyzer | Doc row | Source | Doc line | Claim cell |
-| --- | --- | --- | --- | --- |
-| clojure | `contains (relationship)` | `src/ast/real-clojure-analyzer.ts` | 140 | owner → owned symbol by `ownerName`, post-loop, deduped; a forward decla |
-| clojure | `imports (relationship + import-site: ImportInfo[])` | `src/ast/real-clojure-analyzer.ts` | 141 | `ns` `:require`/`:use`/`:import`/`:require-macros` clauses **and** the t |
-| clojure | `references (relationship)` | `src/ast/real-clojure-analyzer.ts` | 142 | libspec targets and the namespace of a qualified call (`isLibraryDep`);  |
-| clojure | `exports (relationship + export-site: ExportInfo[])` | `src/ast/real-clojure-analyzer.ts` | 143 | ns-level public Function/Variable/Class/Interface/Module symbols, dedupe |
-| clojure | `implements (relationship)` | `src/ast/real-clojure-analyzer.ts` | 145 | `defrecord`/`deftype` protocol symbols after the fields vector (interlea |
+None. Every "not emitted" cell in every table agrees with the analyzer source.
 
 ## FALSE_POSITIVE — claims of a channel that is empty
 
@@ -42,12 +36,6 @@ This is the population the gate MEASURES rather than blocks. Each row is one ana
 
 | Analyzer | Live channel | Ontology table at |
 | --- | --- | --- |
-| clojure | `calls (relationship)` | line 136 |
-| clojure | `extends (relationship)` | line 136 |
-| clojure | `uses (relationship)` | line 136 |
-| clojure | `overrides (relationship)` | line 136 |
-| clojure | `instantiates (relationship)` | line 136 |
-| clojure | `renders (relationship)` | line 136 |
 | elixir | `renders (relationship)` | line 44 |
 | elixir | `part_of (relationship)` | line 44 |
 | kotlin | `decorates (relationship)` | line 52 |
@@ -69,7 +57,7 @@ None.
 
 ## Docs with no ontology claim table (nothing was comparable)
 
-None.
+`clojure`
 
 ## Docs with more than one ontology-shaped table (only the first is compared)
 
@@ -109,7 +97,7 @@ None.
 | bash | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[] | line 75, 14 rows |
 | c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 822, 14 rows |
 | clean | `calls implements uses imports exports contains references overrides instantiates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 616, 14 rows |
-| clojure | `calls extends implements uses imports exports contains references overrides instantiates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 136, 10 rows |
+| clojure | `calls extends implements uses imports exports contains references overrides instantiates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | absent |
 | cpp | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 265, 14 rows |
 | csharp | `calls extends implements uses imports exports contains references overrides instantiates decorates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 55, 14 rows |
 | css | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 915, 11 rows |

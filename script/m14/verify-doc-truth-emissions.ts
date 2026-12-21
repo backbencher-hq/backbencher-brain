@@ -530,6 +530,13 @@ function looksLikeClaimHeader(cs: string[]): boolean {
   const second = cs[1].toLowerCase()
   if (!/^(?:relationship\b|relationship type|relationship kind|relationship kinds|type|types|edge|edge type|kind|kinds)/.test(first))
     return false
+  // The second column must be a CLAIM about emission (Emitted?/emitted/supported),
+  // not a prose description of where the edge comes from. clojure.md heads its
+  // ontology table `| type | emitted from | target spelling | confidence |`: that
+  // is a prose column ("what produces this edge"), and grading those cells as
+  // yes/no claims produced five FALSE_NEGATIVE rows against a table that was
+  // stating the OPPOSITE of "not emitted" (the prose contains "not" and "no").
+  if (/emitted\s+from\b|emitted\s+by\b|emitted\s+when\b|emission\s+source\b/.test(second)) return false
   return /emitted|supported/.test(second)
 }
 
