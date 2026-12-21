@@ -864,7 +864,10 @@ function pathMatchesQualifier(relativePath: string, hint: string): boolean {
   const dirs = parts.slice(0, -1)
   if (dirs.includes(hint)) return true
   const file = parts[parts.length - 1] ?? ""
-  if (file.replace(/\.[^.]+$/, "") === hint) return true
+  // File stem without its extension, by char scan (this module carries no regex).
+  const dot = file.lastIndexOf(".")
+  const stem = dot >= 0 && dot < file.length - 1 && file.indexOf(".", dot + 1) < 0 ? file.slice(0, dot) : file
+  if (stem === hint) return true
   return dirs.some((_, index) => dirs.slice(index).join(".") === hint)
 }
 

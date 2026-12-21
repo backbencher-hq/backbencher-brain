@@ -3,10 +3,10 @@
   "code": "D7",
   "tool": "bb_doc",
   "title": "evidence + gate + closure",
-  "verified": false,
+  "verified": true,
   "checks": 6,
-  "passed": 6,
-  "failed": 2,
+  "passed": 8,
+  "failed": 0,
   "negatives": 2,
-  "generatedAt": "2026-12-18T06:44:23.539Z"
+  "generatedAt": "2026-12-21T01:21:02.094Z"
 }

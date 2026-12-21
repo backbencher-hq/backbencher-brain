@@ -314,7 +314,11 @@ async function timing<T>(fn: () => Promise<T>): Promise<{ value: T; ms: number }
     ck("D6: impl implements citations+quality", impl.includes("DocCitation") && impl.includes("quality"))
     // The claims this lane exists to keep honest, each one observed false before.
     nk("D6: generated page does not deny its own auto-refresh", !doc.includes("never refreshes implicitly") && doc.includes("auto-refresh"), "Safety sentence truthful")
-    ck("D6: generated page carries BOTH envelope scopes", doc.includes('bb index --changed') && doc.includes('bb index "<file>"'), "project + file remediation documented")
+    // The file-scope remediation is the real CLI form `bb index --file "<file>"`
+    // (src/brain/freshness.ts DIR_REMEDIATION / FILE_REMEDIATION, also asserted by
+    // the M35 envelope gate). The `bb index "<file>"` wording here predated that
+    // constant and was never the command the tool names.
+    ck("D6: generated page carries BOTH envelope scopes", doc.includes('bb index --changed') && doc.includes('bb index --file "<file>"'), "project + file remediation documented")
     ck("D6: doc states the payload budget rule", doc.includes("payload") && doc.includes("estimatedTokens"), "budget claim present")
     ck("D6: doc names includeTests' two modes", doc.includes("includeTests") && doc.includes("symbol") && doc.includes("feature"), "includeTests contract present")
   }

@@ -234,8 +234,15 @@ async function makeFixture() {
     // generated page is a property that can: a missing registration or an
     // undocumented mode turns this red.
     const { PUBLIC_TOOL_DESCRIPTORS } = await import("../../src/mcp/tool-registry")
+    const { ANALYZE_MODES } = await import("../../src/mcp/tools/bb_analyze/contract")
     const analyzeDescriptor = PUBLIC_TOOL_DESCRIPTORS.find((tool: any) => tool.name === "bb_analyze")!
-    ck("N6: descriptor registers exactly the 11 modes", analyzeDescriptor.modes.length === 11, "modes=" + analyzeDescriptor.modes.length)
+    // ANLZ-016 retired callers/callees/trace/impact (they duplicated bb_graph/bb_impact),
+    // so the descriptor advertises the live ANALYZE_MODES contract — assert parity with
+    // that contract rather than the pre-retirement literal 11.
+    ck("N6: descriptor registers exactly the live ANALYZE_MODES contract",
+      analyzeDescriptor.modes.length === ANALYZE_MODES.length &&
+        ANALYZE_MODES.every((m: string) => analyzeDescriptor.modes.includes(m)),
+      "modes=" + analyzeDescriptor.modes.length + " contract=" + ANALYZE_MODES.length)
     ck("N6: every registered mode is documented on the generated page", analyzeDescriptor.modes.every((m: string) => doc.includes("`" + m + "`")), "missing=" + analyzeDescriptor.modes.filter((m: string) => !doc.includes("`" + m + "`")).join(","))
     ck("N6: handler module owns the dispatch", hnd.includes("export const handler") && hnd.includes("bb_analyze"))
   }

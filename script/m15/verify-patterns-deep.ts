@@ -125,8 +125,11 @@ async function timing<T>(fn: () => Promise<T>): Promise<{ value: T; ms: number }
       ck("P3: cross-file used function NOT orphaned", !names.includes("sharedFn"), "findings: " + names.join(", "))
       ck("P3: cross-file caller NOT orphaned (called by cUses)", !names.includes("bUses"), "findings: " + names.join(", "))
       ck("P3: lonely file function IS orphaned", names.includes("lonelyFileOnly"), "findings: " + names.join(", "))
-      // rules() engine — real index rules from this same project
-      const ruleFindings = await detectIndexRules(projectId as any, { confidenceThreshold: 0, maxResults: 100 })
+      // rules() engine — real index rules from this same project.
+      // detectIndexRules returns a RuleScanReport { findings, budget } (the m65 budget
+      // work moved the bare array into `.findings`), so read the report's findings.
+      const ruleReport = await detectIndexRules(projectId as any, { confidenceThreshold: 0, maxResults: 100 })
+      const ruleFindings = ruleReport.findings
       ck("P3: rules engine returns array of findings", Array.isArray(ruleFindings), "n=" + ruleFindings.length)
       ck("P3: rules findings carry type + confidence", ruleFindings.every((f: any) => f.type && typeof f.confidence === "number"), "n=" + ruleFindings.length)
     } catch (e: any) {
@@ -199,12 +202,13 @@ async function timing<T>(fn: () => Promise<T>): Promise<{ value: T; ms: number }
     } else {
       ck("P5: real repo present", false, "missing " + rake)
     }
-    // Second real repo: graphql-js/src (TypeScript) via the full PatternBrainTools path
-      // WAS a literal foreign path — a clone on a different machine, absent here, so
-//  this leg measured nothing. Resolved through script/lib/optional-corpus.ts (env
-//  override first, then the known locations) so a machine that HAS the clone uses it.
-  const gql_ROOT = resolveOptionalCorpus("TypeScript", "BB_TYPESCRIPT_REPO")
-    const gql = gql_ROOT === null ? "gql_UNRESOLVED" : path.join(gql_ROOT, "src/compiler")
+    // Second real repo: graphql-js/src (TypeScript) via the full PatternBrainTools path.
+    // The intent named here is the graphql-js checkout in the fixture corpus; the old
+    // line resolved the TypeScript compiler repo instead (`resolveOptionalCorpus("TypeScript")`
+    // + `src/compiler`), which is a different repo and absent on this machine, so the leg
+    // read "missing gql_UNRESOLVED" even though graphql-js sits in the corpus root.
+    const gqlRepo = resolveOptionalCorpus("graphql-js", "BB_GRAPHQL_JS_REPO") ?? path.join(CORPUS_BASE, "graphql-js")
+    const gql = path.join(gqlRepo, "src")
     if (existsSync(gql)) {
       const projectId = await indexProject(gql)
       try {
