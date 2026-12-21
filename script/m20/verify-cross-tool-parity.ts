@@ -67,7 +67,9 @@ try {
   // bb_security
   const hsec = await handler.bb_security({}, { projectPath: root, projectId } as any)
   const csec = cli("bb_security", {})
-  check("parity bb_security: both report security summary", hsec.content[0].text.includes("security:") && csec.includes("security:"), `${hsec.content[0].text.slice(0, 60)} | ${csec.slice(0, 60)}`)
+  // The M72 security tool's documented headline is `security leads: ...` (see
+  // docs/tools/bb_security.md); the old `security:` prefix was the pre-M72 banner.
+  check("parity bb_security: both report a security summary", hsec.content[0].text.includes("security leads:") && csec.includes("security leads:"), `${hsec.content[0].text.slice(0, 60)} | ${csec.slice(0, 60)}`)
 
   // bb_doc
   const hd = await handler.bb_doc({ mode: "symbol", target: "add", format: "json" }, { projectPath: root, projectId } as any)
