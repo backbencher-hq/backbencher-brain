@@ -30,6 +30,11 @@ const RESULT = path.join(ROOT, "validation/m35/results/S2.json")
 delete process.env.BB_EMBEDDING_BASE_URL
 delete process.env.BB_EMBEDDING_API_KEY
 delete process.env.BB_EMBEDDING_MODEL
+// M43 gave bb_doc an inline auto-refresh; with it on, an edited cited file is
+// repaired during the read and the stale marker the suite asserts never appears.
+// The other M35 staleness gates (verify-s1-read-paths, verify-envelope-contract,
+// staleness-corpus) pin this same flag so staleness is observable deterministically.
+process.env.BB_NO_AUTO_REFRESH = "1"
 
 let checks = 0
 let passed = 0
@@ -139,22 +144,33 @@ async function runSuite(): Promise<void> {
     // ── 4. bb_doc: envelope on json, footer on markdown ──
     const docJson = JSON.parse(await run("bb_doc", { mode: "file", target: "src/app.ts", format: "json" }))
     const f = docJson.freshness
-    check("doc: freshness block with exact registered keys", f && JSON.stringify(Object.keys(f).sort()) === JSON.stringify(["fresh", "missing", "mode", "remediation", "stale", "staleRatio"]), JSON.stringify(f))
+    // bb_doc publishes the six registered keys PLUS its own verdict `passed`
+    // (docs/tools/bb_doc.md: "Stale evidence is qualified per citation and counted
+    // as `freshness.passed: false`"; handler envelope()). Assert the registered set
+    // is present and `passed` is the only extra key.
+    const registeredDocKeys = ["fresh", "missing", "mode", "remediation", "stale", "staleRatio"]
+    check("doc: freshness block with the registered keys (+ passed verdict)",
+      f && registeredDocKeys.every((k) => k in f) && Object.keys(f).filter((k) => !registeredDocKeys.includes(k)).join(",") === "passed", JSON.stringify(f))
     check("doc: edited cited file reported stale", f.stale >= 1, JSON.stringify(f))
     check("doc: staleRatio consistent", Math.abs(f.staleRatio - (f.stale + f.missing) / Math.max(1, f.fresh + f.stale + f.missing)) < 1e-9, String(f.staleRatio))
-    negative("doc: remediation names the registered interface when stale", typeof f.remediation === "string" && f.remediation.includes("bb index --changed"), f.remediation)
+    // One cited file → the registered FILE-scope remediation (`bb index --file "<file>"`
+    // + bb_index). Several cited files → the dir-scope wording (`bb index --changed`).
+    const namesReindex = (s: string) => typeof s === "string" && (s.includes("bb index --changed") || s.includes("bb index --file")) && s.includes("bb_index")
+    negative("doc: remediation names the registered interface when stale", namesReindex(f.remediation), f.remediation)
 
     const docMd = await run("bb_doc", { mode: "file", target: "src/app.ts", format: "markdown" })
-    check("doc markdown: footer present when citations stale", docMd.includes("bb index --changed"), docMd.slice(-200))
+    check("doc markdown: footer present when citations stale", docMd.includes("bb index --file") || docMd.includes("bb index --changed"), docMd.slice(-200))
     check("doc markdown: per-citation (stale) rendered", /\(stale\)/.test(docMd), docMd.slice(-300))
 
-    // Fresh doc: silence (no footer) when all citations fresh
+    // Fresh doc: silence (no footer) when all cited files are fresh.
+    // "Cited files" is the envelope's own scope: citations that carry a FILE path
+    // (file/symbol citations). Relationship citations are index-scoped by design
+    // (doc-engine: "Cite the stored row (index-scoped: current by construction)"),
+    // so another file named only inside a relationship citation id is not a cited file.
     const freshDoc = JSON.parse(await run("bb_doc", { mode: "file", target: "src/dao.ts", format: "json" }))
-    // Post-edit truthfulness: the dao.ts doc's remediation must be non-empty
-    // iff its citations include the edited file (caller citations are
-    // resolution-dependent, so the assertion is relative to observed citations).
-    const citesEdited = JSON.stringify(freshDoc).includes("src/app.ts")
-    check("doc: remediation truthfully tracks cited-file staleness", citesEdited ? freshDoc.freshness.remediation !== "" : freshDoc.freshness.remediation === "", `${JSON.stringify(freshDoc.freshness)} citesEdited=${citesEdited}`)
+    const citedFilePaths = [...new Set((freshDoc.citations ?? []).map((c: any) => c.path).filter((p: unknown): p is string => typeof p === "string"))]
+    const citesEdited = citedFilePaths.includes("src/app.ts")
+    check("doc: remediation truthfully tracks cited-file staleness", citesEdited ? freshDoc.freshness.remediation !== "" : freshDoc.freshness.remediation === "", `${JSON.stringify(freshDoc.freshness)} citesEdited=${citesEdited} cited=${JSON.stringify(citedFilePaths)}`)
 
     // ── phase 2: edit dao.ts too — orphaned/pattern scope flagging turns on ──
     writeFileSync(path.join(fixture, "src", "dao.ts"), "export function getUser(id: number) { const q = 'SELECT * FROM users WHERE id=' + id; return q }\nexport function unusedHelper() { return 1 }\n// post-index edit: dao findings now stale\n")
