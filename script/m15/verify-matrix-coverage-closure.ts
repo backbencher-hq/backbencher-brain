@@ -8,6 +8,7 @@ import { writeFileSync } from "node:fs"
 import path from "node:path"
 import { execSync } from "node:child_process"
 import { resolveCorpusRoot } from "../lib/corpus-root.ts"
+import { resolveOptionalCorpus } from "../lib/optional-corpus.ts"
 
 let checks = 0, passed = 0, failed = 0, negatives = 0, negativePassed = 0
 
@@ -140,10 +141,14 @@ let existCount = 0
 for (const repo of Object.keys(testRepoMap)) {
   const repoPath = path.join(testReposDir, repo)
   if (existsSync(repoPath)) existCount++
+  else if (repo === "go_tools" && existsSync(path.join(testReposDir, "go-tools"))) existCount++ // corpus spelling may be either
 }
 for (const repo of Object.keys(homeRepoMap)) {
-  const repoPath = "<corpus-root>/" + repo
-  if (existsSync(repoPath)) existCount++
+  // Resolve the per-user checkouts the way every other gate does (env override first,
+  // then the known locations); the old literal "<corpus-root>/<repo>" was the scrub
+  // placeholder, never a path.
+  const repoPath = resolveOptionalCorpus(repo, `BB_${repo.toUpperCase().replace(/-/g, "_")}_REPO`)
+  if (repoPath !== null) existCount++
 }
 ck("most repos exist on disk", existCount >= totalRepos - 3, existCount + "/" + totalRepos + " exist")
 
@@ -214,17 +219,44 @@ ck("at least " + EVIDENCE_FLOOR + " evidence files", evidenceFiles.length >= EVI
 // re-reads the false ledger it just wrote). They are excluded here and their
 // internal consistency is asserted separately after emit() in the final pass.
 const SELF_LEDGER = new Set(["c4.json", "c5.json", "c6.json"])
+// Superseded measurement records are archived OLDER runs kept verbatim by
+// validation/m15/results/SUPERSEDED-MANIFEST.md (they record the failed main-side
+// measurement they replaced). They are evidence history, not live ledger rows: they
+// are excluded here the way m14's coverage-block gate excludes them
+// (script/m14/coverage-block-gate.ts: "if (f.includes('.superseded')) continue").
+const SUPERSEDED = ".superseded-"
 let allVerified = true
 for (const f of evidenceFiles) {
   if (SELF_LEDGER.has(f)) continue
+  if (f.includes(SUPERSEDED)) continue
   const d = JSON.parse(readFileSync(path.join(resultsDir, f), "utf-8"))
   if (!d.verified) { allVerified = false; console.log("  UNVERIFIED: " + f) }
 }
 ck("all evidence files have verified=true", allVerified, evidenceFiles.length + " files checked")
 try {
-  const ghOutput = execSync("gh issue list --milestone 15 --state closed --limit 100 --json number", { encoding: "utf-8", timeout: 10000 })
-  const closedIssues = JSON.parse(ghOutput).length
-  ck("78 milestone issues closed", closedIssues >= 78, closedIssues + " closed")
+  // The milestone lives on the repository the plan names (docs/m15/M15-MASTER-PLAN.md
+  // line 5: https://github.com/ishaq2321/backbencher-brain/milestone/15). The git
+  // remote may now point at a renamed org where milestone numbering differs, so ask
+  // the milestone endpoint of the plan's repo first, then the configured remote.
+  const repos: string[] = []
+  const planRepo = /github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/milestone\/15/.exec(readFileSync(masterPlanPath, "utf8"))?.[1]
+  if (planRepo) repos.push(planRepo)
+  try {
+    const url = execSync("git remote get-url origin", { encoding: "utf-8" }).trim()
+    const m = /github\.com[:/]([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?$/.exec(url)
+    if (m && !repos.includes(m[1])) repos.push(m[1])
+  } catch {}
+  if (process.env.GH_REPO && !repos.includes(process.env.GH_REPO)) repos.unshift(process.env.GH_REPO)
+  let closedIssues = -1
+  let lastErr = ""
+  for (const repo of repos) {
+    try {
+      const n = Number(execSync(`gh api repos/${repo}/milestones/15 --jq .closed_issues`, { encoding: "utf-8", timeout: 15000 }).trim())
+      if (Number.isFinite(n)) { closedIssues = n; break }
+    } catch (err: any) { lastErr = String(err?.message ?? err) }
+  }
+  if (closedIssues >= 0) ck("78 milestone issues closed", closedIssues >= 78, closedIssues + " closed")
+  else throw new Error(lastErr || "no candidate repo answered the milestone query")
 } catch (e: any) {
   nk("gh CLI available for issue count", false, e.message + " — skipping online check")
   // Fallback (offline): each of the 10 tool families must have REAL verified
