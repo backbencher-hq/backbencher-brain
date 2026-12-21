@@ -68,14 +68,17 @@ async function main() {
 
   console.log("── X9.5  planted coverage-report removal ──")
   // Removing the coverage CHECK CALL (commenting out the push) must fail the
-  // coverage-presence check. Target the exact call site line.
+  // coverage-presence check. Target the call site line — it may sit behind the
+  // opt-in `deferEmbeddingCoverage` guard (5f4def698), so find the full line
+  // that contains the call and delete that line.
   const healthPath = path.join(ROOT_DIR, "src/brain/brain-index-health.ts")
   const healthBackup = readFileSync(healthPath, "utf8")
-  const callLine = "checks.push(await checkEmbeddingCoverage(rawDb, projectId))"
-  ck("X9: coverage call site found in health source", healthBackup.includes(callLine), "call site missing")
-  if (healthBackup.includes(callLine)) {
+  const callToken = "checks.push(await checkEmbeddingCoverage(rawDb, projectId))"
+  const callLineFound = healthBackup.split("\n").find((l) => l.includes(callToken))
+  ck("X9: coverage call site found in health source", callLineFound !== undefined, "call site missing")
+  if (callLineFound !== undefined) {
     // DELETE the line entirely (a comment would still carry the call string).
-    const mutated = healthBackup.replace(callLine + "\n", "")
+    const mutated = healthBackup.replace(callLineFound + "\n", "")
     writeFileSync(healthPath, mutated)
     const gateAfterCov = runGate()
     writeFileSync(healthPath, healthBackup) // restore

@@ -3,10 +3,10 @@
   "code": "C1",
   "tool": "governance",
   "title": "master plan, ledger, closure gate, benchmark governance",
-  "verified": false,
+  "verified": true,
   "checks": 12,
-  "passed": 10,
-  "failed": 2,
+  "passed": 12,
+  "failed": 0,
   "negatives": 0,
-  "generatedAt": "2026-12-18T10:28:32.629Z"
+  "generatedAt": "2026-12-21T01:04:38.094Z"
 }

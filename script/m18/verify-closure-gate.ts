@@ -73,8 +73,12 @@ async function main() {
   // so removing the report (not just the doc string) fails the gate.
   const healthSrc = readFileSync(path.join(ROOT_DIR, "src/brain/brain-index-health.ts"), "utf8")
   // The call must EXIST and must NOT be commented out — a naive substring
-  // check would pass a commented call (`// checks.push(await ...)`).
-  const callPattern = /^\s*checks\.push\(await checkEmbeddingCoverage\(/m
+  // check would pass a commented call (`// checks.push(await ...)`). The call
+  // is allowed to sit behind the opt-in `deferEmbeddingCoverage` guard
+  // (5f4def698 added it for mid-drain health reads; default false), so match
+  // the `checks.push(await checkEmbeddingCoverage(` call anywhere on a code
+  // line rather than only at the start of the line.
+  const callPattern = /^[^/\n]*checks\.push\(await checkEmbeddingCoverage\(/m
   const healthCoverage = callPattern.test(healthSrc)
   ck("C1: health path calls checkEmbeddingCoverage (machine-checkable, not commented)", healthCoverage, "brain-index-health.ts")
 
