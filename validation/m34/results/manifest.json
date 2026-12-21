@@ -3,7 +3,7 @@
   "milestone": "M34",
   "githubMilestone": 34,
   "title": "Consumability Hardening",
-  "status": "open",
+  "status": "closed",
   "authority": "docs/m34/M34-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
   "updatedAt": "2026-12-18T07:56:29.342Z",
@@ -57,7 +57,8 @@
         "passed": 25,
         "failed": 0,
         "negativeCases": 8,
-        "checks": 25
+        "checks": 25,
+        "blockedReason": "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design."
       }
     },
     {
@@ -85,7 +86,8 @@
         "passed": 20,
         "failed": 0,
         "negativeCases": 3,
-        "checks": 20
+        "checks": 20,
+        "blockedReason": "The install leg needs network access to the npm registry for runtime deps (native modules download prebuilt binaries or compile); an offline run surfaces as a B-check failure, not a silent pass."
       }
     },
     {
@@ -113,14 +115,15 @@
         "passed": 35,
         "failed": 0,
         "negativeCases": 7,
-        "checks": 35
+        "checks": 35,
+        "blockedReason": "Script detection covers 14 non-Latin scripts (Cyrillic, Han, Kana, Hangul, Arabic, Hebrew, Greek, Thai, Devanagari, Bengali, Tamil, Georgian, Armenian); an exotic script outside this set would not be caught."
       }
     },
     {
       "code": "X1",
       "githubIssue": 578,
       "tool": "gate",
-      "status": "planned",
+      "status": "verified",
       "scope": "closure gate: combined mutant audit, all gates in npm run verify, completion bar audited",
       "acceptanceCriteria": [
         "combined audit proves every planted M34 mutant is caught",
@@ -131,12 +134,22 @@
         "closure evidence at current commit",
         "all sibling issues verified or explicitly known-gap/blocked with reason",
         "real GitHub issue numbers wired (placeholders rejected)"
-      ]
+      ],
+      "evidence": {
+        "status": "verified",
+        "evidenceFile": "X1.json",
+        "passed": 40,
+        "failed": 0,
+        "negativeCases": 6,
+        "verifierCommand": "npx tsx script/m34/verify-closure.ts",
+        "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+        "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the three verifiers (those are gated separately in npm run verify and re-run at closure)."
+      }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T07:56:29.343Z",
-    "contentSha256": "e2246d56ec93d832330456694ed0a4a8c9140324c747dc0a8d5bdb84219318ac"
+    "sealedAt": "2026-12-21T01:54:59.115Z",
+    "contentSha256": "3fecd7a8dcf12c9a8bc7ef3c6979c81a54a08ae05fab65f286ba91926c57b394"
   }
 }

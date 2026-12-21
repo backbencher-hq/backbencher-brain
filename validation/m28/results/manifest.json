@@ -3,7 +3,7 @@
   "milestone": "M28",
   "githubMilestone": 39,
   "title": "M28: The Union (MCP + agent)",
-  "status": "closed",
+  "status": "open",
   "authority": "docs/m28/M28-MASTER-PLAN.md",
   "governingContract": "docs/IDE-HONESTY-CONTRACT.md",
   "evidencePolicy": {
@@ -17,7 +17,7 @@
       "code": "G1",
       "githubIssue": 623,
       "tool": "governance",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Ledger, governance map, closure gate with mutation-proof rules, and the version-ladder audit: the M27 completion bar re-verified inside this gate before any M28 issue may close.",
       "acceptanceCriteria": [
         "Gate rejects planned-closure, missing evidence, stale-commit, mutant-survival, and forged evidence — each rejection proven by mutation",
@@ -29,13 +29,13 @@
         "Evidence persisted at validation/m28/results/G1.json with commit stamp"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "status": "known-gap",
+        "currentCommit": "b512d9f8001a7fc12b23f45e8f6ce4b05d788c70",
         "verifierCommand": "npx tsx script/m28/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 72,
-        "failed": 0,
-        "negativeCases": 12,
+        "passed": 71,
+        "failed": 3,
+        "negativeCases": 14,
         "blockedReason": "This gate validates governance metadata, mutation response, and the M26 bar; it does not verify MCP tools or annotations."
       }
     },
@@ -56,7 +56,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
         "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
         "evidenceFile": "T1.json",
         "passed": 28,
@@ -89,7 +89,7 @@
         "failed": 0,
         "mutantsCaught": 6,
         "mutantsTotal": 6,
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
         "blockedReason": "Differential equality asserted on the polyglot fixture (graph, impact, cross-language, absence); the fixture is shared with T1's evidence."
       }
     },
@@ -116,7 +116,7 @@
         "failed": 0,
         "mutantsCaught": 7,
         "mutantsTotal": 7,
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f"
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7"
       }
     },
     {
@@ -143,7 +143,7 @@
         "mutantsCaught": 6,
         "mutantsTotal": 6,
         "inEditorLeg": "headless Neovim (N1 pattern) asserted author-labeled hover + bb/graph payload",
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
         "blockedReason": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing"
       }
     },
@@ -170,7 +170,7 @@
         "failed": 0,
         "mutantsCaught": 2,
         "mutantsTotal": 2,
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
         "blockedReason": "V1: union claim cites the real U1 numbers —  verified via [U1.json](../../validation/m28/results/U1.json) (30/30 checks, 4/4 mutants).\n\n## Annotations (D-3/D-6)\n\nProvenance is schema-enforced (`author_cla"
       }
     },
@@ -196,15 +196,15 @@
         "passed": 31,
         "failed": 0,
         "negativeCases": 4,
-        "currentCommit": "59b0a4313f06b340ff6553c3294b8f3d8334365f",
+        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
         "blockedReason": "X1: v4 completion bar audited item-by-item — zero violations — bar1: the MCP read-tool leg is not verified (T1); bar4: the annotations-in-IDE leg is not verified (A2)"
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:21:22.290Z",
-    "contentSha256": "9c2e9a5e8becb76cb24be63aa7d892c848ca9fd66fcb64d212fadc311988e60d"
+    "sealedAt": "2026-12-21T01:55:49.381Z",
+    "contentSha256": "c27efc32f536e9d0899bc55eed824cc39e993aafccae8cac90df56d384d51a2d"
   },
-  "updatedAt": "2026-12-19T04:21:22.290Z"
+  "updatedAt": "2026-12-21T01:55:49.381Z"
 }

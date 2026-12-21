@@ -26,14 +26,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m44/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 24,
+        "passed": 30,
         "failed": 2,
-        "realFailed": 0,
         "negativeCases": 9,
-        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
+        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time"
       }
     },
     {
@@ -84,7 +83,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "ce2f3e0f49bd8b7b208b274faaa365acc138f35f",
+        "currentCommit": "c3918f4b9882f730047dafc63ea6d7eb0aef8d9e",
         "verifierCommand": "npx tsx script/m44/verify-hub-list.ts",
         "evidenceFile": "U2.json",
         "passed": 41,
@@ -252,7 +251,7 @@
   "closedAt": "2026-09-09",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T11:52:03.591Z",
-    "contentSha256": "f3eda694cf8ca0f2b2a627c0b79ae6999fb29e26b650a5ac529d85cce1194869"
+    "sealedAt": "2026-12-21T01:54:59.125Z",
+    "contentSha256": "ac003bcbbe58ec2536fa0e5abf1de4051278e0a405e870510236171a835d64ac"
   }
 }

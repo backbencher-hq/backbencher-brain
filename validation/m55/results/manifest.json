@@ -36,9 +36,9 @@
         "status": "verified",
         "verifierCommand": "npx tsx script/m55/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 14,
+        "passed": 17,
         "failed": 0,
-        "realFailed": 1,
+        "realFailed": 0,
         "negativeCases": 8,
         "currentCommit": "87b4636189d4f0536217b47147a1516e297eba85",
         "blockedReason": "The bar re-audit runs the M53 R1 ladder (m24->m44 gate chain, including both closures) as subprocesses; under heavy machine load those gates' latency budgets can miss, which this gate reports as a failed bar rather than retrying silently."
@@ -69,7 +69,7 @@
         "failed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
-        "currentCommit": "8c6d5da1f14e5c0df184134276cbfb994c780dc7",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "negativeCases": 0
       }
     },
@@ -100,7 +100,7 @@
         "realFailed": 0,
         "mutantsCaught": 9,
         "mutantsTotal": 9,
-        "currentCommit": "554f889a5617ddf2f72c4c8bd2abab3b701f0bde",
+        "currentCommit": "1fe8385ae7aa2e6394bc42c9286104fb6ff1c9a8",
         "blockedReason": "the analyzer stores relationship line_number = 0 for every row today; the call-site positions here are derived from the caller's own source, which is why they are exact. The stored-value path (a future analyzer change) is exercised only as a declared fallback."
       }
     },
@@ -126,11 +126,11 @@
         "status": "verified",
         "verifierCommand": "npx tsx script/m55/verify-relations.ts",
         "evidenceFile": "T3.json",
-        "passed": 92,
+        "passed": 94,
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 7,
-        "currentCommit": "b8cfa2cfd12f3b3cb832fdaae06d91ef1c0f78ae",
+        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
         "blockedReason": "The analyzers of the confirmatory languages DID stop storing line_number = 0 for call rows: measured on a real `bb index` run of this repository's own sources, every TypeScript call row carries a real call-site line (rows for `main`, `twiceOneLine`, `twiceTwoLines` stored lines 4, 10, 13 and 14). The prior limitation text ('verified on the demo index: every TypeScript/Java usage row carries 0') is STALE and is corrected here. Per-language coverage of a real call-site line is M59.A7's claim; on the five real indexes read for this integration, real lines dominate (e.g. 765,602 of 766,227 rows on 818db37d; 99c211a1 is 160,007 of 160,007) but NULL lines exist (625 on 818db37d, 384 on 6f461b7b) and are what the labelled-declaration-substitute branch is for."
       }
     },
@@ -159,7 +159,7 @@
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 4,
-        "currentCommit": "dffea7f764b8d396f953bbd2e24734744589943e",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "blockedReason": "No analyzer on this machine writes a rest/variadic FLAG (isRest/rest/variadic) or isImplicit for anything but a receiver — the fixture declares the flag form AND the stored-name form (`...rest`, `*rest`) and the gate exercises both. The flag is the declared contract for analyzers; the name marker is the fallback the renderer honors today."
       }
     },
@@ -188,7 +188,7 @@
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 7,
-        "currentCommit": "b8cfa2cfd12f3b3cb832fdaae06d91ef1c0f78ae",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "blockedReason": "The fixture's RED proof is the M2 mutant (the pre-T5 rule reintroduced → the gate fails) plus the issue's own step-zero wire probe; the pre-fix build is not replayed because the owner module is new (authored with the fix), so the RED form is reproduced by planting the old rule rather than by reverting code."
       }
     },
@@ -218,7 +218,7 @@
         "failed": 0,
         "mutantsCaught": 4,
         "mutantsTotal": 4,
-        "currentCommit": "428658b04fa05de756ca8afff490a20dea94eec9",
+        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
         "negativeCases": 0
       }
     },
@@ -226,7 +226,7 @@
       "code": "V1",
       "githubIssue": 777,
       "tool": "m55-live-surface-gate",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "the filing rig promoted to script/m55: screenshot-protocol.ts (build+install isolated, drive the declared flows, capture frames + manifest), wire-probe (the stdio truth), verify-live-surface.ts (differential + pixel reads-back), wired into the verify chains",
       "acceptanceCriteria": [
         "wired into the npm verify chain and the CI verify:fast chain (machine-read from package.json)",
@@ -240,17 +240,15 @@
         "G1's truth-rule 5 enforcement reads this gate's frames"
       ],
       "evidence": {
-        "status": "verified",
+        "status": "known-gap",
         "verifierCommand": "npx tsx script/m55/verify-live-surface.ts",
         "evidenceFile": "V1.json",
-        "passed": 55,
-        "failed": 0,
-        "realFailed": 0,
+        "passed": 34,
+        "failed": 21,
+        "realFailed": 21,
         "negativeCases": 14,
-        "currentCommit": "02d330054f994b9e6f0c391343ee80e49487497b",
-        "blockedReason": "The frames leg depends on the declared EXTERNAL fixture (<corpus-root>/bb-demo-hub), its owner index in ~/.bb, and the display tooling — by owner decision the fixture is not vendored into the repo, so on a machine without it the leg is BLOCKED-WITH-REASON, never green.",
-        "mutantsCaught": 14,
-        "mutantsTotal": 14
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "blockedReason": "The frames leg depends on the declared EXTERNAL fixture (<corpus-root>/bb-demo-hub), its owner index in ~/.bb, and the display tooling — by owner decision the fixture is not vendored into the repo, so on a machine without it the leg is BLOCKED-WITH-REASON, never green."
       },
       "progress": {
         "stage": "t",
@@ -263,7 +261,7 @@
       "code": "X1",
       "githubIssue": 778,
       "tool": "m55-closure",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "program closure audit M24→M55 at one HEAD; the owner's v8 verdict pack (every claim with its frame); the cross-language false-positive hand-off note to the analyzer lane; the v9 statement",
       "acceptanceCriteria": [
         "every M55 issue's evidence exists at the audit HEAD (a stale pin fails G1's ladder)",
@@ -277,14 +275,14 @@
         "no lane violations"
       ],
       "evidence": {
-        "status": "known-gap",
+        "status": "verified",
         "verifierCommand": "npx tsx script/m55/verify-closure.ts",
         "evidenceFile": "X1.json",
-        "passed": 40,
-        "failed": 1,
-        "realFailed": 11,
+        "passed": 41,
+        "failed": 0,
+        "realFailed": 0,
         "negativeCases": 5,
-        "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
+        "currentCommit": "10d92c441cacc69b6c8930888c8e93b77ede9950",
         "blockedReason": "X1 is the auditor, so its own evidence pin is self-consistency (written at the audit HEAD by this run) rather than a pre-existing pin: requiring the latter would make the gate un-passable at a fresh HEAD. The eight other issues ARE pin-checked."
       },
       "handoffIssue": 816
@@ -292,7 +290,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T09:08:08.100Z",
-    "contentSha256": "f16e87e71cfc74921fc14f057cf1ab0a5b483f8d08139457dc36b8ed8e5afe12"
+    "sealedAt": "2026-12-21T01:54:59.129Z",
+    "contentSha256": "3d9a58bef71b09880c3d34771522a334239debab1b69e1355fbda60ed850bb67"
   }
 }

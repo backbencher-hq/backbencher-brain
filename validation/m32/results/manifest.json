@@ -216,7 +216,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+        "currentCommit": "ec9b3e634f24475199797a38ff34918b43af1a9d",
         "verifierCommand": "npx tsx script/m32/verify-closure.ts",
         "evidenceFile": "X1.json",
         "generatedAt": "2026-12-18T10:47:56.307Z",
@@ -230,7 +230,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-20T22:41:07.124Z",
-    "contentSha256": "2ec0bc773b0b2f4f92101a9a738b5d20e5df9db6ff04318ae1c571aa7441f654"
+    "sealedAt": "2026-12-21T01:54:59.111Z",
+    "contentSha256": "5cdb99439fe2bfb63dbb33868babcb48c890e9cc5d19a8fd083981a3874a6512"
   }
 }

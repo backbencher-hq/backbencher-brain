@@ -40,13 +40,13 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "f7c32ee9aac575d6c80ab558a8fb22b089e3f125",
         "verifierCommand": "npx tsx script/m24/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 24,
         "failed": 0,
         "negativeCases": 11,
-        "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit — the relevant tree was clean at measure time"
+        "blockedReason": "This gate validates governance metadata and mutation response; it does not verify LSP feature implementations."
       }
     },
     {
@@ -57,7 +57,7 @@
       "scope": "LSP 0-based UTF-16 <-> index 1-based lines/byte columns conversion component with mutation suite",
       "evidence": {
         "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-positions.ts",
         "evidenceFile": "P1.json",
         "passed": 49,
@@ -84,7 +84,7 @@
       "scope": "file-watch, incremental reindex, machine-readable stale markers with declared debounce/catch-up guarantees",
       "evidence": {
         "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-freshness.ts",
         "evidenceFile": "P2.json",
         "passed": 43,
@@ -124,7 +124,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-server.ts",
         "evidenceFile": "L1.json",
         "passed": 142,
@@ -154,7 +154,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-hover.ts",
         "evidenceFile": "L2.json",
         "passed": 65,
@@ -184,7 +184,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-navigation.ts",
         "evidenceFile": "L3.json",
         "passed": 122,
@@ -214,7 +214,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-symbols.ts",
         "evidenceFile": "L4.json",
         "passed": 61,
@@ -244,7 +244,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-call-hierarchy.ts",
         "evidenceFile": "L5.json",
         "passed": 104,
@@ -274,7 +274,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-harness.ts",
         "evidenceFile": "V1.json",
         "passed": 26,
@@ -302,7 +302,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-docs.ts",
         "evidenceFile": "D1.json",
         "passed": 47,
@@ -330,7 +330,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m24/verify-closure.ts",
         "evidenceFile": "X1.json",
         "passed": 107,
@@ -342,7 +342,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:21:20.885Z",
-    "contentSha256": "931f8e173ad5ece74cf4ac77c5ba44416ac4a167650991b2c8921c3320c0b2fd"
+    "sealedAt": "2026-12-21T01:55:46.906Z",
+    "contentSha256": "10867fb07a2ca91620686bfa0e3afea65eaa4744bca601dba9da5ec6c504e33a"
   }
 }

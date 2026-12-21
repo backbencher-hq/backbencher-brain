@@ -3,7 +3,7 @@
   "milestone": "M41",
   "githubMilestone": 41,
   "title": "Website Truth, SEO & Design",
-  "status": "open",
+  "status": "closed",
   "authority": "docs/m41/M41-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
   "updatedAt": "2026-11-16T01:54:29.684Z",
@@ -52,13 +52,14 @@
       "evidence": {
         "evidenceFile": "G1.json",
         "status": "verified",
-        "currentCommit": "3867ddc2682babefe242d144fb6779729506c850",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "generatedAt": "2026-11-08T01:13:20.345Z",
         "passed": 32,
         "failed": 0,
         "negativeCases": 11,
         "checks": 32,
-        "verifierCommand": "npx tsx script/m41/verify-governance.ts"
+        "verifierCommand": "npx tsx script/m41/verify-governance.ts",
+        "blockedReason": "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design."
       }
     },
     {
@@ -86,7 +87,8 @@
         "failed": 0,
         "negativeCases": 4,
         "checks": 21,
-        "verifierCommand": "npx tsx script/m41/verify-truth-pipeline.ts"
+        "verifierCommand": "npx tsx script/m41/verify-truth-pipeline.ts",
+        "blockedReason": "Inventory 'Site claims' column is a T1-baseline snapshot (pre-T2); truth-side verdicts are verified live, claim-side columns are historical by design."
       }
     },
     {
@@ -114,7 +116,8 @@
         "failed": 0,
         "negativeCases": 3,
         "checks": 63,
-        "verifierCommand": "npx tsx script/m41/verify-site-truth.ts"
+        "verifierCommand": "npx tsx script/m41/verify-site-truth.ts",
+        "blockedReason": "Gate covers the eight navigation-linked prerendered routes in EXPECTED_ROUTES; /demos is covered by M45.T1's embed gate, and /privacy and /terms by S1's disk-derived route parity + head checks."
       }
     },
     {
@@ -142,7 +145,8 @@
         "failed": 0,
         "negativeCases": 3,
         "checks": 63,
-        "verifierCommand": "npx tsx script/m41/verify-site-truth.ts"
+        "verifierCommand": "npx tsx script/m41/verify-site-truth.ts",
+        "blockedReason": "Gate covers the eight navigation-linked prerendered routes in EXPECTED_ROUTES; /demos is covered by M45.T1's embed gate, and /privacy and /terms by S1's disk-derived route parity + head checks."
       }
     },
     {
@@ -170,7 +174,8 @@
         "failed": 0,
         "negativeCases": 11,
         "checks": 67,
-        "verifierCommand": "npx tsx script/m41/verify-seo.ts"
+        "verifierCommand": "npx tsx script/m41/verify-seo.ts",
+        "blockedReason": "Keyword checks verify presence in rendered content; ranking outcomes are S2 (search-engine onboarding) scope and depend on external engines."
       }
     },
     {
@@ -231,7 +236,8 @@
         "negativeCases": 3,
         "checks": 18,
         "verifierCommand": "npx tsx script/m41/verify-design.ts",
-        "ownerApproval": "Owner approved the warm-dark editorial direction and the full-site execution in review."
+        "ownerApproval": "Owner approved the warm-dark editorial direction and the full-site execution in review.",
+        "blockedReason": "Visual quality is asserted by screenshots plus owner review, not by pixel heuristics."
       }
     },
     {
@@ -260,13 +266,14 @@
         "failed": 0,
         "negativeCases": 13,
         "checks": 36,
-        "verifierCommand": "npx tsx script/m41/verify-closure.ts"
+        "verifierCommand": "npx tsx script/m41/verify-closure.ts",
+        "blockedReason": "X1 proves the batch was produced at one commit and that the wiring, deploy contract and owner confirmations hold. It does not re-run the seven site gates itself; their evidence is what the batch is made of."
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-16T01:54:29.684Z",
-    "contentSha256": "d97a90fc59c93268a3418eb8b594ca4226bce1295c14d14370db1b34edd428dd"
+    "sealedAt": "2026-12-21T01:54:59.117Z",
+    "contentSha256": "a983685d784e1d1a40586183d31fadc82152b0d2de32bf2a1cad1ea73df51288"
   }
 }

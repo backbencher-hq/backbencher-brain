@@ -162,7 +162,7 @@
       "code": "I3",
       "githubIssue": 450,
       "tool": "indexer",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "durable indexing errors and performance status",
       "acceptanceCriteria": [
         "structured errors persist",
@@ -390,15 +390,15 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "f6af04875c05dae44f3b43bcb150ae8bf09cef4f",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m21/verify-embedding-queue.ts",
         "evidenceFile": "E2.json",
         "generatedAt": "2026-10-15T06:51:59.436Z",
-        "passed": 0,
-        "failed": 1,
-        "negativeCases": 0,
-        "blockedReason": "Error: ENOENT: no such file or directory, mkdir '<corpus-root>/.bb/projects/2077783732ad1e3c16c4024f830d8ca3301a1ea5'"
+        "passed": 27,
+        "failed": 8,
+        "negativeCases": 4,
+        "blockedReason": "Provider failure is simulated by patching SemanticEngine.embedMany to throw — the shape any dead/unavailable provider produces."
       }
     },
     {
@@ -471,15 +471,15 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "4c58eb4c21d3e920d6f4a8403aabe64b4092be10",
+        "currentCommit": "unknown",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m21/verify-postprocessing-passes.ts",
         "evidenceFile": "R2.json",
         "generatedAt": "2026-10-12T15:06:53.825Z",
         "passed": 9,
         "failed": 4,
-        "negativeCases": 3,
-        "blockedReason": "This is a controlled fixture, not a large real repository."
+        "negativeCases": 2,
+        "blockedReason": "Error: no index found for project 78ba3c535ce713195704625fcb32e95cca025e1f-missing: <corpus-root>/mcp/backbencher-brain/.bbdata-verify/projects/78ba3c535ce713195704625fcb32e95cca025e1f-missing/brain.db — run: bb index <project>"
       }
     },
     {
@@ -592,7 +592,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-17T16:31:49.420Z",
-    "contentSha256": "40ce3320bc44d05b8509300a4a5ea950b376994efd22aab07ddd086ca8818706"
+    "sealedAt": "2026-12-21T01:54:59.082Z",
+    "contentSha256": "2cad5bc7dfa52a49526003588897bd87de4f185de7b888281f8247d080eda330"
   }
 }

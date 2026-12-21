@@ -26,13 +26,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
         "verifierCommand": "npx tsx script/m42/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 23,
+        "passed": 29,
         "failed": 2,
         "negativeCases": 7,
-        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M29 bar — M29 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
+        "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M29 bar — M29 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time"
       }
     },
     {
@@ -252,7 +252,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T11:52:03.485Z",
-    "contentSha256": "f525a0ee3239ee50eaac6633ea8d7f76e96ca96b32c76c85d913fe666b047d1f"
+    "sealedAt": "2026-12-21T01:54:59.123Z",
+    "contentSha256": "b1116598aa535d1ef29c0895bf524e9ae69efe57b711dea494a54300ffcee018"
   }
 }
