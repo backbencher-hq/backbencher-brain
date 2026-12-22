@@ -2,7 +2,7 @@
 
 Verifier: `go-callgraph` (independent; no product edits). Date **2026-11-20**.
 Repo worktree: `<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2` (branch `fix-campaign-wave2`,
-forked from CP1 commit `85e611c0d`). Campaign: `docs/bb-bettercap-fix/FIX-CHARTER.md`.
+forked from CP1 commit `d6bc58a3c`). Campaign: `docs/bb-bettercap-fix/FIX-CHARTER.md`.
 
 ## STATUS: **FINAL PASS — wave-2 fixes independently verified; one PRE-EXISTING full-index scaling defect recorded**
 
@@ -13,7 +13,7 @@ blocked by a **pre-existing** full-index scaling defect (not introduced or touch
 §4.2); the write-side fixes were proven on a real bettercap SOURCE SUBSET index with `derived: full`.
 No verifier rebuilds; no verifier source edits.
 
-- Frozen tree: HEAD `85e611c0d06e46ca34426c9cf4498e9cae508e0e`; FINAL2 src tree sha
+- Frozen tree: HEAD `d6bc58a3c140f74bd0b28873d7768a5449dbe29c`; FINAL2 src tree sha
   `ab0176b98ba42374b4f90c9cafe46480ba61807afba709e13206cd7dcbf909dd` (snapshot
   `.tools/final/frozen-status.txt`).
 - FINAL2 build (Lead-built, ONE build): `npm run build` exit 0, "Build success in 566ms";
@@ -114,7 +114,7 @@ A FULL bettercap-copy reindex (2031 files / 55,785 symbols) fails derivation wit
 `CREATE TEMP TABLE _res_contains_targets AS SELECT … ROW_NUMBER() OVER (PARTITION BY r.id …)`
 materializes 20,991,769 candidate rows for 21,882 unresolved `contains` rows (all `contains` rows arrive
 NULL from the worker pool). The statement predates the campaign and is unmodified by it — verifier
-confirmation: `git diff 85e611c0d -- src/ast/parallel-indexer.ts | grep -c _res_contains_targets` = **0**
+confirmation: `git diff d6bc58a3c -- src/ast/parallel-indexer.ts | grep -c _res_contains_targets` = **0**
 (`90-write-side-independent.txt`). It is a data/scale-only full-index defect; the full-index READ-side
 checks still pass **12/12** (`evidence/final/reindex-final-fixed2.log` — cross floors 0, GO1 378/0,
 func-main 21/module 0, imports 327 internal/0 same-module external, deps 348, cross facts 0). The

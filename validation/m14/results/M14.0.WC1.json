@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.954Z",
-    "contentSha256": "bd1e7685d2fb05eb563b92419afff7540ffc26586130edb2ff56f1e73a13fb78"
+    "sealedAt": "2026-12-22T09:20:18.837Z",
+    "contentSha256": "d88024dc6b4eb7c16a34c2d9f03e1c614b5242e455cdf9c21250e2ca43fc6bc8"
   },
   "checks": [
     {
@@ -12,7 +12,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "2802aed0df50e378f833969b056c3432684607f9",
+  "commit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "failures": []
@@ -31,7 +31,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
+  "regeneratedAtCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Web-cluster e2e gate"

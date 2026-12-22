@@ -25,7 +25,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m33/verify-help-parity.ts",
   "evidenceFile": "S4.json",
   "generatedAt": "2026-12-21T07:45:37.868Z",

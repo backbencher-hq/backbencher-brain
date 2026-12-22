@@ -22,7 +22,7 @@
     "note": "A mutant whose module will not import exercises no §13.6 path. This gate booked that as a catch — PROVEN twice: a mutant whose replacement was a bare syntax error printed 'mutant caught', and M4 (the hover-link mutant, written to validation/m44/ where src/lsp/rich_hover.ts's relative imports do not resolve) could never load at all, so the one mutant that proves the link carries the symbol had ZERO coverage while the record read 4/4. Mutants are now written beside the module they mutate, and an unevaluable mutant, a probe that cannot run, and an anchor that no longer matches are all FAILURES (§8.3 silence is guilt)."
   },
   "failures": [],
-  "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
+  "currentCommit": "586e044f1eeb8c1e5837a3e908dd5dcf625f0cb4",
   "workingTreeRelevantChanges": [
     "M ide/vscode/src/hover-commands.ts",
     "M ide/vscode/src/usage-fallback.ts",
@@ -61,7 +61,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.701Z",
-    "contentSha256": "a5fc13863183ce1e50bb38ffe8ddccfe44920a5c6980a44a1b829b12aff2ab12"
+    "sealedAt": "2026-12-22T09:20:18.568Z",
+    "contentSha256": "d4cb4181eb44f5adc4e013218f430bd5a7755ff1497be933d9c26c5c2bcdb70f"
   }
 }

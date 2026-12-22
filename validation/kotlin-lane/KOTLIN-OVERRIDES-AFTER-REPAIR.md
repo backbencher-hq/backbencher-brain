@@ -1,6 +1,6 @@
 # KOTLIN `overrides` after the `arguments` repair — GAP 17 → 0, but NOT correct
 
-The lead's store-level repair (c0cd2bbbd) works: `arguments` is now written, and the 17 residual
+The lead's store-level repair (3a4ef3c32) works: `arguments` is now written, and the 17 residual
 `overrides` rows bind. **But 15 of the 17 bind to the override's OWN declaration, not to the
 ancestor — so `overrides` reaching GAP 0 is a WORSE state than GAP 17, not a better one.**
 

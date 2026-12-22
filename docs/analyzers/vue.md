@@ -742,7 +742,7 @@ tokens    {"1": 5,511, "0.95": 6,946, "0.9": 8,354, "0.6": 1,670, "0.85": 370, "
 **★ `calls` is emitted at a hardcoded `0.9` — one value for the whole relation, bound and unbound rows alike.**
 A band is only a signal if it separates, and this one cannot: **there is nothing to separate.** Measured at the
 emission site on `element-plus` (1,008 admitted `.vue` parsed, 1,215 script files scanned into the declared-name
-set, 7,688 names), HEAD `84ccdf338`, analyzer `47584fdde073dee8`:
+set, 7,688 names), HEAD `c7b90e575`, analyzer `47584fdde073dee8`:
 
 ```
 calls rows = 7,105   bound 4,275 (60.2%)   UNBOUND 2,830 (39.8%)

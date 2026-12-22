@@ -70,10 +70,10 @@ FAIL foreign-red M20.patterns-orphan-semantics now PASSES — the documented con
   | [INFO] [19:33:25] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   | [WARN] [19:33:25] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1f3a1ba9","danglingSources":7,"totalRelationships":7}
   | [INFO] [19:33:25] [project-health] project health computed {"projectId":"1f3a1ba9cdaecbcfaeaf1e4b6bb815c25376c547","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
-  ok receipt T1-classifier.json is current (6743236d)
-  ok receipt T2-consumers.json is current (6743236d)
-  ok receipt T3-scope-all.json is current (6743236d)
-  ok receipt T4-corpus-identity.json is current (6743236d)
-  ok receipt T5-predicate-unity.json is current (6743236d)
+  ok receipt T1-classifier.json is current (bf9a5623)
+  ok receipt T2-consumers.json is current (bf9a5623)
+  ok receipt T3-scope-all.json is current (bf9a5623)
+  ok receipt T4-corpus-identity.json is current (bf9a5623)
+  ok receipt T5-predicate-unity.json is current (bf9a5623)
 
 X1 closure: 13 passed, 3 failed

@@ -14,7 +14,7 @@
     "note": "absolute wall-clock on shared machine; dominated by pre-existing pool startup — flagged for perf follow-up"
   },
   "status": "verified",
-  "currentCommit": "682e5021f5754cb98425e47ea1017f2fdeee8a81",
+  "currentCommit": "0da914de25ddce4bc4a4c222d0e5a39640585e81",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a3-write-parity.ts",
   "generatedAt": "2026-12-20T12:03:15.627Z",
@@ -25,7 +25,7 @@
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.518Z",
-    "contentSha256": "7fa1df98470c537495beb7064c6882b5ff909b08c627152500085d1d6f9a9ff7"
+    "sealedAt": "2026-12-22T09:20:18.390Z",
+    "contentSha256": "26bb5bf189536bea15ed7217136ad1bd932094021a10a2f4fbad6049f00db0fb"
   }
 }

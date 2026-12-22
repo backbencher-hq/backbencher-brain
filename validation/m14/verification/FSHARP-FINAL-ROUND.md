@@ -12,7 +12,7 @@ number beside it; a declined item without a measurement is a dropped item.
 
 ## 0. THE STATE THE REVIEW FOUND, with the command beside every number
 
-All measured at `HEAD = ebd8696d0` in this worktree, 2026-11-29, on a machine under a load average
+All measured at `HEAD = 0308a9fff` in this worktree, 2026-11-29, on a machine under a load average
 of ~36 (other lanes are running; the wall-clock figures below are not perf claims).
 
 | instrument | command | result |

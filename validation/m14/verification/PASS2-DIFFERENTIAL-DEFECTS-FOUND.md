@@ -21,7 +21,7 @@ verdict". **The oracles were never absent. The command was malformed.**
 I then made it worse: I ran `grep -oE "function derive(Vue|Svelte|Solidity|Julia)…"` and concluded the
 functions did not exist. **They are IMPORTED** — `import { deriveJuliaContainsTruth } from
 "./oracles/julia-contains"` at `:135-146` — so they never appear as a `function` declaration in that file.
-**Corrected in `5b4163be8`.** Counted properly: **julia 9 oracles, solidity 3, vue 2, svelte 2.**
+**Corrected in `4a810a5a7`.** Counted properly: **julia 9 oracles, solidity 3, vue 2, svelte 2.**
 
 **The rule, violated twice in one hour by me: a grep that returns nothing is evidence about the PATTERN, never
 about the code. Prefer RUNNING the instrument — it answered this in one command.**
@@ -170,7 +170,7 @@ my error** — `--lang <value> --repo <value>`, two separate argv tokens.
 
 ## ★ UPDATE — DEFECT 1 IS CLOSED, AND IT WAS TWO DEFECTS WITH A LESSON IN THE SECOND
 
-Verified by the Lead from HEAD (`3c01b401f`):
+Verified by the Lead from HEAD (`29176c7a0`):
 
 ```
 before: files=40 truth=1905 covered=1890 (99.2%) MISSING=15 | analyzer-edges=1433 unexplained=0

@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
+  "commit": "c6d23685ef45ef3abea1ef0bcc3ecb61b71685be",
   "language": "haskell",
   "raw": {
     "definition": {
@@ -331,7 +331,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.663Z",
-    "contentSha256": "31b674d70700ff6c385edaaffc3415f4efc11952dc6fca37b74c2b94bf614db4"
+    "sealedAt": "2026-12-22T09:20:18.522Z",
+    "contentSha256": "126edbfce988b89e366c4a6947e7deba3cb9794a3a7f93012e7aba4ec83f57c0"
   }
 }

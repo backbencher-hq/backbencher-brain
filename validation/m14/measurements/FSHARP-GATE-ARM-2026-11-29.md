@@ -10,7 +10,7 @@ population string, so a `--repo=` arm's `VERDICT` line is not the lane's verdict
 as one.
 
 **THIS FILE SUPERSEDES THE PRE-FIX ARM.** The numbers below are measured at HEAD
-(`848de107d` + the doc corrections), i.e. WITH FS-P22/23/24 applied. The pre-fix arm is kept at
+(`a797df59d` + the doc corrections), i.e. WITH FS-P22/23/24 applied. The pre-fix arm is kept at
 `fsharp-arm-repos-2026-11-29.txt`: it is the comparison baseline, not a superseded mistake, and the
 delta column is what the three fixes bought.
 

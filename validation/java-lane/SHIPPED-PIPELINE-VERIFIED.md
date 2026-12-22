@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | store | `.tmp-java-lane/bb-ship/projects/4b7814a7…/brain.db` |
-| commit | **`c889128b60ab9ad5e4e5a846fe0c30bede6ff9c7`** |
+| commit | **`334808ff4b9d1995d0f2dfd2cd2c0d3dbb394ea3`** |
 | `dist` | 18:22, sha256 `7967ef12…60738` **identical before and after the run** — nothing rebuilt mid-index |
 | files / symbols / relationships | 3,309 · 96,687 · 807,197 |
 | `BB_EMBEDDING_DISABLED=1` | yes, clean `rm -rf` first, full derive |
@@ -40,7 +40,7 @@ half and left the correct ones alone. It is not a pure repair pass.
 
 ### Why 3,997 here and 3,975 on my copy — and it is not a regression
 
-The shipped store runs commit `c889128b`; my copy store runs `03f74fe7a`. Between them, **other
+The shipped store runs commit `334808ff`; my copy store runs `640c4d273`. Between them, **other
 lanes' guards landed that my copy store did not have**:
 
 ```

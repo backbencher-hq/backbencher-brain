@@ -121,7 +121,7 @@ resolve through `this` (defect 4) — measure, do not add.
 ## Defect 4 — ALREADY FIXED IN HEAD; it is a REINDEX, not code
 
 **This one I got wrong in the first draft of this plan, and the correction matters more than the
-original claim.** `this.member` binding shipped at `3b4b0277b` (2026-12-05 12:22) in
+original claim.** `this.member` binding shipped at `b06a480e9` (2026-12-05 12:22) in
 `src/ast/member-owner-resolution.ts:671-745`. The channel walks
 `source_symbol_id → owner_symbol_id` and binds through the caller's own enclosing class. Its own
 commit message measures it on a copy of the live store: **`this.method` bound 0 → 10,425, unbound
@@ -133,10 +133,10 @@ after it:
 
 | commit | landed | what it fixes | rows waiting |
 | --- | --- | --- | --: |
-| `3b4b0277b` | 12-05 12:22 | `this.method` via `owner_symbol_id` | ~10,484 |
-| `3924d3792` | 12-05 16:32 | L-2 containment (non-code guard) | **117,897** |
-| `4b3a3bca3` | 12-05 18:44 | L-4 duplicate containment | — |
-| `2362d3b94` | 12-06 00:24 | RV-B-2 same-file scope | — |
+| `b06a480e9` | 12-05 12:22 | `this.method` via `owner_symbol_id` | ~10,484 |
+| `35a5e9547` | 12-05 16:32 | L-2 containment (non-code guard) | **117,897** |
+| `08d141ca3` | 12-05 18:44 | L-4 duplicate containment | — |
+| `f7ac39bd4` | 12-06 00:24 | RV-B-2 same-file scope | — |
 
 **So Phase 0 is a reindex, and it is worth 128,381 rows before a single line is written.**
 
@@ -179,7 +179,7 @@ project have this name" and never "how many *members*". Measured on 167,345 unre
   the fleet's referential unresolved volume — has none.** That is the real prize and the real work,
   and it must not be sequenced before Phase 1, or its results will land in a store that cannot
   report them.
-- **`2362d3b94` (RV-B-2 same-file scope) is already live and is in Phase 0, not a new tier.** It
+- **`f7ac39bd4` (RV-B-2 same-file scope) is already live and is in Phase 0, not a new tier.** It
   is named here only so nobody re-plans it as work.
 
 ### The honest ceiling, and the arithmetic

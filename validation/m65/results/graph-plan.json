@@ -1,7 +1,7 @@
 {
   "gate": "M65.graph-plan",
   "at": "2026-12-09T11:25:11.384Z",
-  "atCommit": "41981020fe624c4fea40259ad6e12ef185061f0a",
+  "atCommit": "98d13347f84947263c3021477a6c30fac9d70b48",
   "command": "npx tsx script/m65/verify-graph-plan.ts",
   "status": "pass",
   "contract": "a graph traversal on a large index seeks the owner range, the relationship composite and the symbol name index, instead of scanning the project's symbols and rows for each node; asserted on the plan SQLite picks for the statements the engine actually prepares, with the pre-fix plan as a negative control",

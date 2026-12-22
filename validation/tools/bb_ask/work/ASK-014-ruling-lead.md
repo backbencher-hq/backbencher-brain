@@ -84,7 +84,7 @@ and `src/lsp/type_inference_surface.ts:488` mirrors it as `CALLABLE_SYMBOL_TYPES
 Hand-writing a THIRD kind list would be ANLZ-001's defect shape exactly — "the limit
 rules were transcribed three times with nothing forcing them to agree" — and today I
 had to fix the same class of drift in the docs generator, where a hand-written literal
-mode list kept advertising four retired modes (`b60278ac9`).
+mode list kept advertising four retired modes (`f91aee157`).
 
 **So the implementation must DERIVE, not transcribe.** The behaviour kinds are:
 

@@ -4,7 +4,7 @@
 **Change:** `src/ast/parallel-indexer.ts` (the snippet construction, the query feeding it, and the
 result `speech` path's queue item).
 **Store:** the reference store at `.cmp/ab/whead` — `brain.db`, 4.75 GB, **420,675 symbols**.
-**Policy source:** `validation/ab/EMBEDDING-CURE.md` (committed in `b4d2f5fe0`).
+**Policy source:** `validation/ab/EMBEDDING-CURE.md` (committed in `497e808f6`).
 
 Everything below is measured by a script in this repository, not asserted. The two scripts are
 `.artifacts/embbench/verify-embed-policy.mts` and `.artifacts/embbench/e2e-policy.mts`; both are
@@ -274,7 +274,7 @@ verify-xl-fixes.ts                         rc=0
 
 3. **Concurrent writers collided twice, benignly, and one is worth flagging.** My edits to
    `parallel-indexer.ts` were committed by another agent's `git add` inside their own commit
-   (`75e5dc4e5`), which is why `git log -S buildEmbeddingText` attributes the builder to a Go
+   (`bac4679c6`), which is why `git log -S buildEmbeddingText` attributes the builder to a Go
    resolution commit. The content in `HEAD` is correct and complete (all three sites verified
    present), and the working tree is clean — but the history no longer records this change under
    its own message. Nothing is lost from the code; a reader chasing the policy should follow

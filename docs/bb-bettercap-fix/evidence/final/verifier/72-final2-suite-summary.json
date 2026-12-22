@@ -3,7 +3,7 @@
   "kind": "bb-fix-campaign-final2-suite",
   "generatedAt": "2026-11-20T06:01:21.991Z",
   "frozenTree": {
-    "head": "85e611c0d06e46ca34426c9cf4498e9cae508e0e",
+    "head": "d6bc58a3c140f74bd0b28873d7768a5449dbe29c",
     "srcSha": "ab0176b98ba42374b4f90c9cafe46480ba61807afba709e13206cd7dcbf909dd",
     "distSha": "c2ea3fb2bb2c9b30df4c82b0c7edb7327c5fc31056235f075d9170104af406ef",
     "distChunks": 156,

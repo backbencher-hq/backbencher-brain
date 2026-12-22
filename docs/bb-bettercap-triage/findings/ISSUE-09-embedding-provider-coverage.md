@@ -8,7 +8,7 @@ Severity: **high** — semantic retrieval (the only feature that distinguishes `
 search) is unusable on this project; the user gets keyword results while the warnings say why, but
 nothing tells them the state is "backfill pending" or repairs it.
 Confidence: **high** (CLI outputs + read-only DB counts + source paths quoted below)
-Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `9281e9b07` (`Release 0.1.6: five
+Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `f7784d07a` (`Release 0.1.6: five
 analyzers, one graph`), `node bin/bb --version` = 0.1.6, date 2026-11-18 (all captures UTC).
 Project under test: bettercap, projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`, DB
 `<corpus-root>/.bb/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db` (read-only

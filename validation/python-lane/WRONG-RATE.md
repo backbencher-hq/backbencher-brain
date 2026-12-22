@@ -3,7 +3,7 @@
 **Corpus:** `pallets/flask` (`.corpus2/flask`) — 133 files indexed, 83 `.py`, 2,326 symbols
 **Store:** `.tmp-py-lane/bb-head` · `status = complete` · `indexed_files 133/133` ·
 `indexing_errors []` · `pragma integrity_check = ok`
-**Built at:** HEAD `9a46f136b`, `./bin/bb index .corpus2/flask --force`
+**Built at:** HEAD `b20d27df4`, `./bin/bb index .corpus2/flask --force`
 with `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512 BB_EMBEDDING_DISABLED=1`
 **Instrument:** `validation/python-lane/verify_resolved.py` (today, adapted from
 `validation/js-lane/verify_resolved.py`)
@@ -13,7 +13,7 @@ with `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512 BB_EMBEDDING_DISABLED=1
 
 > **9 WRONG of 3,947 resolved rows = 0.23%**
 > corpus `pallets/flask` · denominator = every row with `target_symbol_id IS NOT NULL` ·
-> instrument `verify_resolved.py` · measured 2026-12-09 at HEAD `9a46f136b`.
+> instrument `verify_resolved.py` · measured 2026-12-09 at HEAD `b20d27df4`.
 
 ## The tallies, which must sum exactly
 

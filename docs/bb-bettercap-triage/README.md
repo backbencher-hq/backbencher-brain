@@ -1,6 +1,6 @@
 # Bettercap report triage — campaign index
 
-Status: **VERIFICATION COMPLETE 2026-11-18** · product HEAD `9281e9b07` / bb `0.1.6` · specimen
+Status: **VERIFICATION COMPLETE 2026-11-18** · product HEAD `f7784d07a` / bb `0.1.6` · specimen
 `<corpus-root>/bettercap` (index `4c7590f1…`, 1972/1973 files, 55,785 symbols; never modified).
 
 An external agent's 12-point "Still broken" report against the Go analyzer, verified adversarially

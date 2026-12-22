@@ -9,7 +9,7 @@
   "failures": [],
   "mutantsCaught": 9,
   "mutantsTotal": 9,
-  "currentCommit": "d62e27e80b3f001fa9628c8b7cda2cea853935fc",
+  "currentCommit": "3cd17c2ffbff0e82d35d3c9ecad3fadedd7af78b",
   "verifierCommand": "npx tsx script/m44/verify-hub-tree.ts",
   "evidenceFile": "U3.json",
   "generatedAt": "2026-12-14T00:33:06.573Z",
@@ -36,7 +36,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.698Z",
-    "contentSha256": "2578c1098ea569babce74f392de7dfd4f84f5288f4b104d55cd3cd7b0130c27e"
+    "sealedAt": "2026-12-22T09:20:18.562Z",
+    "contentSha256": "296434a88c5d6cf1afe508d63b70032826ec86faaef7d78af5d8c4e797d2b207"
   }
 }

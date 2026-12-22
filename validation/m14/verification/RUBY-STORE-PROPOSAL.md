@@ -8,7 +8,7 @@ priced with the instrument that measured it.
 ## 1. Where the lane stands, so the ask is read against numbers
 
 Arm A (`incoming-gate.ts ruby rb 0`), 958 admitted `.rb` over 14 repositories, at the tag
-`ruby-deep-pass-2026-11-29` … `4b560095c` + this round's two shared-vocabulary fixes:
+`ruby-deep-pass-2026-11-29` … `dac64a07c` + this round's two shared-vocabulary fixes:
 
 | class | rows | what it needs |
 | --- | --- | --- |

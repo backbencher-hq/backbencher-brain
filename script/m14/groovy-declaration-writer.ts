@@ -245,7 +245,7 @@ const wallClasses: any[] = arm.walls?.classes ?? []
 // The walls list is what the cause rulings are DERIVED from, and it is produced by parsing the
 // gate's `EDGES A MARKER SET EXPLAINS` table (script/m14/groovy-arm-merge.ts). That parser had a
 // defect — it required a TYPE token in the first column, the printer emitted the SIGNATURE there
-// (fixed in incoming-gate.ts, ce3454885) — so for the whole life of this instrument every parse
+// (fixed in incoming-gate.ts, 8567f778c) — so for the whole life of this instrument every parse
 // produced `[]`, and the writer derived NO rulings from a table that was full of rows.
 //
 // ★ THE SIGNATURE OF THIS DEFECT CLASS IS NOT A WRONG NUMBER, IT IS A SILENT ZERO: an empty result

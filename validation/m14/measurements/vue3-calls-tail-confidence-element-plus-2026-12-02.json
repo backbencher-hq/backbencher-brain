@@ -1,7 +1,7 @@
 {
   "instrument": "script/m14/vue3-calls-tail-confidence.ts",
   "generatedAt": "2026-12-02T23:39:59.732Z",
-  "head": "84ccdf338074ac39e30ac5a555a447904138752c",
+  "head": "c7b90e57595f9eadf45d1a98a948583c39a3779a",
   "query": "repo=element-plus: parseFile() over every git-tracked *.vue (<=512KB, detected vue); for each relationship with type==\"calls\" classify confidence at the EMISSION SITE (undefined/null/NaN/string never folded into 1.0) and test whether the target names a symbol declared anywhere in element-plus's .vue + .ts/.tsx/.js/.jsx tracked set",
   "population": {
     "repo": "element-plus",

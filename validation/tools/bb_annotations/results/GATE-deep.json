@@ -3,7 +3,7 @@
   "tool": "bb_annotations",
   "gate": "deep",
   "status": "verified",
-  "currentCommit": "77da5431a10de92481939c238a8dadd0a93ccd86",
+  "currentCommit": "9e052b8760c507c6651a1279ff8248a0dd848eb9",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_annotations/verify-annotations-deep.ts",
   "generatedAt": "2026-12-13T09:10:11.407Z",
   "fixtures": {

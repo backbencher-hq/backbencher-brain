@@ -105,7 +105,7 @@ async function main() {
       { from: "A1: unknown or irrelevant options: target (bb_impact)", tool: "bb_impact", args: { target: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: query (bb_cross_language)", tool: "bb_cross_language", args: { query: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: query (habitual search spelling, bb_graph)", tool: "bb_graph", args: { query: ALIAS_MID }, expect: "ok" },
-      // `target` became a DECLARED ALIAS of `symbol` for bb_graph in d00b1146c — the
+      // `target` became a DECLARED ALIAS of `symbol` for bb_graph in 985727135 — the
       // same commit that wrote this gate — so this shape is now ACCEPTED, not taught.
       // The expectation said "teach" and could never pass: a shape that is accepted
       // never reaches the unknown-option message that carries `accepted options:`.
@@ -142,7 +142,7 @@ async function main() {
       { task: "read the notes on AdoptService back", expect: "bb_annotations", keywords: ["read notes back"] },
       { task: "any dead code or orphans in this repo?", expect: "bb_patterns", keywords: ["dead code"] },
             // The keyword is the vocabulary the guidance ACTUALLY uses. "taint flows" was
-      // removed from that row on purpose by 6568899d7 ("the security tool reports
+      // removed from that row on purpose by 44fd487f2 ("the security tool reports
       // leads it can defend"), because bb_security performs lexical source→sink
       // reachability, not data-flow taint analysis — promising taint analysis was a
       // capability the tool does not have. The task sentence keeps an agent's own

@@ -66,8 +66,8 @@ about the ancestor and the spelling could not express it. Zero ambiguity on the 
 spelling problem, not a collision problem.
 
 **Fix.** `localEdgeName` (the leaf) + `metadata.declaringType` (the ancestor), exactly the remedy in
-commit `c2c7fb462` and since adopted by java (33,720/33,720), python (33,541/33,541), csharp
-(14,514/14,514), scala (`f92bffe72`, 1,415/1,415) and swift (`520905877`). Whole-repository measurement
+commit `32777d6a1` and since adopted by java (33,720/33,720), python (33,541/33,541), csharp
+(14,514/14,514), scala (`38d62f677`, 1,415/1,415) and swift (`5e331519a`). Whole-repository measurement
 before/after on **Exposed**, same invocation `incoming-gate.ts kotlin kt,kts 0 --repo=Exposed`:
 
 | | overrides edges | resolved | ambiguous | unresolved |
@@ -345,7 +345,7 @@ budget, not an open defect.
 
 ## The four zero types — a verdict each, none assumed
 
-- **`decorates` — WAS A MISSING EMITTER, now FIXED** (`650c496a1` + `a9592da21`). The instrument read 0 while
+- **`decorates` — WAS A MISSING EMITTER, now FIXED** (`54b69454f` + `4ace5eea0`). The instrument read 0 while
   `extractAnnotations` was called **13 times**: *the payload carried the data and no edge did.* Now
   **3,701 edges on Exposed**, with the 3,620 platform-annotation rows **deliberately unclaimed** — the bar
   for claiming them (census, `strict-absent`, `extFAIL 0`, both invariants, fixture, mutant) was not met and
@@ -358,7 +358,7 @@ budget, not an open defect.
   carries **0 `androidx.compose` imports and 0 `@Composable` sites**, verified independently. **An unverifiable
   emitter is worse than a recorded absence**, so it was not built.
 - **`mixes_in` — COVERED BY `implements`/`extends`, not absent.** Kotlin's mixin mechanism is interface
-  delegation via `by`, the compiler generates the delegating members, and **KDJ-22 (`c3eea5c0f`) fixed the
+  delegation via `by`, the compiler generates the delegating members, and **KDJ-22 (`b24ef52df`) fixed the
   real defect**: `findChildByType` reads direct children and the grammar nests the type one level deeper for
   `by` than for `: Base` or `: Base()`, so **12 real delegation sites published 0 `implements` / 0 `extends`**
   and `: Base(), Speaker by d` silently lost the delegated half. Groovy reached the identical verdict by a

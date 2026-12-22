@@ -31,7 +31,7 @@
       "expectedFailedCheck": "D3: every evidence tier the card renders is justified by a stored relationship row"
     }
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "workingTreeRelevantChanges": [
     "validation/m11/results/harness-last-run.json",
     "validation/m11/results/lifecycle-last-run.json",
@@ -360,7 +360,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.272Z",
-    "contentSha256": "69ff59e02c86d8a397862c24b4b469843d5e19ed5c91c08cf13959d30039bf00"
+    "sealedAt": "2026-12-22T09:20:19.194Z",
+    "contentSha256": "2bfef6dd776979f98b9d41c9c72f0f73fe142197a382fd4c315bb54393deafd2"
   }
 }

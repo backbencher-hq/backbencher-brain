@@ -1,6 +1,6 @@
 # Project-index fleet verification (data-languages lane)
 
-Verifies `8440203a7` ("index: resolve the project-index wasm from the layout that
+Verifies `6b3df2b36` ("index: resolve the project-index wasm from the layout that
 actually runs") from the callers that consume the index, and audits the three
 parallel tables that must all carry a language before its index is real.
 
@@ -35,7 +35,7 @@ Production logged `types: 34`. SCSS yields 34, Solidity yields 0, so the product
 number can only be the SCSS spec. The `.scss`-indexed-with-Solidity defect the file's
 comments record is NOT present at this commit.
 
-## 3. L-2b (`32aef56ab`) re-verified on a real corpus: holds, and is not vacuous.
+## 3. L-2b (`da9ddcf2d`) re-verified on a real corpus: holds, and is not vacuous.
 
 | measure | value |
 |---|---|

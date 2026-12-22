@@ -310,7 +310,7 @@
     "coldMs": 72.08,
     "note": "A real p95 over a stated sample set. The pre-lane check was a MEAN over 40 compared against this budget and reported as a p95; the substitution was named as a limitation in KNOWN-GAPS.json for three waves instead of being fixed."
   },
-  "currentCommit": "9f66e6ca8708190d156b78a786ed5d6ff6ab6fad",
+  "currentCommit": "e524427e68768ddc64590e9a7dcfccaefabbf4bc",
   "sourceFingerprint": "c2545d2e93645777124db69bd9ed1f72f2602b9c2e6cbcba131260ba9bf2850f",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -421,7 +421,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.204Z",
-    "contentSha256": "3a88143c2148d1a0d9ad6e7fc1ded8f886cfa01862c125101416327bb0961955"
+    "sealedAt": "2026-12-22T09:20:19.111Z",
+    "contentSha256": "b3aad690ccea5aff082cc5fadafdf47852d519914c25b7e830e418b4dee8e225"
   }
 }

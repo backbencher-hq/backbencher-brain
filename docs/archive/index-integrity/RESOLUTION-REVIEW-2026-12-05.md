@@ -1,7 +1,7 @@
 # RESOLUTION REVIEW — the top 15 analyzers, and what is actually unresolved
 
 **Reviewer report. No source was changed to produce this page.** Every number is a query over the
-live reference store and a read of the tree at HEAD `5400e95be`; the commands are listed at the end
+live reference store and a read of the tree at HEAD `e75a1ddf3`; the commands are listed at the end
 so each figure can be re-derived, and the one caveat that changes how a reader must use the table
 (store vintage, §6) is stated before the numbers rather than after.
 
@@ -139,9 +139,9 @@ Two caveats a reader must have:
 
 ## 5. The one claim this store CANNOT verify: L-2 containment
 
-The board marks L-2 fixed at `3924d3792` (*"containment is structure, so the non-code guard cannot
+The board marks L-2 fixed at `35a5e9547` (*"containment is structure, so the non-code guard cannot
 apply to it"*). **The source change is real and unambiguous.**
-`git show 3924d3792 -- src/ast/parallel-indexer.ts` scopes the refusal clause
+`git show 35a5e9547 -- src/ast/parallel-indexer.ts` scopes the refusal clause
 `AND relationship_type <> 'contains'`, and `grep -rn refused-non-code-target-language src/` returns
 **exactly one writer** — the fix is in HEAD and it is the only thing that writes that tag.
 

@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | store | `.tmp-java-lane/bb-head/projects/4b7814a7…/brain.db` |
-| **store-building commit** | **`03f74fe7aef6f81ad0cdbb8f51bb3427be7eedf1`** |
+| **store-building commit** | **`640c4d2734d8daf24796e03e05efdd6449200b30`** |
 | files / symbols / relationships | 3,309 · 96,687 · 807,197 |
 | resolved java rows | **289,019** |
 | `BB_EMBEDDING_DISABLED=1` | yes, clean `rm -rf` first |

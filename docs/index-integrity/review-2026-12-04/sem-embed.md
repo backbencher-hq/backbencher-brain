@@ -1,6 +1,6 @@
 # SEM-EMBED — is the local-embedding removal and the three-state contract actually complete?
 
-Review date: 2026-12-04 · Lane: sem-embed · Repo: `<corpus-root>/mcp/backbencher-brain` @ `main` (HEAD `e2a330a84`)
+Review date: 2026-12-04 · Lane: sem-embed · Repo: `<corpus-root>/mcp/backbencher-brain` @ `main` (HEAD `825c16031`)
 Live index (read-only, never opened for write):
 `file:<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro&immutable=1`
 
@@ -110,7 +110,7 @@ Classification key: **(a)** live code that still runs · **(b)** comment/history
 | **(d) STALE** | **`dist/chunk-HEGDCJIK.js:121`** | ships `"…semantic search uses local word vectors (50-dim, keyword-level)…"` — the pre-fix string. **This is the string `bb doctor` printed in the live run (SEM-2).** |
 | **(d) STALE** | `dist/chunk-GTXX2J2D.js`, `dist/chunk-J6KEIJPJ.js`, `dist/doctor-DGP7PUGD.js` | carry `local-word-vectors` / `50-dim` strings from the same pre-fix build |
 
-No `dist/` file contains the corrected sentence *"KEYWORD search over the local index"* (`grep -c 'KEYWORD search over the local index' dist/*.js` → 0 matches with a non-zero count), which is the clean proof that the whole bundle predates `133e2999b`.
+No `dist/` file contains the corrected sentence *"KEYWORD search over the local index"* (`grep -c 'KEYWORD search over the local index' dist/*.js` → 0 matches with a non-zero count), which is the clean proof that the whole bundle predates `154318525`.
 
 ### `test/` — 1 file, 0 false assertions about the space
 
@@ -155,7 +155,7 @@ Severity: **blocks-release** = a user sees a false claim or a wrong exit code in
 | | |
 |---|---|
 | **Where** | `dist/chunk-HEGDCJIK.js:121` — `"...so semantic search uses local word vectors (50-dim, keyword-level)..."` |
-| **What is wrong** | The source was fixed (`src/brain/semantic/embedding-config.ts:277-279` now says *"semantic search answers from KEYWORD search over the local index (no vectors are used). This is a supported mode, not an error."*), commit `133e2999b` at `2026-12-04T14:00`. The built bundle is `2026-12-04T01:16` and still carries the pre-fix string. `dist/` is gitignored (`.gitignore:5`) but `package.json` `files` ships `dist/`, and `main` is `./dist/index.js` — so the artifact an `npx @backbencher/brain` user runs is the stale one. |
+| **What is wrong** | The source was fixed (`src/brain/semantic/embedding-config.ts:277-279` now says *"semantic search answers from KEYWORD search over the local index (no vectors are used). This is a supported mode, not an error."*), commit `154318525` at `2026-12-04T14:00`. The built bundle is `2026-12-04T01:16` and still carries the pre-fix string. `dist/` is gitignored (`.gitignore:5`) but `package.json` `files` ships `dist/`, and `main` is `./dist/index.js` — so the artifact an `npx @backbencher/brain` user runs is the stale one. |
 | **Measurement** | `grep -rl 'local word vectors (50-dim' src` → **0** files; `grep -rl 'local word vectors (50-dim' dist` → **1** file. Reproduced live: the `bb doctor` run above prints that exact sentence between the two correct ones. Build mtime `2026-12-04T01:16` < source mtime `2026-12-04T13:59`; `find src -name '*.ts' -newer dist/index.js \| wc -l` = **26**. |
 | **Severity** | **blocks-release** for a published tarball; `prepack`/`prepublishOnly` rebuild (`package.json` scripts), so it is not reachable through `npm publish` — but the on-disk `dist/` is what every local `bb` invocation uses today. |
 

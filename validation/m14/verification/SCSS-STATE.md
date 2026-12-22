@@ -27,7 +27,7 @@ it until an emitter exists. Recorded so nobody reads a green clause as an achiev
 **Reading order.** The doc is the claim, this page is the evidence. A disagreement between them
 is a defect in whichever is older, and each section names which one moved.
 
-**Branch / HEAD.** `analyzer/SCSS-final`. Numbers were first measured at `cd2ff1ee2`; the 2026-12-02
+**Branch / HEAD.** `analyzer/SCSS-final`. Numbers were first measured at `84256b5fc`; the 2026-12-02
 closures were measured after it. Every number below names its population, and every run needs
 `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories` exported.
 
@@ -204,7 +204,7 @@ The census prints, on the same run:
     DEFECT classes (a hit there IS the finding)
 ```
 
-**REPORTED HERE, FIXED UPSTREAM (`aaff64cd7`), AND RE-VERIFIED LIVE.** Until 2026-12-02 that last
+**REPORTED HERE, FIXED UPSTREAM (`4a97a41d6`), AND RE-VERIFIED LIVE.** Until 2026-12-02 that last
 line was the fixed string `… and every falsifier is quiet`, printed immediately below
 `falsifier hits 27` — two halves of one output that could not both be true. The cause was a
 deliberate exclusion, not a slip: `isDefectClass()` (`scss-cause-census.ts:405`) exempts `E1b` from

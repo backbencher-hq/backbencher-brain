@@ -2,7 +2,7 @@
 
 Store: `.tmp-csharp-lane/bb-head/projects/7353af29…/brain.db` (MEASURED, Dec 14 17:41)
 Corpus: `.corpus2/newtonsoft`, commit `52fa3aef`, 951 `.cs` files
-Repo HEAD: `c2004e75d`
+Repo HEAD: `652b560dd`
 
 > **MEASURED vs PROJECTED is stated per table.** The fix and the arity pass are both in HEAD and
 > both probe-measured; the store has NOT yet been re-posted this round (fleet lock held by

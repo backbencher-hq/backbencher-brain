@@ -4,7 +4,7 @@
 `r2-bare-name-same-file` by construction. Its 46/46 result only appears under a mutant
 that withdraws r2's bindings first.**
 
-Measured on the current binary (`8440203a7`), stores re-indexed from scratch, both corpora
+Measured on the current binary (`6b3df2b36`), stores re-indexed from scratch, both corpora
 in isolated stores. No Withdrawals were applied when measuring marginal — the store is
 exactly what a fresh `bb index` leaves behind.
 

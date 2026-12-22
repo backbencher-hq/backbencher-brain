@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.708Z",
-    "contentSha256": "2e551f033f04ef25adc2b16747ac709914ecb6673cc81048bbf5fbc3ee609941"
+    "sealedAt": "2026-12-22T09:20:18.577Z",
+    "contentSha256": "c16b8488e4793cd4bf66ae73402fa696029949621221a4e42e0e26d4f6cbab4f"
   },
   "checks": [
     {
@@ -523,7 +523,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "2802aed0df50e378f833969b056c3432684607f9",
+  "commit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "corpusPins": {
     "Clyde": "8fec41dd6ee03f863643aa958425c8bb4a6673ae",
@@ -592,7 +592,7 @@
     "zls": "3df042851351abdcfcdab9e133f3e144fe37b783"
   },
   "data": {
-    "atCommit": "2802aed0df50e378f833969b056c3432684607f9",
+    "atCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
     "baseline": "validation/m14/parse-success-baseline.json",
     "failures": 0,
     "improved": 0,
@@ -5925,7 +5925,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
+  "regeneratedAtCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "corpus parse-success floor — how much of each corpus the pinned grammar can parse"

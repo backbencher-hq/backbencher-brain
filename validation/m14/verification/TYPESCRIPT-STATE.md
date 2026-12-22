@@ -51,7 +51,7 @@ session's measurement.** It is cited here as the recorded state, not as a readin
 **FAIL, and the gate says which 14 kinds in one line: `0 produced, 0 declared not-expressible`.**
 
 The declaration carries six `causeRulings` and **no per-kind applicability surface** — the
-`expressibility` field clause 6 added in `4c44c8c9a` is absent from every one of them. So the gate
+`expressibility` field clause 6 added in `7d15655d6` is absent from every one of them. So the gate
 reads all fourteen syntactic kinds (`calls imports extends implements uses references contains
 instantiates overrides exports decorates renders mixes_in part_of`) as NOT ANSWERED FOR.
 

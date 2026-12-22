@@ -9,7 +9,7 @@
 // declaration in this project can be what the line means. The binding is wrong by construction,
 // not merely unproven.
 //
-// MEASURED (219-file consul subset, store built 2026-12-07 23:50 at 03eee52f6):
+// MEASURED (219-file consul subset, store built 2026-12-07 23:50 at e5a53123e):
 //   65 rows — instantiates 4, references 61. Verified at source:
 //     api/api.go:557  tlsClientConfig := &tls.Config{   -> api.Config  (api/api.go:350), conf 0.8
 //     api/api.go:804  client := &http.Client{           -> api.Client  (api/api.go:633)

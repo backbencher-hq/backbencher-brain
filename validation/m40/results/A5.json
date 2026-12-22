@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "682e5021f5754cb98425e47ea1017f2fdeee8a81",
+  "currentCommit": "0da914de25ddce4bc4a4c222d0e5a39640585e81",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a5-flag-semantics.ts",
   "evidenceFile": "A5.json",
@@ -12,7 +12,7 @@
   "legalRows": 8,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.519Z",
-    "contentSha256": "7272b74a49a07f7ac4858724ec0b54d8a61231ad28080f7f2a64da1d7b7cbb74"
+    "sealedAt": "2026-12-22T09:20:18.390Z",
+    "contentSha256": "4d5f08f1cbae796b92983a52ad62646152b63f95b6de10b10638a6ca94ec4e6b"
   }
 }

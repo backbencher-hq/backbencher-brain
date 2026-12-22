@@ -6,7 +6,7 @@
  *
  * `script/m14/incoming-gate.ts c c 400` admits ONE extension set and uses it for BOTH the edges and
  * the key space. Admitting `.c` only therefore resolves every edge against a name table that holds
- * no header — and in C a header is where most declarations live. Measured at HEAD 1ebf74463:
+ * no header — and in C a header is where most declarations live. Measured at HEAD 109c7e1a7:
  *
  *   gate, key space = .c only         19,820 / 49,031 = 40.4% resolved
  *   this census, key space = .c + .h  49,210 / 55,505 = 88.66% resolved    (sqlite, 120 .c files)

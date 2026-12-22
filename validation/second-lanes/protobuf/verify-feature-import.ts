@@ -5,7 +5,7 @@
 // in the ANALYZER. The protoc-free oracle caught it at once: `cpp_options.proto`, `cpp_features.proto`
 // and `unittest_custom_options.proto` ARE in the corpus and were binding correctly, so 9 resolvable
 // rows had been declared external. The analyzer sees ONE FILE and cannot know what the corpus holds,
-// so no absence claim belongs there. Commit `38d981ee0` moved the disposition to
+// so no absence claim belongs there. Commit `9361ec798` moved the disposition to
 // `src/ast/protobuf-external-declaration.ts`, a RESOLVER pass with a refutation arm; the emission
 // site keeps only the shape flag `isFeatureImport`.
 //

@@ -2,7 +2,7 @@
 
 Store: `.tmp-csharp-lane/bb-head/projects/7353af29…/brain.db` (MEASURED, Dec 14 17:41)
 Corpus: `.corpus2/newtonsoft`, commit `52fa3aef`, 951 `.cs` files
-Repo HEAD: `20af30b56`
+Repo HEAD: `88858d110`
 
 **STORE NOT RE-POSTED THIS ROUND.** The fleet lock is held by `ts-guards` since 2026-12-14 22:27:26
 (2h+). I verified no writer is alive — no `brain.db-wal` anywhere grew over a 45-second sample, and the

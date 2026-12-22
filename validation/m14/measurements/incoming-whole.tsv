@@ -11,7 +11,7 @@
 # with a windowed row — the gate prints that warning itself, because a stride sample truncates
 # each project's symbol table and biases the project-scoped RESOLVED share UP.
 #
-# MEASURED 2026-12-02 at cd2ff1ee2.
+# MEASURED 2026-12-02 at 84256b5fc.
 #
 # THIS FILE SUPERSEDES the `scss  600  8  0  1,185` row the analyzer doc quoted. That row could
 # not be reproduced: no invocation produces it. The live run at the SAME window reports 3,700

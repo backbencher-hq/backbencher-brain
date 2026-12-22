@@ -15,7 +15,7 @@
 // "fixtures/fsharp/part-of-load/Other.fs" (the harness's own pseudo path for `analyze()`).
 // `run-fixtures.ts` stopped handing that pseudo path to the analyzer when the ruby lane made
 // the runner pass PRODUCTION PARITY (`run-fixtures.ts:1036-1060`, 2026-11-28, commit
-// `889854b2e`): the analyzer now receives an ABSOLUTE real path, so no real call can produce a
+// `ea42955ba`): the analyzer now receives an ABSOLUTE real path, so no real call can produce a
 // `fixtures/...` spelling and the row went MISSING. The expectation is therefore the TRUE
 // project-relative path of a real file in this directory, and `Other.fs` EXISTS now — a target
 // that resolves, rather than a path string the store may or may not place.

@@ -9,7 +9,7 @@
 // every fixture in the lane tests a convention the producer never emits, and
 // they all agree with themselves.
 //
-// Measured on this repository at 59e8b0541, driving the compiled server over
+// Measured on this repository at 07d60af58, driving the compiled server over
 // stdio against a real index:
 //   - 56 of 56 declarations were served at a line ABOVE their own declaration
 //     (median 2 lines, max 20);

@@ -94,7 +94,7 @@ the four auxiliary phases, not the census.
 
 `indexing_errors` holds **37 parse entries** (29 Timeout, 6 Worker crashed before file_start,
 2 Max retries exceeded) — all recovered; 12,082 of 12,082 files present. **These are NOT the cause**:
-`missingAfterRecovery` is 0 and `6c878c433` correctly keeps the status partial only because the four
+`missingAfterRecovery` is 0 and `ff21a63d2` correctly keeps the status partial only because the four
 phases genuinely failed. **There is no second site of the status bug.**
 
 ## 5. DERIVE PROOF — all families PRESENT
@@ -125,7 +125,7 @@ phases genuinely failed. **There is no second site of the status bug.**
 
 **UNREGISTERED policies: ZERO.** The drift detector is clean on this store — the proof tags that
 made it fire on round 2 were cleared in this run (the `§65` normaliser now runs in
-`runPostProcessing`, `3d580c97d`), so the detector is reading only genuine dispositions.
+`runPostProcessing`, `97e0154fb`), so the detector is reading only genuine dispositions.
 
 ## 7. CONSTRUCTOR FALSE POSITIVES — unchanged
 
@@ -134,7 +134,7 @@ By segment: `parse` 345 · `from` 85 · `filled` 64 · `fromEnvironment` 12 · `
 `test` 9 · `resolveWith` 6 · `fromBuffer` 2.
 
 **Framing (load-bearing):** these are PRE-EXISTING name-collision bindings the constructor fix
-(`24582576e`) made **VISIBLE**, not bindings it caused. Before that fix no symbol was named
+(`4b9bfac71`) made **VISIBLE**, not bindings it caused. Before that fix no symbol was named
 `fromJson`, so such a row sat silently in the GAP. The fix converted a silent gap into a small
 measured class of wrong-for-the-head bindings. 2.8% across three populations of different width.
 
@@ -160,7 +160,7 @@ conditional: **a second `--post` would restore ~2, not 12,166**, which the run c
 
 - The run was killed at **280 minutes** by `npm run build` passing its guard because the **fleet**
   lock was free — while the **store** lock was held. §58 guarded the fleet lock, §66 says the store
-  lock is the correctness boundary, and the guard watched the wrong one. Fixed in `f765a11b1`.
+  lock is the correctness boundary, and the guard watched the wrong one. Fixed in `caa8bede9`.
 - **Instrument defects I found in my own work this round, all in falsifiers:** T1 passed vacuously
   (measured after mutation), T2 graded the new guard against 48,274 historic bindings, and T3
   crashed on a row with no reachable declaration. Each was fixed and each is recorded here because

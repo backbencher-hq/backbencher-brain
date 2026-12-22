@@ -2,11 +2,11 @@
 
 Round 1 (`docs/index-integrity/GO-RESOLVED-AUDIT.md`) measured 275 WRONG of 15,798 resolved on a
 219-file consul subset. Two resolution fixes landed after that store was built — the r1 scoping
-ordering fix (`c16ca4bf7`) and the C-family linkage guard (`2c2439b23`) — so those numbers were
+ordering fix (`58fdbac39`) and the C-family linkage guard (`77d5ae910`) — so those numbers were
 already stale when reported. This document carries the current-code measurement.
 
 Store provenance, because an undated store is not evidence:
-`data-cur219` built 2026-12-07 23:50 at HEAD `03eee52f6`. Round-1 store `data-after` was built
+`data-cur219` built 2026-12-07 23:50 at HEAD `e5a53123e`. Round-1 store `data-after` was built
 21:01, i.e. **before** both fixes.
 
 ## Current-code audit (219-file consul subset)
@@ -153,7 +153,7 @@ its own rule predicts, so its 8 is a measurement and not an artifact of the buck
 
 ## The guard, and why the rule was dead code
 
-`src/ast/go-qualified-external-guard.ts`, committed as `4457c9b13`, not yet wired into the indexer.
+`src/ast/go-qualified-external-guard.ts`, committed as `5048b31f7`, not yet wired into the indexer.
 
 The decisive finding is not that Shape A exists — it is **why a correct fix did not remove it**.
 `refuteGoBinding` in `src/ast/go-package-locality.ts` already returns
@@ -197,7 +197,7 @@ verifiedOK lost: 0
 
 ## Scope: what this table covers, and what it deliberately does not
 
-**The table above is the 219-file consul subset, built 2026-12-07 23:50 at `03eee52f6`.** Every
+**The table above is the 219-file consul subset, built 2026-12-07 23:50 at `e5a53123e`.** Every
 number in it is dated, reproducible from a committed store snapshot path, and reconciled to its
 own denominator.
 

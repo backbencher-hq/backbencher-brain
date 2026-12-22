@@ -1,7 +1,7 @@
 # Go-imports phase-2 evidence (P1-1)
 
 All commands run in the wave-2 worktree (`.tools/wt-wave2`, branch `fix-campaign-wave2`,
-from CP1 `85e611c0d`). Fixture DBs live under `.tools/triage-fix/go-imports/bbdata` via
+from CP1 `d6bc58a3c`). Fixture DBs live under `.tools/triage-fix/go-imports/bbdata` via
 `BB_DATA_DIR` (the sandbox blocks `~/.bb/projects` creation). Bettercap is never written.
 
 Gate: `BB_DATA_DIR=$PWD/.tools/triage-fix/go-imports/bbdata npx tsx script/verify-analyze.ts`

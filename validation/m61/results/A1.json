@@ -29,10 +29,10 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "3130723698c5ab04aaa05d92f3997578b935c82e",
+  "currentCommit": "15ff40145ae58f32876c4143d91f222164fd12a0",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-22T03:56:12.622Z",
+  "generatedAt": "2026-12-22T09:20:32.406Z",
   "data": {
     "namespace": "validation",
     "scanned": 9092,
@@ -54,7 +54,7 @@
       "tools/bb_ask/work/ASK-014-gate-RED-mutant.json",
       "tools/bb_ask/work/ASK-015-cap600-window.json"
     ],
-    "registerRows": 323
+    "registerRows": 324
   },
   "limitations": [
     "The audit covers the `validation/` evidence namespace (where milestone records live) and says nothing about sealed records stored elsewhere; no other directory was measured.",
@@ -64,7 +64,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:56:12.625Z",
-    "contentSha256": "4bd3b7c22555ced760a50f8a74d8c411f3ccd2df608bb3544aabc628b64c3f05"
+    "sealedAt": "2026-12-22T09:20:32.408Z",
+    "contentSha256": "a4ada055f017b7cb6c63bb6fe851f583ba82f335793ea2957a32fb33760683af"
   }
 }

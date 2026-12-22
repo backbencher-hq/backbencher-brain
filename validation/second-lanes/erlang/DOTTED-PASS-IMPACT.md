@@ -1,6 +1,6 @@
 # Does the new full-index dotted pass touch erlang? NO — measured, not assumed
 
-`7e2f39587` calls `resolveDottedTargets` at the end of `resolveImportLane`, so every full index now runs it. That
+`46c52c486` calls `resolveDottedTargets` at the end of `resolveImportLane`, so every full index now runs it. That
 pass selects rows whose `target_external` contains a **dot OR a colon** — and erlang's remote-call spelling is
 `module:function/arity`, so this lane looked exposed. It is not.
 
@@ -38,6 +38,6 @@ The colon is only in the **selection** predicate (`:1566`), where it is harmless
 to the scanned set and then excluded by every stage that could bind it. So erlang remote calls are *scanned and
 never resolved* — which is why the delta is exactly zero.
 
-**Conclusion: erlang's certified 7/7 is unaffected by `7e2f39587`** — with no re-index needed for this question,
+**Conclusion: erlang's certified 7/7 is unaffected by `46c52c486`** — with no re-index needed for this question,
 because the pass provably cannot bind a target it has no stage for. This is a stronger result than the read-only
 regression sweep, which could only show that a stale store's numbers were stable.

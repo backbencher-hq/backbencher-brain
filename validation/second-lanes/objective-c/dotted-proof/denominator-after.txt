@@ -1,4 +1,4 @@
-== objective-c  (AFTER the forced reindex under 7e2f39587)
+== objective-c  (AFTER the forced reindex under 46c52c486)
   edges 8103 = resolved 2660 + external 186 + by_design 2644 + residual-policy 0 + gap 2613
   coverage 32.8%  (RAW denominator 8103 = every emitted edge)  ·  33.6% net of external (denominator 7917, 186 external set aside)
   contract: closes   cross-check: agrees

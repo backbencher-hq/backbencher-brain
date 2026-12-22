@@ -287,7 +287,7 @@
   ],
   "selfCorpus": {
     "path": "<corpus-root>/mcp/backbencher-brain",
-    "gitHead": "be286dd53076da896156cca346cb9fb396cea08b",
+    "gitHead": "c87d9adaed4c2dcbe089e70e297e7de6b7a9b8dd",
     "trackedTsFamily": 6895,
     "extensions": [
       ".ts",

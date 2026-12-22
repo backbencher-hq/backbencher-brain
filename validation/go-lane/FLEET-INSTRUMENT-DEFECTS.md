@@ -50,7 +50,7 @@ reproduced the same zero. Two attempts, same bug, because the fix looks done aft
 | location | had the bug | note |
 |---|---|---|
 | `script/m14/go-qualifier-declaration-measure.ts` | **yes, twice** | my own instrument; fixed, and the contract check is now asserted rather than assumed |
-| `script/m14/axis-b-type-coverage.ts` | cleaned up in `bd18d26e5` | the fleet instrument now uses `WHEN ... IS NOT NULL` ordering instead, which is also safe |
+| `script/m14/axis-b-type-coverage.ts` | cleaned up in `22c3c1124` | the fleet instrument now uses `WHEN ... IS NOT NULL` ordering instead, which is also safe |
 | `src/ast/binding-policy-taxonomy.ts` | **yes** | documented in its header; another lane is fixing it to coalesce every disjunct |
 | `validation/kotlin-lane/gapcensus.py` | **no** | classifies in Python, where `None` takes the explicit `else` branch — safe by construction |
 | `validation/java-lane/`, `validation/js-lane/`, `validation/swift-lane/` | not traced | their censuses read `bindingPolicy` as a COLUMN and branch in Python; the pattern is safe where the branch is explicit |

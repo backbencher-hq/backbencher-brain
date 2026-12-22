@@ -16,7 +16,7 @@
  * `private readonly _defineCalls` and `private _state`, and the withdrawn rows were `uses` edges on
  * those fields from `amdX.ts` itself.
  *
- * The Lead fixed the gate (`592ce5b44`) to withdraw cross-file only. That fix is correct and it
+ * The Lead fixed the gate (`426a3fce1`) to withdraw cross-file only. That fix is correct and it
  * PREVENTS the state — it does not REPAIR it, because the fixed statement's outer predicate is
  * still `target_symbol_id IS NOT NULL` and every damaged row is already NULL. This pass is the
  * repair half, scoped exactly to the rows that fix would have kept.

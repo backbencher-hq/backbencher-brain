@@ -200,7 +200,7 @@ guard is not a constant. **C** proves the pass is not inert.
 
 ## Files
 
-- `src/ast/swift-store-dispositions.ts` — the pass (committed `7b3a9b2b5`, now **applied to the live
+- `src/ast/swift-store-dispositions.ts` — the pass (committed `0e1dd0106`, now **applied to the live
   store**). Still not wired into `parallel-indexer.ts` (the lead's file); when wired it must run
   **last in the relationships phase**, since its eligibility is "still unbound after everything else".
 - `validation/swift-lane/SWIFT-DISPOSITIONS-AND-CENSUS.md` — round 9.

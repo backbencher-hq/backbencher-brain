@@ -463,14 +463,14 @@ grep -nE '\.(replace|match|test|split|exec)\(/|new RegExp' src/ast/real-php-anal
 The census figure was a statement about a different tree, and a reader could not have caught that
 without grepping — which is why this section states its scan rather than only its number.
 
-**The claim regressed once more and is true again (2026-12-15).** The `is_external` fix `e74faf5028`
+**The claim regressed once more and is true again (2026-12-15).** The `is_external` fix `e464e3303c`
 added a literal back into the analyzer — `phpUseIsExternal`'s
 `phpStripLeadingBackslashes(r).replace(/\\+$/, "")` at `real-php-analyzer.ts:4180` — and the
 `no-regex-gate.sh` AST census reported exactly that line at HEAD while the lane audit was still
 claiming "0 regex constructs". It is replaced by a character scan over trailing backslashes
-(`3e18a77e5`, `phpStripLeadingBackslashes(r.slice(0, end))`); `npx tsc --noEmit` exits 0, the gate
+(`c73913ade`, `phpStripLeadingBackslashes(r.slice(0, end))`); `npx tsc --noEmit` exits 0, the gate
 now reports **5** literals in scope (r 1 · ruby 4, none php) and the census was regenerated at HEAD
-(`0496c9c29`). The scan above again returns no output.
+(`643ebffe8`). The scan above again returns no output.
 
 
 ## Differential ground truth

@@ -31,7 +31,7 @@ Every one of the lane's 10 `causeRulings` carries:
 parsed=12374/12374 admitted=12374 exts=js,mjs,cjs,jsx index=no
 ```
 
-The real `--index` arm is `parsed=12394/12394`. Clause 3 (fixed at `cc3ba91c2`) restricts a ruling to
+The real `--index` arm is `parsed=12394/12394`. Clause 3 (fixed at `d2581d2e1`) restricts a ruling to
 rulings measured over **this run's population**, and `index=yes` and `index=no` are *different
 populations* — so all 10 rulings were refused. That is the gate working as designed.
 
@@ -60,7 +60,7 @@ declaration went stale in the first place.
 
 ## 3. The 666 — the separator is LOAD-BEARING, measured
 
-Predecessor's whole-population result (`4c9ed6268`, `.jsaudit/heritage-population.json`):
+Predecessor's whole-population result (`e31478953`, `.jsaudit/heritage-population.json`):
 
 ```
 files=12394  repos=68  owner-carrying calls/uses edges=47486

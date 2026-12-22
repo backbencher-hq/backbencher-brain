@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "4b7038ef5a03b8445d4fad8b96afdf62768169c3",
+  "currentCommit": "1405b6fcc610532928f7c3cac8ca1f0bd5985003",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-arbiter-typecheck.ts",
   "evidenceFile": "T1.json",

@@ -14,11 +14,11 @@ from bb on this corpus".
 
 | fact | evidence |
 |---|---|
-| The result was committed **2026-11-30 00:27** | `git log -1 -- benchmarks/results/AGENT-UTILITY.md` → `2c467b29d` |
-| The index repair landed **2026-12-02 01:11** | `467447e73` — "repair index integrity — scope, bounded resolution, FTS, imports, cross-language, honest health" |
-| `brain_symbol_content_fts` was **empty and unfillable** before that commit | `467447e73` message: "brain_symbol_content_fts was empty and unfillable — one caller, a maintenance script. Wired as the contentFts phase: **0 → 566,491 rows**" |
+| The result was committed **2026-11-30 00:27** | `git log -1 -- benchmarks/results/AGENT-UTILITY.md` → `5744833cd` |
+| The index repair landed **2026-12-02 01:11** | `4f196382e` — "repair index integrity — scope, bounded resolution, FTS, imports, cross-language, honest health" |
+| `brain_symbol_content_fts` was **empty and unfillable** before that commit | `4f196382e` message: "brain_symbol_content_fts was empty and unfillable — one caller, a maintenance script. Wired as the contentFts phase: **0 → 566,491 rows**" |
 | The configured embedding space had **0% coverage** during the benchmark | `docs/benchmarks/OBSERVED-ENVIRONMENT.md` §3: `configured nvidia/nemotron-3.5-embed-8b:free: 0% (0/1967081) — BACKFILL PENDING`, and `bb doctor` → "the stored vectors are unusable" |
-| Cross-language was **0 edges** (the UPDATE sat after a throw) | `467447e73`: "is_cross_language was written by an UPDATE that sat 423 lines after a throw and could never execute" |
+| Cross-language was **0 edges** (the UPDATE sat after a throw) | `4f196382e`: "is_cross_language was written by an UPDATE that sat 423 lines after a throw and could never execute" |
 
 So during the measured window, of the surfaces an agent would use:
 

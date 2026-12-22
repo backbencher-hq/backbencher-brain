@@ -77,7 +77,7 @@ PARTIAL rather than MET.
 | lua | 963 | 41 | 4.258% | `oracle-lua.ts` | ARM 1 146/36 · ARM 2 808/2 · ARM 3 9/3 |
 | php | 9,204 | 7,089 | 77.021% | `oracle-php.ts` | all 7,089 wrong are r1-withdrawn refusals, 0 genuine mis-binds; ARM 3 0 wrong |
 | clojure | 3,843 | 2,797 | 72.782% | `oracle-clojure.ts` | ARM 3 control-open 467 decided, 0 wrong |
-| erlang | 8,716 | 73 | 0.838% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); ARM 2 1,132 decided (73 not bound: 15 row-unbound + 58 no-row = 25 off-line + 33 absent) · ARM 3 7,584/0 · ARM 4 1; corpus oracle reads 14,365/33/0.230% — different population, both disclosed. **Corrected twice**: 14,187/0.324% (withdrawn rows counted in the denominator despite the oracle's own contract; lead fix `db5721e96` → 8,709/46/0.528%) then strict same-line+signature mapping `66b78cc81` → 8,716/73/0.838% (the old file-wide fallback made 1 false WRONG + 5 false OKs); D12 triad PASS (D27) |
+| erlang | 8,716 | 73 | 0.838% | `oracle-erlang-store.ts` | ARM 1 **0 decided — ABSENT, not wrong** (D14); ARM 2 1,132 decided (73 not bound: 15 row-unbound + 58 no-row = 25 off-line + 33 absent) · ARM 3 7,584/0 · ARM 4 1; corpus oracle reads 14,365/33/0.230% — different population, both disclosed. **Corrected twice**: 14,187/0.324% (withdrawn rows counted in the denominator despite the oracle's own contract; lead fix `4cd82f546` → 8,709/46/0.528%) then strict same-line+signature mapping `cc681baba` → 8,716/73/0.838% (the old file-wide fallback made 1 false WRONG + 5 false OKs); D12 triad PASS (D27) |
 | julia | 17,648 | 103 | 0.584% | `oracle-julia-store.ts` | ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · ARM 4 566 |
 | objective-c | 867 | 0 | 0.000% | `script/second-lanes/objc-oracle.sh` | **header-dependency resolution only** (clang `-fsyntax-only`) — ONE edge class, no triad, only 214 of 867 rows from this store (below the ≥500 floor), so criterion 4 is NOT MET under D21 |
 | scala | 16,367 | 1,586 | 9.690% | `oracle-scala.ts` | post-p5 on the store of record; ARM 1 2,018 (1,379 not bound · 1 wrong file) · ARM 2 12,197 (24 missed) · ARM 3 2,152 (**182 wrongly bound**) · ARM 4 0 (was 888). Measurement MET (D11); D12 arm clause NOT MET (D21 PARTIAL) |
@@ -90,8 +90,8 @@ PARTIAL rather than MET.
   address built-ins, 2 ABI, 4 fv-harness — and **68 of the 1,141 name a declaration the project itself
   declares**, so a blanket `externalReason` would paper over a publishing defect; no stamp written).
   Criterion 3 is **MET**: the live census closes GAP 53 = **51 `test-code`** (`metadata.isTestCode=1`) +
-  **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0` (lead re-ran `p1-census.ts`). Criterion 5 is **MET after a fix this round**: the lane's helper files had 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in `src/ast/solidity-remappings.ts` (`d9672ec0c`) and 1 in `src/ast/solidity-external-declaration.ts:113` (`5573c83d9`) — all replaced with character scans (`6b1ed985d`); the analyzer file itself is 0 and a fresh lead scan of `src/ast/solidity-*.ts` returns 0. Criterion 4 is **MET**: measurement 1,419 / 0 / 0.000% and the D12 falsification triad PASS (`falsify-solidity-oracle.ts`, D20).
-- **julia — 6 of 7 MET · crit 4 MET (D26) · crit 3 NOT MET (refreshed 2026-12-15, `553d5234c`, `2f49c88c7`).** The page
+  **2 `address-builtin-code`** (`address(this).code.length`), `unexplained 0` (lead re-ran `p1-census.ts`). Criterion 5 is **MET after a fix this round**: the lane's helper files had 6 regex literals the `real-*-analyzer.ts` censuses cannot see — 5 in `src/ast/solidity-remappings.ts` (`ce46d60e2`) and 1 in `src/ast/solidity-external-declaration.ts:113` (`8f42cbc3d`) — all replaced with character scans (`fea4271ff`); the analyzer file itself is 0 and a fresh lead scan of `src/ast/solidity-*.ts` returns 0. Criterion 4 is **MET**: measurement 1,419 / 0 / 0.000% and the D12 falsification triad PASS (`falsify-solidity-oracle.ts`, D20).
+- **julia — 6 of 7 MET · crit 4 MET (D26) · crit 3 NOT MET (refreshed 2026-12-15, `c7cb26d54`, `d012b4da5`).** The page
   is rewritten with the live store numbers (242,181 = 171,216 + 4,718 + 51,921 + 5 + 14,321; 70.7% RAW /
   72.1% net; "never been indexed" removed). Criterion 4 re-run on the live store after the 11:16 re-index:
   **17,648 decided · 103 wrong · 0.584%** (ARM 1 749/1 · ARM 2 16,742/92 · ARM 3 157/10 · **ARM 4 566**
@@ -112,19 +112,19 @@ PARTIAL rather than MET.
   quoted the pre-2026-12-15 04:03 re-index figures (36,560 = 17,965 + 198 + 7,481 + 10,916;
   49.1%/49.4%); the live partition is 17,677 + 2,243 + 7,450 + 0 + 9,190 (48.4%/51.5%) and the page now
   carries it. Criterion 3 closes: live census causes sum 9,190; the `remote-call-module-qualified`
-  bucket is split by corpus facts (`322c41721`) into **7,579 module-absent + 14 corpus-declared-resolver-miss
+  bucket is split by corpus facts (`362ade409`) into **7,579 module-absent + 14 corpus-declared-resolver-miss
   + 8 corpus-module-lacks-declaration** (sum 7,601, agreeing with p2), plus macro-undeclared-not-predefined
   786 · type-reference-undeclared 483 · bare-name-undeclared 299 · record-shape-undeclared 21, **unexplained 0**;
   the 22 non-module-absent rows are named open defects. Criterion 4 is **MET**: store oracle **8,716 decided /
   73 wrong / 0.838%** (ARM 1 **0 decided — ABSENT** per D14; ARM 2 1,132 decided = 73 not bound [15 row-unbound
 + 58 no-row = 25 off-line + 33 absent], 0 wrong target; ARM 3 7,584/0; ARM 4 1; WITHDRAWN 5,456 held out;
 the corpus oracle reads 14,365/33/0.230% over a different population). Baseline moved twice, both recorded:
-14,187/0.324% (withdrawn rows counted despite the oracle's contract; lead fix `db5721e96` -> 8,709/46/0.528%)
-then strict same-line+signature mapping `66b78cc81` -> 8,716/73/0.838% (the file-wide fallback made 1 false
+14,187/0.324% (withdrawn rows counted despite the oracle's contract; lead fix `4cd82f546` -> 8,709/46/0.528%)
+then strict same-line+signature mapping `cc681baba` -> 8,716/73/0.838% (the file-wide fallback made 1 false
 WRONG at `r3_hex_api.erl:103` + 5 false OKs). **D12 triad PASS** (`falsify-erlang-oracle.ts`, exit 0,
 `FALSIFICATION.json`): plant-target 1,055/1,055 caught, plant-text 8,585/8,585 stopped, control-open
 8,600/8,600 identical, originals sha256 unchanged; 7,530 unbound ARM 3 rows disclosed as plant-text-only.
-- **objective-c — criterion 4 only (page and audit refreshed 2026-12-15, `b1a273889`, `68ca1fd9b`).**
+- **objective-c — criterion 4 only (page and audit refreshed 2026-12-15, `ce0c14104`, `f846c8ee0`).**
   Criterion 4 is **NOT MET** under D21: of the 867 combined decided rows only **214** come from this
   store (afnetworking; below the ≥500 floor), the oracle covers header resolution only (ONE edge class),
   emits no per-row verdict and reads no store, so no D12 triad is possible. Criterion 3: the live census closes GAP 2,613 (symbol-scoped 2,270 +
@@ -151,9 +151,9 @@ WRONG at `r3_hex_api.erl:103` + 5 false OKs). **D12 triad PASS** (`falsify-erlan
 - **Criterion 6** (a mutant fails when reverted) holds in all ten lanes where a fix landed; the falsifiers
   exit 0 restored and were observed RED on revert.
 - **Criterion 5** (no regex added) now holds in **all ten** lanes after two helper-file fixes this
-  round: php `real-php-analyzer.ts:4180` (`3e18a77e5`) and solidity's six helper literals
-  (`6b1ed985d`). The `no-regex-gate.sh` and regex census scan only `real-*-analyzer.ts`, so helper
-  literals were invisible until grepped; the census was regenerated at HEAD (`0496c9c29`: 6 -> 5).
+  round: php `real-php-analyzer.ts:4180` (`c73913ade`) and solidity's six helper literals
+  (`fea4271ff`). The `no-regex-gate.sh` and regex census scan only `real-*-analyzer.ts`, so helper
+  literals were invisible until grepped; the census was regenerated at HEAD (`643ebffe8`: 6 -> 5).
 - **Criterion 3** closes to 0 unexplained in protobuf (0), graphql (8 named fixture rows), lua (own
   committed census, 10 classes), php (12 causes), clojure (5 causes), solidity (live census 53 = 51
   test-code + 2 address-built-in), scala (41 causes), objective-c (live causes sum 2,613); open in julia

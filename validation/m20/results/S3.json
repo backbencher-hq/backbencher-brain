@@ -8,7 +8,7 @@
   "failed": 0,
   "negativeCases": 7,
   "negativePassed": 7,
-  "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+  "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
   "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m20/verify-security-history.ts",
@@ -21,7 +21,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.246Z",
-    "contentSha256": "da0b881a586c82838e605ca0ae8bc4add0ba8a7945bc8d3d037119a9ce0361be"
+    "sealedAt": "2026-12-22T09:20:19.149Z",
+    "contentSha256": "a0ebbca21ba3806e9f1af7a0c13c3d90fcd63e6a9cdcb5d33edfe0495eb006b9"
   }
 }

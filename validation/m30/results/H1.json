@@ -34,7 +34,7 @@
       "detail": "caught"
     }
   ],
-  "currentCommit": "f2a005f8f982f2db336df51c8be3b737211baeef",
+  "currentCommit": "2e6d0714d1b7c9f2c1fdbd56f3b8ca94969b0576",
   "sourceFingerprint": "a7c4028b7ec49a5447270c53a72ac7c2ea183e1f3ec354ebe1e23aabcd9293ce",
   "verifierCommand": "npx tsx script/m30/verify-honesty-docs.ts",
   "evidenceFile": "H1.json",

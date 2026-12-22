@@ -6,7 +6,7 @@
 //  3. Semantic query: the nearest stored vector by cosine must be the
 //     conceptually matching symbol.
 //  4. Without API config, embedMany returns NO vectors — the local word-vector
-//     space was removed (commit 0e1497d1b); the read path declares a keyword/
+//     space was removed (commit b4eab7449); the read path declares a keyword/
 //     FTS fallback instead of ranking in a space over 0.17% of the index.
 //
 //   bun run script/verify-embed.ts      (and npx tsx under Node)
@@ -152,7 +152,7 @@ const bestName = best?.entity_id?.split(":").slice(-2, -1)[0] ?? ""
 check("semantic query matches the note symbol", /saveNote|listNotes/.test(bestName), `got ${bestName}`)
 
 // ── 4. NO local fallback: without API config, embedMany returns no vectors ──
-// The 50-dim local word-vector space was removed (commit 0e1497d1b): it covered
+// The 50-dim local word-vector space was removed (commit b4eab7449): it covered
 // 0.17% of the index and was ranked as semantic similarity. The honest outcome is
 // an empty vector list; the read path then declares keyword/FTS over the store.
 // Run this phase in a child process with no inherited provider env/config so the

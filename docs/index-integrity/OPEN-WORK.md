@@ -102,16 +102,16 @@ languages now holds a whole-population number."**
 
 ## 5. Known-fixed, kept for the record (do not regress)
 
-- `F-1` EN-4 basis tiebreak was inert for 6 bases this campaign created (93.8% clojure, 91.1% solidity, 69.4% requests collapsed to `ELSE`). Fixed `f1bbb8790`.
-- `F-2` Elixir resolved rows 2,115 no-basis → **0** via two-site instrumentation + backfill `d473821f1`.
-- `F-3` Java `super.X()` binding to the calling class's own owner — impossible by the language. 1,165 withdrawn, `f6d5d3e26`.
-- `F-4` Go third arm (`bare-callee-outside-its-package`) was computed and thrown away. 5,156 + 5,384 withdrawn, verifiedOK delta **0**. `04f33e5f7`.
-- `F-5` Concurrency: 2 indexers × 7 workers on 8 cores killed each other's workers; each kill lost a file. `33859a133` (two-sided: divisor + loaded-host watchdog arm).
-- `F-6` Regex policy 47 → **0** fleet-wide. `55835388b`, `86e6eb607`, `88019d63e`.
-- `F-7` Firing log was **3 weeks stale** and read one corpus root → 19 lanes reported NO CORPUS while at `impl n/n`. `bf4287e99`. This is what moved the gate 27 → 38, and it was a meter repair, not correctness work.
-- `F-8` Lane key vs detected language (`objc` vs `objective-c`) made two lanes read 0 files with their corpora on disk. `48234375f`.
-- `F-9` Bash W6 deleted function-local declarations instead of re-homing them; 7 fixtures were asserting correct behaviour. `f2ef8b0dc`.
-- `F-10` Markdown fixtures carried the pre-W1 off-by-one and a pin on a visibility value SC-16 had withdrawn as fabrication. `f2ef8b0dc`.
+- `F-1` EN-4 basis tiebreak was inert for 6 bases this campaign created (93.8% clojure, 91.1% solidity, 69.4% requests collapsed to `ELSE`). Fixed `08637f736`.
+- `F-2` Elixir resolved rows 2,115 no-basis → **0** via two-site instrumentation + backfill `77f24e620`.
+- `F-3` Java `super.X()` binding to the calling class's own owner — impossible by the language. 1,165 withdrawn, `f7669a6bd`.
+- `F-4` Go third arm (`bare-callee-outside-its-package`) was computed and thrown away. 5,156 + 5,384 withdrawn, verifiedOK delta **0**. `f79ddb062`.
+- `F-5` Concurrency: 2 indexers × 7 workers on 8 cores killed each other's workers; each kill lost a file. `fb78740bd` (two-sided: divisor + loaded-host watchdog arm).
+- `F-6` Regex policy 47 → **0** fleet-wide. `03e08a530`, `e381fc5ff`, `8f4e4b4ce`.
+- `F-7` Firing log was **3 weeks stale** and read one corpus root → 19 lanes reported NO CORPUS while at `impl n/n`. `555cb5e6b`. This is what moved the gate 27 → 38, and it was a meter repair, not correctness work.
+- `F-8` Lane key vs detected language (`objc` vs `objective-c`) made two lanes read 0 files with their corpora on disk. `4f6db0987`.
+- `F-9` Bash W6 deleted function-local declarations instead of re-homing them; 7 fixtures were asserting correct behaviour. `f01ca0ffd`.
+- `F-10` Markdown fixtures carried the pre-W1 off-by-one and a pin on a visibility value SC-16 had withdrawn as fabrication. `f01ca0ffd`.
 
 ## 6. Verified-negative results — do NOT re-attempt without new evidence
 
@@ -226,7 +226,7 @@ Against the 4,229 qualified-receiver wrong rows:
 | **static type name `Foo.bar()`** | **1,492** | **yes — cheap, needs no inference** |
 | method-call chain `a.b()` | 1,148 | no |
 | fluent chain (earlier line) | 603 | no |
-| `super` | 401 | yes, **already shipped** (`f6d5d3e26`) |
+| `super` | 401 | yes, **already shipped** (`f7669a6bd`) |
 | simple local/param/field | 267 | yes |
 | unqualified `foo()` | 231 | correct as bound |
 
@@ -253,14 +253,14 @@ A SECOND generator defect surfaced: `go-declaration.ts` hard-coded `SLICES = .tm
 original arm's directory — so it read one run's evidence and another run's totals. Now
 `BB_GO_SLICES`, falling back to what the closure names. **A generator that reads one run's totals and
 another run's evidence cannot produce a declaration.**
-Commit `a7d747814`. **Completion gate: 50 of 50 DONE.**
+Commit `965aaa251`. **Completion gate: 50 of 50 DONE.**
 
 ### `OW-3` EN-4 — CLOSED
 `binding_quality` exists as a VIRTUAL generated column from ONE tier table
 (`src/brain/binding-quality.ts`, 18 bases / 18 distinct keys). Both readers now
 `ORDER BY r.binding_quality ASC`. Proven on the real lodash store: the strongest binding
 (`r1-qualified-name`, tier 40) was ranked THIRD under the old order, behind two unclassified rows,
-because `confidence` tied at 0.9; it is first now. Commits `4ce02adec`, `fd8331a82`.
+because `confidence` tied at 0.9; it is first now. Commits `6f3496ab9`, `db91b9bc4`.
 
 **AND A DEFECT IN THE FIX ITSELF, caught by auditing rather than trusting:** the column was added
 only through the ALTER that runs on EXISTING stores, so a fresh database had no such column —
@@ -287,9 +287,9 @@ Four defects in sequence, each hiding the next:
    four attempts.
 
 Verified on the fixture: `calls | helper | pkg/util.py | import-rebound`, log
-`r1 scoping: withdrew 0, rebound 1`. Commit `71e4a1079`.
+`r1 scoping: withdrew 0, rebound 1`. Commit `628cfbb89`.
 
-**INDEPENDENTLY VERIFIED ON A REAL CORPUS (flask, store `complete`, built at HEAD `35615bedc`):**
+**INDEPENDENTLY VERIFIED ON A REAL CORPUS (flask, store `complete`, built at HEAD `33300874d`):**
 ```
 r1 scoping: withdrew 1556, rebound 78, of 2008 unscoped bare-leaf bindings
 resolved calls 441 · bindingBasis='import-rebound' 78 · integrity ok
@@ -303,7 +303,7 @@ whether the new target is what the code names:
   symbol their target file declares, and **zero of the 44 WRONG rows are rebinds.**
 
 That last number is the one that matters: the rebind removes wrong bindings and adds none.
-Commit `0da34a9c9`, `validation/python-lane/REBIND-CHECK.md`.
+Commit `89a773813`, `validation/python-lane/REBIND-CHECK.md`.
 
 **A CEILING, measured rather than assumed:** the rebind finds candidates through RESOLVED `imports`
 edges, bound at 263 of 699 (38%). Separately measured, **342** withdrawn rows had a correct
@@ -586,7 +586,7 @@ That is evidence, and it points away from everything environmental.
 ### My own contribution, and my own mistake inside it
 Measured, not argued: the row query alone is **132.5 s** for 91,228 rows; the per-row BFS is
 **5.1 ms × 91,228 = 7.8 min**; the forEach scan is **15–32 s**. Fixed the first two
-(`20dc8913e`) — a per-row `SELECT` inside `qualifierMatches` and a BFS-per-row in `reachesFile`,
+(`25689571f`) — a per-row `SELECT` inside `qualifierMatches` and a BFS-per-row in `reachesFile`,
 both replaced with prebuilt/memoised structures.
 
 **My first version of that fix was WRONG and measured so:** memoising the closure but then iterating
@@ -610,7 +610,7 @@ on whole-phase observations; the instrument that answers this was never built.
 
 `src/ast/override-self-edge-refusal.ts` was built and proven read-only by the java lane but never
 called from the resolver, so 2,839 impossible rows were still being published. Wired into
-`runPostProcessing` beside the java guards (`d662390d1`, amended `844f850a8`).
+`runPostProcessing` beside the java guards (`d662390d1`, amended `1fd409700`).
 
 **VERIFIED ON A REAL STORE, not just reasoned about** — scala, 248 overrides scanned:
 ```
@@ -757,8 +757,8 @@ checked for a call site outside its own module:
 | function | state | fix |
 |---|---|---|
 | `applyOverrideSelfEdgeRefusal` | **unwired** — 2,839 impossible rows published | `d662390d1` |
-| `applyJavaStaticReceiverRebind` | **unwired** — `Foo.bar()`, the largest java defect | `7a88e9932` |
-| `applyJsImportProvableRebind` | **unwired** — import already resolved in the store, never read | `481a8ad4a` |
+| `applyJavaStaticReceiverRebind` | **unwired** — `Foo.bar()`, the largest java defect | `1decf88b8` |
+| `applyJsImportProvableRebind` | **unwired** — import already resolved in the store, never read | `a6e8644f2` |
 | everything else | called | — |
 
 **The audit's first run produced FOUR FALSE POSITIVES**, from a regex bug: `apply[A-Za-z]+` stops at a
@@ -814,7 +814,7 @@ an unresolved row — and every counter read zero because the increments sit *af
 function returned normally, so nothing upstream could notice.
 
 ### It was introduced by a correct fix, and its verification proved the defect
-`0944542f2` replaced a hand-written CASE with the shared derivation to fix a real NULL-source bug. It
+`94a22a952` replaced a hand-written CASE with the shared derivation to fix a real NULL-source bug. It
 carried the OLD statement's argument count. Its commit message says:
 
 > REAL-CORPUS PROOF (apollo-server, 218 files): pre-fix wrong1=0 wrong0=819, post-fix wrong1=0
@@ -844,8 +844,8 @@ what makes each audible.
 I first wrote that "the python and kotlin stores both need re-indexing", then checked the commits:
 
 ```
-bug introduced  0944542f2   12-09 20:05
-python store    9a46f136b   12-09 17:42   <- PREDATES the bug, UNAFFECTED
+bug introduced  94a22a952   12-09 20:05
+python store    b20d27df4   12-09 17:42   <- PREDATES the bug, UNAFFECTED
 kotlin store               12-09 20:33   <- AFTER the bug
 ```
 
@@ -1538,7 +1538,7 @@ the tree, not from the transcript.
 ### 13.1 What the sweep established
 
 The uncommitted tree was **4.0 GB** and is now **0 bytes**. 13 commits, 1,343 files, 622,825 lines,
-HEAD `a1f9619b3`. Nothing was discarded: the 3.96 GB that is not committed is generated (local
+HEAD `084aa340c`. Nothing was discarded: the 3.96 GB that is not committed is generated (local
 `brain.db` stores over repos that are on disk, whole-population `--dump` output that the lane doc's
 arm reproduces, a 385 MB git bundle duplicating this history) and is now ignored by exact path.
 
@@ -1583,12 +1583,12 @@ while those three held no rate at all. That overclaim is closed.
    window. Not a measurement defect — an environment one.
 2. **The implied fix for R's 420-of-449 class.** The guard ALREADY EXISTS in source
    (`src/ast/multi-lang-type-refusals.ts`, `refused-production-to-test-declaration`, commit
-   `4eee9fae0`, 2026-12-08) and predates the R store. **So the 19.079% was measured against a store
+   `d6a33e07c`, 2026-12-08) and predates the R store. **So the 19.079% was measured against a store
    indexed without it.** First action is therefore RE-INDEX AND RE-MEASURE R, not re-implement.
    If the rate does not fall, the guard is not firing and that is the defect.
 3. **Solidity's 34 `calls` defects** — one class, `calls` bound to a state variable with no getter;
    the correct target exists in every audited case. Doc says "the fix this implies (not done here)".
-   Check `a93f4b597` before writing anything new.
+   Check `7f03fab3f` before writing anything new.
 4. **`A-1` the gate's correctness hole** — the completion gate's `resolved` condition checks that
    five buckets sum to the edge count. A 100%-wrong lane passes it. This is the one structural defect
    that lets a lane be certified with no correctness evidence.
@@ -1621,7 +1621,7 @@ while those three held no rate at all. That overclaim is closed.
 
 **This section exists because the owner's bar is *correctness and completeness*, and the campaign
 has so far mostly reported *wrong-rate*. Those are different questions, and the second one hides the
-first.** Every number below was read from the stores on disk at HEAD `93f4ebb68`.
+first.** Every number below was read from the stores on disk at HEAD `e0504dba5`.
 
 ### 14.1 The top-15 set is fixed and it is 15, not 16
 
@@ -1945,7 +1945,7 @@ measured. The full-corpus figure stays a **PROJECTION (GAP 7,425 -> 2,988)** unt
 ## 19. A CROSS-LANE STORE DEFECT: `arguments` WAS DROPPED FROM EVERY LANGUAGE (2026-12-11)
 
 Found by the Kotlin lane while explaining 17 `overrides` rows it could not resolve. Fixed by the Lead
-in `c0cd2bbbd` because the filter is shared by every language.
+in `3a4ef3c32` because the filter is shared by every language.
 
 ### The defect
 
@@ -2051,7 +2051,7 @@ Two separate breakages, both from concurrent agents, both caught by lanes rather
 their own paths into the shared index continuously, so whatever is staged rides along into the next
 commit.
 
-Concretely: commit `78ee57b14` (swift wiring) carried another agent's uncommitted
+Concretely: commit `7159ff30e` (swift wiring) carried another agent's uncommitted
 `parallel-indexer.ts` lines — the `applyCSharpExternalDeclaration` import and call site — but **not**
 `src/ast/csharp-external-declaration.ts`. HEAD then imported a module that did not exist at HEAD.
 
@@ -2059,7 +2059,7 @@ Verified before fixing: `git cat-file -e HEAD:src/ast/csharp-external-declaratio
 *"exists on disk, but not in HEAD."* The working tree typechecked **clean** the whole time, because
 the file was present and merely untracked. **A green typecheck proves nothing about HEAD.**
 
-Fixed in `56df0dd9e`, then proved properly: a detached `git worktree` of HEAD, with
+Fixed in `b03f00467`, then proved properly: a detached `git worktree` of HEAD, with
 `npx tsc --noEmit -p tsconfig.json` → clean.
 
 **The rule:** every commit verifies (a) `git diff --cached --name-only` shows only intended paths,
@@ -2068,7 +2068,7 @@ dirty tree.
 
 ### 21.2 The same shape nearly recurred
 
-Commit `d52b4c1d4` was mine, and the java lane's staging collision (`4a0c72996`) was adjacent. Three
+Commit `1836d86cb` was mine, and the java lane's staging collision (`051f4df29`) was adjacent. Three
 commits in a row had cross-agent contamination. That is not carelessness by any one agent; it is the
 structural cost of one shared index and eight writers.
 
@@ -2186,7 +2186,7 @@ failure.** That is the fifth instrument in this campaign found wrong before the 
 
 ### The nullability rules, now exported rather than retold
 
-`gapSql()` and `unattributedRowsSql()` in `binding-policy-taxonomy.ts` (commit `b6aecd483`) encode
+`gapSql()` and `unattributedRowsSql()` in `binding-policy-taxonomy.ts` (commit `0e575d387`) encode
 the two shapes so no lane has to rediscover them:
 
 - **GAP is defined POSITIVELY.** A null test cannot be defeated by a null, and a metadata key a
@@ -2201,7 +2201,7 @@ the two shapes so no lane has to rediscover them:
 ### Scope of the audit, stated so it is not overstated
 
 Traced and fixed: the go lane's own measure script, `binding-policy-taxonomy.ts`, and the fleet
-instrument (`bd18d26e5`). Confirmed safe by construction: `validation/kotlin-lane/gapcensus.py`, which
+instrument (`22c3c1124`). Confirmed safe by construction: `validation/kotlin-lane/gapcensus.py`, which
 classifies in Python with an explicit else. **NOT traced: the java/js/swift-lane censuses.** They read
 `bindingPolicy` as a column and branch in a host language, which is the safe shape — but
 safe-by-shape is not audited, and this ledger does not claim it was.
@@ -2218,7 +2218,7 @@ reading enrichment/health/FTS from that store must be re-run once `dist/` is qui
 
 ## 24. STATUS AFTER THE 14-HOUR GAP — WHERE THE CAMPAIGN ACTUALLY STANDS (2026-12-12 16:15)
 
-Re-verified from disk, not from memory. Everything below is measured at HEAD `e9079716b`.
+Re-verified from disk, not from memory. Everything below is measured at HEAD `5981cd646`.
 
 ### My work is all intact
 
@@ -2267,7 +2267,7 @@ the instrument reports it as absent rather than as zero — which is the correct
 reason §20 exists.
 
 **C#** was reported as `NO STORE` until this round because the STORES map still said
-`csharp: null`. Verified working, then fixed (`e9079716b`). C# measured: **30.2% internal coverage,
+`csharp: null`. Verified working, then fixed (`5981cd646`). C# measured: **30.2% internal coverage,
 the lowest in the set** — and its blank row had been hiding that.
 
 ### What the numbers say about the campaign
@@ -2524,7 +2524,7 @@ understood when all three agree.** Here they disagreed in the most misleading wa
 
 A reader trusting either of the first two would have re-run the whole 51-minute job for nothing, and
 a reader trusting only the store would have missed that the derived phases (enrichment, gravity,
-health, FTS) are still stale. **Both facts are needed.** Recorded with the heap fix (`af86e9995`)
+health, FTS) are still stale. **Both facts are needed.** Recorded with the heap fix (`d0d2bf52d`)
 so the next run finishes cleanly instead of needing this deduction at all.
 
 ---
@@ -2642,7 +2642,7 @@ a lock nobody can find.
 
 This is the fourth coordination failure of the campaign and the first that was purely mine: two
 concurrent-`dist/` incidents, four simultaneous indexers, and now an orphan. The fleet mutex
-(`92cc5865b`) prevents the second class. Nothing mechanical prevents the third except collecting what
+(`d819e0382`) prevents the second class. Nothing mechanical prevents the third except collecting what
 you start.
 
 ### R's status
@@ -3042,7 +3042,7 @@ It happened to be harmless — `s2-pb4` was not writing to R's store, R's post c
 `quick_check` returned ok. But "harmless this time" is the entire history of this hazard: two
 `dist/` incidents, four concurrent indexers, one orphaned writer.
 
-**The rule this adds:** `acquire` must be `|| exit 1`, not an assignment. The token fix (`188b61f1b`)
+**The rule this adds:** `acquire` must be `|| exit 1`, not an assignment. The token fix (`4cd5aaee6`)
 made *stolen* locks detectable; it does nothing about a caller that never acquired. Both halves are
 needed and only one of them is in the tool.
 
@@ -3130,7 +3130,7 @@ finding: the mutex serialises INDEXERS, and nothing serialised BUILDS.
 
 ```
 dart held 'dart-post-final' 06:19:26, ran 39 minutes
-another lane rebuilt dist/  06:54:00 — 35 minutes in        (commit 51346d70c, entirely legitimately)
+another lane rebuilt dist/  06:54:00 — 35 minutes in        (commit acf6638f5, entirely legitimately)
 ```
 
 The post process had imported its derive phases **by hash**, so the rebuild deleted chunks it could no
@@ -3152,7 +3152,7 @@ behaviour to control.** A lane cannot know another lane's run is in flight, and 
 legitimate, necessary action. A hazard that depends on global cooperation needs a mechanism, not an
 instruction.
 
-### The mechanism (`b85bd73c5`)
+### The mechanism (`3e5bd2bc7`)
 
 npm `prebuild` / `postbuild` → `script/build-lock.sh`:
 
@@ -3190,9 +3190,9 @@ a lane trusting a good artefact and rewriting a script to recompute one it alrea
 
 A guarantee that depends on every participant remembering something is not a guarantee:
 
-1. **the index mutex needed a token** — a textual label could be stolen (`188b61f1b`)
-2. **the wrapper exists** — a caller could ignore a failed `acquire` (`324e8b132`), which I did myself
-3. **the build guard exists** — a build could ignore both (`b85bd73c5`)
+1. **the index mutex needed a token** — a textual label could be stolen (`4cd5aaee6`)
+2. **the wrapper exists** — a caller could ignore a failed `acquire` (`cca9ccce1`), which I did myself
+3. **the build guard exists** — a build could ignore both (`3e5bd2bc7`)
 
 Each was added after the previous one failed in practice. That is a slow way to build a lock, and the
 only reason it converged is that every failure was measured rather than explained away.
@@ -3469,7 +3469,7 @@ verified at source instead. That is the right call and the right instinct.
 
 ### What happened
 
-I started a dart `--force` re-index to land the named-constructor fix (`24582576e`). While it ran I
+I started a dart `--force` re-index to land the named-constructor fix (`4b9bfac71`). While it ran I
 polled the store with `sqlite3 ... ?mode=ro` every 30–90 seconds to check progress. The post phase
 began failing with:
 
@@ -3556,7 +3556,7 @@ naming the gem.
 1,629, rack 14, tilt 7, rackup 1, rabl 1, eventmachine 1 — 28.8% of that store's GAP. All 1,653 satisfy
 the statement's own unrefutability guard, and all carry `packageScope.name` EQUAL to `target_external`.
 
-Fixed in `ab697e09d` with `externalReason = 'package-scope-promoted'` so provenance names the mechanism
+Fixed in `a1d91cd1d` with `externalReason = 'package-scope-promoted'` so provenance names the mechanism
 and stays distinguishable from `claimed-key-promoted`.
 
 **Measured on a copy, applied after: GAP 5,732 → 4,079 = exactly 1,653, resolved UNCHANGED at 9,271.**
@@ -3705,7 +3705,7 @@ dart edges 884,002     resolved 611,627
 ```
 
 **The analyzer fix IS in the store** — 2,031 constructors now carry their own identifier, up from 22.
-The parse phase carried `24582576e` correctly. What did not finish is the derive: the log's last line is
+The parse phase carried `4b9bfac71` correctly. What did not finish is the derive: the log's last line is
 `[1/10] resolving cross-file relationships… elapsed 21m 18s`, and both the log and the WAL then froze.
 
 ### This is the SAME shape as the kotlin incident, and it takes the same repair
@@ -4474,7 +4474,7 @@ for safety but it means the fleet lock is currently NOT doing the queueing job i
    a function and inert in the product because it lives on a path the pipeline does not reach
    (`storeResults` vs `runPostProcessing`; a guard only in a script nobody runs).
 
-Fixed in `3d580c97d`: both normalisers now run inside `runPostProcessing`, after the relationships
+Fixed in `97e0154fb`: both normalisers now run inside `runPostProcessing`, after the relationships
 phase and immediately before `recordPhase`.
 
 ### Why the commit message was the tell
@@ -4846,7 +4846,7 @@ it is the disposition that ended the largest finding of the night without a spec
 ### Found while checking the dart lane's confession about untracked evidence
 
 The dart lane reported three of its own evidence files had never been tracked and committed them
-(`046ce52ec`). Checking whether the same thing had happened elsewhere found something worse than
+(`901024086`). Checking whether the same thing had happened elsewhere found something worse than
 evidence — **source**:
 
 ```
@@ -4871,7 +4871,7 @@ script/apply-guards.ts:50-52                  imports all three
 produced — the **+124,304 resolved-correction**, the **3,565 GAP reduction**, the **415 alias rebind** and
 the **3,150 lib externals** — was produced by code that existed only in this working tree.
 
-Fixed in `2c5ad5118`, and verified by checking out HEAD into a detached worktree and confirming all three
+Fixed in `71a523268`, and verified by checking out HEAD into a detached worktree and confirming all three
 files are present there.
 
 ### Why the explicit-paths rule did not catch it
@@ -4951,7 +4951,7 @@ and cpp's rate is a refutation-only wrong/resolved figure, not a decided rate.
   (pre-guard store: 44.02%; 520 extends→constructor, 814 overrides→property, 48 this.* cross-owner;
   checker 7/10 kinds; no CONTROL-OPEN arm).
 - r: criterion 2 strict FAIL (77/2,406) AND criterion 8 strict FAIL — **1 live regex at
-  `src/ast/real-r-analyzer.ts:1107`** (M12 census confirmed; introduced by 58765aed5).
+  `src/ast/real-r-analyzer.ts:1107`** (M12 census confirmed; introduced by 20934e281).
 - swift: re-measured 75/8,326 = 0.901% (was 75/3,727 = 2.01%); criteria 1/5/7 FAIL; round-12 narrow
   pass copy-tested (3,501 withdrawn, 578 bound, 700 decorates re-disposed; falsifier 14/14; not wired).
 - go: 8,495 provably wrong of 15,210 rebinds; sound fix + undo script + falsifier landed by go-repair
@@ -4968,7 +4968,7 @@ and cpp's rate is a refutation-only wrong/resolved figure, not a decided rate.
 - kotlin/csharp/r/typescript: partial stores; --post cannot promote (0 updateIndexStatus in
   runPostProcessing).
 
-**Fixed this round:** fleet instrument bracket now divides by `decided` (`0801397a5`); registry
+**Fixed this round:** fleet instrument bracket now divides by `decided` (`4e77990b1`); registry
 `_denominatorAudit` + `_bracketFix2026_12_15` + `_note2026_12_15`; C++ `corpora` object; swift corpus
 label Alamofire; test-classification blind spot recorded in DEFECT-LEDGER TEST-CLASS.
 

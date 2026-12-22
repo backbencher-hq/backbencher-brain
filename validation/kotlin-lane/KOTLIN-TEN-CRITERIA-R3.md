@@ -8,9 +8,9 @@ Store: `.tmp-un3/kotlin/…` · no `.index.lock` · `PRAGMA quick_check` = ok ·
 | event | timestamp |
 |---|---|
 | store built (its `last_full_index`) | **2026-12-12 00:52:53** |
-| reflexive-edge guard committed (`21a53cd94`) | **2026-12-12 00:57:22** |
-| `annotation` kind mapping committed (`c81b92e17`) | **2026-12-12 19:08:09** |
-| decorates guard wired (`1db482238`) | **2026-12-13 01:32:49** |
+| reflexive-edge guard committed (`f6bdddbcb`) | **2026-12-12 00:57:22** |
+| `annotation` kind mapping committed (`3cfa1295b`) | **2026-12-12 19:08:09** |
+| decorates guard wired (`5cc367766`) | **2026-12-13 01:32:49** |
 
 The store was NOT re-posted after any of them. Evidence from the store itself — which guards left
 their mark is which guards RAN:

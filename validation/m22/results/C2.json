@@ -7,7 +7,7 @@
   "passed": 17,
   "failed": 0,
   "negativeCases": 2,
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m22/verify-c2-help.ts",
   "evidenceFile": "C2.json",

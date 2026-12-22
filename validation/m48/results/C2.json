@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
+  "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-c2-edge-mutations.ts",
   "evidenceFile": "C2.json",

@@ -1,7 +1,7 @@
 # VERIFICATION-CP1 — independent verifier report (wave-1 integration checkpoint)
 
 Verifier: `go-callgraph` (independent; no product edits, adversarial). Date **2026-11-19**.
-Repo `<corpus-root>/mcp/backbencher-brain`, HEAD `6743236de67c513dfda9e2a82fc94cf6bd8d802c`,
+Repo `<corpus-root>/mcp/backbencher-brain`, HEAD `bf9a5623677c54a9e5bddbc969e82bf2d27c48ef`,
 bb `0.1.6`. Frozen-tree snapshots and every raw record are under
 `docs/bb-bettercap-fix/evidence/verifier/` (CP1 artifacts in `…/cp1/`, harness records in `…/runs/`).
 
@@ -14,7 +14,7 @@ unchanged).
 
 ## 1. Method (reproducible)
 
-- **Pre-fix bytes**: `.tools/verifier/pre-fix` = `git archive 6743236d` extract + `node_modules`
+- **Pre-fix bytes**: `.tools/verifier/pre-fix` = `git archive bf9a5623` extract + `node_modules`
   symlink + the baseline `dist` (mtimes normalized). Never `git stash`/`checkout`; scratch dirs
   `.tools/triage-fix/*` pre-created (gitignored artifacts absent from the archive would otherwise be
   mistaken for RED).

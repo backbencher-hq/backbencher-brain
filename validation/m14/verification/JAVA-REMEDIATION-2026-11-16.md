@@ -1,7 +1,7 @@
 # Java remediation — developer verification evidence, 2026-11-16
 
-**Start commit:** `8436a70a72babe1b0e39e13226c65dfede9ebe21`.
-**Latest production correction:** `04769cebfc113b4276ceb240db8c76e1dff9d779`.
+**Start commit:** `11ba4ec3f23f213bd2f1270c3970cdaab209a5d1`.
+**Latest production correction:** `60fb179a5e7990c06d757398a00fe18d6029c7df`.
 Four targeted Java production corrections and four new fixtures.
 See `JAVA-STATE.md` for all commit IDs and unmeasured gates.
 

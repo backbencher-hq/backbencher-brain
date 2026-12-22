@@ -1,6 +1,6 @@
 # The same-line disjunct is CORRECT IN PRINCIPLE but INERT AS WIRED — 0 of 15 withdrawn
 
-Tested the lead's fix (`override-self-edge-refusal.ts`, commit d52b4c1d4) against the live store on a
+Tested the lead's fix (`override-self-edge-refusal.ts`, commit 1836d86cb) against the live store on a
 copy. The disjunct is added to the **WHERE clause** but the row is then filtered out by a
 **CASE expression that still tests only the ID**, so nothing is withdrawn.
 

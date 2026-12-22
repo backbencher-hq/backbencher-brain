@@ -1,6 +1,6 @@
 {
   "status": "blocked",
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-governance.ts",
   "generatedAt": "2026-12-21T07:38:22.572Z",
@@ -19,9 +19,9 @@
   ],
   "failures": [
     "ledger X1: evidence.status matches on-disk file — ledger=\"blocked\" disk=\"verified\"",
-    "ledger X1: evidence.currentCommit matches on-disk file — ledger=\"ff0301dec77c58a689b21ca7adfd5983a4f73e95\" disk=\"1bbdf0970b32d679f3c06ee299bcc1f71c900fe7\"",
+    "ledger X1: evidence.currentCommit matches on-disk file — ledger=\"42cc7918077b1b8136770786e5f76e3318d6bf40\" disk=\"0d22af413878dac6c48835409a36664e037a7caa\"",
     "ledger X1: evidence.passed matches on-disk file — ledger=56 disk=59",
     "ledger X1: evidence.failed matches on-disk file — ledger=3 disk=0",
-    "evidence stamp agreement (content evidence at one commit) — divergent stamps: 4b7038e,61dfaa8"
+    "evidence stamp agreement (content evidence at one commit) — divergent stamps: 1405b6f,81324ca"
   ]
 }

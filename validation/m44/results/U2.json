@@ -10,7 +10,7 @@
   "negativeCases": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+  "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
   "verifierCommand": "npx tsx script/m44/verify-hub-list.ts",
   "evidenceFile": "U2.json",
   "generatedAt": "2026-12-20T13:21:08.006Z",
@@ -39,7 +39,7 @@
     "This record is a DERIVATION of the m26 webview harness run it names: it re-states that run's numbers and pin, and adds no proof of its own. The harness's record is the evidence; a red or missing harness run derives a RED U2 (law L2)."
   ],
   "derivationErrors": [],
-  "gateCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
+  "gateCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
   "sourceFingerprint": "0c39d192c6b71f67f9f053c398be0f4fbd31a2d1a3316d53fb75ae1aeabab91a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -49,7 +49,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.699Z",
-    "contentSha256": "8e9e83e04202f8d44b895ac6b0e055099666e280a5e0f0be55c888266746c33e"
+    "sealedAt": "2026-12-22T09:20:18.563Z",
+    "contentSha256": "9f63c2b3a673346f07a87f6c2643d1bc8982f92d0caacd0a303399ffc5edb900"
   }
 }

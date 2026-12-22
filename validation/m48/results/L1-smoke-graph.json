@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "commit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "commit": "0d22af413878dac6c48835409a36664e037a7caa",
   "checks": [
     {
       "name": "bb/graph leg: initialize succeeds",

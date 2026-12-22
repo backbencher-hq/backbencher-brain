@@ -1,6 +1,6 @@
 # PROOF — the dotted pass on the full index, measured on objective-c (the cheapest certified lane)
 
-Round of 2026-12-15. Task: prove `7e2f39587` (full index now calls `resolveDottedTargets`) is SAFE,
+Round of 2026-12-15. Task: prove `46c52c486` (full index now calls `resolveDottedTargets`) is SAFE,
 by re-indexing the one certified lane it can afford to re-index.
 
 ## Verdict

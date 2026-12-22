@@ -1,7 +1,7 @@
 # VERIFICATION PASS — what is actually fixed, and what is not
 
 **Purpose.** Before any work starts, this pass re-checks every P0/P1 claim against **HEAD
-`e2a330a84`** and the live store, because the review's own worst failure mode is the record's:
+`825c16031`** and the live store, because the review's own worst failure mode is the record's:
 listing as broken something already fixed. A claim is marked **CONFIRMED** only when the code or
 the store at this commit still shows it.
 
@@ -282,7 +282,7 @@ assertions" — a small correction, but the conclusion is the same and now has t
 
 **Net: 35 items to fix, of which 9 are P0 and 8 are P1.** Nothing on this board is carried forward
 on a lane's word alone — every P0/P1 row above was re-read in source or re-counted in the store at
-`e2a330a84` during this pass.
+`825c16031` during this pass.
 
 ---
 
@@ -359,7 +359,7 @@ this repo. Reported in the index log so a silent fallback cannot be mistaken for
 their own file** (`is_cross_file=0` on every one) because the retarget pass could not run. With
 ancestry available it can, and that number should move.
 
-## 10.3 More fixes landed (`a366752e9`)
+## 10.3 More fixes landed (`4a8778e08`)
 
 ### `SEM-16` — the `tfidf-v1` pseudo-embedding — **FIXED** (found during this wave, missed by the review)
 

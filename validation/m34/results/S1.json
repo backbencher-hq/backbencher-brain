@@ -21,7 +21,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+  "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
   "verifierCommand": "npx tsx script/m34/verify-install-smoke.ts",
   "evidenceFile": "S1.json",
   "generatedAt": "2026-12-21T06:31:09.462Z",

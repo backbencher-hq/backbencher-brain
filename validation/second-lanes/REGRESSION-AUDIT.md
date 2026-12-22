@@ -1,6 +1,6 @@
 # REGRESSION AUDIT — the five certified lanes, re-measured on TODAY's code
 
-**Date:** 2026-12-14 · **HEAD at audit time:** `64898eec5` (`go: a shared first segment is not ownership`)
+**Date:** 2026-12-14 · **HEAD at audit time:** `fabdbd95c` (`go: a shared first segment is not ownership`)
 **Question:** five lanes were recorded as MEETING ALL SEVEN CRITERIA (protobuf, graphql, solidity, lua, php).
 34 commits landed in `src/` after the earliest of those certifications, up to 23:18 today. Do the five
 still hold 7/7?
@@ -59,11 +59,11 @@ All five clear the ≥500-decided floor and report `VERDICT: quotable`.
 - **Every store postdates its own lane's analyzer.** protobuf store 12-14 13:05 vs analyzer 12-13 20:39 ·
   graphql 12-13 05:13 vs 12-07 · solidity 12-14 13:23 vs 12-13 22:17 · lua 12-14 14:50 vs 12-14 13:53 ·
   php 12-14 20:35 vs 12-14 19:12. The newest commit touching any of the five analyzers is php's
-  `e74faf502`, nine minutes *before* php's store was written. So each store already reflects its
+  `e464e3303`, nine minutes *before* php's store was written. So each store already reflects its
   current analyzer, and the 22:00–23:18 `src/` commits (go, kotlin, elixir, scala, java, clojure, a
   `projectPath` build fix) touch no file on these five lanes' resolution path.
 - **The two shared files that did change were checked, not waved through.** `import-resolution.ts`
-  gained only a clojure-guarded arm (`95e9effd9`, gated on the clojure lane), and
+  gained only a clojure-guarded arm (`2d6791752`, gated on the clojure lane), and
   `binding-policy-taxonomy.ts` registered `declared-external-import` with its own note recording that the
   6,223 rows already bucket correctly via `isExternalTarget` — a latent miss, **not a live miscount**.
   Today's instrument run reproduces every GAP bucket exactly, which is the empirical confirmation.
@@ -78,7 +78,7 @@ This audit re-measures **the stores the certifications were issued against**, ex
 instrument. It is not a re-index: no `bb index` was run (prohibited for this task, and the fleet lock is
 not ours). A code-fix regression that only manifests on freshly parsed files would be invisible here for
 any lane whose analyzer changed after 12-14 20:35 — none of the five did, so that window is empty as of
-HEAD `64898eec5`.
+HEAD `fabdbd95c`.
 
 ## Commands re-run
 

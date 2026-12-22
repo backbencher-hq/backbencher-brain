@@ -354,7 +354,7 @@ const methodologyNotes: Record<string, unknown> = {
     name: "`overrides` at 0 of 1,001 was measured against an analyzer that no longer exists",
     whyNotACause:
       "The declaration's `overrides` ruling was measured 2026-10-26; the analyzer changed its target from `Embedder.Method` (a dotted chain) to `em.name` (a bare member name) on " +
-      "2026-11-04 (`b868bce7b`). The 1,001 is a count of dotted targets the analyzer STOPPED EMITTING nine days after the measurement. It prices no edge of this run — this run's " +
+      "2026-11-04 (`a4e4e2be9`). The 1,001 is a count of dotted targets the analyzer STOPPED EMITTING nine days after the measurement. It prices no edge of this run — this run's " +
       "`overrides` row is in `__byKind`, measured. The lane's round-5 correction stands: the live rows are ambiguous-by-multiplicity, not missing, and no analyzer change is owed.",
     from: "validation/m14/go/GO-R5-INCOMING-WALLS.md §JOB 2",
     falsifier: {
@@ -409,7 +409,7 @@ const SITES: Record<string, string> = {
   exports: "the package clause — one `Module` symbol per file (`SymbolKind.Module`), which is what an exported package surface names",
   extends: "embedded type in a struct/interface declaration",
   implements: "interface satisfaction recorded from the declared method set",
-  overrides: "a method whose name matches an embedded type's method, target `em.name` (bare) since `b868bce7b`",
+  overrides: "a method whose name matches an embedded type's method, target `em.name` (bare) since `a4e4e2be9`",
   instantiates: "`composite_literal` / `type_instantiation_expression`",
   decorates: "NOTHING — see the zero ruling below",
   renders: "literal element / keyed element positions (rare on go: it is a struct-literal shape in this corpus, not markup)",

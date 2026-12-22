@@ -1,6 +1,6 @@
 # ISSUE-08 — `bb_search` mode `symbol`: metadata-only (no source) + inconsistent `fileId` shape + overclaiming surfaces
 
-Lane: retrieval. Date: 2026-11-18. Product: bb 0.1.6, HEAD `9281e9b07804c51dce2eb78391a7866343154392`
+Lane: retrieval. Date: 2026-11-18. Product: bb 0.1.6, HEAD `f7784d07a1632d610b4bdf603c5d103b7a415e13`
 (subject `Release 0.1.6: five analyzers, one graph`), CLI `node bin/bb`. Specimen: bettercap,
 projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`; workspace project `1d3d5710…` for
 cross-project/language generality. Read-only.
@@ -254,4 +254,4 @@ field other modes use as a portable id. Document `symbols` mode's absence of `fi
 - `08-generality-workspace-symbol-Cancel.json`, `08-generality-workspace-content-Cancel.json`,
   `08-generality-workspace-file-axios-index.json`
 
-bb 0.1.6 · HEAD `9281e9b07` · 2026-11-18.
+bb 0.1.6 · HEAD `f7784d07a` · 2026-11-18.

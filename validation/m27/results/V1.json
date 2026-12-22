@@ -30,7 +30,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
+  "currentCommit": "ed904034ec34c6443b1f782e69e35ca43ade183c",
   "sourceFingerprint": "a467821b2f1a17f5c6609b5afdb5023be07738291ff62872eb3135c7c85fff6c",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -48,7 +48,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.681Z",
-    "contentSha256": "db25adb975d8f91c6e00adb8df23fb125cc91da5fa8afde04c49b35dbbb3f785"
+    "sealedAt": "2026-12-22T09:20:18.543Z",
+    "contentSha256": "157a4bfed879383e3b65a0f58a7fc69fc9936513bc91f9038708fb97a674f856"
   }
 }

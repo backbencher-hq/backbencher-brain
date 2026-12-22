@@ -10,7 +10,7 @@ rel.confidence || 1.0,
 certainty**, indistinguishable from a row the analyzer was completely sure of.
 
 Found by the svelte pass-3 lane while auditing the confidence column, and verified by the Lead at the source line.
-**It is the root cause under the defect I fixed an hour earlier** (`24e286aba`, 16 CSS emitter sites omitting
+**It is the root cause under the defect I fixed an hour earlier** (`a155fc7d7`, 16 CSS emitter sites omitting
 confidence), and it makes that class far more serious than "a field is missing".
 
 ## What it means, precisely
@@ -78,8 +78,8 @@ number.
 **The ordering explains it, and I had to check the commits rather than assume:**
 
 ```
-24e286aba   18:25:01   my fix: 16 CSS emission sites + the HTML seam
-bba2df7dd   18:28:37   svelte3's census: ABSENT 0 on every population
+a155fc7d7   18:25:01   my fix: 16 CSS emission sites + the HTML seam
+44e2bbd66   18:28:37   svelte3's census: ABSENT 0 on every population
 ```
 
 **My fix landed 3 minutes before its census began.** The rows it could not find were the two I had just closed:

@@ -8,7 +8,7 @@
   "failed": 0,
   "failures": [],
   "negativeCases": 4,
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "readmeFingerprint": "bdec10a55f579c839fef815fbabb480d35c2dadb27c9212cce83a3504fcea455",
   "listingPath": "ide/vscode/README.md",
   "verifierCommand": "npx tsx script/m25/verify-listing.ts",
@@ -21,7 +21,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.229Z",
-    "contentSha256": "ead19a3751d501fb8e46710d47fc1830fdf9ba6e84768e5551657f5a0d2217e7"
+    "sealedAt": "2026-12-22T09:20:19.135Z",
+    "contentSha256": "9fefe276b919dedd276830579c2d4f81e8b09ae6dfdb81e7a3850e80f01f5a9e"
   }
 }

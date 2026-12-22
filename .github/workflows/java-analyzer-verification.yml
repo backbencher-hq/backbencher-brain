@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           cp src/ast/real-java-analyzer.ts /tmp/bb-fixed-java-analyzer.ts
-          git show 0f5f93b008af5263982230fcd1c63b82e6ebcf0d:src/ast/real-java-analyzer.ts > src/ast/real-java-analyzer.ts
+          git show f6eb0560dbb010a535c4d2337cd8d3e43ca22021:src/ast/real-java-analyzer.ts > src/ast/real-java-analyzer.ts
           bun run script/m14/run-fixtures.ts --lang java | tee /tmp/java-prefixed-baseline.log || true
           python3 - <<'PY'
           import json, pathlib, re
@@ -91,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           cp src/ast/parallel-indexer.ts /tmp/bb-java-fixed-indexer.ts
-          git show 0f5f93b008af5263982230fcd1c63b82e6ebcf0d:src/ast/parallel-indexer.ts > src/ast/parallel-indexer.ts
+          git show f6eb0560dbb010a535c4d2337cd8d3e43ca22021:src/ast/parallel-indexer.ts > src/ast/parallel-indexer.ts
           set +e
           bun script/m14/java-store-e2e-smoke.ts > /tmp/bb-java-sqlite-red.log 2>&1
           old_status=$?
@@ -105,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           cp src/ast/member-owner-resolution.ts /tmp/bb-java-fixed-owner-resolver.ts
-          git show 0f5f93b008af5263982230fcd1c63b82e6ebcf0d:src/ast/member-owner-resolution.ts > src/ast/member-owner-resolution.ts
+          git show f6eb0560dbb010a535c4d2337cd8d3e43ca22021:src/ast/member-owner-resolution.ts > src/ast/member-owner-resolution.ts
           set +e
           bun script/m14/java-store-e2e-smoke.ts > /tmp/bb-java-overload-red.log 2>&1
           old_status=$?

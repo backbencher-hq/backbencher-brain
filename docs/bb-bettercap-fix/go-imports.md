@@ -1,7 +1,7 @@
 # go-imports lane — P1-1 Go imports + P1-2 Go cross-file uses / attribution (fix status)
 
 Campaign: `docs/bb-bettercap-fix/FIX-CHARTER.md`. Branch: `fix-campaign-wave2` (worktree
-`.tools/wt-wave2` from CP1 commit `85e611c0d`). Bettercap is read-only; the FINAL campaign step
+`.tools/wt-wave2` from CP1 commit `d6bc58a3c`). Bettercap is read-only; the FINAL campaign step
 runs the one DB-copy reindex that proves the index-time effects end to end.
 
 ## Tasks
@@ -11,7 +11,7 @@ runs the one DB-copy reindex that proves the index-time effects end to end.
 | task-11 | phase 1, analyzer-local: GO1 cross-file function-value `uses`, package-main RED proof, import-identity prerequisites | **COMPLETE (CP1)** |
 | task-17 | phase 2: module identity plumbing, Go `isExternal`, dependency-engine Go resolver, package-main source attribution | **GREEN** |
 
-## Phase 1 (task-11, landed in CP1 `85e611c0d`)
+## Phase 1 (task-11, landed in CP1 `d6bc58a3c`)
 
 - `src/ast/real-go-analyzer.ts` — GO1 bare-identifier pass now publishes a cross-file value read
   as an anchored LEAF row (target = the name, confidence 0.6,

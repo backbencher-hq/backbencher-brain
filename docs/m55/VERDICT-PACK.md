@@ -5,7 +5,7 @@ fails unless the file is byte-identical to a fresh generation, except for exactl
 two declared lines — the `Audit HEAD` line (it moves on every committed run) and
 the owner's verdict line (preserved verbatim, §8.5).
 
-Audit HEAD: `6d932c3fcf4946b4c437eb6d45e47fbf86a83c26`  ·  capture run: `owner-test-2026-09-21`
+Audit HEAD: `231b7942a6e53513f110180a5a63c8060c8735a4`  ·  capture run: `owner-test-2026-09-21`
 
 ## The verdict is the owner's
 

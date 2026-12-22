@@ -1,7 +1,7 @@
 {
   "gate": "M65.graph-blindspots",
   "at": "2026-12-20T12:05:36.867Z",
-  "atCommit": "b9e793910124625ec1acb4aee510fc363322f2d0",
+  "atCommit": "6c17de580dcd2bede92dfe4cc562832efdfd3f9c",
   "command": "bun run script/m65/verify-graph-blindspots.ts",
   "status": "pass",
   "checks": [
@@ -140,7 +140,7 @@
   "note": "store: /tmp/m65-graph-blindspots-5xR7lJ",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.156Z",
-    "contentSha256": "ccebdc19aa4c303675a9572bc86791aca3af7de694fb2baf952e2151c02004a5"
+    "sealedAt": "2026-12-22T09:20:19.059Z",
+    "contentSha256": "e8ac95a4900977e887785a7905ce0b215fd12e2692f5cc751f44297d840f5765"
   }
 }

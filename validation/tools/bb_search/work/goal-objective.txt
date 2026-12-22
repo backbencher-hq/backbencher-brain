@@ -62,7 +62,7 @@ QUEUE behind them: bb_doc, bb_index (IDX-013), bb_impact (IMP-006), SYS rows (SY
 ═══════════════════════════════════════════════════════════════════
 4 · THE LEDGER WAS CORRUPT — REPAIRED 2026-12-11
 ═══════════════════════════════════════════════════════════════════
-DONE, commit 7f195d652. 69 of 212 rows did not parse as the 6 columns their header declares. Five causes, all repaired: bare pipes unescaped inside inline code spans; IDX-003 and IDX-004 having NO standalone row (they existed only inside the lines beginning IDX-008 and IDX-013, making two defects unaddressable); a truncated orphan fragment `| PATT-00`; a fenced code block inserted between table rows leaving a dangling `|`; and five sections emitting a 7th field the header never declared.
+DONE, commit 8b1c82106. 69 of 212 rows did not parse as the 6 columns their header declares. Five causes, all repaired: bare pipes unescaped inside inline code spans; IDX-003 and IDX-004 having NO standalone row (they existed only inside the lines beginning IDX-008 and IDX-013, making two defects unaddressable); a truncated orphan fragment `| PATT-00`; a fenced code block inserted between table rows leaving a dangling `|`; and five sections emitting a 7th field the header never declared.
 Repair was lossless — 69,191 content tokens before and after, 0 missing, 0 added. Result: 212 rows, 212 distinct ids, 0 duplicates, 0 wrong-cell-count. The verdict census is unchanged except +2, which is IDX-003 and IDX-004 becoming countable now that they are rows.
 CONSEQUENCE FOR YOU: the "27 open" figure everywhere in the old campaign notes is WRONG. Use the corrected census in §1. Re-read the ledger from disk; do not work from a cached copy or from memory.
 

@@ -7,7 +7,7 @@
   "passed": 32,
   "failed": 0,
   "negativeCases": 7,
-  "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
+  "currentCommit": "4d097f1097008fffd9d218a5c79537667ee2e825",
   "verifierCommand": "npx tsx script/m56/verify-ia.ts",
   "evidenceFile": "I1.json",
   "generatedAt": "2026-11-09T14:45:24.575Z",

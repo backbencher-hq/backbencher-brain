@@ -5509,7 +5509,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     //   union U { int a; float b; };      ->  type U   (the definition, with its layout)
     //   void m(void) { union U u; }       ->  type U   at the USE line, memorySize 0 / align 1
     //
-    // Measured at HEAD 1ebf74463 over the lane's corpora (proxy: a bodyless union symbol whose tag
+    // Measured at HEAD 109c7e1a7 over the lane's corpora (proxy: a bodyless union symbol whose tag
     // has a body in the same file): jq 5, redis 2, sqlite 1, zig 0. The count is small; what makes
     // it a defect is that the row is a DECLARATION in the resolution key space — a tag used in five
     // files reads as six declarations — and the layout payload beside it is a number nobody

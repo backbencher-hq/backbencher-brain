@@ -1,7 +1,7 @@
 # payload-honesty — P1-4 (one bounded response envelope) + P2-5 (claim/label honesty)
 
 Lane: `payload-honesty`. Task: `task-13`. Fix campaign charter: `docs/bb-bettercap-fix/FIX-CHARTER.md`.
-Date: 2026-11-18 (UTC). Base: HEAD `6743236de` (product `9281e9b07`, bb 0.1.6) + this lane's working-tree change.
+Date: 2026-11-18 (UTC). Base: HEAD `bf9a56236` (product `f7784d07a`, bb 0.1.6) + this lane's working-tree change.
 Triage specification: `docs/bb-bettercap-triage/findings/ISSUE-10-impact-graph-payload-bounds.md`,
 `ISSUE-12-output-contradictions.md`, `PLAN.md` §7/§8 (P1-4, P2-5).
 
@@ -127,8 +127,8 @@ vs `graphTraversal`; security unit label + doc literal; visualize claim matrix
 ## Residual notes
 
 1. **m48 one failing check is PRE-EXISTING at pristine HEAD.** `m48-baseline-head.txt` is a run of the
-   same gate in an isolated `git worktree add --detach HEAD` checkout (`6743236de`, product
-   `9281e9b07`): same single failure, same `79 passed, 1 failed` —
+   same gate in an isolated `git worktree add --detach HEAD` checkout (`bf9a56236`, product
+   `f7784d07a`): same single failure, same `79 passed, 1 failed` —
    `P1: a hint that cannot identify the symbol is refused, not ignored … "symbol 'constructor' not
    found"`. That check asserts a pre-success error-message path the envelope never reaches; the
    access-path flatten does not touch it. The verifier's "pre-fix PASS" for m48 could not be

@@ -75,7 +75,7 @@ async function main() {
   // The call must EXIST and must NOT be commented out — a naive substring
   // check would pass a commented call (`// checks.push(await ...)`). The call
   // is allowed to sit behind the opt-in `deferEmbeddingCoverage` guard
-  // (16e8ab569 added it for mid-drain health reads; default false), so match
+  // (efff95c1c added it for mid-drain health reads; default false), so match
   // the `checks.push(await checkEmbeddingCoverage(` call anywhere on a code
   // line rather than only at the start of the line.
   const callPattern = /^[^/\n]*checks\.push\(await checkEmbeddingCoverage\(/m

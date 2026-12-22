@@ -1,6 +1,6 @@
 # Triage ledger — FINAL (Lead-owned)
 
-Campaign closed 2026-11-18. Baseline HEAD `9281e9b07`, bb `0.1.6`, bettercap index
+Campaign closed 2026-11-18. Baseline HEAD `f7784d07a`, bb `0.1.6`, bettercap index
 `4c7590f1…` (1972/1973 files, 55,785 symbols), **specimen untouched** (`git -C bettercap status`
 empty; reads only, `sqlite3 -readonly`, dry-run `bb_edit` only). All 12 report items adjudicated
 from independent evidence; 8 lanes completed their tasks; no lane wrote outside

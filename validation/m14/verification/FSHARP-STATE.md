@@ -14,7 +14,7 @@ parsed=11807/11807 admitted=11807 exts=fs,fsi,fsx index=no
 
 ## 1. WHERE THE LANE STANDS, AND WHY IT IS NOT BOOM
 
-**`refs/boom/fsharp` -> `9ae481d92` is a SAFETY REF, not a certificate.** It exists so no future
+**`refs/boom/fsharp` -> `ce205d864` is a SAFETY REF, not a certificate.** It exists so no future
 operation on `main` can orphan the lane's work (`docs/analyzers/FINAL-ROUND-FOUR-LANES.md:964`). It
 was never a claim that the lane satisfies the five conditions, and it certainly was not evidence for
 a sixth condition that had not been written yet.

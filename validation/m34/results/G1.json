@@ -8,7 +8,7 @@
   "failed": 0,
   "negativeCases": 8,
   "trackedFilesScanned": 23071,
-  "currentCommit": "6f58af5f8cba56b476636157a13cefb231d8dbb1",
+  "currentCommit": "946f48de05a4d52ce23f5d5fbb1597dc566c9e19",
   "verifierCommand": "npx tsx script/m34/verify-governance.ts",
   "evidenceFile": "G1.json",
   "generatedAt": "2026-12-18T07:50:39.276Z",

@@ -29,7 +29,7 @@
       "detail": "caught"
     }
   ],
-  "currentCommit": "f2a005f8f982f2db336df51c8be3b737211baeef",
+  "currentCommit": "2e6d0714d1b7c9f2c1fdbd56f3b8ca94969b0576",
   "sourceFingerprint": "d965a442a02b4ff2ff4577dff027f7cf25db80553b53c99e35fd7cdb53ad79e3",
   "verifierCommand": "npx tsx script/m30/verify-rate-limit.ts",
   "evidenceFile": "Q1.json",

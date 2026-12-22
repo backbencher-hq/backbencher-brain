@@ -24,7 +24,7 @@ measured — a refutation keeps the number that refuted it.
 - `WAVE5-INDEXER.md` — IX-T1–IX-T8, 23 KB
 
 **The rows that matter beyond this page are also in `DEFECT-LEDGER.md`** — the wave-5 rows were
-retained there under a Wave 5 heading (`9ea8beb56`), and that ledger is `internal-live` and cited by
+retained there under a Wave 5 heading (`5110559a7`), and that ledger is `internal-live` and cited by
 code, so it stays in place. Where this page and the ledger state a state, the ledger is the
 authoritative register and this page's value is the *evidence* behind the row.
 
@@ -37,12 +37,12 @@ byte-identical output (`diff` on the two captures empty), against a store opened
 
 ## 1. Wave 4 — analyzers / extraction
 
-Lane measured at `HEAD 7b6d4642b`. The class hunted: **a field publishes a value it never measured**,
+Lane measured at `HEAD 26dd0e443`. The class hunted: **a field publishes a value it never measured**,
 or its mirror — **one column read as the answer to two different questions.**
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **A1** | The three boolean columns `is_override`, `is_getter`, `is_setter` are NULL on **216,173 of 216,173 symbols (0.0000%)**, because the store's only `INSERT INTO brain_symbol` does not name them | **FIXED** | The mapper at `pool-worker.ts:2110-2112` sets them, but those three assignments sit at indent 12 **inside the `metadata: (() => {…})()` closure** that opens at `:1995` and returns its own object at `:2155` — so they land in `metadata` (serialised into `annotations`) and never in the top-level record. The only `INSERT OR REPLACE INTO brain_symbol` in `src/` (`parallel-indexer.ts:4533`) names **31 columns for a 34-column table**; the set difference is exactly `{is_override, is_getter, is_setter}`; `grep -c 'is_override' src/ast/parallel-indexer.ts` = **0**. Control columns in the same INSERT (`is_async`, `is_static`, `is_abstract`, `is_declaration`, `super_types`, `source_text`, `scope_kind`) are all bound and all populated, so the drop is not a schema problem. Re-measured after fix: the three columns are bound | `ee527a6ea` |
+| **A1** | The three boolean columns `is_override`, `is_getter`, `is_setter` are NULL on **216,173 of 216,173 symbols (0.0000%)**, because the store's only `INSERT INTO brain_symbol` does not name them | **FIXED** | The mapper at `pool-worker.ts:2110-2112` sets them, but those three assignments sit at indent 12 **inside the `metadata: (() => {…})()` closure** that opens at `:1995` and returns its own object at `:2155` — so they land in `metadata` (serialised into `annotations`) and never in the top-level record. The only `INSERT OR REPLACE INTO brain_symbol` in `src/` (`parallel-indexer.ts:4533`) names **31 columns for a 34-column table**; the set difference is exactly `{is_override, is_getter, is_setter}`; `grep -c 'is_override' src/ast/parallel-indexer.ts` = **0**. Control columns in the same INSERT (`is_async`, `is_static`, `is_abstract`, `is_declaration`, `super_types`, `source_text`, `scope_kind`) are all bound and all populated, so the drop is not a schema problem. Re-measured after fix: the three columns are bound | `27590ec10` |
 | **A2** | `visibility` is a value that means "exported" for declaration kinds and "access modifier" for member kinds — the one consumer reads it as "is this exported?" | **REAL (latent)** | the field holds a real value; the defect is that the label and the content are two populations. The same shape as `confidence` = the literal 0.9 and K2 `frequency` as in-degree. Bounded by A3 | — |
 | **A3** | fields checked and holding (the control that bounds A1/A2's blast radius) | **MEASURED-SOUND** | checked and holding; recorded so no fixer spends budget here | — |
 
@@ -56,7 +56,7 @@ member-owner cascade) saw an empty set and reported "no overrides found" as a me
 
 ## 2. Wave 4 — documentation and dead code
 
-Lane `hunt-docs`, task-30, at `HEAD 7b6d4642b`. **The scope rule was narrow and enforced on every row:
+Lane `hunt-docs`, task-30, at `HEAD 26dd0e443`. **The scope rule was narrow and enforced on every row:
 a doc is a defect only if following it now produces a wrong action.** "The doc says X and the code does
 Y" was not enough — the row had to name what BREAKS. Two rows were filed MEASURED-SOUND precisely so
 the fix budget would not be spent on them.
@@ -88,7 +88,7 @@ from a different lane. Two lanes, one fact, is the record working.
 
 ## 3. Wave 4 — health and instruments
 
-Lane task-31 at `HEAD 7b6d4642b`. Scope: `bb_health` (both doors), `bb_analyze mode=stats`, `bb status`,
+Lane task-31 at `HEAD 26dd0e443`. Scope: `bb_health` (both doors), `bb_analyze mode=stats`, `bb status`,
 `bb doctor`, and the census lines those print. **Every finding is a "number that is a constant or a
 re-derivation of another field, presented as its own measurement."**
 
@@ -182,7 +182,7 @@ cases and blind in **6 of 20**. **State: REAL (latent).**
 
 ## 4. Wave 4 — the four query tools
 
-Lane task-33 at `HEAD 7b6d4642b`. Scope: **the ANSWER** `bb_ask`, `bb_search`, `bb_patterns`,
+Lane task-33 at `HEAD 26dd0e443`. Scope: **the ANSWER** `bb_ask`, `bb_search`, `bb_patterns`,
 `bb_security` return. The named class takes four shapes: a `total` that is really the **page length**;
 a result list with no declared bound while a cap was silently applied; a `truncated:false` beside a
 `total` that proves the set **was** cut; and one more.
@@ -247,16 +247,16 @@ M19, not the convention.
 
 ### 5.2 G-T1–G-T10 — gates that cannot fail or are not wired
 
-Lane task-32 at `HEAD 7b6d4642b`. Method: parsed `package.json` scripts and walked the `&&` chains from
+Lane task-32 at `HEAD 26dd0e443`. Method: parsed `package.json` scripts and walked the `&&` chains from
 every entry point. **Reachable verifier scripts: 371. Verifier scripts on disk: 740. Declared in
 `script/m61/orphan-baseline.json`: 248.**
 
 **Per-id roster.** The lane summary above carries the conclusions; this table keeps every id
 addressable, because an id that exists only inside an archived page cannot be cited by a later
-review. States were re-checked at `HEAD f6d5d3e26` where the claim was mechanically testable;
+review. States were re-checked at `HEAD f7669a6bd` where the claim was mechanically testable;
 "see original" means the row's detail lives in the archived page and was not re-measured.
 
-| id | finding (abbreviated) | state at `f6d5d3e26` |
+| id | finding (abbreviated) | state at `f7669a6bd` |
 | --- | --- | --- |
 | G-T1 | the lint gate is RED and sits 348th in a 379-segment chain, so 30 later gates never run in `verify` | see original (chain position moved; re-measure) |
 | G-T2 | `verify:fast` is not a subset of `verify` — 2 security gates run in CI's fast tier and in NO other chain | **REAL, RE-VERIFIED**: `script/m15/verify-security-precision.ts` and `verify-security-regressions.ts` appear in `verify:fast` and in neither `verify` nor any other chain |
@@ -286,7 +286,7 @@ its gate green, and the gate's own exit code is the only thing the chain reads. 
 
 ## 6. Wave 5 — analyzers (AN-T1–AN-T10)
 
-Lane at `HEAD 731b84149`, store **216,173 symbols**. Scope: `real-typescript-analyzer.ts`, the 50
+Lane at `HEAD 92ce6c5c0`, store **216,173 symbols**. Scope: `real-typescript-analyzer.ts`, the 50
 `real-*-analyzer.ts` registries, and the extraction seams carrying their output into `brain_symbol`.
 
 **Census: REAL 9 (AN-T1, AN-T2, AN-T3, AN-T4, AN-T5, AN-T6, AN-T7 *latent*, AN-T9, AN-T10) ·
@@ -294,10 +294,10 @@ MEASURED-SOUND 1 (AN-T8) · REFUTED 0.**
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **AN-T1** | `scope_kind` receives a **scope name**, never a scope kind — the column cannot answer the question its own DDL documents | **FIXED** | the INSERT fills it with `symbol.scope \|\| null` (`parallel-indexer.ts:5587`). Result: **210,056 non-null values covering 24,706 distinct names**, of which only **317** are the documented vocabulary. Unlike a NULL, which announces its absence, the column reported 210,056 measurements that answer a different question than the one asked — and `src/ast/graph.ts:529` reads it straight back out under a kind-shaped key. The fix: the enum comment was the defect, and the column now holds a scope NAME as documented | `6a7f0f299` |
+| **AN-T1** | `scope_kind` receives a **scope name**, never a scope kind — the column cannot answer the question its own DDL documents | **FIXED** | the INSERT fills it with `symbol.scope \|\| null` (`parallel-indexer.ts:5587`). Result: **210,056 non-null values covering 24,706 distinct names**, of which only **317** are the documented vocabulary. Unlike a NULL, which announces its absence, the column reported 210,056 measurements that answer a different question than the one asked — and `src/ast/graph.ts:529` reads it straight back out under a kind-shaped key. The fix: the enum comment was the defect, and the column now holds a scope NAME as documented | `cfe59cac0` |
 | **AN-T2** | Function-modifier booleans are computed inside `metadata` by the C# analyzer, while the INSERT reads only the top-level fields — every static/abstract modifier is dropped for C# | **REAL** | same shape as A1/DB-T1: a value computed in one place, read from another | — |
 | **AN-T3** | Rust's modifier loop scans `function_item`'s direct children for `const`/`async`/`unsafe`, but this grammar nests them under `function_modifiers` — the loop never matches, so `isAsync`/`isConst` are never set | **REAL** | the loop never matches; a grammar-shape error, not a logic error | — |
-| **AN-T4** | C# modifier flags reach the store | **FIXED** | `6e65cd89d` reads `is_static`/`is_abstract` from metadata when the analyzer puts them there | `562d2673a`, `6e65cd89d` |
+| **AN-T4** | C# modifier flags reach the store | **FIXED** | `eaccfe602` reads `is_static`/`is_abstract` from metadata when the analyzer puts them there | `95b1e700c`, `eaccfe602` |
 | **AN-T5** | `annotations` is two different types in one column: an object of boolean metadata for most languages, a JSON array of decorator strings for others | **REAL** | a consumer that parses one shape breaks on the other | — |
 | **AN-T6** | `complexity` on module rows is not a complexity measurement — it is the file's symbol count, so a module reads 1 whenever the file declares one symbol and N for an N-symbol file | **REAL** | a statistic about extraction presented as a property of the code | — |
 | **AN-T7** | The endLine clamp guard is absent in two analyzers that publish symbol ranges — the A3 mechanism has two live unguarded sites left, not zero | **REAL (latent)** | the same class as wave 2's 44-of-47 clamp sweep; two sites were missed by that sweep | — |
@@ -318,18 +318,18 @@ minutes apart with byte-identical output** (`diff` on the two captures empty).
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **DB-T1** | `is_override`/`is_getter`/`is_setter` declared in the DDL and the drizzle mirror, named by the writer's own comment as "BOUND", and never bound by the INSERT | **FIXED** | `SELECT COUNT(*), SUM(is_override IS NOT NULL), SUM(is_getter IS NOT NULL), SUM(is_setter IS NOT NULL) FROM brain_symbol` → `215849 \| 0 \| 0 \| 0` (both runs). Control, same shape: `SUM(is_async IS NOT NULL)` etc. → `215849 \| 215849 \| 215849`. Column-count proof: `pragma_table_info('brain_symbol')` = **34**, INSERT column list = **31**, set difference = exactly those three. `grep -c is_override src/ast/parallel-indexer.ts` = **0**. This is the same defect wave 4 filed as **A1** and wave 2 filed as the "four exact zeros" — three waves, one row, which is the record working | `ee527a6ea` |
+| **DB-T1** | `is_override`/`is_getter`/`is_setter` declared in the DDL and the drizzle mirror, named by the writer's own comment as "BOUND", and never bound by the INSERT | **FIXED** | `SELECT COUNT(*), SUM(is_override IS NOT NULL), SUM(is_getter IS NOT NULL), SUM(is_setter IS NOT NULL) FROM brain_symbol` → `215849 \| 0 \| 0 \| 0` (both runs). Control, same shape: `SUM(is_async IS NOT NULL)` etc. → `215849 \| 215849 \| 215849`. Column-count proof: `pragma_table_info('brain_symbol')` = **34**, INSERT column list = **31**, set difference = exactly those three. `grep -c is_override src/ast/parallel-indexer.ts` = **0**. This is the same defect wave 4 filed as **A1** and wave 2 filed as the "four exact zeros" — three waves, one row, which is the record working | `27590ec10` |
 | **DB-T2** | `brain_import.is_dynamic` is declared, typed in drizzle, and never written — NULL on 100% of import rows | **REAL** | the import INSERT binds **11 columns for a 14-column table**, missing `is_dynamic`; `UPDATE brain_import` touches only `resolved_symbol_id` and `package_name`. Unlike DB-T1 no comment claims it is written — it is simply dead | — |
-| **DB-T3** | `resolved_symbol_id` carries no FK clause and **436 rows / 25 distinct** target ids do not exist — the resolver stamped a line-ordinal snapshot | **FIXED** | now correctable after a line shift | `d4a978448` |
-| **DB-T4** | The schema creates the **SAME index twice under two names** on `(project_id, symbol_type)`, byte-for-byte identical — **13.6 MB** of duplicated B-tree kept in sync on every symbol write | **FIXED** | `schema-ddl.ts:382` vs its sibling | `c8ed27ef1` |
+| **DB-T3** | `resolved_symbol_id` carries no FK clause and **436 rows / 25 distinct** target ids do not exist — the resolver stamped a line-ordinal snapshot | **FIXED** | now correctable after a line shift | `839cf977c` |
+| **DB-T4** | The schema creates the **SAME index twice under two names** on `(project_id, symbol_type)`, byte-for-byte identical — **13.6 MB** of duplicated B-tree kept in sync on every symbol write | **FIXED** | `schema-ddl.ts:382` vs its sibling | `e887dda33` |
 | **DB-T5** | `brain_query_cache` was reported REMOVED in the ledger and in the source comments, but was **STILL LIVE** in the database with its four indexes — the removal only edited the DDL, never the existing file | **REAL** | a removal that edited code and not the store. (The ledger's superseded B4 row is what recorded the removal as done) | — |
-| **DB-T6** | The store's own counters are permanently AHEAD of reality and can never come back down: `brain_index_status` said 7,405 files / 216,173 symbols / 785,160 relationships while the tables held 7,390 / 215,849 / 774,967 — a `Math.max` high-water mark | **FIXED** | the gap can only grow; after the fix the status row matches the store exactly (`9d0f5060c` on a full reindex). `44eda309e` had earlier kept it OPEN because the drift was not reproduced in nine fixtures; `037f045e1` corrected that it IS real | `b448f59a4`, `9d0f5060c` |
-| **DB-T7** | `dependency_metrics.external` is HARD-CODED to 0 by the writer while the store contradicts it by **22,197 rows** in the same database | **FIXED** | `project-health.ts:157` wrote `dependency_metrics: { total: totalSymbols, external: 0, … }` — a constant presented as a measurement. Now measured | `b80439696` |
-| **DB-T8** | The schema creates the same index twice under two names (see DB-T4); the migration-versions table has ONE row and its version has not moved while at least eight additive migrations ran after it — the schema's own version channel is frozen at v1 / m13-universal-brain | **FIXED** | duplicate index removed and guarded | `c8ed27ef1` |
-| **DB-T9** | `brain_query_cache` still created with three indexes although the feature is documented as REMOVED, and no `DROP TABLE` exists — **re-measured: the table is never created on a fresh store**; the residual is dead objects on old stores | **recorded** | re-measured after the wave; the residual is old-store state, not a creation path | `0a5ccaee9` |
-| **DB-T10** | `last_incremental_index` is NULL on the only status row although the run history records ten runs, and `brain_index_status` certifies counts the tables no longer hold | **FIXED** | the full reindex shows the status row matches the store exactly | `9d0f5060c` |
-| **DB-T11** | Every `bb index` run appends its performance entry **TWICE** to the persisted run history, with the SAME `generatedAt` and DIFFERENT phases (one without `postProcessingMs`, one with), so the history has **10 entries for 6 runs** | **FIXED** | deduped on run identity | `b448f59a4` |
-| **DB-T12** | `brain_symbol_content_fts_meta` is empty while the FTS index itself holds 215,525 rows, so the readiness marker cannot answer — the "giant corpus" guard is permanently disabled and every content query pays the full un-indexed SQL scan | **REFUTED** | the empty marker **is the triggers working as designed**: the three triggers invalidate the readiness marker, and installation belongs to maintenance. The marker being empty is the correct state after a write, not a defect | `125db1cfd` |
+| **DB-T6** | The store's own counters are permanently AHEAD of reality and can never come back down: `brain_index_status` said 7,405 files / 216,173 symbols / 785,160 relationships while the tables held 7,390 / 215,849 / 774,967 — a `Math.max` high-water mark | **FIXED** | the gap can only grow; after the fix the status row matches the store exactly (`d09327598` on a full reindex). `b1de55111` had earlier kept it OPEN because the drift was not reproduced in nine fixtures; `053cb9bcc` corrected that it IS real | `25f23d854`, `d09327598` |
+| **DB-T7** | `dependency_metrics.external` is HARD-CODED to 0 by the writer while the store contradicts it by **22,197 rows** in the same database | **FIXED** | `project-health.ts:157` wrote `dependency_metrics: { total: totalSymbols, external: 0, … }` — a constant presented as a measurement. Now measured | `7a5e23123` |
+| **DB-T8** | The schema creates the same index twice under two names (see DB-T4); the migration-versions table has ONE row and its version has not moved while at least eight additive migrations ran after it — the schema's own version channel is frozen at v1 / m13-universal-brain | **FIXED** | duplicate index removed and guarded | `e887dda33` |
+| **DB-T9** | `brain_query_cache` still created with three indexes although the feature is documented as REMOVED, and no `DROP TABLE` exists — **re-measured: the table is never created on a fresh store**; the residual is dead objects on old stores | **recorded** | re-measured after the wave; the residual is old-store state, not a creation path | `b6f7b2bf3` |
+| **DB-T10** | `last_incremental_index` is NULL on the only status row although the run history records ten runs, and `brain_index_status` certifies counts the tables no longer hold | **FIXED** | the full reindex shows the status row matches the store exactly | `d09327598` |
+| **DB-T11** | Every `bb index` run appends its performance entry **TWICE** to the persisted run history, with the SAME `generatedAt` and DIFFERENT phases (one without `postProcessingMs`, one with), so the history has **10 entries for 6 runs** | **FIXED** | deduped on run identity | `25f23d854` |
+| **DB-T12** | `brain_symbol_content_fts_meta` is empty while the FTS index itself holds 215,525 rows, so the readiness marker cannot answer — the "giant corpus" guard is permanently disabled and every content query pays the full un-indexed SQL scan | **REFUTED** | the empty marker **is the triggers working as designed**: the three triggers invalidate the readiness marker, and installation belongs to maintenance. The marker being empty is the correct state after a write, not a defect | `5b2303569` |
 
 **What was checked and found SOUND (stated so absence is not read as not looking):**
 `PRAGMA foreign_key_check` → **0 rows**; **0** symbols with a missing `file_id`, **0** with a missing
@@ -343,7 +343,7 @@ except `brain_query_cache` (DB-T5/DB-T9, a removal that did not run rather than 
 
 ## 8. Wave 5 — semantic engine (E-T1–E-T8)
 
-Lane at `HEAD 731b84149`. Scope: `src/intelligence/search/{semantic-search,quick-answer,content-search}.ts`,
+Lane at `HEAD 92ce6c5c0`. Scope: `src/intelligence/search/{semantic-search,quick-answer,content-search}.ts`,
 `src/brain/semantic/{engine,embedding-spaces,embedding-diagnosis,embedding-config,local-embed,vector-binary,vector-promote}.ts`,
 and `src/intelligence/health/health-provider.ts`.
 
@@ -351,8 +351,8 @@ and `src/intelligence/health/health-provider.ts`.
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **E-T1** | `probeEmbeddingDiagnosis` has never sent an API key and never can, so its "auth" verdict is a self-fulfilling false negative — the one check that could tell a valid key from an invalid one could not tell them apart | **FIXED** | the probe now sends the key it was handed — it **read** it and never **sent** it | `e31a1b025` |
-| **E-T2** | `VECTOR_SCAN_CAP` is parsed with `Number()` and never validated, so the value the engine calls its "hard cap" can be `NaN` — and a `NaN` reaches SQLite as `LIMIT NaN`, which throws | **FIXED** | validated and clamped | `bedab32ce` |
+| **E-T1** | `probeEmbeddingDiagnosis` has never sent an API key and never can, so its "auth" verdict is a self-fulfilling false negative — the one check that could tell a valid key from an invalid one could not tell them apart | **FIXED** | the probe now sends the key it was handed — it **read** it and never **sent** it | `65dd085e7` |
+| **E-T2** | `VECTOR_SCAN_CAP` is parsed with `Number()` and never validated, so the value the engine calls its "hard cap" can be `NaN` — and a `NaN` reaches SQLite as `LIMIT NaN`, which throws | **FIXED** | validated and clamped | `b35abc658` |
 | **E-T3** | `scanJsonVectorInto`'s stated contract is stricter than its implementation in TWO ways: it skips a bare `[` anywhere it appears (so text with junk BEFORE the array is accepted), and "anything else … yields a short count" | **REAL** | a stated contract the implementation does not hold | — |
 | **E-T4** | The "key resolved from a config file; confirm that file is mode 0600" warning is **unreachable by construction of its own arguments** — `assessEndpoint` emits it under an `else if` no argument can satisfy | **REAL** | unreachable code advertising a check it cannot run | — |
 | **E-T5** | the aggregate the health instrument publishes about the CONTENT INDEX is a true census of its own population, and the two numbers that look like a shortfall are different populations | **MEASURED-SOUND** | recorded so the fix budget does not go here | — |
@@ -364,7 +364,7 @@ and `src/intelligence/health/health-provider.ts`.
 
 ## 9. Wave 5 — enrichment (EN-T1–EN-T10)
 
-Lane at `HEAD 731b84149`. One immutable snapshot in a single streaming pass (`/tmp/en_rows2.jsonl`,
+Lane at `HEAD 92ce6c5c0`. One immutable snapshot in a single streaming pass (`/tmp/en_rows2.jsonl`,
 **526,705 rows**, sha256 prefix `37b8043849578a9c`); every script run twice with byte-identical output.
 
 **Census: REAL 4 (EN-T1, EN-T2, EN-T3, EN-T5) · MEASURED-SOUND 5 · 1 cross-check.** Final states from
@@ -372,10 +372,10 @@ the authoritative register:
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **EN-T1** | `inferredAt` is stamped with the **PASS clock**, not the declared INPUT clock — `computed.inputVersions.stamp` is always `undefined`, so `?? now` fires on every row, and the field the module documents as a staleness signal is inverted | **FIXED** | now reads the stamp it was always meant to. (The same class as wave 1's `context`: a field reporting a value it did not measure) | `1c57e6c73` |
+| **EN-T1** | `inferredAt` is stamped with the **PASS clock**, not the declared INPUT clock — `computed.inputVersions.stamp` is always `undefined`, so `?? now` fires on every row, and the field the module documents as a staleness signal is inverted | **FIXED** | now reads the stamp it was always meant to. (The same class as wave 1's `context`: a field reporting a value it did not measure) | `12a7f1ed6` |
 | **EN-T2** | `inferPattern` never reads `target_external`, so unresolved `calls` edges whose stored target NAME carries a segment the matcher's own vocabulary declares are left `pattern: null` | **REAL** | the matcher could classify these and does not; a denominator defect in the pattern rate | — |
-| **EN-T3** | `role` is a function of `relationship_type` alone and is asserted on edges whose target does not resolve — **99.42%** of those rows carry a `context` column one column over saying the opposite | **REFUTED** | `42addc4e5` — `context` is present on **99.998%** of role-bearing rows and names the role. The filed row misread a co-located column | `42addc4e5` |
-| **EN-T5** | `UNCLASSIFIED_LAYER` and `LAYER_RANK` are declared constants with **zero runtime readers**, so the "unclassified" state the file documents is unreachable in both code and store | **FIXED** | two constants that documented behaviour the code never had, removed | `b12f1caea`, `751635b23` |
+| **EN-T3** | `role` is a function of `relationship_type` alone and is asserted on edges whose target does not resolve — **99.42%** of those rows carry a `context` column one column over saying the opposite | **REFUTED** | `de15f1400` — `context` is present on **99.998%** of role-bearing rows and names the role. The filed row misread a co-located column | `de15f1400` |
+| **EN-T5** | `UNCLASSIFIED_LAYER` and `LAYER_RANK` are declared constants with **zero runtime readers**, so the "unclassified" state the file documents is unreachable in both code and store | **FIXED** | two constants that documented behaviour the code never had, removed | `aa37c0122`, `280fff31f` |
 | **EN-T4** | the low pattern rate is a **denominator/reporting** defect, not an inference defect — every name arm in `inferPattern` is gated on `rt === "calls"` | **MEASURED-SOUND** | recorded so a fix is not aimed at inferPattern | — |
 | **EN-T6** | no fabricated patterns — every name-based pattern row's deciding segment appears on a stored endpoint name | **MEASURED-SOUND** | recorded | — |
 | **EN-T7** | `embedding-spaces.ts` reads no enrichment at all, contrary to the lane's brief — it is a pure embedding-space selector over `brain_semantic_embedding` counts | **MEASURED-SOUND** | the brief was wrong, not the code | — |
@@ -387,7 +387,7 @@ the authoritative register:
 
 ## 10. Wave 5 — gate lane (GT-N1–GT-N8, GT-S1–GT-S4)
 
-Lane at `HEAD 731b84149` (`bb 0.2.4`). Scope: defects in the verification gates themselves. Population:
+Lane at `HEAD 92ce6c5c0` (`bb 0.2.4`). Scope: defects in the verification gates themselves. Population:
 742 verifier files.
 
 ### 10.1 GT-N1 — the ONE gate whose job is to census the gates cannot see 84.5% of them
@@ -410,7 +410,7 @@ G1's `candidateGates` (`:362`) nor G5's loop (`:471`) can ever see a file `scanL
 population, with any un-attributed verifier landing in the report as a named, countable residue (the
 `declaredNonGates` mechanism at `:347` already exists). **Adding the missing lanes to the array alone
 would hide the next lane's omission exactly as the current array hid m59's.** After the fix the census
-boundary is declared and the original 115/742 claim is corrected (`204e82be6`).
+boundary is declared and the original 115/742 claim is corrected (`eb68b005c`).
 
 ### 10.2 GT-N2 — ten m59 gates wired into no tier, two of them deterministically RED
 
@@ -427,7 +427,7 @@ Not flaky: identical failure lines and identical exit codes on both runs. Wiring
 the suite runners: `verify-language-surface.ts` → in `verify`; the other **10** m59 verifiers → in
 neither chain, in no suite runner, and `declaredOnDemand` contains **none** of them. So the residue is
 **10 un-wired gates, 2 of them RED**, and the registry reported it as zero. **FIXED** — both m59 gates are
-green on corrected predicates (`72a8a63f6`).
+green on corrected predicates (`8812cf68f`).
 
 The failing checks, named so the fix is auditable: `1c` (merged rows are also enrichment records — 3 of 9
 role-bearing rows lost `role`), `3c` (re-run frequency disagrees with the DB in-degree: row says
@@ -442,7 +442,7 @@ role-bearing rows lost `role`), `3c` (re-run frequency disagrees with the DB in-
 | **GT-N4** | The `--integrity` help string still says "12-point" and THREE gates that read help surfaces all pass | **FIXED** | live built CLI: `node bin/bb health --help` → `--integrity  run the 12-point index integrity check`. True roster from the same build: `integrity: 74% (3 errors, 2 warnings, 19 scored + 1 informational checks)` — understated by **7** (12 declared vs 19 actual scored; 20 with the informational one). The three help-parity gates were GREEN: `verify-help-parity` audits flag tokens and wrapped-description shape, not semantic truth; the one assertion that does check the phrase is scoped to the tool descriptor, not the CLI option string. **The lesson: fix the carrier that actually rotted — option descriptions — and do not change 12→19, because a number in prose is the defect and it will drift again** | (this wave) |
 | **GT-N5** | `verify-evidence-governance`'s "bounded sampling" check is a pure tautology: `sampled === false \|\| unknowns.length >= 0` is true for every possible input | **REAL** | `script/verify-evidence-governance.ts:68`. The second disjunct cannot be false, so the check reduces to the first — and the first is exactly the property the fixture does not hold: the gate calls `testQuality(projectId, { maxFiles: 1 })`, so `sampled` is `true` whenever the fixture has more than one file. Exhaustive evaluation over `{sampled: true\|false} × {unknowns: [], [1], [1000×1]}`: predicate **false for 0 of 6** inputs. The check therefore passes for the *opposite* of the label it prints | — |
 | **GT-N6** | `verify-language-tool-matrix`'s "predicate can fail" negative control cannot fail — `missingFixtures.length === rows.length \|\| missingFixtures.length >= 0` | **REAL** | `script/verify-language-tool-matrix.ts:543`. The right operand is true for every array, so the disjunction is a constant `true`. The detail string concedes it ("the missing-fixture check above is the strict form") — i.e. this entry adds no evidence, it only increments `negativeCases`, which is the number `gate_lint`'s G4 reads as the can-fail proof | — |
-| **GT-N7** | Two gates IN the chain cannot fail: they compute a `checks`/`passed`/`failed` verdict, print it, and have **no exit mechanism anywhere** | **FIXED** | `script/m16/verify-tool-runs.ts` and `verify-edit-real-repo.ts`: `grep -cE 'process\.exit\|exitCode'` → **0** in both; both end `await main()`. They pass G5's can-fail scan because the scan only proves *some* exit exists; these two have none at all, and the chain runs them at segments 164 and 166, well before the RED lint at 361 — so their failure mode is permanent silence. Measured twice: `V1: VERIFIED (5/5 passed, 0 negatives)` / `X1: VERIFIED (3/3)` / `P1: VERIFIED (5/4 passed, 0 negatives)` → `EXIT=0 both runs`. Nothing downstream reads the emitted JSON (`grep` outside `script/m16/` → **0 hits**). **The numerator inversion is the tell:** `total = passed + negativePassed` counts the negative leg in the numerator while `checks` does not count it in the denominator, so the gate prints **5/4 passed** and writes `{"checks":4,"passed":5}` — a `passed > checks` record is a self-declaring can-fail proof that cannot be true | `7c143aa0a` |
+| **GT-N7** | Two gates IN the chain cannot fail: they compute a `checks`/`passed`/`failed` verdict, print it, and have **no exit mechanism anywhere** | **FIXED** | `script/m16/verify-tool-runs.ts` and `verify-edit-real-repo.ts`: `grep -cE 'process\.exit\|exitCode'` → **0** in both; both end `await main()`. They pass G5's can-fail scan because the scan only proves *some* exit exists; these two have none at all, and the chain runs them at segments 164 and 166, well before the RED lint at 361 — so their failure mode is permanent silence. Measured twice: `V1: VERIFIED (5/5 passed, 0 negatives)` / `X1: VERIFIED (3/3)` / `P1: VERIFIED (5/4 passed, 0 negatives)` → `EXIT=0 both runs`. Nothing downstream reads the emitted JSON (`grep` outside `script/m16/` → **0 hits**). **The numerator inversion is the tell:** `total = passed + negativePassed` counts the negative leg in the numerator while `checks` does not count it in the denominator, so the gate prints **5/4 passed** and writes `{"checks":4,"passed":5}` — a `passed > checks` record is a self-declaring can-fail proof that cannot be true | `c1bcc360e` |
 | **GT-N8** | The meta-gate that exists to catch always-exit-0 gates (`m62/verify-gates-can-fail.ts`) is itself **UN-WIRED** — in no chain, no suite runner, not in `declaredOnDemand` | **REAL** | G-T1 records it as *unreachable behind* the RED lint, but unreachability is a shorter-lived defect: this gate is not behind anything, it is in neither chain, so even fixing G-T1 would not run it. Its own comment at `:52-59` claims "Measured at HEAD: it IS wired — `script/m62/verify-suite.mts:62` runs it", and that claim is stale for the npm chains. `script/m62/verify-gates-can-fail.ts` → `verify: false`, `verify:fast: false`, `declaredOnDemand: false`; `grep -c 'verify-gates-can-fail' package.json` → **0**. Run by name it PASSES (`GATES CAN FAIL: PASS`, `EXIT=0` twice) — a working gate nothing invokes | — |
 
 ### 10.4 GT-S1–GT-S4 — measured-sound, recorded so absence is distinguishable
@@ -458,7 +458,7 @@ role-bearing rows lost `role`), `3c` (re-run frequency disagrees with the DB in-
 
 ## 11. Wave 5 — indexer lane (IX-T1–IX-T8)
 
-Lane at `HEAD 731b84149`, read-only. Ground truth restated (measured by the lead on the same store, not
+Lane at `HEAD 92ce6c5c0`, read-only. Ground truth restated (measured by the lead on the same store, not
 re-derived): files **7,405**, symbols **216,173**, relationships **785,133**, imports **33,183**,
 embeddings **214,192**, taint **0**, cross-language **2**, syntax-error files **113**, health
 `overallHealth 74` / `verdict broken` / `healthy false`, **20** checks (15 ok / 3 error / 2 warn),
@@ -468,10 +468,10 @@ decisive measurement below is a pair taken in the same minute.
 
 | id | defect | state | measured evidence | commit |
 |---|---|---|---|---|
-| **IX-T1** | The owner-resolution fallback writes an owner whose recorded span does not contain the child, and the store accepts it — **15,293 of 104,914 owner references (14.6%)** fail the very enclosure test the code's own comment says the pass exists to enforce | **FIXED** | `buildStoreableSpans` puts `start`/`end` on every candidate, and `enclosingNonContainerSpanId` enforces `sp.start < start && sp.end >= end`. But the sibling arm that resolves a NAMED parent takes the candidate **by name alone** (`nameToSymbol.get(_ownerName)`) with **no** containment predicate — so the two arms of the same block disagree about the contract, and the weaker arm wins whenever a name resolves. Census, two identical runs: `owned=104914 non_enclosing=15293 cycles_rows=24 cycles_pairs=12 self_reachable=24`. Split: owner ends **before** child starts **15,065**; owner span **inside** child (inverted — the child recorded as owning its own ancestor) **12**; owner strictly **after** child **216**. By language: `markdown 14,474`, `typescript 388`, `yaml 331`, `php 15`, `sql 12`, `protobuf 10`, `erlang 9`, `rust 9`. **An owner must contain its child** — fixed at the writer | `fb113a730` |
-| **IX-T2** | Consequence in the graph: **12 two-node owner cycles**, and the containment walk has no cycle guard, so `enclosingNonContainerId` can return a symbol from inside a cycle's own subtree and `bb_graph`/`bb_impact`'s member cascade can reach the root as its own descendant | **FIXED** | the 12 cycles are the inverted population of IX-T1 (each pair is `A owns B` **and** `B owns A`), all 12 reachable-self (`self_reachable=24` over 24 rows). Follow-the-chain from `CheckoutFingerprint` reached **21 symbols and included the root itself**. Named pairs include `src/ast/fingerprint.ts` `interface CheckoutFingerprint@207-211` ↔ `property fingerprint@208-208`, and `src/lsp/impact.ts` `interface ImpactResult@153-356` ↔ `property impact@171-171`. **Fixed by the same containment test**; the remaining 6 markdown cycles are legitimate | `94a18eba8` |
+| **IX-T1** | The owner-resolution fallback writes an owner whose recorded span does not contain the child, and the store accepts it — **15,293 of 104,914 owner references (14.6%)** fail the very enclosure test the code's own comment says the pass exists to enforce | **FIXED** | `buildStoreableSpans` puts `start`/`end` on every candidate, and `enclosingNonContainerSpanId` enforces `sp.start < start && sp.end >= end`. But the sibling arm that resolves a NAMED parent takes the candidate **by name alone** (`nameToSymbol.get(_ownerName)`) with **no** containment predicate — so the two arms of the same block disagree about the contract, and the weaker arm wins whenever a name resolves. Census, two identical runs: `owned=104914 non_enclosing=15293 cycles_rows=24 cycles_pairs=12 self_reachable=24`. Split: owner ends **before** child starts **15,065**; owner span **inside** child (inverted — the child recorded as owning its own ancestor) **12**; owner strictly **after** child **216**. By language: `markdown 14,474`, `typescript 388`, `yaml 331`, `php 15`, `sql 12`, `protobuf 10`, `erlang 9`, `rust 9`. **An owner must contain its child** — fixed at the writer | `2865f002b` |
+| **IX-T2** | Consequence in the graph: **12 two-node owner cycles**, and the containment walk has no cycle guard, so `enclosingNonContainerId` can return a symbol from inside a cycle's own subtree and `bb_graph`/`bb_impact`'s member cascade can reach the root as its own descendant | **FIXED** | the 12 cycles are the inverted population of IX-T1 (each pair is `A owns B` **and** `B owns A`), all 12 reachable-self (`self_reachable=24` over 24 rows). Follow-the-chain from `CheckoutFingerprint` reached **21 symbols and included the root itself**. Named pairs include `src/ast/fingerprint.ts` `interface CheckoutFingerprint@207-211` ↔ `property fingerprint@208-208`, and `src/lsp/impact.ts` `interface ImpactResult@153-356` ↔ `property impact@171-171`. **Fixed by the same containment test**; the remaining 6 markdown cycles are legitimate | `8cf23ad02` |
 | **IX-T3** | `brain_file.line_count` is published as **1** for a **zero-byte file** — a file that has no line 1 and no content | **REAL** | the size tier at `pool-worker.ts:1569-1592` derives the count by reading the bytes and returns `0` when `bytes === 0` — that branch is correct — but the file still passes through the symbol pipeline and the store writes its `line_count` from a different reading that yields `1`. Live: `validation/tools/bb_patterns/raw/t2b-latency.runs.jsonl` → `size_bytes 0, line_count 1` while `sha256 = e3b0c44298fc1c14` and `wc -c = 0`; the other zero-byte file in the corpus correctly reads `line_count 0`. Minimal fixture through the production entry: `src/empty.jsonl` (0 B) → `line_count 1` with one `module` symbol at `1-1`; `src/empty.ts` (0 B) → `line_count 0` with zero symbols | — |
-| **IX-T4** | `source_text` is cut mid-token at 4,000 characters and nothing records the cut — **2,444 capped rows, 1,579 of which end in the middle of an identifier** | **FIXED** | `boundSourceText` slices at `MAX_BODY_SOURCE_CHARS`, so the stored body is a prefix of arbitrary alignment; `metadata.truncated` exists for the *size tier* path but is not written on the ordinary one. Two identical runs: `capped=4000: 2444  annotations-marker: 0  ends-mid-token: 1578`. Sample stored tails: `…'mports exports contains references overr'`, `…'/intelligence/patterns/orphans.ts` `dete'`. **Narrowed:** the 4,000-char/200-line cap was already a known MEDIUM in `docs/indexing/INDEXER-REVIEW.md:231`; what was new is that the cut is **unaligned and unmarked**. Symbol bodies no longer cut mid-identifier | `bfa03ce72` |
+| **IX-T4** | `source_text` is cut mid-token at 4,000 characters and nothing records the cut — **2,444 capped rows, 1,579 of which end in the middle of an identifier** | **FIXED** | `boundSourceText` slices at `MAX_BODY_SOURCE_CHARS`, so the stored body is a prefix of arbitrary alignment; `metadata.truncated` exists for the *size tier* path but is not written on the ordinary one. Two identical runs: `capped=4000: 2444  annotations-marker: 0  ends-mid-token: 1578`. Sample stored tails: `…'mports exports contains references overr'`, `…'/intelligence/patterns/orphans.ts` `dete'`. **Narrowed:** the 4,000-char/200-line cap was already a known MEDIUM in `docs/indexing/INDEXER-REVIEW.md:231`; what was new is that the cut is **unaligned and unmarked**. Symbol bodies no longer cut mid-identifier | `eb8832876` |
 | **IX-T5** | Owner resolution is **FIRST-WINS** inside a file, so an overloaded or repeated name resolves to the lowest-line declaration regardless of which one the child belongs to | **FIXED** | `nameToSymbol` is populated `if (nm && !nameToSymbol.has(nm)) nameToSymbol.set(nm, s)`, i.e. the first symbol in sorted order (containers first, then by start line), and the by-name arm binds every same-named child to that single row. Corpus: of the 15,293 non-enclosing references, **0** had a covering same-name candidate to prefer — the first-wins choice is unrecoverable from the store, because no enclosing candidate of that name was ever recorded as an alternative. **The fix differs from IX-T1 (a by-span lookup, not merely an enclosure test)** — that is why it was filed separately | — |
 | **IX-T6** | the clamp worry was that symbols exceed their file | **MEASURED-SOUND** | every symbol checked against the real file on disk, two identical runs: `sym exceeding file line_count: 1` (and it is IX-T3's zero-byte `.jsonl`), `byte_end<byte_start: 0`, `byte_start>file size: 0`, `byte_end>file size: 0`. `source_text`-carrying rows whose body does **not** start at `line_start` → **0 of 43,808** | — |
 | **IX-T7** | the store's id↔row invariant for the owner column | **MEASURED-SOUND** | two identical runs: `dangling owner: 0`, `self-owner: 0`, `cross-file owners: 0`; `PRAGMA foreign_key_check` clean. **IX-T1/IX-T2 are a *semantic* contract violation, not a dangling-reference one** — recorded so the two are not confused | — |
@@ -481,7 +481,7 @@ decisive measurement below is a pair taken in the same minute.
 
 ## 12. Wave 5 — documentation (DR-T1–DR-T9, C1–C5)
 
-Lane `hunt-docs` (task-32) at `HEAD bac0c3acc`. Scope rule, enforced on every row:
+Lane `hunt-docs` (task-32) at `HEAD b2424cad1`. Scope rule, enforced on every row:
 
 > **A doc is a defect only if a reader following it now does the wrong thing, or believes a number that
 > is false.** "The prose is stale" is not a row. Style, length and tone are not rows.
@@ -515,12 +515,12 @@ And the path a keyless user actually takes, twice on an isolated fixture:
 otherwise was a defect. DR-T1 was the largest: `docs/indexing/embeddings.md:42-52` told a user that with
 no configuration at all, semantic search still works by falling back to built-in local word vectors — so
 a reader skipped setup and got keyword search while believing they had semantic search. **DR-T1 closed:
-runtime surface at nine sites plus a phantom chain layer, then the documentation** (`7f4b77002`,
-`87ea26a1e`).
+runtime surface at nine sites plus a phantom chain layer, then the documentation** (`67b8cf9ca`,
+`12abd5083`).
 
 | id | defect | state |
 |---|---|---|
-| **DR-T1** | docs tell a reader they can skip setup because a local fallback exists; that fallback was removed | **FIXED** (`7f4b77002`, `87ea26a1e`) |
+| **DR-T1** | docs tell a reader they can skip setup because a local fallback exists; that fallback was removed | **FIXED** (`67b8cf9ca`, `12abd5083`) |
 | **DR-T2** | `docs/EMBEDDINGS.md:61` publishes a read-path decision-table row for a fallback arm that no longer exists — a project below 5% configured-space coverage is compared … | **REAL** |
 | **DR-T3** | `docs/EMBEDDINGS.md:29-32` states "the API layer may transparently fall back to local word vectors" — the sentence a reader uses to decide whether a provider outage is tolerable | **REAL** |
 | **DR-T4** | `docs/BB_ASK.md:159-160` documents the exact `[retrieval:]` string a caller sees when the provider times out, and the string it documents cannot be emitted (it says "fell back …") | **REAL** |

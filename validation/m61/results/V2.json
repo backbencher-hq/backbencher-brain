@@ -49,7 +49,7 @@
     "ok: R: no lock file is left behind in the results dir",
     "ok: R: this verifier's own evidence verifies through the trusted read"
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m61/verify-lock.ts",
   "evidenceFile": "V2.json",
   "generatedAt": "2026-12-21T09:00:22.195Z",
@@ -75,7 +75,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.255Z",
-    "contentSha256": "8eb983ed706786bf6ec48532d42c1e73d7c591403f4932d685c4988b83687233"
+    "sealedAt": "2026-12-22T09:20:19.162Z",
+    "contentSha256": "c512f23437c90cf84ab1e7b82e793e6d2d02927cb3a23cce747a66945515ccca"
   }
 }

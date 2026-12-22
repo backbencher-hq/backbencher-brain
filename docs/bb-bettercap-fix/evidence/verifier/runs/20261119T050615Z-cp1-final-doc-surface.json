@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "gitHead": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "gitDirtyFiles": 122,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1final",
   "stdout": "DOC TOOL SURFACE — 16 registered tools\n\nDOC TOOL SURFACE: PASS — 16 registered tools, 53 docs scanned, 99 checks, 7/7 negatives, 0 violation(s)\n",

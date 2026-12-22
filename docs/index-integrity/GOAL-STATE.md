@@ -48,13 +48,13 @@ coverage   = resolved / (edges - external) <- INTERNAL only
 
 The instrument joined each language through `source_symbol_id`. Rows whose source is a **file**
 rather than a declaration were silently excluded — **TypeScript by 54.9%, Ruby by 50.9%**, and
-every other language by 0–6%. Fixed in `9d7540fa3`; measured in ledger §32. **Every percentage
+every other language by 0–6%. Fixed in `51fb77a65`; measured in ledger §32. **Every percentage
 published before that commit was over a population missing a slice of itself.**
 
 ## Where the work stands
 
-**Proven and in stores:** Kotlin 9/10 (`74da16e9e`), Java GAP 23,394→1,705, Go GAP
-33,866→13,801 (live), TypeScript GAP 28,699→5,300 (guards landed, `ac7fb240c`), C# root cause
+**Proven and in stores:** Kotlin 9/10 (`31ed148a1`), Java GAP 23,394→1,705, Go GAP
+33,866→13,801 (live), TypeScript GAP 28,699→5,300 (guards landed, `26bab53be`), C# root cause
 found and probe-measured at 36.19%, Ruby's rate corrected 8.770%→0.931% (verifier defect).
 
 **Not certifiable yet, by criterion:**
@@ -112,7 +112,7 @@ TOP-15  4,071,918 edges = 2,562,748 resolved + 506,685 external + 873,242 by_des
 - Cleared **four stale locks** (JS from 12-12 00:40, R from 12-12 00:32, un4/r from 12-08, un8/kotlin
   from 12-09), each verified to have no owning process. A stale lock blocks every re-post and has
   silently blocked runs before.
-- **Wired the Kotlin `decorates`-annotation guard** (`1db482238`) — it was written, typechecked,
+- **Wired the Kotlin `decorates`-annotation guard** (`5cc367766`) — it was written, typechecked,
   falsified and had no call site. The interlock means a store without the annotation kind mapping is
   skipped and LOGGED rather than losing 107 correct edges.
 - **Started R's `--force` rebuild** — it is the only top-15 language with no row, and its own owner
@@ -152,12 +152,12 @@ not a habit.
 
 | commit | what | evidence |
 |---|---|---|
-| `1db482238` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) | refuses 57, keeps 107; interlock logs a skip rather than losing correct edges |
-| `92cc5865b` | **Fleet index mutex** — atomic `mkdir` lock | a convention failed four times; this cannot race |
-| `75a0857ec` | re-post driver adopts the mutex | closes the check-then-start race |
-| `809ecf86a` | **Go in-module package disposition** — 5,119 rows become decided, not prose | GAP 5,119 → 0; peer counts 3/98/2/1/11… measured from `relative_path` |
-| `ba26e2510` | (java lane) file-level emission path carries its own gap | java GAP **9,196 → 2,564** |
-| `5bd812a80` | (csharp lane) the external arm could not see file-level rows either | C# **32.4% → 38.00%** measured, 0 new wrong |
+| `5cc367766` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) | refuses 57, keeps 107; interlock logs a skip rather than losing correct edges |
+| `d819e0382` | **Fleet index mutex** — atomic `mkdir` lock | a convention failed four times; this cannot race |
+| `afd04043d` | re-post driver adopts the mutex | closes the check-then-start race |
+| `df100d557` | **Go in-module package disposition** — 5,119 rows become decided, not prose | GAP 5,119 → 0; peer counts 3/98/2/1/11… measured from `relative_path` |
+| `11cc2e006` | (java lane) file-level emission path carries its own gap | java GAP **9,196 → 2,564** |
+| `6bacb1160` | (csharp lane) the external arm could not see file-level rows either | C# **32.4% → 38.00%** measured, 0 new wrong |
 
 ### The go disposition, and why the spelling mattered
 
@@ -222,14 +222,14 @@ because its post-processing did not finish.
 
 | commit | what |
 |---|---|
-| `1db482238` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) |
-| `92cc5865b` | **Fleet index mutex** — atomic `mkdir`, refuses and names the holder |
-| `75a0857ec` | re-post driver adopts the mutex |
-| `809ecf86a` | **Go in-module package disposition** — 5,119 rows decided, not prose |
-| `ba26e2510` | (java) file-level emission path carries its own gap — GAP 9,196 → 2,564 |
-| `5bd812a80` | (csharp) the external arm could not see file-level rows — 32.4% → **38.00%** |
-| `9d851493e` | ledger §36 — the orphaned writer was my own uncollected job |
-| `573af0036` | ledger §39 — `--post` cannot fill an empty table, and I told a lane it could |
+| `5cc367766` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) |
+| `d819e0382` | **Fleet index mutex** — atomic `mkdir`, refuses and names the holder |
+| `afd04043d` | re-post driver adopts the mutex |
+| `df100d557` | **Go in-module package disposition** — 5,119 rows decided, not prose |
+| `11cc2e006` | (java) file-level emission path carries its own gap — GAP 9,196 → 2,564 |
+| `6bacb1160` | (csharp) the external arm could not see file-level rows — 32.4% → **38.00%** |
+| `2ee4d3dec` | ledger §36 — the orphaned writer was my own uncollected job |
+| `b48f451a1` | ledger §39 — `--post` cannot fill an empty table, and I told a lane it could |
 
 ### Dart: coverage 51.0% → **63.4%** from corpus widening, post incomplete
 
@@ -278,18 +278,18 @@ Three lanes refuted me with evidence and every one was right:
 
 | commit | what |
 |---|---|
-| `1db482238` | Kotlin `decorates`-annotation guard **wired** — was written, falsified, had no call site |
-| `92cc5865b` | Fleet index mutex (atomic `mkdir`) |
-| `75a0857ec` | re-post driver adopts the mutex |
-| `809ecf86a` | **Go in-module package disposition** — 5,119 rows decided instead of prose |
-| `ba26e2510` | (java) file-level emission path gap — 9,196 → 2,564 |
-| `5bd812a80` | (csharp) external arm blind to file-level rows — 32.4% → 38.00% |
-| `9d851493e` | §36 the orphaned writer was my own uncollected job |
-| `573af0036` | §39 `--post` cannot fill an empty table, and I said it could |
-| `6fd057c59` | §40 R's blocker undiagnosed; five identical failures |
-| `86e13f5dc` | §41 **`--force` destroyed R's 24,959 relationships — my doing** |
-| `13e0af252` | §42 the mutex was bypassed |
-| `188b61f1b` | **mutex release now requires an acquisition token** |
+| `5cc367766` | Kotlin `decorates`-annotation guard **wired** — was written, falsified, had no call site |
+| `d819e0382` | Fleet index mutex (atomic `mkdir`) |
+| `afd04043d` | re-post driver adopts the mutex |
+| `df100d557` | **Go in-module package disposition** — 5,119 rows decided instead of prose |
+| `11cc2e006` | (java) file-level emission path gap — 9,196 → 2,564 |
+| `6bacb1160` | (csharp) external arm blind to file-level rows — 32.4% → 38.00% |
+| `2ee4d3dec` | §36 the orphaned writer was my own uncollected job |
+| `b48f451a1` | §39 `--post` cannot fill an empty table, and I said it could |
+| `2dab668bf` | §40 R's blocker undiagnosed; five identical failures |
+| `86480c39a` | §41 **`--force` destroyed R's 24,959 relationships — my doing** |
+| `c6a18e5de` | §42 the mutex was bypassed |
+| `4cd5aaee6` | **mutex release now requires an acquisition token** |
 
 ### Fleet, last quiet measurement
 
@@ -396,9 +396,9 @@ with-no-entity`) and await the store re-post to take effect.
 Three lanes lost runs to `dist/` rebuilds and one to a mutex bypass of mine. Both are now mechanical:
 
 - `script/index-lock.sh` mints an ownership token on acquire and refuses a release that cannot
-  present it (`188b61f1b`)
+  present it (`4cd5aaee6`)
 - `script/with-index-lock.sh` runs a command **only if** the lock was acquired, exits without running
-  it otherwise, and releases on every path (`324e8b132`)
+  it otherwise, and releases on every path (`cca9ccce1`)
 
 I rebuilt `dist/` myself under the lock at 05:59 so no lane had to time it. That is the pattern:
 **the Lead owns builds and sequencing; lanes own their language.**
@@ -539,16 +539,16 @@ unproven until this is explained.
 
 ### Three defects fixed in the build/recovery chain, all found by lanes
 
-1. **`b85bd73c5`'s guard covered one entry point.** It wired npm `prebuild`; a direct `npx tsup`
+1. **`3e5bd2bc7`'s guard covered one entry point.** It wired npm `prebuild`; a direct `npx tsup`
    bypassed it and destroyed a full run. Moved to `tsup.config.ts`, which every build path loads
-   (`d1ee19516`), and proven: a direct `npx tsup` now waits instead of rebuilding.
+   (`ae94bc0e1`), and proven: a direct `npx tsup` now waits instead of rebuilding.
 2. **The guard then deadlocked against itself** — I held the index lock and ran `npm run build`,
    whose `prebuild` waited for the lock I held, for 27 minutes with the fleet queued behind it.
    Fixed with `BB_INDEX_LOCK_HOLDER` so a declared holder skips the wait and a mismatched one is
-   refused by name (`59e8b0541`).
+   refused by name (`07d60af58`).
 3. **`apply-guards.ts` omitted three guards** including `applyKotlinExternalDeclaration`, without
    which a re-posted store reads `external = 0` — not "nothing is external", but "the pass never
-   ran". Applying it moved **25,070 rows** in one call (`6db1e231d`).
+   ran". Applying it moved **25,070 rows** in one call (`c1f62b43c`).
 
 That script has now been wrong three times in three different ways (phantom import, readonly dry
 run, missing guards) and each version looked complete from the outside.
@@ -953,7 +953,7 @@ scope** — a store's rows are not its language.
 
 `dart-post6` ran 64 minutes of in-memory resolution (load ~7 sustained) then began flushing at 21:49 —
 **exactly where round 6 died**, when a `dist` rebuild deleted chunks it was importing. The build guard
-fix (`6c32ed086`) appears to be holding.
+fix (`5f5cdc5ba`) appears to be holding.
 
 **And the dart lane settled the two-lock question better than I had:** the FLEET lock changed hands
 under it (`s2-clj-bank2` took it at 21:58) while `dart-post6` kept writing its own store. Its read:
@@ -1024,7 +1024,7 @@ the correct reading of my own rule, and the lane made it better than I stated it
 ### One stale claim, corrected
 
 The lane reported `swift-store-dispositions.ts` as still unwired. **It is wired at
-`parallel-indexer.ts:13828`**, last in the relationships phase, committed in `ac075e8c2`. The store is
+`parallel-indexer.ts:13828`**, last in the relationships phase, committed in `931c126e2`. The store is
 already correct either way; the lane's check predated the commit.
 
 ---
@@ -1143,7 +1143,7 @@ defensible — the ambiguity is the remaining work."*
 any coverage claim must say so.**
 
 **R publishes `languageNamespace` (3,360 rows), NOT `packageScope`.** All 514 remaining already carry a
-refusal policy, so `ab697e09d` has nothing to close in R — a verified negative, unlike ruby's 1,653.
+refusal policy, so `a1d91cd1d` has nothing to close in R — a verified negative, unlike ruby's 1,653.
 
 ### Kotlin: R1 is 96.4% LOCALS — the strong version of the claim
 
@@ -1207,7 +1207,7 @@ crash — **so a crash-dropped file can reach `errorFiles` without ever passing 
 In dart's store recovery succeeded for all 37 recorded errors (all 37 files present in `brain_file`) and
 the counter never noticed.
 
-**Fixed in `6c878c433`: the FINAL STATE decides WHETHER, the tally explains WHY.**
+**Fixed in `ff21a63d2`: the FINAL STATE decides WHETHER, the tally explains WHY.**
 `missingAfterRecovery` measures the store and is authoritative for completeness; `errorFiles` is
 retained for diagnosis and no longer overrules a whole store.
 
@@ -1270,7 +1270,7 @@ successful binding written into the channel that records refusals. They move no 
 counts as resolved first), but they make the drift detector unable to distinguish a real unregistered
 disposition from a mis-filed success.
 
-**Fixed in `31a22e028`:** the writer now uses `bindingBasis` + `boundBy`. And the class is **guarded
+**Fixed in `fd304ba82`:** the writer now uses `bindingBasis` + `boundBy`. And the class is **guarded
 rather than remembered** — `boundRowWithPolicySql` / `clearPolicyOnBoundRows` let a guard set assert
 zero instead of discovering the next mis-filed writer by accident.
 
@@ -1294,7 +1294,7 @@ share the owner spelling. Quoting 287 would overstate it 6×."* It did **not** w
 
 ### The distinction that matters: a fix can prevent a state without repairing it
 
-I narrowed the `refused-field-access` gate (`592ce5b44`) so it withdraws only cross-file field access,
+I narrowed the `refused-field-access` gate (`426a3fce1`) so it withdraws only cross-file field access,
 because **152,152 withdrawn rows were ALL same-file bindings** — verified independently on an 800-row
 sample, 800 of 800. But the TS lane then checked the precondition before spending a 35-minute run:
 
@@ -1341,7 +1341,7 @@ guard pass it had been told to run — not by looking for defects.**
 
 - **`apply-guards.ts` was not idempotent** — `rerun acted 65` (implements 62, extends 2, contains 1).
   `applyReflexiveEdgeRefusal` refuses BOUND rows, so any later pass that re-binds one makes it regress.
-  **Moved to run last** (`a3e044b09`), the same rule the swift dispositions needed.
+  **Moved to run last** (`a5124ee02`), the same rule the swift dispositions needed.
 - **A proof tag was written into the disposition channel** — 7,596 rows across three stores.
 
 **Both were invisible on the first run and exposed only by running twice.**
@@ -1374,14 +1374,14 @@ being corrected downward by a gate fix, not a coverage loss.** Re-read after bot
 
 ### In flight at the time of writing
 
-- **dart** `--post` with the scope-aware uniqueness restore (`8255c1c82`) — expected to restore
+- **dart** `--post` with the scope-aware uniqueness restore (`e5dda5b34`) — expected to restore
   **12,142** on a GAP of 23,432, i.e. roughly half of dart's gap. In phase 1, ~45 min in.
-- **go** `--post` with the same-package rebind (`bb1ccb785`) — expected **+15,271 resolved**,
+- **go** `--post` with the same-package rebind (`e1dfc01fa`) — expected **+15,271 resolved**,
   GAP unchanged. Plus a 5,962-row external-qualifier disposition queued behind it.
-- **typescript** — the field-access gate is fixed (`592ce5b44`) but its 152,159 damaged rows need a
+- **typescript** — the field-access gate is fixed (`426a3fce1`) but its 152,159 damaged rows need a
   re-derive, not a re-run; the lane measured **125,619 provable / 26,497 ambiguous** and is building
   the restore.
-- **javascript** — `contains` landed (23,542); **799** field-access restore wired (`ec8f4f1b7`) and
+- **javascript** — `contains` landed (23,542); **799** field-access restore wired (`223b18a2a`) and
   rides the next post; **2,568** host-global fix is correct but needs `--force`; **318** provable.
 
 ### What the night produced, measured
@@ -1489,7 +1489,7 @@ acted 1,315), corroborated by the census showing `overrides` 9,510 → 8,195, ex
 match.**
 
 **And the ordering fix is proven:** `reflexive edges (rerun) acted 0` — the 65-row non-convergence
-from `a3e044b09` is gone.
+from `a5124ee02` is gone.
 
 **The 26,497 ambiguous rows were classified as asked, and NOT smuggled in:** 7,160 are provable by
 "exactly one PRECEDING declaration (order)", 531 by span, **18,806 genuinely cannot be settled**. The
@@ -1539,7 +1539,7 @@ impossible — **while the contract still closed, because the double-count sat o
 Third instance tonight of *primary state correct, side field contradicting it*: §57 (bound with
 withdrawal), §63 (proof tag in the disposition channel), §65 (resolved asserting refused).
 **The rule: the guard belongs at the WRITER — the pass that binds must clear the policy.**
-`clearPolicyOnBoundRows` is now wired into `apply-guards.ts` (`307934289`) so existing rows normalise.
+`clearPolicyOnBoundRows` is now wired into `apply-guards.ts` (`0b2762144`) so existing rows normalise.
 
 ---
 
@@ -1724,7 +1724,7 @@ while the log said 677 — **exactly the "count that does not move" tell.**
 The rows were there. **The indexer's metadata normalisation rewrites `bindingPolicy` after the early
 passes, so a rebind must be counted by `bindingBasis`, not by `bindingPolicy`.**
 
-**That is the same normalisation I wired tonight (`3d580c97d`) doing its job** — it strips the policy
+**That is the same normalisation I wired tonight (`97e0154fb`) doing its job** — it strips the policy
 from bound rows, which is correct, and it silently broke the lane's own counting query. A store-state
 repair changes what downstream queries see, and the lane caught it because it had a number it expected.
 
@@ -1944,7 +1944,7 @@ re-ran this post and refused 60 rows it had not refused before.
 3,195 undeclared receivers   14.9% readable at emission, 55.3% need local-type inference
                              -> the store has no local-scope model. NOT BUILT, deliberately.
 1,660 ambiguous field types  refused by every pass rather than resolved by picking a winner
-  814 analyzer debt          FIXED at emission (typeExpression, 5908eac15)
+  814 analyzer debt          FIXED at emission (typeExpression, d4bb263e8)
 5,119 imports                correctly by-design, in-module; needs a schema package entity
 ```
 
@@ -2072,7 +2072,7 @@ running process.** At 09:41 four phases died with `ERR_MODULE_NOT_FOUND`.
 per-store lock is the one bound to the data". Neither alone is sufficient: a long run loses its fleet
 lease and keeps writing correctly, so the guard watched the wrong lock for 280 minutes.**
 
-**Fixed in `f765a11b1`:** the build guard now waits on **either** the fleet lock held by another lane
+**Fixed in `caa8bede9`:** the build guard now waits on **either** the fleet lock held by another lane
 **or** any store lock present anywhere. Falsified both ways, and the practical test was unplanned but
 convincing — two genuine store locks existed while I was testing, and the guard correctly refused for
 **both**, naming each with its WAL quiet time:
@@ -2129,7 +2129,7 @@ indexing_errors: 37 parse entries (29 Timeout, 6 crashed, 2 max retries), ALL RE
 ```
 
 **`relationships` COMPLETED, and it is the only phase that moves resolved/by_design/external — so the
-census is valid.** And `6c878c433` is confirmed behaving correctly: **no second site.**
+census is valid.** And `ff21a63d2` is confirmed behaving correctly: **no second site.**
 
 ### The buckets, with the three arithmetic checks that would have caught a negative GAP
 
@@ -2142,7 +2142,7 @@ GAP >= 0 ✓   by_design <= unresolved ✓   sum == edges ✓
 **DERIVE PROOF all PRESENT:** terminal-local-binding 191,073 [167,994] · withdrawn-owner-without-provable-member 52,169 [60,446] · declared-external 5,701 [21,778].
 
 **UNREGISTERED POLICIES: ZERO.** The proof tags that made the detector fire on round 2 were cleared this
-run by `3d580c97d`. **My guard fix is confirmed working by the very instrument that found the problem.**
+run by `97e0154fb`. **My guard fix is confirmed working by the very instrument that found the problem.**
 
 **Constructor false positives: 545 of 19,522 = 2.8%** — third population in a row at 2.8%, unchanged by
 corpus width, framing intact.
@@ -2309,7 +2309,7 @@ registry or an unreadable store. It now prints **7 of 15 QUOTABLE** and names th
 
 ### GO — the certified store contains a wrong-binding class
 
-`src/ast/go-same-package-rebind.ts` (`applyGoSamePackageRebind`, commit `bb1ccb785`, called at
+`src/ast/go-same-package-rebind.ts` (`applyGoSamePackageRebind`, commit `e1dfc01fa`, called at
 `src/ast/parallel-indexer.ts:13853`) builds its candidate set from **every symbol** named X in the
 caller's directory — with no kind filter and no qualifier check. Measured on the live go store:
 **15,210 rows carry `bindingBasis='go-same-package-scope'`**, and:
@@ -2333,7 +2333,7 @@ Source-verified examples:
 - `api/error_unexpected_response_test.go:217` `http.ResponseWriter` → a test-file property.
 
 The recorded wrong-rate does not cover these rows: the 1.005% comes from
-`validation/go-lane/GO-WHOLE-POPULATION.md`, committed 2026-12-10 (`e4e9a8ed0`); `GO-FINAL.md`
+`validation/go-lane/GO-WHOLE-POPULATION.md`, committed 2026-12-10 (`d968c6063`); `GO-FINAL.md`
 (mtime 12-15 13:58:47Z) only repeats it. The rebinds were written at 09:24:27Z and 13:38:48Z UTC
 on 2026-12-15.
 
@@ -2425,7 +2425,7 @@ The measured verdict on each language differs from the recorded one:
   vscode vs repo; rust complete `.tmp-sa` page vs partial STORES store.
 - **Fleet instrument bracket** printed `wrong / (judgedPopulation ?? resolved)` (wrong/examined, not
   wrong/decided): go line showed 0.812% of 93,131 where the contract rate is 1.005% of 75,256.
-  **FIXED** 2026-12-15 (commit `0801397a5`): divides by `decided`, labels it, self-checks
+  **FIXED** 2026-12-15 (commit `4e77990b1`): divides by `decided`, labels it, self-checks
   `ok+wrong==decided`, falls back to `resolved, NOT decided` only with that label (cpp). Every
   registry entry now carries `ok/decided/unverifiable/judgedPopulation`; `resolved` == `decided`
   with `storeResolved` holding the store count.
@@ -2465,7 +2465,7 @@ instrument; every pass has a falsifier or a copy end-to-end proof.
 | **typescript** | alias nested-pick repair: 32 rebound to module-level declarations | alias rows 415, nested-target 32 → **0**; checker decided 825,690 |
 | **r** | gap reasonCode backfill (empty-string + file-level branch): 77 rows | criterion 2 per-row 2,406/2,406 now carry a reasonCode (rate 8/1,286 = 0.622% unchanged) |
 | **r** | live regex removed at `real-r-analyzer.ts:1107`; HEAD census regenerated (4 usages, all ruby) | criterion 8 PASS |
-| — | fleet bracket fixes (`0801397a5`), registry unification, `_quotableCount` → 7 | — |
+| — | fleet bracket fixes (`4e77990b1`), registry unification, `_quotableCount` → 7 | — |
 | **csharp** | `applyCSharpAttributeSuffixRebind` applied: 27 `decorates` `JsonConstructor` rows bound to `JsonConstructorAttribute`; checker §23.2.1 branch | GAP 1,930 → 1,903; checker 40,037 examined = 39,455 OK + 1 WRONG (decided 39,456 = **0.003%**) |
 
 **What is still NOT-DONE after all this (honest floor):** no language meets all ten criteria. The

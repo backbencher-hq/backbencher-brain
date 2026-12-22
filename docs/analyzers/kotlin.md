@@ -193,7 +193,7 @@ real_limit · why_not_fixed}` — the red proof that turned green is itself the 
 
 **`mixes_in` — COVERED BY `implements`/`extends`, not absent.** Kotlin's mixin mechanism is **interface
 delegation via `by`**: `class Foo(val bar: Bar) : Bar by bar` makes the compiler generate the delegating
-members. KDJ-22 (`c3eea5c0f`) fixed a real defect here — `findChildByType` reads DIRECT children and the
+members. KDJ-22 (`b24ef52df`) fixed a real defect here — `findChildByType` reads DIRECT children and the
 grammar nests the type **one level deeper for `by`** than for the other two forms:
 ```
 class A : Speaker              delegation_specifier > user_type

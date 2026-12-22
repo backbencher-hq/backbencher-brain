@@ -2,7 +2,7 @@
   "issue": "495",
   "code": "V1",
   "status": "verified",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "sourceFingerprint": "48d4d14da245397b0cb333db731bd824809729befbd13323564490d2ff8df3e4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -26,7 +26,7 @@
     {
       "runtime": "node-source",
       "status": "verified",
-      "commit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+      "commit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -91,7 +91,7 @@
     {
       "runtime": "node-dist",
       "status": "verified",
-      "commit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+      "commit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -156,7 +156,7 @@
     {
       "runtime": "bun-source",
       "status": "verified",
-      "commit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+      "commit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -291,7 +291,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.469Z",
-    "contentSha256": "2058566f40d16506794f9e0c014e1748ad842c8f742be7b7740efd272c254543"
+    "sealedAt": "2026-12-22T09:20:18.359Z",
+    "contentSha256": "323504daff3b0b0977a03ad892100f4964724cfae30e8e9d2b98d5bac4935d96"
   }
 }

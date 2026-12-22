@@ -600,12 +600,12 @@ stdlib/Win32/test-macros and was analysed in §11.4.
 
 **Start here:** §13 ended by claiming "`resolves()` **now** takes the relationship type and answers in
 that type's own space". That claim was **false at HEAD** when this round began. A release commit
-(`5e10b4263`, "Release 0.1.5") had silently reverted the fix: `script/cpp-audit/census.ts` was cut from
+(`b355d70dd`, "Release 0.1.5") had silently reverted the fix: `script/cpp-audit/census.ts` was cut from
 537 to 456 lines and the type-aware resolver, the corrected `overrides` check and the corrected
-`census.json` all went with it. The earlier restoration commits (`768015546`, `bdbbb6dc4`) put back the
+`census.json` all went with it. The earlier restoration commits (`ca43670d6`, `6e74edcd8`) put back the
 analyzer, the fixture, the mutant, the doc and the spec — **they missed the probe and its evidence.**
 
-So the first act of this round was to restore `census.ts` from `8725db2d9` (the commit titled "the
+So the first act of this round was to restore `census.ts` from `b37ff4622` (the commit titled "the
 fourth wrong number — `resolves()` measured every type in the symbol-name space") and then
 **re-run it against the current analyzer**, rather than restoring its old output: evidence for today's
 tree has to come from today's tree.
@@ -1242,7 +1242,7 @@ per-file analyzer cannot see project-wide declaration counts.
 
 **A regression this round found in the INDEX arm, and fixed.** Re-running
 `script/cpp-receiver-wave-verify` (rewritten to measure BOTH arms) reported **5 of 6** indexed
-shapes: the RANGE-FOR typed-local shape, which commit `679828a56` recorded as closed, was open again.
+shapes: the RANGE-FOR typed-local shape, which commit `311ef5bc6` recorded as closed, was open again.
 The cause is a premise error in `writtenTypesOf`: the branch EXCLUDED the `for_range_loop` node's
 `type`/`declarator` fields, believing they pointed at the range expression and the body. PROBED with
 the shipped parser: they point at exactly what their names say (`for (Widget w : widgets())` →
@@ -1384,7 +1384,7 @@ the corpus root's last segment is literally `.corpus` because `cpp-wall-disposit
 | binds | 0 / 0 / 0 |
 
 That `extOK` is the number worth reading twice: the ISO stdlib citation claim shipped by default in
-`0bfb3ad6e` verifies **11,719 rows on a population ~23× the two-repo evidence set** (782 there), with
+`850e98306` verifies **11,719 rows on a population ~23× the two-repo evidence set** (782 there), with
 **0 refuted** — the first whole-population validation of that ship. Population: 7,778 parsed of 7,778
 sampled; 7 files over the 1 MB cap disclosed by the gate's own exclusion line.
 

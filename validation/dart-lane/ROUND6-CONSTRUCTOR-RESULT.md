@@ -111,7 +111,7 @@ not run (Confound B), so this figure is directional, not a quota.
 ## 6. TAXONOMY DRIFT DETECTOR
 
 Must read ZERO and does: after registering `by-design-import-names-a-library-wildcard`
-(`9268f5494`), `unregisteredPolicySql()` returns no rows in this store. Policies present here
+(`3bcd7f404`), `unregisteredPolicySql()` returns no rows in this store. Policies present here
 (`withdrawn-owner-without-provable-member` 60,446, `withdrawn-unproven-receiver` 279,
 `declared-external` 67, `refused-macro-not-in-included-header` 1) are all classified.
 

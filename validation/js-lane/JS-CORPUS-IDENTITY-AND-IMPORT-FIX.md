@@ -176,7 +176,7 @@ nothing anywhere are the next unit of work, and the shape is the go/java/csharp 
 
 | commit | change |
 |---|---|
-| `90f199b7a` | `import-resolution.ts`: recover the export surface of a file-level `exports` row |
+| `1dc274f7b` | `import-resolution.ts`: recover the export surface of a file-level `exports` row |
 | — | `bb-js-clean` stamped with `codebase_git` + verified fingerprint (store data, not source) |
 
 Lock was HELD by `kotlin-reindex` for this entire round; no index was started and no `dist/` build was

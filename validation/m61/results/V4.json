@@ -52,7 +52,7 @@
     "ok: M: env-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m61/verify-lint.ts",
   "evidenceFile": "V4.json",
   "generatedAt": "2026-12-21T08:58:16.974Z",
@@ -110,7 +110,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.251Z",
-    "contentSha256": "5ec5ecff37b8463733906562300fe5a21dd34fd8decf56cfa173977afc5950e4"
+    "sealedAt": "2026-12-22T09:20:19.156Z",
+    "contentSha256": "ac9917daa07c8135fe15c751d8b6d2f2efa91f29b1345b3a0d7ea29ede54cdea"
   }
 }

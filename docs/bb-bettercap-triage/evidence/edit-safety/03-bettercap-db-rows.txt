@@ -1,4 +1,4 @@
-# bettercap DB, READ-ONLY. HEAD 9281e9b07, bb 0.1.6, 2026-11-18
+# bettercap DB, READ-ONLY. HEAD f7784d07a, bb 0.1.6, 2026-11-18
 ## 1) symbol rows: module main vs function main vs LoadModules
 id                                                                          name         symbol_type  line_start  line_end  byte_start  byte_end
 --------------------------------------------------------------------------  -----------  -----------  ----------  --------  ----------  --------

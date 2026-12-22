@@ -5,13 +5,13 @@ s=open(p).read()
 # that happens to name it. Where a commit message mentions a row only in a review-log title,
 # the fix commit is the other one.
 shas={
- 'SC-16':'33afa8acc','EN-2':'6f1360bec','XL-4':'f5c9dbeb2','XL-10':'f5c9dbeb2',
- 'XL-5':'00465dbf8','XL-6':'00465dbf8','XL-7':'72bd41873','SC-1':'7918192a5',
- 'L-2':'3924d3792','G-9':'18ef0418d','G-8':'18ef0418d','RV-A-2':'887b8824e',
- 'RV-A-3':'887b8824e','G-3':'51ce1e953','G-4':'51ce1e953','G-6':'d1cd8b649',
- 'G-7':'7cb701fa1','L-3':'9a5ff55b5','L-4':'4b3a3bca3','SC-25':'489ad4157',
- 'EN-3':'7c3c81923','EN-4':'7c3c81923','SEM-3':'18ef0418d','XL-8':'51f404c9b',
- 'SC-27':'57a5c8e71','DW-1':'a14c2919a','DW-2':'44dce8dc0',
+ 'SC-16':'851cf3642','EN-2':'f3de0c05c','XL-4':'61efbfd0e','XL-10':'61efbfd0e',
+ 'XL-5':'02e1c1e16','XL-6':'02e1c1e16','XL-7':'91e05dfce','SC-1':'0ed84a524',
+ 'L-2':'35a5e9547','G-9':'3cfc0e21d','G-8':'3cfc0e21d','RV-A-2':'7a63eaded',
+ 'RV-A-3':'7a63eaded','G-3':'9f0e6fb0e','G-4':'9f0e6fb0e','G-6':'2bc887869',
+ 'G-7':'58a7a9f39','L-3':'10874d6b1','L-4':'08d141ca3','SC-25':'d434edca9',
+ 'EN-3':'0e1212f5d','EN-4':'0e1212f5d','SEM-3':'3cfc0e21d','XL-8':'bb081982e',
+ 'SC-27':'bc031f9fd','DW-1':'358969b59','DW-2':'23c254a52',
 }
 n=0
 for rid,sha in shas.items():

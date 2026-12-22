@@ -40,13 +40,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "921797ff33de352e924b3b65da32e19fe7dc477e",
+        "currentCommit": "1bb2fbf9daaf6d1954d4188c825a2017e35cae95",
         "verifierCommand": "npx tsx script/m26/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 69,
         "failed": 1,
         "negativeCases": 10,
-        "blockedReason": "not verified at 921797ff33de352e924b3b65da32e19fe7dc477e: G1: every non-planned ledger item has matching persisted evidence at the current commit"
+        "blockedReason": "not verified at 1bb2fbf9daaf6d1954d4188c825a2017e35cae95: G1: every non-planned ledger item has matching persisted evidence at the current commit"
       }
     },
     {
@@ -67,7 +67,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-webview-core.ts",
         "evidenceFile": "W1.json",
         "passed": 23,
@@ -95,7 +95,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-graph-transport.ts",
         "evidenceFile": "W2.json",
         "passed": 35,
@@ -123,7 +123,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-cross-language-hover.ts",
         "evidenceFile": "W3.json",
         "passed": 21,
@@ -152,7 +152,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-evidence-badges.ts",
         "evidenceFile": "W4.json",
         "passed": 20,
@@ -180,7 +180,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-impact-mode.ts",
         "evidenceFile": "W5.json",
         "passed": 30,
@@ -208,7 +208,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m26/verify-content-security.ts",
         "evidenceFile": "W6.json",
         "passed": 24,
@@ -242,7 +242,7 @@
         "failed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "blockedReason": "The harness asserts the DOM contract (classes, data attributes, counts) over a stub DOM; CSS/paint is per-editor presentation."
       }
     },
@@ -271,7 +271,7 @@
         "negativeCases": 3,
         "mutantsCaught": 3,
         "mutantsTotal": 3,
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "blockedReason": "The byte-gated doc asserts repository-derived facts only; machine reality (realDbsScanned/realPairRows) is recorded here and is specific to the machine that ran this gate.",
         "mutants": [
           {
@@ -302,7 +302,7 @@
         "failed": 0,
         "mutantsCaught": 1,
         "mutantsTotal": 1,
-        "currentCommit": "921797ff33de352e924b3b65da32e19fe7dc477e",
+        "currentCommit": "1bb2fbf9daaf6d1954d4188c825a2017e35cae95",
         "mutants": [
           {
             "name": "M1 resolveRelationships normalization suppressed",
@@ -348,7 +348,7 @@
         "passed": 50,
         "failed": 0,
         "negativeCases": 3,
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "blockedReason": "X1: W3 verifier passes at HEAD",
         "checks": 50
       }
@@ -356,7 +356,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.687Z",
-    "contentSha256": "be1a3d0f1277f95a277e4401e2b76f0f9b24c73299f995014cdcb2a42a9307e2"
+    "sealedAt": "2026-12-22T09:20:18.554Z",
+    "contentSha256": "761cd0cfafeb926ed4b62d7a1a58be41f382bdc16ec8c3c11dc1ae72d132b0eb"
   }
 }

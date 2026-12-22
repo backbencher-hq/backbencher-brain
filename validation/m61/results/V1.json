@@ -15,7 +15,7 @@
     "negatives": 0
   },
   "failures": [],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m61/verify-sealing.ts",
   "evidenceFile": "V1.json",
   "generatedAt": "2026-12-21T08:54:53.624Z",
@@ -62,7 +62,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.249Z",
-    "contentSha256": "0dbf5138c66f3bc93c6b7af0f3afbbeaf441364a01bc125ad46b9a96020e96d1"
+    "sealedAt": "2026-12-22T09:20:19.152Z",
+    "contentSha256": "fdc70e2e95f0e127db270116f013e11e4d2abebe3d768a63b45fa9e07c6ba85f"
   }
 }

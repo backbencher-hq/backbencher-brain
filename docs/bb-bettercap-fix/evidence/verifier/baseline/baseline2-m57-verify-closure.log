@@ -113,10 +113,10 @@ FAIL foreign-red M20.patterns-orphan-semantics now PASSES — the documented con
   | [INFO] [19:23:40] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   | [WARN] [19:23:40] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"7bc238b7","danglingSources":7,"totalRelationships":7}
   | [INFO] [19:23:40] [project-health] project health computed {"projectId":"7bc238b704e75c81c299ba4f4a5faaffdbe8c00f","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
-  ok receipt T1-classifier.json is current (6743236d)
-  ok receipt T2-consumers.json is current (6743236d)
-FAIL receipt T3-scope-all.json stamped at 922b4f88 != HEAD 6743236d — re-run its gate
-  ok receipt T4-corpus-identity.json is current (6743236d)
-  ok receipt T5-predicate-unity.json is current (6743236d)
+  ok receipt T1-classifier.json is current (bf9a5623)
+  ok receipt T2-consumers.json is current (bf9a5623)
+FAIL receipt T3-scope-all.json stamped at 922b4f88 != HEAD bf9a5623 — re-run its gate
+  ok receipt T4-corpus-identity.json is current (bf9a5623)
+  ok receipt T5-predicate-unity.json is current (bf9a5623)
 
 X1 closure: 9 passed, 7 failed

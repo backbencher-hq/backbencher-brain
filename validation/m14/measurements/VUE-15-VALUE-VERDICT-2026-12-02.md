@@ -10,7 +10,7 @@ figure below names its side:
 - **PRE-FIX arm** — digest `sha256:92f9f25f6308472e`, TOTAL **24,926**, renders 2,261.
   Artifact: `validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`.
 - **POST-FIX arm** — digest `sha256:a0dbae823d564e4a`, TOTAL **24,922**, renders **2,257**,
-  after the PascalCase-builtin fabrication fix (commit `a4b3fec85`) removed 4 rows.
+  after the PascalCase-builtin fabrication fix (commit `90cc01864`) removed 4 rows.
 
 **The table below is the PRE-FIX arm** (the committed whole-population artifact). The only cell
 the fix moved is `renders`, and it is annotated in place. Both arms are recorded in

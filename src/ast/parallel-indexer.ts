@@ -106,7 +106,7 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // `CrossLanguageIntelligence.analyzePolyglotProjectFromDB` reconstructed every
 // relation's language as the literal `"unknown"`, so persisting it would have
 // been a no-op. THAT SPECIFIC BLOCKER IS GONE and the sentence was kept here past
-// the date it stopped being true: I9 (`9fdbef221`) made the mapper read the real
+// the date it stopped being true: I9 (`3fb878ad9`) made the mapper read the real
 // `s.language`, and `71012c224` restricted the flag predicate to pairs where BOTH
 // sides name a language and the two differ.
 //
@@ -941,7 +941,7 @@ const cliSkipPatterns: RegExp[] = [
  * Is this path a NON-CODE ASSET — something the indexer would never extract symbols or relationships
  * from, whatever its extension allows?
  *
- * MEASURED REASON (`.corpus2/requests`, HEAD `03f74fe7a`): an 864 KB `ext/requests-logo.svg` times
+ * MEASURED REASON (`.corpus2/requests`, HEAD `640c4d273`): an 864 KB `ext/requests-logo.svg` times
  * out the XML parse worker. It is never stored, so the run's honesty check sees
  * `missingAfterRecovery = 1` and records the project `partial` at 73/74 files — on a store with all
  * 37 `.py` files indexed, 863 r1 markers and a complete Python graph. A reader sees `partial` and
@@ -4460,7 +4460,7 @@ const P02_FAMILY_PROVEN_BASIS = /import|reexport|include|module|specifier|export
  * True when a declared-pair row carries evidence that the resolver followed a module path.
  *
  * M40.A9: no in-tree caller BY DESIGN, and it must not get one. This is the predicate the
- * RETIRED language-pair admission policy used; XL-4/XL-10 (`f5c9dbeb2`) replaced that policy
+ * RETIRED language-pair admission policy used; XL-4/XL-10 (`61efbfd0e`) replaced that policy
  * with "the row carries a stored bridge_mechanism", and `applyP02BindingGates` now admits or
  * refuses on `bridge_mechanism IS NULL` alone. The helper is kept because the two audit
  * records name it explicitly when they state that pair admission is gone
@@ -9065,7 +9065,7 @@ const insertFile = rawDb.prepare(`
         // r1 SCOPING IS NOT HERE. It selects on `bindingBasis = r1-qualified-name`, which strategy
         // 1 writes inside `resolveRelationships` - and that runs AFTER this function. Calling it
         // here scanned a population that did not exist yet and withdrew 0 on every run for weeks
-        // while its own unit tests passed (see commit c16ca4bf7). It now lives in
+        // while its own unit tests passed (see commit 58fdbac39). It now lives in
         // `runPostProcessing`, immediately after cross-file resolution. Do not move it back.
         const contain = applyContainmentRepair(rawDb as any, projectId)
         if (contain.repaired > 0) {

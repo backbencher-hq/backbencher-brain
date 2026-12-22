@@ -16,7 +16,7 @@
 > live in them. That is tree-sitter's documented error recovery, not a defect count, but it means every
 > coverage figure here is a floor over a population where a third of the files exercised it.
 >
-> **This page was also silently reverted by `5e10b4263` and has now been restored from `5e10b4263^`.**
+> **This page was also silently reverted by `b355d70dd` and has now been restored from `b355d70dd^`.**
 > For one release cycle it claimed the `part_of` oracle "does not exist for cpp at all" while the oracle
 > existed, passed (`agree 2328, 0/0`) and was cited elsewhere in the lane. The row is CLOSED again, and
 > the restoration is byte-exact plus these two footnotes. Full trace and the corrected

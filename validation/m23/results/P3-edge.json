@@ -6,6 +6,6 @@
   "negativeCases": 2,
   "command": "bun script/m23/verify-p3-edge-cases.ts",
   "evidenceFile": "validation/m23/results/P3-edge.json",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "timestamp": "2026-12-21T09:05:34.718Z"
 }

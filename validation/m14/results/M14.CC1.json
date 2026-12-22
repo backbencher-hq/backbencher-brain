@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.773Z",
-    "contentSha256": "0c6accf6a732b2f7bc746c0d87242542f462b25d58d987978b8a5bc1ffcc2d0c"
+    "sealedAt": "2026-12-22T09:20:18.646Z",
+    "contentSha256": "3eba7353b657e7691f060688f70708b3b4a042d9807ce0af349c7da1e50ad5f6"
   },
   "checks": [
     {
@@ -67,7 +67,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "2802aed0df50e378f833969b056c3432684607f9",
+  "commit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "failures": [],
@@ -206,7 +206,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
+  "regeneratedAtCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Cross-language consistency gate"

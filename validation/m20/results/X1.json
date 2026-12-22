@@ -7,7 +7,7 @@
   "passed": 12,
   "failed": 0,
   "negativeCases": 4,
-  "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+  "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
   "sourceFingerprint": "76fe474f21df29f49d396a1b23c6cdaddfe9554ef4d0058197cae1a00f9bcb74",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-cross-tool-parity.ts",

@@ -9,7 +9,7 @@
   "failures": [],
   "negativeCases": 16,
   "trackedFilesScanned": 23728,
-  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
+  "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
   "verifierCommand": "npx tsx script/m56/verify-governance.ts",
   "evidenceFile": "G1.json",
   "generatedAt": "2026-12-20T13:23:06.337Z",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.203Z",
-    "contentSha256": "128952b41871a74447ff49688cbf4001050e1c6ddbcaa24df6df035b35c06f4c"
+    "sealedAt": "2026-12-22T09:20:19.110Z",
+    "contentSha256": "8c53530a7f666f28c05dac6fa6e4783e5abf7e207a95426331ca8bcfcbd23e74"
   }
 }

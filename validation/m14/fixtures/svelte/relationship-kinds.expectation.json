@@ -94,7 +94,7 @@
       "from": "relationship-kinds",
       "target": "helper",
       "meta.evidenceClass": "import_based",
-      "note": "PASS 2 (2026-12-02), CORRECTED for the same JSD53 reason as svelte/bare-module-block: a NAMED import from a RELATIVE module publishes the declared name BARE. The seam re-glued it to `./helper:helper`; vue fixed its twin at 94a0e431f, svelte's twin is fixed here."
+      "note": "PASS 2 (2026-12-02), CORRECTED for the same JSD53 reason as svelte/bare-module-block: a NAMED import from a RELATIVE module publishes the declared name BARE. The seam re-glued it to `./helper:helper`; vue fixed its twin at 3a09778a4, svelte's twin is fixed here."
     },
     {
       "type": "renders",

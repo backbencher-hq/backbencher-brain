@@ -154,7 +154,7 @@ async function main(): Promise<void> {
     const retiredAnalyze = await raw("bb_analyze", { mode: "impact", target: "hub" })
     const retiredText = retiredAnalyze.text
     // The wording is a teaching refusal, not the word "RETIRED" (that word was dropped from
-    // user-facing text in 5c12042a0 — a refusal should tell the caller what to do next, not
+    // user-facing text in 34583a84f — a refusal should tell the caller what to do next, not
     // name an internal ticket state). What must hold is that the mode IS refused, the refusal
     // names the sibling door that answers the question, and it does NOT mention the retired
     // ticket code.
@@ -196,7 +196,7 @@ async function main(): Promise<void> {
       check("B2: the byte cut is declared in the first 4 KB", head(tightText).includes("payload-byte-budget-exhausted") && head(tightText).includes("\"payloadBytes\""))
       // B2 — WHICH COUNT IS WHICH. This assertion used to require
       // `totalCallers === data.callers.length`, i.e. that the TOTAL and the RETURNED
-      // page be the same number. W20 (c451ed576) deliberately split them: the engine
+      // page be the same number. W20 (633adff21) deliberately split them: the engine
       // publishes the total it counted, and the returned page keeps its own name
       // (`returnedCallers`/`returnedCallees`/`returnedEdges`), because they answer
       // different questions. Under a forced 4 KB budget the difference is the whole

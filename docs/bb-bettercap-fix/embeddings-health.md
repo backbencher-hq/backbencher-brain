@@ -1,7 +1,7 @@
 # embeddings-health — P2-3 / P2-4 lane status (GREEN)
 
 Task: `task-15` (claimed rev 2) · Lane: `embeddings-health`
-Product: HEAD `6743236de` (fix campaign base; triage specimens from `9281e9b07`), bb 0.1.6, 2026-11-18.
+Product: HEAD `bf9a56236` (fix campaign base; triage specimens from `f7784d07a`), bb 0.1.6, 2026-11-18.
 Read-only specimens: bettercap (`<corpus-root>/bettercap`, never reindexed/written), workspace index
 (MCP). The user's `~/.bb/config.json` was **never** modified (both gates hash it before/after and assert
 equality); provider behavior was mocked with `BB_EMBEDDING_*` env + a loopback OpenAI-compatible server.

@@ -27,7 +27,7 @@
     }
   ],
   "nvim": "NVIM v0.13.0",
-  "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
+  "currentCommit": "ed904034ec34c6443b1f782e69e35ca43ade183c",
   "verifierCommand": "npx tsx script/m27/verify-nvim.ts",
   "evidenceFile": "N1.json",
   "generatedAt": "2026-12-19T04:01:14.598Z",
@@ -38,7 +38,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.683Z",
-    "contentSha256": "9c8eb18d22c21c5966bb28f89d962a82e6217deeef6b85c508170c3edaf36316"
+    "sealedAt": "2026-12-22T09:20:18.546Z",
+    "contentSha256": "5d983b2e04990240fad961907b18dfa3774bab31f7281040c73a1183fa806755"
   }
 }

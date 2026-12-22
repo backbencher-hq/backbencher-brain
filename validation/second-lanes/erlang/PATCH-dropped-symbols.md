@@ -45,7 +45,7 @@ evidence:
   `name = 'anon_repo_config'` or a `qualified_name` like it.
 * No other symbol in that file is named `anon_repo_config` at any line, so there is nothing for an
   id or a name to collide with. (`symbolStorageId` is `fileId:name:line`.)
-* The store was built at `00:50:18` from commit `20af30b56`, and `rebar_hex_repos.erl` is
+* The store was built at `00:50:18` from commit `88858d110`, and `rebar_hex_repos.erl` is
   `has_syntax_errors = 0`, `error_report = NULL` — the parser saw a clean file.
 * The regex is the *only* predicate between the analyzer and the INSERT that can refuse this name,
   and it matches. The mechanism is overshoot, not a collision.

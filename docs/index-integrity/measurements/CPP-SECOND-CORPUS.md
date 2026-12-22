@@ -22,7 +22,7 @@ rather than contradict — but the composition differs sharply and that differen
 | store | `.tmp-c-family/bb-cpp-nlohmann-scoped` |
 | `brain_index_status.status` | **`complete`** |
 | `derived` | `full` |
-| commit at build | `1abcd94ff` |
+| commit at build | `ee50d0a4d` |
 | command | `BB_EMBEDDING_DISABLED=1 bin/bb index .corpus5/nlohmann-scoped --force` |
 | indexer alive when sampled | **no** — `ps` shows none; serial, one store at a time |
 | `dist` rebuilt during index | **no** |

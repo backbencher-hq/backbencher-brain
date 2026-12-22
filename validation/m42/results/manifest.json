@@ -26,7 +26,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+        "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
         "verifierCommand": "npx tsx script/m42/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 23,
@@ -84,7 +84,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "9f66e6ca8708190d156b78a786ed5d6ff6ab6fad",
+        "currentCommit": "e524427e68768ddc64590e9a7dcfccaefabbf4bc",
         "verifierCommand": "npx tsx script/m42/verify-rich-hover.ts",
         "evidenceFile": "H2.json",
         "passed": 82,
@@ -116,7 +116,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
+        "currentCommit": "231b7942a6e53513f110180a5a63c8060c8735a4",
         "verifierCommand": "npx tsx script/m42/verify-enrichment-surface.ts",
         "evidenceFile": "H3.json",
         "passed": 29,
@@ -148,7 +148,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
+        "currentCommit": "586e044f1eeb8c1e5837a3e908dd5dcf625f0cb4",
         "verifierCommand": "npx tsx script/m42/verify-hover-actions.ts",
         "evidenceFile": "H4.json",
         "passed": 35,
@@ -180,7 +180,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
+        "currentCommit": "231b7942a6e53513f110180a5a63c8060c8735a4",
         "verifierCommand": "npx tsx script/m42/verify-hub.ts",
         "evidenceFile": "H5.json",
         "passed": 43,
@@ -210,7 +210,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
+        "currentCommit": "586e044f1eeb8c1e5837a3e908dd5dcf625f0cb4",
         "verifierCommand": "npx tsx script/m42/verify-hub-navigation.ts",
         "evidenceFile": "H6.json",
         "passed": 46,
@@ -252,7 +252,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.207Z",
-    "contentSha256": "632b9ca687d10def86f6a0f392ad426d3b98cb52856fa257c32bff7f82fd7513"
+    "sealedAt": "2026-12-22T09:20:19.114Z",
+    "contentSha256": "25509a0439e4d8b929ac6e508432c8634ed729c006b6ddc4693384ac711571f2"
   }
 }

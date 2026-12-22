@@ -26,7 +26,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+        "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
         "verifierCommand": "npx tsx script/m44/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 24,
@@ -53,7 +53,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
+        "currentCommit": "231b7942a6e53513f110180a5a63c8060c8735a4",
         "verifierCommand": "npx tsx script/m44/verify-usages-groups.ts",
         "evidenceFile": "U1.json",
         "passed": 20,
@@ -83,7 +83,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
+        "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
         "verifierCommand": "npx tsx script/m44/verify-hub-list.ts",
         "evidenceFile": "U2.json",
         "passed": 41,
@@ -114,7 +114,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "d62e27e80b3f001fa9628c8b7cda2cea853935fc",
+        "currentCommit": "3cd17c2ffbff0e82d35d3c9ecad3fadedd7af78b",
         "verifierCommand": "npx tsx script/m44/verify-hub-tree.ts",
         "evidenceFile": "U3.json",
         "passed": 32,
@@ -142,7 +142,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
+        "currentCommit": "586e044f1eeb8c1e5837a3e908dd5dcf625f0cb4",
         "verifierCommand": "npx tsx script/m44/verify-legend.ts",
         "evidenceFile": "U4.json",
         "passed": 28,
@@ -171,7 +171,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
+        "currentCommit": "231b7942a6e53513f110180a5a63c8060c8735a4",
         "verifierCommand": "npx tsx script/m44/verify-impact-resolution.ts",
         "evidenceFile": "U5.json",
         "passed": 33,
@@ -211,7 +211,7 @@
         "negativeCases": 2,
         "inEditor": "E5 88/88 (E5-U6 click leg: declared surface + data landing + identity + legacy reveal floor)",
         "docs": "docs/m44/M44-MASTER-PLAN.md U6 decision",
-        "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
+        "currentCommit": "586e044f1eeb8c1e5837a3e908dd5dcf625f0cb4",
         "blockedReason": "The vscode command handler cannot execute headlessly; its wiring is pinned structurally (R3) and executed live by the E5 in-editor leg (click show-all-usages → native peek OR usages fallback, never a bare message)."
       }
     },
@@ -251,7 +251,7 @@
   "closedAt": "2026-09-09",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.697Z",
-    "contentSha256": "c557f9246d0a129e0d3dc1ba570f633bb0b2f5967fe6d6eb0a9f7183287baf71"
+    "sealedAt": "2026-12-22T09:20:18.561Z",
+    "contentSha256": "696b308cde2176f694871531aef4481a0d82789f462a12d686a27181d9a5a096"
   }
 }

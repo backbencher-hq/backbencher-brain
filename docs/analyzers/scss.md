@@ -1258,7 +1258,7 @@ claim than the instrument behind that row.
 - **census**: `script/m14/tmp/scss-analyzer-census.ts` →
   `validation/m14/results/archive/scss-analyzer-census.json`.
 - **firing check**: `npx tsx script/m14/firing-check.ts --files 120 scss` → **`7/10` fired,
-  **2,236** edges, 120/120 files, degraded 0**, exit 0. **RE-MEASURED 2026-12-02 at `cd2ff1ee2`,
+  **2,236** edges, 120/120 files, degraded 0**, exit 0. **RE-MEASURED 2026-12-02 at `84256b5fc`,
   twice, byte-identical (`7/10 · 2,236 · 0` both runs)**, so this number is stable rather than
   a spread. The figure this line previously carried — 2,245 — is **superseded by 2,236**; the
   nine-edge difference is small enough to have gone unexamined, and a number nobody re-derives
@@ -1998,7 +1998,7 @@ in code that had already been committed:
 ## The incoming/ambiguity question, measured (round: scoping, not coverage)
 
 The incoming sweep `validation/m14/measurements/incoming-whole.tsv` records one row per lane,
-with its window and the command that re-derives it. **RE-MEASURED 2026-12-02 at `cd2ff1ee2`:
+with its window and the command that re-derives it. **RE-MEASURED 2026-12-02 at `84256b5fc`:
 this lane's row is `scss  600  10  0  285  3700  4433`** — ten types firing, **zero** ambiguous,
 285 unresolved over 3,700 edges at the same 600-file window.
 
@@ -2028,7 +2028,7 @@ admitted population, not on this window, and they are stated separately rather t
 | in-window edges | **3,700** (was 3,521 — corrected 2026-12-02; see the note under this table) |
 
 **CORRECTION 2026-12-02 — the in-window edge count is 3,700, not 3,521.** Measured at
-`cd2ff1ee2` with `npx tsx script/m14/incoming-gate.ts scss scss 600`, and again with `--index`,
+`84256b5fc` with `npx tsx script/m14/incoming-gate.ts scss scss 600`, and again with `--index`,
 which returns the same 3,700 — so this is not the per-file-vs-index scope difference that
 separates other lanes' arms. 3,521 could not be reproduced by any invocation, and the row above
 it (`scss 600 8 0 1,185`) was likewise unreproducible. Both are corrected here rather than

@@ -29,7 +29,7 @@
     },
     "generator": "script/m14/vue-declaration.ts",
     "postFixPopulations": {
-      "note": "THE RENDERS FIX MOVED THE POPULATION. The PascalCase-builtin fix (commit a4b3fec85, 2026-12-02) removed 4 fabricated rows, so every whole-population total measured AFTER it is 4 lower than the pre-fix arm. Every count quoted must name which side of the fix it came from.",
+      "note": "THE RENDERS FIX MOVED THE POPULATION. The PascalCase-builtin fix (commit 90cc01864, 2026-12-02) removed 4 fabricated rows, so every whole-population total measured AFTER it is 4 lower than the pre-fix arm. Every count quoted must name which side of the fix it came from.",
       "preFix": {
         "digest": "sha256:92f9f25f6308472e",
         "total": 24926,
@@ -40,7 +40,7 @@
         "digest": "sha256:a0dbae823d564e4a",
         "total": 24922,
         "renders": 2257,
-        "artifact": "re-measured after a4b3fec85; see VUE-REVIEW-2026-12-02.md"
+        "artifact": "re-measured after 90cc01864; see VUE-REVIEW-2026-12-02.md"
       },
       "delta": "-4 renders rows; the 4 were Vue's own PascalCase builtins (Transition) published as component renders"
     }

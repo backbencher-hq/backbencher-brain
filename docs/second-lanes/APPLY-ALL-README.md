@@ -2,8 +2,8 @@
 
 **Status: NOT APPLIED. Nothing under `src/` has been modified.**
 **Artifact:** `docs/second-lanes/APPLY-ALL-indexer-plumbing.patch` · 3 files · 24 hunks · 25 edit points
-**Built against:** `3ce505e` (`parallel-indexer.ts`, `import-resolution.ts` and
-`strict-absent-contradiction-restore.ts` are byte-identical at `e181e7e`, so the context still holds)
+**Built against:** `c4d697d` (`parallel-indexer.ts`, `import-resolution.ts` and
+`strict-absent-contradiction-restore.ts` are byte-identical at `80a97aa`, so the context still holds)
 **Regenerate:** `python3 validation/second-lanes/instrument/build-apply-all.py`
 
 Seven defects (six plus 4b) were proven across six documents, each with its own falsifier, and none could land because

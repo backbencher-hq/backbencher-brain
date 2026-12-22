@@ -1,4 +1,4 @@
-# baseline run WITH BB_DATA_DIR=<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata — snapshot 6743236de67c513dfda9e2a82fc94cf6bd8d802c (git archive, pre-fix)
+# baseline run WITH BB_DATA_DIR=<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata — snapshot bf9a5623677c54a9e5bddbc969e82bf2d27c48ef (git archive, pre-fix)
 # started 2026-11-19T00:18:17Z
 label	exit	cmd
 edit-rename	0	npx tsx script/m13/verify-edit-rename.ts

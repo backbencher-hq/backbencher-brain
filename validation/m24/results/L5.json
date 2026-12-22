@@ -2,7 +2,7 @@
   "issue": "494",
   "code": "L5",
   "status": "verified",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "sourceFingerprint": "9d7a3ed7bbf29e3beb4cf7fff5f8e571897c81a3958dfa5bd465c455d56d9d37",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -42,7 +42,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.467Z",
-    "contentSha256": "a9c6ca7d2396f71ac0027134bf8c8c7b172de699080067ff551451c701a70aec"
+    "sealedAt": "2026-12-22T09:20:18.357Z",
+    "contentSha256": "d44c6afed3ef1be1a9bf5987e3ae248b4d15ac26f5ed6bfc90b109542f4de133"
   }
 }

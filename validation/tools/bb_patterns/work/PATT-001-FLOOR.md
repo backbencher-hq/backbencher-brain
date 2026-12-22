@@ -112,7 +112,7 @@ SchemaIncompatibleError: … was written by an older bb build … Missing from t
 brain_relationship.binding_quality. Read tools cannot migrate a read-only index.
 ```
 
-`binding_quality` was added by another lane (`4ce02adec` EN-4) after the SampleApp index
+`binding_quality` was added by another lane (`6f3496ab9` EN-4) after the SampleApp index
 was built. **A read tool cannot migrate it** and `~/.bb` is read-only for this lane, so
 PATT-001's 13.9 s figure cannot be re-verified against the corpus it was measured on
 until the index is rebuilt or migrated at integration.
@@ -145,7 +145,7 @@ breakdown is reproducible without the corpus.
 
 ## Update 2026-12-09 04:07 — RE-MEASURED on the restored index
 
-The schema blocker above was cleared by another lane (`1c220d4f9`). The SampleApp index
+The schema blocker above was cleared by another lane (`13c0752c1`). The SampleApp index
 reads again and the row is measurable:
 
 | run | wall (limit:2, default budget) | census |

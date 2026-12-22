@@ -7635,7 +7635,7 @@ export const MUTANTS: Mutant[] = [
     id: "scala/drop-keywordless-abstract-impl",
     language: "scala",
     defectClass: "relationship-loss",
-    description: "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins. REKEYED for SDJ-14 (f92bffe72): the target is the member NAME and the owner lives in metadata.declaringType, so the dotted filter `target === \"BaseTrait.value\"` STOPPED MATCHING and this mutant SURVIVED (0 -> 0) — the trap this file's own header warns about. Keying on the bare target plus declaringType restores what it was written to prove.",
+    description: "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins. REKEYED for SDJ-14 (38d62f677): the target is the member NAME and the owner lives in metadata.declaringType, so the dotted filter `target === \"BaseTrait.value\"` STOPPED MATCHING and this mutant SURVIVED (0 -> 0) — the trap this file's own header warns about. Keying on the bare target plus declaringType restores what it was written to prove.",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) =>
       !((x.type === "overrides" && (x.source === "ImplA.value" || x.source === "ImplB.value") && x.target === "value" && x.metadata?.declaringType === "BaseTrait"))) }),
   },
@@ -7643,7 +7643,7 @@ export const MUTANTS: Mutant[] = [
     id: "scala/first-supertype-guess-override",
     language: "scala",
     defectClass: "fabrication",
-    description: "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin. REKEYED for SDJ-14 (f92bffe72): the injected row now spells the TARGET as the member name with declaringType Mid, because the fixture's forbid is stated on (target, meta.declaringType) — injecting the old dotted target would be a row no fixture could forbid, so it SURVIVED (0 -> 0) and proved nothing.",
+    description: "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin. REKEYED for SDJ-14 (38d62f677): the injected row now spells the TARGET as the member name with declaringType Mid, because the fixture's forbid is stated on (target, meta.declaringType) — injecting the old dotted target would be a row no fixture could forbid, so it SURVIVED (0 -> 0) and proved nothing.",
     transform: r => ({ ...r, relationships: [
       ...(r.relationships ?? []),
       { type: "overrides", source: "ImplB.doubled", target: "doubled", fromSymbol: "ImplB.doubled", toSymbol: "doubled", confidence: 0.5, metadata: { isOverride: true, overrideParent: "Mid", declaringType: "Mid", reasonCode: "first-supertype-guess", evidenceClass: "inferred" } },
@@ -12247,14 +12247,14 @@ export const MUTANTS: Mutant[] = [
     id: "swift/guess-at-verified-confidence",
     language: "swift",
     defectClass: "confidence-corruption",
-    description: "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin. THE FILTER KEYS ON THE TARGET'S REAL SPELLING: `Owner.member` never matched after 520905877 made the target the bare declared member name, so this mutant SURVIVED (0 -> 0 failures) and proved nothing. Keying on `metadata.overriddenOwner` + the bare target is the identity that still holds.",
+    description: "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin. THE FILTER KEYS ON THE TARGET'S REAL SPELLING: `Owner.member` never matched after 5e331519a made the target the bare declared member name, so this mutant SURVIVED (0 -> 0 failures) and proved nothing. Keying on `metadata.overriddenOwner` + the bare target is the identity that still holds.",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => (x.type === "overrides" && x.source === "AuditService.handle" && x.target === "handle" && x.metadata?.overriddenOwner === "ExternalBase" ? { ...x, confidence: 1, metadata: { ...(x.metadata ?? {}), reasonCode: undefined, evidenceClass: "structural" } } : x)) }),
   },
   {
     id: "swift/drop-external-override-guess",
     language: "swift",
     defectClass: "relationship-loss",
-    description: "M37.10 regression: drops the external-base guess entirely — swift external-override pin. Same spelling trap as the mutant above: the dotted target stopped matching at 520905877 and this SURVIVED. Now keys on the bare target plus metadata.overriddenOwner.",
+    description: "M37.10 regression: drops the external-base guess entirely — swift external-override pin. Same spelling trap as the mutant above: the dotted target stopped matching at 5e331519a and this SURVIVED. Now keys on the bare target plus metadata.overriddenOwner.",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(x.type === "overrides" && x.source === "AuditService.handle" && x.target === "handle" && x.metadata?.overriddenOwner === "ExternalBase")) }),
   },
   {

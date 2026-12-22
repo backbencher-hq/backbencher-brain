@@ -6,7 +6,7 @@ Date: 2026-12-14. Store: `.tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82
 ## 1. The denominator is the instrument's, not a hand-rolled SQL count
 
 Typescript's row as reported by `script/m14/axis-b-type-coverage.ts` (the canonical instrument,
-post-`9d7540fa3` which merged file-level rows):
+post-`51fb77a65` which merged file-level rows):
 
 ```
 typescript  edges 1,717,408  resolved 1,427,621 (87.7%)  external 89,439  by-design 193,401  GAP 6,947

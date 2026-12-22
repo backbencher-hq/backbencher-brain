@@ -45,7 +45,7 @@ A full review before this release found six per-analyzer gates red at HEAD that 
 v0.2.3. None of the six was reachable from `verify:fast`, `npm test` or CI — they could only be run
 by hand, and nobody had. Five of them asserted a superseded `overrides` shape: the analyzers had
 moved the target to the member's own name with the declaring type in metadata (the rule
-`c2c7fb462` established, which twelve lanes ship), and the gates still expected `Owner.method`.
+`32777d6a1` established, which twelve lanes ship), and the gates still expected `Owner.method`.
 Corrected to the ruled shape, each still naming the owner so the base class is still checked.
 
 Reconciling them found two real analyzer defects, fixed here rather than asserted away:

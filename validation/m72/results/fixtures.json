@@ -2,7 +2,7 @@
   "probe": "m72-security-fixtures",
   "what": "per-language fixture oracle: README `Expected lead: <vulnerability> rule=<rule id>` vs the real analyzeSymbol over vulnerable/clean/sanitized fixtures (whole-file body)",
   "generatedAt": "2026-12-12T00:05:43.839Z",
-  "head": "ea5a58e6c70bd8db5bd4d3a4ee392e62b8f6dd95",
+  "head": "0e2cf793f772861c6812e16a146525b230e6bacc",
   "command": "npx tsx script/m72/verify-security-fixtures.ts",
   "languages": 0,
   "registryCounts": {

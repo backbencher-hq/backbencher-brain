@@ -1,11 +1,11 @@
 # ask4 lane — nothing in flight.
 # Every change is committed and tracked:
-#   a0437fe13  src/intelligence/search/quick-answer.ts          (ASK-010 guard)
-#   e9b9b6b9a  src/intelligence/search/semantic-search.ts       (ASK-016 env-gated, OFF by default)
-#   5c09cc196  validation/tools/bb_ask/work/QUALITY-REMEASURED.md + REMEASURE-remeasured.json + quality-remeasure.mts
-#   f1628b95f  validation/tools/bb_ask/work/ASK-015-scan-window.md
-#   e9b9b6b9a  validation/tools/bb_ask/work/ASK-016-four-config.md + FOUR-CONFIG*.json + quality-4config.mts
-#   5557c1633  validation/tools/bb_ask/work/DONE-CRITERIA.md
-#   c6db663f0 / 99b13a1af / 104a61452  docs/TOOLS-LEDGER.md (§2.2 ASK-013 / ASK-010 / ASK-016)
+#   58d816d5e  src/intelligence/search/quick-answer.ts          (ASK-010 guard)
+#   be90059f7  src/intelligence/search/semantic-search.ts       (ASK-016 env-gated, OFF by default)
+#   0b5d44f8a  validation/tools/bb_ask/work/QUALITY-REMEASURED.md + REMEASURE-remeasured.json + quality-remeasure.mts
+#   984292a17  validation/tools/bb_ask/work/ASK-015-scan-window.md
+#   be90059f7  validation/tools/bb_ask/work/ASK-016-four-config.md + FOUR-CONFIG*.json + quality-4config.mts
+#   1e004043f  validation/tools/bb_ask/work/DONE-CRITERIA.md
+#   d1ae32444 / 3957da011 / 9dbfe5e65  docs/TOOLS-LEDGER.md (§2.2 ASK-013 / ASK-010 / ASK-016)
 # No uncommitted work exists for this lane. Working-tree modifications under src/ast/ and
 # src/brain/ belong to idx1 and other lanes, not to bb_ask.

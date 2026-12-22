@@ -211,7 +211,7 @@ references 37) and **1** (+383 rows the auditor cannot decide per file, reported
 **The arm after CLJ-D98/D99.** On the same 382-file corpus the two fixes are worth **GAP 458 → 306** in a store,
 with the census still closing at zero unexplained (`resolver-miss-bare-call` 289 · `resolver-miss-bare-interop-member` 8 ·
 `resolver-miss-bare-interop` 4 · `target-symbol-not-stored` 3 · `imported-class-heritage` 2 — the 2 are rows a store
-indexed *before* the fix still carries) — `validation/second-lanes/clojure/p1-census-after.txt`, committed as `70b9c34c9`.
+indexed *before* the fix still carries) — `validation/second-lanes/clojure/p1-census-after.txt`, committed as `684772153`.
 Coverage reads **54.2 % RAW (denominator 42,602) · 85.0 % net of external (15,408 set aside)**. The rows still in GAP are
 named, not laundered: 289 bare calls are a resolution gap routed R-2, 12 interop rows have **no proof available** to a
 one-file analyzer, and 3 are a storage gap routed R-1.
@@ -328,7 +328,7 @@ spelling (CLJ-D73) a map seek rather than a scan. Measured over the census popul
 ## Regex inventory
 
 **One regex literal remains in the file, it is pre-policy and ALLOWED, and ZERO were added after the clean
-point.** The one addition criterion 5 ever had against this lane (`/[\[\]\s]/`) was **REMOVED in `6c289f40d`**
+point.** The one addition criterion 5 ever had against this lane (`/[\[\]\s]/`) was **REMOVED in `4d15548fc`**
 and replaced by the lane's own `isPublishableName` character scan — the guard and its replacement are recorded
 below, because a page that still described the old guard would be the exact staleness this lane has been burned
 by.
@@ -343,15 +343,15 @@ with strings, comments and character-array text masked out).
 
 | literal | site | added by | status |
 |---|---|---|---|
-| `/^[A-Z]/` | L3384, the CLJ-D71 alias-table class test | pre-dates the no-regex policy | **ALLOWED, not an addition** — present at the clean point `ea1742a11` (the commit that removed the lane's five literals), re-verified there with `git show ea1742a11:…` |
-| ~~`/[\[\]\s]/`~~ | was L1383, the CLJ-D87-C libspec shape guard | `6416c2ab3` (2026-12-13) | **REMOVED — `6c289f40d`.** The guard is now `if (!isPublishableName(libName) \|\| libName.includes(":")) return`, i.e. the lane's ONE existing character-scan definition of "a name may not contain these characters" (it rejects whitespace and every reader-terminating character, which includes `[` and `]`), plus a separate `:` test because `:` is not a reader-terminating character. Criterion 5 is therefore **MET: 0 regex constructs added after the clean point**. |
+| `/^[A-Z]/` | L3384, the CLJ-D71 alias-table class test | pre-dates the no-regex policy | **ALLOWED, not an addition** — present at the clean point `b1c631f94` (the commit that removed the lane's five literals), re-verified there with `git show b1c631f94:…` |
+| ~~`/[\[\]\s]/`~~ | was L1383, the CLJ-D87-C libspec shape guard | `827894d1b` (2026-12-13) | **REMOVED — `4d15548fc`.** The guard is now `if (!isPublishableName(libName) \|\| libName.includes(":")) return`, i.e. the lane's ONE existing character-scan definition of "a name may not contain these characters" (it rejects whitespace and every reader-terminating character, which includes `[` and `]`), plus a separate `:` test because `:` is not a reader-terminating character. Criterion 5 is therefore **MET: 0 regex constructs added after the clean point**. |
 
 Everything the earlier waves removed stays removed and the record is kept because the instrument is the point:
 the CLJ-D70 class table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once — the `/[A-Z]/` at L3384 is
 the survivor, not a new one) and condition F of the completion gate fails on a single one. Their replacements
 are `lastSegmentOf` / `startsUppercase` character scans, and the equivalence is stated by population rather
 than by inspection — `clojure/class-import-census.ts` still reports exactly 470 class rows over 646 files
-before and after. `/\\.clj[sc]$/i` became `isCljsDialectFile` in `ea1742a11`. The three historical regexes
+before and after. `/\\.clj[sc]$/i` became `isCljsDialectFile` in `b1c631f94`. The three historical regexes
 (`/\.$/`, the ctor test, `/^%(\d+|&)?$/`) are gone with inline equivalence arguments, and the two
 string-surgery helpers (`carriesPrivateToken`, `splitOnNamespaceSeparators`) are character scans whose
 equivalence proofs live beside them.

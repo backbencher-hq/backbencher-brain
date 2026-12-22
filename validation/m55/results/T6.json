@@ -13,7 +13,7 @@
     "caught": 8
   },
   "anchorDrift": 0,
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-type-inference.ts",
   "evidenceFile": "T6.json",
@@ -403,7 +403,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.292Z",
-    "contentSha256": "d083d4ca1040b359cc8da11a877397e7f4a7dec79de1ebe2e513dedac96b1101"
+    "sealedAt": "2026-12-22T09:20:19.213Z",
+    "contentSha256": "c51103c45cfb1a63670a67b3ad2d236ae20585a93d2a2321d1c24cb7aa1dcfb2"
   }
 }

@@ -1,6 +1,6 @@
 # Lead verification pass — independent ground truth for the 12 claims
 
-Lead, 2026-11-18, HEAD `9281e9b07` / bb 0.1.6. Every row below was run by the Lead (not only by a
+Lead, 2026-11-18, HEAD `f7784d07a` / bb 0.1.6. Every row below was run by the Lead (not only by a
 lane) against the bettercap index `4c7590f1…`, read-only (`node bin/bb tool … --dir
 <corpus-root>/bettercap`; DB reads `sqlite3 -readonly`). Lane findings then went deeper; this page
 records the Lead's own reproduction so no verdict rests on a single teammate.

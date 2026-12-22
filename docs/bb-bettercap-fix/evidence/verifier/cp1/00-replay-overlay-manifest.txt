@@ -1,6 +1,6 @@
 # pre-fix replay overlay — gates copied from main tree into .tools/verifier/pre-fix at same repo-relative paths
 # timestamp 2026-11-19T04:06:52Z
-# HEAD 6743236de67c513dfda9e2a82fc94cf6bd8d802c
+# HEAD bf9a5623677c54a9e5bddbc969e82bf2d27c48ef
 ac9f709d960362f78d8b69e5082e2c5fb91ca3cc920020c3635f1e589579dad6  script/m71/verify-refactor-safety.ts
 ba3d74437015658caa1d1580815f8e2e8cb05d433ce17289712a06cc14b464ee  script/m57/verify-p02-name-binding.ts
 99c704d0aa05449017762ced59c60c05e96dcd4880855ecad85e61d601107376  script/verify-test-intel.ts

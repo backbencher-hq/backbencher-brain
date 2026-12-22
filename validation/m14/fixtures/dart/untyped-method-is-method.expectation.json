@@ -157,14 +157,14 @@
   ],
   "expectSymbolCount": [
     {
-      "comment": "RealOwner declares five constructors \u2014 `RealOwner()`, `RealOwner.named(int)`, the redirecting factory, `const RealOwner.constant()`, and `new()`. The `.new` spelling is a REAL constructor: `new` is not the owner name, so a name-equality test without the `new` clause deletes a constructor the corpus really contains (ServerSetClientCapabilitiesHandler.new, SuggestionCollector.new, LoadedLibrariesImpl.new). NAMES since 2026-12-13 (commit 24582576e): the unnamed one is still `constructor`; the named ones publish their REAL segment (named / redirect / constant / new) so a call to `RealOwner.named(1)` can bind \u2014 before that commit all five published as `constructor`.",
+      "comment": "RealOwner declares five constructors \u2014 `RealOwner()`, `RealOwner.named(int)`, the redirecting factory, `const RealOwner.constant()`, and `new()`. The `.new` spelling is a REAL constructor: `new` is not the owner name, so a name-equality test without the `new` clause deletes a constructor the corpus really contains (ServerSetClientCapabilitiesHandler.new, SuggestionCollector.new, LoadedLibrariesImpl.new). NAMES since 2026-12-13 (commit 4b9bfac71): the unnamed one is still `constructor`; the named ones publish their REAL segment (named / redirect / constant / new) so a call to `RealOwner.named(1)` can bind \u2014 before that commit all five published as `constructor`.",
       "name": "constructor",
       "kind": "constructor",
       "ownerName": "RealOwner",
       "equals": 1
     },
     {
-      "comment": "Six constructors in total, now counted PER NAME rather than by kind: before 2026-12-13 every one of them was named `constructor` (6), which is the collapse commit 24582576e fixed. Post-fix population: `constructor` x2 (RealOwner's unnamed + G's), `named` x1, `redirect` x1, `constant` x1, `new` x1 = 6. The population is what the defect moved \u2014 before DARTD22 this file published 10 constructor symbols, five of which were untyped methods.",
+      "comment": "Six constructors in total, now counted PER NAME rather than by kind: before 2026-12-13 every one of them was named `constructor` (6), which is the collapse commit 4b9bfac71 fixed. Post-fix population: `constructor` x2 (RealOwner's unnamed + G's), `named` x1, `redirect` x1, `constant` x1, `new` x1 = 6. The population is what the defect moved \u2014 before DARTD22 this file published 10 constructor symbols, five of which were untyped methods.",
       "name": "constructor",
       "kind": "constructor",
       "equals": 2

@@ -1,6 +1,6 @@
 # ISSUE-07 — `bb_doc` symbol mode documents an ambiguous-name UNION as one subject (`Session`)
 
-Lane: retrieval. Date: 2026-11-18. Product: bb 0.1.6, HEAD `9281e9b07804c51dce2eb78391a7866343154392`
+Lane: retrieval. Date: 2026-11-18. Product: bb 0.1.6, HEAD `f7784d07a1632d610b4bdf603c5d103b7a415e13`
 (subject `Release 0.1.6: five analyzers, one graph`), CLI `node bin/bb`. Specimen: bettercap,
 projectId `4c7590f1cba319aac298a50453c0ec440f2dc857` (never reindexed, read-only).
 
@@ -236,4 +236,4 @@ analyzer — it is `bb_doc`'s ambiguity handling. It also exists for ambiguous n
 - `docs/bb-bettercap-triage/evidence/retrieval/07-generality-workspace-doc-Session.json`,
   `07-generality-workspace-symbol-Session.json`
 
-bb 0.1.6 · HEAD `9281e9b07` · 2026-11-18.
+bb 0.1.6 · HEAD `f7784d07a` · 2026-11-18.

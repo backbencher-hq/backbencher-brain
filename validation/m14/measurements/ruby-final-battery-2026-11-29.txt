@@ -1,5 +1,5 @@
 RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6 close, RUBY-D28 included)
-commit e2d7c6348
+commit ca8d601be
 
 == 1. FIXTURES ==
 summary: {"ruby":{"pass":26,"fail":0}}

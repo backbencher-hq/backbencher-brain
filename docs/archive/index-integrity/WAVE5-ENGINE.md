@@ -1,6 +1,6 @@
 # WAVE5 — ENGINE: do the retrieval engine's declared facts describe the code that emits them?
 
-Standing reviewer lane (task-28). Measured 2026-12-04 on branch `main` at HEAD `731b84149`.
+Standing reviewer lane (task-28). Measured 2026-12-04 on branch `main` at HEAD `92ce6c5c0`.
 Working tree: `<corpus-root>/mcp/backbencher-brain`.
 
 Scope: **the retrieval engine** — `src/intelligence/search/{semantic-search,quick-answer,content-search}.ts`,

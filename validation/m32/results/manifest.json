@@ -51,7 +51,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-governance.ts",
         "evidenceFile": "G1.json",
         "generatedAt": "2026-12-20T22:40:02.697Z",
@@ -80,7 +80,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-smoke.ts",
         "evidenceFile": "SM1.json",
         "generatedAt": "2026-12-20T22:40:19.114Z",
@@ -107,7 +107,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-setup-show.ts",
         "evidenceFile": "S1.json",
         "generatedAt": "2026-12-20T22:40:24.890Z",
@@ -134,7 +134,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-doctor.ts",
         "evidenceFile": "S2.json",
         "generatedAt": "2026-12-20T22:40:32.874Z",
@@ -161,7 +161,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-doctor-fix.ts",
         "evidenceFile": "S3.json",
         "generatedAt": "2026-12-20T22:41:01.481Z",
@@ -188,7 +188,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-honesty-docs.ts",
         "evidenceFile": "H1.json",
         "generatedAt": "2026-12-20T22:41:06.189Z",
@@ -216,7 +216,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
+        "currentCommit": "beaad9af03ebb1aae86d238399e06f0228cd46da",
         "verifierCommand": "npx tsx script/m32/verify-closure.ts",
         "evidenceFile": "X1.json",
         "generatedAt": "2026-12-18T10:47:56.307Z",
@@ -230,7 +230,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.154Z",
-    "contentSha256": "59f96551bbf804ced958946c15b3cb96eb9322b9322564250b2d52bf17f1dd0c"
+    "sealedAt": "2026-12-22T09:20:19.057Z",
+    "contentSha256": "2647c7fdd4a1c2cd21a2c2aaf30bdcb62591a766751aca0784819eff1bf9ff82"
   }
 }

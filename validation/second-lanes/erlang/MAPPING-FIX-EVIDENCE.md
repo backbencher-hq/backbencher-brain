@@ -14,7 +14,7 @@ corpus <corpus-root>/bb_tests/repositories/rebar3
 
 | baseline | when | DECIDED | WRONG | wrong-rate | WITHDRAWN | ARM 1 | ARM 2 | ARM 3 | ARM 4 |
 |---|---|---|---|---|---|---|---|---|---|
-| `db5721e96` (file-wide name fallback) | superseded | 8,709 | 46 | 0.528% | 5,478 | 0 ABSENT | 1,110 decided (45 miss + 1 wrong + 1,064 ok) | 7,599 decided / 0 | 1 |
+| `4cd82f546` (file-wide name fallback) | superseded | 8,709 | 46 | 0.528% | 5,478 | 0 ABSENT | 1,110 decided (45 miss + 1 wrong + 1,064 ok) | 7,599 decided / 0 | 1 |
 | **strict same-line mapping (committed)** | **now** | **8,716** | **73** | **0.838%** | **5,456** | 0 ABSENT | 1,132 decided (73 not bound: 15 row-unbound + 58 no-row; 0 wrong target) | 7,584 decided / 0 | 1 |
 
 Both are after the lead's withdrawn-denominator fix (`a2++` ran at the call site before `scoreCall`;

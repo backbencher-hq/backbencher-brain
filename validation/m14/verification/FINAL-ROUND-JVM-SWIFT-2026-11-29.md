@@ -119,7 +119,7 @@ gate.
 | --- | --- | --- | --- |
 | java | 33,720 | 33,720 (**100%**) | yes |
 | python | 33,541 | 33,541 (**100%**) | yes |
-| **groovy** | 5,863 | 5,863 (**100%**) | **yes — commit `c2c7fb462`, 2026-10-12** |
+| **groovy** | 5,863 | 5,863 (**100%**) | **yes — commit `32777d6a1`, 2026-10-12** |
 | csharp | 14,514 | 14,514 | yes |
 | **scala** | 15,601 | **0** | **no** |
 | **kotlin** | 5,101 | **7** | **no** |
@@ -128,7 +128,7 @@ gate.
 `src/ast/override-context.ts:175` documents the whole finding: *"across javascript (1,012 edges), python
 (3,433) and java (4,728), 100% of `overrides` targets are dotted `Owner.member` … and 100% classify as
 `unresolved` … A naming problem, not a mechanism problem."* `localEdgeName` strips the owner and keeps
-the leaf, carrying the owner in `metadata.declaringType`. Commit `c2c7fb462` — *"fix(overrides,cpp,perl,
+the leaf, carrying the owner in `metadata.declaringType`. Commit `32777d6a1` — *"fix(overrides,cpp,perl,
 groovy): the leaf spelling in three more lanes, WITH the owner carried in metadata"* — applied it to
 groovy, cpp and perl. **scala, kotlin and swift were never in that commit**, and they still spell the
 target `${owner}.${name}`:
@@ -251,17 +251,17 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 
 | change | commit | verified by |
 | --- | --- | --- |
-| scala overrides leaf: **0 → 1,415/1,415**, total unresolved −1,406 on the 729-file arm, red-proved by reverting only the analyzer | `f92bffe72` | Lead, same-invocation before/after; fixtures 84/84 both ways |
-| swift overrides leaf + owner to `metadata.overriddenOwner`, red-proved (fixture fails 21/22 dotted, 22/22 fixed) | `520905877` | Lead, `run-fixtures --lang swift` = 22/22 |
-| swift doc: contradiction gone, 2 duplicate families consolidated, 3 template sections added, digest recorded | `cafe97e67` | Lead, sign-off gate: 11/11 · 0 dup · digest ok |
-| marker table prints the `type` column its header promised — unblocked every merge's wall table | `ce3454885` | Lead, 0/2 rows parsed before vs 2/2 after |
-| sign-off arbiter + this rubric | `ce3454885` | self-test 7/7 arms |
-| four lanes' evidence preserved across OOM deaths | `16a53911e` | Lead, artifacts in tree |
-| groovy writer+merge: the two channels must agree (rules ⊆ ambiguous+unresolved), a parser that matches nothing must REFUSE, bun-only ROOT fixed, digest recorded | `9437d4755` | Lead, `--self-test` = **5/5 arms**, incl. the committed 5,863-vs-0 shape firing |
-| scala's SDJ-14 mutant + swift's two rekeyed mutants, both proven | `467efcbda` | Lead, `--lang scala` **48/48**, `--lang swift` **71/71** |
-| swift: receiver typing (the receiver's declared type, with four refusals + a conflict-withdraws rule) | `de9e40458` | Played forward honestly — but its "cannot move a count" claim was WRONG (§10.1) |
-| swift: the base-kind presumption disclosed — 452 of 1,336 `extends` edges were PROTOCOL types wearing the superclass label at confidence 1.0 | `515bfd950` | Lead: signoff PASS, fixtures 24/24, mutants **75/75** |
-| groovy: the page claimed a differential pass its OWN cited artifact denies (TP 111 / FP 78 / FN 19, precision 0.587, `passed: false`) | `b88781c18` | Lead, read the artifact directly |
+| scala overrides leaf: **0 → 1,415/1,415**, total unresolved −1,406 on the 729-file arm, red-proved by reverting only the analyzer | `38d62f677` | Lead, same-invocation before/after; fixtures 84/84 both ways |
+| swift overrides leaf + owner to `metadata.overriddenOwner`, red-proved (fixture fails 21/22 dotted, 22/22 fixed) | `5e331519a` | Lead, `run-fixtures --lang swift` = 22/22 |
+| swift doc: contradiction gone, 2 duplicate families consolidated, 3 template sections added, digest recorded | `050d095af` | Lead, sign-off gate: 11/11 · 0 dup · digest ok |
+| marker table prints the `type` column its header promised — unblocked every merge's wall table | `8567f778c` | Lead, 0/2 rows parsed before vs 2/2 after |
+| sign-off arbiter + this rubric | `8567f778c` | self-test 7/7 arms |
+| four lanes' evidence preserved across OOM deaths | `9fdcf9b78` | Lead, artifacts in tree |
+| groovy writer+merge: the two channels must agree (rules ⊆ ambiguous+unresolved), a parser that matches nothing must REFUSE, bun-only ROOT fixed, digest recorded | `e25f88822` | Lead, `--self-test` = **5/5 arms**, incl. the committed 5,863-vs-0 shape firing |
+| scala's SDJ-14 mutant + swift's two rekeyed mutants, both proven | `c851735dc` | Lead, `--lang scala` **48/48**, `--lang swift` **71/71** |
+| swift: receiver typing (the receiver's declared type, with four refusals + a conflict-withdraws rule) | `a4dfde12d` | Played forward honestly — but its "cannot move a count" claim was WRONG (§10.1) |
+| swift: the base-kind presumption disclosed — 452 of 1,336 `extends` edges were PROTOCOL types wearing the superclass label at confidence 1.0 | `e474bbc86` | Lead: signoff PASS, fixtures 24/24, mutants **75/75** |
+| groovy: the page claimed a differential pass its OWN cited artifact denies (TP 111 / FP 78 / FN 19, precision 0.587, `passed: false`) | `a73a74965` | Lead, read the artifact directly |
 
 ### 6.2 Known-open, and who owns each
 
@@ -353,7 +353,7 @@ yaml            32 /       0     0.0%
 Nothing sits between 0.6% and 94.6%. A lane is either publishing bare leaves (≈100%) or dotted
 `Owner.member` targets (≈0%). **Seven lanes are on the wrong side; four of them are in this round or
 adjacent to it, and the remedy already exists and has shipped twice**: `localEdgeName()` in
-`src/ast/override-context.ts:175`, commit `c2c7fb462` (2026-10-12) for cpp/perl/groovy and the older
+`src/ast/override-context.ts:175`, commit `32777d6a1` (2026-10-12) for cpp/perl/groovy and the older
 java/csharp/python/rust wave.
 
 **Total recoverable across the fleet: 24,744 edges** (`scala 15,601 · kotlin 5,094 · perl 1,410 ·
@@ -469,8 +469,8 @@ resolution rate over a mixed population without saying so.
 Swift measured 1,507 files / 14 repos at **149,952 edges** against the committed instrument's
 **139,595** on the same pinned revisions. Five types moved and five did not — which rules out a corpus
 change (that would move all ten). The moved five are the ones whose emission path changed in SHARED
-code after the instrument was written (`engine.ts`, 2026-11-25, `32e0faf1c`; `incoming-rule.ts`,
-2026-11-28, `290040973`).
+code after the instrument was written (`engine.ts`, 2026-11-25, `5bbc319ac`; `incoming-rule.ts`,
+2026-11-28, `f6670ab87`).
 
 ⇒ **The clause-1 "before" for swift is 80,502/149,952 = 53.7%, not the 49,501/139,595 = 35.5% in §3.2.**
 I am keeping both numbers visible rather than replacing one with the other, because the 35.5% is what
@@ -746,7 +746,7 @@ in HEAD**: `validation/m14/measurements/groovy-arm-closure-2026-10-22.json`, 8,1
 repos, coverage OK, closure "ADDS UP EXACTLY" per type, **27 wall classes**. That is why the D1 ruling
 drifted unobserved — nobody could re-run the instrument — and it is now re-derivable from committed
 chunks. The 27 classes are the first honest wall table this lane has had, because the gate's marker
-table never printed the type column its header promised (fixed in `ce3454885`).
+table never printed the type column its header promised (fixed in `8567f778c`).
 
 ---
 
@@ -798,7 +798,7 @@ from a lane volunteering a correction against its own credit.
 
 ### 15.3 D1b closed from both ends
 
-Your printer fix (`ce3454885`), groovy's merge refusal, and the writer reconciliation now agree: the
+Your printer fix (`8567f778c`), groovy's merge refusal, and the writer reconciliation now agree: the
 instrument regenerates, carries 27 wall classes / **26 rulings with a count, a population and a
 falsifier**, records the digest, and records **the corpus root the gate itself printed** rather than a
 default the merge assumed — *a rate is only comparable to another on the same root.* The pre-fix digest
@@ -1158,7 +1158,7 @@ swift-nio (554 files).**
 `hasGenerics` read `type_parameters`, but **no `SymbolKind.Type` symbol was ever published for `T` /
 `Element` / `K` / `V`**. Every `references`/`uses` edge naming one pointed at a declaration the store did
 not hold. Java measured **1,588** such rows (`real-java-analyzer.ts:6885`); scala moved **3,963 of a
-predicted 4,019 (98.6%)** with the identical fix (`2b0522b12`).
+predicted 4,019 (98.6%)** with the identical fix (`737da65c0`).
 
 ### 21.2 ★ The trap: `childForFieldName("name")` answers the BOUND on this grammar
 
@@ -1282,7 +1282,7 @@ bound-as-variable, and wildcard-fabricated.
 
 ### 22.6 A staging race, recorded because it will happen again
 
-This commit's content was swept into another lane's commit (`d6b23388a`, an elixir change) by a concurrent
+This commit's content was swept into another lane's commit (`39b84f1e9`, an elixir change) by a concurrent
 `git add` on a shared index. **Nothing was lost** — the files are in HEAD, verified by grep, and the fixtures
 and sign-off pass from HEAD — but the attribution is wrong and no future reader should trust commit
 boundaries in this repository as authorship boundaries. The mechanism is worth naming: explicit-path
@@ -1380,9 +1380,9 @@ Before this round, all four lanes carried `decorates: 0`. All four now emit it.
 
 | lane | before | after | proof |
 | --- | --- | --- | --- |
-| scala | 0 | **416** | `049ed17a9` (SDJ-20), cats-effect, 359 annotated declarations |
-| swift | 0 | **1,913** | `acdf3fb26`, alamofire; census 567 attribute occurrences / 11 names |
-| kotlin | 0 | **3,701** | `650c496a1` + `a9592da21`, Exposed 849 files |
+| scala | 0 | **416** | `2721995cd` (SDJ-20), cats-effect, 359 annotated declarations |
+| swift | 0 | **1,913** | `3902ac598`, alamofire; census 567 attribute occurrences / 11 names |
+| kotlin | 0 | **3,701** | `54b69454f` + `4ace5eea0`, Exposed 849 files |
 | groovy | 13,904 extOK | (already emitted) | the mechanism every other lane copied |
 
 **The diagnosis was identical in three lanes and it is the round's reusable sentence** (scala's words):
@@ -1485,7 +1485,7 @@ citation opportunity.
 - **A ruling re-ruled when its own falsifier had not fired.** KOTLIN-D1 ruled `decorates`
   EXCLUDED-ONTOLOGICAL because annotations are "passive metadata, published on the symbol, never as an
   edge" — which describes an *implementation*, not a language fact. Re-ruled to R3-implemented
-  (`87868f268`) with the old text kept under `coverage.superseded`. **The lesson: a ruling that rests on
+  (`c7a33ec13`) with the old text kept under `coverage.superseded`. **The lesson: a ruling that rests on
   "the analyzer does not emit this" is falsified the moment the payload exists and no edge does.**
 
 ### 24.7 A near-miss worth more than a win: the `def <T>` misparse (groovy)
@@ -1552,7 +1552,7 @@ The owner's word for it: **BOOM = this analyzer and its docs are done.** Said on
 status. What follows is the Lead's independent verification of each, run from HEAD rather than read from a
 report.
 
-### 26.1 swift — BOOM (`cae61fb25`)
+### 26.1 swift — BOOM (`82ff7d595`)
 
 ```
 fixtures 27/27 · mutants 78/78 caught · sign-off 11/11 · 0 dead · 0 dup · digest ok
@@ -1569,7 +1569,7 @@ grammar PASS refs=116 · fallback 0.000% on alamofire · extFAIL/bindFAIL/causeF
   is EXTERNAL.** 130 rows do not justify an instrument whose failure mode is certifying a project's own
   conforming type as external. **The 13-name list was DELETED rather than shelved**, so no half-finished
   claim can be shipped later by mistake.
-- **`extends` — closed as by-design.** The residual follows from `515bfd950`'s deliberate disposition: a
+- **`extends` — closed as by-design.** The residual follows from `e474bbc86`'s deliberate disposition: a
   Swift base that is neither declared nor a known protocol is **presumed a class and left UNRESOLVED**
   rather than guessed, and that choice is what bought **452 fabricated labels to zero**.
 
@@ -1578,7 +1578,7 @@ grammar PASS refs=116 · fallback 0.000% on alamofire · extFAIL/bindFAIL/causeF
 an instrument superseded by its own lane's arm, and swift was the first lane to write that disclosure down
 (`analyzerDigestNote`) instead of letting a stale file speak for it.
 
-### 26.2 scala — BOOM (`a429f705d`)
+### 26.2 scala — BOOM (`417c629f3`)
 
 ```
 fixtures 88/88 · mutants 50/50 caught · sign-off 11/11 · 0 dead · 0 dup · digest ok
@@ -1619,10 +1619,10 @@ reports**, because four of these lanes died a combined twenty-plus times and a r
 
 | lane | fixtures | mutants | sign-off | digest vs disk | grammar audit | fallback | BOOM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **scala** | 88/88 | 50/50 | 11/11 · 0/0 | `82d08f92…` ✓ | PASS refs=95 | 0.000% | `a429f705d` |
-| **kotlin** | 75/75 | 57/57 | 11/11 · 0/0 | `a9564e37…` ✓ | PASS refs=76 | 0.000% | `a4bf5aca9` |
-| **swift** | 27/27 | 78/78 | 11/11 · 0/0 | `976e6e84…` ✓ | PASS refs=116 | 0.000% | `cae61fb25` |
-| **groovy** | 86/86 | 82/82 | 11/11 · 0/0 | `8e0a15ed…` ✓ | PASS refs=79 | 0.000% | `ccbfd69fb` |
+| **scala** | 88/88 | 50/50 | 11/11 · 0/0 | `82d08f92…` ✓ | PASS refs=95 | 0.000% | `417c629f3` |
+| **kotlin** | 75/75 | 57/57 | 11/11 · 0/0 | `a9564e37…` ✓ | PASS refs=76 | 0.000% | `ec6e28ccd` |
+| **swift** | 27/27 | 78/78 | 11/11 · 0/0 | `976e6e84…` ✓ | PASS refs=116 | 0.000% | `82ff7d595` |
+| **groovy** | 86/86 | 82/82 | 11/11 · 0/0 | `8e0a15ed…` ✓ | PASS refs=79 | 0.000% | `1f9ea4a46` |
 
 **267 mutants, 267 caught, 0 survived — the gates can fail.** 0 dead citations, 0 duplicate headings, 0
 stale digests, and all four `analyzerDigest` values match the analyzer bytes on disk.
@@ -1778,7 +1778,7 @@ classes, and the classes are the finding:
 - **Fixed:** the probes cited from **source comments** are now tracked —
   `real-kotlin-analyzer.ts:1438` pointed at `.lead-probe/ann-shape.ts`, a scratch path, so *the code cited a
   file a checkout would not contain*. That is worse than no citation because it reads as proven. Moved to
-  `script/m14/tmp/lead-probe/` and repointed (`5b0c0cbf1`).
+  `script/m14/tmp/lead-probe/` and repointed (`7eb38f37d`).
 - **Fixed:** swift's `calls` cause table existed only under two filenames that were **shell mistakes**
   (`--repo=alamofire`, `--repo=duckdb`). Renamed to
   `validation/m14/measurements/swift-calls-cause-{alamofire,duckdb}-2026-11-29.json`; the junk filenames and

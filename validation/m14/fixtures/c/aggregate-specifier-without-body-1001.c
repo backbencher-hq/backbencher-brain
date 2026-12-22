@@ -7,7 +7,7 @@
  *
  * The struct path has refused to publish a bodyless specifier since CGD20. The union and enum paths
  * did not, so every use of a union or enum tag minted a PHANTOM declaration beside the real one —
- * measured at HEAD 1ebf74463 as 5 unions + 4 enums in jq's 77 files, 2 + 3 in redis's 250, 1 + 21 in
+ * measured at HEAD 109c7e1a7 as 5 unions + 4 enums in jq's 77 files, 2 + 3 in redis's 250, 1 + 21 in
  * sqlite's 250, 0 in zig — and the phantom carried `memorySize: 0, alignment: 1`, a layout nobody
  * computed. Each phantom is also a false second DECLARATION in the resolution key space: a tag used
  * in five files read as six declarations.

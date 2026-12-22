@@ -381,7 +381,7 @@ const mutants: Mutant[] = [
   {
     name: "non-TTY notice removed",
     // The targeted string is DERIVED from the shipped source, not transcribed.
-    // It used to be a literal copy of the old wording, and commit 133e2999b
+    // It used to be a literal copy of the old wording, and commit 154318525
     // ("docs(setup): stop telling users a local vector fallback exists") changed
     // the sentence because "local vectors (weaker)" claimed a fallback that does
     // not exist. The mutant kept pointing at the retired text, so it replaced

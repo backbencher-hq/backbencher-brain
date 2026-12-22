@@ -16,7 +16,7 @@ one of these languages, so all 32 literals are new to it.
 
 ## Provenance: not a regression from the resolution work
 
-A worktree at the pre-work commit `911fa249c` runs this auditor and produces a
+A worktree at the pre-work commit `4dc25e119` runs this auditor and produces a
 **byte-identical set** of `UNREGISTERED` lines and the same `32 unregistered, 4 count
 regression(s)` summary. The drift is pre-existing.
 

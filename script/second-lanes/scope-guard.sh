@@ -5,8 +5,8 @@
 # ## The defect this exists for, measured three times
 #
 #   ours -> theirs:  one `git add` of mine picked up `validation/r-lane/…` (caught, unstaged)
-#   theirs -> ours:  `6416c2ab3` "r: the GO runbook"   swept 6 of my second-lanes files
-#   theirs -> ours:  `cf0e727e0` "verify chain: …"     swept 6 of my second-lanes files again
+#   theirs -> ours:  `827894d1b` "r: the GO runbook"   swept 6 of my second-lanes files
+#   theirs -> ours:  `7b165a7a2` "verify chain: …"     swept 6 of my second-lanes files again
 #
 # Both directions lost the same thing: the COMMIT MESSAGE stopped describing the COMMIT. No content was
 # lost, but the next reader bisects the wrong change, and `git show` on "r: the GO runbook" reports

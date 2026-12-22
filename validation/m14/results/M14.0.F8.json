@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.954Z",
-    "contentSha256": "8fd1c4e1d6529c765fd7eeb4a529fda11dfbf4c89b6e7443b92f7e9ec5b3faca"
+    "sealedAt": "2026-12-22T09:20:18.836Z",
+    "contentSha256": "a3b14659462762c870d8837e164da19ab919e3e2b19b01b5646ac22da4f2e40f"
   },
   "checks": [
     {
@@ -223,7 +223,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
+  "commit": "22395ee0e2277482c48a8ad842c0727d8a177262",
   "committedAt": "2026-12-21T00:54:49-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F8",
@@ -236,7 +236,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:54:49-05:00",
-  "regeneratedAtCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
+  "regeneratedAtCommit": "22395ee0e2277482c48a8ad842c0727d8a177262",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Corpus-census gate: real-corpus parse-tree types must be classified in the spec (haskell blind-spot detector, permanent)"

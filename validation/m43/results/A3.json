@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
+  "currentCommit": "81324ca0b9fe5f86bb0b6718d20c9c44e852e41f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m43/verify-a3-flag-semantics.ts",
   "evidenceFile": "A3.json",

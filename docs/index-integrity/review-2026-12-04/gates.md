@@ -166,26 +166,26 @@ through `bin/bb` today measures the pre-fix behaviour:
 
 | Commit | Fix | File |
 | --- | --- | --- |
-| `708f033d9` | type-inference: recursive tree walks spent one stack frame per node; a 5,460-level F# tree killed the whole-population arm | `src/ast/type-inference.ts` |
-| `d44256056` | search: a deleted symbol must leave no row in the content FTS index | `src/intelligence/search/content-search.ts` |
-| `63537cd0a` | index: final status row counts the store, not the parse tally | `src/ast/parallel-indexer.ts` |
-| `69210b3e6` | index: an owner must *contain* its child, not merely share its name | `src/ast/parallel-indexer.ts` |
-| `000ac2945` | schema: `scope_kind` is an owning scope's name, not an enum of four words | `src/brain/brain.sql.ts` |
-| `af67ca981` | index: bound the symbol body at a token boundary, not mid-identifier | `src/ast/parallel-indexer.ts` |
-| `21bc801b2` | import-resolution: a resolved id can be corrected, not only written once | `src/ast/import-resolution.ts` |
-| `b7275f1dc` | health: `dependency_metrics.external` is measured, not the literal 0 | `src/ast/project-health.ts` |
-| `6e65cd89d` | index: read `is_static`/`is_abstract` from metadata | `src/ast/pool-worker.ts` |
-| `751635b23`, `656c5b5da` | enrichment: read the typed stamp field, not a key the map never had | `src/brain/brain-relationship-enrichment.ts` |
-| `27f3876c9` | php: `decorates` is PRODUCED, **0 → 6,455** | `src/ast/real-php-analyzer.ts` |
-| `133e2999b` | docs(setup): stop telling users a local vector fallback exists | 6 files under `src/setup`, `src/brain/semantic` |
-| `c15578cab` | cli: make `--verbose` discoverable | `src/cli/index.ts` |
-| `b710ecc56` | semantic-search: validate the vector scan cap instead of trusting `Number()` | `src/intelligence/search/semantic-search.ts` |
-| `7cb5e1185` | doctor: the embedding probe sends the key it was handed | `src/brain/semantic/embedding-diagnosis.ts` |
-| `c32454465` | status: dedupe run history on run identity, not position | `src/brain/database.ts` |
-| `8a896598b` | schema: drop the duplicate `brain_symbol` type index | `src/brain/schema-ddl.ts` |
-| `ee527a6ea` | index: bind `is_override`/`is_getter`/`is_setter` | `pool-worker.ts`, `parallel-indexer.ts` |
-| `b869e7e42` | gate: R100 — 49/50 declarations cannot say which population their numbers came from | `src/cli/index-progress.ts`, `src/cli/index.ts` |
-| `bac0c3acc` | health: one derived predicate — `healthy` cannot disagree with `verdict` | `src/brain/brain-index-health.ts`, `src/mcp/tools/bb_health/handler.ts` |
+| `d75357149` | type-inference: recursive tree walks spent one stack frame per node; a 5,460-level F# tree killed the whole-population arm | `src/ast/type-inference.ts` |
+| `de301dc42` | search: a deleted symbol must leave no row in the content FTS index | `src/intelligence/search/content-search.ts` |
+| `90cfce0b9` | index: final status row counts the store, not the parse tally | `src/ast/parallel-indexer.ts` |
+| `fa6fc6522` | index: an owner must *contain* its child, not merely share its name | `src/ast/parallel-indexer.ts` |
+| `92141cbda` | schema: `scope_kind` is an owning scope's name, not an enum of four words | `src/brain/brain.sql.ts` |
+| `119362740` | index: bound the symbol body at a token boundary, not mid-identifier | `src/ast/parallel-indexer.ts` |
+| `aebb8a52c` | import-resolution: a resolved id can be corrected, not only written once | `src/ast/import-resolution.ts` |
+| `a7faa7583` | health: `dependency_metrics.external` is measured, not the literal 0 | `src/ast/project-health.ts` |
+| `eaccfe602` | index: read `is_static`/`is_abstract` from metadata | `src/ast/pool-worker.ts` |
+| `280fff31f`, `0c0edcb46` | enrichment: read the typed stamp field, not a key the map never had | `src/brain/brain-relationship-enrichment.ts` |
+| `2e4aed433` | php: `decorates` is PRODUCED, **0 → 6,455** | `src/ast/real-php-analyzer.ts` |
+| `154318525` | docs(setup): stop telling users a local vector fallback exists | 6 files under `src/setup`, `src/brain/semantic` |
+| `3925717f2` | cli: make `--verbose` discoverable | `src/cli/index.ts` |
+| `0cf6f3ac9` | semantic-search: validate the vector scan cap instead of trusting `Number()` | `src/intelligence/search/semantic-search.ts` |
+| `f64248b83` | doctor: the embedding probe sends the key it was handed | `src/brain/semantic/embedding-diagnosis.ts` |
+| `b2bb14fc7` | status: dedupe run history on run identity, not position | `src/brain/database.ts` |
+| `8eef27211` | schema: drop the duplicate `brain_symbol` type index | `src/brain/schema-ddl.ts` |
+| `27590ec10` | index: bind `is_override`/`is_getter`/`is_setter` | `pool-worker.ts`, `parallel-indexer.ts` |
+| `63c8610fd` | gate: R100 — 49/50 declarations cannot say which population their numbers came from | `src/cli/index-progress.ts`, `src/cli/index.ts` |
+| `b2424cad1` | health: one derived predicate — `healthy` cannot disagree with `verdict` | `src/brain/brain-index-health.ts`, `src/mcp/tools/bb_health/handler.ts` |
 
 The `decorates 0 → 6,455` commit is the sharpest example: the compiled bundle cannot produce those 6,455 rows,
 so a CLI measurement of `decorates` today returns the pre-fix number and would be read as "the php fix failed".
@@ -710,7 +710,7 @@ verify-the-verifier defect.
 | **Cross-language** | **NO TEST** | `script/m63/verify-cl1-cross-language.ts`, `verify-cl1-wiring.ts`, `verify-cl1-corpus-predicate.ts` | **NO — all three out of chain** | **Effectively unverified.** The only dedicated cross-language gates are unreachable from `verify`. |
 | **Relationship enrichment** | **NO TEST** | `script/a3-relationship-enrichment/verify-enrichment-integrity.ts` (+ `verify-t1-context.ts`, `verify-embedding-integrity.ts`) | **NO** — `a3-relationship-enrichment` appears in `package.json` **0 times** | **Effectively unverified.** The enrichment fixes in §4.2 (typed stamp field, dropped constants) have no reachable gate. |
 | **Taint pass** | **NO TEST** | `script/m15/verify-security-deep.ts` and the `m15/m20` security family | **yes** (individual m15/m20 calls) | Gates exist and are in-chain, but none asserts a *taint row count floor*. A pass that silently produces 0 flows would pass every one of them. |
-| **Schema columns** (`is_cross_language`, `scope_kind`, `is_override`/`is_getter`/`is_setter`) | **NO TEST** | `script/verify-schema.ts` (in-chain, **PASS**); `script/m-fix/verify-old-index-compat.ts` (out of chain) | **partially** | `verify-schema` checks table presence, not that the *new columns are bound from analyzer metadata*. The `ee527a6ea` fix ("declared and dropped for three audits") has no gate that would catch a regression to unbound columns. |
+| **Schema columns** (`is_cross_language`, `scope_kind`, `is_override`/`is_getter`/`is_setter`) | **NO TEST** | `script/verify-schema.ts` (in-chain, **PASS**); `script/m-fix/verify-old-index-compat.ts` (out of chain) | **partially** | `verify-schema` checks table presence, not that the *new columns are bound from analyzer metadata*. The `27590ec10` fix ("declared and dropped for three audits") has no gate that would catch a regression to unbound columns. |
 
 **The pattern.** The four areas the coming wave will touch are precisely the four areas with either no test or
 only an unreachable gate. That is not a coincidence — gates were written per-milestone and wired into `verify`
@@ -799,7 +799,7 @@ Baselines measured on this machine (read-only index, 2026-12-04):
 
 - **Asserts:** a fixture whose analyzer writes a typed stamp produces `count(rel WHERE metadata->>'evidenceClass'
   IS NOT NULL) > 0` **and** the enrichment pass reads the typed field rather than a map key.
-- **Planted defect:** revert `656c5b5da` (read a key the map never had) — enrichment silently produces 0 stamped
+- **Planted defect:** revert `0c0edcb46` (read a key the map never had) — enrichment silently produces 0 stamped
   rows while every existing gate passes. RED on the `> 0` arm.
 - **Why now:** `script/a3-relationship-enrichment/` appears **0 times** in `package.json` (§8.3), so this area
   currently has no reachable gate at all.
@@ -824,7 +824,7 @@ SELECT count(DISTINCT sink_symbol_id) FROM brain_taint_flow;
 - **Asserts:** after indexing a fixture that exercises each flag, `is_override`, `is_getter`, `is_setter`,
   `is_static`, `is_abstract` each have `count(WHERE col=1) > 0`; `scope_kind` has ≥ 2 distinct non-null values;
   `is_cross_language` has ≥ 1 row on a polyglot fixture.
-- **Planted defect:** revert `ee527a6ea` ("declared and dropped for three audits" — the columns existed but were
+- **Planted defect:** revert `27590ec10` ("declared and dropped for three audits" — the columns existed but were
   never bound). `script/verify-schema.ts` passes because it only checks the columns *exist*. RED on the `> 0`
   arms.
 

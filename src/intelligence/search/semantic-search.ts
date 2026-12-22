@@ -342,7 +342,7 @@ async function measureCounts(
     // triple exists to measure.
     //
     // (This comment used to say a `vector-promote.ts` filled the blob "LAZILY" on a
-    // read. That module and its caller are gone — commit 2315bd0ed made the answer path
+    // read. That module and its caller are gone — commit affa76269 made the answer path
     // read-only, and the module was later deleted because nothing could reach it. The
     // blob is now filled only by an index run's `vectorBlobs` post-phase, which is why
     // this arm must treat JSON-only rows as first-class data rather than as a gap.)

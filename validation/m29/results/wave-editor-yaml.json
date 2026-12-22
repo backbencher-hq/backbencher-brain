@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
+  "commit": "c6d23685ef45ef3abea1ef0bcc3ecb61b71685be",
   "language": "yaml",
   "raw": {
     "definition": {
@@ -562,7 +562,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.561Z",
-    "contentSha256": "60049a563875673f34e448c3b4c207e49e24498a16b65614f2254563cb56a35f"
+    "sealedAt": "2026-12-22T09:20:18.427Z",
+    "contentSha256": "4667d783260e7b342046194f1a47083c572d9a7be14d5a37401a5f0433d0f3b1"
   }
 }

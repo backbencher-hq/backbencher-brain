@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "gitHead": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "gitDirtyFiles": 122,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1final",
   "stdout": "  Parsed 69 exported names from contracts.ts\n  Import map has 53 names imported\n\nC1: VERIFIED (40/39 passed, 1 negatives)\n",

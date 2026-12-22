@@ -1,12 +1,12 @@
 # ADVERSARIAL REVIEW B — RESOLVER + CROSS-LANGUAGE
 
 Reviewer: `reviewer-crosslang2` (adversarial lane, delegated). Date: 2026-12-05.
-HEAD at time of review: `a99f0f223`. Store used: the existing live store
+HEAD at time of review: `6bd5d410d`. Store used: the existing live store
 `<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db`
 (3.06 GB, 775,926 relationships, 153,733 `contains`, 20 `is_cross_language=1`).
 
 **Staleness declaration — read this before any number.** The store is dated
-2026-12-04 17:45 and predates HEAD `a99f0f223` (2026-12-05 17:36) and the `3b4b0277b`
+2026-12-04 17:45 and predates HEAD `6bd5d410d` (2026-12-05 17:36) and the `b06a480e9`
 resolver commit (2026-12-05 12:22). **Every SQL measurement below is taken against that
 stale store.** Where a finding could be an artifact of the store being older than a fix, it
 is stated per finding. I did not index a fresh corpus (disk at ~97%, and the brief forbids
@@ -510,7 +510,7 @@ combination that query's comment calls out.
 
 ### RV-B-S2 — RV-B-1/RV-B-2/RV-B-3 could be fixed at HEAD
 
-- Same staleness caveat: all three were measured on a store predating `a99f0f223`. I read the
+- Same staleness caveat: all three were measured on a store predating `6bd5d410d`. I read the
   writer at HEAD and the `line: row.line_start` code (`cross-language-bridges.ts:751`) and the
   `pathById.get(targetFileId)` code (`:281`) are **still present at HEAD**, so RV-B-1 and
   RV-B-3 are live defects in the source, independent of store age. RV-B-2's resolver code I

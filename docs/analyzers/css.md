@@ -5,7 +5,7 @@
 ## name, and the two clauses that were supposed to price its residual passed because nobody had made
 ## a claim
 
-Everything below is measured at `cd2ff1ee2` over `BB_CORPUS_ROOT` (199 repositories). The state
+Everything below is measured at `84256b5fc` over `BB_CORPUS_ROOT` (199 repositories). The state
 document with every command is `validation/m14/verification/CSS-STATE.md`.
 
 ### The population: the router admits three spellings and the headline measured one
@@ -96,7 +96,7 @@ The fabrication hypothesis is **refuted by measurement**: no reference in this c
 `@keyframes` another file declares.
 
 **THE 150 WAS 11, AND THIS PARAGRAPH USED TO SAY 150.** Re-measured over the whole admitted
-population with the fixed analyzer (`022099f16`): **11 rows, 5 distinct targets** (`spinAround` x5 ·
+population with the fixed analyzer (`eb41016e2`): **11 rows, 5 distinct targets** (`spinAround` x5 ·
 `not-defined-here` x3 · `fadein` · `opacity-hide` · `opacity-show`). **The 150 was a CENSUS ARTIFACT:
 the old census case-FOLDED keyframe names before comparing**, so a keyframe declared `spinAround` and
 referenced `spinaround` scored NOT-DECLARED. **CSS custom idents are case-SENSITIVE** — the analyzer
@@ -104,7 +104,7 @@ resolves neither spelling of a mismatched case — so most of those 150 were dec
 that referenced them. **A mechanism defect worth fixing at 11 sites, and a fabricated magnitude now
 corrected.**
 
-**The asymmetry this exposed is now CLOSED** (`022099f16`). The same semantic situation — a
+**The asymmetry this exposed is now CLOSED** (`eb41016e2`). The same semantic situation — a
 reference to a name the file does not declare — was handled two ways *by spelling*: `var(--x)` emitted
 a row marked `isExternalTarget` and was priced, while `animation: spin` emitted **nothing**, so a
 consumer could not tell *no animation reference* from *a reference to a name declared nowhere*.
@@ -135,7 +135,7 @@ bucket. A measured negative.
 
 ### What this pass does NOT settle
 
-- ~~**150 animation references carry no graph fact**~~ — **closed at `022099f16`; the count was 11.**
+- ~~**150 animation references carry no graph fact**~~ — **closed at `eb41016e2`; the count was 11.**
 - ~~**A full citation audit of this document was not run.**~~ **RUN, and it lied four times before it
   worked** (`validation/m14/tmp/css-final/css-doc-citation-audit.mts`). **163 distinct path-like tokens,
   0 broken, 0 untracked**, five armed controls. The four failures that preceded the working version are

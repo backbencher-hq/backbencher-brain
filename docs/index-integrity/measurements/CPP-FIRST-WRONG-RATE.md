@@ -14,7 +14,7 @@ receipt below. Both harnesses are modelled on `script/xl/verify/lib-verify.mts`.
 
 | | |
 |---|---|
-| commit at build time | `6d31670d9` |
+| commit at build time | `f5b4baf18` |
 | store | `.tmp-c-family/bb-cpp-fmt` |
 | command | `BB_EMBEDDING_DISABLED=1 bin/bb index .corpus3/cpp-fmt --force` |
 | derivation | `derived: full` (fully re-processed, NOT partial) |

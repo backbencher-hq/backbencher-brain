@@ -9,7 +9,7 @@
   "failures": [
     "D3: every evidence tier the card renders is justified by a stored relationship row: dataSource (function: 1 data_flow row, no stored evidenceClass — the tier fall-through row): card asserts structural — no stored row justifies it | dataSource (function: 1 data_flow row, no stored evidenceClass — the tier fall-through row): card omits inferred — its own stored rows justify them (§14 rule 1)"
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "sourceFingerprint": "8d8fa87983097a2e70ec2b089a41758d9c9ab7dc1b54f7ef2e1e5a61e5ef979f",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -1160,7 +1160,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.266Z",
-    "contentSha256": "eae571f7120bb4a483943612a44ece6319b94f713294fead223ff4e0b18b67ad"
+    "sealedAt": "2026-12-22T09:20:19.182Z",
+    "contentSha256": "aa84e1a5bd49a72d6fe6c2dac6257cc1ffd93a4ac47b70629724af19dd116e72"
   }
 }

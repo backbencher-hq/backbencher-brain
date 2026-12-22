@@ -12,7 +12,7 @@
   ],
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m60/verify-910-c-includes.ts",
   "evidenceFile": "910-c-includes.json",
   "generatedAt": "2026-12-21T08:08:51.019Z",

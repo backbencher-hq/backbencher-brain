@@ -9,7 +9,7 @@
   "mutantsCaught": 3,
   "mutantsTotal": 3,
   "negativeCases": 0,
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m25/verify-extension-skeleton.ts",
   "evidenceFile": "E1.json",
   "generatedAt": "2026-12-21T09:19:38.151Z",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.222Z",
-    "contentSha256": "54a2a9740f6ab3291df7d0ea8dbef79e340aa8cf6f092ae89794f6ef6eac03b1"
+    "sealedAt": "2026-12-22T09:20:19.128Z",
+    "contentSha256": "b2f95c8e4c144a86832042ea109dad8a38637e316d12e9fcd384404e31c52c4b"
   }
 }

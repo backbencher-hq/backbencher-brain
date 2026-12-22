@@ -39,7 +39,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-governance.ts",
@@ -68,7 +68,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-corpus-registry.ts",
@@ -97,7 +97,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-order.ts",
@@ -126,7 +126,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-methodology.ts",
@@ -155,7 +155,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-migration-mappings.ts",
@@ -184,7 +184,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-parameter-scan.ts",
@@ -213,7 +213,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-orphan-semantics.ts",
@@ -242,7 +242,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-patterns-pagination-history.ts",
@@ -271,7 +271,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-flow-boundary.ts",
@@ -300,7 +300,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-adversarial.ts",
@@ -329,7 +329,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "9c67b2a850e21be81bfed9a1b5dbc1f84ac3fd57fbdb5aa3e64ce8ad0eb29d7b",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "npx tsx script/m20/verify-security-history.ts",
@@ -358,7 +358,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-modes.ts",
@@ -387,7 +387,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-citations.ts",
@@ -416,7 +416,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "5e47cfffacecfd68d6dd1015e1af2713bdc4d94f91902319c5330e11e49a6170",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-doc-examples-diagrams.ts",
@@ -445,7 +445,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "76fe474f21df29f49d396a1b23c6cdaddfe9554ef4d0058197cae1a00f9bcb74",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-cross-tool-parity.ts",
@@ -474,7 +474,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "76fe474f21df29f49d396a1b23c6cdaddfe9554ef4d0058197cae1a00f9bcb74",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-real-repo-ledger.ts",
@@ -503,7 +503,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m20/verify-closure-C3.ts",
@@ -517,7 +517,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.245Z",
-    "contentSha256": "a4a4edb27ef4496aef568197dd06bf53dc5db52d4c389b7b558ad1655ed4ac83"
+    "sealedAt": "2026-12-22T09:20:19.147Z",
+    "contentSha256": "2ca5407108d10a48356dccf4bdc24846a1db39cf232bcebd0c7486a14adf45c4"
   }
 }

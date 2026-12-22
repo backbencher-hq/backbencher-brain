@@ -105,7 +105,7 @@ Zero of a thousand is never a wall, and it is not one. Three findings, in order.
 
 | | |
 | --- | --- |
-| commit | `b868bce7b` — "GO NAME-SURFACE AT ZERO: THE OVERRIDE TARGET IS A NAME, AND THE ORACLE MOVES WITH THE ANALYZER" |
+| commit | `a4e4e2be9` — "GO NAME-SURFACE AT ZERO: THE OVERRIDE TARGET IS A NAME, AND THE ORACLE MOVES WITH THE ANALYZER" |
 | date | **2026-11-04** 18:33 −0500 |
 | declaration measured | **2026-10-26** |
 

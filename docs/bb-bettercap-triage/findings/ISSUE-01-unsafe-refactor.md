@@ -2,7 +2,7 @@
 
 Status: COMPLETE
 Lane: `edit-safety`
-Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD **`9281e9b07`** (subject `Release 0.1.6: five analyzers, one graph`), `bb --version` **0.1.6**, local dist build 2026-11-18
+Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD **`f7784d07a`** (subject `Release 0.1.6: five analyzers, one graph`), `bb --version` **0.1.6**, local dist build 2026-11-18
 Date: **2026-11-18**
 Specimen: `<corpus-root>/bettercap` (index projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`, 55,785 symbols), queries READ-ONLY
 
@@ -58,7 +58,7 @@ The same class hits TypeScript/JavaScript namespace imports, i.e. ordinary code 
 
 ## 2. Repro (exact commands, bounded observed output)
 
-All runs at HEAD `9281e9b07`, bb 0.1.6, 2026-11-18. Bettercap index untouched/read-only; every `bb_edit` call `dryRun: true`.
+All runs at HEAD `f7784d07a`, bb 0.1.6, 2026-11-18. Bettercap index untouched/read-only; every `bb_edit` call `dryRun: true`.
 
 ### 2a. The unsafe plan (reproduces the report)
 
@@ -496,7 +496,7 @@ All under `docs/bb-bettercap-triage/evidence/edit-safety/` unless noted:
 | `docs/bb-bettercap-triage/evidence/lead/issue01-refactor-dryrun.json` | Lead's identical plan capture (cross-check) |
 | `docs/bb-bettercap-triage/evidence/lead/issue01-callers-loadmodules.json` | Lead's caller-edge capture (cross-check) |
 
-Product-source citations are by file:line against HEAD `9281e9b07`:
+Product-source citations are by file:line against HEAD `f7784d07a`:
 `src/intelligence/edit/edit-engine.ts:640-647, 838-862, 926-931, 1856-1862, 1874-1884, 1988-2006, 2048-2066, 2071-2098, 2100-2108, 2279-2300`;
 `src/ast/safety-primitives.ts:226-232, 242-244, 265-287`;
 `src/ast/parallel-indexer.ts:3486-3491, 4342-4360, 5222-5248`;

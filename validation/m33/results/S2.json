@@ -21,7 +21,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "6f58af5f8cba56b476636157a13cefb231d8dbb1",
+  "currentCommit": "946f48de05a4d52ce23f5d5fbb1597dc566c9e19",
   "verifierCommand": "npx tsx script/m33/verify-unknown-command.ts",
   "evidenceFile": "S2.json",
   "generatedAt": "2026-12-18T07:48:09.362Z",

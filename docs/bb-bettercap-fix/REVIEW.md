@@ -38,7 +38,7 @@ Fresh index of a real bettercap source subset (393 files, `derived: full`, 19,99
 - `dependencies(session)`: internal deps **348**, internal dependents **2470**
 
 ## Review findings (disclosed)
-1. **History scope leak (minor)**: wave-1 commit `85e611c0d` accidentally included an +8-line
+1. **History scope leak (minor)**: wave-1 commit `d6bc58a3c` accidentally included an +8-line
    **C# lane** edit to `script/m14/ontology-coverage-gate.ts` (the file was in the working tree when
    `script/` was staged). Content is that lane's own correct addition, later superseded/extended by
    its commits; unrelated to the bettercap fixes and no functional risk. Rewriting shared history to
@@ -56,7 +56,7 @@ Fresh index of a real bettercap source subset (393 files, `derived: full`, 19,99
    relaxed** (predicates unchanged).
 
 ## Verdict
-The landed `main` commits (`85e611c0d` wave 1, `9caaebdde` wave 2, `3ac7a66ac` final report) reproduce
+The landed `main` commits (`d6bc58a3c` wave 1, `9caaebdde` wave 2, `3ac7a66ac` final report) reproduce
 every campaign gate GREEN on the landed tree, both bettercap verification arms (read-time and
 write-side subset) pass with the landed build, and the specimen and its index are untouched. The two
 items worth the owner's attention are the disclosed history scope leak (1) and the external C#
@@ -69,8 +69,8 @@ syntactically broken (15 `TS1005/TS1434` errors) while the committed file was fi
 
 **Diagnosis (evidence-backed):**
 - The working-tree file was an **uncommitted, very stale copy**: after removing 2 stray lines it is
-  byte-identical to the file as of commit `e282115c6` (2026-11-01, "TOOLS CAMPAIGN"), i.e. it had
-  lost both `f591349fb` (2026-11-16) and the wave-1 CP1 fix `85e611c0d` (envelope for
+  byte-identical to the file as of commit `37bf6a78d` (2026-11-01, "TOOLS CAMPAIGN"), i.e. it had
+  lost both `2325ffe7d` (2026-11-16) and the wave-1 CP1 fix `d6bc58a3c` (envelope for
   `bb_analyze mode=impact`, dependency-scope fix, walk-bound fields).
 - Two lines had been spliced into a comment block: a leaked instruction fragment
   ("…While the owners work, the remaining Lead infrastructure: the regex policy gate the user asked

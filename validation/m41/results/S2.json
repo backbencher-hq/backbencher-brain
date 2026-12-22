@@ -7,7 +7,7 @@
   "passed": 15,
   "failed": 0,
   "negativeCases": 5,
-  "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
+  "currentCommit": "de71f28995636bf97e39b1daeba259765b4fef3d",
   "verifierCommand": "npx tsx script/m41/verify-seo-onboarding.ts",
   "evidenceFile": "S2.json",
   "ownerConfirmationsFile": "S2-OWNER-CONFIRMATIONS.json",

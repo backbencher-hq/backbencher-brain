@@ -1,6 +1,6 @@
 {
   "status": "blocked",
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-governance.ts",
   "generatedAt": "2026-12-21T07:09:12.887Z",
@@ -18,27 +18,27 @@
     }
   ],
   "failures": [
-    "ledger A1: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"ff0301dec77c58a689b21ca7adfd5983a4f73e95\"",
+    "ledger A1: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"42cc7918077b1b8136770786e5f76e3318d6bf40\"",
     "ledger A1: evidence.passed matches on-disk file — ledger=24 disk=28",
     "ledger A1: evidence.negativeCases matches on-disk file — ledger=1 disk=3",
     "ledger A2: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"4aa5861bd13a8942420f613c165c553a2c7c6bc1\"",
     "ledger A2: evidence.passed matches on-disk file — ledger=25 disk=27",
-    "ledger A3: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"682e5021f5754cb98425e47ea1017f2fdeee8a81\"",
+    "ledger A3: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"0da914de25ddce4bc4a4c222d0e5a39640585e81\"",
     "ledger A3: evidence.passed matches on-disk file — ledger=21 disk=30",
     "ledger A3: evidence.negativeCases matches on-disk file — ledger=3 disk=5",
     "ledger A4: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"48f27f0b2ffb945b59efc1cb93626f4ef8f1f9a7\"",
-    "ledger A5: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"682e5021f5754cb98425e47ea1017f2fdeee8a81\"",
-    "ledger A6: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"682e5021f5754cb98425e47ea1017f2fdeee8a81\"",
-    "ledger A7: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"b9e793910124625ec1acb4aee510fc363322f2d0\"",
+    "ledger A5: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"0da914de25ddce4bc4a4c222d0e5a39640585e81\"",
+    "ledger A6: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"0da914de25ddce4bc4a4c222d0e5a39640585e81\"",
+    "ledger A7: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"6c17de580dcd2bede92dfe4cc562832efdfd3f9c\"",
     "ledger A7: evidence.passed matches on-disk file — ledger=24 disk=25",
     "ledger A7: evidence.negativeCases matches on-disk file — ledger=5 disk=6",
-    "ledger A8: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"b9e793910124625ec1acb4aee510fc363322f2d0\"",
-    "ledger A9: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"b9e793910124625ec1acb4aee510fc363322f2d0\"",
+    "ledger A8: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"6c17de580dcd2bede92dfe4cc562832efdfd3f9c\"",
+    "ledger A9: evidence.currentCommit matches on-disk file — ledger=\"905be9ab4665f6f44c8fe0e347120ad04f41d52b\" disk=\"6c17de580dcd2bede92dfe4cc562832efdfd3f9c\"",
     "ledger A9: evidence.passed matches on-disk file — ledger=57 disk=93",
-    "ledger X1: evidence.currentCommit matches on-disk file — ledger=\"d40abdb6839eeb562d91eb7f15ef03de261dae74\" disk=\"1bbdf0970b32d679f3c06ee299bcc1f71c900fe7\"",
+    "ledger X1: evidence.currentCommit matches on-disk file — ledger=\"d40abdb6839eeb562d91eb7f15ef03de261dae74\" disk=\"0d22af413878dac6c48835409a36664e037a7caa\"",
     "ledger X1: evidence.passed matches on-disk file — ledger=101 disk=82",
     "ledger X1: evidence.failed matches on-disk file — ledger=1 disk=20",
     "every M40 verifier is registered in gates-registry.json — verify-import-resolution.ts",
-    "evidence stamp agreement (content evidence at one commit) — divergent stamps: b9e7939,682e502,48f27f0,ff0301d,4aa5861"
+    "evidence stamp agreement (content evidence at one commit) — divergent stamps: 6c17de5,0da914d,48f27f0,42cc791,4aa5861"
   ]
 }

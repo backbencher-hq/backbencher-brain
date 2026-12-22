@@ -198,7 +198,7 @@ analyzer invents nothing an independent oracle cannot derive.
 
 **Clause 3 fails for an ARM MISMATCH, not a missing ruling.** All 10 `causeRulings` carry
 `population: parsed=12374/12374 admitted=12374 exts=js,mjs,cjs,jsx index=no`; the real `--index` arm
-is `parsed=12394/12394`. Clause 3 (fixed at `cc3ba91c2`) refuses a ruling measured over a different
+is `parsed=12394/12394`. Clause 3 (fixed at `d2581d2e1`) refuses a ruling measured over a different
 population, and `index=yes`/`index=no` are different populations — so it refuses all 10. That is the
 gate working. `javascript` IS in `INDEX_SPECS` (`incoming-gate.ts:1084`) and `.js/.jsx/.mjs/.cjs` ARE
 in `PROJECT_INDEX_EXTENSIONS` (`parallel-indexer.ts:1834`), so **the index was never the gap**.
@@ -260,7 +260,7 @@ Fixtures **104/104** · lane mutants **12 of 12 caught, 0 survived** · `tsc` **
 1. **DONE, and by the lead's route not mine.** The `--index` arm COMPLETED once the box was quiet.
    My three attempts died at 2,000 / 4,000 / 10,000 of 12,394 — **all three were memory pressure, not
    the lane**, and the chunked runner could not reach the arm until the lead wired `--index` through
-   it at `31ee3b149`. **Two independent clean runs completed and agree digit-for-digit**
+   it at `641cdebe1`. **Two independent clean runs completed and agree digit-for-digit**
    (1,655,324 edges · 233,355 resolved · 25,003 collRes · 105,320 ambDecl · 51,618 ambKind ·
    448,657 unres · 124,138 extOK · 743,854 bindOK · 0 causeOK · **degraded 0**). The declaration is
    re-derived from that arm and clause 3 passes: see §7. Evidence:
@@ -395,14 +395,14 @@ UNRULED; clause 3 requires every unresolved/ambiguous edge priced
 
 ### R92's named cause accounts for 1 of the 3, measured by A/B
 
-R92 named HEAD's **call-shaped heritage arm**. `.jsaudit/merge-ab.mjs` runs **`1b8060209`'s analyzer
+R92 named HEAD's **call-shaped heritage arm**. `.jsaudit/merge-ab.mjs` runs **`a060a5bef`'s analyzer
 blob verbatim** beside **HEAD's** over the **same 12 repos** the declaration's own `perRepo` names,
 one parser, one tree per file, each tree's records through `ownerChannelVerdict` for that tree's
 edges — so the difference between the two verdict sets IS the merge's movement, by construction:
 
 ```
 12 repo(s), 6,038 files parsed, 0 failed
-  pre-merge (1b8060209): resolved 5,766      HEAD: resolved 5,765
+  pre-merge (a060a5bef): resolved 5,766      HEAD: resolved 5,765
   rows that flip: 1 — redwood `calls` Category.build,
                       resolved/inherited -> declined/chainAmbiguous
 ```
@@ -501,8 +501,8 @@ deleted:**
 2. **the call-shaped mixin arm** — `.jsaudit/gap3-fixture.mjs` / `gap3-mechanism.mjs`: the control did
    NOT fire, so they attribute nothing.
 3. **`.jsaudit/merge-ab.mjs`'s "before" arm was the wrong blob** — it used the merge's BRANCH parent
-   `1b8060209`, but the declaration was measured at 16:04:56 and the merge landed at 16:13:12, so the
-   branch the declaration measured is the MAINLINE parent `ac6b34930` (`6f11c80a…` vs `969484a8…`).
+   `a060a5bef`, but the declaration was measured at 16:04:56 and the merge landed at 16:13:12, so the
+   branch the declaration measured is the MAINLINE parent `55cdfba1f` (`6f11c80a…` vs `969484a8…`).
    `.jsaudit/gap3-ab.mjs` re-runs it against the correct blob and does NOT reproduce the single
    redwood row. Its "1 of 3" is withdrawn with it.
 

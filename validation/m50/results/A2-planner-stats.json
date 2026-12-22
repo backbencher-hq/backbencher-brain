@@ -91,7 +91,7 @@
     "Second data dir: the spawned server resolves BB_DATA_DIR to ~/.bb (env-injected), while ad-hoc probes assumed ~/.bb — a repo had populated DBs in BOTH. The split was environmental (probe/tooling), not a code defect; no work lost, but it cost a day of confusion. Probe scripts must always record the resolved db path in evidence.",
     "The user's live opencode MCP server (PID 466595, started 00:21) still serves the pre-fix dist; it will pick up the fix on its next restart/rebuild."
   ],
-  "commit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "commit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "checks": 9,
   "passed": 7,
   "failed": 2,

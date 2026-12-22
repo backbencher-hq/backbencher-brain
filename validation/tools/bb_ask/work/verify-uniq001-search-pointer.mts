@@ -2,7 +2,7 @@
 // exact-name arm must still name the lookup door. BOTH ARMS, one gate, because the two fixes are
 // mirrors of each other and a gate that proves only one can be satisfied by breaking the other.
 //
-// THE DEFECT (UNIQ-001, pre-existing from 2c927c466, 2026-12-08). The fallback arm emitted:
+// THE DEFECT (UNIQ-001, pre-existing from b11bf052c, 2026-12-08). The fallback arm emitted:
 //     — Use bb_search for precise symbol lookup: "bb_search(query='<the caller's whole sentence>')"
 // `bb_search` matches symbol NAMES. A natural-language sentence is not a name, so that command
 // returns nothing — MEASURED: 3 of 3 NL probes answer `totalMatches=0`. It costs the reader a

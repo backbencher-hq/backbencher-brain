@@ -8,7 +8,7 @@ Corpus: `.corpus3/swift-alamofire`. Scoped to Swift by SOURCE FILE LANGUAGE thro
 
 ## 1. The contract at CURRENT HEAD, with the lead's taxonomy fix in it
 
-The lead's `declaredExternalSql` was COALESCEd (`9499425bc`) because `NOT (NULL)` silently dropped
+The lead's `declaredExternalSql` was COALESCEd (`73d955aa7`) because `NOT (NULL)` silently dropped
 every row with no `bindingPolicy`. **Swift was not affected** — this lane's census has used POSITIVE
 predicates only (`CASE WHEN pred THEN 1 ELSE 0`) since the first round, so the nullable-negation bug
 could never have reached these numbers. Re-measured at HEAD to confirm:

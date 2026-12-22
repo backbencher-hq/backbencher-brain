@@ -2,7 +2,7 @@
   "issue": "493",
   "code": "L4",
   "status": "verified",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "sourceFingerprint": "97d250467c4071f4bea3abef5f43108974d9ae874bdb8f4ffa5c2a20c8650d47",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -38,7 +38,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.484Z",
-    "contentSha256": "173f8ad8b0e597bfd71b183eb5959773c3197616cb7f8aa4d05dd21433850c2c"
+    "sealedAt": "2026-12-22T09:20:18.373Z",
+    "contentSha256": "a99585a9f3b4ff5ce4ce24bdccff5e0bdadcb305b78ef06d37ad13797c1e7456"
   }
 }

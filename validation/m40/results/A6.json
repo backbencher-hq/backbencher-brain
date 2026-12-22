@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "682e5021f5754cb98425e47ea1017f2fdeee8a81",
+  "currentCommit": "0da914de25ddce4bc4a4c222d0e5a39640585e81",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a6-health-refresh.ts",
   "evidenceFile": "A6.json",

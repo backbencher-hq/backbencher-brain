@@ -103,7 +103,7 @@
       "from": "Counter",
       "target": "Counter.named",
       "line_number": 61,
-      "comment": "`named` is the NAMED CONSTRUCTOR's real segment (2026-12-13: commit 24582576e — every Dart constructor used to publish under the synthesised name `constructor`, so a call to `Counter.named(2)` could never bind; the symbol is now `Counter.named` and its line is the declaration's (61))"
+      "comment": "`named` is the NAMED CONSTRUCTOR's real segment (2026-12-13: commit 4b9bfac71 — every Dart constructor used to publish under the synthesised name `constructor`, so a call to `Counter.named(2)` could never bind; the symbol is now `Counter.named` and its line is the declaration's (61))"
     },
     {
       "type": "instantiates",

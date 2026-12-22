@@ -36,7 +36,7 @@ Both fixed populations verified to zero on the live store:
 | dangling `contains` edges | 118,032 | **219** |
 
 `this.member` and `contains` dropped because HEAD already contained their fixes
-(`3b4b0277b`, `3924d3792`) and the old store predated them — not because of this work.
+(`b06a480e9`, `35a5e9547`) and the old store predated them — not because of this work.
 
 ---
 
@@ -117,7 +117,7 @@ stays unresolved *and named*.
 Fix 1a fixed the three WITHDRAWAL paths. It did not touch the P0-2 gate — this campaign's most
 repeated defect shape, a fix that landed at one of N sites. The gate only ADDED a policy tag, so a
 row bound by `r2-bare-name` and then refused still carried `bindingBasis: "r2-bare-name"` with a NULL
-target: the store claiming to know how it chose a binding it had just removed. Closed in `40e5effd1`
+target: the store claiming to know how it chose a binding it had just removed. Closed in `c28fc13cb`
 (`tag()` and Fix 2's declaration now `json_remove` the basis as they write the policy).
 
 Live store after both: **1** contradictory row remains (a `calls`/`trim` row whose basis survived a

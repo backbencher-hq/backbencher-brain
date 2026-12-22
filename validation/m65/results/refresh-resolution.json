@@ -1227,7 +1227,7 @@
   ],
   "gate": "M65.refresh-resolution",
   "at": "2026-12-20T12:05:32.612Z",
-  "atCommit": "b9e793910124625ec1acb4aee510fc363322f2d0",
+  "atCommit": "6c17de580dcd2bede92dfe4cc562832efdfd3f9c",
   "command": "bun run script/m65/verify-refresh-resolution.ts",
   "status": "pass",
   "checks": [
@@ -4995,7 +4995,7 @@
   "before": "measured before the fix: a two-file TypeScript fixture's cross-file call read 1 bound row -> 2 unresolved rows after the refresh, and bb_graph answered 1 caller -> 0 callers with truncated: false",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.162Z",
-    "contentSha256": "cd94dd978e9e125156f890a0f3ccd6b8808ba5026ae403f904dfa16ffc671552"
+    "sealedAt": "2026-12-22T09:20:19.065Z",
+    "contentSha256": "ad1a41fb3c850d43d9418ad8396a50535fd0ed53a0d6dd42ebe294f66d87815c"
   }
 }

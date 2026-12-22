@@ -1,6 +1,6 @@
 {
   "status": "blocked",
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-closure.ts",
   "generatedAt": "2026-12-21T07:01:11.900Z",
@@ -21,7 +21,7 @@
     "ledger: A7 evidence block byte-conformant",
     "ledger: A8 evidence block byte-conformant",
     "ledger: A9 evidence block byte-conformant",
-    "stamps: all subordinate evidence at one commit — ff0301d,4aa5861,682e502,48f27f0,b9e7939",
+    "stamps: all subordinate evidence at one commit — 42cc791,4aa5861,0da914d,48f27f0,6c17de5",
     "stamps: consensus commit is HEAD or an ancestor of HEAD — no-consensus",
     "live: A2 gate passes —   FAIL: A2: STRUCTURAL boundedness — bounded pass re-enriches <10% of graph — refreshed=19981 of 45980",
     "G1: status verified — blocked",

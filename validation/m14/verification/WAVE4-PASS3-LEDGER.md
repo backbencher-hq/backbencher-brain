@@ -178,7 +178,7 @@ had before this pass.**
    a **duplicate `## Confidence` heading** the arbiter caught. Removed; the lane's governs.
 2. **I committed a WRONG verdict for vue** — reading `%@1.0 = 0.0` as evidence of a discriminating band when the
    census showed `{"0.9": 7,956}`, a constant. **The vue lane corrected it with a measurement.** Superseded at
-   `90ea123db`.
+   `ec89a7450`.
 3. **I nearly recorded svelte's ABSENT-0 as a refutation of my own fix** — it was a post-fix measurement 3 minutes
    after the change. Caught by checking commit timestamps instead of assuming.
 

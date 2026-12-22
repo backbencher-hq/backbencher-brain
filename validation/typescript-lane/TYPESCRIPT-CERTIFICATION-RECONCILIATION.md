@@ -30,8 +30,8 @@ Two independent grounds, either one sufficient:
    derived data genuinely absent (0 `brain_taint_flow`, 0 `brain_project_health`,
    0 `brain_analysis_run`, **0 `brain_semantic_embedding`**, no FTS table); and `bb index --post`
    **cannot promote the status** — see §5. The registry `_rule` requires `storeStatus = 'complete'`
-   for QUOTABLE; the audit commit `016e86a48` ("the 8 of 15 are NOT truly done as recorded") is the
-   state that stands. The earlier `d6181aa90` entry, which read `QUOTABLE / complete / CERTIFIED`,
+   for QUOTABLE; the audit commit `8a8c471a1` ("the 8 of 15 are NOT truly done as recorded") is the
+   state that stands. The earlier `5fedac503` entry, which read `QUOTABLE / complete / CERTIFIED`,
    is wrong on the store fact and must not be quoted.
 2. **Criterion 7 fails at the literal reading and does not pass clean at any reading.** The
    recorded `1 WRONG of 665,491` is **stale**. On today's population the checker records
@@ -257,7 +257,7 @@ carry no `bindingBasis` at all (0 with, 413,657 without).
 ### 4.1 What the recorded numbers say, and why they are stale (MEASURED)
 
 `TYPESCRIPT-WHOLE-POPULATION.md` (2026-12-10) records **1 WRONG of 665,491 decided (0.0002%)**.
-Re-running the same verifier (`verify_ts_whole_population.py`, unchanged since commit `a2f163a00`,
+Re-running the same verifier (`verify_ts_whole_population.py`, unchanged since commit `1d6f1e891`,
 2026-12-10 05:33:49) on the current store gives:
 
 | | 2026-12-10 (recorded) | today (MEASURED) |
@@ -463,7 +463,7 @@ failed post phases on this store are themselves a `partial` cause.
 
 `docs/index-integrity/axis-b-registry.json`: `_quotableCount: 10`; states — 8
 `RECORDED-NOT-QUOTABLE`, 10 `QUOTABLE`; storeStatus — 11 `complete`, 7 `partial` (typescript,
-javascript, kotlin, rust, csharp, dart, r); `_checkedAt` 2026-12-15. Audit commit `016e86a48`
+javascript, kotlin, rust, csharp, dart, r); `_checkedAt` 2026-12-15. Audit commit `8a8c471a1`
 (2026-12-15 16:50:19) is HEAD's state. The registry `_rule`: *"An entry is QUOTABLE only when:
 storeStatus is 'complete', corpus is named, denominator > 0, and instrument is a file that exists.
 Anything else is recorded but flagged."* TypeScript fails the first clause. **It cannot be

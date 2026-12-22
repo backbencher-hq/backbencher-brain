@@ -32,7 +32,7 @@
       "skipped": false
     }
   ],
-  "currentCommit": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "currentCommit": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "verifierCommand": "npx tsx script/verify-embedding-docs.ts",
   "evidenceFile": "EMBDOCS.json",
   "generatedAt": "2026-11-19T04:08:17.094Z",

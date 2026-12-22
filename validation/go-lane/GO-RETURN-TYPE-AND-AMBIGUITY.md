@@ -115,7 +115,7 @@ package/type table):
 ```
 
 Two independent instruments agreeing on the same 13 rows is the strongest corroboration available
-for the ownership fix (`64898eec5`), which reports 1,150 declared and 0 `structs.*` claims.
+for the ownership fix (`fabdbd95c`), which reports 1,150 declared and 0 `structs.*` claims.
 
 **No `plugin.*` or `log.*` claim survived into the landed set**, so the alias hazard has not poisoned
 the 1,150. It is a hazard for the NEXT pass that reads a qualifier, not a defect in this one.

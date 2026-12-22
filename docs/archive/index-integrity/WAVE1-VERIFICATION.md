@@ -255,8 +255,8 @@ files that are *currently edited in the working tree* (`src/lsp/impact.ts`,
 `script/bench/t3-anchor.ts`) having been re-indexed mid-edit. That is agent edit traffic, not an
 index rebuild — the file/symbol/edge populations are identical across my samples.
 
-Also note: the two lead fixes I was told to verify (K8 `86d1f5d18`, strategy attribution
-`91cc592e0`) are **already ancestors of the baseline commit `a7ceb0a37`** — i.e. they landed
+Also note: the two lead fixes I was told to verify (K8 `5014b6536`, strategy attribution
+`92265d9e9`) are **already ancestors of the baseline commit `fbbd8df5a`** — i.e. they landed
 *before* verifier-w1 captured S0.3, not after. That changes what "verify" means for them: they are
 part of the pre-fix state of everything else in this file, and no wave-1 fixer can claim their
 effect. §5 verifies them on their own terms.

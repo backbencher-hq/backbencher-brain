@@ -5,7 +5,7 @@
 CRITERION 5 — no regex added.                              VERDICT: MET
 --------------------------------------------------------------------------------
 Window: `git log --oneline -25 -- src/ast/real-julia-analyzer.ts src/ast/julia-*.ts`
-(25 commits, newest ea1742a11).
+(25 commits, newest b1c631f94).
 
 For EACH of the 25 commits, the added lines (`git show <c> -- src/ast/real-julia-analyzer.ts
 src/ast/julia-*.ts | grep '^+'`, `+++` header stripped) were matched against
@@ -19,7 +19,7 @@ src/ast/julia-*.ts | grep '^+'`, `+++` header stripped) were matched against
       :253  a doc comment quoting `node.text.replace(/…/)` as prose
       :1246 `node.type.replace("_statement", "")` — string literal, not a regex
 
-  So the `ea1742a11` prohibition HOLDS: nothing came back.
+  So the `b1c631f94` prohibition HOLDS: nothing came back.
 
 --------------------------------------------------------------------------------
 CRITERION 7 — docs match code.                             VERDICT: CONTRADICTIONS FOUND AND FIXED
@@ -34,7 +34,7 @@ CRITERION 7 — docs match code.                             VERDICT: CONTRADICT
   The page's Payloads list was INCOMPLETE — 9 keys the analyzer writes were undocumented:
     isImport, partSymbol, isInclude, isOperatorApplication, spelling, isBroadcastCall,
     redefinition, declaredIn, ffi
-  (`ffi: 1` mattered most: 01f2a3ad3 made it the cross-language contract and the page
+  (`ffi: 1` mattered most: bf5c4bc3c made it the cross-language contract and the page
   did not name it as a payload.) ALL NINE now documented, each verified to occur in a
   live emission dump rather than copied from the engine contract.
   Two keys the first pass suspected absent were re-measured and are REACHABLE:

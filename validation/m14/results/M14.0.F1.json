@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.736Z",
-    "contentSha256": "0e8e3b0aaeca2fab10c9d8b4bd4cf6e1a1b0d6707a14589d5941f79a2f14b2c3"
+    "sealedAt": "2026-12-22T09:20:18.609Z",
+    "contentSha256": "d9303f1843f57138e28ad9bc3b7a9054bfaf1ee221a524b5c910bc81762771c2"
   },
   "checks": [
     {
@@ -30,7 +30,7 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
+  "commit": "22395ee0e2277482c48a8ad842c0727d8a177262",
   "committedAt": "2026-12-21T00:54:49-05:00",
   "data": {
     "deadLiteralRegister": {
@@ -1220,7 +1220,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:54:49-05:00",
-  "regeneratedAtCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
+  "regeneratedAtCommit": "22395ee0e2277482c48a8ad842c0727d8a177262",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Grammar-conformance auditor"

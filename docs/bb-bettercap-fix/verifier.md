@@ -5,8 +5,8 @@ Role: independent verifier for the fix campaign and the only wave-1 lane allowed
 pre-fix baseline that CP1 compares against, the verifier harness, and the CP1 protocol.
 **Adversarial stance:** the verifier re-runs gates itself and does not accept lane reports as evidence.
 
-- Repo: `<corpus-root>/mcp/backbencher-brain`, branch `main`, HEAD `6743236de67c513dfda9e2a82fc94cf6bd8d802c`
-  (`6743236de`, triage commit; bb `0.1.6`).
+- Repo: `<corpus-root>/mcp/backbencher-brain`, branch `main`, HEAD `bf9a5623677c54a9e5bddbc969e82bf2d27c48ef`
+  (`bf9a56236`, triage commit; bb `0.1.6`).
 - Pre-fix byte copy: `.tools/verifier/pre-fix/` = `git archive HEAD` extract + `node_modules` symlink
   + the baseline `dist/` copied in with mtimes normalized. Not a git worktree; the main tree's git
   state is never touched (`git stash`/`checkout` are forbidden).
@@ -48,7 +48,7 @@ BOARD line.
 
 ## 2. Pre-fix baseline (RED reference for CP1)
 
-Snapshot: `.tools/verifier/pre-fix` = byte copy of committed HEAD `6743236de` (`git archive`, so lane
+Snapshot: `.tools/verifier/pre-fix` = byte copy of committed HEAD `bf9a56236` (`git archive`, so lane
 edits in the main tree cannot contaminate it), `node_modules` symlinked, baseline `dist/` copied in.
 Env: `BB_DATA_DIR=$PWD/.tools/verifier/bbdata` (+ `BB_M57_DATA_DIR` for the m57 real-DB gates).
 Authoritative run 2026-11-19T00:18–00:24Z; machine-readable copy with full classification:
@@ -121,7 +121,7 @@ Verdicts: `PASS | FAIL | TIMEOUT | RED_CONFIRMED | UNEXPECTED_PASS`; exit code m
 stdout/stderr captured into the record (never leaked in `--json` mode), each stream bounded at 256 KB
 with the middle elided and `stdoutTruncated`/`stderrTruncated` flags.
 
-Harness self-test (2026-11-19T00:06Z, HEAD `6743236de`):
+Harness self-test (2026-11-19T00:06Z, HEAD `bf9a56236`):
 
 | case | command | expected | recorded verdict | record |
 |---|---|---|---|---|

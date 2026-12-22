@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "gitHead": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "gitDirtyFiles": 19,
   "bbDataDir": null,
   "stdout": "hello-pass\n",

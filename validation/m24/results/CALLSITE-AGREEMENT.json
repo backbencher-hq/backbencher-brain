@@ -1,7 +1,7 @@
 {
   "code": "CALLSITE-AGREEMENT",
   "status": "known-gap",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "sourceFingerprint": "239c1222976efc5e64ae1b9b6dbe93e4c8925dc7c4d4981d98af304c2d73c7b5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -96,7 +96,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.470Z",
-    "contentSha256": "0572ec084d11e758acc20939b942944d3767a0abfdb622064ea67067b8ec412b"
+    "sealedAt": "2026-12-22T09:20:18.360Z",
+    "contentSha256": "501d12281db07c274bb85bab24a601a88b7247e94ff6742b5a4dae18f97bfe9c"
   }
 }

@@ -4,7 +4,7 @@ Status: **CLOSED** (fix landed, gate GREEN on the landed tree). Task: `task-14`.
 Base: triage findings `docs/bb-bettercap-triage/findings/ISSUE-07-doc-wrong-symbol.md` (PARTIAL) and
 `ISSUE-08-search-symbol-mode.md` (REAL-BUT-MISDESCRIBED); charter `docs/bb-bettercap-fix/FIX-CHARTER.md`;
 plan `docs/bb-bettercap-triage/PLAN.md` §P2-1/P2-2. Product: bb 0.1.6 line, fix landed in commit
-`85e611c0d` ("fix: wave-1 bettercap-report fixes across analyzers and tools"); current main at the time
+`d6bc58a3c` ("fix: wave-1 bettercap-report fixes across analyzers and tools"); current main at the time
 of this page `09b82be95f6e924f52525d3c881106baceff762f`. All work read-only on bettercap; no
 `npm run build`; no edits outside the lane's owned files (see Changed files).
 
@@ -27,7 +27,7 @@ BB_DATA_DIR=$PWD/.tools/triage-fix/retrieval/bbdata npx tsx script/verify-retrie
 | intermediate (doc fixed, search not) | 29/43 — `evidence/retrieval/gate-doc-mid.txt` |
 | GREEN candidate | `RETRIEVAL CONTRACT: 45/45 checks passed`, exit 0 — `evidence/retrieval/gate-green-candidate.txt` |
 | GREEN final on landed tree | `RETRIEVAL CONTRACT: 45/45 checks passed`, exit 0 — `evidence/retrieval/gate-green-final.txt` (+ `.meta.txt`: 2026-11-20T21:42:40Z) |
-| independent verifier | `evidence/verifier/runs/20261120T055722Z-final2-retrieval-contract.json` — exitCode 0, verdict `PASS`, gitHead `85e611c0d` (cp1 red/green/final runs also present) |
+| independent verifier | `evidence/verifier/runs/20261120T055722Z-final2-retrieval-contract.json` — exitCode 0, verdict `PASS`, gitHead `d6bc58a3c` (cp1 red/green/final runs also present) |
 
 RED evidence reproduced the triage symptoms exactly: ambiguous `Session` documented the property at
 `src/module.ts:4` first and the declaration second with no scope declaration; `limit:1` produced an
@@ -139,7 +139,7 @@ docs state; running them under `tsx` fails with `ERR_MODULE_NOT_FOUND` / undefin
 (`src/ast/real-csharp-analyzer.ts(2719,64): TS2345`); no error in any file this lane touched.
 Evidence: `tsc-noemit.txt` (+ `.meta.txt`).
 
-## Changed files (landed commit `85e611c0d`)
+## Changed files (landed commit `d6bc58a3c`)
 
 | file | change |
 |---|---|

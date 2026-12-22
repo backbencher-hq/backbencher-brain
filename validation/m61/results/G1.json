@@ -143,7 +143,7 @@
   "lockDiscipline": {
     "leaks": []
   },
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m61/verify-governance.ts",
   "evidenceFile": "G1.json",
   "generatedAt": "2026-12-21T08:58:13.144Z",
@@ -154,7 +154,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.256Z",
-    "contentSha256": "62af284df3782d78791374836283d0d6ea9dbb8b4ac6a529206327121bd31c94"
+    "sealedAt": "2026-12-22T09:20:19.163Z",
+    "contentSha256": "cd34e35a8d4e5377527af3cf7b1e34ca341f9ae1f0c822f5d294f8fed08670dd"
   }
 }

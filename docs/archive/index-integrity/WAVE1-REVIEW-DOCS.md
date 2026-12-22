@@ -3,7 +3,7 @@
 Reviewer: `hunter-b` (task-13). Scope: four departments the other reviewer is not covering —
 **DEAD CODE + ORPHANS**, **OUTDATED DOCS**, **SCRIPTS + GATES**, **TEST GATES**.
 
-Measured against `backbencher-brain` at `HEAD = f03001f35`, version `bb 0.2.4`, project
+Measured against `backbencher-brain` at `HEAD = 6dfb03668`, version `bb 0.2.4`, project
 `1d3d57103be91b8f9716d70199fe28a3f39245d9`, 2026-12-02.
 Live index at measurement time: **7,556 files / 226,897 symbols / 788,477 relationships**.
 
@@ -670,11 +670,11 @@ the code changed on **2026-12-02**:
 ```
 $ git log -1 --format="%h %ad %s" --date=short -S "false exactly when the report contains an error-severity finding" \
     -- src/mcp/tools/bb_health/descriptor.ts docs/tools/bb_health.md
-be49d3a90 2026-11-01 DOCUMENTATION CONSOLIDATION: …
+82816aac2 2026-11-01 DOCUMENTATION CONSOLIDATION: …
 
 $ git log -1 --format="%h %ad %s" --date=short -S "!severityError && !provenVoid" \
     -- src/mcp/tools/bb_health/handler.ts
-467447e73 2026-12-02 fix(index): repair index integrity — scope, bounded resolution, FTS, imports,
+4f196382e 2026-12-02 fix(index): repair index integrity — scope, bounded resolution, FTS, imports,
           cross-language, honest health
 ```
 
@@ -947,7 +947,7 @@ The falsifiability proof above was therefore run against a purpose-built 2-file 
 through the same `visualizeProject` entry point, which exercises the identical predicate on a real
 `originalLinks`/`links` pair.
 
-### D2/D3 — FIXED by the lead (52567fa5c), GATED here (both directions, falsified)
+### D2/D3 — FIXED by the lead (dcb660064), GATED here (both directions, falsified)
 
 | | |
 |---|---|

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "bb-fix-campaign-cp1-ownership-audit",
-  "head": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "head": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "capturedAt": "2026-11-19T04:23:00.446Z",
   "ownershipRule": "FIX-CHARTER §2 per-lane owned prefixes; shared generated-doc surface and out-of-charter paths called out separately",
   "counts": {

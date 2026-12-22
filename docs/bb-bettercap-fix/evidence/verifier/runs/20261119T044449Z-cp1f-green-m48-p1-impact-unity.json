@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "FAIL",
   "expectRed": false,
-  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
+  "gitHead": "bf9a5623677c54a9e5bddbc969e82bf2d27c48ef",
   "gitDirtyFiles": 105,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1f",
   "stdout": "[brain] preparing the parallel worker pool (17 files)…\n[brain] ✓ worker pool available — using 7 workers with 45s timeouts\n  [1/8] resolving cross-file relationships…\n  ✓ resolved in 220ms [plan=linear largest-intermediate=1594]\n  [2/8] enriching relationships (the why: role, pattern, layer, criticality)…\n  enriching reading 0%\n  enriching counting 0%\n  enriching done 100%\n  ✅ Enriched 773 relationships (0 patterns) in 52ms\n        ⚠ 826 dangling sources — declared, not hidden\n  [3/8] computing gravity scores…\n  ✓ gravity in 20ms\n  [4/8] analyzing taint flows & security…\n        security leads: 0 (tier leads; not findings)\n  [5/8] computing project health…\n  ✓ taint(1ms) + health(13ms)\n  [6/8] integrity & freshness…\n  ✓ health check in 17ms\n  ✅ Index health: 100% — all checks passed\n  [7/8] vector blobs…\n  ✓ vector blobs: 0/0 promoted in 3ms\n  [8/8] planner stats (ANALYZE)…\n  ✓ planner stats (ANALYZE) in 9ms\nFAIL: P1: a hint that cannot identify the symbol is refused, not ignored — bb_impact: symbol 'constructor' not found — no impact set exists (declared error; run `bb index` or check the name)\nM48 P1 IMPACT UNITY: FAIL (79 passed, 1 failed, 6 negatives)\n",

@@ -113,7 +113,7 @@ own gate is the instrument that caught it and a lane that only reads its own num
 
 ---
 
-## 6. THE FIX (592ce5b44) IS CORRECT BUT INERT ON THIS STORE — MEASURED
+## 6. THE FIX (426a3fce1) IS CORRECT BUT INERT ON THIS STORE — MEASURED
 
 The Lead fixed the gate to withdraw only cross-file. The fix is right. But its OUTER predicate is
 unchanged: `AND target_symbol_id IS NOT NULL`. The rows this store damaged are **already NULL**, so

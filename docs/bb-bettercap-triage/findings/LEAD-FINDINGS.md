@@ -1,7 +1,7 @@
 # Lead findings — root causes behind the bettercap report (Lead-owned)
 
 Author: Lead. Created 2026-11-18. Ground truth: repo `<corpus-root>/mcp/backbencher-brain`
-@ HEAD `9281e9b07`, `bb` 0.1.6, bettercap index projectId `4c7590f1…` (1972 files / 55,785 symbols).
+@ HEAD `f7784d07a`, `bb` 0.1.6, bettercap index projectId `4c7590f1…` (1972 files / 55,785 symbols).
 Read-only queries only (`sqlite3 -readonly` on the bettercap DB path); no bettercap file or index
 was modified. Every claim below is measured; raw captures in `evidence/lead/`.
 

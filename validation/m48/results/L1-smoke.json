@@ -1,7 +1,7 @@
 {
   "runtime": "node-source",
   "status": "verified",
-  "commit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "commit": "0d22af413878dac6c48835409a36664e037a7caa",
   "machine": {
     "kernel": "Linux 7.2.15-76070215-generic",
     "kernelSource": "os.type() + os.release()",

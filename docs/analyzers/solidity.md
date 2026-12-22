@@ -136,9 +136,9 @@ The criterion that is not met (criterion 2) is recorded in `validation/second-la
   literals in the 50 `real-*-analyzer.ts` (r 1 · ruby 4), **0 in `real-solidity-analyzer.ts`**;
   `script/m60/solidity-zero-regex.ts` passes (0 operations, 0 literals, 4/4 helpers). The censuses scan
   only `real-*-analyzer.ts` and were blind to the helpers: **6 regex literals had been added in
-  `src/ast/solidity-*.ts`** — 5 in `solidity-remappings.ts` (d9672ec0c) and 1 in
-  `solidity-external-declaration.ts:113` (5573c83d9). All 6 were replaced with character scans on
-  2026-12-15 (commit `6b1ed985d`); a grep over `src/ast/solidity-*.ts` for regex operations now returns
+  `src/ast/solidity-*.ts`** — 5 in `solidity-remappings.ts` (ce46d60e2) and 1 in
+  `solidity-external-declaration.ts:113` (8f42cbc3d). All 6 were replaced with character scans on
+  2026-12-15 (commit `fea4271ff`); a grep over `src/ast/solidity-*.ts` for regex operations now returns
   nothing, and `verify-remappings.ts` 4/4 / `verify-external-claims.ts` 6/6 are unchanged.
 
 **The 73 remapped rows are the whole of the 5.144% this oracle first reported.** Foundry's
@@ -498,9 +498,9 @@ figure, and it is still not a qualified one.
 `bash script/m14/no-regex-gate.sh` (5 literals, in r/ruby analyzers) and
 `npx tsx script/m12/regex-census.ts --head` (50 analyzers, 5 usages) scan only `real-*-analyzer.ts`,
 so they are blind to `src/ast/solidity-*.ts`. Those helpers **had** carried 6 regex literals added by
-the lane's fixes — 5 in `src/ast/solidity-remappings.ts` (d9672ec0c) and 1 in
-`src/ast/solidity-external-declaration.ts:113` (5573c83d9) — and all 6 were replaced with character
-scans on 2026-12-15 (commit `6b1ed985d`); the remappings parser, the `foundry.toml` array scan, the
+the lane's fixes — 5 in `src/ast/solidity-remappings.ts` (ce46d60e2) and 1 in
+`src/ast/solidity-external-declaration.ts:113` (8f42cbc3d) — and all 6 were replaced with character
+scans on 2026-12-15 (commit `fea4271ff`); the remappings parser, the `foundry.toml` array scan, the
 line split and the leading-`./` strip are char scans now. Criterion 5 ("no regex added") is **MET**; the
 analyzer-file policy ("no regex decides a fact") stays intact.
 

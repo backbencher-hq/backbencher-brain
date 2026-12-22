@@ -1,7 +1,7 @@
 # ISSUE-10 — Impact/graph payload bounds: bloat, units, and bounds-after-data
 
 Lane: `payload-honesty`. Issue 10 of 12. Date: 2026-11-18 (UTC).
-Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `9281e9b07`, `node bin/bb --version` = `0.1.6`.
+Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `f7784d07a`, `node bin/bb --version` = `0.1.6`.
 Specimen: bettercap index projectId `4c7590f1cba319aac298a50453c0ec440f2dc857` (1973 files, 55,785 symbols).
 Raw evidence: `docs/bb-bettercap-triage/evidence/payload-honesty/` (index below).
 Read-only: no product source edited, bettercap not reindexed, no writes to bettercap.

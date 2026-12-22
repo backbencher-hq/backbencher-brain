@@ -25,7 +25,7 @@ fixtures. Every claim below names the command that reproduces it.
 | 14 | `verify-dart-overrides` stale containment pin (`A->A.constructor`) | script | 14/14 |
 | 15 | `verify-label-coverage` reads `BB_CORPUS_ROOT` (the literal made every lane skip) | script | dart lane measured |
 | 16 | Mutants for every new emission and the receiver wave | `script/m14/mutate-analyzer.ts` | **60/60 caught** |
-| 17 | Docs: index-wiring claims corrected (commit 062c6b247), stale limitations rewritten, false 73.6% oracle table replaced, dangling citations marked/removed | `docs/analyzers/dart.md` | `verify-analyzer-docs` 50/50; doc-truth PASS |
+| 17 | Docs: index-wiring claims corrected (commit d5ff5421d), stale limitations rewritten, false 73.6% oracle table replaced, dangling citations marked/removed | `docs/analyzers/dart.md` | `verify-analyzer-docs` 50/50; doc-truth PASS |
 
 ### Receiver wave (second pass, this session)
 

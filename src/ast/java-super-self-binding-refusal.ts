@@ -14,7 +14,7 @@
  * nearest same-file declaration is, precisely and systematically, the wrong one. The same-file
  * preference is what makes this failure look tidy: it is wrong every time, never randomly.
  *
- * MEASURED on guava (807,197 relationships, 289,019 resolved java) at commit 03f74fe7a:
+ * MEASURED on guava (807,197 relationships, 289,019 resolved java) at commit 640c4d273:
  *
  *     `super.` calls bound to a same-file declaration         1,237
  *       ... whose owner IS the calling class's owner          1,171   <- IMPOSSIBLE, refused

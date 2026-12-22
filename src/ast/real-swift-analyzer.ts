@@ -2528,7 +2528,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
   // member call/read as `metadata.owner` + `metadata.ownerEvidence` — the fleet's receiver-typing
   // contract (real-java-analyzer.ts:499).
   //
-  // IT WAS SHIPPED (de9e40458) AND IT IS NOW REMOVED (this commit), because it was MEASURED TO LOSE
+  // IT WAS SHIPPED (a4dfde12d) AND IT IS NOW REMOVED (this commit), because it was MEASURED TO LOSE
   // MORE THAN IT GAINS. The A/B is a clean one — the SAME analyzer, the SAME 98-file alamofire
   // population, the owner emission the only difference:
   //
@@ -2711,7 +2711,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
         // named `Parent.method`. The dotted spelling named the OWNER, which is real identity but
         // is not what the arbiter's key space holds.
         //
-        // This is the four-lane fix (c2c7fb462, 2026-10-12) that cpp/perl/groovy shipped and java
+        // This is the four-lane fix (32777d6a1, 2026-10-12) that cpp/perl/groovy shipped and java
         // and python took to 100% (java 33,720/33,720, python 33,541/33,541). Swift never got it:
         // `localEdgeName` had ZERO references in this file. The owner is NOT dropped — it moves
         // into `metadata.overriddenOwner`, where a consumer that needs the declaring type reads it

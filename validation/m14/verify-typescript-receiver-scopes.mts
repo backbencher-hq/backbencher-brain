@@ -41,7 +41,7 @@ if (process.argv.includes("--mutate-storage"))
     setup(build) {
       build.onLoad({ filter: /member-owner-resolution\.ts$/ }, ({ path }) => {
         const source = readFileSync(path, "utf8");
-        // The withdraw arm is a set-based SQL UPDATE now (a0b8566db replaced the per-row JS
+        // The withdraw arm is a set-based SQL UPDATE now (0bc47f32d replaced the per-row JS
         // loop whose predicate this mutation used to patch: `metadata.typescriptUnresolvedReceiver
         // !== true`). Mutate the SQL arm that carries the same decision: drop the
         // typescriptUnresolvedReceiver clause, so the storage withdrawal stops treating an

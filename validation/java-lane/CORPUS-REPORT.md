@@ -56,7 +56,7 @@ wrong cannot be evidence, and this one was caught being wrong by a compiler.
 
 | mutant | what it removes | gate result |
 | --- | --- | --- |
-| **A** — revert both store-channel emissions in `real-java-analyzer.ts` | the 32141381b fix | **RED** (ARM 3: 3 wrong bindings) |
+| **A** — revert both store-channel emissions in `real-java-analyzer.ts` | the b922e82c3 fix | **RED** (ARM 3: 3 wrong bindings) |
 | **B** — delete branch B's `!symbolNames.has(target)` guard | the collision guard | **PASS × 2** — see §4 |
 | **C** — the gate's own first ARM 1 (whole-project name test) | correctness of the check | **RED-false** (6 correct claims flagged) |
 
@@ -94,7 +94,7 @@ What IS load-bearing in my fix is the **emission itself**, which mutant A proves
 ## 5. GUAVA — REAL CODE, 608 files (`.corpus2/guava/guava/src`)
 
 Indexed with an isolated store: 608 files · 20,872 symbols · 139,686 relationships in 5m27s,
-`project index built` for java confirmed (the `1ed5e7f9c` wiring).
+`project index built` for java confirmed (the `b688b15c4` wiring).
 
 Canonical definition over 96,406 referential edges:
 
@@ -175,7 +175,7 @@ analyzer edit. **Refused, with the reason.**
 
 ## 8. FILES
 
-- `src/ast/real-java-analyzer.ts` — the fix under test (committed as `32141381b`, unchanged since).
+- `src/ast/real-java-analyzer.ts` — the fix under test (committed as `b922e82c3`, unchanged since).
 - `script/java-lane/gate.ts` — three-arm corpus gate; exits 1 naming offending rows.
 - `.bb-data/java-lane/corpus/` — the constructed corpus (gitignored).
 - `.tmp-java-lane/` — isolated stores (gitignored).

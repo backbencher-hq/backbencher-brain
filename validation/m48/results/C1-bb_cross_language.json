@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-c1-corpus.ts",
   "evidenceFile": "C1-bb_cross_language.json",

@@ -3,7 +3,7 @@
 Scope: gate & proof integrity — `G-1..G-9`, `RV-A-1..3`, `SC-16`, `SC-25`, `SC-27`, `DW-1..4`,
 plus the XL rows' gates. Method: independent re-measurement, never the row's own proof script.
 
-Baseline: HEAD `28441c02e`, board "Last verified" claims `3b4b0277b`. Started 2026-12-05.
+Baseline: HEAD `98165dbe8`, board "Last verified" claims `b06a480e9`. Started 2026-12-05.
 
 ---
 
@@ -31,18 +31,18 @@ The six real SHAs do resolve:
 
 | SHA | resolves | subject |
 |---|---|---|
-| `3b4b0277b` | commit | resolver+cli: bind this.method calls, derive ancestry from edges, keyless is a supported mode |
-| `59e72be8b` | commit | gate: A8 writes its own stored vector, so the doctor gate passes keyless (SEM-4) |
-| `76d6afa3a` | commit | test(indexing-lifecycle): reachable from npm, and four assertions that were wrong |
-| `486d98281` | commit | stats: an unreadable index is not an empty one (RV-A-1, P1) |
-| `cf394837e` | commit | schema/analyzer: give docstring a writer, refuse a fabricated API path, drop two dead columns |
-| `16a6ecb8a` | commit | repo: remove 160 MB of committed scratch output and keep it out |
+| `b06a480e9` | commit | resolver+cli: bind this.method calls, derive ancestry from edges, keyless is a supported mode |
+| `8d6210bb5` | commit | gate: A8 writes its own stored vector, so the doctor gate passes keyless (SEM-4) |
+| `a25dd7311` | commit | test(indexing-lifecycle): reachable from npm, and four assertions that were wrong |
+| `a7e458d9a` | commit | stats: an unreadable index is not an empty one (RV-A-1, P1) |
+| `dd099b2d7` | commit | schema/analyzer: give docstring a writer, refuse a fabricated API path, drop two dead columns |
+| `dd2e67ed2` | commit | repo: remove 160 MB of committed scratch output and keep it out |
 
 ---
 
 ## §1 `G-1` — verify-quality-gate constant-false — **CONFIRMED**
 
-`fix_commit: 3b4b0277b` resolves. Pre-fix line was:
+`fix_commit: b06a480e9` resolves. Pre-fix line was:
 
 ```ts
 check("public MCP surface is exact ten", readFileSync(...tool-registry.ts).includes('"bb_health"'))
@@ -53,7 +53,7 @@ Measured myself, both directions:
 | tree | command | result |
 |---|---|---|
 | current | `npx tsx script/verify-quality-gate.ts` | `QUALITY GATE CONFIG: PASS`, exit **0** |
-| pre-fix file, current repo | `npx tsx script/.vA-g1-prefix.ts` (git-show of `3b4b0277b^`) | `FAIL: public MCP surface is exact ten`, `1 FAILURES`, exit **1** |
+| pre-fix file, current repo | `npx tsx script/.vA-g1-prefix.ts` (git-show of `b06a480e9^`) | `FAIL: public MCP surface is exact ten`, `1 FAILURES`, exit **1** |
 
 **Load-bearing: YES.** Swapping only that one file back reproduces the exact claimed defect
 (`1 FAILURE`) on the current tree, and the current file is green. The fix replaces a fixed
@@ -63,7 +63,7 @@ names, not a hardcoded 16.
 
 ## §2 `G-2` — verify-deletion-safety hardcoded `=== 10` — **CONFIRMED**
 
-`fix_commit: 3b4b0277b` resolves. Pre-fix: `check("public surface size is 10", names.length === 10)`.
+`fix_commit: b06a480e9` resolves. Pre-fix: `check("public surface size is 10", names.length === 10)`.
 
 | tree | result |
 |---|---|
@@ -108,7 +108,7 @@ of the chain. A row whose proof only runs 1 of N files cannot claim N.
 
 ## §4 `G-4` — "2 gates fail open: `try { parse } catch {}` then assert on the initialiser" — **NOT-FIXED (the defect does not exist; the fix is cosmetic)**
 
-`fix_commit` is `pending` — not a commit. The real fix landed in `51ce1e953`.
+`fix_commit` is `pending` — not a commit. The real fix landed in `9f0e6fb0e`.
 
 The row's claim is precise and **falsifiable**: *"a missing or malformed file left `d` at its
 initialiser, the subsequent assertion reported on the INITIALISER rather than failing, and the
@@ -140,7 +140,7 @@ source), and the proof command does not point at the files it claims to prove.
 
 ## §5 `G-5` — lifecycle suite unreachable + one vacuous assertion — **CONFIRMED**
 
-`fix_commit: 76d6afa3a` resolves. Two independent measurements:
+`fix_commit: a25dd7311` resolves. Two independent measurements:
 
 **(a) Reachability.** `npm run verify:indexing-lifecycle` → `npx tsx test/indexing-lifecycle/run-all.ts`
 exists in `package.json`. Running it myself:
@@ -160,7 +160,7 @@ INDEXING LIFECYCLE: ALL PASS          (exit 0)
 **219 total checks, 219 pass, 0 fail** — the board's `219/219` is exactly right, measured
 independently.
 
-**(b) The vacuous assertion is really un-vacuoused.** Pre-fix (`76d6afa3a^`) the ordering was:
+**(b) The vacuous assertion is really un-vacuoused.** Pre-fix (`a25dd7311^`) the ordering was:
 
 ```ts
 const refAfterDelete  = await cleanRebuild(fx.root, pid)   // wipes + rebuilds
@@ -262,12 +262,12 @@ check on a live run, and it passes.
 **Load-bearing: YES** (conditional): deleting the `runLine` producer at `src/cli/index.ts:843`
 makes that same check fail, because the renderer only emits the line `if (input.runLine)`.
 Note the row's own doc-comment at `index-progress.ts:785` misattributes the regression to
-`e84a2d1d4`; the line is *absent* before that commit too (`git show e84a2d1d4^… | grep -c "run:"` → 0).
+`57e68be05`; the line is *absent* before that commit too (`git show 57e68be05^… | grep -c "run:"` → 0).
 Minor citation error, not a gate defect.
 
 ## §10 `RV-A-1` — unreadable index reported as empty — **CONFIRMED**
 
-`fix_commit: 486d98281` resolves. The row's proof script (`script/xl/verify-rva1-unreadable.ts`,
+`fix_commit: a7e458d9a` resolves. The row's proof script (`script/xl/verify-rva1-unreadable.ts`,
 11 checks) passes, but I did not rely on it — I reproduced the product behaviour by hand:
 
 ```
@@ -390,7 +390,7 @@ to the half that was fixed.
 
 **Event.** At 22:07 local, `docs/index-integrity/BOARD.md` was modified under me by a concurrent
 agent (it is still uncommitted, `git status` → `M`). All **27** `next`/`pending` placeholders were
-backfilled with real SHAs, and HEAD advanced `3b4b0277b` → `28441c02e` → **`84e43545f`**.
+backfilled with real SHAs, and HEAD advanced `b06a480e9` → `98165dbe8` → **`9e9d0de06`**.
 
 **The placeholder census in §0 is therefore no longer true of the working tree.** I am keeping it in
 the report because it was true when I started and because the board's own gate failed to catch it for
@@ -401,23 +401,23 @@ match the rows:
 
 | SHA | subject |
 |---|---|
-| `51ce1e953` | gates: six tautologies asserted nothing, and one of them was hiding a real bug (G-3, G-4) |
-| `18ef0418d` | build: unblock the tree, and close the fail-open gate that was hiding it (SEM-3/G-8/G-9) |
-| `33afa8acc` | symbol: stop fabricating visibility for data symbols (SC-16) |
-| `6f1360bec` | enrich: stop narrating external targets as "unresolved" (EN-2) |
-| `f5c9dbeb2` | xl: one admission policy — the gate judges evidence, not a language |
-| `00465dbf8` | xl: give include-chain a fixture, and stop discarding the depth ceiling |
-| `72bd41873` | xl: separate the label-boundary count from the hand-off count (XL-7) |
-| `7918192a5` | index: a word inside a literal initialiser is now reachable (SC-1) |
-| `3924d3792` | resolver: containment is structure, so the non-code guard cannot apply |
-| `887b8824e` | stats, health: count only vectors a query can read (RV-A-2, RV-A-3) |
+| `9f0e6fb0e` | gates: six tautologies asserted nothing, and one of them was hiding a real bug (G-3, G-4) |
+| `3cfc0e21d` | build: unblock the tree, and close the fail-open gate that was hiding it (SEM-3/G-8/G-9) |
+| `851cf3642` | symbol: stop fabricating visibility for data symbols (SC-16) |
+| `f3de0c05c` | enrich: stop narrating external targets as "unresolved" (EN-2) |
+| `61efbfd0e` | xl: one admission policy — the gate judges evidence, not a language |
+| `02e1c1e16` | xl: give include-chain a fixture, and stop discarding the depth ceiling |
+| `91e05dfce` | xl: separate the label-boundary count from the hand-off count (XL-7) |
+| `0ed84a524` | index: a word inside a literal initialiser is now reachable (SC-1) |
+| `35a5e9547` | resolver: containment is structure, so the non-code guard cannot apply |
+| `7a63eaded` | stats, health: count only vectors a query can read (RV-A-2, RV-A-3) |
 
 **Nothing in my scope earned a CONFIRMED on the strength of the backfill.** A SHA that resolves is
 not a fix that works — that distinction is the whole point of this audit.
 
 ### SC-16 re-measured at the new HEAD — **still NOT-FIXED**
 
-I re-ran the exact experiment at `84e43545f` (with `33afa8acc` confirmed as an ancestor of HEAD):
+I re-ran the exact experiment at `9e9d0de06` (with `851cf3642` confirmed as an ancestor of HEAD):
 
 ```
 $ bb index <probe: data.json {"alpha":1,"beta":{"gamma":2}}, README.md, conf.yaml>
@@ -426,7 +426,7 @@ json|4|4|0        markdown|2|2|0        yaml|3|3|0
 ```
 
 **Every non-code symbol is still `visibility='public'`, zero are NULL.** The genuine fix commit
-`33afa8acc` changed `src/ast/parallel-indexer.ts` (`|| "public"` → `|| null`) — and that change *is*
+`851cf3642` changed `src/ast/parallel-indexer.ts` (`|| "public"` → `|| null`) — and that change *is*
 present at HEAD (`:5684`). But it is **inert**, because `src/ast/pool-worker.ts:1926` stamps
 `"public"` onto the value before it ever reaches that line.
 
@@ -437,7 +437,7 @@ present at HEAD (`:5684`). But it is **inert**, because `src/ast/pool-worker.ts:
 | `s.visibility \|\| "public"` (shipped) | 4 public / **0 null** | 2 public / **0 null** | 3 public / **0 null** |
 | `s.visibility` (fabricator removed) | 0 public / **4 null** | 0 public / **2 null** | 0 public / **3 null** |
 
-`git show 33afa8acc --name-only` does **not** include `pool-worker.ts`. The commit message says the
+`git show 851cf3642 --name-only` does **not** include `pool-worker.ts`. The commit message says the
 defect "took two attempts to diagnose honestly" and that "the fallback was only 1 of 3 measured
 sources of the same lie" — correct as far as it goes, but there is a **fourth** source, one line
 away from the fix, on the path the commit's own comment calls *"the ONE place both production entry
@@ -465,10 +465,10 @@ pre-fix  :5   > the local fallback in `src/brain/semantic/local-embed.ts`, the w
 current  :7   > **There is no local fallback.** The `local-word-vectors-v3` space and the code that
 ```
 
-`grep -c` returns **1 on the pre-fix file too**. I ran it on `3b4b0277b^`:
+`grep -c` returns **1 on the pre-fix file too**. I ran it on `b06a480e9^`:
 
 ```
-$ git show 3b4b0277b^:docs/indexing/embeddings.md | grep -c "local fallback"
+$ git show b06a480e9^:docs/indexing/embeddings.md | grep -c "local fallback"
 1          ← the "before" state passes the "after" gate
 ```
 
@@ -482,7 +482,7 @@ The row says the doc no longer promises it — but the gate **fails when the pro
 
 | tree | `grep -q "local vector fallback"` |
 |---|---|
-| pre-fix (`3b4b0277b^`, the PROMISE at `:248`) | **exit 1** (not found) |
+| pre-fix (`b06a480e9^`, the PROMISE at `:248`) | **exit 1** (not found) |
 | current (the RETRACTION at `:250`) | **exit 0** (found) |
 
 The gate is inverted relative to the claim: it goes green exactly when the phrase is back. The text
@@ -491,7 +491,7 @@ was removed in wave 2`). **The documentation fix is real; the gate proves nothin
 
 ## §14 `DW-1`..`DW-4` — commit resolution and gate scope
 
-All four now carry real commits at HEAD (`a14c2919a`, `44dce8dc0`, `16a6ecb8a`, `76d6afa3a`) and all
+All four now carry real commits at HEAD (`358969b59`, `23c254a52`, `dd2e67ed2`, `a25dd7311`) and all
 resolve. Verdicts on the gates:
 
 | row | state | my measurement |
@@ -499,7 +499,7 @@ resolve. Verdicts on the gates:
 | `DW-3` | FIXED | `git ls-files \| grep -c ".scratch-"` → **0**. `.scratch-*` is in `.gitignore`. The 160 MB removal is real. **CONFIRMED** — this is a clean, falsifiable gate. |
 | `DW-4` | FIXED | Same accept_cmd as G-5, which I ran: **219/219 ALL PASS**. **CONFIRMED** (and it is the same fix as `G-5`, so one measurement covers both — the board carries one defect as two rows). |
 | `DW-1` | PARTIAL | accept_cmd is the orphan gate (G-6), which passes. The row honestly states the 2,048 unreferenced exports are **not** removed. The gate proves the *inventory* exists, not the removal — and the row says so. **CONFIRMED as PARTIAL** (honest limitation). |
-| `DW-2` | PARTIAL | accept_cmd is `test ! -e script/m14/tmp-anchor.ts && test -e script/tmp-clj-shapes.ts` — **two spot checks**, not the "44 removed" the row claims. I verified the removal commit `44dce8dc0` separately (`48 files changed, 3,521 deletions`), so the *fix* is real, but the gate would pass even if 43 of the 44 came back. **UNPROVEN as a gate**; fix real. |
+| `DW-2` | PARTIAL | accept_cmd is `test ! -e script/m14/tmp-anchor.ts && test -e script/tmp-clj-shapes.ts` — **two spot checks**, not the "44 removed" the row claims. I verified the removal commit `23c254a52` separately (`48 files changed, 3,521 deletions`), so the *fix* is real, but the gate would pass even if 43 of the 44 came back. **UNPROVEN as a gate**; fix real. |
 
 ## §15 `SC-25` / `SC-27` — CONFIRMED
 
@@ -534,25 +534,25 @@ real assertion that can fail; "claim holds" = my independent measurement of the 
 
 | id | commit | proof | claim holds (my number) | load-bearing | VERDICT |
 |---|---|---|---|---|---|
-| `G-1` | ✅ `3b4b0277b` | ✅ real | 1 FAILURE → PASS (A/B on current tree) | ✅ yes | **CONFIRMED** |
-| `G-2` | ✅ `3b4b0277b` | ✅ real | 1 FAILURE → PASS (A/B) | ✅ yes | **CONFIRMED** |
-| `G-3` | ⚠️ was `next`, now `51ce1e953` | ❌ runs 1 of N files | 2 of 6 fixed; ≥3 `length >= 0` still in `npm run verify` | ❌ no | **NOT-FIXED** |
-| `G-4` | ⚠️ was `pending`, now `51ce1e953` | ❌ never touches the 2 named gates | pre-fix already exits **1**; claimed fail-open does not reproduce | ❌ n/a | **NOT-FIXED** |
-| `G-5` | ✅ `76d6afa3a` | ✅ real | **219/219**, 0 fail, exit 0 | ✅ ordering fix is real | **CONFIRMED** |
+| `G-1` | ✅ `b06a480e9` | ✅ real | 1 FAILURE → PASS (A/B on current tree) | ✅ yes | **CONFIRMED** |
+| `G-2` | ✅ `b06a480e9` | ✅ real | 1 FAILURE → PASS (A/B) | ✅ yes | **CONFIRMED** |
+| `G-3` | ⚠️ was `next`, now `9f0e6fb0e` | ❌ runs 1 of N files | 2 of 6 fixed; ≥3 `length >= 0` still in `npm run verify` | ❌ no | **NOT-FIXED** |
+| `G-4` | ⚠️ was `pending`, now `9f0e6fb0e` | ❌ never touches the 2 named gates | pre-fix already exits **1**; claimed fail-open does not reproduce | ❌ n/a | **NOT-FIXED** |
+| `G-5` | ✅ `a25dd7311` | ✅ real | **219/219**, 0 fail, exit 0 | ✅ ordering fix is real | **CONFIRMED** |
 | `G-6` | ⚠️ was `next` | ✅ real, 11 mutants | **15/15, 11/11 mutants**, 772 verifiers | ✅ falsifiable | **CONFIRMED** |
 | `G-7` | ⚠️ was `next` | ✅ real | FAIL 11/12 exit 1 on touch; PASS 12/12 exit 0 | ✅ yes | **CONFIRMED** |
 | `G-8` | ⚠️ was `next` | ✅ real | pre-fix exit **0** → fixed exit **1** (forced no-tarball) | ✅ yes | **CONFIRMED** |
 | `G-9` | ⚠️ was `next` | ✅ real | `PASS (19 checks)`; run: line present at 3 layers | ✅ conditional | **CONFIRMED** |
-| `RV-A-1` | ✅ `486d98281` | ✅ real | UNREADABLE + UNKNOWN-not-zero + exit **1**, reproduced by hand | ✅ yes | **CONFIRMED** |
+| `RV-A-1` | ✅ `a7e458d9a` | ✅ real | UNREADABLE + UNKNOWN-not-zero + exit **1**, reproduced by hand | ✅ yes | **CONFIRMED** |
 | `RV-A-2` | ⚠️ was `next` | ✅ real | `IS NOT NULL` at both sites (`index.ts:568`, `:1108`) | ✅ structural | **CONFIRMED** |
 | `RV-A-3` | ⚠️ was `next` | ✅ real + positive control | numerator **and** denominator filtered; 7/7 | ✅ structural | **CONFIRMED** |
-| `SC-16` | ✅ `33afa8acc` | ❌ scope-limited grep | **still 100% public, 0 NULL** on a fresh index | ❌ no | **NOT-FIXED** |
+| `SC-16` | ✅ `851cf3642` | ❌ scope-limited grep | **still 100% public, 0 NULL** on a fresh index | ❌ no | **NOT-FIXED** |
 | `SC-25` | ✅ | ✅ real, 8 phases | 9/9, names each failed phase | ✅ yes | **CONFIRMED** |
 | `SC-27` | ✅ | ✅ real, idempotent | 5/5 | ✅ yes | **CONFIRMED** |
-| `DW-1` | ✅ `a14c2919a` | ⚠️ proves inventory, not removal | limitation honestly stated | — | **CONFIRMED as PARTIAL** |
-| `DW-2` | ✅ `44dce8dc0` | ❌ 2-file spot check for 44 removals | fix real (3,521 deletions) | ❌ gate | **UNPROVEN as gate** |
-| `DW-3` | ✅ `16a6ecb8a` | ✅ real | tracked `.scratch-` = **0**, gitignored | ✅ yes | **CONFIRMED** |
-| `DW-4` | ✅ `76d6afa3a` | ✅ same as G-5 | **219/219** | ✅ yes | **CONFIRMED** |
+| `DW-1` | ✅ `358969b59` | ⚠️ proves inventory, not removal | limitation honestly stated | — | **CONFIRMED as PARTIAL** |
+| `DW-2` | ✅ `23c254a52` | ❌ 2-file spot check for 44 removals | fix real (3,521 deletions) | ❌ gate | **UNPROVEN as gate** |
+| `DW-3` | ✅ `dd2e67ed2` | ✅ real | tracked `.scratch-` = **0**, gitignored | ✅ yes | **CONFIRMED** |
+| `DW-4` | ✅ `a25dd7311` | ✅ same as G-5 | **219/219** | ✅ yes | **CONFIRMED** |
 
 ### Verdict totals
 
@@ -561,13 +561,13 @@ real assertion that can fail; "claim holds" = my independent measurement of the 
   measurement covers it and `G-5`)
 **NOT-FIXED (4):** `G-3, G-4, SC-16`, and `DT-1`/`DT-2` counted as one row-pair *(both doc claims are
   real, both gates are direction-blind)*
-**UNPROVEN (1):** `DW-2` (fix real — 3,521 deletions in `44dce8dc0`; the gate is a 2-file spot check)
+**UNPROVEN (1):** `DW-2` (fix real — 3,521 deletions in `23c254a52`; the gate is a 2-file spot check)
 
 ### The three findings that matter
 
 1. **`SC-16` is still live in the product.** Every non-code symbol on a fresh index still carries
-   `visibility='public'` (4 json / 2 markdown / 3 yaml, **0 NULL**) at HEAD `84e43545f`, with the
-   supposed fix commit `33afa8acc` in history. One line — `src/ast/pool-worker.ts:1926`
+   `visibility='public'` (4 json / 2 markdown / 3 yaml, **0 NULL**) at HEAD `9e9d0de06`, with the
+   supposed fix commit `851cf3642` in history. One line — `src/ast/pool-worker.ts:1926`
    `visibility: s.visibility || "public"` — nullifies it, and removing that line flips all 9 symbols
    to `NULL`. The commit never touched that file. The gate greps 5 analyzers and cannot see it.
 2. **`G-4` documents a defect that does not exist.** The pre-fix code already exited 1 on missing
@@ -583,7 +583,7 @@ real assertion that can fail; "claim holds" = my independent measurement of the 
   *does* contain a placeholder check (`:119-138`) — it was added in the same concurrent edit that
   filled the SHAs, so the protection and the offense arrived in the same commit. A reader who trusted
   the pre-edit board had 27 unverifiable claims.
-- The board carries **one defect as two rows** (`G-5`/`DW-4`, same commit `76d6afa3a`, same
+- The board carries **one defect as two rows** (`G-5`/`DW-4`, same commit `a25dd7311`, same
   `accept_cmd`), which inflates the "45 FIXED".
 - `verify-board.ts` reports **59 rows** while the heading says **48 accepted rows**; 6 state words
   (`OPEN 3 · FIXED 45 · WITHDRAWN 6 · MERGED 1 · DEFERRED 1 · PARTIAL 3`) sum to 59. The "48" in the
@@ -600,14 +600,14 @@ that a review which produces no change is indistinguishable from a review that f
 
 | id | verifier said | lead measured | action |
 |---|---|---|---|
-| `SC-16` | NOT-FIXED — fabricator is in `pool-worker.ts`, not the analyzers | reproduced: **11/11** non-code symbols fabricated; 0 after the fix | **re-fixed** `067d53cde`, gate now observes the STORE |
-| `G-4` | NOT-FIXED — the defect does not exist | pre-fix file with evidence deleted exits **1**, not 0; the row's `accept_cmd` never mentions `m13` | **WITHDRAWN** `8860b5aa1` |
-| `G-3` | NOT-FIXED — tautologies remain in the chain | `verify-doc.ts:60` was a **triple** fail-open; `verify-language-tool-matrix.ts:543` always true | **fixed** `0e691a3f7` |
-| `G-5` / `DW-4` | one defect carried as two rows | same `fix_commit`, same `accept_cmd` | **merged** `4bffde23d` |
+| `SC-16` | NOT-FIXED — fabricator is in `pool-worker.ts`, not the analyzers | reproduced: **11/11** non-code symbols fabricated; 0 after the fix | **re-fixed** `c4a40b578`, gate now observes the STORE |
+| `G-4` | NOT-FIXED — the defect does not exist | pre-fix file with evidence deleted exits **1**, not 0; the row's `accept_cmd` never mentions `m13` | **WITHDRAWN** `55a0d8822` |
+| `G-3` | NOT-FIXED — tautologies remain in the chain | `verify-doc.ts:60` was a **triple** fail-open; `verify-language-tool-matrix.ts:543` always true | **fixed** `728e974d7` |
+| `G-5` / `DW-4` | one defect carried as two rows | same `fix_commit`, same `accept_cmd` | **merged** `dc833171e` |
 | 27 rows | `fix_commit` is the placeholder `next`/`pending` | confirmed; gate only checked a backtick was present | **all replaced with real SHAs**; gate now rejects placeholders and unresolvable SHAs |
-| `SEM-2` | NOT-FIXED — `bb doctor` still reports the full table | reproduced `3 vector(s)` where 1 was usable | **re-fixed** `dc4981a5a`; the doctor site was the THIRD |
-| `XL-4` | NOT-FIXED — 2 of 3 sites | reproduced; **and the bounded arm ran gates before evidence**, inverting the full pass | **re-fixed** `40427fc3a` |
-| `XL-7` | NOT-FIXED — second site still carries the frozen literal | reproduced; the identical figure in `parallel-indexer.ts:54` | **re-fixed** `6b7313afa` |
+| `SEM-2` | NOT-FIXED — `bb doctor` still reports the full table | reproduced `3 vector(s)` where 1 was usable | **re-fixed** `8878f336e`; the doctor site was the THIRD |
+| `XL-4` | NOT-FIXED — 2 of 3 sites | reproduced; **and the bounded arm ran gates before evidence**, inverting the full pass | **re-fixed** `3f9472f56` |
+| `XL-7` | NOT-FIXED — second site still carries the frozen literal | reproduced; the identical figure in `parallel-indexer.ts:54` | **re-fixed** `fb4fe78a4` |
 
 ## What I found that the reviewer did not
 

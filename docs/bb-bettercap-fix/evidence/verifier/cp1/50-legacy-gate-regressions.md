@@ -3,7 +3,7 @@
 Status: **pre-final** (found on the wave-1-frozen tree without the cross-lang retro-honesty landing;
 re-verify after the FINAL build). Method: every gate run via `script/m-fix/verify-fix-campaign.ts`
 with `BB_DATA_DIR` scratch; each failure replayed on the pre-fix byte copy
-(`.tools/verifier/pre-fix` = `git archive 6743236d`) with the same runner/env.
+(`.tools/verifier/pre-fix` = `git archive bf9a5623`) with the same runner/env.
 
 ## Classification table
 

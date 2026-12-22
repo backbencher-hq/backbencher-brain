@@ -57,7 +57,7 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // `CrossLanguageIntelligence.analyzePolyglotProjectFromDB` reconstructed every
 // relation's language as the literal `"unknown"`, so persisting it would have
 // been a no-op. THAT SPECIFIC BLOCKER IS GONE and the sentence was kept here past
-// the date it stopped being true: I9 (`9fdbef221`) made the mapper read the real
+// the date it stopped being true: I9 (`3fb878ad9`) made the mapper read the real
 // `s.language`, and `71012c224` restricted the flag predicate to pairs where BOTH
 // sides name a language and the two differ.
 //
@@ -8030,7 +8030,7 @@ const insertFile = rawDb.prepare(`
         // r1 SCOPING IS NOT HERE. It selects on `bindingBasis = r1-qualified-name`, which strategy
         // 1 writes inside `resolveRelationships` - and that runs AFTER this function. Calling it
         // here scanned a population that did not exist yet and withdrew 0 on every run for weeks
-        // while its own unit tests passed (see commit c16ca4bf7). It now lives in
+        // while its own unit tests passed (see commit 58fdbac39). It now lives in
         // `runPostProcessing`, immediately after cross-file resolution. Do not move it back.
         const contain = applyContainmentRepair(rawDb as any, projectId)
         if (contain.repaired > 0) {

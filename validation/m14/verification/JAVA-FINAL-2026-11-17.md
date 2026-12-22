@@ -1,6 +1,6 @@
 # Java analyzer — final verification ledger, 2026-11-17
 
-Commit: `422cc8067` (merge of `audit/java-semantic-proof-20261116` into `main`).
+Commit: `c86bc8d58` (merge of `audit/java-semantic-proof-20261116` into `main`).
 Every number below was produced by running the command shown, on this host.
 Nothing is copied from another environment, and nothing is inferred.
 
@@ -10,7 +10,7 @@ Nothing is copied from another environment, and nothing is inferred.
 | --- | --- | --- |
 | Production typecheck | `npm run typecheck` | **exit 0** |
 | M14 Java fixtures | `bun run script/m14/run-fixtures.ts --lang java` | **104 / 104 pass, 0 fail** |
-| Red control (analyzer at `0f5f93b00`) | same, after reverting the analyzer | **94 pass / 10 fail** — exactly the ten named fixtures |
+| Red control (analyzer at `f6eb0560d`) | same, after reverting the analyzer | **94 pass / 10 fail** — exactly the ten named fixtures |
 | Method-generic oracle | `java -cp … JavaMethodGenericOverrideOracle` | **12 / 12** |
 | Remediation oracle | `java -cp … JavaAnalyzerRemediationOracle` | **13 / 13** |
 | Semantic oracle | `java -cp … JavaAnalyzerSemanticOracle` | **15 / 15** |
@@ -75,7 +75,7 @@ committed state so the working tree was never touched:
 | with the fallback | **113 / 113** |
 
 A second fixture, `java/heritagedisambig/`, pins the heritage and
-instantiation half the same way (`1ea7fc9ad`): three declarations of `Widget`,
+instantiation half the same way (`577848c70`): three declarations of `Widget`,
 `extends Widget` plus `new Widget()`, red control 112/1 with the four call sites
 reverted and 113/113 with them.
 
@@ -204,21 +204,21 @@ meet and are reported as a declared ruling rather than counted as fabrications.
 
 ## 2c. Ambiguity reduction — measured, per kind (2026-11-17, this goal)
 
-Baseline is `337c77bc8`. Each row was produced by running the production arm
+Baseline is `6c0cdd60b`. Each row was produced by running the production arm
 (`--index`, whole corpus, no sampling) against a same-population baseline.
 
 | change | effect | commit |
 | --- | --- | --- |
-| publish `metadata.superTypes` on named types | resolved **+7,662** | `ca7c74862` |
-| attach owners for cross-file inherited members | resolved **+1,136** | `db1602783` |
-| disambiguate heritage targets (import evidence) | resolved **+85**, amb −98 | `2e72729ae` |
-| disambiguate `instantiates` targets | resolved **+532**, amb −540 | `6443bc31c` |
-| disambiguate `references` targets (post-pass) | resolved **+3,711**, amb −3,158 | `2eb1bb7a3` |
+| publish `metadata.superTypes` on named types | resolved **+7,662** | `dae287780` |
+| attach owners for cross-file inherited members | resolved **+1,136** | `b50a44e4b` |
+| disambiguate heritage targets (import evidence) | resolved **+85**, amb −98 | `3726b245a` |
+| disambiguate `instantiates` targets | resolved **+532**, amb −540 | `e05a86a30` |
+| disambiguate `references` targets (post-pass) | resolved **+3,711**, amb −3,158 | `286460445` |
 | **total** | **resolved +13,126**, **amb −3,796**, **clause-1 −13,126** | |
 
 Current lane state versus baseline:
 
-| metric | baseline `337c77bc8` | now | delta |
+| metric | baseline `6c0cdd60b` | now | delta |
 | --- | ---: | ---: | ---: |
 | resolved | 655,394 | **659,190** | **+3,796** |
 | amb(decl) | 166,792 | **162,996** | **-3,796** |
@@ -265,8 +265,8 @@ mechanism works perfectly when the owner is known. The remaining gap is receiver
 inference, not name disambiguation, and it is a different problem from this goal.
 
 The one attempt to attach owners where ancestry was missing measured resolved
-646,596 → 645,690 and was reverted (`baba22990`); with ancestry published the same
-instrument paid +1,136 (`db1602783`). Both facts are consistent with the marker
+646,596 → 645,690 and was reverted (`7e63e10f7`); with ancestry published the same
+instrument paid +1,136 (`b50a44e4b`). Both facts are consistent with the marker
 table: attaching an owner helps exactly the rows that have one to attach.
 
 ### Unresolved (146,529) — out of scope by construction
@@ -381,7 +381,7 @@ The fixture lanes and the SQL-shape argument support it; they do not prove it.
    package-private access across packages, and annotation-processor fidelity**
    beyond the pinned import forms remain unsupported.
 6. **GitHub Actions posture — RESOLVED, deliberately left enabled.** Commit
-   `0610d2c26` re-enabled the workflows that `01fd2a9a9` had temporarily disabled,
+   `48cdc5db2` re-enabled the workflows that `707f4b02a` had temporarily disabled,
    and no workflow currently carries `if: false`. A release is the one moment the
    gates should actually run, so the posture stands unchanged: `ci.yml` runs on push
    to `main` like it does for every lane, and `java-analyzer-verification.yml` runs
@@ -420,9 +420,9 @@ cross-lane migration.
 
 | kind | amb at baseline | amb now | disposition |
 | --- | ---: | ---: | --- |
-| references | 62,861 | **59,180** | **DONE** — see §6c.3. Import-evidenced targets re-spelled (`2eb1bb7a3`), red-controlled by `java/importdisambig/` (`2e4d8dbf3`). Residual 59,180 classified by the marker table below. |
-| instantiates | 11,604 | **11,532** | **DONE.** Same mechanism as heritage (`6443bc31c`). |
-| extends | 2,861 | **2,849** | **DONE.** Import-evidenced re-spelled (`2e72729ae`). Residual is external bases with no import to prove them — the external-claim variant was measured and reverted (extFAIL 0→1). |
+| references | 62,861 | **59,180** | **DONE** — see §6c.3. Import-evidenced targets re-spelled (`286460445`), red-controlled by `java/importdisambig/` (`8b8a6f288`). Residual 59,180 classified by the marker table below. |
+| instantiates | 11,604 | **11,532** | **DONE.** Same mechanism as heritage (`e05a86a30`). |
+| extends | 2,861 | **2,849** | **DONE.** Import-evidenced re-spelled (`3726b245a`). Residual is external bases with no import to prove them — the external-claim variant was measured and reverted (extFAIL 0→1). |
 | implements | 45 | **14** | **DONE.** Same mechanism. |
 | exports | 12 | 12 | **n/a** — module-level, already qualified. |
 | imports | 1,131 | 1,131 | **n/a** — targets are module paths (`java.util.List`), already fully qualified. |
@@ -501,7 +501,7 @@ explained. The member-identity naming migration is named as the next programme i
 
 ## 8. Chapter closed — 2026-11-17
 
-The Java lane is closed. Re-verified on `main` at `b6b455ea7` (the java analyzer and
+The Java lane is closed. Re-verified on `main` at `ed3b07f9c` (the java analyzer and
 fixtures were untouched by the four commits that landed after this batch):
 
 | gate | result |
@@ -517,7 +517,7 @@ fixtures were untouched by the four commits that landed after this batch):
 **Branch retired.** `audit/java-semantic-proof-20261116` was deleted from the remote,
 together with the local `java-validation` and `verify-hold` branches. All three carried
 **0 commits that were not already reachable from `origin/main`**, verified immediately
-before deletion, and the branch tip `0cd596683` remains an ancestor of `origin/main`, so
+before deletion, and the branch tip `e23456d0e` remains an ancestor of `origin/main`, so
 no history was lost. The Java lane now exists only as history on `main` — one lane per
 language, as the standing rule requires.
 

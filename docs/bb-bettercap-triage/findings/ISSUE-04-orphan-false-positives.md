@@ -1,7 +1,7 @@
 # ISSUE-04 — Orphan false positives: `jsOnEventFunc` flagged orphaned at 70% while it is referenced as a function value
 
 Lane: `go-callgraph` · Issue 4 of the bettercap "Still broken" report · Product: bb **0.1.6** ·
-Repo HEAD **`9281e9b078`** (`9281e9b07`, subject "Release 0.1.6: five analyzers, one graph") ·
+Repo HEAD **`f7784d07a1`** (`f7784d07a`, subject "Release 0.1.6: five analyzers, one graph") ·
 Campaign date **2026-11-18** · Bettercap index projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`
 (1972/1973 files, 55,785 symbols, DB 393 MB; fixed specimen, never reindexed).
 

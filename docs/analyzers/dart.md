@@ -1358,7 +1358,7 @@ excellence. This is not blank, and the entries are ordered by how much they coul
 mislead a reader of the graph.
 
 1. **`references` still gates on visibility, but the run is no longer file-local.**
-   Production supplies the `.dart` project index since commit 062c6b247
+   Production supplies the `.dart` project index since commit d5ff5421d
    (`PROJECT_INDEX_EXTENSIONS` carries `".dart"`, with the wasm and
    `DART_DECLARATION_SPEC`), so a type declared elsewhere in the project is visible
    and published. The measured consequence on the whole SampleApp population: after
@@ -7369,7 +7369,7 @@ supplying an index MOVES rows between branches `visibleTypes` (:2213-2222) is fi
                                                types, so an owner that was capitalized-and-unseen
                                                can become visible and take the ancestry branch.
                                                Filling the gap and re-labelling it are the same act.
-and it IS supplied for `.dart`, since commit 062c6b247
+and it IS supplied for `.dart`, since commit d5ff5421d
                                                `PROJECT_INDEX_EXTENSIONS` carries `".dart": "dart"`,
                                                `wasmByLang` carries the dart wasm and `specByLang`
                                                carries `DART_DECLARATION_SPEC`, so production's
@@ -7379,7 +7379,7 @@ and it IS supplied for `.dart`, since commit 062c6b247
                                                the wiring was missing in all three tables (the spec
                                                existed and the analyzer read it — nothing supplied
                                                it), which is why the A/B below was measured at all.
-                                               Commit 062c6b247 is that measurement's outcome, not a
+                                               Commit d5ff5421d is that measurement's outcome, not a
                                                later unrelated change.
 ```
 
@@ -7392,7 +7392,7 @@ then used it to explain why `project-index-effect.ts` was written with the premi
 the tree: the entry, the wasm and the spec are all wired, and the production indexer was verified
 end-to-end on the wiring commit. The measurement below is retained unchanged, because it is the
 measurement the wiring rests on — only its frame changes: A is the INDEX-LESS arm (what production did
-BEFORE 062c6b247, and what any caller that omits the index still gets), B is the index arm production now
+BEFORE d5ff5421d, and what any caller that omits the index still gets), B is the index arm production now
 takes.
 
 **MEASUREMENT — `project-index-effect.ts dart-http`, 333 admitted `.dart` files, same files in the same

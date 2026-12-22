@@ -7,7 +7,7 @@
   "passed": 17,
   "failed": 0,
   "negativeCases": 3,
-  "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
+  "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
   "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-migration-methodology.ts",

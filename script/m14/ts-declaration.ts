@@ -214,7 +214,7 @@ Object.assign(declaration.causeRulings, {
   ),
   "no-regex-resolution": wall(
     "no-regex-resolution — a relation may not be resolved by matching text",
-    "every relation in this analyzer is read from a node: `part_of` from the patched grammar's `reference_directive` NODE (its role/target unwrapped from the node's own fixed spelling by a character walk — the pinned build exposes one atomic token, not fields), `mixes_in` from the extends clause's expression TYPE, `extends` from the heritage base name. HEAD contains 0 regex literals — and the falsifier FIRED before it was true: Release 0.1.4 (6568899d7) reintroduced four, the lane's own counter and the fleet gate both exited 1, and the fix (2026-11-17) is character walks. The falsifier stays armed: the run below is an AST census, never a text scan.",
+    "every relation in this analyzer is read from a node: `part_of` from the patched grammar's `reference_directive` NODE (its role/target unwrapped from the node's own fixed spelling by a character walk — the pinned build exposes one atomic token, not fields), `mixes_in` from the extends clause's expression TYPE, `extends` from the heritage base name. HEAD contains 0 regex literals — and the falsifier FIRED before it was true: Release 0.1.4 (44fd487f2) reintroduced four, the lane's own counter and the fleet gate both exited 1, and the fix (2026-11-17) is character walks. The falsifier stays armed: the run below is an AST census, never a text scan.",
     "bun run script/m14/ts-no-regex-count.ts",
     "a live (non-comment) regex literal in the analyzer, or a relation whose source is a match offset rather than a node",
   ),

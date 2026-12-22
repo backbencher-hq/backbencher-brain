@@ -12,7 +12,7 @@
   "negatives": 0,
   "currentHost": "linux",
   "focusLeg": "pending — column count + active editor are asserted in-editor by V1's rig (closure requirement)",
-  "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
+  "currentCommit": "231b7942a6e53513f110180a5a63c8060c8735a4",
   "sourceFingerprint": "ab58a60e83ce5aad8b2cbe58f2c7e0a0126985d3dc6f165b7e77e03bc42f4601",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -30,7 +30,7 @@
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.289Z",
-    "contentSha256": "cede3f44753812a72d320c502c2dc97ff8c911e05e4735e89b587cd7d1f02847"
+    "sealedAt": "2026-12-22T09:20:19.210Z",
+    "contentSha256": "95401ed49098363516710b28252252decd90b5630526ac5371cac045867d3f66"
   }
 }

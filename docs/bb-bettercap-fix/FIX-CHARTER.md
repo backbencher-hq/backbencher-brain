@@ -20,8 +20,8 @@ lane stops and reports why.
 
 ## 1. Ground truth
 
-- Repo: `<corpus-root>/mcp/backbencher-brain`, branch `main`, HEAD `6743236de` (triage commit) or
-  later; release state before this campaign: bb 0.1.6, tag `9281e9b07`.
+- Repo: `<corpus-root>/mcp/backbencher-brain`, branch `main`, HEAD `bf9a56236` (triage commit) or
+  later; release state before this campaign: bb 0.1.6, tag `f7784d07a`.
 - Specimens (read-only): bettercap `<corpus-root>/bettercap` (never reindex, never write),
   workspace index (MCP scope / `.corpus/` corpora), bb_tests indexes (`gql-gqlgen/graphql`,
   `gql-gqlgen/api`, `gh-cli/internal`). Language diversity comes from `.corpus/` (22 repos) and the

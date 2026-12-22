@@ -49,7 +49,7 @@ verdict is the instrument's GAP>0 gate — it names the 2,613 GAP rows (criterio
 an unreasoned exclusion. The excluded arms are fully reasoned: 186 external rows, every one with
 `externalReason: "objc-system-framework"`; 2,644 by_design rows, every one with a `bindingPolicy`.
 
-> **Superseded numbers, kept visible.** Before the 2026-12-15 forced re-index under `7e2f39587`
+> **Superseded numbers, kept visible.** Before the 2026-12-15 forced re-index under `46c52c486`
 > (dotted pass: `resolved` 2,366→2,660, `by_design` 2,938→2,644) the store read
 > `8,103 = resolved 2,366 + external 186 + by_design 2,938 + residual-policy 0 + gap 2,613`,
 > **29.2% RAW / 29.9% net**; before OC-SYS-1 it read `8,103 = 2,366 + 0 + 2,916 + 0 + 2,821`,

@@ -6,7 +6,7 @@ no `bb index`/`--post` run and no DB write performed for this page).
 
 **Headline.** The recorded rate — **0.931% (45/4,833 decided)**, measured 2026-12-10 — **does not
 survive a re-measurement on the current store.** The store was re-indexed on 2026-12-15 and five
-resolution passes changed its population (`892783f7d` relay, `cb663f127` same-file, `5825221dc` module
+resolution passes changed its population (`6e08f8c02` relay, `42feeb381` same-file, `81a02dc70` module
 owners). Re-measured over the whole resolved population and language-scoped to ruby sources, the rate
 is **0.435% (20/4,596 decided)**. The 0.931% is not wrong about the store it measured — it is a
 statement about a store that no longer exists, and the registry still publishes it as QUOTABLE.
@@ -115,7 +115,7 @@ historical. `0.931%` on its own now describes a store that no longer exists.
 |---|---|---|---|
 | 1 | **NO UNKNOWN** — GAP zero or every row named | **PASS** | GAP 1,953 (ruby-scoped; 1,764 fleet16); **0 of 1,953 GAP rows name a project symbol**; every GAP row carries the metadata that explains its absence (evidenceClass 1,953; role/layerFlow/inputVersions 1,187; isTestCode 611; receiverVar 494; requireMethod 286; owner/ownerEvidence 142) and none carries a `bindingPolicy` — the per-cause partition is §3.1. The contract closes at 17,877. |
 | 2 | **NO UNEXPLAINED** — every unresolved row carries a `bindingPolicy` with a committed module | **PASS (with one named exception)** | every unresolved row is in exactly one of three named columns: external 4,495 / by_design 1,639 / GAP 1,953. GAP is partitioned by cause (§3.1). **`unregisteredPolicySql()` returns ONE distinct string on this store: `contains-file-level-line-identified` on 5 rows** — all BOUND rows (target set), so no census bucket moves. It is written into `bindingPolicy` by `file-level-contains-binding.ts:134` where a binding-proof tag belongs in `bindingBasis`; it has no taxonomy registration (`grep -c` in `binding-policy-taxonomy.ts` → 0). Reported in `RUBY-GAP-CLASSIFICATION.md` §15 (fleet-wide: 6 strings / 7,596 rows, dart holds 6,729). |
-| 3 | **NO AMBIGUOUS** — ambiguous-only resolutions zero, or a recorded tie-break basis per row | **PASS** | `bindingBasis='ambiguous-name-only'` = **0**; `bindingBasis='namespace-reach'` = **0**; `metadata.ambiguity` present = **0** (the 4 `metadata LIKE '%ambiguous%'` rows are `.rubocop.yml` `AmbiguousBlockAssociation`). Basis histogram is entirely recorded: `i13-ranked` 3,422 · `contains-structural` 1,915 · `r2-bare-name` 1,513 · `r2-bare-name-same-file` 1,206 · `r1-qualified-name` 881 · `owner-member` 628 · `structural-declared-both-ends` 185 · `ruby-module-owner` 29 · `contains-eager` 6 · `same-file+exact-line` 5. **Satisfied on the zero branch** — the 217 ambiguous rows quoted against ruby are **r's** (settled in `13265829e`). |
+| 3 | **NO AMBIGUOUS** — ambiguous-only resolutions zero, or a recorded tie-break basis per row | **PASS** | `bindingBasis='ambiguous-name-only'` = **0**; `bindingBasis='namespace-reach'` = **0**; `metadata.ambiguity` present = **0** (the 4 `metadata LIKE '%ambiguous%'` rows are `.rubocop.yml` `AmbiguousBlockAssociation`). Basis histogram is entirely recorded: `i13-ranked` 3,422 · `contains-structural` 1,915 · `r2-bare-name` 1,513 · `r2-bare-name-same-file` 1,206 · `r1-qualified-name` 881 · `owner-member` 628 · `structural-declared-both-ends` 185 · `ruby-module-owner` 29 · `contains-eager` 6 · `same-file+exact-line` 5. **Satisfied on the zero branch** — the 217 ambiguous rows quoted against ruby are **r's** (settled in `71ec2403d`). |
 | 4 | **NO ABSENT** — no dangling `target_symbol_id` | **PASS** | `0` dangling (left join over every bound row). |
 | 5 | **BOTH DIRECTIONS** — outbound and inbound per cell | **PASS** | prod→test resolved = **0** symbol-scoped and **0** file-level (using the store's own `is_test_file` flags on both ends). |
 | 6 | **ALL KINDS** — every kind resolved or ruled undecidable naming the rung | **PASS** | 10 kinds present: calls 6,804 · contains 1,229 · uses 510 · instantiates 124 · exports 119 · imports 100 · overrides 47 · extends 28 · references 21 · mixes_in 16. Every kind is either resolved or carries a GAP cause (§3.1). |
@@ -144,7 +144,7 @@ file-level require target).
 
 ## 4. The 21/21 note — settled, and the note is wrong in both halves
 
-The registry note (added in `651baf61a`, 2026-12-12 19:03) reads:
+The registry note (added in `b992b8db5`, 2026-12-12 19:03) reads:
 
 > *"Lead correction: the largest real group is labelled "imports 21/21" in the audit but the store has
 > ZERO ruby imports rows — they are calls (12) and contains (3); the substance stands (a `require`
@@ -230,15 +230,15 @@ require/import GAP rows given their dispositions.
 - Store backups used for the pre-reindex comparison: `.tmp-ruby-c1/brain-pre-c1.db` (9,271 resolved,
   the audit's store) and `.tmp-ruby-c1/pristine.db` (9,756, post-first-reindex).
 - The 21/21 note claims are from `docs/index-integrity/axis-b-registry.json`, `languages.ruby.note`,
-  added in commit `651baf61a`; the audit's per-type table is `validation/ruby-lane/RUBY-RATE-AUDIT.md`
+  added in commit `b992b8db5`; the audit's per-type table is `validation/ruby-lane/RUBY-RATE-AUDIT.md`
   §3a.
 
 ---
 
 ## 7. REGISTRY RESIDUALS — three fields the 12-15 update left stale (for the Lead; out of this lane's write scope)
 
-The registry entry WAS reconciled on 2026-12-15 (`e12f302dc`, after this page was committed at
-`de71edb0a`): `wrongRate` 0.004352, `wrong` 20, `decided` 4,596, `ok` 4,576, `unverifiable` 4,402,
+The registry entry WAS reconciled on 2026-12-15 (`e10f38052`, after this page was committed at
+`35c8f0750`): `wrongRate` 0.004352, `wrong` 20, `decided` 4,596, `ok` 4,576, `unverifiable` 4,402,
 `population` 8,998, `decisionState` `NOT-DONE`, `criterionStatus` present, the 21/21 note correction
 replaced by the withdrawal paragraph. **Those headline numbers agree with this page and with the live
 store** (`0.435% = 20/4,596`; `4,576 + 20 + 4,402 = 8,998`). Three fields were not updated with them:

@@ -2,7 +2,7 @@
   "issue": "M24.lane4-position-ownership",
   "code": "POSITION-OWNERSHIP",
   "status": "verified",
-  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
+  "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
   "sourceFingerprint": "b44aea92284e613a52a53cbf2f4bea8404fb0d019263a4e4a8942c981e34a457",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -114,7 +114,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.468Z",
-    "contentSha256": "0d601282f81ca2160598496c4ec38d54b1fc9530c4a1450b7902a95bfef683ed"
+    "sealedAt": "2026-12-22T09:20:18.358Z",
+    "contentSha256": "5311f12c02ea15375eaa4bf00234cbacd55a443e216b9cbb369c14db48634b07"
   }
 }

@@ -1,6 +1,6 @@
 # JAVASCRIPT — WORKSPACE RESOLVER: BUILT, POSTED, MEASURED
 
-Round 6. The workspace/haste resolver is implemented, committed (`73ff4a9c7`), applied to the store
+Round 6. The workspace/haste resolver is implemented, committed (`c87f322a2`), applied to the store
 under the mutex, and measured on the real store.
 
 ---
@@ -156,7 +156,7 @@ symbol, and binding one would be inventing a node. They are not part of the reac
 
 | commit | change |
 |---|---|
-| `73ff4a9c7` | `workspace-packages.ts` (new) + workspace resolution in `import-resolution.ts` |
+| `c87f322a2` | `workspace-packages.ts` (new) + workspace resolution in `import-resolution.ts` |
 | — | `--post` applied to `.tmp-js-lane/bb-js-clean` under the mutex (store data, not source) |
 
 `dist` was rebuilt with the build guard active before the post — the guard waits for an in-flight index

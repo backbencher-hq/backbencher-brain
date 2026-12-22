@@ -160,7 +160,7 @@ proved 229→229 on a 33-file corpus; this is the full-store confirmation.
 
 ### E.1 HOST_GLOBALS extension — MEASURED, and it binds
 
-The vocabulary was extended 57 → 109 entries with citations (committed `d7e2712d4`). On the rebuilt
+The vocabulary was extended 57 → 109 entries with citations (committed `12f8b0100`). On the rebuilt
 store:
 
 | measure | value |
@@ -196,8 +196,8 @@ resolver change. That is out of this lane's scope and is recorded rather than re
 
 | commit | change |
 |---|---|
-| `293ff424f` | `uses` read arm publishes `javascriptUnresolvedReceiver` (round 1) |
-| `d7e2712d4` | HOST_GLOBALS 57 → 109 with citations; grammar diagnosis corrected (round 2) |
-| `50e74f4f1` | marker→withdrawal proof on scoped corpus (round 2) |
+| `20f501206` | `uses` read arm publishes `javascriptUnresolvedReceiver` (round 1) |
+| `12f8b0100` | HOST_GLOBALS 57 → 109 with citations; grammar diagnosis corrected (round 2) |
+| `b613ad417` | marker→withdrawal proof on scoped corpus (round 2) |
 
 `dist/` was rebuilt this round (`npm run build`, 4.1s) so the measurement includes both fixes.

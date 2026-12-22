@@ -7,8 +7,8 @@ from a lane report — because six lane sessions have died in this wave and a re
 
 | lane | fixtures | mutants | arbiter | digest vs disk | BOOM commit |
 | --- | --- | --- | --- | --- | --- |
-| **solidity** | **37/37** | **50/50 caught** | 11/11 · 0 dead · 0 dup | `6b8f2bde9b09cf53` ✓ | `bc1ab0c61` |
-| **julia** | **12/12** | **33/33 caught** | 11/11 · 0 dead · 0 dup | `3c84b19990f3201e` ✓ | `12419dba3`, `26eb66439` |
+| **solidity** | **37/37** | **50/50 caught** | 11/11 · 0 dead · 0 dup | `6b8f2bde9b09cf53` ✓ | `fff9ca69d` |
+| **julia** | **12/12** | **33/33 caught** | 11/11 · 0 dead · 0 dup | `3c84b19990f3201e` ✓ | `12419dba3`, `7bfb0aa70` |
 
 **83 mutants, 83 caught, 0 survived.** All eight lanes of the fleet now read `digest ok`.
 

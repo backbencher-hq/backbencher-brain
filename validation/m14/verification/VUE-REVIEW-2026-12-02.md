@@ -20,7 +20,7 @@ vue      11/11      0           0             ok
 VERDICT: PASS on the four conditions this gate owns.
 ```
 
-### The four dead citations — closed by making the artifacts real (commit `bce551d02`)
+### The four dead citations — closed by making the artifacts real (commit `17f611776`)
 
 All four were paths **no commit ever contained** (`git log --all -- <path>` is empty for each),
 so the page presented measurements as checkable when no reader could re-derive a row of them.
@@ -504,9 +504,9 @@ band 0.9-<1.0        bound 4,275            unbound 2,830        unbound% = 100
 `real-javascript-analyzer.ts:3376` both write `confidence: 0.9` in the callee arm; **no vue arm computes a `calls`
 confidence at all.** The unbound rows are the language's own globals — `computed` 578, `map` 128, `watch` 122.
 
-**My committed verdict (`84ccdf338`) read "`calls` is 100% at ≥0.9 and NONE at 1.0 — the lane states a band rather
+**My committed verdict (`c7b90e575`) read "`calls` is 100% at ≥0.9 and NONE at 1.0 — the lane states a band rather
 than a certainty." That inference was WRONG: with only ONE value present, "not 1.0" says nothing about
-confidence.** The lane caught it with a measurement and the doc now says so (`90ea123db`).
+confidence.** The lane caught it with a measurement and the doc now says so (`ec89a7450`).
 
 **Why it is a defect even though it is neither 1.0 nor the 0.5 fabrication band:** **0.9 clears the 0.7 honesty
 floor**, so `classifyEvidenceTier` (`:3666-3690`) assigns `usage_contextual` — a tier `evidence_tier.ts` rule 1

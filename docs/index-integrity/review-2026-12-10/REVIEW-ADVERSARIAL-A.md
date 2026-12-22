@@ -2,11 +2,11 @@
 
 Reviewer: `reviewer-audit` (adversarial lane, delegated). Date: 2026-12-05/06.
 
-HEAD at time of review: `489f87876`. **Re-verified at `270c1ac4e`** after concurrent agents
+HEAD at time of review: `cc64c0f76`. **Re-verified at `729e9675d`** after concurrent agents
 committed — all three CONFIRMED findings are still present at the newer HEAD. The cited predicate
-lines were re-grepped at `270c1ac4e`: `index-status.ts:403` (`catch` → zeros),
+lines were re-grepped at `729e9675d`: `index-status.ts:403` (`catch` → zeros),
 `cli/index.ts:1076` (unfiltered embedding count), `brain-index-health.ts:1019` (unfiltered
-numerator) and `:1040` (`pct`). The text below quotes the line numbers as found at `489f87876`;
+numerator) and `:1040` (`pct`). The text below quotes the line numbers as found at `cc64c0f76`;
 only offsets differ by a few lines.
 
 Stores used:
@@ -16,7 +16,7 @@ Stores used:
   by the job timeout mid-run before post-processing, so **no finding below depends on it**.
 - **Existing live store** `<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db`
   (3.06 GB, 7,383 files / 217,481 symbols / 775,926 relationships; mtime 2026-12-04 17:45, so it
-  **predates** `489f87876` and every fix in the 12-05 wave). Read via
+  **predates** `cc64c0f76` and every fix in the 12-05 wave). Read via
   `sqlite3 "file:…?mode=ro&immutable=1"`. Where a number depends on the store being pre-fix, that
   is stated.
 

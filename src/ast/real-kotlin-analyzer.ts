@@ -1161,14 +1161,14 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
           // finding verbatim: "100% of `overrides` targets are dotted `Owner.member`, 100% of them
           // have their LEAF declared in the edge's OWN FILE, and 100% classify as `unresolved`".
           //
-          // THE REMEDY IS THE ONE TWELVE OTHER LANES ALREADY SHIP: commit c2c7fb462 (cpp/perl/
+          // THE REMEDY IS THE ONE TWELVE OTHER LANES ALREADY SHIP: commit 32777d6a1 (cpp/perl/
           // groovy), and java 33,720/33,720, python 33,541/33,541, csharp 14,514/14,514, scala
           // 1,415/1,415 and swift at 100% after the same change today. `localEdgeName` derives the
           // leaf AFTER `localEdgeLabel` deletes balanced parenthesised groups, so a dotted parameter
           // list cannot be cut into a non-name — the shared rule, not a `split(".").pop()`.
           //
           // THE OWNER IS REAL IDENTITY AND IS NOT LOST: it moves to `metadata.declaringType`
-          // (java's :3403 and scala's f92bffe72 spelling), where a consumer asks "which ancestor
+          // (java's :3403 and scala's 38d62f677 spelling), where a consumer asks "which ancestor
           // declares this member" without needing a target no declaration can answer to. The
           // pre-existing `overrideParent` key carries the same value and is kept unchanged, so no
           // current reader of this payload moves.
@@ -1458,7 +1458,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     //
     // THE DIRECTION IS THE FAMILY'S, NOT AN INVENTION: `src/ast/types.ts` defines a decorator edge as
     // source = the DECORATED declaration, target = the DECORATOR. python (real-python-analyzer.ts:6991)
-    // and javascript (:2953) emit it that way, and scala (049ed17a9) and swift (acdf3fb26) landed the
+    // and javascript (:2953) emit it that way, and scala (2721995cd) and swift (3902ac598) landed the
     // identical shape today.
     //
     // THE TARGET IS THE SHORT NAME LEAF, and the reason is not taste: the `decorators` payload this
@@ -3730,7 +3730,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `genericParameters` only, so `class Box<T>` declares no symbol named `T`. Every `references` /
    * `calls` / `uses` edge whose target is `T`/`E`/`K`/`V` therefore names a declaration the store does
    * not hold and cannot resolve. Java measured 1,588 such rows (`real-java-analyzer.ts:6885`); scala
-   * moved 3,963 of a predicted 4,019 (2b0522b12); swift landed the same fix (f1421519b).
+   * moved 3,963 of a predicted 4,019 (737da65c0); swift landed the same fix (ff57f14c2).
    *
    * ## The grammar, PROBED rather than assumed
    * Swift's first attempt preferred `type_parameter.childForFieldName("name")` and the pinned wasm

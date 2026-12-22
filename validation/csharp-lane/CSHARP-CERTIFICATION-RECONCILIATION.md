@@ -2,7 +2,7 @@
 
 **Verdict: C# CANNOT be called CERTIFIED on this recorded store.** The recorded store reads
 `status='partial'`, and `decisionState` is already `NOT-DONE` in the registry (audit commit
-`016e86a48`). Everything below is read-only measurement against
+`8a8c471a1`). Everything below is read-only measurement against
 
 ```
 .tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db
@@ -211,7 +211,7 @@ fallback, so `[JsonConstructor]` (27 rows) falls to `JsonConstructor` and misses
 
 1. **The recorded store's own `brain_index_status.status` is `partial`** (`time_updated`
    2026-12-11 21:43:36), and the registry's own rule makes `QUOTABLE` require `storeStatus='complete'`,
-   and the audit (`016e86a48`) already moved C# to `storeStatus: partial`,
+   and the audit (`8a8c471a1`) already moved C# to `storeStatus: partial`,
    `state: RECORDED-NOT-QUOTABLE`, `decisionState: NOT-DONE`.
 2. **`--post` cannot repair it.** Verified: the post path writes no status (12425–14639 has zero
    `updateIndexStatus`). The only promotion is a full `bb index` run (or an evidence-based ruling).

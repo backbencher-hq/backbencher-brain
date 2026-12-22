@@ -137,10 +137,10 @@ FAIL downstream M13.test-quality (script/verify-test-quality.ts) exit=1
   | 
   | Bun v1.3.14 (Linux x64)
   ok foreign-red M20.patterns-orphan-semantics fails as documented (pre-existing at HEAD: dynamic string access indexed with a fabricated static target (analyzer/indexer lane, convicted during M50))
-FAIL receipt T1-classifier.json stamped at 922b4f88 != HEAD 6743236d — re-run its gate
-FAIL receipt T2-consumers.json stamped at 922b4f88 != HEAD 6743236d — re-run its gate
-FAIL receipt T3-scope-all.json stamped at 922b4f88 != HEAD 6743236d — re-run its gate
-FAIL receipt T4-corpus-identity.json stamped at d79ded9e != HEAD 6743236d — re-run its gate
-FAIL receipt T5-predicate-unity.json stamped at 94d9b349 != HEAD 6743236d — re-run its gate
+FAIL receipt T1-classifier.json stamped at 922b4f88 != HEAD bf9a5623 — re-run its gate
+FAIL receipt T2-consumers.json stamped at 922b4f88 != HEAD bf9a5623 — re-run its gate
+FAIL receipt T3-scope-all.json stamped at 922b4f88 != HEAD bf9a5623 — re-run its gate
+FAIL receipt T4-corpus-identity.json stamped at d79ded9e != HEAD bf9a5623 — re-run its gate
+FAIL receipt T5-predicate-unity.json stamped at 94d9b349 != HEAD bf9a5623 — re-run its gate
 
 X1 closure: 3 passed, 13 failed

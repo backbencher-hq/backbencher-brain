@@ -52,7 +52,7 @@ the reviewers found, not something the owner asked for — and the two stay diff
 | **RQ-10** | "only i will release when the fixes are verified" | **IN FORCE** — release is owner-only; the wave changed no `src/` version, no tag |
 
 **Three corrections are on disk as proof that RQ-7 bites**, and they are the campaign's own working
-record of its errors: `70c052627` (W20 was the reviewer's arithmetic, not a defect), `16ff165b7` (a
+record of its errors: `d72eea047` (W20 was the reviewer's arithmetic, not a defect), `e29859365` (a
 vector count read mid-reindex), and the D2/D3 denominator errors caught before publication.
 
 ---
@@ -75,7 +75,7 @@ the repository, not a transcript.** Written because teammates die mid-task.
 | indexer | `api_contract_path` present | **38** | sound |
 | indexer | `has_syntax_errors=1` | **113** | FIXED to a 115-recorded identity |
 | indexer | `error_report NOT NULL` | **115** | `115 = 113 hard + 2 declared-dialect + 0 unexplained` |
-| **enrichment** | `context` populated | **535,621 of 783,725 = 68.34%** | **✅ FIXED `603788cb3` — 2,274 → 535,621; 1,209 distinct** |
+| **enrichment** | `context` populated | **535,621 of 783,725 = 68.34%** | **✅ FIXED `9c32467e1` — 2,274 → 535,621; 1,209 distinct** |
 | enrichment | `confidence` = 0.9 exactly | **459,735 of 463,461 calls = 99.20%** | 🟡 literal by design, documented — not a measured claim |
 | enrichment | `metadata` populated | 783,725 = 100.00% | sound |
 | **cross-language** | `is_cross_language=1` | **18 of 783,725** | 🔴 **18 of 18 are FIXTURES; 0 real product hand-offs** |
@@ -96,7 +96,7 @@ because it is the clearest single statement of the failure mode it spent the cam
 **`context` = 0.00% was the one number that mattered most.** Enrichment's whole job is the *why* — the
 sentence that says what a relation MEANS. The column that carried the why was empty on all 783,725
 edges. That was RQ-5's enrichment lane and the largest real gap left. **It was not a record defect. It
-was product work** — and it closed to 68.34% (`603788cb3`) rather than to 100%, with the remainder
+was product work** — and it closed to 68.34% (`9c32467e1`) rather than to 100%, with the remainder
 being dangling-source rows the enrichment pass cannot select.
 
 ### 2.2 Wave closure
@@ -104,10 +104,10 @@ being dangling-source rows the enrichment pass cannot select.
 | wave | scope | state | commits |
 |---|---|---|---|
 | **Wave 1** | 123 ids, `DEFECT-LEDGER.md` (A–L, R) | **CLOSED — 0 OPEN** | see ledger |
-| **Wave 2** | 2 owner decisions, `WAVE-2-PLAN.md` (RQ-1/2/3) | RQ-1 DONE, RQ-2 DONE, **RQ-3 PARTIAL** | `69cb4343e` |
-| **Wave 3** | 5 defects `WAVE3-NEW-DEFECTS.md` + W14 carried | **code DONE, record STALE** | `1c2bfd9dd` `e76bcfc28` `37a666441` `89e8967be` |
+| **Wave 2** | 2 owner decisions, `WAVE-2-PLAN.md` (RQ-1/2/3) | RQ-1 DONE, RQ-2 DONE, **RQ-3 PARTIAL** | `89b7b4214` |
+| **Wave 3** | 5 defects `WAVE3-NEW-DEFECTS.md` + W14 carried | **code DONE, record STALE** | `a507f13ea` `48b6aafac` `78547cf5b` `c77652e7d` |
 | **Wave 4** | ten lanes over writer/store/analyzers/engine/tools/docs/gates | **recorded, mostly fixed** | see waves 4–5 ledger |
-| **Wave 5** | 22 open defects recorded with request ids (`9ea8beb56`) | **fixed, then re-measured on the live corpus** | see waves 4–5 ledger |
+| **Wave 5** | 22 open defects recorded with request ids (`5110559a7`) | **fixed, then re-measured on the live corpus** | see waves 4–5 ledger |
 
 **"Code DONE, record STALE" is itself the campaign's most instructive state.** A wave whose fixes landed
 but whose record had not been re-derived is indistinguishable, to the next session, from a wave that did
@@ -352,7 +352,7 @@ vintage and build time.
 `.cmp/` is byte-exact copies of released trees plus snapshots (untracked, regenerable). It was being
 self-indexed: **12,114 of 19,606 files were `.cmp`, carrying 1,462,162 of 2,271,686 relationships — 63%
 of the graph.** Every number computed from that index described vendored copies of code this repository
-already indexes. Excluded in `1438dc49d` via `.bbignore` — the same class as the `.corpus*/` rule already
+already indexes. Excluded in `9b6d1a13b` via `.bbignore` — the same class as the `.corpus*/` rule already
 there. **A corpus is part of the measurement, and an unexcluded vendor tree is a silent 63% of the
 denominator.**
 
@@ -472,11 +472,11 @@ The owner asked that any remaining issue be **flagged with a request id** so it 
 can be fixed later. That index is one row per issue, one id, one owner-to-be-decided. Nothing in the wave
 was fixed by design — it was read-only.
 
-**Wave:** 2026-12-06 · **after** = HEAD `c64619fd9` · **before** = tag `v0.2.4` (`72205da7b`).
+**Wave:** 2026-12-06 · **after** = HEAD `f0f02cbfb` · **before** = tag `v0.2.4` (`3f5b670ec`).
 
 | section | content |
 |---|---|
-| **P0 — blocks the release** | **BOTH FIXED 2026-12-06, commit `265e0fe0e`** (AB-1 embeddings, AB-2 resolution) |
+| **P0 — blocks the release** | **BOTH FIXED 2026-12-06, commit `12a8dc66d`** (AB-1 embeddings, AB-2 resolution) |
 | **P1 — the release record is wrong (not the product)** | the record's claims, corrected |
 | **P2 — environment / process** | disk, sandbox, corpus pollution |
 | **What this wave PROVED is genuinely better** | the measured improvements relative to the released tag |

@@ -50,7 +50,7 @@
     "ok: M: clobber-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "verifierCommand": "npx tsx script/m61/verify-reproducibility.ts",
   "evidenceFile": "V3.json",
   "generatedAt": "2026-12-21T09:01:21.732Z",
@@ -99,7 +99,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:34.257Z",
-    "contentSha256": "0fcd67884ab93ad514bf6ed371823787d37008271d461709bf77fbce7640a4e7"
+    "sealedAt": "2026-12-22T09:20:19.166Z",
+    "contentSha256": "0df46f98d857f5e30eb3d823d57b1232ee01bf0554cd71188e326af847f0f557"
   }
 }

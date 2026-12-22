@@ -67,7 +67,7 @@ check("H1: mode rendering verbatim (mode: 600)", E.includes("mode: 600"))
 const DOCTOR_HEADER = "bb doctor — diagnostics"
 // DERIVED FROM THE CODE, because this drifted. The finding moved from
 // `severity: "fail"` to `severity: "info"` by owner decision (wave 2: no-key is a
-// SUPPORTED mode — "keyless is a supported mode", 3b4b0277b), which changed its
+// SUPPORTED mode — "keyless is a supported mode", b06a480e9), which changed its
 // marker from `✗` to `·` and its message from "No embedding configuration." to a
 // sentence explaining keyword-only mode. This constant kept the old marker, so H1
 // demanded the binary emit text the tool had deliberately stopped emitting. Reading

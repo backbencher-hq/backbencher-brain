@@ -5,7 +5,7 @@
 //   breaking the gates that still drive it.
 //
 // THE DEFECT IT EXISTS FOR (measured 2026-12-13, fixed the same day).
-//   `ANLZ-016` (cc927f35e, 2026-12-11) cut `bb_analyze` from eleven modes to
+//   `ANLZ-016` (1a2fde427, 2026-12-11) cut `bb_analyze` from eleven modes to
 //   seven, retiring `callers`/`callees`/`trace`/`impact` and removing the
 //   `maxDepth`/`file` parameters only they took. It updated twelve files —
 //   descriptor, handler, contract, docs, verify-mcp — and NOT the gates that

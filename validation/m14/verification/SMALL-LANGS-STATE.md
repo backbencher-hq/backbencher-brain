@@ -202,7 +202,7 @@ lane's diff.)
   `certifyBaseNamespaces()` + one call site (+155 lines)
 * `src/ast/small-langs-claim-census.ts` — new, read-only instrument (+183 lines)
 
-Committed as `17db4efe3`.
+Committed as `3444a6bc3`.
 
 `npx tsc --noEmit` clean (ignoring the pre-existing `src/ast/python-lane-probe.ts` error, which
 is another lane's file).
@@ -355,7 +355,7 @@ Store-level: canonical unresolved **56 → 49** with the fix, back to **56** whe
 
 ## Commits
 
-`9e1f58cab` — the R list extension + the `--promotion` audit in the census instrument.
+`4a55d0817` — the R list extension + the `--promotion` audit in the census instrument.
 
 ---
 
@@ -384,7 +384,7 @@ optional and no number below is read off a partial run.
 | scalatra | 774 | **0** | **0** | **0** |
 | ripgrep | 4,489 | **0** | **0** | **0** |
 
-The 2c ordering fix (`4986041ab`) is **confirmed on real corpora**: the ordering gap I measured at
+The 2c ordering fix (`0e3660e8c`) is **confirmed on real corpora**: the ordering gap I measured at
 73 on lodash is now **0 on all four**. The `NOT EXISTS` guard and the `= 1` rule hold at 9,294 rows
 of real code, not 763 of fixture code.
 
@@ -891,7 +891,7 @@ store built `--force` then `--post`, isolated `BB_DATA_DIR`, LEFT JOINs througho
 
 ## FIX 1 (IMPLEMENTED) — Lua: the external claim was on a key no gate reads
 
-**Commit `0e4c3de91`** in `src/ast/real-lua-analyzer.ts`.
+**Commit `a1a48bab5`** in `src/ast/real-lua-analyzer.ts`.
 
 ### The defect, measured
 
@@ -1031,7 +1031,7 @@ disagreed"). The predicate reads the stored column; the analyzer cannot.
 
 # ROUND 7 — THREE LANGUAGES NEVER INDEXED: Clojure, Elixir, Solidity
 
-Store commit: **`b5fe42251`** (clean tree, `dist/` built from it). Every store built
+Store commit: **`ed3b8bd67`** (clean tree, `dist/` built from it). Every store built
 `--force` **then** `--post`, `BB_EMBEDDING_DISABLED=1`, own `BB_DATA_DIR` under `.tmp-un3/`.
 Counts first; the wrong-rate question is last and only partial, per the order the lead set.
 
@@ -1279,7 +1279,7 @@ of the JS rows, the bulk are chai/ethers test matchers (`equal` 2,690, `withArgs
 `connect` 1,073) in `.js` test files the corpus happens to contain, not Solidity at all.
 
 The 158-row drift between my round-7 `resolved` (36,043) and the current store (35,885) is the
-lead's own commit `a93f4b597` (member-vs-variable refusal), not store drift.
+lead's own commit `7f03fab3f` (member-vs-variable refusal), not store drift.
 
 **Lesson applied:** "unresolved" is not one bucket. A row with `target_symbol_id IS NULL` can be
 external-claimed, a local-binding claim, or a genuine miss, and reporting the sum measures the
@@ -1423,10 +1423,10 @@ The delta trail, read from each commit's own census artifact:
 
 | commit | census TOTAL | what happened |
 |---|---:|---|
-| `55835388b~1` | **31** | ruby 17 · elixir 9 · swift 3 · groovy 2 — exactly the population I was given |
-| `55835388b` (mine) | 31 → source 17→0 | **ruby: 17 → 0, via one shared lexical-name module** |
-| `86e6eb607` (lead) | **14** | elixir 9 · swift 3 · groovy 2 |
-| `88019d63e` (lead) | **0** | the last 14 |
+| `03e08a530~1` | **31** | ruby 17 · elixir 9 · swift 3 · groovy 2 — exactly the population I was given |
+| `03e08a530` (mine) | 31 → source 17→0 | **ruby: 17 → 0, via one shared lexical-name module** |
+| `e381fc5ff` (lead) | **14** | elixir 9 · swift 3 · groovy 2 |
+| `8f4e4b4ce` (lead) | **0** | the last 14 |
 
 My commit rewrote **all 17 ruby literals**, and that is the piece of this paydown in my lane:
 
@@ -1450,7 +1450,7 @@ has already loaded the ruby grammar. **The M14 fixture runner is not that caller
 own `web-tree-sitter` instance and calls `analyze()` directly, so the cache was empty, the manifest
 was never read, and `ruby/dsl-package-claim_test` lost six expectations. Ruby read **25/1**.
 
-Commit `c2628fc8f` adds `primeCachedParser(language, parser)` so a caller can *lend* the parser it
+Commit `54a7f5e7e` adds `primeCachedParser(language, parser)` so a caller can *lend* the parser it
 already owns. It does not create one, so it cannot become a second loading path.
 
 **The primed parser lives in a SEPARATE map, and that is load-bearing.** My first version stored into
@@ -1570,7 +1570,7 @@ bindings for zero measured gain. Recommendation: **do not implement it.**
 | item | result |
 |---|---|
 | fleet regex census (HEAD) | **0** · gate PASS |
-| my four analyzers | ruby 17→0 (mine, `55835388b`); elixir/swift/groovy closed by `86e6eb607` |
-| ruby fixtures | **26/0** (25/1 without `c2628fc8f`) |
+| my four analyzers | ruby 17→0 (mine, `03e08a530`); elixir/swift/groovy closed by `e381fc5ff` |
+| ruby fixtures | **26/0** (25/1 without `54a7f5e7e`) |
 | strict-absent population | clojure only |
 | r1-fallthrough proposal | **refused**, 990 scala / 1,664 rust false bindings measured |

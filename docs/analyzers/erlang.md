@@ -98,7 +98,7 @@ The fleet census `script/m14/kind-audit.mjs` read this lane at **`silent=14`** w
 `causeRulings` is keyed by **CAUSE** (`Q1_qualified_remote_call`, `F1_file_inclusion_path`, …),
 which is what **clause 3** asks, and **clause 6** matches a key that STARTS with one of the 14 kind
 names. Seven rulings, none visible to clause 6. The kinds now live in **`causeRulings.__byKind`**
-(gate R112, `8bda88afc`), clause 6's own namespace — never replacing the causes. The seven cause
+(gate R112, `aa45034fd`), clause 6's own namespace — never replacing the causes. The seven cause
 rulings are unchanged.
 
 **Why `__byKind` and not a bare key (measured, not stylistic).** A per-kind count written as a bare
@@ -1891,7 +1891,7 @@ measured on the store oracle's own **store-binding population**; the store-free 
 beside it, never conflated with it.
 
 > **Correction trail — the baseline moved twice, by two different fixes.**
-> 1. **Withdrawn denominator (lead's fix, `db5721e96`).** The oracle's header contract says a WITHDRAWN
+> 1. **Withdrawn denominator (lead's fix, `4cd82f546`).** The oracle's header contract says a WITHDRAWN
 >    row (`refused-r1-bare-leaf-unscoped`) is excluded from **both** numerator and denominator, but
 >    `a2++` ran at the call site before `scoreCall` classified it, so 5,478 refused r1 sites were being
 >    counted in DECIDED. Subtracting `a2With`: **14,187 / 0.324%** (the arithmetic error) →

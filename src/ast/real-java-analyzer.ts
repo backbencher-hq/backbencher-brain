@@ -5488,7 +5488,7 @@ currentPackage,
    *
    *  WHY IT IS DELIBERATELY NARROW — each guard removes a way to turn a resolution into
    *  something worse, which is the failure mode measured when owners were attached without
-   *  ancestry (`baba22990`):
+   *  ancestry (`7e63e10f7`):
    *    * no COMPLETE project index -> return the source spelling untouched (a fragment's
    *      opinion about collisions is not evidence);
    *    * already qualified -> nothing to do;

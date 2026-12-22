@@ -795,7 +795,7 @@ type ReceiverType = { type: string; evidence: ReceiverEvidence }
  * node underneath, matched no branch, and emitted NO owner — so the store fell back to the NAME
  * model, which binds a member by bare name. When two files declare the same member the ranking's
  * tie-break picks one, and it can be a class the calling file never imports. That is the defect
- * the TypeScript lane fixed in 9789f155f; JavaScript had the same causes.
+ * the TypeScript lane fixed in 2b988f641; JavaScript had the same causes.
  *
  *   parenthesized_expression   `(new Widget()).run()`   — the parenthesis states nothing
  *   non_null_expression        `w!.run()`               — the `!` asserts presence, not type

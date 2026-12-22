@@ -1,4 +1,4 @@
-# baseline gate run — snapshot of 6743236de67c513dfda9e2a82fc94cf6bd8d802c via git archive, cwd=.tools/verifier/pre-fix
+# baseline gate run — snapshot of bf9a5623677c54a9e5bddbc969e82bf2d27c48ef via git archive, cwd=.tools/verifier/pre-fix
 # started 2026-11-18T23:56:14Z
 label	exit	cmd
 edit-rename	1	npx tsx script/m13/verify-edit-rename.ts

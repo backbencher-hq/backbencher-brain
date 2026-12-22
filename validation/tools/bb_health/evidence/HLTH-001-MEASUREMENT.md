@@ -1,6 +1,6 @@
 # HLTH-001 — `healthy` is a tri-state (VERIFIED)
 
-Owner measurement, 2026-12-09. Code committed at `0041b08f4`; this file proves it and
+Owner measurement, 2026-12-09. Code committed at `445e06138`; this file proves it and
 moves the row.
 
 ## The contract now in force

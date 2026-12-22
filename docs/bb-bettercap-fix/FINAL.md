@@ -5,7 +5,7 @@ out-of-scope (not introduced or worsened by this campaign) and their evidence re
 
 ## What was fixed (all RED-on-pre-fix → GREEN-after, with positive controls)
 
-| report item | fix (wave 1, commit `85e611c0d`) | wave-2 follow-up |
+| report item | fix (wave 1, commit `d6bc58a3c`) | wave-2 follow-up |
 |---|---|---|
 | 01 refactor unsafe rename | caller-span enclosing-function fallback; module-binding-aware qualified-reference classifier; zero-site plan refusal; declared `verification` (reparse + unresolved scan + bounded build) | write-side package-scoped binding fix restores the 3rd file on a fresh index (see below) |
 | 02 false cross-language edges | one language-agnostic binding policy pair around both marker sites (external/non-code/language-pair gates; name-only ⇒ confidence ≤0.5, inferred, `bindingBasis`), read-surface retro-honesty for pre-fix rows, genuine-bridge candidates retained | — |
@@ -22,7 +22,7 @@ out-of-scope (not introduced or worsened by this campaign) and their evidence re
 | P2-7 dist integrity | — | `verify:dist` + `--self-test` on corrupted copies, prepublish/prepack wiring, OPS rebuild/restart protocol |
 
 ## Verification (independent verifier + Lead)
-- **CP1** (wave 1, commit `85e611c0d`): build GREEN, dist integrity clean, 44-run suite, 8 legacy-gate
+- **CP1** (wave 1, commit `d6bc58a3c`): build GREEN, dist integrity clean, 44-run suite, 8 legacy-gate
   regressions found by the verifier and closed (access-path-only), tsc clean, bettercap read-time
   symptoms **34 pass / 0 fail / 5 deferred**, verdict CLEAN (`VERIFICATION-CP1.md`).
 - **FINAL** (wave 2, branch `fix-campaign-wave2`): build GREEN (566 ms), `verify:dist` GREEN
@@ -42,7 +42,7 @@ out-of-scope (not introduced or worsened by this campaign) and their evidence re
 ## Pre-existing defects found during verification — ALL FIXED in the post-review completion
 1. **Full-index derived resolution scaling**: `CREATE TEMP TABLE _res_contains_targets …` for 21,882
    unresolved `contains` rows joins to 20,991,769 candidates and hits `SQLITE_FULL` on a fresh
-   full-specimen index. The statement is unmodified by this campaign (`git diff 85e611c0d` contains
+   full-specimen index. The statement is unmodified by this campaign (`git diff d6bc58a3c` contains
    no hunk for it) and the failure reproduces with `bb index --post`; it blocks full-specimen
    index-time proof only (read-side checks pass; subset index proves the fixes).
 2. Known pre-existing REDs unchanged by this campaign: m48-p1/p2, m57 t5/closure/gate-selftest/
@@ -134,7 +134,7 @@ calling file (e.g. returned by a call whose signature the store does not carry) 
 `receiver-selector-unresolved`.
 
 ## Artifacts
-- Branch `fix-campaign-wave2` (this worktree), wave-1 commit `85e611c0d` on `main`.
+- Branch `fix-campaign-wave2` (this worktree), wave-1 commit `d6bc58a3c` on `main`.
 - Status/verification: `VERIFICATION-CP1.md`, `VERIFICATION-FINAL.md`, `BOARD.md`, `STATUS-WAVE1.md`,
   per-lane pages (`edit-safety.md`, `cross-lang.md`, `go-imports.md`, `go-testintel.md`, `payload-honesty.md`, `retrieval.md`, `embeddings-health.md`,
   `verifier.md`, `OPS.md`).

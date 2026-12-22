@@ -1,6 +1,6 @@
 # ISSUE-06 — `test_quality`: Go test files score `assertions: 0` (114 real assertion sites), and "parameterization" fires on printf `%s`, labelled `it.each/test.each`
 
-- **Lane:** `go-testintel` · **Task:** task-5 · **Product:** `backbencher-brain` HEAD `9281e9b07` · **bb:** 0.1.6
+- **Lane:** `go-testintel` · **Task:** task-5 · **Product:** `backbencher-brain` HEAD `f7784d07a` · **bb:** 0.1.6
 - **Date:** 2026-11-18 · **Specimen:** `<corpus-root>/bettercap` (projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`), `session/` scope
 - **Read-only campaign:** no source edits, no reindex, no writes. Repro of record: `evidence/go-testintel/06-quality-session-fp.json` (15,272 B, exit 0).
 

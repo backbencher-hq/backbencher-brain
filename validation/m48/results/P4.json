@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
+  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p4-param-matrix.ts",
   "evidenceFile": "P4.json",

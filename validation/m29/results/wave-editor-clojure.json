@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
+  "commit": "c6d23685ef45ef3abea1ef0bcc3ecb61b71685be",
   "language": "clojure",
   "raw": {
     "definition": {
@@ -309,7 +309,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.560Z",
-    "contentSha256": "769577ed78dd88d9eb02e9f0a5f5609886047353d4c3fadb78f6d2ab71ef7a59"
+    "sealedAt": "2026-12-22T09:20:18.426Z",
+    "contentSha256": "85126481c02e8dc1c5d21a831411b8305986e967d4a91c868bdb9c77d79789fc"
   }
 }

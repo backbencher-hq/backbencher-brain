@@ -7,7 +7,7 @@
   "passed": 74,
   "failed": 2,
   "negativeCases": 10,
-  "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
+  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m29/verify-governance.ts",
   "evidenceFile": "G1.json",
@@ -24,7 +24,7 @@
   "blockedReason": "2 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.629Z",
-    "contentSha256": "7df1c8922f0f2d2ff767b930825e0686b2269898482cd7e6d49fcb809993c9bd"
+    "sealedAt": "2026-12-22T09:20:18.489Z",
+    "contentSha256": "5a9dd43f22d53bdf24dc7f5c7cb2285d4dea9b404edc479b0b86fa85345d1a47"
   }
 }

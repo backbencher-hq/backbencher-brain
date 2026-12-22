@@ -109,7 +109,7 @@ not touched `src/ast/go-stdlib-promoted-method.ts`.
 - **Did not disposition any of the 7,004 or 1,734.** These are classifications of what evidence would
   be *needed*, not claims that it exists. Writing a policy for a receiver whose type is unknown is the
   exact over-claim I reported in the Lead's first reconstruction.
-- **Did not edit `dist/`.** The ambiguity fix (`2481ef2cd`) is in source but `dist/` still holds the
+- **Did not edit `dist/`.** The ambiguity fix (`971be30b0`) is in source but `dist/` still holds the
   previous winner-picking build; a `--post` right now would run stale code, and the build guard
   correctly refused a rebuild while an index held the lock.
 

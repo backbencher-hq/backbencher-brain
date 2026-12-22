@@ -202,11 +202,11 @@ inside the lead's 16,396 scope as well as mine.
 
 ---
 
-## 6. THE FIX — implemented by the lead as `ab697e09d`, verified here
+## 6. THE FIX — implemented by the lead as `a1d91cd1d`, verified here
 
 `applyP02BindingGates` statement 2c promotes `metadata.isExternal`, `metadata.languageNamespace` and
 `metadata.external`. `metadata.packageScope` is a **fifth** earned-proof key and was in the list at no
-site: `grep -c "packageScope" src/ast/parallel-indexer.ts` returned **0**. Commit `ab697e09d` adds it,
+site: `grep -c "packageScope" src/ast/parallel-indexer.ts` returned **0**. Commit `a1d91cd1d` adds it,
 with `externalReason = package-scope-promoted` so provenance names the mechanism.
 
 ### Dry run on a store copy (source untouched)
@@ -425,7 +425,7 @@ name-in-list population off from the relay population:
 |---|---:|---|
 | **B1. relay names absent from `RUBY_TEST_DSL`** | **772** | the list — the scoped task |
 | **B2. name IS in the list, claim never fired** | **1,311** | **wrong manifest** |
-| B3. already carrying `packageScope` (pending `ab697e09d`) | 1,653 | — |
+| B3. already carrying `packageScope` (pending `a1d91cd1d`) | 1,653 | — |
 
 B2 is **1.7× larger than the task** and was invisible from the relay framing. `expect` 766 · `eq` 434 ·
 `be` 37 · `describe` 35 · `raise_error` 12 — every one already a vocabulary member, none firing.
@@ -473,7 +473,7 @@ under the root manifest, minitest name in an rspec project) all PASS.
 
 ```
 GAP calls in store            : 5,303
-already carry packageScope    : 1,653  (pending ab697e09d)
+already carry packageScope    : 1,653  (pending a1d91cd1d)
 WOULD FIRE after this change  : 2,077   <- 1,311 B2 + 766... = 2,077 of 2,083
 still GAP                     : 1,573
 ```
@@ -587,7 +587,7 @@ Attribution, row by row, exact and complete:
 Bucket transitions across the whole store — every row accounted for:
 
 ```
-1653  GAP       -> external     (the ab697e09d packageScope promotion, working)
+1653  GAP       -> external     (the a1d91cd1d packageScope promotion, working)
  406  by_design -> resolved     (reindex)
   79  GAP       -> resolved     (reindex)
    1  GAP       -> by_design
@@ -930,7 +930,7 @@ recorded basis; none says `ambiguous-name-only`.**
   *"The single failure is criterion 3: 217 rows rest on ambiguous-name-only with no tie-break"*
 - `GOAL-STATE.md:1362`: **`| r | 2,406 | 48.3% | … criterion 3 (217 ambiguous) is the one failure |`**
 
-Git confirms it: `e66af350c "ledger §44: R 1.241% -> 0.558%"`.
+Git confirms it: `36cf85917 "ledger §44: R 1.241% -> 0.558%"`.
 
 **Criterion 3 as written** — *"ambiguous-only resolutions zero, **or** a recorded tie-break basis per
 row"* — is satisfied by the first branch. **Ruby passes criterion 3.**

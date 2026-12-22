@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T03:55:33.702Z",
-    "contentSha256": "bdc6bcd45c60ba24e7443d11fe15f1d14efa4ab218882a48f46f69ef659d9f03"
+    "sealedAt": "2026-12-22T09:20:18.570Z",
+    "contentSha256": "db24917b5c838c11f35fe94306e8ed118edbeefe06da9fd8513cde11648e94bc"
   },
   "checks": [
     {
@@ -82,7 +82,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "2802aed0df50e378f833969b056c3432684607f9",
+  "commit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "census": "M14.0.JS-CENSUS",
@@ -1844,7 +1844,7 @@
     "The declared member-base table behind the reserved-base check is derived from the sample this artifact publishes rather than curated by hand, and gate `census-js-named-bases-verified` probes a leaf of every non-console base, so the table cannot rot into asserting suppression that no longer happens. A base absent from the sample is not asserted about at all."
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
+  "regeneratedAtCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "javascript construct census — the check that consults neither the analyzer nor the oracle"

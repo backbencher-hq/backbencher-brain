@@ -155,7 +155,7 @@ a different class: `parse` 345, `from` 85, `filled` 64, `fromEnvironment` 12, `f
 `test` 9, `resolveWith` 6, `fromBuffer` 2.
 
 **Framing, unchanged and load-bearing:** these are PRE-EXISTING name-collision bindings that the
-constructor fix made VISIBLE, not bindings it caused. Before `24582576e` no symbol was named
+constructor fix made VISIBLE, not bindings it caused. Before `4b9bfac71` no symbol was named
 `fromJson`, so such a row stayed silently in the GAP. The fix converted a silent gap into a small
 measured class of wrong-for-the-head bindings. 2.8% on this population is materially the same as the
 2.8% measured in round 6, so the wider corpus did not change the class.

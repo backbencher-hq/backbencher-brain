@@ -1,6 +1,6 @@
 # WAVE5 — GATES: new defects in the verification gates themselves
 
-Standing gate-hunter lane. Measured 2026-12-04 on branch `main` at HEAD `731b84149`
+Standing gate-hunter lane. Measured 2026-12-04 on branch `main` at HEAD `92ce6c5c0`
 (version `0.2.4`). Working tree: `<corpus-root>/mcp/backbencher-brain`.
 
 Read first, per the lane charter: [`DEFECT-LEDGER.md`](./DEFECT-LEDGER.md) (761 lines) and
