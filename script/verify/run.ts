@@ -22,7 +22,7 @@
 // the empty tree when there is no remote). Gates marked `always` and the
 // release tier's evidence writers run regardless.
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { loadVerifyRegistry, type Gate, type GateTier } from "../lib/verify-registry.ts"
@@ -46,6 +46,11 @@ const since = arg("--since")
 const jsonOut = arg("--json")
 const listOnly = has("--list")
 const timeoutScale = Number(arg("--timeout-scale") ?? "1") || 1
+// A verify run is READ-ONLY by default: evidence is written only by the
+// explicit writer (`npm run evidence:update`). `--allow-writes` lifts the
+// guard for that writer; every other run snapshots validation/ before and
+// after and names any gate that wrote.
+const allowWrites = has("--allow-writes")
 
 const registry = loadVerifyRegistry()
 
@@ -124,8 +129,37 @@ interface Result {
   ok: boolean
   status: number | null
   ms: number
+  startedAt: number
+  endedAt: number
   timedOut: boolean
   stdoutTail: string
+}
+
+/** path -> size:mtime signature for the evidence namespace, so a run can prove
+ *  it did not write anything. lstat, never stat: `validation/` contains a
+ *  dangling symlink fixture and a stat walk would crash on it. */
+function validationSnapshot(): Map<string, string> {
+  const out = new Map<string, string>()
+  const walk = (dir: string) => {
+    let entries
+    try {
+      entries = readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const e of entries) {
+      const p = path.join(dir, e.name)
+      try {
+        const st = statSync(p)
+        if (st.isDirectory()) walk(p)
+        else out.set(p, `${st.size}:${st.mtimeMs}`)
+      } catch {
+        out.set(p, "unreadable")
+      }
+    }
+  }
+  walk(path.join(ROOT, "validation"))
+  return out
 }
 
 const results: Result[] = []
@@ -153,6 +187,8 @@ function runOne(g: Gate): Result {
     ok: !timedOut && r.status === 0,
     status: r.status,
     ms,
+    startedAt: t0,
+    endedAt: Date.now(),
     timedOut,
     stdoutTail: out.slice(-1500),
   }
@@ -171,10 +207,41 @@ async function worker() {
 }
 
 console.log(`verify[${tier}]: ${gates.length} gate(s), ${jobs} job(s)`)
+const before = allowWrites ? null : validationSnapshot()
 await Promise.all(Array.from({ length: Math.min(jobs, gates.length) }, () => worker()))
+const after = before ? validationSnapshot() : null
 
 const failed = results.filter((r) => !r.ok)
 const totalMs = Date.now() - started
+
+// The read-only guard: a verify run must leave the evidence namespace byte-identical.
+// Any difference is a failure naming the file and, by mtime interval, the gate that
+// was running when it changed.
+let writes: { path: string; gates: string[] }[] = []
+if (before && after) {
+  for (const p of new Set([...before.keys(), ...after.keys()])) {
+    const b = before.get(p)
+    const a = after.get(p)
+    if (b === a) continue
+    const rel = path.relative(ROOT, p)
+    let mtime = 0
+    try {
+      mtime = statSync(p).mtimeMs
+    } catch {
+      /* deleted or unreadable: attribute by interval to none */
+    }
+    const writers = results.filter((r) => mtime >= r.startedAt && mtime <= r.endedAt + 500).map((r) => r.id)
+    writes.push({ path: rel, gates: writers })
+  }
+  if (writes.length) {
+    console.log(`\nverify[${tier}]: READ-ONLY GUARD — ${writes.length} file(s) under validation/ changed during the run:`)
+    for (const w of writes.slice(0, 40)) {
+      console.log(`   ${w.path}${w.gates.length ? `  (running at the change: ${w.gates.join(", ")})` : ""}`)
+    }
+    if (writes.length > 40) console.log(`   … and ${writes.length - 40} more`)
+    console.log("   verify is read-only by default; run `npm run evidence:update` to write evidence intentionally.")
+  }
+}
 
 if (failed.length) {
   console.log(`\nverify[${tier}]: ${gates.length - failed.length}/${gates.length} passed, ${failed.length} FAILED`)
@@ -183,7 +250,7 @@ if (failed.length) {
     console.log(`   ${f.command}`)
     console.log(f.stdoutTail.split("\n").map((l) => `   ${l}`).join("\n"))
   }
-} else {
+} else if (!writes.length) {
   console.log(`\nverify[${tier}]: ${gates.length}/${gates.length} passed in ${(totalMs / 1000).toFixed(0)}s`)
 }
 
@@ -193,6 +260,8 @@ const report = {
   totalMs,
   jobs,
   changedMode,
+  readOnly: !allowWrites,
+  validationWrites: writes.map((w) => w.path),
   passed: gates.length - failed.length,
   failed: failed.length,
   gates: results.sort((a, b) => a.id.localeCompare(b.id)),
@@ -204,4 +273,4 @@ if (jsonOut) {
   console.log(`report: ${p}`)
 }
 
-process.exit(failed.length ? 1 : 0)
+process.exit(failed.length || writes.length ? 1 : 0)
