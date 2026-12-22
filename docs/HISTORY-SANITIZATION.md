@@ -1,6 +1,6 @@
 # History sanitization record
 
-Date: 2026-12-21/22. Scope: the whole git history, every branch and tag, and the
+Date: 2026-12-21/22 (two passes: first full rewrite, then a targeted pass for residual path forms). Scope: the whole git history, every branch and tag, and the
 working tree.
 
 ## What was done
@@ -27,7 +27,13 @@ working tree.
 
 - No object in the repository (`git cat-file --batch-all-objects`) contains the old
   corpus name or a machine-specific home path; the tracked tree contains none.
+  A second, targeted pass covered the forms the first pass did not match
+  (`$HOME/...`, a spaced `Default Project/...`, a personal data-directory name,
+  two malformed spellings of the account handle, and one line-wrapped path).
 - The rewritten branches and tags were force-pushed to the private remote.
+- Verified from a fresh clone of the remote: 0 token hits over every reachable blob
+  (70,661 blobs) and 0 in any commit message; the local and remote ref sets are
+  identical (6 branches, 14 release tags).
 - A pre-rewrite backup exists outside the repository (bundle + patches + scratch
   archive).
 - Residual note: GitHub retains pull-request head refs (`refs/pull/*`) and cached
