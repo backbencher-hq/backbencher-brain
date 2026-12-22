@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 
 const ROOT = "<corpus-root>/mcp/backbencher-brain"
-const CORPUS = "<corpus-root>/bb_tests/repositories/grails-core".replace("/sampleapp/", "/ishaq2321/")
+const CORPUS = "<corpus-root>/bb_tests/repositories/grails-core"
 
 const FILES = [
   "build-logic/plugins/src/main/groovy/org/apache/grails/buildsrc/CompilePlugin.groovy",
