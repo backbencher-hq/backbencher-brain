@@ -51,13 +51,18 @@ const timeoutScale = Number(arg("--timeout-scale") ?? "1") || 1
 // guard for that writer; every other run snapshots validation/ before and
 // after and names any gate that wrote.
 const allowWrites = has("--allow-writes")
+// `--exact-tier` selects ONLY the named tier (not its subsets). The evidence
+// writer uses it to run behavior gates (pr+deep) first and bookkeeping gates
+// (release, closure/governance/evidence) second, so the bookkeeping sees the
+// fresh records the behavior run just wrote.
+const exactTier = has("--exact-tier")
 
 const registry = loadVerifyRegistry()
 
 const TIER_MEMBERS: Record<GateTier, (g: Gate) => boolean> = {
   pr: (g) => g.tier === "pr",
-  deep: (g) => g.tier === "pr" || g.tier === "deep",
-  release: (g) => g.tier !== "corpus",
+  deep: (g) => (exactTier ? g.tier === "deep" : g.tier === "pr" || g.tier === "deep"),
+  release: (g) => (exactTier ? g.tier === "release" : g.tier !== "corpus"),
   corpus: (g) => g.tier === "corpus",
 }
 if (!(tier in TIER_MEMBERS)) {

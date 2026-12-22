@@ -55,19 +55,29 @@ let gateFailures = 0
 if (!skipGates) {
   // The writer IS the guard's exemption: one orchestrator run with --allow-writes
   // executes the selected gates at this HEAD and writes their records.
-  const onlyArg = only?.length ? `--only ${only.join(",")}` : ""
-  // In --check mode the run stays read-only: the orchestrator's guard reports
-  // any gate that would write and restores the tree, which is the report.
-  const runner = `npx tsx script/verify/run.ts --tier ${tier} ${onlyArg} --jobs ${jobs}${check ? "" : " --allow-writes"}`
-  const r = spawnSync("bash", ["-c", runner], {
-    cwd: ROOT,
-    encoding: "utf8",
-    timeout: 60 * 60 * 1000,
-    stdio: "inherit",
-  })
-  if (r.status !== 0) {
-    gateFailures += 1
-    console.log(`evidence:update — writer run exited ${r.status}`)
+  // Stage 1 = behavior gates (pr + deep); stage 2 = bookkeeping (release tier:
+  // closure/governance/evidence) so those see the fresh records stage 1 wrote.
+  // `--only` runs one stage (the caller named the gates).
+  const writeFlag = check ? "" : " --allow-writes"
+  const stages: string[] = only?.length
+    ? [`--tier ${tier} --only ${only.join(",")} --jobs ${jobs}${writeFlag}`]
+    : tier === "pr"
+      ? [`--tier pr --exact-tier --jobs ${jobs}${writeFlag}`]
+      : [
+          `--tier deep --jobs ${jobs}${writeFlag}`,
+          `--tier release --exact-tier --jobs ${jobs}${writeFlag}`,
+        ]
+  for (const stage of stages) {
+    const r = spawnSync("bash", ["-c", `npx tsx script/verify/run.ts ${stage}`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      timeout: 60 * 60 * 1000,
+      stdio: "inherit",
+    })
+    if (r.status !== 0) {
+      gateFailures += 1
+      console.log(`evidence:update — writer stage exited ${r.status} (${stage})`)
+    }
   }
 }
 

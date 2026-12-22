@@ -209,3 +209,53 @@ export function classifyRecordFreshness(
   if (now.inputFingerprint === stored) return { fresh: true, basis: "input-fingerprint", fingerprint: stored }
   return { fresh: false, basis: "input-fingerprint", fingerprint: now.inputFingerprint, stored, gate: gate.id }
 }
+
+// ── closure-audit rule (replaces the "share one commit" orthodoxy) ───────────
+//
+// The closure gates used to require that a milestone's evidence files were all
+// written at ONE commit and that the audit ran at/after that commit. That is
+// commit orthodoxy: a version bump, an unrelated doc fix, or a history rewrite
+// made correct evidence stale, and re-earning it meant re-running whole lanes.
+//
+// The fingerprint rule: evidence is consistent when every record is FRESH by
+// input fingerprint. Legacy records (no fingerprint yet) keep the old rule as a
+// fallback so a tree mid-migration still audits honestly.
+
+export interface EvidenceLike {
+  file: string
+  record: Record<string, unknown>
+}
+
+export interface ClosureFreshness {
+  /** true when every record with a fingerprint is fresh (or no record has one). */
+  ok: boolean
+  /** records whose stored fingerprint differs from a fresh computation. */
+  stale: Array<{ file: string; gate: string; stored: string; fresh: string }>
+  /** records with a fingerprint: count of fresh ones. */
+  freshCount: number
+  /** records with no fingerprint yet (legacy; commit fallback applies). */
+  legacy: string[]
+}
+
+export function closureFreshness(records: EvidenceLike[], registry: { gates: RegistryGateLite[] }, root: string): ClosureFreshness {
+  const stale: ClosureFreshness["stale"] = []
+  const legacy: string[] = []
+  let freshCount = 0
+  for (const { file, record } of records) {
+    const v = classifyRecordFreshness(record, registry, root)
+    if (v.fresh === true) freshCount++
+    else if (v.fresh === false) stale.push({ file, gate: v.gate, stored: v.stored, fresh: v.fingerprint })
+    else legacy.push(file)
+  }
+  return { ok: stale.length === 0, stale, freshCount, legacy }
+}
+
+/** Distinct provenance commits of a set of records (kept as provenance for the
+ *  ledger, no longer a pass/fail input). */
+export function provenanceCommits(records: EvidenceLike[]): Set<string> {
+  const out = new Set<string>()
+  for (const { record } of records) {
+    if (typeof record.currentCommit === "string" && record.currentCommit.length > 0) out.add(record.currentCommit)
+  }
+  return out
+}
