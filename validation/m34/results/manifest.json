@@ -6,7 +6,7 @@
   "status": "closed",
   "authority": "docs/m34/M34-MASTER-PLAN.md",
   "governingContract": "docs/M14-HONESTY-CONTRACT.md",
-  "updatedAt": "2026-12-18T07:56:29.342Z",
+  "updatedAt": "2026-12-22T13:38:00.061Z",
   "evidencePolicy": {
     "verifiedRequires": [
       "currentCommit",
@@ -79,10 +79,10 @@
       "evidenceFile": "S1.json",
       "evidence": {
         "status": "verified",
-        "currentCommit": "946f48de05a4d52ce23f5d5fbb1597dc566c9e19",
+        "currentCommit": "9fd78e3fd4117c51bd7ca1d6c79653b8a29e6135",
         "verifierCommand": "npx tsx script/m34/verify-install-smoke.ts",
         "evidenceFile": "S1.json",
-        "generatedAt": "2026-12-18T07:56:05.378Z",
+        "generatedAt": "2026-12-21T06:31:09.462Z",
         "passed": 20,
         "failed": 0,
         "negativeCases": 3,
@@ -142,14 +142,16 @@
         "failed": 0,
         "negativeCases": 6,
         "verifierCommand": "npx tsx script/m34/verify-closure.ts",
-        "currentCommit": "67fa142fa499353d23123ccb775b94b50be11ff9",
-        "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the three verifiers (those are gated separately in npm run verify and re-run at closure)."
+        "currentCommit": "22395ee0e2277482c48a8ad842c0727d8a177262",
+        "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the three verifiers (those are gated separately in npm run verify and re-run at closure).",
+        "generatedAt": "2026-12-21T06:15:45.074Z",
+        "checks": 40
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.550Z",
-    "contentSha256": "5310609098d293abae56a527a575aad98aff660a03d8a953e85d643691e8ff18"
+    "sealedAt": "2026-12-22T13:38:00.061Z",
+    "contentSha256": "d63371fafac4b9645365fe11f549b1446e09e991d989cdcf9558384d6c2b85ac"
   }
 }
