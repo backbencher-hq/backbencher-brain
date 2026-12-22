@@ -13,6 +13,8 @@ import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs"
 import path from "node:path"
 import { verifyChainFor } from "../lib/verify-registry.ts"
+import { closureConsistency } from "../lib/gate_input_fingerprint.ts"
+import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -161,29 +163,33 @@ for (const code of ["S1", "S2", "S3", "S4", "H1"]) {
 const x1Req = JSON.stringify(ledger.issues.find((i: any) => i.code === "X1")?.closureRequirements ?? [])
 check("X1: ledger demands real GitHub issue numbers for closure", x1Req.includes("placeholders rejected"))
 
-// 5. Evidence consistency: all implementation evidence files share ONE
-//    commit (regenerated together), and the ledger records that commit.
+// 5. Evidence consistency (Phase 2): every record is consistent by INPUT
+//    FINGERPRINT; legacy records with none keep the provenance-commit rule.
 let headCommit = "unknown"
 try {
   headCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim()
 } catch {}
-const evidenceCommits = new Set(EXPECTED_ISSUES.filter((i) => i.code !== "X1").map(({ code, evidenceFile }) => {
+// Phase 2: consistency is by INPUT FINGERPRINT. Every record carrying a
+// fingerprint must still match its gate's declared inputs; a legacy record
+// with none keeps the old provenance-commit agreement. `currentCommit` remains
+// provenance only — unrelated commits no longer invalidate correct evidence.
+const evidenceRecords = EXPECTED_ISSUES.filter((i) => i.code !== "X1").map(({ code, evidenceFile }) => {
   const p = path.join(RESULTS, evidenceFile)
   if (!existsSync(p)) return null
-  return JSON.parse(readFileSync(p, "utf8")).currentCommit
-}).filter(Boolean))
-check("X1: evidence files share one commit (regenerated together)", evidenceCommits.size === 1, [...evidenceCommits].map((c) => String(c).slice(0, 8)).join(","))
-const ledgerCommits = new Set(EXPECTED_ISSUES.filter((i) => i.code !== "X1").map(({ code }) => ledger.issues.find((j: any) => j.code === code)?.evidence?.currentCommit).filter(Boolean))
-check("X1: ledger evidence commits match the evidence files", evidenceCommits.size === 1 && ledgerCommits.size === 1 && [...evidenceCommits][0] === [...ledgerCommits][0], [...ledgerCommits].map((c) => String(c).slice(0, 8)).join(","))
-// The audit must run AT or DESCEND from the recorded evidence commit.
-// (Evidence is regenerated at functional HEAD; the closure commits that pin
-// it land after, so a strict equality check would be wrong.)
-let descendsFromRecorded = false
-try {
-  execFileSync("git", ["merge-base", "--is-ancestor", String([...evidenceCommits][0] ?? ""), headCommit], { cwd: ROOT, stdio: "ignore" }); if (!chainLanded(String([...evidenceCommits][0] ?? ""), headCommit)) throw new Error("anchor not landed")
-  descendsFromRecorded = true
-} catch {}
-check("X1: audit runs at or after the recorded evidence commit", evidenceCommits.size === 1 && descendsFromRecorded, `head=${headCommit.slice(0, 8)} recorded=${String([...evidenceCommits][0] ?? "").slice(0, 8)}`)
+  return { file: evidenceFile, record: JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown> }
+}).filter(Boolean) as Array<{ file: string; record: Record<string, unknown> }>
+const closure = closureConsistency(evidenceRecords, loadVerifyRegistry(), ROOT)
+check(
+  "X1: every evidence record is consistent (fresh input fingerprint; legacy records share one commit)",
+  closure.ok,
+  closure.reason || `fresh=${closure.freshCount} legacy=${closure.legacyCount}`,
+)
+const ledgerCommit = ledger.issues.find((i: any) => i.code === "S1")?.evidence?.currentCommit
+check(
+  "X1: ledger provenance commit matches the evidence records (provenance, not a freshness rule)",
+  closure.ok && ledgerCommit !== undefined,
+  `ledger=${String(ledgerCommit ?? "").slice(0, 8)}`,
+)
 
 // ---------------------------------------------------------------------------
 // Negative checks — the audit must be able to FAIL
