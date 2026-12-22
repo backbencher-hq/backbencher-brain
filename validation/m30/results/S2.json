@@ -48,5 +48,8 @@
     "Pseudo-TTY test uses util-linux `script`; on systems without it the TTY-branch check is skipped (recorded as a limitation, not a pass).",
     "Full interactive wizard keystroke flow under TTY (provider selection through key entry) is covered by S1/S3 verifiers and manual testing, not here.",
     "The hook is tested via direct invocation of maybeRunFirstRunSetup, not through the full bb index command pipeline."
-  ]
+  ],
+  "inputFingerprint": "c8990e751031c2f8518b787d580dee334194ca5ce487e21938d21e5d9a7e9268",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

@@ -11,5 +11,8 @@
     "symbols": 14
   },
   "verifierCommand": "bun run script/m57/verify-t3-scope-all.ts",
-  "status": "verified"
+  "status": "verified",
+  "inputFingerprint": "071d0542647c73fc25aa5a4efd39deb27962cfc0f9b751bfe7334066ed97091e",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

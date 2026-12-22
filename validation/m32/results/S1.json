@@ -35,5 +35,8 @@
     "describeEmbeddingConfig reads local files/env only; it never contacts providers, so no live-key state is asserted here.",
     "Project-tier bb.json rendering is covered at function level; the binary section exercises env and global tiers end-to-end.",
     "Exit-code contract (1 when unconfigured) is asserted via the built binary; script-side process.exitCode behavior is out of scope for a pure-function suite."
-  ]
+  ],
+  "inputFingerprint": "443c2586a33c885f0e4d21178a01e6d2dcfc7730e9ec5e6bd9f22dba3b958bab",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

@@ -16,5 +16,8 @@
   "limitations": [
     "Fixture-level pagination/history/transport coverage; real-repository corpus coverage is owned by M20.X2.",
     "Embedding coverage is reported by health but is not required for this deterministic structural contract."
-  ]
+  ],
+  "inputFingerprint": "4e95d9dc74972fcf4e7da472cbb39d43acb0774367319646417c7c53176f8436",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

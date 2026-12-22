@@ -24,7 +24,10 @@
   "blockedReason": "2 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.489Z",
-    "contentSha256": "5a9dd43f22d53bdf24dc7f5c7cb2285d4dea9b404edc479b0b86fa85345d1a47"
-  }
+    "sealedAt": "2026-12-22T23:50:48.583Z",
+    "contentSha256": "32721a94e9c8d026d143d0246a7d0a69304d8ee01f96362de602f095d392a357"
+  },
+  "inputFingerprint": "6fc69fc1b9ae6e5212992fdcb26e9996e23dcb5f72276bac666f5ad0da042fac",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

@@ -8,5 +8,8 @@
   "passed": 25,
   "failed": 0,
   "negativeCases": 4,
-  "negativesDescription": "decline-not-refresh, budget-decline, opt-out-not-refresh, disabled-not-refresh, disabled-differs-from-control, boundary-no-silent-refresh"
+  "negativesDescription": "decline-not-refresh, budget-decline, opt-out-not-refresh, disabled-not-refresh, disabled-differs-from-control, boundary-no-silent-refresh",
+  "inputFingerprint": "f6476af8532ce1c52b2f8e6e2c787400ca9d4b4b306571dc4053968146d0d6d7",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

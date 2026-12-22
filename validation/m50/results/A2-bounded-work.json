@@ -14,5 +14,8 @@
   },
   "method": "Hermetic fixture indexed with the real indexer; taint flows seeded into brain_taint_flow, then the engines under test are compared against independent SQL derivations (JOIN resolution, aggregate re-derivation, comparator-ordered oracle). Latency itself is measured by the probes (probe-complexity-phases.ts, probe-security-phases.ts, probe-pattern-phases.ts) and the A2c production-shape sweep — never by a ceiling in this gate.",
   "verifierCommand": "npx tsx script/m50/verify-a2-bounded-work.ts",
-  "status": "known-gap"
+  "status": "known-gap",
+  "inputFingerprint": "c6f0bfd6db968bff21edcb82eb0f27e7d55b107a4bde395a58aa91f6d9a5424c",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

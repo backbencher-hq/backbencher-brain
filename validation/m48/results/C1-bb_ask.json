@@ -97,5 +97,8 @@
     "tools": [
       "bb_ask"
     ]
-  }
+  },
+  "inputFingerprint": "7f68d4df455f3cb76361e3d82c2bf64b2acf3706be6c1ff547d6457139689715",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

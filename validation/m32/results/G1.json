@@ -19,5 +19,8 @@
     "Key patterns match OpenRouter (sk-or-v1-…) and NVIDIA (nvapi-…) shapes; a provider with a different key format must be added to KEY_PATTERNS.",
     "Banned-vocabulary lint covers M32 docs and the ledger, not arbitrary source comments.",
     "GitHub issue numbers are enforced exactly (milestone 32, issues 561–567); refiling on GitHub requires updating REAL_ISSUE_NUMBERS and the ledger together."
-  ]
+  ],
+  "inputFingerprint": "44870deef1c7d2fb950b6e356e58650ce9746eea60be82e39f08d21f1449469a",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

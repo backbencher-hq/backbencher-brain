@@ -23,7 +23,10 @@
   "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M42 bar — M42 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.565Z",
-    "contentSha256": "b7b622936918a8736c87fb2fc5a7852fd6c0a76c9a43ec12ce68113a22d52c86"
-  }
+    "sealedAt": "2026-12-22T23:50:57.818Z",
+    "contentSha256": "0f9b0a7271b3c4de254701b319311fd74d63e5a25107be1e496a4dffcd337bb4"
+  },
+  "inputFingerprint": "ee5ed3111c22379e67daca7c78fe7791221532380f8ea7d6c28abb0e693c1f68",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

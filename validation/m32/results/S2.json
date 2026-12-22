@@ -43,5 +43,8 @@
     "Mismatch fixtures use planted storedModels at function level; A8 additionally produces genuine local-vector rows via the M16 lifecycle path (indexProjectParallel + flushBackgroundEmbeddings).",
     "Doctor never contacts providers; 'never-validated key' appears as no-index/info plus setup advice rather than a network probe.",
     "Binary section covers unconfigured and warn-only states end-to-end; a full mismatch journey on the binary requires a real indexed DB with a diverged config and is covered at function level (A5/A8)."
-  ]
+  ],
+  "inputFingerprint": "cc57e0dc7e9e1e92866d32fbcb121b823b1a09a253455eb8ec40638c9acfc567",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1670
 }

@@ -324,3 +324,63 @@ export function evidenceIsStale(
   if (v.fresh === false) return { stale: true, basis: "input-fingerprint" }
   return { stale: opts.commitFallback(), basis: "commit-fallback" }
 }
+
+/**
+ * The closure-audit consistency rule (replaces "all evidence written at one
+ * commit"):
+ *
+ *   - a record that carries an inputFingerprint is CONSISTENT when the digest
+ *     matches the gate's declared inputs now; a mismatch is STALE (fail).
+ *   - a record with no fingerprint yet (legacy) is judged by the old rule: all
+ *     legacy commits must agree.
+ *
+ * `currentCommit` stays in every record as provenance; it is no longer the
+ * passing condition once a record is fingerprinted.
+ */
+export interface ClosureConsistency {
+  ok: boolean
+  freshCount: number
+  legacyCount: number
+  stale: Array<{ file: string; gate: string; stored: string; fresh: string }>
+  legacyCommits: Set<string>
+  provenance: Set<string>
+  reason: string
+}
+
+export function closureConsistency(
+  records: Array<{ file: string; record: Record<string, unknown> }>,
+  registry: { gates: RegistryGateLite[] },
+  root: string,
+): ClosureConsistency {
+  const stale: Array<{ file: string; gate: string; stored: string; fresh: string }> = []
+  const legacyCommits = new Set<string>()
+  const provenance = new Set<string>()
+  let freshCount = 0
+  let legacyCount = 0
+  for (const { file, record } of records) {
+    const commit = record.currentCommit
+    if (typeof commit === "string" && commit.length > 0) provenance.add(commit)
+    const v = classifyRecordFreshness(record, registry, root)
+    if (v.fresh === true) freshCount++
+    else if (v.fresh === false) stale.push({ file, gate: v.gate, stored: v.stored, fresh: v.fingerprint })
+    else {
+      legacyCount++
+      if (typeof commit === "string" && commit.length > 0) legacyCommits.add(commit)
+    }
+  }
+  let reason = ""
+  if (stale.length) {
+    reason = `stale by input fingerprint: ${stale.map((s) => `${s.file}(${s.gate})`).join(", ")}`
+  } else if (legacyCount > 0 && legacyCommits.size > 1) {
+    reason = `legacy records (no inputFingerprint) disagree on provenance commit: ${[...legacyCommits].map((c) => c.slice(0, 8)).join(", ")}`
+  }
+  return {
+    ok: stale.length === 0 && !(legacyCount > 0 && legacyCommits.size > 1),
+    freshCount,
+    legacyCount,
+    stale,
+    legacyCommits,
+    provenance,
+    reason,
+  }
+}

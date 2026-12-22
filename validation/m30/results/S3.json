@@ -63,5 +63,8 @@
     "Live provider tests run only when BB_M30_LIVE_KEYS=1, --live is passed, and provider keys are in env; without them this suite covers mock paths only and records live: blocked.",
     "Live-call budget is 1 request per provider per run; free-tier rate limits are respected and 429 soft-pass is accepted as a valid outcome.",
     "Network-error mapping is tested against a closed local port, not real internet failures."
-  ]
+  ],
+  "inputFingerprint": "95a37cc920dd5b0d431d754324998f728ae4049a6fdee9636367b56504bf7c10",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

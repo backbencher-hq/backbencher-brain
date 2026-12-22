@@ -40,5 +40,8 @@
     "This verifier proves deterministic ordering of the available resolved symbol graph; it does not prove that analyzers resolved every real-world dependency.",
     "Library mapping and effort methodology are separate M20.M2/M20.M3 concerns.",
     "Runs with relevant uncommitted M20 files are recorded as known-gap; this record was generated from a clean relevant project revision."
-  ]
+  ],
+  "inputFingerprint": "ae174d46baf164d7f2373445e2efc37d314810b9cb783d0385ba6e5ba063121b",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

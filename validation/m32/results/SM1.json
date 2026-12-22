@@ -14,5 +14,8 @@
     "Pty flows rely on util-linux `script`; on systems without it the gate reports blocked rather than silently skipped.",
     "Journey D uses a loopback mock /embeddings server, not a real provider — live provider validation remains M30.S3's territory.",
     "The gate rebuilds dist but does not publish or pack; an npm-install context (postinstall) is outside its scope."
-  ]
+  ],
+  "inputFingerprint": "f6910d49f292d5743df4452a57d20798a7a39d4345253f631b435e624389ac49",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

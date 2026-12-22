@@ -14,5 +14,8 @@
     "cliRows": 59,
     "total": 306,
     "verifiedRows": 243
-  }
+  },
+  "inputFingerprint": "4e9d52637c82793455c7ddcbb389062dc2a7ac8fae45a5921829d9642dfeeec6",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

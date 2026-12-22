@@ -23,5 +23,8 @@
   "limitations": [
     "This verifier proves the corpus/index/manifest machine core deterministically; the real-VS-Code pixel capture (the film source) is driven by the capture driver under Xvfb and recorded as its own evidence with the manifest.",
     "VSIX path is versioned by filename; a rebuilt VSIX at a new path must update the VSIX_PATH constant."
-  ]
+  ],
+  "inputFingerprint": "64d9296f2987c5300f647ee78e7b94e2aac6f3dbf15c73d0fe0ef3482a0a81f0",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

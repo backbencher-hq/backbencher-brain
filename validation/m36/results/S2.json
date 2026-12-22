@@ -39,5 +39,8 @@
     "Legs that a runner cannot satisfy (website deps, built site, display, packaged VSIX, ffmpeg) are excluded by contract and live in the verify-site job or the local full chain; the A-check rejects them here even if they are green on a developer machine.",
     "Runner certification (fresh-HOME) was empirical at S2 build time; a future runner-image change that breaks a gate will surface as a red CI verify job, not a silent pass.",
     "The build job check asserts byte-structure (steps, order, matrix, cache), not raw bytes; any real edit to the build job changes one of the asserted facts."
-  ]
+  ],
+  "inputFingerprint": "1455cf6341710687ee0adca000b43a96a8e4f019fb1182cf66c8482f55a7cf13",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

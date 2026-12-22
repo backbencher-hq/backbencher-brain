@@ -9,5 +9,8 @@
   "failed": 0,
   "negativeCases": 7,
   "failures": [],
-  "registryToolCount": 16
+  "registryToolCount": 16,
+  "inputFingerprint": "32d9f4c193911a11f7f24949d81f0c473e7a9b3ebe5df62281c69de3f436e77a",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

@@ -13,5 +13,8 @@
     "restore re-promotes every dense row"
   ],
   "verifierCommand": "npx tsx script/m50/verify-vector-blobs.ts",
-  "status": "verified"
+  "status": "verified",
+  "inputFingerprint": "2b8d26776fc99b1dc4bd6b8938b14cb806313f87cd09a0926d4ebd76705f50cd",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

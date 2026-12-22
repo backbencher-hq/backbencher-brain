@@ -10,5 +10,8 @@
   "corpus": null,
   "classifierEpoch": "d1af1c1e4ba070dc",
   "verifierCommand": "BB_M57_REAL_DB=1 BB_M57_DATA_DIR=<data dir> bun run script/m57/verify-t2-consumers.ts",
-  "status": "verified"
+  "status": "verified",
+  "inputFingerprint": "505e747dd46bf4114c23e5a8980c9242a48fd609c4fbd5df8a595dbc898b270b",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

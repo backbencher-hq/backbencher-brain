@@ -16,5 +16,8 @@
     "Secret-hygiene scan covers tracked files only; untracked local files are outside the gate by design.",
     "Key patterns match OpenRouter and NVIDIA shapes; a new provider format must be added to KEY_PATTERNS.",
     "GitHub issue numbers are enforced exactly (milestone 34, issues 575–578); refiling requires updating REAL_ISSUE_NUMBERS and the ledger together."
-  ]
+  ],
+  "inputFingerprint": "aae54f7596843d86f31ac327657d30e00914e4ca5c44115b7da6715e8650c6fb",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

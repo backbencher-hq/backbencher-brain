@@ -28,5 +28,8 @@
     "G1: zero failures — 22",
     "selftest: status verified — blocked",
     "selftest: every non-infra gate has a proven mutation — A2"
-  ]
+  ],
+  "inputFingerprint": "4afb7e5e5e393ced8797eba90b5ced31907c4034b246fa2f7545a378612b2d64",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018
 }

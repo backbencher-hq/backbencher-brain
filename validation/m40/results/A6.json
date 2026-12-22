@@ -7,5 +7,8 @@
   "generatedAt": "2026-12-20T12:03:49.567Z",
   "passed": 17,
   "failed": 0,
-  "negativeCases": 3
+  "negativeCases": 3,
+  "inputFingerprint": "3c572b477c413d71b6d3829437e84270f1bdb3832a2c53bf6db8ae50401ce93e",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

@@ -24,5 +24,8 @@
     "This gate proves methodology arithmetic and relationship evidence boundaries; it does not prove that the analyzer resolved every real-world relationship.",
     "Library equivalence remains advisory and is audited separately in M20.M3.",
     "A clean source revision is required before this result is closure evidence."
-  ]
+  ],
+  "inputFingerprint": "e8a59277ffb9622d242dbdf3a98841c169d09c6d14df0e85d788167297fa2e4a",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

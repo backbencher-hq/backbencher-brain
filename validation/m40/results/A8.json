@@ -14,5 +14,8 @@
     "mixed env/file: per-field independent",
     "nothing: defaults, configured=false",
     "model-only: configured=false (base-url required)"
-  ]
+  ],
+  "inputFingerprint": "06e7ebb349c4f58352203a49d05e925ae417c8608dda9e92ed32147623246172",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

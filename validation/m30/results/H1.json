@@ -43,5 +43,8 @@
     "Docs-truth is verified by verbatim-string and rule checks against the implementation; it does not audit prose claims outside the M30 scope (no-key trade-off, mixing rule, --force, setup).",
     "Banned-vocabulary lint covers the two edited docs; the full M14 gate (script/verify-honesty.ts) remains authoritative for all artifacts.",
     "Mutants are simulated against the doc text in memory; the pristine file is never modified by this verifier."
-  ]
+  ],
+  "inputFingerprint": "fec3fa2974725bb7ab6ad4e668e3b215791d779df0e74a685fe77d2e06ebd2d0",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1670
 }

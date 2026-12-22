@@ -21,5 +21,8 @@
     "P3: retired bb_analyze mode \"impact\" refuses and names bb_impact (leaf) — bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"sy",
     "P3: retired bb_analyze mode \"impact\" refuses and names bb_impact (Service) — bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"sy"
   ],
-  "fixtureNote": "cross-file chain leaf/Service/alpha/b1/b2/c1/d1 — callers+impact+visualize+cross_language"
+  "fixtureNote": "cross-file chain leaf/Service/alpha/b1/b2/c1/d1 — callers+impact+visualize+cross_language",
+  "inputFingerprint": "2bc2a71e2cf61d5ad85f5e564fdb741a7983599b6cc9c22b7d4710d7360f84bc",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

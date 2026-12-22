@@ -58,5 +58,8 @@
     "standaloneProvenanceDeltaBytes": 357,
     "indentBytes": 6,
     "reconciled": true
-  }
+  },
+  "inputFingerprint": "5298b256969b516c6da1b001230fb8a3d62e97729bd7761cde2d6c86969c0d4f",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

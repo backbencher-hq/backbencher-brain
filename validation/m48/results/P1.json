@@ -16,5 +16,8 @@
     "attribution": "owner-cascade member rows name their member and the composition sums to shownCount",
     "hint": "ambiguous member resolves through its owning declaration at the hinted file; unusable hint refused",
     "component": "empty relationshipTypes refused; scan ceiling => declared unknown; refused rule => failed, not zero"
-  }
+  },
+  "inputFingerprint": "f9d52f24a99a6c00162c0d6dd5ed3fdf5135d481349771cc50f11691fcd396c6",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

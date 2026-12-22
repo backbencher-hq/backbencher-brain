@@ -21,7 +21,10 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:19.149Z",
-    "contentSha256": "a0ebbca21ba3806e9f1af7a0c13c3d90fcd63e6a9cdcb5d33edfe0495eb006b9"
-  }
+    "sealedAt": "2026-12-22T23:50:46.280Z",
+    "contentSha256": "9c615f1540d2af882f87547f13e47f982e15e8766b4daef36989e2b1a447a654"
+  },
+  "inputFingerprint": "1e1340c35082bc0527a22558f98202fef0416534da3f943129d1274b5a2bd0bd",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

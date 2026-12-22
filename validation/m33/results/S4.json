@@ -33,5 +33,8 @@
     "The ASCII-Turkish vocabulary list is a curated denylist, not a translator; a NEW Turkish word outside the list would pass the vocabulary check (the diacritic check still applies to accented spellings).",
     "Parity derives help-side lists from the built binary's rendered help and code-side lists from .command/.option declarations; a command registered dynamically would need this parser extended.",
     "The help-flag regex reads only lines in the Options section that start with a dash-flag token; wrapped description lines cannot inject false flags."
-  ]
+  ],
+  "inputFingerprint": "d517371324e3ec90c970bc3944776a93c9ca4ec00b0e85d206df1c6c822bea94",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

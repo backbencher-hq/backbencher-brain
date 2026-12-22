@@ -10,7 +10,7 @@
   "realFailed": 1,
   "negatives": 1,
   "failures": [
-    "A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514"
+    "A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514; validation/m51/results/A1.json: register row names a file that no longer exists"
   ],
   "checksList": [
     "ok: A1: the namespace scan visited records",
@@ -20,7 +20,7 @@
     "ok: A2: no record claiming a seal is unparseable (an unverifiable seal is a refusal, not a pass)",
     "ok: A3: every seal verdict agrees with the library's trusted read",
     "ok: A3: the agreement check compared every sealed record",
-    "FAIL: A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514",
+    "FAIL: A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514; validation/m51/results/A1.json: register row names a file that no longer exists",
     "ok: A4: every register row carries a written reason",
     "ok: A5: the scan found a valid sealed record to use as the proof's baseline",
     "ok: A5: a sealed record's untouched copy reads valid",
@@ -29,10 +29,10 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "15ff40145ae58f32876c4143d91f222164fd12a0",
+  "currentCommit": "5c9fbb0842debae3848ebb5716d4ad30b8cfc5d3",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-22T09:20:32.406Z",
+  "generatedAt": "2026-12-22T23:51:19.104Z",
   "data": {
     "namespace": "validation",
     "scanned": 9092,
@@ -62,9 +62,12 @@
     "A seal verifies INTEGRITY (the record is exactly what its writer sealed), not freshness or truth: a stale-DATA record with a valid seal passes here by design.",
     "A5's can-fail proof uses copies of a real sealed record in a temp dir; the classification of the real namespace is the same code path run once, read-only, so no real artifact is written by the audit."
   ],
+  "inputFingerprint": "be52f35fc7a0db862dabdfa19a1cae664ec8782b70caafe1fda7dcf4c4cecd45",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:32.408Z",
-    "contentSha256": "a4ada055f017b7cb6c63bb6fe851f583ba82f335793ea2957a32fb33760683af"
+    "sealedAt": "2026-12-22T23:51:19.106Z",
+    "contentSha256": "6f4ae22c3d83cf93ec275c1320874ed5cbdb5003a2bed25bf4fef015f6a70022"
   }
 }

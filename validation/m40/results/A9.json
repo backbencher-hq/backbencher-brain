@@ -19,5 +19,8 @@
   ],
   "quarantine": [
     "BB_M35_SKIP_FRESHNESS now requires BB_TEST_HOOKS=1"
-  ]
+  ],
+  "inputFingerprint": "a8d3f126e9f340cf19b253fc0e805e9da6c6ce909c2748f243519ec195ea9b66",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }

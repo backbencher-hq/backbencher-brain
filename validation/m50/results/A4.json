@@ -314,5 +314,8 @@
   "passed": 13,
   "failed": 2,
   "verifierCommand": "npx tsx script/m50/verify-a4-adoption.ts",
-  "status": "known-gap"
+  "status": "known-gap",
+  "inputFingerprint": "b4a6b65b9b9cd999dbed968b9675f7f2c18c5fddaaf41569314aa2ff7300439c",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 424
 }
