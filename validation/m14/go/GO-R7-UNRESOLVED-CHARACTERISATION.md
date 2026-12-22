@@ -2,7 +2,7 @@
 
 Three bounded measurements. All on **whole-repository `caddy` (361 of 361 files)**, no whole-population
 run. Instrument self-test **PASS**, parse failures **0**, degraded **0**. Analyzer digest
-`70779863d249171a`, branch commit `734dc4333`.
+`70779863d249171a`, branch commit `41b811c0c`.
 
 Only `closure.unresolved` edges are asked about here (not `otherUnresolved`, per R124's counting
 warning). On caddy the genuine non-resolved `uses` set is **3,628**; the declaration's

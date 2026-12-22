@@ -7,7 +7,7 @@
   "passed": 71,
   "failed": 3,
   "negativeCases": 14,
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m28/verify-governance.ts",
   "evidenceFile": "G1.json",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:43:59.492Z",
-    "contentSha256": "82934912912441d3e08001d3c0544a038039c5c1afc684b156b5930a212ae0de"
+    "sealedAt": "2026-12-22T03:55:34.200Z",
+    "contentSha256": "df019179db143699af16b37622075744b34b33811db5688350a848659f1e8bc0"
   }
 }

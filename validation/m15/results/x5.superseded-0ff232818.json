@@ -19,7 +19,7 @@
   "generatedAt": "2026-09-30T23:14:00.888Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-30T23:14:00.888Z",
-    "contentSha256": "98250fa04278a4597c3c24a4c7124fc579ac09c7ff75a07039a630d27b85803d"
+    "sealedAt": "2026-12-22T03:55:33.457Z",
+    "contentSha256": "ca8d7c4b805640092c1123466b496975cf3eb3171d2acd59bdd0088a03101db9"
   }
 }

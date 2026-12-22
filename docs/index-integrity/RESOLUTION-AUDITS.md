@@ -106,8 +106,8 @@ Three specific fixed populations verified to zero on the live store:
 | unresolved plain `this.member` calls | 10,484 | **59** |
 | dangling `contains` edges | 118,032 | **219** |
 
-`this.member` and `contains` dropped because HEAD already contained their fixes (`e3292553e`,
-`14217ff4a`) and the old store predated them — **not** because of this work. Stated so the gain is not
+`this.member` and `contains` dropped because HEAD already contained their fixes (`3b4b0277b`,
+`3924d3792`) and the old store predated them — **not** because of this work. Stated so the gain is not
 double-counted.
 
 ### 3.2 Fix 1a — a withdrawal now says what it did
@@ -181,7 +181,7 @@ unresolved *and named*.
 Fix 1a fixed the three WITHDRAWAL paths. It did not touch the P0-2 gate — **this campaign's most
 repeated defect shape, a fix that landed at one of N sites.** The gate only ADDED a policy tag, so a row
 bound by `r2-bare-name` and then refused still carried `bindingBasis: "r2-bare-name"` with a NULL target:
-the store claiming to know how it chose a binding it had just removed. Closed in `d5cb08276` (`tag()`
+the store claiming to know how it chose a binding it had just removed. Closed in `40e5effd1` (`tag()`
 and Fix 2's declaration now `json_remove` the basis as they write the policy).
 
 Live store after both: **1** contradictory row remains (a `calls`/`trim` row whose basis survived a
@@ -307,8 +307,8 @@ the right *name* and the wrong *declaration*.
 ### 6.2 Round 2 — 188 WRONG of 15,637, and a false negative in the instrument
 
 Round 1's numbers were stale: two fixes landed after that store was built — the r1 scoping ordering fix
-`4b4288db5` and the C-family linkage guard `f98c7fa77`. Round 2 measured current code. Store provenance,
-because an undated store is not evidence: `data-cur219` built 2026-12-07 23:50 at HEAD `6574bd417`;
+`c16ca4bf7` and the C-family linkage guard `2c2439b23`. Round 2 measured current code. Store provenance,
+because an undated store is not evidence: `data-cur219` built 2026-12-07 23:50 at HEAD `03eee52f6`;
 round-1 store `data-after` built 21:01, i.e. **before both fixes**.
 
 | type | resolved | verified OK | WRONG | unverifiable |
@@ -509,7 +509,7 @@ calls 718 · instantiates 89 · references 39 · uses 31 · implements 1  =  878
 (`crossLanguageStorable`, `parallel-indexer.ts:4385`: a mechanism must rest on a record the index
 actually holds, and `name-resolution` is deliberately withheld). **Marking those 878 would be the
 defect, not the fix** — the same shape as `confidence` = the literal 0.9 and `context` = 0.00% before
-`8bda1014d`. **The correct number is 0, and 0 is honest.**
+`603788cb3`. **The correct number is 0, and 0 is honest.**
 
 ### 8.4 Why the real population is 0 — the measured precondition
 
@@ -533,7 +533,7 @@ and here the precondition for it does not exist.
 | claim | verdict |
 |---|---|
 | "cross-language works" | **REFUTED** — 0 product hand-offs |
-| "18 marked edges are real" | **REFUTED** — all 18 are fixtures (`91ca1307b`) |
+| "18 marked edges are real" | **REFUTED** — all 18 are fixtures (`f8a4ce558`) |
 | "878 real different-language edges exist" | **NOT an evidence claim** — 0 of 878 named by an import row |
 | the four bridges are implemented and their fixtures go RED | **TRUE** |
 | the product detects real product hand-offs | **FALSE — 0** |
@@ -603,7 +603,7 @@ claiming headroom must re-measure after a fresh index.**
 ### 9.2 The one claim that store cannot verify: L-2 containment
 
 `RESOLUTION-REVIEW-2026-12-05.md` §5 states plainly what it cannot verify. L-2 containment was
-subsequently fixed (`14217ff4a`) and independently confirmed — **118,032 dangling `contains` edges → 219**
+subsequently fixed (`3924d3792`) and independently confirmed — **118,032 dangling `contains` edges → 219**
 (§3.1) — but the *review* could not confirm it, and the distinction between "fixed and verified" and
 "fixed and claimed" is the one this campaign kept having to make.
 

@@ -7,7 +7,7 @@ command printed beside it. Where a number contradicts `docs/analyzers/c.md`, the
 this page is the measurement.
 
 - Analyzer at review: `src/ast/real-c-analyzer.ts` — 9,096 lines, no regex literals
-- Repo HEAD at review: `505c47f3c`
+- Repo HEAD at review: `1ebf74463`
 - Corpus available here: `jq`, `redis`, `sqlite`, `zig` under `~/bb_tests/repositories`
   (`curl`, `libgit2` are absent — every number that needs them is marked NOT RE-MEASURED)
 
@@ -320,15 +320,15 @@ declarations and wrong owners, not edges — which is why the census alone could
 
 ---
 
-## 8. SECOND WAVE, same closing (2026-11-27, after `c94ffc0b2`)
+## 8. SECOND WAVE, same closing (2026-11-27, after `649913e7e`)
 
-§7 records the state at `c94ffc0b2`. The audit that followed it found six more defects and two
+§7 records the state at `649913e7e`. The audit that followed it found six more defects and two
 gate instruments convicting correct behaviour; every number below is measured at this tree.
 
 ### 8a. What was added to the analyzer, and how it was found
 
 The method was an **A/B of the pre-wave analyzer against the working tree, per file, over edge sets**
-(`git show 505c47f3c:src/ast/real-c-analyzer.ts` beside the tree). It is the only thing that catches
+(`git show 1ebf74463:src/ast/real-c-analyzer.ts` beside the tree). It is the only thing that catches
 over-correction, and it did:
 
 | change | why it was made | measured |

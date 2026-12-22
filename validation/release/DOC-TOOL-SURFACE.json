@@ -2,7 +2,7 @@
   "probe": "doc-tool-surface",
   "what": "current-facing docs mention only the registered tool surface; retired names appear only under a retired/dead/legacy marker; tool-count claims equal the registry; generated catalogs match the registry's names, modes and parameters",
   "generatedAt": "2026-11-19T05:06:15.041Z",
-  "head": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "head": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "registeredTools": [
     {
       "name": "bb_search",

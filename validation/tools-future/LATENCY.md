@@ -319,7 +319,7 @@ pre-existing unrelated dirty files from other lanes, none of them mine.
 
 ### 5.5 The compiled `dist/` is one commit stale
 
-`git log` shows `c8fead75f SYS-004: bb_graph was computing depthCapped and then throwing it away`
+`git log` shows `47f057c73 SYS-004: bb_graph was computing depthCapped and then throwing it away`
 (22:09), while `dist/cli/index.js` is dated 21:23. So the `bb_graph` numbers above were produced by a
 build that **predates the SYS-004 fix**. This does **not** change any budget verdict (1.4 s of work,
 well inside 5 s), but anyone reproducing the `depthCapped` field should `npm run build` first.

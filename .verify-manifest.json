@@ -1,19 +1,19 @@
 [
  {
   "id": "SEM-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "keyless `bb doctor` exits 1 and claims a broken install",
   "cmd": "BB_DATA_DIR=$(mktemp -d) ./bin/bb doctor >/dev/null 2>&1"
  },
  {
   "id": "SEM-2",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`bb index` headline counted unreadable sparse vectors (30,508 vs 10,373 usable)",
   "cmd": "grep -q \"embedding_blob IS NOT NULL\" src/cli/index.ts"
  },
  {
   "id": "SEM-4",
-  "commit": "14056abca",
+  "commit": "59e72be8b",
   "claim": "a gate ENFORCED the wrong keyless contract: `verify-doctor.ts` failed keyless because its A8 arm needed vectors only a provider could write",
   "cmd": "npx tsx script/xl/verify-sem4-keyless.ts"
  },
@@ -31,43 +31,43 @@
  },
  {
   "id": "NEW-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "32 hardcoded `214,122 of 214,235 = 99.9%`; 4 user-visible; true 217,481 / 100%",
   "cmd": "! grep -rn 214,122 src/ | grep -v :// | grep -qvE \"^[^:]+:[0-9]+: *(//|\\*)\""
  },
  {
   "id": "DT-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`docs/indexing/embeddings.md:5` promises the deleted local fallback",
   "cmd": "grep -c \"local fallback\" docs/indexing/embeddings.md"
  },
  {
   "id": "DT-2",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`docs/BB_ASK.md:248` promises the deleted local fallback",
   "cmd": "grep -q \"local vector fallback\" docs/BB_ASK.md"
  },
  {
   "id": "RV-A-1",
-  "commit": "f8aa45616",
+  "commit": "486d98281",
   "claim": "`bb stats`/`bb status` report an UNREADABLE index as a measured `0 files 0 symbols` and exit 0 — while `bb projects` calls the same file `UNREADABLE .",
   "cmd": "npx tsx script/xl/verify-rva1-unreadable.ts"
  },
  {
   "id": "XL-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "http-contract could not fire on ASP.NET (541 routes → 0 edges); composed routes",
   "cmd": "npx tsx script/xl/measure-route-composition.ts"
  },
  {
   "id": "XL-2",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "generated-code missed `*.pb.cs` / `*Grpc.cs`, sibling search same-dir only",
   "cmd": "npx tsx script/xl/measure-xl-honesty.ts"
  },
  {
   "id": "XL-3",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "markdown code blocks bound as product hand-offs (3 rows)",
   "cmd": "npx tsx script/xl/measure-xl-honesty.ts"
  },
@@ -103,13 +103,13 @@
  },
  {
   "id": "L-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`this.method()` calls unresolvable",
   "cmd": "npx tsx script/xl/measure-l1-this-receiver.ts"
  },
  {
   "id": "SC-6",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "ancestry from `super_types` only → override retargeting inert (all 29 `super_types` were Java, ZERO C#)",
   "cmd": "npx tsx script/xl/measure-l1-this-receiver.ts"
  },
@@ -151,13 +151,13 @@
  },
  {
   "id": "G-1",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`verify-quality-gate` constant-false (\"exact ten\" vs 16)",
   "cmd": "npx tsx script/verify-quality-gate.ts"
  },
  {
   "id": "G-2",
-  "commit": "e3292553e",
+  "commit": "3b4b0277b",
   "claim": "`verify-deletion-safety` hardcoded `=== 10` vs 16",
   "cmd": "npx tsx script/verify-deletion-safety.ts"
  },
@@ -175,7 +175,7 @@
  },
  {
   "id": "G-5",
-  "commit": "bd611312f",
+  "commit": "76d6afa3a",
   "claim": "`test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL — and one assertion was VACUOUS (`cleanRebuild()` ran BEFORE the snapshot",
   "cmd": "npm run verify:indexing-lifecycle"
  },
@@ -229,7 +229,7 @@
  },
  {
   "id": "SC-11",
-  "commit": "949fba9f2",
+  "commit": "cf394837e",
   "claim": "`indexed_at` 0/7,383 and `is_dynamic` 0/32,978 — no writer, no reader",
   "cmd": "! grep -qE \"^\\s*(indexed_at|is_dynamic)\\s\" src/brain/schema-ddl.ts"
  },
@@ -247,19 +247,19 @@
  },
  {
   "id": "SC-5",
-  "commit": "949fba9f2",
+  "commit": "cf394837e",
   "claim": "`generic_parameters` 106 / 217,481 — one declaration shape reaching the store NULL: the interface `method_signature` emitter emitted no generic parame",
   "cmd": "grep -rq \"genericParameters\" src/ast/ --include=*.ts"
  },
  {
   "id": "SC-2",
-  "commit": "949fba9f2",
+  "commit": "cf394837e",
   "claim": "`docstring` 89 / 217,481 (0.04%) — the TS analyzer emitted `comments` and never `docstring`, and only matched a comment node ADJACENT TO A NAME, so a ",
   "cmd": "grep -q adjacentDocstring src/ast/real-typescript-analyzer.ts"
  },
  {
   "id": "SC-10",
-  "commit": "949fba9f2",
+  "commit": "cf394837e",
   "claim": "`api_contract_path` 38, all GitHub-Actions steps — and the TS lane FABRICATED: `stringContent` on a template returns the literal prefix, so `fetch(\\`h",
   "cmd": "grep -q literalApiPath src/ast/real-typescript-analyzer.ts"
  },
@@ -277,13 +277,13 @@
  },
  {
   "id": "DW-3",
-  "commit": "88423d8cd",
+  "commit": "16a6ecb8a",
   "claim": "159.1 MB of `.scratch-*` committed to git; `.git` is 883 MB",
   "cmd": "bash -c \"[ $(git ls-files | grep -c \".scratch-\") -eq 0 ]\""
  },
  {
   "id": "DW-4",
-  "commit": "bd611312f",
+  "commit": "76d6afa3a",
   "claim": "no test framework; `test/` is fixtures plus 7 suites, none reachable from npm until G-5",
   "cmd": "npm run verify:indexing-lifecycle"
  }

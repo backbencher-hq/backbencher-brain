@@ -2,7 +2,7 @@
   "gate": "M14.0.F10",
   "purpose": "Per-lane parse-success floors. A floor is the measured failure rate on a deterministic, digest-pinned sample; the gate fails when a lane exceeds it. Re-pin only with --update-baseline, only for the whole lane set, and only when the change is understood.",
   "establishedAt": "2026-12-19T13:14:28.518Z",
-  "atCommit": "bfca944675adde3b6bfa99416b1979b2a8d8d620",
+  "atCommit": "c0ff79fce7542bb3135e01419bcaa7f71cea7f35",
   "treeModifiedInputs": 0,
   "sampleLimit": 400,
   "lanes": {

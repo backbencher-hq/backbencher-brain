@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "bb-fix-campaign-baseline-verdicts",
   "generatedAt": "2026-11-19T00:37:23.260Z",
-  "head": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "head": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "snapshot": ".tools/verifier/pre-fix (git archive HEAD + node_modules symlink + baseline dist with mtimes normalized)",
   "env": {
     "BB_DATA_DIR": ".tools/verifier/bbdata",

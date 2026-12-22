@@ -1,6 +1,6 @@
 # C — LANE STATE
 
-Written 2026-12-04 on branch `main`, HEAD `ba2e45270` + the correction below.
+Written 2026-12-04 on branch `main`, HEAD `bf199c0b0` + the correction below.
 Everything here is re-derivable from **tracked files alone**; every number names the artifact that
 carries it and the command that re-measures it. Nothing lives only in a chat log.
 

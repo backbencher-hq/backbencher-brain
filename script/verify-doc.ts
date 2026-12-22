@@ -94,7 +94,7 @@ try {
         // rather than to loosen the rule for everything.
         healthShaped++
       } else if (citation.kind === "relationship" && citation.id.startsWith("relationship:")) {
-        // A FOURTH legitimate shape, added for source-less edges (commit 5f7bb1149): an edge
+        // A FOURTH legitimate shape, added for source-less edges (commit f8060fa91): an edge
         // whose source has no stored symbol row has no citable file:line, so it is published
         // as an index-scoped relationship citation naming both ends (`relationship:type:line:
         // subject:other`). Verify it against the store — the relationship row must exist.

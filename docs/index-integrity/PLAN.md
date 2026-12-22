@@ -1,6 +1,6 @@
 # THE PLAN — from here to certifiable
 
-Written 2026-12-12 17:30, after measuring state at HEAD `8da061134` + `d2f86da5d`.
+Written 2026-12-12 17:30, after measuring state at HEAD `23866be75` + `e9079716b`.
 
 ## The one fact that defines this phase
 

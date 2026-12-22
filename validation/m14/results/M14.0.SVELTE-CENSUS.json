@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "f1702f72c198be590f67024a57d9dd7ebe8ee4b3050f15df53b103f2d1c02679",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:33.955Z",
+    "contentSha256": "0eabee14e4ed14d361817905cb767302aa74adff8573dc5a7209e43704e873b7"
   },
   "checks": [
     {
@@ -47,7 +47,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "bareDollarForms": 102,
@@ -93,7 +93,7 @@
     "This gate reads the corpus, not the analyzer's tables, so a rune the analyzer has never heard of and the corpus never uses is invisible to it. That is the $effect.untracked / $props.is_safe / $render case: 3 declared runes are corpus-absent and are carried on the spec surface, reported as such on every run."
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "svelte construct census — the check that consults neither the analyzer nor the oracle"

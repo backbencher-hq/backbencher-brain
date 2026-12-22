@@ -6,13 +6,13 @@
   "status": "blocked",
   "blockedReason": "No Windows hardware or runner on this machine (process.platform is linux); the OS-matrix workflow (.github/workflows/os-matrix.yml) executes the Windows native leg on its GitHub-hosted runner and uploads the E7-win32.json artifact for the owner to persist. Recorded blocked locally, never claimed.",
   "runnableInstead": "npx tsx script/m25/verify-cross-platform.ts (on the target OS runner)",
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m25/verify-cross-platform.ts",
   "evidenceFile": "E7-windows.json",
   "generatedAt": "2026-12-21T09:20:37.765Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:20:37.765Z",
-    "contentSha256": "b5b52935855457e84949c8bebf29c57bf975476cf03bf7200db17a06c4d8b76f"
+    "sealedAt": "2026-12-22T03:55:34.222Z",
+    "contentSha256": "e0b5cff3f291a0abd0462fd3859ad47bbef8557148bca9867f1099717aa70e42"
   }
 }

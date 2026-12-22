@@ -129,7 +129,7 @@ try {
   const out = `${testRun.stdout}${testRun.stderr}`
   check("S1: npm test is green under a fresh HOME (hermetic, runner-like)", testRun.status === 0, out.split("\n").filter((l) => /FAIL/i.test(l)).slice(0, 2).join(" | "))
   // THE BOUND, RE-BASED (2026-12-17). `npm test` was 4 hermetic core verifiers when this
-  // check was authored (`d7bb90561`, 2026-09-03): verify-engine, verify-schema,
+  // check was authored (`546c78494`, 2026-09-03): verify-engine, verify-schema,
   // verify-tool-registry, verify-public-surface (9 top-level commands). It is now 13 top-level
   // commands: the original core plus m30 embedding x3, `test:xl` (28 gates), `test:orphans-wired`
   // (5 gates) and `test:orphan-gate`. MEASURED on the reference box, clean HOME:

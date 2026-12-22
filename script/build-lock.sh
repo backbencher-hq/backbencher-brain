@@ -4,7 +4,7 @@
 # ## The finding this closes
 #
 # The dart lane held the fleet mutex as `dart-post-final` from 06:19:26 and ran 39 minutes. At
-# 06:54:00 — 35 minutes in — ANOTHER LANE REBUILT dist/ (commit 979e59f1c). The running post process
+# 06:54:00 — 35 minutes in — ANOTHER LANE REBUILT dist/ (commit 51346d70c). The running post process
 # had imported its derive phases by hash, and the rebuild deleted those chunks:
 #
 #   ERR_MODULE_NOT_FOUND  dist/brain-relationship-enrichment-FKVNPTXF.js

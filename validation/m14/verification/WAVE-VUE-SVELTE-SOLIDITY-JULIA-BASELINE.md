@@ -155,18 +155,18 @@ times between them** while doing it, so this is a measure of what survived, not 
 
 ### What each lane actually did to get here
 
-- **solidity** (`4d7fb3ceb`) — 8/11 → 11/11, 6 dead cites → 0. Verified every dead path absent **repo-wide
+- **solidity** (`8e93e0de4`) — 8/11 → 11/11, 6 dead cites → 0. Verified every dead path absent **repo-wide
   with `find`, not by assertion**, then **superseded rather than deleted**: two paths were never committed
   and were repointed at the real `script/m14/spec/solidity-spec-table.json`; two gate JSONs kept their
   figures with the missing source disclaimed and re-derivable; `src/parser.c` reworded as historical
   (a gitignored regenerated file, not a deliverable). Supplied the 3 missing sections **from measurement** —
   a 124-type unsupported census reduced to 102 handled with 17 `internal_silent` individually named.
-- **svelte** (`5e52516de`) — the hardest artifact defect of the wave: the instrument had **no `edges` key at
+- **svelte** (`dd0ef0329`) — the hardest artifact defect of the wave: the instrument had **no `edges` key at
   all**, so every total was `None`. Restored the column for **14/14 rows by derivation with a closure proof**
   rather than by inventing a number. Also 4 dead cites → 0 and a stale digest → ok.
-- **julia** (`4cff33bc1`) — 8/11 → 11/11, 0 dead cites, and it **corrected a differential figure it had
+- **julia** (`cea27d051`) — 8/11 → 11/11, 0 dead cites, and it **corrected a differential figure it had
   fabricated itself** rather than keep a plausible number.
-- **vue** (`64be44f9a`) — 4 dead cites → 0, and it closed them **by making the artifacts REAL, not by
+- **vue** (`bce551d02`) — 4 dead cites → 0, and it closed them **by making the artifacts REAL, not by
   striking them**: one "path" was never a path (it is the construct-census key `script:class-with-implements`,
   spelled like a filename); one corpus sample was **regenerated from its own stated selection rule**
   (164 + 62 + first-174 = 400, verifying the arithmetic); and the two dated measurement files were

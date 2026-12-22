@@ -30,7 +30,7 @@
 //   (c) THIS: one runner that resolves a gate's canonical runner from
 //       `package.json`, checks the build is fresh, then spawns the gate. The gate
 //       set is DERIVED from the `verify` chain, never transcribed — the defect
-//       shape commit b3db8af15 fixed in the docs generator.
+//       shape commit b60278ac9 fixed in the docs generator.
 //
 // THE HONEST LIMIT, stated so nobody reads this as more than it is: a lane that
 // still types `bun run script/m13/verify-edit-mask.ts` bypasses this, and nothing
@@ -69,7 +69,7 @@ interface Gate { script: string; runner: string }
  *
  * A hand-written list here would drift the moment a gate is added, and this file
  * would then vouch for a runner for a gate it had never actually seen — which is
- * precisely the defect shape (`b3db8af15`) that put a transcribed mode list in
+ * precisely the defect shape (`b60278ac9`) that put a transcribed mode list in
  * the docs generator and kept advertising four retired modes.
  */
 function declaredGates(): Map<string, Gate> {

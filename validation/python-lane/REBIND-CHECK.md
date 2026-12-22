@@ -1,7 +1,7 @@
 # REBIND CHECK — does the r1 import-rebind do harm on a real python corpus?
 
 **Corpus:** `pallets/flask` (`.corpus2/flask`, 83 `.py`, 133 files indexed)
-**Store head:** `2eda49a8c` (store built by `./bin/bb index .corpus2/flask --force`, `dist/` at 03:44:55)
+**Store head:** `35615bedc` (store built by `./bin/bb index .corpus2/flask --force`, `dist/` at 03:44:55)
 **Instrument:** `script/m14/python-declaration-gen.py` is not involved; the store is read with
 `tmp/py-lane/verify-python-v3.mts` for the wrong-rate and with direct SQL for the rebound audit.
 **Date:** 2026-12-09

@@ -73,7 +73,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:47.817Z",
-    "contentSha256": "dd098ed6e57db5972702e005a50f684b006a713841f9de6f0f32ccd8f4d85ea5"
+    "sealedAt": "2026-12-22T03:55:33.445Z",
+    "contentSha256": "b69f8b3ddb7f3aa99523d316cf3be66fae12d8fd7a6a2f6d5ccd43885996e494"
   }
 }

@@ -463,7 +463,7 @@ async function testOmitted(): Promise<void> {
   // A row whose stored column lands INSIDE a surrogate pair. `indexRangeToLsp`
   // refuses it by design (it will not snap to a neighbour), and the refusal used
   // to escape as a PositionError -> -32603, deleting the file's ENTIRE symbol
-  // tree because one row was unplaceable. Measured at ce2f3e0f4: 38 of 120
+  // tree because one row was unplaceable. Measured at 59e8b0541: 38 of 120
   // sampled real files. The row must become a DECLARED omission; the sibling row
   // on the same file must still be served, which is the property that was lost.
   const surDir = mkdtempSync(join(tmpdir(), "bblsp-l4-surrogate-"))

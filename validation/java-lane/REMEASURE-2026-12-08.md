@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | store | `.tmp-java-lane/bb-final/projects/4b7814a7…/brain.db` |
-| **store-building commit** | **`f1e9385c14a2412c2ecf13e23f369a6c1751f176`** |
+| **store-building commit** | **`966d191127c341cd841973445131f69baa5115aa`** |
 | files | 3,309 (java 3,254) · 96,687 symbols · 807,197 relationships |
 | build | `BB_EMBEDDING_DISABLED=1`, clean `rm -rf` first, full derive |
 | wall clock | 52m 20s (parse 11m43s, derive 40m21s) |

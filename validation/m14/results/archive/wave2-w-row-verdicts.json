@@ -116,7 +116,7 @@
       "measured": "shownCount 0, totalCountIfKnown 0, truncated false - WITH a declared absence: declaredAbsent true, reason \"excluded-by-relationship-filter\", detail states 686 stored relationships ARE bound to the symbol as target but none are of the counted kinds",
       "claim": "Returns 0 with a declaration asserting 'no stored relationship names UniversalSymbol as a target ... so this zero is a measurement over the indexed graph rather than a resolution failure'",
       "delta": "was-filed: false claim of emptiness  |  measured: 0 rows WITH a true, typed declaration of why",
-      "notes": "FIXED (a30de7027 era). SQL confirms the symbol has 678 references + 7 uses + 1 contains = 686 bound inbound edges, matching the declaration's own stated count exactly. The false claim of emptiness is gone and the invariant (declared zero must name its cause) holds. 715 -> 686 differs only because the store was reindexed."
+      "notes": "FIXED (c451ed576 era). SQL confirms the symbol has 678 references + 7 uses + 1 contains = 686 bound inbound edges, matching the declaration's own stated count exactly. The false claim of emptiness is gone and the invariant (declared zero must name its cause) holds. 715 -> 686 differs only because the store was reindexed."
     },
     {
       "id": "W10",
@@ -152,7 +152,7 @@
       "measured": "3.86 s and 2.95 s wall on two consecutive warm runs; freshness block reports staleCount=0 and no auto-refresh trigger. AUTO_REFRESH_DEFAULTS.maxMs = 15,000 enforced via Promise.race returning reason 'budget-time' (auto-refresh.ts:47,201-215)",
       "claim": "Read tool took 336,031 ms (5.6 minutes) - 'auto-refreshed 1 file in 336031ms (derived pass: bounded)'",
       "delta": "was-filed: 336,031 ms  |  measured: 2,950-3,860 ms  |  delta: ~99% faster",
-      "notes": "FIXED (a0427e01f). The wall-clock budget exists now. NOTE the honest caveat I could not fully separate: my FIRST invocation took 360 s because it triggered a full reindex that was concurrently rewriting the store (the .index.lock appeared as kind=reindex and the run reported 'binding gates withdrew 67165 name-coincidence binding(s)'); that 360 s was my own cold measurement changing the store, not the row's defect reproducing. The two settled re-runs are the number to quote."
+      "notes": "FIXED (db0d766ed). The wall-clock budget exists now. NOTE the honest caveat I could not fully separate: my FIRST invocation took 360 s because it triggered a full reindex that was concurrently rewriting the store (the .index.lock appeared as kind=reindex and the run reported 'binding gates withdrew 67165 name-coincidence binding(s)'); that 360 s was my own cold measurement changing the store, not the row's defect reproducing. The two settled re-runs are the number to quote."
     },
     {
       "id": "W14",

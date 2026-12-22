@@ -47,7 +47,7 @@ export type Claim = {
  * is what makes the scope visible — an undeclared doc is a doc nobody checks.
  *
  * `relocated` is for a doc that LEFT this repository, and it exists because the
- * alternative was a registry that could not be honest. `29a579243` (2026-11-16,
+ * alternative was a registry that could not be honest. `0f5f93b00` (2026-11-16,
  * "Remove website/ and skills/ — each has its own repository now") deleted the
  * website tree, and five coverage entries still pointed into it. The two statuses
  * available then were both wrong: keeping them `out-of-scope` meant the gate

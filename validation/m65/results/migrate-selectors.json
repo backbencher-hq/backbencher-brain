@@ -45,7 +45,7 @@
   "note": "asserted through the production engine and the real MCP handler on corpus code; the index is built in a temp BB_DATA_DIR and discarded",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T05:41:17.652Z",
-    "contentSha256": "b1de1c8631f5e85c2d112ac6cd12080c89dff3fb1ff3c122bcb38a095236d831"
+    "sealedAt": "2026-12-22T03:55:34.155Z",
+    "contentSha256": "19202f168151c800bb1762574ba2160e3093a17116df839617b509361989ef92"
   }
 }

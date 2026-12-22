@@ -364,7 +364,7 @@
     }
   ],
   "budgetViolations": [],
-  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
   "machine": {
     "node": "v24.24.0",
     "platform": "linux",
@@ -376,7 +376,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:24:42.524Z",
-    "contentSha256": "2be101f84bdded6b05f15358495d9f9fae99cf827401ad51976b9c41ce51a094"
+    "sealedAt": "2026-12-22T03:55:33.610Z",
+    "contentSha256": "c7b85c72e85bf70f22b3c162b99bbbb316b87dc6c9e1924744dbbbfa1667bb7e"
   }
 }

@@ -161,7 +161,7 @@
   "crashes": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:47.834Z",
-    "contentSha256": "ca9bd663e45613ccdc95d3076f72b3f1976d4f8157e89951bc2c66ff6885a7db"
+    "sealedAt": "2026-12-22T03:55:33.516Z",
+    "contentSha256": "16deeea665780ff3a1a5b0ebe3a7015dee4971b8febeac0f8d798d6aaeece297"
   }
 }

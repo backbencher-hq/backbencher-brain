@@ -9,7 +9,7 @@
 // The provider is a deterministic in-process mock endpoint (the same shape
 // script/verify-embed.ts uses). This gate used to run with NO API variables and
 // assert the "always-available local vector fallback"; that fallback space was
-// removed in 824fdb8ea (0.17% coverage presented as semantic similarity), so the
+// removed in 0e1497d1b (0.17% coverage presented as semantic similarity), so the
 // keyless run legitimately persists zero vectors. API routing and dimensions
 // are covered separately by script/verify-embed.ts.
 

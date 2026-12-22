@@ -17,13 +17,13 @@
     {
       "doc": "website/src/app/editors/page.tsx",
       "status": "relocated",
-      "reason": "the editors page POINTS at drift-gated docs (docs/m24/TOOL-DOC.md, the m29 precision ledger) and states the I1 protocol tier; it publishes no lane count. A count appearing here is a published claim and fails. MOVED with the website tree in 29a579243 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
+      "reason": "the editors page POINTS at drift-gated docs (docs/m24/TOOL-DOC.md, the m29 precision ledger) and states the I1 protocol tier; it publishes no lane count. A count appearing here is a published claim and fails. MOVED with the website tree in 0f5f93b00 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
       "repo": "https://github.com/backbencher-hq/backbencher-website"
     },
     {
       "doc": "website/src/app/docs/page.tsx",
       "status": "relocated",
-      "reason": "documentation index: page metadata and links, no lane counts. MOVED with the website tree in 29a579243 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
+      "reason": "documentation index: page metadata and links, no lane counts. MOVED with the website tree in 0f5f93b00 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
       "repo": "https://github.com/backbencher-hq/backbencher-website"
     },
     {
@@ -34,19 +34,19 @@
     {
       "doc": "website/faq.md",
       "status": "relocated",
-      "reason": "FAQ prose: no lane counts. MOVED with the website tree in 29a579243 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
+      "reason": "FAQ prose: no lane counts. MOVED with the website tree in 0f5f93b00 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
       "repo": "https://github.com/backbencher-hq/backbencher-website"
     },
     {
       "doc": "website/index-commands.md",
       "status": "relocated",
-      "reason": "command reference: no lane counts. MOVED with the website tree in 29a579243 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
+      "reason": "command reference: no lane counts. MOVED with the website tree in 0f5f93b00 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
       "repo": "https://github.com/backbencher-hq/backbencher-website"
     },
     {
       "doc": "website/README.md",
       "status": "relocated",
-      "reason": "website build instructions: no lane counts. MOVED with the website tree in 29a579243 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
+      "reason": "website build instructions: no lane counts. MOVED with the website tree in 0f5f93b00 (2026-11-16, 'Remove website/ and skills/ — each has its own repository now'), so its lane-count discipline is enforced there, not here.",
       "repo": "https://github.com/backbencher-hq/backbencher-website"
     }
   ],

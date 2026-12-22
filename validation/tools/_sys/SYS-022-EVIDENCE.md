@@ -25,7 +25,7 @@ pass through it. Three wirings were considered; two were rejected **on measureme
 
 1. **Derives** the gate set and each gate's canonical runner from `package.json`'s
    `verify` chain — never transcribed. Measured: **338 gates** (294 `bun run`,
-   44 `npx tsx`). Deriving it is the `b3db8af15` pattern: a copied list would drift
+   44 `npx tsx`). Deriving it is the `b60278ac9` pattern: a copied list would drift
    and the runner would then vouch for a gate it had never seen.
 2. **Refuses to launch a stale build** — exit **3**, naming SYS-022 and the rebuild
    command. This is the invocation that did not exist.

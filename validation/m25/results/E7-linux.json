@@ -413,7 +413,7 @@
     "node": "v24.24.0",
     "runtime": "node-dist-stdio"
   },
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m25/verify-cross-platform.ts",
   "evidenceFile": "E7-linux.json",
   "generatedAt": "2026-12-21T09:20:40.329Z",
@@ -423,7 +423,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:20:40.329Z",
-    "contentSha256": "ffbd06f6e354a464c95096f3f411436e8cf4d0827c7036fb91b6c7742c8f70e2"
+    "sealedAt": "2026-12-22T03:55:34.219Z",
+    "contentSha256": "0bfe06d3cd17ede8a36a4ecd41c455616db5ce494ce9c0701d036659093b76c0"
   }
 }

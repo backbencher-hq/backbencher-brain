@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE CONSTRUCTOR-CANDIDATE SET — how many GAP rows does the `constructor` naming defect block?
 
-`4c2a203ad` fixes `name: namedSegment ?? "constructor"`. Before it, every named constructor was
+`24582576e` fixes `name: namedSegment ?? "constructor"`. Before it, every named constructor was
 called `constructor`, so no symbol was named `circular` and `Radius.circular(...)` had nothing to
 bind to. This counts the rows the fix can reach: a DOTTED gap target whose CLASS exists as a symbol
 and whose SEGMENT is absent as a symbol — i.e. the segment can only be a constructor.

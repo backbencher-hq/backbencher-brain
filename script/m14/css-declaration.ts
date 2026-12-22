@@ -69,7 +69,7 @@ if (parsed !== corpusTotal) { console.error(`REFUSED (4): parsed ${parsed} != th
 // (`"parsed=1295/1295 admitted=1295 exts=css,less,sass index=no"`), not an object. Measured: **0 of
 // 50** carry `population` as an object, so `census?.population?.admitted` is **undefined**, `Number(
 // undefined)` is **NaN**, and `parsed !== NaN` is **always true** — so this writer refused **every**
-// run, clean ones included, and had done so since `53fd0f6b7` when it was first written.
+// run, clean ones included, and had done so since `152a9e17d` when it was first written.
 //
 // ⇒ THAT IS R108's "guard that refuses too much" AGAIN, and this time it was on the path that
 // produces the fleet's ONLY genuine BOOM. The declared 317 was therefore never regenerable by this

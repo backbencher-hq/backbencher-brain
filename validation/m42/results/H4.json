@@ -19,7 +19,7 @@
   "budgets": {
     "impactWarmP95Ms": 300
   },
-  "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+  "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
   "sourceFingerprint": "c610cb8e924cdc1952b7418aa8116ea5d71c36c51b6ba7de339fe3a5096613c0",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -44,7 +44,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-17T04:21:52.827Z",
-    "contentSha256": "0a879ec00ab644b16258b129888d81d734fa9878f072360c733f69413e3ba618"
+    "sealedAt": "2026-12-22T03:55:34.213Z",
+    "contentSha256": "793ea8d4c1cc417c533b9eb14907b0c2a3493710b8980b36e7e21ac39229e6d9"
   }
 }

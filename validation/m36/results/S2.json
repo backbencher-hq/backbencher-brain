@@ -29,7 +29,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "7900c3f28fb8ee4ee43fa08f0af6fd4d443f30b4",
+  "currentCommit": "682e5021f5754cb98425e47ea1017f2fdeee8a81",
   "verifierCommand": "npx tsx script/m36/verify-verify-fast.ts",
   "evidenceFile": "S2.json",
   "generatedAt": "2026-12-20T11:43:52.192Z",

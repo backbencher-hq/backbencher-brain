@@ -1342,7 +1342,7 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
         //    path-shaped target, never a bare item name; both are left alone.
         //
         // ★ THE RELATIVE-SPECIFIER HALF (pass 2, 2026-12-02) — the SVELTE TWIN of the defect the
-        // vue lane fixed at `15016d134`. That commit's own message records the class and the
+        // vue lane fixed at `94a0e431f`. That commit's own message records the class and the
         // reason this lane could not see it, so it is not re-derived here: JSD53
         // (`real-javascript-analyzer.ts`'s `bareLocalItem` rule, and the typescript twin's) makes
         // a RELATIVE/ABSOLUTE specifier publish the DECLARED name BARE, because that is the only

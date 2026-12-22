@@ -96,7 +96,7 @@ a read that does not happen. Priced, with a run falsifier, in
 ## 6. Known shared-machinery dependencies (not this lane's to fix)
 
 - `keepSymbol` in `src/ast/pool-worker.ts` deleted a legal bash variable named `this`. Reported with a
-  measurement and **fixed by the lead on main** (`b90a307ec`); 1 file / 1 declaration on the ARM
+  measurement and **fixed by the lead on main** (`7c42218b7`); 1 file / 1 declaration on the ARM
   population. Report: `validation/m14/verification/BASH-THIS-DENYLIST-REPORT.md`.
 - The incoming gate treats `:` as a path separator, which affects `kube::`-style names (72 edges). A
   gate-side issue owned by the lead; this lane does not work around it.

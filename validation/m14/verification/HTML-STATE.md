@@ -1,7 +1,7 @@
 # HTML-STATE — the lane's verified state, from tracked files alone
 
 **Author: Muhammad Ishaq Khan.**
-Branch `analyzer/HTML-final`, base `f5824258d`. Every number below was produced by a command
+Branch `analyzer/HTML-final`, base `cd2ff1ee2`. Every number below was produced by a command
 recorded beside it, and every command was re-run against the tree this page describes.
 
 ## The headline

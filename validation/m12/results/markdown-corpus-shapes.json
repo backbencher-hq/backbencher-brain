@@ -3683,7 +3683,7 @@
   "crashes": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-08T00:38:12.197Z",
-    "contentSha256": "58d913f7a2bb36965c2f317fa5de7914f599ca9ce8e6d6c4d455da062afc20c7"
+    "sealedAt": "2026-12-22T03:55:33.491Z",
+    "contentSha256": "4b8f51fb1e760eecf33efb6aa20503c31e6beb065098ced1de85971e1d83e3d1"
   }
 }

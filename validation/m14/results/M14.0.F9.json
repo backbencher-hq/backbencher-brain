@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "7675303e7dc595d53662f4ac37797eaa972d0731f01fdf7e86ca78fe2c5cb636",
-    "sealedAt": "2026-12-21T05:23:38.000Z"
+    "sealedAt": "2026-12-22T03:55:33.808Z",
+    "contentSha256": "8507bef2c5a7bceccc2b459601b127614328dd1a5f45d26cd739775c2c9f658e"
   },
   "checks": [
     {
@@ -319,7 +319,7 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
+  "commit": "0b53eb1097f09a4801ea1a55104b49bd48ba8c45",
   "committedAt": "2026-12-21T00:23:38-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F9",
@@ -332,7 +332,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:23:38-05:00",
-  "regeneratedAtCommit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
+  "regeneratedAtCommit": "0b53eb1097f09a4801ea1a55104b49bd48ba8c45",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Defect-class probe battery: historical defect classes asserted on analyzer AND oracle, plus gate self-tests"

@@ -454,7 +454,7 @@ BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \
 registers all nine — `contains`, `extends`, `instantiates`, `calls`, `uses`, `references`, `imports`, `exports`,
 `overrides` — all admitted to the compared set at `:27463-27478`. **They are imported, so a grep for
 `function deriveJulia` finds nothing.** The Lead's GAP document concluded otherwise and was wrong; corrected in
-`04dbac7d1`. **Julia's own pushback was right.**
+`5b4163be8`. **Julia's own pushback was right.**
 
 ### All four MISSING rows are the TRUTH side fabricating. The analyzer emits none of them.
 
@@ -526,7 +526,7 @@ arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest
 Pass 2 recorded the gap and left it: *"julia marks 100% of `calls` at 1.0 — give that a verdict."* This is
 the verdict, measured at the **emission sites**, on **two declared arms**, with two controls.
 
-**HEAD measured at:** `0e0fce7cb`.
+**HEAD measured at:** `5713607df`.
 
 ### Why the histogram could not answer it
 

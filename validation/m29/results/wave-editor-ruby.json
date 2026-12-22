@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
   "language": "ruby",
   "raw": {
     "definition": {
@@ -320,7 +320,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:19:49.829Z",
-    "contentSha256": "2e15a9109b93394f54591ca49339191bbbb21f0cbcbac582499c51ac346a8507"
+    "sealedAt": "2026-12-22T03:55:33.598Z",
+    "contentSha256": "dcf2f16dd55e71bc46860e078ecc98c2cc3d2d4ad719201718ecd66ad3b4f955"
   }
 }

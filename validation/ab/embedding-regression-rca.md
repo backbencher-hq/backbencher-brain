@@ -166,7 +166,7 @@ let it see bodyless symbols through the name fallback it already builds:
   hot indexing path and the queue cap accounting, so the reconcile fix is the smaller change.
 
 Neither fix is applied. **Do not "fix" this by restoring `tfidf-v1` rows**: that was deliberately
-removed at HEAD (commit `3cf727efa`, SEM-16) and those rows are unreadable by every read path. The
+removed at HEAD (commit `a366752e9`, SEM-16) and those rows are unreadable by every read path. The
 rows v0.2.4 actually used for these symbols were real 4096d provider vectors computed from the name
 fallback, which is exactly what the reconcile pass would produce once it is allowed to run.
 

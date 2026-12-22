@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "48983a986b3d71547a804a06ed11a77696b6712e426ff3dafeb8dc1683777fa8",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:34.146Z",
+    "contentSha256": "6b803eb073355fc9db7011b727c5a5abc20f4a30b4d4f882d53ef2f4f6a538f2"
   },
   "checks": [
     {
@@ -22,7 +22,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "claimedCarriersBroken": [],
@@ -54,7 +54,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "html carrier census"

@@ -35,7 +35,7 @@
     "ok: M: record-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m61/verify-extinction.ts",
   "evidenceFile": "V6.json",
   "generatedAt": "2026-12-21T08:58:13.089Z",
@@ -62,7 +62,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:58:13.089Z",
-    "contentSha256": "7ba6b7d4c38063f9be8da4dbc04c2178d780ce4a45c163ccfd04302c0d707491"
+    "sealedAt": "2026-12-22T03:55:34.259Z",
+    "contentSha256": "85afc9d930e78b2a0cbbed4bd1cd19d1107e23cea4eeecc5bf0d1d1c41990ecc"
   }
 }

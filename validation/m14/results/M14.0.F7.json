@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "4a292f10ebde1c401cd06455c1b121f77b0537d6e49fa9f6188fd623eb804d90",
-    "sealedAt": "2026-12-21T05:54:49.000Z"
+    "sealedAt": "2026-12-22T03:55:33.802Z",
+    "contentSha256": "926d4fe6b3b0c3499bba7cc571f8b804146e4e245225b219813be63f9aa9107d"
   },
   "checks": [
     {
@@ -157,7 +157,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "commit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "committedAt": "2026-12-21T00:54:49-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F7",
@@ -170,7 +170,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:54:49-05:00",
-  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "regeneratedAtCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Analyzer-hygiene gate: dead code classes mechanically detected (no-op ternaries, duplicate branches, write-only flags)"

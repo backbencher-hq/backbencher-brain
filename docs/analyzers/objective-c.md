@@ -23,7 +23,7 @@ all 2,644 `by_design` rows carry a `bindingPolicy` (`terminal-local-binding` 1,5
 `refused-r1-bare-leaf-unscoped` 1,053 + `refused-cross-language-leaf` 20 +
 `refused-non-code-target-language` 10).
 
-> **Superseded numbers, kept visible.** Before the 2026-12-15 forced re-index under `bd22a83ad`
+> **Superseded numbers, kept visible.** Before the 2026-12-15 forced re-index under `7e2f39587`
 > (the dotted pass moved 294 rows from by_design to resolved) the store read
 > `8,103 = resolved 2,366 + external 186 + by_design 2,938 + 0 + GAP 2,613`, **29.2% RAW /
 > 29.9% net**, and before OC-SYS-1 the external arm was 0 (`8,103 = 2,366 + 0 + 2,916 + 0 + 2,821`,

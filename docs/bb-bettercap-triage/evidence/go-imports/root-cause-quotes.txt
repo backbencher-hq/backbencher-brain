@@ -1,4 +1,4 @@
-# Root-cause source citations (HEAD be4c0ef25, bb 0.1.6, 2026-11-18)
+# Root-cause source citations (HEAD 9281e9b07, bb 0.1.6, 2026-11-18)
 # All quotes verbatim from the working tree; this campaign is read-only on src/.
 
 ## 1) Go analyzer: import rows carry NO isExternal and NO same-module concept

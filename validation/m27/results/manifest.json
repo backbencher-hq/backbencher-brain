@@ -30,13 +30,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m27/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 70,
         "failed": 1,
         "negativeCases": 11,
-        "blockedReason": "not verified at 70340d91b253664328281c430f3b9a704d319e27: G1: M26 bar — ledger closed with all issues verified (mechanical)"
+        "blockedReason": "not verified at ce586ab510a17539016cc62820bcfccd14d19f58: G1: M26 bar — ledger closed with all issues verified (mechanical)"
       }
     },
     {
@@ -56,7 +56,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-nvim.ts",
         "evidenceFile": "N1.json",
         "passed": 31,
@@ -83,7 +83,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-lsp4ij.ts",
         "evidenceFile": "J1.json",
         "passed": 22,
@@ -110,7 +110,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-zed.ts",
         "evidenceFile": "Z1.json",
         "passed": 36,
@@ -137,7 +137,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-helix.ts",
         "evidenceFile": "H1.json",
         "passed": 21,
@@ -164,7 +164,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-matrix.ts",
         "evidenceFile": "V1.json",
         "passed": 14,
@@ -191,7 +191,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "52b4bdfc63b9ca7b5e0485e17b9db83ced42b81f",
+        "currentCommit": "56becc88cbcb846ec4ed42e825ab51b6a7ee34c8",
         "verifierCommand": "npx tsx script/m27/verify-closure.ts",
         "evidenceFile": "X1.json",
         "passed": 34,
@@ -203,8 +203,8 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:43:59.358Z",
-    "contentSha256": "756a8b7a3d6c79e692413149ce5db45d866099bfa18d3e3ec7f213ab7d87244e"
+    "sealedAt": "2026-12-22T03:55:33.681Z",
+    "contentSha256": "05c4af6fed40e863d4681800fa6588c5935b162daaa11e5f395612f2dcc9aff6"
   },
   "updatedAt": "2026-12-21T08:43:59.358Z"
 }

@@ -164,7 +164,7 @@ total += report("kotlin external declaration", applyKotlinExternalDeclaration(db
 // the store itself (`deriveProjectRootFromStore`), so it needs no caller-supplied path.
 total += report("typescript alias rebind", applyTypeScriptAliasRebind(db as any, pid))
 // THE TYPESCRIPT DECLARATION ARM (typescript lane, 2026-12-14). Wired into the indexer at
-// commit d788e38da, and listed here for the reason this script exists: a `--post` on a large store
+// commit f07313966, and listed here for the reason this script exists: a `--post` on a large store
 // hangs or dies (ledger §37, three for three), so a guard that is only reachable from `--post` is a
 // guard a lane cannot apply. Its vocabulary is DERIVED from the shipped `lib.*.d.ts` files, so it
 // declines cleanly rather than guessing if the typescript package is not installed.
@@ -233,7 +233,7 @@ total += report("P0-2 binding gates", applyP02BindingGates(db as any, pid))
 // Statement 1a of `applyP02BindingGates` is the arm that withdrew these rows, so this repair can
 // only see them after it. It consumes `refused-field-access` + NULL target and restores the rows
 // whose name has EXACTLY ONE declaration in the calling file — the same-file case the gate's own
-// fix (10455b516) now keeps, which the fixed statement cannot reach because its outer predicate
+// fix (592ce5b44) now keeps, which the fixed statement cannot reach because its outer predicate
 // still requires a non-NULL target and these rows are already NULL.
 //
 // It REPAIRS, so it must not run before any pass that could re-withdraw what it restores; nothing

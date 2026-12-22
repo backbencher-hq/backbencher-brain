@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "cc464c8bcbe890d26fbfd39427c03a937d0f3a331aec4d7e544c54697dfaa456",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:33.746Z",
+    "contentSha256": "6991f430ef3d61d1ea8609dc2a2ad26b457e1082ad9b53ac718d0342ab18a67c"
   },
   "checks": [
     {
@@ -17,7 +17,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "claimedTypes": [
@@ -146,7 +146,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "toml construct census"

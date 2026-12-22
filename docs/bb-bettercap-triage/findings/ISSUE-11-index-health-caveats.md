@@ -9,7 +9,7 @@ Severity: **medium** — every caveat is visible to a careful reader (and `[INCO
 size-tier skip that `force=true` cannot fix, and the embedding coverage number has no
 "backfill pending" explanation. A user cannot tell whether to rebuild, ignore, or reconfigure.
 Confidence: **high** (health/stats outputs + read-only DB rows + source paths quoted)
-Product: HEAD `be4c0ef25`, `node bin/bb --version` = 0.1.6, date 2026-11-18 UTC.
+Product: HEAD `9281e9b07`, `node bin/bb --version` = 0.1.6, date 2026-11-18 UTC.
 Project: bettercap (`4c7590f1…`), read-only; **not reindexed**; config unchanged.
 
 ## 1. Why it matters to a user

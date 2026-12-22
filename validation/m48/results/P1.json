@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p1-impact-unity.ts",
   "evidenceFile": "P1.json",

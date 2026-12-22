@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "496eb4807d649f4eb9d2cd5ab6edbda5d6067b7ed291eb0830d1f7a3e7de42ba",
-    "sealedAt": "2026-12-21T05:54:49.000Z"
+    "sealedAt": "2026-12-22T03:55:33.983Z",
+    "contentSha256": "0a10b32617921c2d0d1f8626513d88329b87cb1c22a6283c589b63b7535ddda2"
   },
   "checks": [
     {
@@ -10452,13 +10452,13 @@
       "status": "pass"
     },
     {
-      "description": "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins. REKEYED for SDJ-14 (706280143): the target is the member NAME and the owner lives in metadata.declaringType, so the dotted filter `target === \"BaseTrait.value\"` STOPPED MATCHING and this mutant SURVIVED (0 -> 0) — the trap this file's own header warns about. Keying on the bare target plus declaringType restores what it was written to prove.",
+      "description": "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins. REKEYED for SDJ-14 (f92bffe72): the target is the member NAME and the owner lives in metadata.declaringType, so the dotted filter `target === \"BaseTrait.value\"` STOPPED MATCHING and this mutant SURVIVED (0 -> 0) — the trap this file's own header warns about. Keying on the bare target plus declaringType restores what it was written to prove.",
       "detail": "0 -> 1",
       "id": "mutation-scala-drop-keywordless-abstract-impl",
       "status": "pass"
     },
     {
-      "description": "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin. REKEYED for SDJ-14 (706280143): the injected row now spells the TARGET as the member name with declaringType Mid, because the fixture's forbid is stated on (target, meta.declaringType) — injecting the old dotted target would be a row no fixture could forbid, so it SURVIVED (0 -> 0) and proved nothing.",
+      "description": "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin. REKEYED for SDJ-14 (f92bffe72): the injected row now spells the TARGET as the member name with declaringType Mid, because the fixture's forbid is stated on (target, meta.declaringType) — injecting the old dotted target would be a row no fixture could forbid, so it SURVIVED (0 -> 0) and proved nothing.",
       "detail": "0 -> 1",
       "id": "mutation-scala-first-supertype-guess-override",
       "status": "pass"
@@ -11628,7 +11628,7 @@
       "status": "pass"
     },
     {
-      "description": "OVERRIDES regression: re-spells every `overrides` target as `Owner.member` instead of the declared member name. MEASURED on the whole 1,507-file population before the fix: 820 edges, 0 resolved, 0 ambiguous, 820 unresolved — and ZERO ambiguity is the whole diagnostic, because a name-collision problem produces ambiguity while a uniform miss means the target spelling is not in the key space at all. This is the shape the four-lane fix (9dbbbd52a) removed from cpp/perl/groovy and that java (33,720/33,720) and python (33,541/33,541) reach 100% with. Caught by swift/external-override's two forbid rows (`overrides -> LocalBase.handle`, `overrides -> ExternalBase.handle`) and by swift/payload-and-complexity's target pin — proved by reverting the analyzer line and reading 21/22",
+      "description": "OVERRIDES regression: re-spells every `overrides` target as `Owner.member` instead of the declared member name. MEASURED on the whole 1,507-file population before the fix: 820 edges, 0 resolved, 0 ambiguous, 820 unresolved — and ZERO ambiguity is the whole diagnostic, because a name-collision problem produces ambiguity while a uniform miss means the target spelling is not in the key space at all. This is the shape the four-lane fix (c2c7fb462) removed from cpp/perl/groovy and that java (33,720/33,720) and python (33,541/33,541) reach 100% with. Caught by swift/external-override's two forbid rows (`overrides -> LocalBase.handle`, `overrides -> ExternalBase.handle`) and by swift/payload-and-complexity's target pin — proved by reverting the analyzer line and reading 21/22",
       "detail": "0 -> 2",
       "id": "mutation-swift-overrides-target-dotted-owner",
       "status": "pass"
@@ -11760,13 +11760,13 @@
       "status": "pass"
     },
     {
-      "description": "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin. THE FILTER KEYS ON THE TARGET'S REAL SPELLING: `Owner.member` never matched after 77566408c made the target the bare declared member name, so this mutant SURVIVED (0 -> 0 failures) and proved nothing. Keying on `metadata.overriddenOwner` + the bare target is the identity that still holds.",
+      "description": "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin. THE FILTER KEYS ON THE TARGET'S REAL SPELLING: `Owner.member` never matched after 520905877 made the target the bare declared member name, so this mutant SURVIVED (0 -> 0 failures) and proved nothing. Keying on `metadata.overriddenOwner` + the bare target is the identity that still holds.",
       "detail": "0 -> 1",
       "id": "mutation-swift-guess-at-verified-confidence",
       "status": "pass"
     },
     {
-      "description": "M37.10 regression: drops the external-base guess entirely — swift external-override pin. Same spelling trap as the mutant above: the dotted target stopped matching at 77566408c and this SURVIVED. Now keys on the bare target plus metadata.overriddenOwner.",
+      "description": "M37.10 regression: drops the external-base guess entirely — swift external-override pin. Same spelling trap as the mutant above: the dotted target stopped matching at 520905877 and this SURVIVED. Now keys on the bare target plus metadata.overriddenOwner.",
       "detail": "0 -> 1",
       "id": "mutation-swift-drop-external-override-guess",
       "status": "pass"
@@ -13639,7 +13639,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "commit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "committedAt": "2026-12-21T00:54:49-05:00",
   "data": {
     "summary": {
@@ -27300,7 +27300,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:54:49-05:00",
-  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "regeneratedAtCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Mutation-testing harness"

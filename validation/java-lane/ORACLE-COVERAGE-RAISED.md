@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | store | `.tmp-java-lane/bb-head/projects/4b7814a7…/brain.db` |
-| store-building commit | **`72cb62492a5eacb5689b0eccf911de49acb73100`** |
+| store-building commit | **`03f74fe7aef6f81ad0cdbb8f51bb3427be7eedf1`** |
 | files / symbols / relationships | 3,309 · 96,687 · 807,197 |
 | resolved java rows | **289,019** |
 | all four guard markers present | cross-reactor 79,157 · static-import 4,563 · override-self 19,309 · rebind 45 |
@@ -13,7 +13,7 @@
 The store was **not** re-indexed for this unit. Only the ORACLE's coverage changed, so the
 denominator and every guard number above are identical to my last report — the comparison is clean.
 
-I did **not** duplicate `java-super-self-binding-refusal.ts`. The store predates commit `9e41dc69f`,
+I did **not** duplicate `java-super-self-binding-refusal.ts`. The store predates commit `f6d5d3e26`,
 so those 1,165 withdrawals are not in it; this unit measures the sample, not the pipeline, and its
 numbers are stated against the store as built.
 

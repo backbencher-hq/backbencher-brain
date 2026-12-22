@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "gitHead": "85e611c0d06e46ca34426c9cf4498e9cae508e0e",
   "gitDirtyFiles": 81,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/verifier/bbdata-final",
   "stdout": "[brain] preparing the parallel worker pool (2 files)…\n[brain] ✓ worker pool available — using 7 workers with 45s timeouts\nM35 ENVELOPE CONTRACT: PASS (37/37, negatives=8)\n",

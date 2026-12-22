@@ -14,7 +14,7 @@ All counts below are over the **15,210 bound** rows unless stated.
 
 ## 1. What the defect is
 
-`applyGoSamePackageRebind` (`src/ast/go-same-package-rebind.ts`, commit `6633f315f`, called from
+`applyGoSamePackageRebind` (`src/ast/go-same-package-rebind.ts`, commit `bb1ccb785`, called from
 `src/ast/parallel-indexer.ts:13853` after the Go width guards and the r1 gauge) repairs unbound rows
 left by the Go guards. Its intended rule is right: a Go package is one directory, a declaration in a
 sibling file is reachable with no import. Its implementation is not.

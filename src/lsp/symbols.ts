@@ -429,7 +429,7 @@ function symbolRanges(
     // PositionError escaped `symbolRanges` -> `documentSymbols` -> dispatch and
     // the client received JSON-RPC -32603 InternalError, i.e. the file's ENTIRE
     // symbol tree disappeared because ONE row's column was unplaceable. Measured
-    // at ce2f3e0f4: 38 of 120 sampled real files failed this way.
+    // at 59e8b0541: 38 of 120 sampled real files failed this way.
     //
     // The row is not fabricated and not guessed: it becomes a declared omission,
     // which is the §15.3 rule the caller already implements for this same case.

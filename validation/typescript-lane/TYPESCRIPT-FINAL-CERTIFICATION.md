@@ -15,7 +15,7 @@ Read-only throughout this page: no lock taken, store idle (WAL **0 bytes**, no `
 
 Contract **PASSES** exactly. The population is measured in **both** arms of the canonical
 instrument (`script/m14/axis-b-type-coverage.ts`, which merges file-level rows into the language
-line since `a485cc8a8`) — an arm written for one shape silently misses the other, which was the
+line since `9d7540fa3`) — an arm written for one shape silently misses the other, which was the
 54.9% understatement this lane had to unlearn first.
 
 | scope | edges | resolved | external | by_design | GAP |
@@ -75,7 +75,7 @@ find. The remainder is externality and alias spellings the analyzer never declar
 | **alias rebind** | `src/ast/typescript-alias-rebind.ts` | `is BOUND` — reads the calling file's import clause, resolves the relative specifier, binds to the declaration of the original name. **415 rebound, 0 landing in the wrong file.** Reads the corpus root from the store (`deriveProjectRootFromStore`) so no caller path is needed. |
 | **lib externals** | `src/ast/typescript-lib-external-declaration.ts` | `declared-external` — vocabulary DERIVED at call time from the shipped `node_modules/typescript/lib/*.d.ts` (1,922 names), **every claim cites the file it was found in**. Declines if the package is absent rather than guessing. **3,150 declared, 1,018 refused because the calling file shadows the name.** |
 | **field-access restore** | `src/ast/typescript-field-access-restore.ts` | repairs a guard, does not bind new edges. **125,619 restored, 26,533 left refused.** |
-| `bindings gates` (§ `parallel-indexer.ts`) | Lead's file | statement 1a is the arm that caused the defect; the Lead's fix `10455b516` makes it cross-file-only. |
+| `bindings gates` (§ `parallel-indexer.ts`) | Lead's file | statement 1a is the arm that caused the defect; the Lead's fix `592ce5b44` makes it cross-file-only. |
 | taxonomy | `src/ast/binding-policy-taxonomy.ts` | the one place that decides by_design vs GAP; consumed, never re-implemented. |
 
 ## 5. The ten criteria — final
@@ -131,7 +131,7 @@ reclassification, not lost coverage. Attribution showed **152,152 rows withdrawn
 gate's stated premise — a property read carries no declaration identity — is true in general and
 false when the field is declared in the calling file, which is the one member-access case this
 campaign's own rule calls provable. The Lead verified independently (800/800 on a sample) and fixed
-it (`10455b516`).
+it (`592ce5b44`).
 
 **The number I had to correct about my own work.** The acceptance predicted `resolved` recovery of
 ~125,619. It recovered **124,304**. The 1,315 difference is not my pass losing rows — a separate

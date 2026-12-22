@@ -40,7 +40,7 @@ function check(label: string, condition: boolean, detail = ""): void {
 // ---------------------------------------------------------------------------
 
 // DERIVED, NOT TRANSCRIBED. This was a hardcoded copy of the notice text, so when
-// commit 60a6b2062 reworded it — because "local vectors (weaker)" claimed a
+// commit 133e2999b reworded it — because "local vectors (weaker)" claimed a
 // fallback that does not exist — this constant kept pointing at the retired
 // sentence and the gate reported the wizard as disagreeing with a stale string.
 // Reading the sentence out of the wizard makes the comparison survive a rewording
@@ -173,7 +173,7 @@ function makeDocMutants(): DocMutant[] {
   // Remove the honest weakness declaration ("weaker" phrasing).
   variants.push({
     // The needle is the CURRENT declaration, not the retired "(weaker)" suffix.
-    // commit 60a6b2062 removed "(weaker)" because it claimed a local vector
+    // commit 133e2999b removed "(weaker)" because it claimed a local vector
     // fallback that does not exist; the replacement is the explicit
     // "(no vectors)" / "keyword search" phrasing. Pointing the mutant at the old
     // wording made it a no-op that "survived" against correct docs.

@@ -48,7 +48,7 @@
   "passed": true,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:47.918Z",
-    "contentSha256": "af1863e7fcdeeb56ae8de0c03b6d1d44844a6c5520c4612f04be813905b638b7"
+    "sealedAt": "2026-12-22T03:55:33.507Z",
+    "contentSha256": "17a6167cec48e866f6f87ebdbb9b68fbcbed789ac5975c89dfd991f0071f0cbc"
   }
 }

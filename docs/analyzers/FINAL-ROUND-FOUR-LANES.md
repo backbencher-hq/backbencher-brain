@@ -18,10 +18,10 @@ construction rather than by discipline:
 
 | Lane | Worktree | Branch | Base |
 | --- | --- | --- | --- |
-| bash | `.agents/worktrees/bash` | `analyzer/BASH-final` | `e81e7f307` |
-| powershell | `.agents/worktrees/powershell` | `analyzer/POWERSHELL-final` | `e81e7f307` |
-| fsharp | `.agents/worktrees/fsharp` | `analyzer/FSHARP-final` | `e81e7f307` |
-| erlang | `.agents/worktrees/erlang` | `analyzer/ERLANG-final` | `e81e7f307` |
+| bash | `.agents/worktrees/bash` | `analyzer/BASH-final` | `ebd8696d0` |
+| powershell | `.agents/worktrees/powershell` | `analyzer/POWERSHELL-final` | `ebd8696d0` |
+| fsharp | `.agents/worktrees/fsharp` | `analyzer/FSHARP-final` | `ebd8696d0` |
+| erlang | `.agents/worktrees/erlang` | `analyzer/ERLANG-final` | `ebd8696d0` |
 
 `node_modules` is symlinked from the main checkout in every worktree (no install, no duplicated
 16 MB dependency tree). Verified before the team started: a worktree runs both the fixture suite
@@ -109,7 +109,7 @@ table records evidence, not expectations.
 
 Both reds I measured on clean `main` (fsharp 14/16, erlang 29/30) traced to **one** defect:
 `script/m14/run-fixtures.ts` handed the analyzer a file's **real absolute path** (ruby's
-production-parity change, `962f73d13`), while two of the suite's own clauses still compared against
+production-parity change, `889854b2e`), while two of the suite's own clauses still compared against
 the **logical** `fixtures/<lang>/<file>` spelling. Two lanes hit it from opposite sides:
 
 - **erlang**: the `isFileScopeUnit` clause (`:1803`) was **dead for every fixture** — it admitted
@@ -146,8 +146,8 @@ claimed **65**, the suite that actually runs holds **93**.
 A whole-suite run (rather than the four lane suites) reports failures in `dart` (all 5),
 `css` (16), `scss` (6) and `clean` (1). **These are outside this round's four lanes and are being
 attributed before anything is concluded**: the sweep ran inside the *erlang* worktree, which is based
-on `e81e7f307` and therefore does not carry other lanes' in-flight fixes. A clean-base worktree
-(`.tools/wt-basecheck`, detached at `e81e7f307`) is running the same four lanes to decide
+on `ebd8696d0` and therefore does not carry other lanes' in-flight fixes. A clean-base worktree
+(`.tools/wt-basecheck`, detached at `ebd8696d0`) is running the same four lanes to decide
 "pre-existing at base" versus "caused by a change in this round". That result decides whether the
 erlang shared-runner change is safe beyond the four lanes, and it is recorded here before the answer
 is known, because a regression claim must be falsifiable.
@@ -429,7 +429,7 @@ filter expression out of `differential.ts` (`readAuditedSets` → `new Function(
 lane's own prose established the same fact by **searching the file for a literal string**
 (`push("extends"`). One of those executes the code and one of them greps it.
 
-Verified by execution at `c5fa46c7b`'s filing, and re-verified by the lead:
+Verified by execution at `43435d5a5`'s filing, and re-verified by the lead:
 
 ```
 readAuditedSets(["powershell"]) → calls,contains,exports,extends,implements,imports,
@@ -487,7 +487,7 @@ file the paragraph cites:
 
 So the two denominators are **154 registry ids** and **152 distinct spellings**. The 152 was never a
 miscount and never a count of a "wrong array" — it was always the distinct-name count, and the buckets
-must sum to 154. Corrected in `616e6bea2`, with the measurement printed in the page so the next reader
+must sum to 154. Corrected in `fa3805d0e`, with the measurement printed in the page so the next reader
 can check it rather than trust a mechanism that does not exist.
 
 **Why this one matters more than an ordinary typo.** The lane had just finished correcting two *other*
@@ -668,7 +668,7 @@ instruction would have pinned an unreproducible number as if it were a measureme
 and the HEAD sweep "agree independently on 150/33". They do not: the committed record reads
 **189/33 (hash `5efe5830b476d136`)**, and `3009d2b23fc3da21` — the hash the table attributed to that file
 — **appears nowhere in the tree**. Rows 2 and 3 were the same measurement duplicated, one carrying the
-sweep's numbers under the record file's label. Corrected in `4ca544578`.
+sweep's numbers under the record file's label. Corrected in `f8a11b589`.
 
 What survives, and it is what the floor genuinely rests on: **`unexplained` = 33 on both real
 measurements, on two different draws** (different hashes), while `missing` travels **130 → 189 → 150**.
@@ -785,7 +785,7 @@ bidirectional map would require invented "have-no-record" entries.
 ### R30 — four lanes died at once, and no work was lost
 
 All four providers died in the same window. Rescued by the lead from the worktrees and committed:
-bash `7c3f7562c` (the F1 probe, fixtures re-run 36/36 before committing), powershell `ffca9c585` (the id
+bash `046170788` (the F1 probe, fixtures re-run 36/36 before committing), powershell `e33629aed` (the id
 scheme, docs gate 8/8 and inventory 8/8 before committing). Fsharp and erlang had already committed.
 
 Two things made this recoverable and both are worth keeping in the process record: every lane commits
@@ -876,7 +876,7 @@ different facts, and only the second one makes the clause mean anything.**
 
 ## erlang — LANE CLOSED (15 commits), the round's largest result
 
-Verified by the lead at `4327c286d`: tree clean, `tsc` exit 0, fixtures **30/30**, mutants **54/54**
+Verified by the lead at `7ba9e78f2`: tree clean, `tsc` exit 0, fixtures **30/30**, mutants **54/54**
 (`filtered 2210 -> 54`), inventory **134 types / 8/8**, docs gate **8/8 · 50/50 · 50/50**, and the
 five-class partition re-added by the lead from the artifact:
 
@@ -897,7 +897,7 @@ write it as one.** That distinction is the whole difference between a measuremen
 
 ## The shared defect bash found in MY file, and the fix
 
-Bash's B6 report (`3de9bf60b`) measured a defect in `src/ast/pool-worker.ts` with a LENS rather than a
+Bash's B6 report (`b22689f2b`) measured a defect in `src/ast/pool-worker.ts` with a LENS rather than a
 count, and it is a model of how to report a shared-machinery bug:
 
 ```
@@ -919,8 +919,8 @@ reads 0. **The dangle did not get fixed; it became invisible.** A reader looking
 0" would conclude the label was clean while the register still said "1 of 11,786 `contains` edges left
 naming nothing".
 
-**Fixed by the lead on `main` (`b90a307ec`), because `pool-worker.ts` is shared machinery and not a
-lane's file**, and cherry-picked into the bash worktree (`3dac6180f`) so the lane's own acceptance test
+**Fixed by the lead on `main` (`7c42218b7`), because `pool-worker.ts` is shared machinery and not a
+lane's file**, and cherry-picked into the bash worktree (`09bcbb83b`) so the lane's own acceptance test
 could prove it. The fix is deliberately as narrow as the julia precedent — a blanket removal of `this`
 from the universal set would be wrong, because it IS reserved in javascript, typescript, java and
 csharp. Verified after the change: `keepSymbol` true for julia and bash, **false** for javascript,
@@ -945,32 +945,32 @@ cannot see.
 
 The owner asked for proof that no lane's work was lost before the last pass. Audited directly.
 
-**Topology.** All four lanes are on their own branches, all based on `e81e7f307`, none merged to main:
+**Topology.** All four lanes are on their own branches, all based on `ebd8696d0`, none merged to main:
 
 | lane | branch | commits | tip | vs main |
 | --- | --- | ---: | --- | --- |
-| bash | `analyzer/BASH-final` | **14** | `55d5544fc` | 132 behind, 14 ahead |
-| powershell | `analyzer/POWERSHELL-final` | **13** | `4ae1d9a0a` | 132 behind, 13 ahead |
-| fsharp | `analyzer/FSHARP-final` | **9** | `4ba628e78` | 132 behind, 9 ahead |
-| erlang | `analyzer/ERLANG-final` | **15** | `4327c286d` | 132 behind, 15 ahead |
+| bash | `analyzer/BASH-final` | **14** | `a500f4b63` | 132 behind, 14 ahead |
+| powershell | `analyzer/POWERSHELL-final` | **13** | `52b389ba2` | 132 behind, 13 ahead |
+| fsharp | `analyzer/FSHARP-final` | **9** | `9ae481d92` | 132 behind, 9 ahead |
+| erlang | `analyzer/ERLANG-final` | **15** | `7ba9e78f2` | 132 behind, 15 ahead |
 
 **51 commits, all present and reachable.** They are unmerged rather than lost — main has moved 132
 commits under other lanes, so a plain merge would be a rebase problem, not a recovery problem.
 
 **Safety refs pinned** so no future operation on main can orphan them:
 ```
-refs/boom/bash       -> 55d5544fc
-refs/boom/powershell -> 4ae1d9a0a
-refs/boom/fsharp     -> 4ba628e78
-refs/boom/erlang     -> 4327c286d
+refs/boom/bash       -> a500f4b63
+refs/boom/powershell -> 52b389ba2
+refs/boom/fsharp     -> 9ae481d92
+refs/boom/erlang     -> 7ba9e78f2
 ```
 
 **Working trees clean** except powershell's `.lane-brief.md` and `.scratch/`, both scratch. Every lane's
 analyzer, doc, spec and fixture suite present (bash 159 fixtures, powershell 92, fsharp 62, erlang 65).
 All four `*-FINAL-ROUND.md` worklists committed. The lead's shared `pool-worker.ts` fix is on **main**
-(`b90a307ec`) and cherry-picked into bash (`3dac6180f`), so it is not at risk from any lane branch.
+(`7c42218b7`) and cherry-picked into bash (`09bcbb83b`), so it is not at risk from any lane branch.
 
-**The lead's own supervision ledger was untracked until now** — committed as `5f6f18d65`. That was the
+**The lead's own supervision ledger was untracked until now** — committed as `ca52daddc`. That was the
 one real exposure in this audit: the round's decisions lived only in an untracked file, and an untracked
 file is one `git clean` from gone.
 
@@ -1019,7 +1019,7 @@ asked the question, not because the analyzer answered it.**
 
 ## fsharp — THE ARM IS COMPLETE: 26 of 26 projects, 1,304,269 edges
 
-Committed `cae4a17c8` on `analyzer/FSHARP-final`. Re-derived by the lead from the per-repo rows, not
+Committed `308ef2a54` on `analyzer/FSHARP-final`. Re-derived by the lead from the per-repo rows, not
 from the summary:
 
 ```
@@ -1052,7 +1052,7 @@ two missing stated rather than absorbed; zero zero-population rows after the gua
 Last round erlang declined the Q2 (qualified *type*) remedy on principle: *"a type has no arity so Q-A's
 collapse risk doesn't transfer, but it still needs its own collision measurement, and an unmeasured
 remedy is a guess."* The final pass had time for the measurement, and it came back the opposite way
-(`48ba566b5`, `script/m14/verify-erlang-qualified-type.ts`, all controls fired, partition closes):
+(`8fb2d7cf4`, `script/m14/verify-erlang-qualified-type.ts`, all controls fired, partition closes):
 
 | Q2 rows | 10,882 |
 | --- | ---: |
@@ -1100,7 +1100,7 @@ Also noted: the gate is FLEET-wide and currently reports 13 `UNDOCUMENTED` rows 
 round's mandate is four analyzers, and expanding it now would be the "all the work" trap the owner's
 scope excludes.
 
-### R34 — D-2 fixed (`4f8268cf5`), and the ROOT CAUSE is a grammar gap, not a reading bug
+### R34 — D-2 fixed (`5eca1e54d`), and the ROOT CAUSE is a grammar gap, not a reading bug
 
 Confirmed by the lane by reading the analyzer, then re-confirmed by the lead **by execution**:
 
@@ -1179,11 +1179,11 @@ derived FROM. Four confident failures came from four wrong derivations of the sa
 fifth was the claim the analyzer actually makes. That is why a probe's own restatement of a contract must
 be read against the producer's source, not against intuition.
 
-### R36 — the probe is committed (`aab3e0e1e`); the AO980 analyzer fix is the open item
+### R36 — the probe is committed (`eb8b66058`); the AO980 analyzer fix is the open item
 
 Bash died again with the corrected probe uncommitted, so the lead re-ran it, confirmed its verdict
 (`87 → 2`, 85 external includes counted, 0 path-shaped) and committed it. The tree is clean at
-`aab3e0e1e`, fixtures 36/36.
+`eb8b66058`, fixtures 36/36.
 
 **The two remaining rows are the finding, and they are a real fabrication:**
 
@@ -1215,7 +1215,7 @@ strongest possible answer to "is a full author-side review worth doing on a lane
 
 ### R37 — bash BD19 CLOSED, fsharp FS-P22 landed, and the tally is now FOUR fabrications
 
-**bash `48ef4a6d7` — BD19, the `typeset -f` fabrication is FIXED end-to-end.** Verified by the lead:
+**bash `4779d86ed` — BD19, the `typeset -f` fabrication is FIXED end-to-end.** Verified by the lead:
 fixtures **37/37**, `tsc` clean, and the fabrication probe that found it now reads **0 failing rows /
 VERDICT PASS**.
 
@@ -1239,7 +1239,7 @@ spelling. The expectation was respelled, the code was untouched. A lane that che
 instrument is wrong before blaming the code is the discipline this round has needed from the lead
 repeatedly.
 
-**fsharp `cce6b52c0` — FS-P22.** A file that declares `Equals`/`ToString`/`GetHashCode`/`GetType`/
+**fsharp `257ffb1d5` — FS-P22.** A file that declares `Equals`/`ToString`/`GetHashCode`/`GetType`/
 `ReferenceEquals` was having those calls dropped as platform noise. Measured:
 ```
 module M
@@ -1271,7 +1271,7 @@ legitimate edge is MISSING or a fabricated one was invented.
 
 ## ALL FOUR LANES HAVE CLOSED A GATE-INVISIBLE DEFECT
 
-powershell `4bdc74ed7` closes the last one. Verified by the lead by execution, both halves:
+powershell `a5c6002d6` closes the last one. Verified by the lead by execution, both halves:
 
 ```
 F function called                      calls=[F]        <- was [] (no edge at all)
@@ -1311,10 +1311,10 @@ Gates: fixtures **35/35** (34 + PS-B34), mutants **96/96 caught** (95 + the new 
 
 | lane | defect | kind | commit |
 | --- | --- | --- | --- |
-| bash | `typeset -f NAME` published as `exports` — an existence test asserted as an export | fabrication | `48ef4a6d7` |
-| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` refused a function named `F` | dropped edge | `4bdc74ed7` |
-| erlang | `#mod:rec{}` named the MODULE as the instantiated record (construction + read) | fabrication | `4f8268cf5` |
-| fsharp | a declared `let Equals a b` call dropped as platform noise | dropped edge | `cce6b52c0` |
+| bash | `typeset -f NAME` published as `exports` — an existence test asserted as an export | fabrication | `4779d86ed` |
+| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` refused a function named `F` | dropped edge | `a5c6002d6` |
+| erlang | `#mod:rec{}` named the MODULE as the instantiated record (construction + read) | fabrication | `5eca1e54d` |
+| fsharp | a declared `let Equals a b` call dropped as platform noise | dropped edge | `257ffb1d5` |
 
 Plus two regressions the lanes introduced and caught themselves (erlang D-3 and D-2's declaration side),
 both caused by earlier fixes in this same round.
@@ -1366,7 +1366,7 @@ and this one are all the same shape).
 
 ## R39 — the name-based-filter class now has FIVE instances, and a sixth lane-level finding
 
-### erlang D-4 (`23c731938`) — a BIF spelling decided whether a call edge existed at all
+### erlang D-4 (`d5fa2a91e`) — a BIF spelling decided whether a call edge existed at all
 
 The fourth instance of the class, and the same shape again: `SPAWN_BIFS.has(callee.text)` returned
 **before any edge was emitted**, so a module declaring its own `spawn/1` and calling it produced the
@@ -1384,7 +1384,7 @@ discriminator the fix actually tests.
 
 Gates: fixtures **33/33**, mutants **54/54**, `tsc` clean.
 
-### fsharp FS-P23 (`618f7cf15`) — the same defect in the branch FS-P22 left alone
+### fsharp FS-P23 (`2d0ea603f`) — the same defect in the branch FS-P22 left alone
 
 `FSHARP_CONSOLE_BUILTINS` and the `Console.` prefix were deciding by **spelling alone**. Verified by the
 lead by execution:
@@ -1410,7 +1410,7 @@ Two of its fixes came from the fixture failing, not from reading:
 
 Gates: fixtures **20/20**, mutants **40/40** (2212 → 40), `tsc` clean, inventory 8/8, 21 design decisions.
 
-### bash C2/D3 (`3e26477a1`) — the state page existed nowhere, and now it does
+### bash C2/D3 (`7581a592c`) — the state page existed nowhere, and now it does
 
 Verified by the lead: **all cited artifacts resolve** (`test -f` over every `validation/m14/…` path on the
 page — zero missing), and the page's arithmetic re-adds exactly:
@@ -1430,11 +1430,11 @@ plainly that most of it is not closable by any correct claim.
 
 | lane | the spelling that decided | defect | fixed |
 | --- | --- | --- | --- |
-| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` | a function named `F` had no call edge | `4bdc74ed7` |
-| bash | `-f` flag on `typeset`/`declare` | an existence test published as `exports` | `48ef4a6d7` |
-| fsharp | `OBJECT_LEAF_METHODS` leaf test | a declared `Equals` call dropped | `cce6b52c0` |
-| fsharp | `FSHARP_CONSOLE_BUILTINS` + `Console.` prefix | a declared `Console.Log`/`printfn` dropped | `618f7cf15` |
-| erlang | `SPAWN_BIFS` spelling | a declared `spawn/1` call dropped | `23c731938` |
+| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` | a function named `F` had no call edge | `a5c6002d6` |
+| bash | `-f` flag on `typeset`/`declare` | an existence test published as `exports` | `4779d86ed` |
+| fsharp | `OBJECT_LEAF_METHODS` leaf test | a declared `Equals` call dropped | `257ffb1d5` |
+| fsharp | `FSHARP_CONSOLE_BUILTINS` + `Console.` prefix | a declared `Console.Log`/`printfn` dropped | `2d0ea603f` |
+| erlang | `SPAWN_BIFS` spelling | a declared `spawn/1` call dropped | `d5fa2a91e` |
 
 **One rule resolves all five: a declaration outranks a vocabulary, and a name is not a fact about a
 position.** Every one was invisible to fixtures, mutants, the completeness inventory and the verdict
@@ -1443,11 +1443,11 @@ legitimate edge is missing.
 
 ## R40 — erlang found a citation defect no gate can see: FOUR decision IDs that never existed
 
-`dd327279a`, and the lead verified it by reading history rather than accepting the claim:
+`62f59a7fd`, and the lead verified it by reading history rather than accepting the claim:
 
 ```
-23c731938 (before)  count=46  max=ER-D50  MISSING=[ER-D42, ER-D43, ER-D44, ER-D45]
-0b5fe7c75           count=50  max=ER-D50  missing=[]
+d5fa2a91e (before)  count=46  max=ER-D50  MISSING=[ER-D42, ER-D43, ER-D44, ER-D45]
+49a7019d3           count=50  max=ER-D50  missing=[]
 ```
 
 **The analyzer cited ER-D42..ER-D45 at 8 sites, and the sequence ran D1..D41 then jumped to D46..D50.** A
@@ -1504,7 +1504,7 @@ artifact (`admittedFiles: 1181`, 30 repositories) rather than assumed.
 record; a live path that reaches nothing is a broken claim. Checked rather than swept, because the two look
 identical to `test -f`.
 
-## R42 — the cross-lane citation defect erlang flagged is FIXED on main (`005eb75dd`)
+## R42 — the cross-lane citation defect erlang flagged is FIXED on main (`85685372c`)
 
 Erlang audited 76 backticked paths in its own doc and found one it refused to invent — correctly, because
 it could not know three other lanes carried the same citation. The lead verified it:
@@ -1561,7 +1561,7 @@ against the five stated BOOM conditions rather than asserting. **Not one lane sa
    `script/verify-honesty.ts`, `validation/m14/measurements/bash-floor-2026-11-03.json`,
    `validation/m14/measurements/incoming-whole.tsv` — none struck through, all live claims.
 2. **erlang — the documented wall is STALE.** `ERLANG-STATE.md:52` and the spec state **34,810**, measured
-   by the `q2` arm. But `23c731938` (D-4) landed *after* that arm and **adds ~37 resolved call edges**
+   by the `q2` arm. But `d5fa2a91e` (D-4) landed *after* that arm and **adds ~37 resolved call edges**
    (corpus reach: 5 files, 37 sites). So the lane's headline number describes a pre-D-4 analyzer. Its own
    note asked whether D-4 "warrants a fresh arm" — **it does, because the published number is now wrong by
    construction.**
@@ -1578,7 +1578,7 @@ small and enumerated rather than open-ended.
 **Nothing was lost in reaching this verdict:** 71 commits across four branches, all reachable, all clean,
 `refs/boom/*` pinned to current heads.
 
-### R44 — bash BD20 (`83ab3b0f5`): the SIXTH instance, and the first found by a re-read rather than a probe
+### R44 — bash BD20 (`329a411b0`): the SIXTH instance, and the first found by a re-read rather than a probe
 
 `if (SHELL_BUILTINS.has(cmdName)) return` is a bare spelling test. A real builtin is not a project
 symbol, so suppressing its edge is correct — **but bash resolves a FUNCTION before a builtin**, so a file
@@ -1610,7 +1610,7 @@ the branch walk, so the fix is a lookup rather than a second pass.
 second fabrication this lane produced from reading its own rulings against HEAD, and it is the strongest
 argument for finishing that sweep rather than declaring the lane done.
 
-Fixtures 37/37, `tsc` clean, tree clean at `83ab3b0f5`. Remaining open rows: B2, B7, C3 (partial), C4, C5,
+Fixtures 37/37, `tsc` clean, tree clean at `329a411b0`. Remaining open rows: B2, B7, C3 (partial), C4, C5,
 D2, E1, E2, E3.
 
 ### The defect class, six instances
@@ -1631,7 +1631,7 @@ vocabulary, and a name is not a fact about a position.**
 
 ## R45 — erlang re-measured post-D-4 and CORRECTED ITS OWN NUMBER by a factor of four
 
-`ddbc189b0`. Verified by the lead, three ways.
+`55aa8f82c`. Verified by the lead, three ways.
 
 **The arm, both columns from the artifact:**
 
@@ -1679,7 +1679,7 @@ on paths it has not audited — no number, citation or gate is outstanding.
 
 # TWO LANES AT BOOM — verified by the lead, not accepted on report
 
-## powershell — BOOM (`71fc3194d`)
+## powershell — BOOM (`5f1d213b7`)
 
 Every condition re-run by the lead:
 
@@ -1709,7 +1709,7 @@ contained cells it had not measured — the `150/33` row caught earlier, and now
 were plausible reconstructions rather than reads, which is the error I was correcting in others."* A lane
 that applies its own standard to its own record is what makes the rest of its report trustworthy.
 
-## erlang — BOOM (`f2d4c497f`, 29 commits)
+## erlang — BOOM (`64e00d0b5`, 29 commits)
 
 | condition | lead-verified |
 | --- | --- |
@@ -1867,14 +1867,14 @@ fresh whole-population gate: 151,033 edges · 105,703 resolved · 8,548 amb(decl
                              35,635 unresolved · 1,057 extOK · 90 ext? · 0 extFAIL
 105,703 + 8,548 + 35,635 + 1,057 + 90 = 151,033   EXACT
 ```
-Fixtures **38/38**, mutants **24/24**, tree clean at `d81790d6e`.
+Fixtures **38/38**, mutants **24/24**, tree clean at `090db0d44`.
 
-**B2 (`64d2c3bac`) — the `42,392` sites were in the ANALYZER HEADER, not the doc**, and both now carry the
+**B2 (`a16322484`) — the `42,392` sites were in the ANALYZER HEADER, not the doc**, and both now carry the
 old figure with its population (`2026-10-31 declaration, 3,479 files / 148,816 edges`) labelled as history
 beside the fresh pair: **11,487 before BD18's spelling, 8,548 after, on 3,367 files** — the spelling removed
 **2,939** ambiguous edges. Verified: `11,487 − 8,548 = 2,939`. Nothing deleted.
 
-**B7 (`e0c3e7b2d`) — verified structurally, not just observationally.** The lead read the source:
+**B7 (`549856629`) — verified structurally, not just observationally.** The lead read the source:
 `ambiguousByKind` has **exactly one write** (`incoming-rule.ts:2598`; grep shows the type at `:2431`, the
 zero-init at `:2538`, the increment at `:2598`) and it sits inside the `ambDeclOnly`/`ambBoth` branch that
 has **already** incremented `ambiguousByDecl`. An edge cannot reach the kind counter without passing the
@@ -1934,7 +1934,7 @@ pass 12 measured and the retirement is stated BESIDE them rather than left for t
 correctly held its BOOM declaration until the doc's numbers come from this HEAD — and it is the only lane to
 hold one voluntarily rather than be told.
 
-## bash — BOOM (`3e595a2af`). C3 found TWO MORE defects, exactly where the round said they'd be.
+## bash — BOOM (`360675273`). C3 found TWO MORE defects, exactly where the round said they'd be.
 
 The lead required C3 before granting BOOM, on the reasoning that the method which found BD19 and BD20 had
 twelve more rulings it had not been pointed at. **It found two more.**
@@ -1994,7 +1994,7 @@ name was deciding something a declaration should have decided.
 
 ## R51 — fsharp found a claim that was false in TWO ways, and the second one would have cost a future round
 
-`360813b60`. The doc asserted **"0 occurrences" of `base.X`** in the F# corpus. The lane's own census refuted
+`335f4217d`. The doc asserted **"0 occurrences" of `base.X`** in the F# corpus. The lane's own census refuted
 it on its first whole-draw run: **88 `base.X` sites in 50 files of a 2,000-file draw.** The lead verified it
 independently — `base.BuildRenderTree(builder)` really is in
 `<corpus-root>/bb_tests/repositories/Bolero/src/Bolero/Components.fs`, and `base.GetSlice` in Deedle. Real
@@ -2082,10 +2082,10 @@ count as a required precondition, and to record the instrument fault in the arm 
 
 | lane | tip | commits | fixtures | mutants | defects |
 | --- | --- | ---: | --- | --- | ---: |
-| **bash** | `3e595a2af` | 29 | 40/40 | 26/26 | 4 |
-| **erlang** | `f2d4c497f` | 29 | 33/33 | 54/54 | 5 |
-| **fsharp** | `2fe905cd9` | 19 | 21/21 | 41/41 | 3 |
-| **powershell** | `71fc3194d` | 19 | 35/35 | 97/97 | 3 |
+| **bash** | `360675273` | 29 | 40/40 | 26/26 | 4 |
+| **erlang** | `64e00d0b5` | 29 | 33/33 | 54/54 | 5 |
+| **fsharp** | `7e0e4a8b0` | 19 | 21/21 | 41/41 | 3 |
+| **powershell** | `5f1d213b7` | 19 | 35/35 | 97/97 | 3 |
 
 **96 commits. `refs/boom/{bash,powershell,fsharp,erlang}` all pinned to the four tips. Zero uncommitted
 files in any worktree.** Every lane's numbers below were re-run by the lead against its own HEAD.
@@ -2221,7 +2221,7 @@ already correct.** Each was verified by execution rather than by reading the fil
 
 ## 1. `incoming-gate.ts discoverFiles` — a directory the gate could not ASK is not one that is not there
 
-`3785d982e`. Two bare `catch { continue }` blocks conflated two different facts:
+`6f738689e`. Two bare `catch { continue }` blocks conflated two different facts:
 
 | fact | about | skipping is |
 | --- | --- | --- |
@@ -2252,7 +2252,7 @@ call failed). The population below may be SMALLER THAN DISK."* Whole-population 
 
 ## 2. `evidence-harness.ts` — `BB_EVIDENCE_CHECK` computes and seals an artifact WITHOUT writing it
 
-`98b65c2bf`. This writer is **a side effect of reading**, and it repeatedly cost lanes their evidence:
+`3855877f2`. This writer is **a side effect of reading**, and it repeatedly cost lanes their evidence:
 `M14.0.SPEC.json` is rewritten by any scoped run, so measuring one language substitutes every other
 language's row. Four lanes this round restored that file by hand.
 
@@ -2347,7 +2347,7 @@ is deliberate and correct (`isDefectClass()` keeps a DEFECT class out of `wallHi
 the finding). **The exemption was right and only the sentence was wrong — in the direction that flatters the
 run, which is why it survived.**
 
-Fixed (`94f732a43`) with three branches, each reading its counts, verified by a control driving the branch
+Fixed (`aaff64cd7`) with three branches, each reading its counts, verified by a control driving the branch
 logic with the scss case (0 wall / 27 falsifier), a wall case (3/27) and the quiet case (0/0).
 
 **Found by the scss lane, which reported it rather than editing `script/m14/`** — another lane's surface. That
@@ -2410,7 +2410,7 @@ citation proved refutable) but that is not the same claim.
 **1. The artifact stamped the wrong root.** CSS fixed `CORPUS` to honour `BB_CORPUS_ROOT`, but the artifact's
 `root` field and `populationRule` string still carried the hardcoded `".corpus"`. A run over **199** repository
 roots published a **23-repo** path beside its own numbers — invisible to every check, because **the numbers
-themselves are correct**. Fixed (`db967b1d0`): both now derive from the corpus actually read; the regenerated
+themselves are correct**. Fixed (`fedfd500d`): both now derive from the corpus actually read; the regenerated
 artifact records `root: <corpus-root>/bb_tests/repositories`, `admitted: 1295`, matching the lane exactly.
 
 **2. The lead was running m14 census instruments with the wrong runtime.** `import.meta.dir` is `undefined`
@@ -2418,7 +2418,7 @@ under **tsx** ESM and works under **bun** — and **107 scripts in this tree use
 resolution that looked like a script bug and was the lead's invocation. Recorded here so the next reader does
 not spend the same time on it: **these instruments are bun scripts.**
 
-## css — BOOM (`5ab31b940`, 5 commits). Lead-verified end to end.
+## css — BOOM (`2a0594c62`, 5 commits). Lead-verified end to end.
 
 | condition | lead-verified |
 | --- | --- |
@@ -2469,7 +2469,7 @@ closes exactly on 485,763, and that is a decision to take with the measurement i
 returns `null` for a bare target (`dot <= 0`), so a cause claim on 91.0% of its rows would be **refuted by
 construction** — emitting it would have manufactured `causeFAIL`. The price went into the declaration instead.
 
-## html — verified at all five conditions (`552a3468f`). The wave's largest disclosed defect.
+## html — verified at all five conditions (`677a5e095`). The wave's largest disclosed defect.
 
 The lane's turn was killed mid-verification, so the lead re-ran its recipe and reproduced its numbers.
 
@@ -2525,8 +2525,8 @@ The wave's most repeated defect, and it is not in any analyzer:
 
 | lane | the hardcoded default | what it cost | fixed |
 | --- | --- | --- | --- |
-| **css** | `REPO/.corpus` in `css-extended-census.ts` | a run over **199** repo roots published a **23-repo** path beside its own numbers | `db967b1d0` (lead) |
-| **scss** | `ROOT/.corpus` in `scss-population.ts` | committed artifact stamped **3,490 admitted / 7 repos** against a real **4,433 / 25** — **943 files short**, and the doc citing it was RIGHT | `a41851615` |
+| **css** | `REPO/.corpus` in `css-extended-census.ts` | a run over **199** repo roots published a **23-repo** path beside its own numbers | `fedfd500d` (lead) |
+| **scss** | `ROOT/.corpus` in `scss-population.ts` | committed artifact stamped **3,490 admitted / 7 repos** against a real **4,433 / 25** — **943 files short**, and the doc citing it was RIGHT | `33eeaa62c` |
 | **lead** | `headCommentOf()` filing carried since R21 | **no defect** — probed all 50 lanes, 0 fallback, 0 absent | recorded as stale |
 
 **All three share one shape, and it is not the stale-number shape.** A stale number has a population that
@@ -2539,7 +2539,7 @@ disagree by 176 repository roots with the run green.
 evidence was wrong**, which inverts the usual direction: a citation audit looking for *broken links* finds
 nothing here, because the link resolves perfectly to a file full of the wrong numbers.
 
-Fixed at `a41851615`, verified: `root: <corpus-root>/bb_tests/repositories`, `admitted 4,433`,
+Fixed at `33eeaa62c`, verified: `root: <corpus-root>/bb_tests/repositories`, `admitted 4,433`,
 `tracked 4,435`, `repositoriesCarrying 25` — now agreeing with the doc in all 38 places.
 
 **Every sibling generator already read the environment** (`html-population.ts:55`, `dart-population.ts:40` are
@@ -2550,10 +2550,10 @@ population that drifts from disk silently.**
 
 | lane | tip | commits | fixtures | mutants | edges | resolved | share |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: |
-| **css** | `5ab31b940` | 5 | 25/25 | 25/25 | 485,763 | 480,643 | **98.9%** |
-| **scss** | `9347786e0` | 6 | 15/15 | 28/28 | 30,681 | 22,451 | **73.2%** |
-| **html** | `552a3468f` | 2 | 20/20 | 59/59 | 761,649 | 195,834 | **25.7%** |
-| **erlang** | `f2d4c497f` | 29 | 33/33 | 54/54 | 1,028,057 | 887,740 | **86.4%** |
+| **css** | `2a0594c62` | 5 | 25/25 | 25/25 | 485,763 | 480,643 | **98.9%** |
+| **scss** | `ba4dccf0a` | 6 | 15/15 | 28/28 | 30,681 | 22,451 | **73.2%** |
+| **html** | `677a5e095` | 2 | 20/20 | 59/59 | 761,649 | 195,834 | **25.7%** |
+| **erlang** | `64e00d0b5` | 29 | 33/33 | 54/54 | 1,028,057 | 887,740 | **86.4%** |
 
 **All four partitions close EXACTLY.** `refs/boom/{css,scss,html,erlang}` pinned to the four tips.
 
@@ -2566,7 +2566,7 @@ classifier's own header line prints `distinct cited paths: 63`.
 **The per-path work was right and unchanged** — all 63 land in exactly one class, `0 BROKEN`, and the
 planted-defect control still fires (0 → 1 BROKEN, then restores to 0). **Only the headline count was wrong.**
 
-Corrected at `9347786e0`. **Found by the lead re-adding the table rather than reading the sentence** — which
+Corrected at `ba4dccf0a`. **Found by the lead re-adding the table rather than reading the sentence** — which
 is the same defect the page itself documents about other lanes: a number stated beside its own evidence and
 never re-added. That is now **five citation audits in this programme and every one has lied before working**:
 fsharp 14, bash 5, the lead 3, css 14→0, scss 63-vs-59.
@@ -2912,7 +2912,7 @@ keywords must NOT emit              ["uses:spin[ext]"]
 fn tokens must NOT emit             []
 var undeclared (control)            ["references:--neverdeclared[ext]"]
 ```
-Committed at `1a2bb4d8e`; fixtures 25/25, tsc clean.
+Committed at `022099f16`; fixtures 25/25, tsc clean.
 
 ## R65 — THE LARGEST DEFECT OF THE PROGRAMME: the scss parser fails on `@each`/`@for`, and it is invisible in every column
 
@@ -3124,7 +3124,7 @@ audited.** The same shape appears three times in this wave alone: the lead's fab
 a declaration test), html's "9 custom-element edges" that were really `.html` filenames with query strings,
 and this.
 
-**Committed at `293e96034`; fixtures 15/15 restored.** The lane's earlier attempt had regressed fixtures to
+**Committed at `3c5e331a3`; fixtures 15/15 restored.** The lane's earlier attempt had regressed fixtures to
 12/15 by qualifying `.class` targets — it reverted that and closed the count instead, which is the right trade.
 
 ## R69 — erlang: every predefined macro is emitted as an unresolvable reference (~13,157 sites)
@@ -3243,7 +3243,7 @@ worktree** and wrote a `package.json` into it. **That file resolved to the workt
 repository's own manifest**, removing `"type": "module"` — which **killed every tsx entry point in the tree**
 while the error message named an innocent oracle.
 
-**Caught and repaired by another agent** (`5a2fa3e13`) before the lead noticed. Verified restored: `"type":
+**Caught and repaired by another agent** (`12e09012a`) before the lead noticed. Verified restored: `"type":
 "module"` present, `git status` clean, in both the main checkout and the scss worktree.
 
 **The lead's own standing rule was the one it broke:** *worktree only, and never touch a shared manifest.* A
@@ -3417,9 +3417,9 @@ independent by construction rather than by luck.
 
 | lane | branch | merge commit | fixtures on main |
 | --- | --- | --- | --- |
-| **scss** | `analyzer/SCSS-final` | `48099bcc7` | **15/15** |
+| **scss** | `analyzer/SCSS-final` | `365778f21` | **15/15** |
 | **html** | `analyzer/HTML-final` | (merge) | **20/20** |
-| **css** | `analyzer/CSS-final` | `9324a34ba` | **26/26** |
+| **css** | `analyzer/CSS-final` | `0fc68398d` | **26/26** |
 
 **CSS reads 26/26 on main where its branch read 25/25** — main carries one more css fixture that the lane's
 base did not, and it **passes**. That is the merge verified by execution rather than by ancestry.
@@ -3427,13 +3427,13 @@ base did not, and it **passes**. That is the merge verified by execution rather 
 ### One conflict, resolved on a rule rather than by preference
 
 `validation/m14/results/M14.0.F3.json` conflicted. **Another agent had regenerated it at 18:28 against commit
-`5a2de859f`; the css branch's copy was generated at 15:07 against `f5824258d`.** Both were structurally
+`bba2df7dd`; the css branch's copy was generated at 15:07 against `cd2ff1ee2`.** Both were structurally
 identical (same keys, same 50 checks — the branch had **not** shrunk the artifact, which was the failure mode
 worth checking for after the M49 G8 hazard).
 
 **The lead resolved it by taking the FRESHER artifact**, not the branch's, and recorded that as a separate
-commit (`3fcbf51b4`) before the merge so the decision is reviewable rather than buried in a merge commit.
-**The css branch's F3 change was a routine regeneration** (`86154acb8`), not part of its substantive work — so
+commit (`4d0fbea4f`) before the merge so the decision is reviewable rather than buried in a merge commit.
+**The css branch's F3 change was a routine regeneration** (`00b0dceb0`), not part of its substantive work — so
 nothing was lost.
 
 **The first merge attempt ABORTED rather than overwriting the other agent's uncommitted file:**
@@ -3456,7 +3456,7 @@ after its branch merged:
 | stale claim | truth |
 | --- | --- |
 | `\| not declared anywhere \| 150 \|` | **11** |
-| *"The asymmetry this exposes is left OPEN … Priced at 150; not fixed this pass"* | **CLOSED at `1a2bb4d8e`** |
+| *"The asymmetry this exposes is left OPEN … Priced at 150; not fixed this pass"* | **CLOSED at `022099f16`** |
 | *"A full citation audit of this document was not run"* | **run — 163 tokens, 0 broken, 5 armed controls** |
 
 **The `\| 150 \|` and "not fixed" lines are the worst kind of staleness: the document told a reader a defect
@@ -3471,7 +3471,7 @@ tokens, 0 broken, 0 untracked** — the page gained one citation from the edit a
 The lead cited `validation/m14/tmp/css-final/css-doc-citation-audit.mts` as the instrument, then found a
 copy at a DIFFERENT path (`validation/m14/tmp/css-doc-citation-audit.mts`) that **was not the tracked one**.
 Checked with `git log --oneline -1 -- <path>`: the tracked instrument **was already on main from the merge**
-(`5ab31b940`), and the lead's copy was a duplicate — **removed**. **The lesson is the one this programme keeps
+(`2a0594c62`), and the lead's copy was a duplicate — **removed**. **The lesson is the one this programme keeps
 relearning: verify a citation's path against the TRACKED tree, not against a file you happened to see.**
 
 ### scss.md and html.md verified clean of the same class
@@ -3522,10 +3522,10 @@ forbid  ?MYMAC -> references WITH  a strict-absent claim   (a user macro must NO
 
 | lane | merge | fixtures | mutants | `tsc` | citations |
 | --- | --- | --- | --- | ---: | --- |
-| **css** | `9324a34ba` | **26/26** | 25/25 | 0 | 164, 0 broken |
-| **scss** | `48099bcc7` | **15/15** | 28/28 | 0 | 63, 0 broken |
-| **html** | `c87d51972` | **20/20** | 59/59 | 0 | 46, control 6/6 |
-| **erlang** | `71d19ae0d` | **34/34** | 54/54 | 0 | instrument verified |
+| **css** | `0fc68398d` | **26/26** | 25/25 | 0 | 164, 0 broken |
+| **scss** | `365778f21` | **15/15** | 28/28 | 0 | 63, 0 broken |
+| **html** | `29328e662` | **20/20** | 59/59 | 0 | 46, control 6/6 |
+| **erlang** | `d59ae7138` | **34/34** | 54/54 | 0 | instrument verified |
 
 **Every number above was run by the lead on `main` after merging**, not taken from a lane's report.
 
@@ -3594,8 +3594,8 @@ css **150 → 11**, scss **27 → 16**, html **9 → 1**, erlang **1,210 → 14,
 
 ## R80 — the erlang lane's last two claims verified, and one fleet gate it did NOT break
 
-The lane reported six commits and tip `4d1db6140`; the lead had merged at `71d19ae0d` and the branch had
-**one extra commit** (a shared-inventory rerun). Merged at `7dcb11a5d`.
+The lane reported six commits and tip `5aef3f3c5`; the lead had merged at `d59ae7138` and the branch had
+**one extra commit** (a shared-inventory rerun). Merged at `15ea33b6e`.
 
 ### Its two claims, both verified by the lead
 
@@ -3781,7 +3781,7 @@ duplication is recorded, not silently absorbed**: removing members from a shared
 emitted vocabulary that fifty lanes' verdicts rest on.
 
 **WHERE IT LIVES:** `clause6Check` + `SYNTACTIC_RELATIONSHIP_KINDS` in `script/m14/incoming-gate.ts`,
-**called from the verdict array beside clauses 1-4** (`e514ff9fe`), with **8 control arms**
+**called from the verdict array beside clauses 1-4** (`731b84149`), with **8 control arms**
 (`clause6Control`). Measured when the control was written: it had **ZERO call sites** — one occurrence,
 its own definition — so the eight arms **never ran**, and the commit that claimed "VERIFIED BY
 EXECUTION: 8 arms" described **intent**. **A check that is never CALLED cannot fail, which is the same
@@ -4028,7 +4028,7 @@ All three lanes were interrupted. **None of them had lost its work** — F# and 
 why they came back intact. But the *blocker* each one faces is now visible and it is the same in all three:
 
 **Their declarations were measured on the `index=no` arm, and the gate's real population is `index=yes`.**
-Clause 3 — the fix in `6734aa48e` — restricts a ruling to rulings measured over **this run's population**, so it now
+Clause 3 — the fix in `cc3ba91c2` — restricts a ruling to rulings measured over **this run's population**, so it now
 **REFUSES every ruling they have.** That is the fix working, not the lanes failing.
 
 | lane | declaration says | real `--index` run | what clause 3 does |
@@ -4056,7 +4056,7 @@ giving up.** The gate holds 1,468,022 edges of one language in memory and the bo
 invoked every chunk as `[lang, ext, "0", --repo=…]` — **with no `--index`** — so the only splitter in the tree could
 produce the `index=no` arm and nothing else. **A lane's rulings measured on that arm are REFUSED by clause 3's
 population restriction against a real `--index` run**, so the fallback could never verify the arm the gate actually
-runs. **One line, fixed at `a1822c747`.**
+runs. **One line, fixed at `31ee3b149`.**
 
 **The distinction that matters:** the previous three attempts all read as *the lane not finishing a re-derivation.*
 They were **the instrument being unable to run the population at all.** A lane cannot fix that from inside its own
@@ -4065,7 +4065,7 @@ file, and three of them burned turns discovering it separately.
 ## R86 — JavaScript's real residual is 543,851. The number it reported was 2.22x its own population.
 
 The `--index` whole-population arm had never completed before — three lane instances died trying, and `chunked-incoming.cjs`
-could not produce the arm at all (fixed at `a1822c747`). **I ran it. It completed.**
+could not produce the arm at all (fixed at `31ee3b149`). **I ran it. It completed.**
 
 ```
 population: 12394 parsed of 12394 sampled (corpus has 12394 .js,mjs,cjs,jsx files across 93 repos)
@@ -4273,7 +4273,7 @@ included — **stands unchanged.**
 
 **The acceptance arm is the one that matters.** A guard that refuses everything also "catches" the defect, and
 this programme has produced five checks that could not fail; **an over-refusing guard is the same failure wearing
-the opposite mask.** `tsc` 0. Committed at `f252c46a2`.
+the opposite mask.** `tsc` 0. Committed at `2dcf4b0c4`.
 
 **What this does NOT fix, and it is now the largest open item:** the four merged languages — **css, scss, html,
 erlang — were all measured while the fleet was running.** Their declarations carry `index=no` (css) or
@@ -4629,7 +4629,7 @@ to keep; mine (R121, R122) are withdrawn in full by R123 and now by these.
 
 ### cpp — PROJECT-SCOPED split (1,000 files, 31 projects, 62,272 symbols, parse failures 0, degraded 0)
 
-`validation/cpp-audit/include-split-project-1000.{log,json}`, commit `62597304b`:
+`validation/cpp-audit/include-split-project-1000.{log,json}`, commit `481d8ac71`:
 
 | class | count | share | meaning |
 | --- | ---: | ---: | --- |
@@ -4654,7 +4654,7 @@ population. Of those, **0** would be refused by the run's population (i.e. none 
 
 ### go — `imports` at 4% confirmed, but the fix I proposed would be laundering
 
-`validation/m14/go/GO-R5-INCOMING-WALLS.md`, commit `77d9c0fd2`. Split over 427 `imports` rows:
+`validation/m14/go/GO-R5-INCOMING-WALLS.md`, commit `dc016f35f`. Split over 427 `imports` rows:
 
 | class | rows | share | what it is |
 | --- | ---: | ---: | --- |
@@ -4670,7 +4670,7 @@ The refusal is correct and my proposal was wrong.
 
 ### go — `overrides` at 0% of 1,001 is A STALE DECLARATION, not a wall
 
-`git log -S 'target: em.name' -- src/ast/real-go-analyzer.ts` returns exactly one commit: `5b3feb738`,
+`git log -S 'target: em.name' -- src/ast/real-go-analyzer.ts` returns exactly one commit: `b868bce7b`,
 **2026-11-04**, "the override target is a name". The declaration was measured **2026-10-26** — nine days
 BEFORE the fix. Its `overrides·no-declaration-in-project: 1001` counts dotted targets the analyzer no
 longer produces. **The 0% is real for the declaration and not real for the code.** This is the fourth
@@ -4841,7 +4841,7 @@ one present is `comment`, and a comment is exactly the primitive `decorates` doe
 Its first reading took a bounded gate's TABLE 1 as `overrides 15/15 resolved`. The same run prints the
 refutation: *"a stride sample truncates each project's symbol table too, so its project-scoped RESOLVED
 share is biased UP."* The honest whole-repo reading is **0 of 7 resolve, 7 of 7 ambiguous**. Corrected in
-`75d39e248`, recorded rather than dropped.
+`41d7c4446`, recorded rather than dropped.
 
 ### `__byKind` was REFUSED, and the refusal is correct
 
@@ -4911,7 +4911,7 @@ implementation may declare three and TypeScript accepts it silently — the argu
 | analyzer | declares |
 | --- | --- |
 | `real-bash-analyzer.ts` | 3 params |
-| `real-c-analyzer.ts` | 3 params — **now fixed** (`d61f87baa`) |
+| `real-c-analyzer.ts` | 3 params — **now fixed** (`d30938aba`) |
 | `real-clojure-analyzer.ts` | 3 params |
 | `real-haskell-analyzer.ts` | 3 params |
 | `real-objective-c-analyzer.ts` | 3 params |
@@ -4961,7 +4961,7 @@ objective-c has no declaration — the three are **unmeasured for this defect**,
 
 ## R131 — the C lane shipped the round's first measured resolution fix: 990 rows, extFAIL still 0
 
-First fix of the wave that moves edges rather than re-pricing them. Commit `d61f87baa`.
+First fix of the wave that moves edges rather than re-pricing them. Commit `d30938aba`.
 
 | kind | measure | before | after |
 | --- | --- | ---: | ---: |
@@ -5126,7 +5126,7 @@ that counts. An instrument that re-implements the classifier WILL disagree with 
 is always in the direction of inventing work.
 
 **Also my failure: a coordination break I have now fixed.** The lane reported that R124–R133 "do not
-exist in either checkout" — its branch was cut from `e3292553e` and every R-finding I wrote went to
+exist in either checkout" — its branch was cut from `3b4b0277b` and every R-finding I wrote went to
 `main` only. **22 commits of findings were invisible to all three lanes for over an hour.** I merged
 `main` into GO-final, CPP-final and C-final; each now sees all 14 R-findings. Recording it because it is a
 process defect, not a one-off: a finding written to `main` does not reach a lane until it is merged, and
@@ -5134,7 +5134,7 @@ I had been citing R-numbers at lanes that could not read them.
 
 ### R134 addendum — C's zero SURVIVES the R127 retraction, because C joined the dump instead of re-deriving
 
-The obvious worry after R134 is that C's "0 defects in 6,001 walls" (`108fd17f5`) is the same artifact.
+The obvious worry after R134 is that C's "0 defects in 6,001 walls" (`67ade673c`) is the same artifact.
 It is not, and the distinction is the whole lesson of R134:
 
 - **R127's error:** the instrument defined a wall as `projectDecl(target) !== 1` — it RE-DERIVED the
@@ -5240,7 +5240,7 @@ routing behaviour, and may be the cheaper correct answer.
 
 ## R136 — go's `part_of` is CHEAP (361/361), the cross-file channel only RE-PRICES, and the real blocker is one metadata key
 
-Three characterisation answers from go's round 7 (`e7b7d2882`), and all three overturn something recorded.
+Three characterisation answers from go's round 7 (`9920238a9`), and all three overturn something recorded.
 
 ### (b) R128's "part_of is expensive" was a PROXY ERROR. It resolves 361 of 361.
 
@@ -5397,7 +5397,7 @@ C1 resolved/direct · C2 absent → **declined/ownerAbsent** · C3 member names 
 C4 wrong kind → **declined/noMember**. All four discriminate, which is what makes the 1,936 a real loss and
 not a broken probe.
 
-**State: open, fleet-wide, shared machinery.** No `src/` change made. `cf384de28` is evidence and
+**State: open, fleet-wide, shared machinery.** No `src/` change made. `296d79133` is evidence and
 instruments only.
 
 ### R137 addendum — `struct` is not the only missing kind. SIX container kinds are absent from CLASS_LIKE
@@ -5471,7 +5471,7 @@ For the record: rust's `calls` is the largest single lane-level deficit remainin
 
 R134's lesson was "to measure a class within the walls, start from the gate's `--dump` and never from a
 re-implemented classifier." That was advice. The TS lane has now made it a property of the tool
-(`701df29f9`), and this is the most reusable change of the round.
+(`9360b1814`), and this is the most reusable change of the round.
 
 **The dump printed 9 columns and none could answer the one question every lane's clause-3 price needs: is
 the row's own file among the declarations that answer its target?** Re-deriving that question is exactly
@@ -5521,7 +5521,7 @@ in mirror image — inventing work out of a rule that behaved as designed** — 
 instance of that class this round. The lane added `ownerDeclined` as its own class precisely to separate it,
 which is the correct structural answer.
 
-**Merged and verified on `main`.** `701df29f9` + `cd57b36bd` merged; the four columns were re-tested
+**Merged and verified on `main`.** `9360b1814` + `0523bd7b8` merged; the four columns were re-tested
 independently by me on the C lane's dump and read 13 fields with correct values
 (`imports unresolved Cocoa/Cocoa.h … 0 N N N`), so the change is not TS-specific and every lane inherits it.
 
@@ -5705,7 +5705,7 @@ Checked by me against both files (`.tmp-rust/py-loss-whole.json`, `py-loss-whole
 report. Population 11,467 files, 49 repos, parse failures 0 in both.
 
 **And the work is committed.** The rust lane had zero commits with roughly an hour of the wave's best
-measurement sitting untracked; I committed it myself as `33ad9c73e` rather than ask again. A finding that
+measurement sitting untracked; I committed it myself as `c555fe1c4` rather than ask again. A finding that
 exists only in a worktree is a finding that can be lost to an OOM kill, and this session has already lost
 several lanes that way.
 
@@ -5882,7 +5882,7 @@ that is an inference and it needs the same three-line check the rest of this got
 
 ## R146 — TypeScript is the FIRST lane at 4 of 6 conditions: clause 3 AND clause 6 both PASS, twice identically
 
-Commits `0de474724`, `3f98087ad`. Verified by me from the declaration: `__byKind` present, **14 kinds**, no
+Commits `50a0d9d27`, `77702caca`. Verified by me from the declaration: `__byKind` present, **14 kinds**, no
 zero or absent count.
 
 ```
@@ -6527,7 +6527,7 @@ At `~36,000/49,915` parsed, with `degraded: 0 · failed: 0` right up to the kill
 box had 1–2GB free with cpp lane running beside it.** This is the same failure that killed four lanes early in
 the session, now with a precise number attached: **go's whole-population arm needs more than 4.16GB.**
 
-**What survived, and it is the valuable half.** Committed as `385135d39`, then merged. The evidence page's §2
+**What survived, and it is the valuable half.** Committed as `ac5b7eb08`, then merged. The evidence page's §2
 and §3 are intact and they are the parts that matter most:
 
 - **§2 — why this instrument cannot repeat R134.** Every class is defined on a fact **the gate printed about a
@@ -7135,7 +7135,7 @@ Read from the run log, not inferred:
   gone, which is the signature of an emission regression rather than a range slip.
 
 **Both lanes are outside the wave and were unobserved while it ran.** The baseline
-(`validation/m14/fixture-baseline.json`, written by `c930eea7b`) records **0 failures on all 50 lanes**, so
+(`validation/m14/fixture-baseline.json`, written by `249962ef1`) records **0 failures on all 50 lanes**, so
 against that baseline both are regressions by definition — nothing in the baseline anticipated them.
 
 **This is the concrete cost of an 8-lane wave over a 50-language fleet:** work that was green went red in two
@@ -7144,7 +7144,7 @@ trusting the wave's own reports.
 
 ## R166 — PER-LANGUAGE IMPROVEMENT, measured against the last pre-wave commit. Resolution moved by ZERO on 7 of 8.
 
-The wave's scope is now measurable exactly: `3e993c8c9` is the last commit before R120, so it is the true
+The wave's scope is now measurable exactly: `98a1ae1e7` is the last commit before R120, so it is the true
 BEFORE.
 
 ### What changed — bookkeeping, verified
@@ -7164,7 +7164,7 @@ BEFORE.
 
 **Resolution rate moved +1.0% on java and 0.0% on the other seven.**
 
-- **java's +1.0% (15,199 edges) is NOT a code change.** `git diff 3e993c8c9..HEAD -- src/ast/real-java-analyzer.ts`
+- **java's +1.0% (15,199 edges) is NOT a code change.** `git diff 98a1ae1e7..HEAD -- src/ast/real-java-analyzer.ts`
   is **empty**. The number moved because the arm's population moved (11,155 → 11,152 files). **It is a
   re-measurement artifact, not an improvement.**
 - **Only TWO analyzer sources changed in the whole wave**, and neither added resolution:

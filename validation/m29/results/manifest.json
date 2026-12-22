@@ -31,7 +31,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "a3a832de03be8bdace1789a74289e5e7d9cfe1e6",
+        "currentCommit": "1bbdf0970b32d679f3c06ee299bcc1f71c900fe7",
         "verifierCommand": "npx tsx script/m29/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 67,
@@ -58,7 +58,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+        "currentCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
         "verifierCommand": "npx tsx script/m29/verify-wave-protocol.ts",
         "evidenceFile": "R1.json",
         "passed": 33,
@@ -86,7 +86,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "verifierCommand": "npx tsx script/m29/verify-wave-execution.ts",
         "evidenceFile": "R2.json",
         "passed": 430,
@@ -124,12 +124,12 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "verifierCommand": "npx tsx script/m29/verify-giant-repo.ts",
         "evidenceFile": "R3-verify.json",
         "passed": 24,
         "failed": 3,
-        "blockedReason": "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD dadb80ad",
+        "blockedReason": "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD ff0301de",
         "negativeCases": 6
       }
     },
@@ -151,7 +151,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+        "currentCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
         "verifierCommand": "npx tsx script/m29/verify-precision-ledger.ts",
         "evidenceFile": "R4-verify.json",
         "passed": 22,
@@ -181,7 +181,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "verifierCommand": "npx tsx script/m29/verify-precision-improvements.ts",
         "evidenceFile": "R5-verify.json",
         "passed": 20,
@@ -210,7 +210,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "fba1fd151490aa1d9131f8e3a0cf750cd84c85fb",
         "verifierCommand": "npx tsx script/m29/verify-wave-harness.ts",
         "evidenceFile": "V1-verify.json",
         "passed": 14,
@@ -240,7 +240,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "fba1fd151490aa1d9131f8e3a0cf750cd84c85fb",
         "verifierCommand": "npx tsx script/m29/verify-m29-docs.ts",
         "evidenceFile": "D1-verify.json",
         "passed": 13,
@@ -270,7 +270,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+        "currentCommit": "fba1fd151490aa1d9131f8e3a0cf750cd84c85fb",
         "verifierCommand": "npx tsx script/m29/verify-closure.ts",
         "evidenceFile": "X1.json",
         "passed": 29,
@@ -283,7 +283,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T07:38:38.094Z",
-    "contentSha256": "0596576b379e79cabb6d1d2c1d59f2403d02405a66f6972d6ed0ad955343f1c1"
+    "sealedAt": "2026-12-22T03:55:33.586Z",
+    "contentSha256": "191151d6b90fb5c4e319a948dde2e2f0cf973387d4a361105d8bfbf5278ff0d8"
   }
 }

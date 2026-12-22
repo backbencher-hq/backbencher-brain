@@ -7,7 +7,7 @@
   "passed": 15,
   "failed": 0,
   "negativeCases": 5,
-  "currentCommit": "44bfa69fe86263989b7e8dbf16de6a94ee751b15",
+  "currentCommit": "3b2ba343a45db938c19bc6738fd314205e08e74f",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m20/verify-governance.ts",
   "evidenceFile": "C1.json",

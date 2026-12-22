@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "61a745a404cc11023d90405e0f929eab6c15a23152a040773b4b36492d9b104a",
-    "sealedAt": "2026-12-21T05:23:38.000Z"
+    "sealedAt": "2026-12-22T03:55:33.772Z",
+    "contentSha256": "e2c99efb7fdcd155c67475b5c99960cd5619b0cd05f83411a425a383a16d93a8"
   },
   "checks": [
     {
@@ -196,7 +196,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
+  "commit": "0b53eb1097f09a4801ea1a55104b49bd48ba8c45",
   "committedAt": "2026-12-21T00:23:38-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F6",
@@ -209,7 +209,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:23:38-05:00",
-  "regeneratedAtCommit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
+  "regeneratedAtCommit": "0b53eb1097f09a4801ea1a55104b49bd48ba8c45",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Fixture-coverage gate: spec-handled node types must be exercised by fixtures; no dead analyzer literals"

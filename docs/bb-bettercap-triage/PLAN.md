@@ -2,7 +2,7 @@
 
 Lead plan, 2026-11-18. Inputs: `findings/ISSUE-01…12-*.md` (12 lane verdicts), `findings/LEAD-FINDINGS.md`
 (cross-cutting causes L-1…L-5), `GENERALITY.md` (language/tool matrix), `LEDGER.md` (status board),
-`CHARTER.md` (evidence rules). Baseline: HEAD `be4c0ef25`, bb `0.1.6`, bettercap index
+`CHARTER.md` (evidence rules). Baseline: HEAD `9281e9b07`, bb `0.1.6`, bettercap index
 `4c7590f1…` (1972/1973 files, 55,785 symbols). All 12 report items reproduce in some form; **none is
 false claim**, but 6 are misdescribed and 3 have their stated mechanism corrected by the lane work.
 Fix order is by blast radius and by dependency, not by report order.

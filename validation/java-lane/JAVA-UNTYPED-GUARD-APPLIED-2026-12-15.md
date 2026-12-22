@@ -1,8 +1,8 @@
 # JAVA — the untyped-receiver guard APPLIED to the live store (2026-12-15 ~22:30 EST)
 
 The shipped `bb-ship` store was indexed at 2026-12-10 00:40:53, before
-`src/ast/java-untyped-receiver-refusal.ts` (commit `77054db63`, 2026-12-10 01:11) existed and was
-wired (`9ad9ca2ca` at `parallel-indexer.ts:13429`). Live store measured: 0 rows carrying
+`src/ast/java-untyped-receiver-refusal.ts` (commit `59ded239b`, 2026-12-10 01:11) existed and was
+wired (`0d4486d3b` at `parallel-indexer.ts:13429`). Live store measured: 0 rows carrying
 `refused-java-untyped-receiver-member`. The guard had only ever run on copies
 (`FIX-C1-UNTYPED-RECEIVER.md`: scanned 4,643, refused 3,662, receiverIsType 981, noReceiver 27,876;
 documented pre-guard 44.02% → post-guard 26.27%).

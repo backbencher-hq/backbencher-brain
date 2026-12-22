@@ -1,6 +1,6 @@
-# Nine certified lanes AFTER `bd22a83ad` (full-index dotted pass) — no store was re-indexed
+# Nine certified lanes AFTER `7e2f39587` (full-index dotted pass) — no store was re-indexed
 
-**Commit under test:** `bd22a83ad` — *"defect 2 FIXED IN SCOPE: the full index now calls
+**Commit under test:** `7e2f39587` — *"defect 2 FIXED IN SCOPE: the full index now calls
 `resolveDottedTargets`"*, `src/ast/import-resolution.ts` +21 lines, committed **2026-12-15 06:26:12 -05:00**.
 
 **Method:** every lane's store was opened **read-only** and re-measured with the *unchanged* instruments.
@@ -46,7 +46,7 @@ independently of the `.tmp-objc` store.
 **erlang row superseded (2026-12-15).** 14,187 / 46 / 0.324% was the oracle's *arithmetic* before its
 withdrawn-denominator defect was fixed: `a2++` ran at the call site before `scoreCall` classified the
 site as WITHDRAWN, so 5,478 refused-r1 sites sat inside DECIDED although the header says they are
-excluded from both numerator and denominator. Fix `59e64a2c5` subtracted them → 8,709 / 46 / 0.528%;
+excluded from both numerator and denominator. Fix `db5721e96` subtracted them → 8,709 / 46 / 0.528%;
 a later strict same-line+signature fix (`erlang` lane) retired the file-wide name fallback that had
 manufactured 1 false WRONG and 5 false OKs → **8,716 / 73 / 0.838%** (not self-contradicting the
 superseded figure: the correction trail is in the erlang audit and `docs/analyzers/erlang.md`). The
@@ -91,7 +91,7 @@ with all contracts closing. It does NOT prove the new full-index path is safe fo
 
 What would prove that, and **has not been done**:
 
-1. A **re-index per lane** with `bd22a83ad` in the tree, into a *copy* of each store (the fleet lock is
+1. A **re-index per lane** with `7e2f39587` in the tree, into a *copy* of each store (the fleet lock is
    contended, so this was out of scope here), then
 2. re-running both arms of §1 and §2 against the **new** store and showing the edges/GAP/wrong-rate do not
    move in the wrong direction, and
@@ -104,4 +104,4 @@ What would prove that, and **has not been done**:
 
 Until (1)–(3) exist, the correct claim is narrow: **the change did not perturb any already-certified
 number, and no certification here was re-earned.** Treat the nine 7/7 lanes as certified against stores
-built by the pre-`bd22a83ad` indexer only.
+built by the pre-`7e2f39587` indexer only.

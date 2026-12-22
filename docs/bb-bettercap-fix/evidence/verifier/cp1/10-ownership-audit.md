@@ -1,6 +1,6 @@
 # CP1 — diff-vs-ownership audit (verifier, independent)
 
-Snapshot: `2026-11-19T04:21Z`, HEAD `75448b029` (wave-1 frozen; `src/` edits forbidden from freeze).
+Snapshot: `2026-11-19T04:21Z`, HEAD `6743236de` (wave-1 frozen; `src/` edits forbidden from freeze).
 Inputs: `evidence/verifier/cp1/10-git-status.txt` (93 porcelain rows), `11-diffstat.txt`,
 `13-ownership-classification.json` (machine-readable). Ownership rule = FIX-CHARTER §2 per-lane
 owned prefixes; everything not covered is listed here, not silently accepted.

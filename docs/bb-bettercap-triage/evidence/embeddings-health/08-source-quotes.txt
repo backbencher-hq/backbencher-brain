@@ -1,4 +1,4 @@
-# Root-cause source quotes (read-only reads at HEAD be4c0ef25, bb 0.1.6)
+# Root-cause source quotes (read-only reads at HEAD 9281e9b07, bb 0.1.6)
 
 ## A. Query-time: provider first, local only on provider failure/timeout
 src/intelligence/search/semantic-search.ts:259-263

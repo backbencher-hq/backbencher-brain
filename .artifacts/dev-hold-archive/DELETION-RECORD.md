@@ -8,7 +8,7 @@ lost whatsoever — first make sure and then remove."
 | | |
 |---|---|
 | path | `<corpus-root>/mcp/backbencher-brain-dev-hold` |
-| real repo | `<corpus-root>/mcp/backbencher-brain` (v0.2.4, HEAD `90591eec7`) |
+| real repo | `<corpus-root>/mcp/backbencher-brain` (v0.2.4, HEAD `c64619fd9`) |
 | dev-hold git | **separate lineage** — commit `2a8e7930dd` is NOT an object in the real repo |
 | dev-hold version | **0.1.4** (released 2026-11-14) — three weeks and ~780 commits behind |
 | remote | `github.com/backbencher-hq/backbencher-brain-dev.git` |

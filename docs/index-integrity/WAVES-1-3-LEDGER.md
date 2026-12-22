@@ -26,7 +26,7 @@ Withdrawn: 7 · Merged: 2 · Partial: 2.* `verify-board.ts` reports 59 rows, OPE
 
 ## 1. Wave 1 — the standing review (W1–W21)
 
-Filed by reviewer `hunter-b` / defect hunter against `HEAD = 006894c3c` (then `940d49824`), store
+Filed by reviewer `hunter-b` / defect hunter against `HEAD = f03001f35` (then `7b6d4642b`), store
 `7,346–7,556 files / 215,525–226,897 symbols / 783,725–788,477 relationships`.
 
 ### 1.1 Verdict census
@@ -67,14 +67,14 @@ about its own instrument.
 | **W10** | two import counts published without reconciliation | **FIXED** | after: footer reads `imports: 32945 row(s), 88 attributed … store: 24998 of 32945 import edge(s) carry a bound target_symbol_id … a different measurement from the engine's path-walk above — read both, they are not meant to agree` | (this wave) |
 | **W11** | `status=complete errors=64` published as a self-contradiction | **FIXED** | after: `status=complete errors=64 — NOT a contradiction: status counts FILES WRITTEN, errors counts files whose PARSE failed. Two different measurements; read both.` | (this wave) |
 | **W12** | embedding spaces silently dropped from the published model list | **FIXED** | after: `models: nvidia/nemotron-3.5-embed-8b:222372[4096] tfidf-v1:1449[3,8,1,…] local-word-vectors-v3:447[50]` — sparse spaces visible with dimensions | (this wave) |
-| **W13** | auto-refresh bounded files and bytes but NOT time | **FIXED** | after: `AUTO_REFRESH_DEFAULTS.maxMs = 15_000`, enforced by `Promise.race` returning `budget-time` | `a0427e01f` |
-| **W14** | truncated-parse demotion not declared on `bb_patterns` output | **FIXED** | after: `[orphan-input: ORPHAN DETECTION INPUT IS PARTIAL: 163 of 7287 indexed file(s) did not parse completely …]`. Re-measured 2026-12-03: `orphans 13,673 → 13,662`, `TaintAnalyzer`/`populateOverrideCompanion` gone from the top-5, −11 = 10 functions + 1 class, 0 files | `b987af1d4` |
+| **W13** | auto-refresh bounded files and bytes but NOT time | **FIXED** | after: `AUTO_REFRESH_DEFAULTS.maxMs = 15_000`, enforced by `Promise.race` returning `budget-time` | `db0d766ed` |
+| **W14** | truncated-parse demotion not declared on `bb_patterns` output | **FIXED** | after: `[orphan-input: ORPHAN DETECTION INPUT IS PARTIAL: 163 of 7287 indexed file(s) did not parse completely …]`. Re-measured 2026-12-03: `orphans 13,673 → 13,662`, `TaintAnalyzer`/`populateOverrideCompanion` gone from the top-5, −11 = 10 functions + 1 class, 0 files | `1c2bfd9dd` |
 | **W15** | Python generator suspected of not writing (a real-vs-refuted method error) | **RETRACTED** | false positive: the generator does write at `:398-403`. Recorded as retracted rather than quietly dropped | — |
 | **W16** | `productionFiles: 7201` — most of what the tool called production was scaffolding | **FIXED** | after: published beside `toolingFiles: 6419` and `productionCodeFiles: 782` — **89% of what the tool called production was scaffolding** | (this wave) |
 | **W17** | `docs/BB_ANALYZE.md` claimed "non-blank lines" while the column matched neither reading on 82%+ of files | **FIXED** | after: `docs/BB_ANALYZE.md:211` says the stat is the file's PHYSICAL line count, with the old sentence marked as what it was | (this wave) |
 | **W18** | embedding doc did not match the store's three spaces | **FIXED** | same fix as W12: doc now matches the store's three spaces and the sparse rule | (this wave) |
 | **W19** | ignored files are never removed from the index: 373 indexed files matched an ignore rule, 338 of them `.cpp-corpus` holding 5,287 symbols = 96% of the entire c/cpp/csharp lane | **FIXED** | neither `isExcludedFromRun` (CLI `--exclude` only) nor `purgeDeletedFiles` (`existsSync` only) ever consulted `.gitignore`/`.bbignore`, while `.gitignore` is demonstrably read at discovery (`parallel-indexer.ts:1110`) — a missing reconciler, not an unsupported feature. after: **0 files under `.cpp-corpus`, 0 under `evidence/`** | (this wave) |
-| **W20** | `bb_graph`'s published caller breakdown sums to 2 while returning 30 caller rows (28 undeclared as cascade) | **FIXED** | `exactCallers: 2` + `cascadedCallers: 0` against `totalCallers: 30`, with 20 rows carrying `match:"owner-cascade"` the summary said did not exist. after: `totalCallers 1000` preserved, `returnedCallers 117`, invariant TRUE (was false by 8.5×) | `a30de7027` |
+| **W20** | `bb_graph`'s published caller breakdown sums to 2 while returning 30 caller rows (28 undeclared as cascade) | **FIXED** | `exactCallers: 2` + `cascadedCallers: 0` against `totalCallers: 30`, with 20 rows carrying `match:"owner-cascade"` the summary said did not exist. after: `totalCallers 1000` preserved, `returnedCallers 117`, invariant TRUE (was false by 8.5×) | `c451ed576` |
 | **W21** | `bb_migrate` says `truncated: false` while dropping 159 of 161 dependencies | **FIXED** | after: `truncated: false` sits beside `dependenciesNotGraphed: 42` and `dependencySitesNotGraphed: 160` with a `graphIncompleteness` sentence; entries deduplicated **160 sites → 42 distinct** | (this wave) |
 
 ### 1.3 The wave-1 method corrections (kept, because the record is the lesson)
@@ -110,7 +110,7 @@ Measured on the live store, **7,291 files / 214,227 symbols / 776,563 relationsh
 ## 2. Wave 1 — dead code, outdated docs, gates that cannot fail (D1–D16)
 
 Reviewer `hunter-b` (task-13), four departments the other reviewer did not cover. Population:
-`HEAD = 006894c3c`, `bb 0.2.4`, live index **7,556 files / 226,897 symbols / 788,477 relationships**.
+`HEAD = f03001f35`, `bb 0.2.4`, live index **7,556 files / 226,897 symbols / 788,477 relationships**.
 
 The class hunted: **a gate that structurally cannot see its own input go stale.** The exemplar was
 `script/bench/manual-block.ts`, which compared a block against a render of the same stale JSON and so
@@ -131,8 +131,8 @@ the opposite of the code. **S4** = dead weight / maintenance hazard.
 | id | dept | sev | defect | state | measured evidence | commit |
 |---|---|---|---|---|---|---|
 | **D1** | GATES | S1 | The gate pinning the integrity battery's published check count is invoked by no npm script or CI, and it now FAILS | **FIXED** | before: `H64a: KNOWN-GAP (45/48 passed, 7 negatives)`, EXIT=1, failures `the report object still carries all 14 checks — 20 checks` and two more. after: **`H64a: VERIFIED (50/50 passed, 6 negatives)`, EXIT=0**; roster derived as `total === scored + informational` → **20 total = 19 scored + 1 informational** | (this wave) |
-| **D2** | DEAD CODE | S1 | `src/ast/symbol-name-rules.ts` — the module whose entire purpose is to be the ONE denylist — is imported by nothing; both production admission points carry their own copies | **FIXED** | after: both admission points read the one denylist instead of their own copies | `71b37c0eb` |
-| **D3** | DEAD CODE | S1 | Because of D2 the store path still drops 7 symbol names the module records as measured-and-re-admitted | **FIXED** | proven on a JS fixture: 5 of 6 declarations vanished while the run reported success. Closed by the same single-denylist change | `71b37c0eb` |
+| **D2** | DEAD CODE | S1 | `src/ast/symbol-name-rules.ts` — the module whose entire purpose is to be the ONE denylist — is imported by nothing; both production admission points carry their own copies | **FIXED** | after: both admission points read the one denylist instead of their own copies | `52567fa5c` |
+| **D3** | DEAD CODE | S1 | Because of D2 the store path still drops 7 symbol names the module records as measured-and-re-admitted | **FIXED** | proven on a JS fixture: 5 of 6 declarations vanished while the run reported success. Closed by the same single-denylist change | `52567fa5c` |
 | **D4** | ORPHANS | S2 | `bb_patterns` cannot clear an orphan with the import evidence it has | **FIXED** | before: `imports: 32449 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared` | (this wave) |
 | **D5** | DEAD CODE | S2 | `src/ast/patterns.ts` — 1,627 lines of orphan-detection SQL — is imported by nothing; its orphan detector is referenced only by comments | **recorded** | file presence and absence of importers measured; the ledger's own suggestion is withdrawn in D4's favour | — |
 | **D6** | DEAD CODE | S2 | `src/ast/swift-declaration-spec.ts` — a 331-line written-out Swift declaration spec — is imported by nothing; Swift parsing has no consumer for it | **recorded** | file presence and absence of importers measured | — |
@@ -298,13 +298,13 @@ were found by reviewers, not asked for by the owner, and the record says so.
 
 | id | dept | defect | state | measured evidence |
 |---|---|---|---|---|
-| **W22** | tools | `bb_graph`'s `exactCallers` is the per-query edge limit, not a caller count: it pins to 200 and reports `totalsAreLowerBounds: false` | **FIXED** | a site clip makes the counts floors; the flag now says so | `229adbf78` |
-| **W23** | tools | `bb_health`'s syntax-error count excluded 2 recorded parse failures, and the counter that would explain the gap is never published | **FIXED** | `cfd6fbf5d` — three divergences where one field answered two questions | `cfd6fbf5d` |
-| **W24** | test gates | `verify-declared-dialect.ts` asserts on the indexer's SOURCE TEXT, so all 7 checks pass on a file containing only the comments | **FIXED** | `027d71288` — the M13 gate asserted on source text, so all 7 checks passed on comments | `027d71288` |
-| **W25** | docs | `line_count` documented as "non-blank lines" in the code's own limitation string and as "PHYSICAL" in the doc; the physical reading is the true one, so the tool published a false limitation | **FIXED** | the limitation string now states the physical reading | `cfd6fbf5d` |
-| **W26** | docs | `docs/BB_ANALYZE.md:192` still advertised the pre-W1 semantics in the section lead-in, two paragraphs above the correction that retracts it | **FIXED** | lead-in now matches the correction | `cfd6fbf5d` |
+| **W22** | tools | `bb_graph`'s `exactCallers` is the per-query edge limit, not a caller count: it pins to 200 and reports `totalsAreLowerBounds: false` | **FIXED** | a site clip makes the counts floors; the flag now says so | `e76bcfc28` |
+| **W23** | tools | `bb_health`'s syntax-error count excluded 2 recorded parse failures, and the counter that would explain the gap is never published | **FIXED** | `89e8967be` — three divergences where one field answered two questions | `89e8967be` |
+| **W24** | test gates | `verify-declared-dialect.ts` asserts on the indexer's SOURCE TEXT, so all 7 checks pass on a file containing only the comments | **FIXED** | `37a666441` — the M13 gate asserted on source text, so all 7 checks passed on comments | `37a666441` |
+| **W25** | docs | `line_count` documented as "non-blank lines" in the code's own limitation string and as "PHYSICAL" in the doc; the physical reading is the true one, so the tool published a false limitation | **FIXED** | the limitation string now states the physical reading | `89e8967be` |
+| **W26** | docs | `docs/BB_ANALYZE.md:192` still advertised the pre-W1 semantics in the section lead-in, two paragraphs above the correction that retracts it | **FIXED** | lead-in now matches the correction | `89e8967be` |
 
-Wave-3's own closing note: **W14 carried forward** from wave 1 (fixed `b987af1d4`), and the wave's
+Wave-3's own closing note: **W14 carried forward** from wave 1 (fixed `1c2bfd9dd`), and the wave's
 status became "code DONE, record STALE" until the record was re-derived — the recurring failure mode
 itself.
 
@@ -334,7 +334,7 @@ calls 718 · instantiates 89 · references 39 · uses 31 · implements 1  =  878
 (`crossLanguageStorable`, `parallel-indexer.ts:4385`: a mechanism must rest on a record the index
 actually holds, and `name-resolution` is deliberately withheld). **Marking those 878 would be the
 defect, not the fix** — the same shape as `confidence` = the literal 0.9 and `context` = 0.00% before
-`8bda1014d`. **The correct number is 0, and 0 is honest.**
+`603788cb3`. **The correct number is 0, and 0 is honest.**
 
 The precondition was measured: `brain_import` total 33,047 rows, 9,074 resolved to a symbol, **5
 include-shaped** (`.h/.hpp/.inc`), across **20 C/C++ files in a 7,346-file corpus**. `include-chain`,
@@ -346,7 +346,7 @@ the backbone, and here the precondition did not exist.
 | claim | verdict |
 |---|---|
 | "cross-language works" | **REFUTED** — 0 product hand-offs |
-| "18 marked edges are real" | **REFUTED** — all 18 are fixtures (`91ca1307b`) |
+| "18 marked edges are real" | **REFUTED** — all 18 are fixtures (`f8a4ce558`) |
 | "878 real different-language edges exist" | **NOT an evidence claim** — 0 of 878 named by an import row |
 | the four bridges are implemented and their fixtures go RED | **TRUE** |
 | the product detects real product hand-offs | **FALSE — 0** |

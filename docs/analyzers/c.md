@@ -19,11 +19,11 @@
 > rate the census PRINTS, `resolved / judged` where judged = edges − path (a `path` row names something in
 > the FILE space, so counting it in the denominator would charge the name space for an edge it does not
 > own). Quoting one number without its denominator is how this lane produced a 68.11 that arithmetic says
-> is 68.10 (commit `6e6c9adb9`).
+> is 68.10 (commit `e760e90b8`).
 >
 > The artifacts carrying these rows are
 > `validation/m14/fixtures/c/measurements/c-resolution-census-{sqlite,jq,redis}-closing.json`
-> (`--repo=<r> --cap=<120|45|120> --json`), re-run at the tree that ships them in `913e34a68`.
+> (`--repo=<r> --cap=<120|45|120> --json`), re-run at the tree that ships them in `bfc05299a`.
 >
 > (The sqlite row is the full 120-file stride; the same instrument at 60 files reads 70.11%, which is what
 > this page quoted before the last two rulings and is *not* comparable to the row above — a rate is only

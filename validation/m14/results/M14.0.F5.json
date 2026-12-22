@@ -1,13 +1,13 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "0d4b4ee5a9a0e1f701a168ae8544f178c87142638c668adc0795b84297b470ea",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:33.832Z",
+    "contentSha256": "661ea3704d2be55645f76c24292868f74dd312fa7dee13061ff21a5c1e6f2462"
   },
   "checks": [
     {
       "description": "the analyzers, oracle and specs that produced these rows are this commit's",
-      "detail": "every measured input clean at head 75f79983d3",
+      "detail": "every measured input clean at head 2802aed0df",
       "id": "differential-code-inputs",
       "status": "pass"
     },
@@ -529,7 +529,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "baselineComparison": {
@@ -619,7 +619,7 @@
     "codeInputs": {
       "clean": true,
       "dirty": [],
-      "head": "75f79983d337773851beb64dc17b18d4e513dfcb"
+      "head": "2802aed0df50e378f833969b056c3432684607f9"
     },
     "corpusPins": {
       ".corpus-tail/VBA-Web": "9dbcc751d177099f20c96c5ee332ec10ef47423c",
@@ -46427,7 +46427,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Differential corpus harness (two-corpus gate)"

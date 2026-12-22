@@ -1,5 +1,5 @@
 # read-only sqlite3 queries on bettercap index (DB path: <corpus-root>/.bb/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db)
-# date 2026-11-18T23:05:03Z; HEAD be4c0ef25; bb 0.1.6
+# date 2026-11-18T23:05:03Z; HEAD 9281e9b07; bb 0.1.6
 
 ## files / go files
 1972|369

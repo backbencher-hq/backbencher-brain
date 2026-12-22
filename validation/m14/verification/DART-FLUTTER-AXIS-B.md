@@ -14,7 +14,7 @@ has no condition that checks whether a single row is correctly bound.
 | edges | 463,767 |
 | **resolved** | **234,739** |
 | files indexed | 2,974 |
-| build commit | `7cde4778d` |
+| build commit | `41981020f` |
 | derive timing | parse 488.9s · post-processing 1,852.8s · total 2,356.5s |
 | timeouts / errors | **0 / 0** |
 

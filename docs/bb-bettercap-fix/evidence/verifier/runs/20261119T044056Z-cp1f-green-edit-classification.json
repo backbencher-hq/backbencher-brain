@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "gitDirtyFiles": 98,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1f",
   "stdout": "\nE1: VERIFIED (37/37 passed, 2 negatives)\n",

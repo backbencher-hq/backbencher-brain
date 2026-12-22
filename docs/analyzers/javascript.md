@@ -1105,14 +1105,14 @@ quantity named beside it was wrong.
 ### The arm R92 blamed moves ONE row, and it is a different mechanism
 
 R92 named HEAD's **call-shaped heritage arm** (`extends Base.extend(M)` publishing `superTypes`).
-`.jsaudit/merge-ab.mjs` measures it by A/B: it runs **`04475c42d`'s analyzer blob verbatim** — the
+`.jsaudit/merge-ab.mjs` measures it by A/B: it runs **`1b8060209`'s analyzer blob verbatim** — the
 tree the declaration was derived from — beside **HEAD's**, over the **same 12 repos** the
 declaration's own `perRepo` names as carrying movement, one parser, one tree per file, each tree's
 records through `ownerChannelVerdict` for that tree's edges:
 
 ```
 population: 12 repo(s), 6,038 files parsed, 0 failed
-  pre-merge (04475c42d): resolved 5,766
+  pre-merge (1b8060209): resolved 5,766
   HEAD               : resolved 5,765
   rows that flip     : 1   — redwood  calls Category.build
                               resolved/inherited -> declined/chainAmbiguous
@@ -1198,10 +1198,10 @@ vary only the heritage shape, each arm asserting its own expected verdict. The n
 not fire**: no arm moved between the two blobs. A fixture whose control cannot fire attributes nothing.
 
 **3. `.jsaudit/merge-ab.mjs`'s "before" arm was THE WRONG BLOB, so its "1 of 3" is withdrawn too.** It
-priced HEAD against `04475c42d` — the merge's BRANCH parent. But the declaration's 553,977 was measured
+priced HEAD against `1b8060209` — the merge's BRANCH parent. But the declaration's 553,977 was measured
 by `solo-verify.out` at **16:04:56**, and the merge landed at **16:13:12**; the mainline parent
-`2c14eec40` landed at **16:00:56**. So the arm the declaration actually measured is the MAINLINE parent,
-and it is a DIFFERENT analyzer blob (`6f11c80a…` vs `04475c42d`'s `969484a8…`). `.jsaudit/gap3-ab.mjs`
+`ac6b34930` landed at **16:00:56**. So the arm the declaration actually measured is the MAINLINE parent,
+and it is a DIFFERENT analyzer blob (`6f11c80a…` vs `1b8060209`'s `969484a8…`). `.jsaudit/gap3-ab.mjs`
 re-runs the A/B against the correct blob (`mainline-js-analyzer.ts`), and its result does **not**
 reproduce the single redwood row.
 

@@ -16,7 +16,7 @@ No live-store write, no `bb index`/`--post`, no `git checkout`, no source edit o
 | corpus | `.corpus3/swift-alamofire` (102 `.swift`; `https://github.com/Alamofire/Alamofire.git`; fp `e2b7fd322870326a017e5612c99d66862e4256d2`) |
 | r12 source | `src/ast/swift-module-scope-r12.ts`, sha256 `76e0aa8f453f2854a9a5b163d36b7c22b8eb225d53db27c3014349050ff19433` |
 | r12 driver / falsifier | `validation/swift-lane/run_swift_round12.ts` (sha256 `f3027a41d9651cc88ef776d7e619bfb71b6e7690df0d798fcc3a33577e9cb273`), `falsify_swift_round12.ts` (sha256 `3cfc3d68f9560fce06af61fc7aa60f55b1a3b71bc81b0781374d12267c3b8d82`) |
-| commits anchored | r12 code+page `4bc6923b9`; page update `560661f87`; registry `e80f679bf` |
+| commits anchored | r12 code+page `3b5441c8c`; page update `3c8827781`; registry `095d6d0ec` |
 | store/project id | `89ff532a1af9dc06b45ce3a65de978b2530cc3b1` |
 | artifacts read (not edited) | `validation/swift-lane/SWIFT-CERTIFICATION-RECONCILIATION.md` (page), `docs/index-integrity/axis-b-registry.json`, `tmp/swift-lane16/{narrow_store.json,candidates_all.json,wrong75.json,brain-r12.db}` (sibling artifacts owned by `swift-recon`) |
 
@@ -336,7 +336,7 @@ pipeline or the apply-guards script. Any wiring must run after `applySwiftModule
 ## 11. Discrepancies against the page (do not edit; record only)
 
 All page numbers are from
-`validation/swift-lane/SWIFT-CERTIFICATION-RECONCILIATION.md` (commit `560661f87`). Measured
+`validation/swift-lane/SWIFT-CERTIFICATION-RECONCILIATION.md` (commit `3c8827781`). Measured
 differences:
 
 1. **Withdrawn count**: page §5.1/criteria says "3,493 of the current 4,621 … fail the soundness

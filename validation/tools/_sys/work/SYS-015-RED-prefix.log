@@ -1,7 +1,7 @@
 # SYS-015 RED — the PRE-FIX generator, captured 2026-12-11 before any edit to script/verify-tool-docs.ts
 # corpus: the repo's own docs/tools tree (not bettercap; no index read)
 # THE PLANT: another lane's uncommitted page edit (appended marker)
-HEAD=6dd54ee5f
+HEAD=ccbb672a0
 GENERATOR_SHA=2d2bb401af3631661ad33ece5cbdb7a9a4e94310914a736c10fec7153d8131c6
 planted; marker count before full run: 1
 Generated 17 canonical tool documentation artifacts.

@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "FAIL",
   "expectRed": false,
-  "gitHead": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "gitDirtyFiles": 122,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1final",
   "stdout": "[brain] preparing the parallel worker pool (1 files)…\n[brain] ✓ worker pool available — using 7 workers with 45s timeouts\n  [1/8] resolving cross-file relationships…\n  ✓ resolved in 14ms [plan=linear largest-intermediate=10]\n  [2/8] enriching relationships (the why: role, pattern, layer, criticality)…\n  enriching reading 0%\n  enriching counting 0%\n  enriching done 100%\n  ✅ Enriched 9 relationships (0 patterns) in 7ms\n        ⚠ 3 dangling sources — declared, not hidden\n  [3/8] computing gravity scores…\n  ✓ gravity in 2ms\n  [4/8] analyzing taint flows & security…\n        security leads: 0 (tier leads; not findings)\n  [5/8] computing project health…\n  ✓ taint(0ms) + health(7ms)\n  [6/8] integrity & freshness…\n  ✓ health check in 4ms\n  ✅ Index health: 100% — all checks passed\n  [7/8] vector blobs…\n  ✓ vector blobs: 0/0 promoted in 2ms\n  [8/8] planner stats (ANALYZE)…\n  ✓ planner stats (ANALYZE) in 1ms\n",

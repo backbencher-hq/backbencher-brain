@@ -8,7 +8,7 @@ materializes 20,991,769 candidate rows for 21,882 unresolved `contains` rows (me
 `select count(*) from brain_relationship r join brain_symbol s on s.project_id=r.project_id and
 s.name=r.target_external where r.relationship_type='contains' and r.target_symbol_id is null and
 r.line_number>0`). This statement predates the campaign and is UNMODIFIED by it
-(`git diff 380a7e473 -- src/ast/parallel-indexer.ts` contains no `_res_contains_targets` hunk);
+(`git diff 85e611c0d -- src/ast/parallel-indexer.ts` contains no `_res_contains_targets` hunk);
 the condition is data/scale-only (all contains rows arrive NULL in a worker-pool index). It is a
 pre-existing full-index scaling defect, recorded here rather than hidden; the full-index read-side
 checks still pass (12/12, evidence `reindex-final*` logs + this dir).

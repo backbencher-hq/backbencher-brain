@@ -118,7 +118,7 @@ else:
 # Reported with every census because it is a real cost of the constructor fix and it must not be
 # discovered later and mistaken for a regression. Framing, which travels with the number:
 # these are PRE-EXISTING name-collision bindings that the fix made VISIBLE, not bindings the fix
-# corrupted. Before `4c2a203ad` no symbol was named `fromJson`, so such a row simply stayed in the
+# corrupted. Before `24582576e` no symbol was named `fromJson`, so such a row simply stayed in the
 # GAP, invisible. The fix converted a silent gap into a small measured class of wrong-for-the-head
 # bindings. That is strictly more honest and it is not free.
 FPQ = """

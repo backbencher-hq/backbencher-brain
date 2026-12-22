@@ -34,7 +34,7 @@ function writeProject() {
   // THE DECLARED CROSS-LANGUAGE BOUNDARY. `main.c` includes a C++ HEADER, so the store
   // holds an import record naming the other language's file — which is the `import-path`
   // mechanism. A bare `extern int run_engine(void);` is not one: it is a name with no
-  // stored evidence of where it comes from, and the admission policy (18889baea) refuses
+  // stored evidence of where it comes from, and the admission policy (f5c9dbeb2) refuses
   // to call a name coincidence a cross-language fact. Measured before asserting: with this
   // include the engine flags `calls run_engine` as `import-path=1`; with the `extern` alone
   // it flags 0, no matter how the fixture is laid out.

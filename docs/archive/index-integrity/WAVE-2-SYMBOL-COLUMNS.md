@@ -209,8 +209,8 @@ npx tsc --noEmit          # clean after every commit
 
 Commits (explicit paths, one per language, no agent attribution):
 
-* `f2b0f59f1` — (preceding wave) ...
-* `f70827f92` — `fix(js): publish super_types on class declarations`
-* `dfef04d22` — `fix(csharp): publish super_types on type declarations`
-* `0752dba34` — `fix(dart): publish super_types on classes and mixins`
+* `9b0bdb2ff` — (preceding wave) ...
+* `1f00177cb` — `fix(js): publish super_types on class declarations`
+* `3d172de44` — `fix(csharp): publish super_types on type declarations`
+* `fd96709ba` — `fix(dart): publish super_types on classes and mixins`
 * (typescript) — `fix(ts): publish super_types on classes and interfaces`

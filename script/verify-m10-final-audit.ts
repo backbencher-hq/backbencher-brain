@@ -18,7 +18,7 @@ function check(label: string, condition: boolean): void {
   else { failures++; console.log(`  FAIL: ${label}`) }
 }
 
-// M10's final audit is a FROZEN RECORD from M10 close (commit 8c46d0f31, package 0.3.0,
+// M10's final audit is a FROZEN RECORD from M10 close (commit f02c4c5ed, package 0.3.0,
 // ten public tools). Later milestones legitimately grew the surface to 16 tools and moved
 // the package version, so asserting today's registry against the record's freeze made this
 // gate permanently red with no signal about today — the same rot verify-m12-final-audit and

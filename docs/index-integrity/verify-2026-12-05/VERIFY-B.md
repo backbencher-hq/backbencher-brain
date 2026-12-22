@@ -39,35 +39,35 @@ in a narrower scope than stated) · `OVERSTATED` (claim as written is not what t
 _(appended as each row is measured)_
 
 ### XL-1 — http-contract on ASP.NET / composed routes
-`fix_commit: e3292553e` — **real** (2026-12-05, "resolver+cli: bind this.method calls…").
+`fix_commit: 3b4b0277b` — **real** (2026-12-05, "resolver+cli: bind this.method calls…").
 Claim: 79 → 381 distinct paths, 304 newly reachable, 423/614 declarations resolve (68.9%).
 **NOT RE-MEASURABLE INDEPENDENTLY.** The numbers come from `measure-route-composition.ts`
 against an aspnetcore checkout that is not in this workspace, so I can neither confirm nor
 refute 381 paths. What I *can* say: the commit that carries it is about `this.method` receivers
 and keyless doctor, and neither its message nor the diff touches route composition — so the
-attribution of XL-1 to `e3292553e` is a batch-commit artefact, not evidence. The row is
+attribution of XL-1 to `3b4b0277b` is a batch-commit artefact, not evidence. The row is
 **argued, not measured on anything I can reach.** Verdict: **UNPROVEN**.
 
 ### XL-2 — `*.pb.cs` / `*Grpc.cs`, sibling search same-dir only
-Same commit, same problem: `fix_commit: e3292553e` does not contain the fix. The honest claim in
+Same commit, same problem: `fix_commit: 3b4b0277b` does not contain the fix. The honest claim in
 the row is "0 → 0 (aspnetcore has no `.pb.cs`), 9/9 on the synthetic layout" — i.e. the live
 population is empty and the proof is a fixture. That is genuinely a **fixture-only** claim and
 the row says so. Verdict: **UNPROVEN** (platform evidence absent; row is honest about it).
 
 ### XL-3 — markdown code blocks bound as product hand-offs
-`fix_commit: e3292553e`. The commit does not touch markdown hand-off admission. `next` would
+`fix_commit: 3b4b0277b`. The commit does not touch markdown hand-off admission. `next` would
 have been honest; a batch commit is not a fix attribution. Verdict: **UNPROVEN**.
 
 ### XL-4 / XL-5 / XL-6 / XL-7 / XL-10 — cross-language admission, fixture, ceiling, label count
 `fix_commit: next` for all five. **The placeholder is literal** — `git rev-parse next` fails
 ("unknown revision"). The work DOES exist in history as separate commits:
-`18889baea` (XL-4/XL-10), `ec73f724d` (XL-5/XL-6), `c108257c7` (XL-7). So the rows are
+`f5c9dbeb2` (XL-4/XL-10), `00465dbf8` (XL-5/XL-6), `72bd41873` (XL-7). So the rows are
 fixable-but-mis-recorded: the board's `fix_commit` field, which the board's own rules say is
 mandatory for FIXED, points at no object. Verdict for all five: **UNPROVEN as recorded**;
 the underlying commits are real but the row does not cite them.
 
 ### L-1 — `this.method()` calls unresolvable
-`fix_commit: e3292553e` — **real and correct**.
+`fix_commit: 3b4b0277b` — **real and correct**.
 Live store still shows the pre-fix state because it was indexed 2026-12-04 17:03
 (`brain_index_status.last_full_index` 1796421803983), before the Dec-5 commit.
 **Fixture at HEAD proves the fix:** a 2-line class with `entry(){ return this.helper() }`
@@ -75,7 +75,7 @@ indexes a `calls` row `entry -> helper`. Before the fix the ownerless `this.` ed
 by `if (!owner) continue`. Verdict: **CONFIRMED** (load-bearing, fixture-demonstrated).
 
 ### L-2 — containment 76.8% dangling
-`fix_commit: next` — **placeholder**, but the real commit exists: `14217ff4a`
+`fix_commit: next` — **placeholder**, but the real commit exists: `3924d3792`
 ("containment is structure, so the non-code guard cannot apply to it (L-2)").
 Live store reproduces the defect exactly as the row states it, because the store predates the fix:
 `contains` **153,733 total / 118,056 dangling (76.8%)**, and every one of those 118,056 carries
@@ -85,7 +85,7 @@ them, so the attribution is exact, not inferred.
 0 dangling** (json 10, markdown 3, dart 3). Verdict: **CONFIRMED** (real fix, mis-cited commit).
 
 ### L-4 — same-line duplicate relationship rows
-`fix_commit: next` — **placeholder**; real commit `0a1076000`.
+`fix_commit: next` — **placeholder**; real commit `4b3a3bca3`.
 The row's own corrected numbers are right: **I measure 5,126 groups / 5,392 excess** with both
 endpoints bound, `contains` 4,166 — matching the row exactly, and the row was right that its
 earlier 25,805 was inflated by NULL-source bucketing.
@@ -105,7 +105,7 @@ Verdict: **PARTIAL / OVERSTATED** — the row says the duplicates are fixed and 
 shape; duplicates remain at HEAD on the shape that dominates the live store.
 
 ### SC-1 — `source_text` 20.4%, literal-initialiser words unreachable
-`fix_commit: next` — **placeholder**; real commit `32885135e` ("a word inside a literal
+`fix_commit: next` — **placeholder**; real commit `7918192a5` ("a word inside a literal
 initialiser is now reachable").
 **Fixture at HEAD proves it:** `const ITERTOOLS_WORDS = ["chain","product","combinations"]` stores
 its `source_text`; `const NOPE = 42` stores NULL. And the retrieval path works end to end:
@@ -114,7 +114,7 @@ The boundary the row declares is also real — a non-string-collection constant 
 Verdict: **CONFIRMED** (fix real; commit mis-cited).
 
 ### SC-2 — `docstring` 89 / 217,481
-`fix_commit: 949fba9f2` — **real**, and it is the commit that actually contains
+`fix_commit: cf394837e` — **real**, and it is the commit that actually contains
 `adjacentDocstring` (I verified the symbol exists in `src/ast/real-typescript-analyzer.ts:827` and
 is wired at the declaration emitters).
 Live store still reads **89**, but that store was indexed 2026-12-04, before the fix — so 89 is
@@ -125,13 +125,13 @@ was NULL — the **interface method** `select` all carry their text; `NO_DOC`, `
 get NULL. Verdict: **CONFIRMED**.
 
 ### SC-5 — `generic_parameters` 106 / 217,481, interface `method_signature` emitted none
-`fix_commit: 949fba9f2` — **real**. Code present: `real-typescript-analyzer.ts:4614` now reads
+`fix_commit: cf394837e` — **real**. Code present: `real-typescript-analyzer.ts:4614` now reads
 `extractTypeParameters(member)` in the `method_signature` emitter, with the row's own comment.
 **Fixture at HEAD proves it:** `interface Repo { select<T>(id): T }` stores
 `select | method | ["T"]`. Live store's 106 is the pre-fix store again. Verdict: **CONFIRMED**.
 
 ### SC-10 — `api_contract_path` 38, TS lane fabricated `http://127.0.0.1:`
-`fix_commit: 949fba9f2` — **real**. `literalApiPath` is present at
+`fix_commit: cf394837e` — **real**. `literalApiPath` is present at
 `src/ast/real-typescript-analyzer.ts:729` and used at :12525.
 **Fixture at HEAD proves all three arms at once:** a substituted template
 `fetch(\`http://127.0.0.1:${PORT}/json/list\`)` stores **nothing**; a bare relative word
@@ -140,7 +140,7 @@ That is the fabrication refused and the true value preserved — the row's claim
 Verdict: **CONFIRMED**.
 
 ### EN-2 — external targets narrated "unresolved"
-`fix_commit: next` — **placeholder**; real commit `575f8a99d` ("enrich: stop narrating external
+`fix_commit: next` — **placeholder**; real commit `6f1360bec` ("enrich: stop narrating external
 targets as 'unresolved'"), an ancestor of HEAD.
 Live population measured: `target_basis` = unresolved **495,658** / symbol **192,811** /
 **external 87,457** — the row's 87,457 is exact, and `isExternalTarget=1` counts the same 87,457,
@@ -150,7 +150,7 @@ else "an unresolved external name". Load-bearing and correctly scoped. Verdict: 
 (commit mis-cited).
 
 ### EN-3 — `context` coverage measures resolution, not enrichment
-`fix_commit: next` — **placeholder**; real commit `6b773a006`.
+`fix_commit: next` — **placeholder**; real commit `7c3c81923`.
 **The biconditional is exact on the live store, re-measured:**
 `context NOT NULL & source NOT NULL` = **526,961**; `context NOT NULL & source NULL` = **0**;
 `context NULL & source NOT NULL` = **0**; both NULL = **248,965**. Perfect biconditional — the
@@ -158,19 +158,19 @@ row's numbers reproduce to the digit. The reframing ("67.9% reported vs 100% of 
 population") follows correctly from that. Verdict: **CONFIRMED** (commit mis-cited).
 
 ### EN-4 — `confidence` is a per-analyzer literal, 0.9 on 60.1%
-`fix_commit: next` — **placeholder**; real commit `6b773a006`.
+`fix_commit: next` — **placeholder**; real commit `7c3c81923`.
 **Measured: 466,342 rows at exactly 0.9 of 775,926 = 60.10%** — the row's number is exact.
 The distribution is the point and it holds: 1.0 (205,416), 0.8 (34,511), 0.85 (32,934),
 0.95 (29,567) — a small set of literals, not a computed score.
 Verdict: **CONFIRMED** (commit mis-cited).
 
 ### SEM-1 — keyless `bb doctor` exits 1
-`fix_commit: e3292553e` — **real**, and the message names SEM-1.
+`fix_commit: 3b4b0277b` — **real**, and the message names SEM-1.
 Load-bearing test I ran myself: `BB_DATA_DIR=<tmp> ./bin/bb doctor` on an empty data dir —
 **exit 0**. Verdict: **CONFIRMED**.
 
 ### NEW-1 — 32 hardcoded `214,122 of 214,235 = 99.9%`
-`fix_commit: e3292553e` — **real**.
+`fix_commit: 3b4b0277b` — **real**.
 Their `accept_cmd` exits 0, but the `accept_cmd` is weak (it only checks no non-comment literal
 survives). I checked the stronger property: all **12** remaining `214,122` occurrences in `src/`
 are inside comments, and every one of them is a *retraction* naming the frozen number as removed
@@ -179,9 +179,9 @@ The live true value is **217,481 symbols** (measured), and no code claims 214,12
 Verdict: **CONFIRMED**.
 
 ### DT-1 — `docs/indexing/embeddings.md:5` promises the deleted local fallback
-`fix_commit: e3292553e` — **real**. The doc now says the opposite in bold:
+`fix_commit: 3b4b0277b` — **real**. The doc now says the opposite in bold:
 "There is no local fallback." at line 7, with the removal named. Verdict: **CONFIRMED**.
 
 ### DT-2 — `docs/BB_ASK.md:248` promises the deleted local fallback
-`fix_commit: e3292553e` — **real**. Line 250 now reads "There is no local vector fallback — it was
+`fix_commit: 3b4b0277b` — **real**. Line 250 now reads "There is no local vector fallback — it was
 removed in wave 2". Verdict: **CONFIRMED**.

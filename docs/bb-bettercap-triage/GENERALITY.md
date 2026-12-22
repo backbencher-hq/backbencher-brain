@@ -1,6 +1,6 @@
 # Generality matrix — is each report defect Go-only, tool-wide, or universal?
 
-Lead synthesis of the 12 lane findings, 2026-11-18, HEAD `be4c0ef25` / bb 0.1.6.
+Lead synthesis of the 12 lane findings, 2026-11-18, HEAD `9281e9b07` / bb 0.1.6.
 Per-issue evidence and full tables: `findings/ISSUE-NN-*.md`; raw captures: `evidence/<lane>/`.
 Verdict vocabulary: `CHARTER.md` §2. Nothing here is claimed beyond its evidence; cells that could
 not be measured under the sandbox (no fresh `bb index`; `/tmp` per-call ephemeral) are marked

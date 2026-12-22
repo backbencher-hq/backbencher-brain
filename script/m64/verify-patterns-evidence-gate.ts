@@ -201,7 +201,7 @@ try {
   // is the dangerous direction (an agent told "unreferenced" deletes live code).
   //
   // These three assertions used to require the symbol in `findings`, and were red from
-  // the day the suppression landed (b6d72ce57) until 2026-12-09, because the gate's
+  // the day the suppression landed (cb4bd2595) until 2026-12-09, because the gate's
   // premise predated the rule. The rule is gated on its own terms by
   // script/m13/verify-orphan-usage-unresolved.ts (8/8), so what THIS gate must assert
   // is that a refused row is not mistaken for a consumer.

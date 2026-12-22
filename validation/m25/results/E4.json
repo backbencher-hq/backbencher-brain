@@ -9,7 +9,7 @@
   "mutantsCaught": 5,
   "mutantsTotal": 5,
   "negativeCases": 5,
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m25/verify-packaging.ts",
   "evidenceFile": "E4.json",
   "publishRecord": "validation/m25/results/E4-openvsx.json",
@@ -26,7 +26,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:20:15.550Z",
-    "contentSha256": "7624ae8dc544f03d91f3223f8381fafbe5d6ba532850445a749165e87dc26ba8"
+    "sealedAt": "2026-12-22T03:55:34.229Z",
+    "contentSha256": "273427e648ec924e39010960eae8dc3bb1bda4cd6b7a17dab634afc84c5b895d"
   }
 }

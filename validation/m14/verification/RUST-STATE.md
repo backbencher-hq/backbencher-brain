@@ -221,8 +221,8 @@ The declared artifact was built against `analyzerDigest sha256:d8f03293…`, and
 `fatal: Not a valid object name`. The shipped analyzer hashes `c4e5afbb…`. Two commits landed after
 the declared measurement and both are in the shipped bytes:
 
-* `f7778c7ad` — the impl container identity changed from `<Type>::impl` to `<Type>::r#impl`.
-* `745939568` — Release 0.1.2.
+* `fbc138d28` — the impl container identity changed from `<Type>::impl` to `<Type>::r#impl`.
+* `b8a4ad227` — Release 0.1.2.
 
 `r#impl` changes the *symbol name* of every impl container, and with it the file a project-scoped
 import resolves against. That is the mechanism behind the `imports` movement: **the count is
@@ -349,7 +349,7 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 | claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C5 controls passed (C5 is new: the inline-module mount reads `""` on the pre-fix arithmetic and `src/util.rs` on the fixed one) |
 | site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 798 bound rows, row-for-row agreement** |
 | typecheck | `tsc` on the analyzer | **0 errors in `real-rust-analyzer.ts`** |
-| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 0 phantom against the **61-entry** register (RUST-D34…D39 added by the late-2026-11-27 pass, RUST-D40…D44 by the next, RUST-D45…D48 by the deep pass). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
+| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 0 phantom against the **61-entry** register (RUST-D34…D39 added by the late-2026-11-27 pass, RUST-D40…D44 by the next, RUST-D45…D48 by the deep pass). Reverting the register to the pre-pass state (`--spec` of `f4d3fc5a5^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
 | regex census | `bun script/m12/verify-regex-census.ts` | **PASSED** — rust still carries **0** regex literals |
 | whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 327,761 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.8) |
 

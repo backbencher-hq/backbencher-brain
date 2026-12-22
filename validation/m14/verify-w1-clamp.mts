@@ -8,7 +8,7 @@
  * a whole-document node in a file whose last line is newline-TERMINATED reports the
  * position AFTER its final token, which is the empty row the trailing newline created.
  * `endPosition.row + 1` therefore publishes `line_count + 1`. A symbol that ends at the
- * START of line L does not occupy L. The fix (commit 69dba55ac, 46 analyzer files) is:
+ * START of line L does not occupy L. The fix (commit 31b069bfd, 46 analyzer files) is:
  *
  *     const endRow = node.endPosition.row + 1
  *     const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
@@ -96,7 +96,7 @@ function diskLineCount(content: string): number {
 }
 
 /** The OLD arithmetic, verbatim: no clamp. This is what every one of the 46 analyzers
- *  published before 69dba55ac. */
+ *  published before 31b069bfd. */
 function oldEndLine(endRow0: number): number {
   return endRow0 + 1
 }

@@ -1,7 +1,7 @@
 # bash — the residual of 47,123 edges, decoded into named classes
 
 **POPULATION, FIRST.** `npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 --dump`, full ARM
-population at HEAD `e81e7f307`: **3,367 admitted `.sh`/`.bash`/`.zsh` files in 118 repositories,
+population at HEAD `ebd8696d0`: **3,367 admitted `.sh`/`.bash`/`.zsh` files in 118 repositories,
 0 parse failures, 0 degraded**, **150,981 edges**.
 Verdict: `resolved 102,711 · ambiguous 11,487 · unresolved 35,636 · extOK 1,057 · ext? 90 ·
 extFAIL 0` → residual **47,123** (clause 1 FAIL).

@@ -1,6 +1,6 @@
 # bash lane — FINAL ROUND worklist
 
-Written before any source fix, from a review of the lane's own files at HEAD `e81e7f307`
+Written before any source fix, from a review of the lane's own files at HEAD `ebd8696d0`
 (branch `analyzer/BASH-final`). Every item names WHY it exists and WHICH INSTRUMENT proves it
 fixed. Statuses: `TODO` / `WIP` / `DONE` / `DECLINED (with number)`.
 
@@ -92,7 +92,7 @@ INC. A `BAD-FACT` line is printed for `sql/sweep-stops-at-a-declaration-RETIRED-
 ("retired with NO reason stated"). That is **not** a bash row; it is recorded here because the
 runner prints it on every arm and a reader of a bash-only log would otherwise meet it unexplained.
 
-### A3 incoming gate — full ARM population (HEAD `e81e7f307`)
+### A3 incoming gate — full ARM population (HEAD `ebd8696d0`)
 
 ```
 $ BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \

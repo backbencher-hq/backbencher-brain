@@ -35,7 +35,7 @@ honest 10/10:
 1. the 77-row criterion-2 residual — a pure backfill with two predicate defects (§4);
 2. the `partial` status and 12 recorded phase errors — a full re-run (or a status settlement) that
    only a full run can perform; `--post` does not promote status (§9);
-3. the live regex at `real-r-analyzer.ts:1107` — introduced by `05ea1f495` (the ggproto handler)
+3. the live regex at `real-r-analyzer.ts:1107` — introduced by `58765aed5` (the ggproto handler)
    after the "0 live regex" lines were written (§8).
 
 Everything else is measured and holds.
@@ -180,7 +180,7 @@ Metadata is present but **`reasonCode: ""` (empty string), not NULL**, and `reas
 `uses` rows with `relationshipSubType: member_read` on a dollar/at/bracket receiver, attributed to
 the `s7_method` attributionSubType (all 17) — the S7-member attribution path
 (`real-r-analyzer.ts:2958`, `subType: "s7_method", reason: ""`, present since 2026-09-27; it is a
-different code path from the line-1107 regex added by `05ea1f495`, which does not write a
+different code path from the line-1107 regex added by `58765aed5`, which does not write a
 reasonCode for these rows):
 
 | source file : symbol | receiver | operator | probed fields |
@@ -356,7 +356,7 @@ store's own relationship types the eight present kinds are complete; the three a
 named rung and do not have unresolved rows to pass.
 
 **Verdict: PASS** (projected → now measured for the 8 kinds; the 3 zero-kinds carry the R2/R3
-ruling). The registry line `6_allKinds: PASS (projected) — ggproto modelled in 05ea1f495` is
+ruling). The registry line `6_allKinds: PASS (projected) — ggproto modelled in 58765aed5` is
 correct and can be un-projected.
 
 ---
@@ -378,10 +378,10 @@ guards the AST-extracted `valNode.text` before using it as a supertype name. But
 **no regex**, and a regex literal is a regex: **strict FAIL**. Context: the same file at line 1787
 carries a comment stating the analyzer "carries no pattern matching at all … the grammar-conformance
 audit counts regex literals and would (correctly) fail on one" — the line-1107 literal contradicts
-that comment and was evidently added with `05ea1f495` (2026-12-12, "model ggproto") after the
+that comment and was evidently added with `58765aed5` (2026-12-12, "model ggproto") after the
 "0 live regex" statements in `R-DONE-DECISION.md`, `R-GAP-DISPOSITION.md`, `R-TEN-CRITERIA-FINAL.md`
-and `R-CAVEATS-RESOLVED.md`. Verified by history: the parent of `05ea1f495` has no `.test(` except
-the 1787 comment (line 1703 there); `05ea1f495` itself has the 1107 literal.
+and `R-CAVEATS-RESOLVED.md`. Verified by history: the parent of `58765aed5` has no `.test(` except
+the 1787 comment (line 1703 there); `58765aed5` itself has the 1107 literal.
 
 Cross-lane comparison (same scan): kotlin 0, java 0, swift 0, go 0 — the peers are at 0; ruby has
 path-normalising regexes (4), R has 1.

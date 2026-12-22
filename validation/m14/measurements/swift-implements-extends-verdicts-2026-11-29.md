@@ -67,7 +67,7 @@ declared (the five admitted repos are not that corpus — they contain `Encoder`
 ## 2. `extends` — the residual is **self-inflicted BY DESIGN**, not an unexplored gap
 
 The `extends` residual (1,270 on the arm, 47 unresolved on `--repo=alamofire`) is largely the
-disposition this lane **deliberately chose** in `95a339e5a`. The dump's first row is typical:
+disposition this lane **deliberately chose** in `515bfd950`. The dump's first row is typical:
 
 ```
 extends  unresolved  UIResponder  …  reasonCode=base-kind-presumed-class

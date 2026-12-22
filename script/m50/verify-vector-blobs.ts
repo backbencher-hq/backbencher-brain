@@ -262,7 +262,7 @@ async function main() {
   // EXIST. It required a semantic READ to promote legacy JSON-only rows into blobs
   // in the background ("no re-index"), which is what `src/brain/semantic/
   // vector-promote.ts` was written for. That call was removed when the answer path
-  // became read-only (commit 64d82b226, "READ-ONLY ANSWER PATH"): the module was
+  // became read-only (commit 2315bd0ed, "READ-ONLY ANSWER PATH"): the module was
   // left behind with no caller at all, and the promoter refuses a read-only handle
   // by its own first guard. So this check failed for a real reason and had been
   // failing since v0.2.4 — its committed 31/31 evidence was stale, not true.

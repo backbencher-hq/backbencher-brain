@@ -9,7 +9,7 @@ Method: read-only SQLite over the live index, plus `npx tsx` probes that call `A
 against `src/` (the `bin/bb` binary loads `dist/`, so a CLI probe would measure a different build).
 Every decisive measurement below was run **twice** and both outputs are reproduced verbatim.
 
-**Store at measurement:** project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, HEAD `e514ff9fe`,
+**Store at measurement:** project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, HEAD `731b84149`,
 **215,849 `brain_symbol` rows / 7,390 `brain_file` rows**. Connection:
 `sqlite3.connect('file:<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro', uri=True)`
 with `PRAGMA query_only=ON`. No `bb index` ran during measurement (`ps -eo args | grep -E 'bin/bb (index|tool)' | grep -v grep | wc -l` = `0`), no DB copy was made, no `src/` file was modified.

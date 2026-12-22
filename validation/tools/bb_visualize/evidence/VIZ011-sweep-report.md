@@ -61,7 +61,7 @@ network — all **zero**:
 | V9 honesty | **crash** (`base.excluded` of undefined) | same |
 | V10 browser | `KNOWN-GAP 0/1` | no chromium binary in this sandbox |
 
-The envelope `{summary, data}` landed in `380a7e473`; the owner-fold gate (V8) was given a
+The envelope `{summary, data}` landed in `85e611c0d`; the owner-fold gate (V8) was given a
 `flattenEnvelope` helper and the other three never were — while the ledger says all five
 "parsed the pre-envelope JSON shape" and were repaired.
 

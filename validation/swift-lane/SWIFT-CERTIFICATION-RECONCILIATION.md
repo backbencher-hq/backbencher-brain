@@ -2,9 +2,9 @@
 
 Status: COMPLETE (measured 2026-12-15, read-only on the live store; r12 pass run on a COPY).
 Author: swift-recon (delegated lane worker). Scope: `validation/swift-lane/` and swift-only modules under `src/ast/`.
-Commits: `4bc6923b9` (first pass), `d089965b8`, `d7b1f3d74`, `560661f87` (§3 OK-decomposition to
+Commits: `3b5441c8c` (first pass), `df281568d`, `91d832452`, `3c8827781` (§3 OK-decomposition to
 3,630 structural + 4,621 module-scope = 8,251), and the correction commit for this pass's
-independent-verification addenda (swift-owner, `54b127c23`). Files: this page,
+independent-verification addenda (swift-owner, `e38ae7a98`). Files: this page,
 `falsify_swift_round12.ts`, `run_swift_round12.ts`, `measure_swift_round12.py`,
 `measure_swift_narrow_candidates.py`, `src/ast/swift-module-scope-r12.ts`.
 No live-store write, no `bb index`/`--post`, no `git checkout`; live store db mtime 06:20Z, WAL 0.
@@ -69,7 +69,7 @@ Two different things are named:
 
 `SWIFT-NONCALLABLE-PROPERTY.md` (mtime 2026-12-10 06:12 EST) measured 75 WRONG / 3,727 decided =
 2.01% (OK 3,652; examined 3,804 = 3,727 decided + 77 non-Swift targets) on the store **before** the
-12-14/12-15 writes (`1da221abd`: 17 false `decorates` bindings withdrawn; `c1ce3f927`: 1,399
+12-14/12-15 writes (`7b3a9b2b5`: 17 false `decorates` bindings withdrawn; `aaa3093d4`: 1,399
 `declined-target-not-in-corpus` dispositions applied). At that time resolved was 13,133.
 
 **Re-measured on the CURRENT store**, same instrument logic (`verify_swift_population.py`, full
@@ -321,7 +321,7 @@ mostly member accesses on a receiver whose type the analyzer cannot infer, plus 
 nowhere visible); the 3,501 withdrawn rows remain GAP (unresolved) until a real resolver or an
 honest `declined-` class is written for them.
 
-### 5.3 Independent fresh-copy verification (swift-owner, `SWIFT-INDEPENDENT-VERIFY-2026-12-15.md`, 54b127c23)
+### 5.3 Independent fresh-copy verification (swift-owner, `SWIFT-INDEPENDENT-VERIFY-2026-12-15.md`, e38ae7a98)
 
 A separate agent re-ran the round-12 pass and the falsifier on private fresh copies (live store
 sha256 `69465986…` unchanged, WAL 0; `copy.db` and `recheck.db` byte-identical sha256 `e89b8263…`)
@@ -356,13 +356,13 @@ were courses of action, not defects in the counts.
 
 Committed only this lane's files by explicit path (no live-store write, no `bb index`, no
 `git checkout`):
-- `4bc6923b9` — first pass: page + `falsify_swift_round12.ts` + `run_swift_round12.ts` +
+- `3b5441c8c` — first pass: page + `falsify_swift_round12.ts` + `run_swift_round12.ts` +
   `measure_swift_round12.py` + `measure_swift_narrow_candidates.py` +
   `src/ast/swift-module-scope-r12.ts` (6 files, 1,038 insertions);
-- `d089965b8`, `d7b1f3d74`, `560661f87` — page finalization, §3 OK decomposition, source-span note;
-- `ed06ed64b` — independent-verification addenda on the page (579→578, Endpoint 0 / url 19,
+- `df281568d`, `91d832452`, `3c8827781` — page finalization, §3 OK decomposition, source-span note;
+- `91191da9a` — independent-verification addenda on the page (579→578, Endpoint 0 / url 19,
   3,493→3,501, 14-of-15, §5.3 added);
-- `636cb68c3` — module metadata fix (clear stale `premiseMismatch`/`premiseMismatchProof` on
+- `38e40cd2f` — module metadata fix (clear stale `premiseMismatch`/`premiseMismatchProof` on
   bound and re-disposed rows; `is_cross_file` from file ids; falsifier extended to 18 checks);
 - final page/measure-script commit — 768→721 robust audit, 44 over-withdrawals / corpus-backed
   1,164, 15 false-WRONG / 60 genuine split, measure-script provenance note, commit list.

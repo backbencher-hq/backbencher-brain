@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "6c2d50488fbd39727cee3149b92bda2f27ae13cc808803e29e678af92e38a3c7",
-    "sealedAt": "2026-12-21T05:54:49.000Z"
+    "sealedAt": "2026-12-22T03:55:33.722Z",
+    "contentSha256": "e1dfebdd3849db2f3a43c562fa864c04fabb1faa1e4cac95fcce37108a21bedd"
   },
   "checks": [
     {
@@ -307,7 +307,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "commit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "committedAt": "2026-12-21T00:54:49-05:00",
   "data": {
     "details": [
@@ -10464,7 +10464,7 @@
     }
   ],
   "regeneratedAt": "2026-12-21T00:54:49-05:00",
-  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "regeneratedAtCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"

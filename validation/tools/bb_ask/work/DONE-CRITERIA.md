@@ -118,7 +118,7 @@ is that the route *works and declares its reach* on a Go project.
 
 | row | status |
 |---|---|
-| ASK-010 wordless query | **VERIFIED** (commit `e422fe854`, ledger `167a0ba53`) |
+| ASK-010 wordless query | **VERIFIED** (commit `a0437fe13`, ledger `99b13a1af`) |
 | ASK-013 quality collapse | **measured** — full 19-question card, 2/19 top-3; fix unshipped |
-| ASK-015 scan window is an alphabetical slice | **filed, measured** (commit `c2f3bcaec`) |
-| ASK-016 filter+ordering | **measured, awaiting owner approval** (commits `d33389ae4`, `4db015a5d`) |
+| ASK-015 scan window is an alphabetical slice | **filed, measured** (commit `f1628b95f`) |
+| ASK-016 filter+ordering | **measured, awaiting owner approval** (commits `e9b9b6b9a`, `104a61452`) |

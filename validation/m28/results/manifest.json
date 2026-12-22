@@ -30,7 +30,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "b512d9f8001a7fc12b23f45e8f6ce4b05d788c70",
+        "currentCommit": "bfa541da012d4243620f96ca22687a1cab7179f6",
         "verifierCommand": "npx tsx script/m28/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 71,
@@ -56,7 +56,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
         "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
         "evidenceFile": "T1.json",
         "passed": 28,
@@ -89,7 +89,7 @@
         "failed": 0,
         "mutantsCaught": 6,
         "mutantsTotal": 6,
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
         "blockedReason": "Differential equality asserted on the polyglot fixture (graph, impact, cross-language, absence); the fixture is shared with T1's evidence."
       }
     },
@@ -116,7 +116,7 @@
         "failed": 0,
         "mutantsCaught": 7,
         "mutantsTotal": 7,
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7"
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd"
       }
     },
     {
@@ -143,7 +143,7 @@
         "mutantsCaught": 6,
         "mutantsTotal": 6,
         "inEditorLeg": "headless Neovim (N1 pattern) asserted author-labeled hover + bb/graph payload",
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
         "blockedReason": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing"
       }
     },
@@ -170,7 +170,7 @@
         "failed": 0,
         "mutantsCaught": 2,
         "mutantsTotal": 2,
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
         "blockedReason": "V1: union claim cites the real U1 numbers —  verified via [U1.json](../../validation/m28/results/U1.json) (30/30 checks, 4/4 mutants).\n\n## Annotations (D-3/D-6)\n\nProvenance is schema-enforced (`author_cla"
       }
     },
@@ -196,15 +196,15 @@
         "passed": 31,
         "failed": 0,
         "negativeCases": 4,
-        "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+        "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
         "blockedReason": "X1: v4 completion bar audited item-by-item — zero violations — bar1: the MCP read-tool leg is not verified (T1); bar4: the annotations-in-IDE leg is not verified (A2)"
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:43:59.493Z",
-    "contentSha256": "82bb28703395482e8d6418a5841aa294bc7d86650990782f68e6ee9d041bf7d4"
+    "sealedAt": "2026-12-22T03:55:34.197Z",
+    "contentSha256": "260bb2213dd3a921036063759851dfc4463e00d00f54b6c413066b5329e34f9e"
   },
   "updatedAt": "2026-12-21T08:43:59.493Z"
 }

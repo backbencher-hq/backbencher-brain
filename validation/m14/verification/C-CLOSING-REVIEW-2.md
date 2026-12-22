@@ -31,7 +31,7 @@ a `/* */` block reads identically, and that class is unmeasured). The sweep was 
 with it disabled, P13a still read 0, because the walk already reaches every directive NODE the
 grammar produces — including one written inside a struct body, which is now pinned as a CONTROL by
 `c/directive-and-macro-name-in-hard-regions-1007`. Inert code that no probe can fail on is not
-evidence, so it was **deleted** (commit `0e3c4c9e2`). What survives is the measurement and the split
+evidence, so it was **deleted** (commit `c99a96ce5`). What survives is the measurement and the split
 of P13 into a ZERO gate on directive NODES (P13a: 0 over 416 / 131 / 809 files) and a RATE-scored
 grammar residual (P13b: 114/416, 10/131, 45/809).
 

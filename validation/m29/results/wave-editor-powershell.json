@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
   "language": "powershell",
   "raw": {
     "definition": {
@@ -341,7 +341,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:20:15.427Z",
-    "contentSha256": "7505ddff91ce7727d3cd15d030711f6022bdb9d5e9a116b407e0ae35945d430c"
+    "sealedAt": "2026-12-22T03:55:33.620Z",
+    "contentSha256": "489324875a4407e062220aefe07886f692bcab23efdf1af4822a1a9ed7549b9e"
   }
 }

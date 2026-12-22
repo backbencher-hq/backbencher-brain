@@ -102,13 +102,13 @@ not of the instrument.
 
 ## 3. THE `js-*` LEAK — 17 java rows still carry the label, and it is STALE DATA, not a missing fix
 
-**The fix in `3ea3101db` is correct and java confirms the fix bites — but the 11 rows survive in this
+**The fix in `d3ebc1f93` is correct and java confirms the fix bites — but the 11 rows survive in this
 store, and the reason is temporal, not logical.**
 
 | fact | value |
 |---|---|
 | my store built | **2026-12-13 07:22** |
-| fix `3ea3101db` landed | **2026-12-13 12:27** |
+| fix `d3ebc1f93` landed | **2026-12-13 12:27** |
 | gap | 5h 5m |
 
 The fix commit states the position explicitly: *"the 110 existing rows keep their correct bindings and

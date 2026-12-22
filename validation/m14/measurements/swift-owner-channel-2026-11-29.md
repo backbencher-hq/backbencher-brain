@@ -2,7 +2,7 @@
 
 ## What was claimed, and what is true
 
-The receiver-typing commit (`1c749c69d`) said, in the analyzer's own comment:
+The receiver-typing commit (`de9e40458`) said, in the analyzer's own comment:
 
 > ADDITIVE METADATA ONLY … No target spelling changes, so this CANNOT move a resolution or ambiguity
 > count by itself.

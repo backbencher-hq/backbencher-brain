@@ -8,7 +8,7 @@ measured exit code of each on **both** trees.
 
 | | |
 |---|---|
-| HEAD | `c5fc7dda0` (this checkout, `<corpus-root>/mcp/backbencher-brain`) |
+| HEAD | `4487606fc` (this checkout, `<corpus-root>/mcp/backbencher-brain`) |
 | released baseline | v0.2.4, byte-exact export at `.cmp/v024` |
 | rule applied | new command **exits 0 at HEAD**, **non-zero at `.cmp/v024`** |
 
@@ -23,7 +23,7 @@ actually in the file rather than a lookalike. The A/B side is the same string wi
 |---|---|---|---|---|---|
 | `DT-1` | `grep -c "local fallback" docs/indexing/embeddings.md` | `test -s docs/indexing/embeddings.md && ! grep -qi -e "free/local fallback" -e "will use local-word-vectors" -e "built-in local word vectors" -e "forces local word vectors" -e "local fallback in .src/brain/semantic/local-embed" docs/indexing/embeddings.md` | **0** | **1** | `grep -c` exits 0 when the string IS FOUND. The fix's disclaimer line reads **"There is no local fallback."** — it CONTAINS `local fallback`, so the proof was satisfied by the very sentence stating the fallback is gone. It would have FAILED on a doc that simply stopped mentioning the phrase, i.e. it rewarded silence and punished honesty. |
 | `DT-2` | `grep -q "local vector fallback" docs/BB_ASK.md` | `test -s docs/BB_ASK.md && ! grep -qi -e "declares the local fallback" -e "local word vectors (< 200" -e "**Local word vectors**" -e "with local word vectors the whole call" docs/BB_ASK.md` | **0** | **1** | Same inversion, one step worse: the string exists at HEAD **only because the fix wrote it** ("There is no local vector fallback — it was removed in wave 2"). The proof was green in proportion to how loudly the fix denied the defect, and said nothing about whether the doc still PROMISED it. |
-| `XL-8` | `grep -q "AN ANALYSIS-LAYER VOCABULARY, NOT A STORED ONE" src/ast/cross-language-intelligence.ts` | `test -s src/ast/cross-language-intelligence.ts && ! grep -qE "^import .*CrossLanguageIntelligencePersister" src/ast/parallel-indexer.ts && ! grep -rql -e "mapCrossLanguageRelationships" -e "analyzePolyglotProject(" --include=*.ts --include=*.mts --exclude=cross-language-intelligence.ts --exclude=cross-language-relationship-mapper.ts src script` | **0** | **1** | The command asserted the **comment**, not the **claim**. Commit `b50163ede` inserted that exact heading, so the proof could only fail if someone deleted the fix's own prose. It was TRUE from the moment the comment landed, and was completely independent of the claim under test — that **0** of the enum's 17 values have a writer reachable from `bb index`. |
+| `XL-8` | `grep -q "AN ANALYSIS-LAYER VOCABULARY, NOT A STORED ONE" src/ast/cross-language-intelligence.ts` | `test -s src/ast/cross-language-intelligence.ts && ! grep -qE "^import .*CrossLanguageIntelligencePersister" src/ast/parallel-indexer.ts && ! grep -rql -e "mapCrossLanguageRelationships" -e "analyzePolyglotProject(" --include=*.ts --include=*.mts --exclude=cross-language-intelligence.ts --exclude=cross-language-relationship-mapper.ts src script` | **0** | **1** | The command asserted the **comment**, not the **claim**. Commit `51f404c9b` inserted that exact heading, so the proof could only fail if someone deleted the fix's own prose. It was TRUE from the moment the comment landed, and was completely independent of the claim under test — that **0** of the enum's 17 values have a writer reachable from `bb index`. |
 | `SC-5` | `grep -rq "genericParameters" src/ast/ --include=*.ts` | `awk "/^        case \"method_signature\": \{/,/^        case \"index_signature\"/{if(/genericParameters:/)n++} END{exit !(n>=1)}" src/ast/real-typescript-analyzer.ts` | **0** | **1** | Non-discriminating: **5 emitters already existed at v0.2.4**, so the pattern was present in both trees and the exit code was 0 before the fix as well as after. The fix added a **sixth** emitter, on the interface-member loop, which the old command could not see because it matched the aggregate. |
 
 ## The inversion, demonstrated rather than asserted
@@ -58,7 +58,7 @@ interface-method assertion. Both were measured and both discriminate (`6` vs `5`
 region present vs absent). The region form was chosen because it keeps failing if the emitter is
 deleted or moved while the file's total count stays 6 — a threshold would go green again.
 
-**`XL-8` — the honest limit of what a shell command can prove here.** `git show b50163ede` changes
+**`XL-8` — the honest limit of what a shell command can prove here.** `git show 51f404c9b` changes
 **0 lines of executable code**: it touches `BOARD.md` and one comment block in
 `cross-language-intelligence.ts`. XL-8 is a **documented boundary, not a behavioural fix**, so the
 strongest available shell assertion is about the boundary's *premise* — that no writer of the

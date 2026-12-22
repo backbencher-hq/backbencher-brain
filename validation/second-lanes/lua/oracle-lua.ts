@@ -549,7 +549,7 @@ for (const [f, reqs] of requiresByFile) {
 //
 // A BLIND MATRIX confirms the assignment form is a STORE-PREDATES-THE-FIX artifact, not a decision this
 // analyzer can be blamed for: ledger 1.52 records the fix at `src/ast/real-lua-analyzer.ts:1148`
-// (`extractFieldFunctionDeclaration`, commit 96750211e, "lua resolved 109 declarations"), i.e. the
+// (`extractFieldFunctionDeclaration`, commit 9d0b4a09b, "lua resolved 109 declarations"), i.e. the
 // store under `.tmp-s2-lua` was built BEFORE it. Scoring those 109 as misses would have reported the
 // very defect that was already fixed — ledger 1.52's lesson that an oracle which does not know what it
 // is measuring invents defects. They are counted as undecidable-by-provenance and NOT scored.

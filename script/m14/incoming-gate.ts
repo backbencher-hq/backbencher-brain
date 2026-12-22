@@ -4197,7 +4197,7 @@ export function clause3Control(): { passed: number; failures: string[] } {
   // cannot classify here — clause 3 enforces the same rule from the other side.
   // ★★★ R113 — A KIND COUNT IS NOT A CAUSE, AND SUMMING IT INTO THIS PASSED CLAUSE 3 FALSE.
   //
-  // MEASURED, and this is the whole failure in one number: at `37d3498a5` erlang stated its 14 kinds
+  // MEASURED, and this is the whole failure in one number: at `777d7b4c6` erlang stated its 14 kinds
   // as BARE keys inside `causeRulings` (which is what clause 6 asked for before `__byKind` existed).
   // Those 14 counts sum to **1,028,057** — erlang's ENTIRE edge population — against a residual of
   // **125,405**. Clause 3 only asks `declaredRuled < residual`, so a number EIGHT TIMES the residual

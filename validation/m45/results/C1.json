@@ -7,7 +7,7 @@
   "passed": 36,
   "failed": 3,
   "negativeCases": 4,
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m45/verify-capture-harness.ts",
   "evidenceFile": "C1.json",

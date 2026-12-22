@@ -2,7 +2,7 @@
 
 ## BLOCKER: `dist` is stale and does NOT contain the guard you just wired
 
-I cannot produce the pipeline numbers you asked for, because the compiled artifact predates `e47cb6620`:
+I cannot produce the pipeline numbers you asked for, because the compiled artifact predates `7a88e9932`:
 
 ```
 dist/index.js                    2026-12-09 08:31

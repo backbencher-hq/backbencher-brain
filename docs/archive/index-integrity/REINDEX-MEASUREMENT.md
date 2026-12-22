@@ -21,19 +21,19 @@ measurement that closes them.
 
 ## What each number closes
 
-IX-T1 (6a5e46c6e): the bare-name owner fallback now requires containment. 15,293 -> 6. All
+IX-T1 (69210b3e6): the bare-name owner fallback now requires containment. 15,293 -> 6. All
 six survivors are markdown headings whose owner is a section heading — the markdown
 contract, where a heading owns the section that FOLLOWS it, verified by filename.
 
 IX-T2 (same commit): 12 -> 6, and the remaining 6 are exactly those markdown cycles.
 
-IX-T4 (1f3e748f2): bodies ending mid-token 1,839 -> 0. Bodies at exactly 4,000 chars drop to
+IX-T4 (af67ca981): bodies ending mid-token 1,839 -> 0. Bodies at exactly 4,000 chars drop to
 553 because the cap now backs off to whitespace, so most land just under it.
 
-DB-T3 (ecee12df1): dangling resolved import ids 436 -> 0. The resolver can now correct a
+DB-T3 (21bc801b2): dangling resolved import ids 436 -> 0. The resolver can now correct a
 row whose target moved lines, instead of only ever writing it once.
 
-DB-T10 (b90774e2c): the status row is now byte-identical to the store on all three counts.
+DB-T10 (63537cd0a): the status row is now byte-identical to the store on all three counts.
 It had overstated by 10,193 relationships while being NEWER than the data it described.
 
 ## Verified independently

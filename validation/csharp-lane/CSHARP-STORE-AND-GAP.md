@@ -5,7 +5,7 @@ Corpus: `.corpus2/newtonsoft` — Newtonsoft.Json, commit `52fa3aef1f2cadcd3a3f8
 (951 `.cs` files, 1,176 files total; a full clone, not a fragment)
 Checker: `validation/csharp-lane/verify_csharp_whole_population.py` (pre-existing, reused)
 New module: `src/ast/csharp-external-declaration.ts`, wired in `src/ast/parallel-indexer.ts`
-Repo HEAD at measurement: `4f6316547`
+Repo HEAD at measurement: `73a2ebd3c`
 
 ## Why C# had no row
 

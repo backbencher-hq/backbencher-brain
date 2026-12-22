@@ -11,7 +11,7 @@
     "mutantsTotal": 5,
     "ok": true
   },
-  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+  "currentCommit": "fba1fd151490aa1d9131f8e3a0cf750cd84c85fb",
   "verifierCommand": "npx tsx script/m29/verify-wave-harness.ts",
   "sourceFingerprint": "05e2df8142d3c0bf19d11539e4b3d8ce8ef76da7ee912bbb5491527906b56a34",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -33,7 +33,7 @@
   "details": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:21:02.356Z",
-    "contentSha256": "602d2b188af19db1ff80386407631e907a2cb0acc456a7553e05e0e63f2e088b"
+    "sealedAt": "2026-12-22T03:55:33.584Z",
+    "contentSha256": "2b6c268fd4a7ed9a92e85c8390e65539894ed92fbffd86aca4c23315c136c177"
   }
 }

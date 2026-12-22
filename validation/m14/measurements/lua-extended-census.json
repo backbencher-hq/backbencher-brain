@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "lua_extended_census",
   "at": "2026-11-22T21:37:15.578Z",
-  "commit": "6351091d3691742cb32cb895767b3d2a39042cb8",
+  "commit": "226ab0271952327dae4269a405e7f00985827208",
   "corpus": {
     "root": "<corpus-root>/bb_tests/repositories",
     "filesParsed": 3250,

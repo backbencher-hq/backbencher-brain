@@ -65,7 +65,7 @@ AbstractMapBasedMultimap.java  Iterators.clear
 
 ## BEFORE / AFTER ON GUAVA — BOTH NUMBERS
 
-Same store (commit `72cb62492`, 289,019 resolved java), oracle re-run on the output.
+Same store (commit `03f74fe7a`, 289,019 resolved java), oracle re-run on the output.
 
 | | before | after | delta |
 | --- | --: | --: | --: |

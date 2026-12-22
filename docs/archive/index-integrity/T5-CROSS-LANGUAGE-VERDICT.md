@@ -59,7 +59,7 @@ record the index actually holds, and `name-resolution` is deliberately withheld)
 
 So marking those 878 would be the defect, not the fix. It would publish 878 hand-offs the index
 cannot justify, in the same shape as `confidence` = the literal 0.9 and `context` = 0.00% before
-`8bda1014d`. **The correct number is 0, and 0 is honest.**
+`603788cb3`. **The correct number is 0, and 0 is honest.**
 
 ## Why the real population is 0 — the measured precondition
 
@@ -83,7 +83,7 @@ cross-language edges only **14** are named by a direct include while **889** are
 | claim | verdict |
 |---|---|
 | "cross-language works" | **REFUTED** — 0 product hand-offs |
-| "18 marked edges are real" | **REFUTED** — all 18 fixtures (earlier finding, `91ca1307b`) |
+| "18 marked edges are real" | **REFUTED** — all 18 fixtures (earlier finding, `f8a4ce558`) |
 | "878 real different-language edges exist" | **NOT an evidence claim** — 0 of 878 named by an import row |
 | the four bridges are implemented and their fixtures go RED | **TRUE** |
 | the product detects real product hand-offs | **FALSE — 0** |

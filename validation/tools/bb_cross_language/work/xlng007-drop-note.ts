@@ -4,7 +4,7 @@
 // `metadata.bindingBasis` and called a row that carries a stored
 // `bridge_mechanism` a "spelling collision". Two halves were named:
 //   (a) the writer stores the call site at `metadata.bridgeEvidence.line`, which
-//       the reader never checked — that half was fixed in 49618e5ac;
+//       the reader never checked — that half was fixed in d5ae32ba3;
 //   (b) the drop rule still classified on `bindingBasis`/`name-resolution` alone,
 //       so a row whose stored record NAMES a bridge could be counted into
 //       `nameOnlyCandidateCount` and rendered as "a spelling collision".

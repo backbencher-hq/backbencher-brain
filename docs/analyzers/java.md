@@ -16,7 +16,7 @@
 > dependencies, 3 overloaded/cross-file declarations, real `bb_graph` usages answered);
 > regex literals in `real-java-analyzer.ts` **0**.
 >
-> **Red control:** reverting `real-java-analyzer.ts` to `29a579243` makes exactly the ten named
+> **Red control:** reverting `real-java-analyzer.ts` to `0f5f93b00` makes exactly the ten named
 > framework/Object/Lombok/Spring fixtures fail (94 pass / 10 fail), so the new fixtures are
 > proven to catch the defects they claim.
 >
@@ -48,7 +48,7 @@
 > `degraded: 0` / `failed: 0` on both). The 2026-12-04 six-chunk figures (1,479,238 edges) are
 > **superseded by that arm**, which is the authority for every number in it.
 >
-> **GitHub Actions are currently ENABLED** (`1a0510718` re-enabled the `ec6a39ce7` temporary
+> **GitHub Actions are currently ENABLED** (`0610d2c26` re-enabled the `01fd2a9a9` temporary
 > disable, and that commit is in `origin/main`), including
 > `.github/workflows/java-analyzer-verification.yml`. A skipped job is still not a passing check;
 > re-disabling workflows is a repository-owner decision.
@@ -1109,7 +1109,7 @@ disabled by `if: false` gates in three workflows.
 ## Independent batch audit — non-generic owner method override guard
 
 The initial 2026-11-16 method-generic alpha-equivalence batch was audited
-at `8ff51ba737ffa8320d421c5233c95b18e70a73e8`.
+at `e12240a56b2337177c3b07d7ef6b3a954d740aec`.
 The independent M14 run reported **87/89 fixtures passing**:
 `java/override-unbounded-method-alpha-equivalence` and
 `java/override-generic-method-return-consistency` each lacked three
@@ -1217,7 +1217,7 @@ regressions and a dedicated GitHub Actions verification workflow. Source:
 
 **Executed on GitHub Actions (run 44019069547; reviewed code prior to this
 documentation-only update):** Java M14 **98 pass / 0 fail**; comparison
-against the original analyzer from base `29a579243458490ff23d8de3f7f8f46aad120a43`:
+against the original analyzer from base `0f5f93b008af5263982230fcd1c63b82e6ebcf0d`:
 **93 pass / 5 fail**; independent javac checks 12/12 (generic overrides),
 13/13 (remediation oracle), and 10/10 (new Java semantic oracle); production
 TypeScript typecheck PASS. The red control is essential: five new fixtures
@@ -1265,9 +1265,9 @@ and the normal project CI matrix are reviewed.
 
 The second review batch is grounded by GitHub Actions
 [`44022401654`](https://github.com/backbencher-hq/backbencher-brain/actions/runs/44022401654)
-on commit `a817d82b53832e390833f2ba8f86ee37b72d3890`.
+on commit `240616372aca32ec59c2afd2fe71d956fa9bfd8a`.
 It reports **103/103 Java M14 fixture passes**, a 94-pass/9-fail
-**red-control** run with the original `29a579243` analyzer, and
+**red-control** run with the original `0f5f93b00` analyzer, and
 **37/37 independent compiler facts** (12 generic override, 13 existing
 remediation, 12 semantic). TypeScript typecheck PASS.
 

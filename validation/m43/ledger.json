@@ -18,7 +18,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-p1-index-lock.ts",
       "evidenceFile": "P1.json",
@@ -47,7 +47,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a1-mcp-auto-refresh.ts",
       "evidenceFile": "A1.json",
@@ -75,7 +75,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a2-cli-auto-refresh.ts",
       "evidenceFile": "A2.json",
@@ -102,7 +102,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a3-flag-semantics.ts",
       "evidenceFile": "A3.json",
@@ -128,7 +128,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-a4-corpus.ts",
       "evidenceFile": "A4.json",
@@ -154,7 +154,7 @@
     ],
     "evidence": {
       "status": "verified",
-      "currentCommit": "931a413ec2e806c7ca6a9e5caedb838f4abcc3ca",
+      "currentCommit": "61dfaa8ad93a488383dc8c1e70d33f509c4ffc44",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-governance.ts",
       "evidenceFile": "G1.json",
@@ -180,7 +180,7 @@
     ],
     "evidence": {
       "status": "blocked",
-      "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+      "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
       "workingTreeRelevantChanges": [],
       "verifierCommand": "bun run script/m43/verify-closure.ts",
       "evidenceFile": "X1.json",

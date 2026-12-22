@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "7d07c93e057d29a8baec1f858cd171d551744198d84880d64a8a5956fd8b698c",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:33.747Z",
+    "contentSha256": "13aa9333ca69d51101b74b6785cf7928de80d1b28b99bd8025d03583df239d6d"
   },
   "checks": [
     {
@@ -17,7 +17,7 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "durationMs": 32445,
@@ -38,7 +38,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Pipeline end-to-end gate"

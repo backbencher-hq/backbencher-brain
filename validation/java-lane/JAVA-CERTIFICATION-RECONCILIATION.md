@@ -93,7 +93,7 @@ says all 7 are "a varargs parameter". The row-2/3 description was written from t
 signature and never checked against the other rows. A prompt `0 symbols named arguments` store-wide (any
 language) and the Java `symbol_type` vocabulary containing no `parameter` confirm there is no
 parameter symbol for these rows to name — and the 5 field declarations are absent from the symbol table
-because the store predates fix `03b089d37`, whose artifact regex dropped them at store time.
+because the store predates fix `c0cd2bbbd`, whose artifact regex dropped them at store time.
 
 The **9 errorprone rows** are genuinely unclosable by the import path: all nine `package-info.java`
 files are 2 lines carrying a fully-qualified `@com.google.errorprone.annotations.CheckReturnValue` with
@@ -271,7 +271,7 @@ instrument that did measure it and states its scope.
 |---|---|---|---|---|
 | 1 | NO UNKNOWN | PASS | **FAIL** | GAP = 17 with **3 distinct targets**; 0 match a project symbol by name, qualified name or leaf (`[ten-criteria-json] c1`). Literally, "GAP zero or every remaining row carries a named disposition": 16/17 have **no** disposition field of any kind (only `junit` has `reasonCode`), so strict C1 fails on 16 rows. |
 | 2 | NO UNEXPLAINED | PASS (contract closes) | **FAIL** | Contract closes 804,824 = 302,072 + 280,926 + 221,809 + 17 (total, symbol, file all close). Literally, **0 of 17** carry `bindingPolicy`. |
-| 3 | NO AMBIGUOUS | PASS | PASS (caveat) | `metadata.ambiguous` = 0 and `bindingBasis LIKE '%ambiguous%'` = 0. Basis histogram over the 302,072 resolved rows: contains-structural 88,789 · structural-declared-both-ends 59,967 · r2-bare-name-same-file 52,372 · i13-ranked 50,870 · r1-qualified-name 37,642 · contains-eager 5,055 · static-receiver-type 3,997 · r3-suffix-global 2,154 · owner-member 893 · r3-suffix-own 212 · r2-bare-name 65 · declaring-type-unique-ancestor 45 · js-same-file-declaration 11 (sums 302,072). Caveat: **17 rows carry a stale `js-same-file-declaration` basis** (11 resolved with policy `rebound-js-same-file-declaration` + 6 refused with `refused-super-self-binding`); the store predates fixes `3ea3101db` / `03b089d37`. Bindings are correct; labels are stale. |
+| 3 | NO AMBIGUOUS | PASS | PASS (caveat) | `metadata.ambiguous` = 0 and `bindingBasis LIKE '%ambiguous%'` = 0. Basis histogram over the 302,072 resolved rows: contains-structural 88,789 · structural-declared-both-ends 59,967 · r2-bare-name-same-file 52,372 · i13-ranked 50,870 · r1-qualified-name 37,642 · contains-eager 5,055 · static-receiver-type 3,997 · r3-suffix-global 2,154 · owner-member 893 · r3-suffix-own 212 · r2-bare-name 65 · declaring-type-unique-ancestor 45 · js-same-file-declaration 11 (sums 302,072). Caveat: **17 rows carry a stale `js-same-file-declaration` basis** (11 resolved with policy `rebound-js-same-file-declaration` + 6 refused with `refused-super-self-binding`); the store predates fixes `d3ebc1f93` / `c0cd2bbbd`. Bindings are correct; labels are stale. |
 | 4 | NO ABSENT | PASS | PASS | **0** dangling `target_symbol_id` (whole-store and Java-scoped, left join to `brain_symbol`). |
 | 5 | BOTH DIRECTIONS | PASS | PASS | `core→test` rows = **50**, of which **RESOLVED = 0**. |
 | 6 | ALL KINDS | PASS | PASS (with rungs) | **10/10 kinds implemented**: references 276,440 · calls 270,663 · contains 99,383 · imports 78,932 · uses 28,551 · instantiates 21,262 · overrides 20,180 · extends 4,280 · exports 3,194 · implements 1,939. 4 ruled (`JAVA-D1` ontological `decorates`; `D2–D4` grammar absence); `coverage-block-gate.ts`: 10/10 implemented, 4 exclusions, 0 problems. |
@@ -290,8 +290,8 @@ separate reading, and even that reading does not rescue C7.
 
 The shipped `bb-ship` store was indexed **before** the untyped-receiver guard existed. Evidence:
 
-- `src/ast/java-untyped-receiver-refusal.ts` was added at commit `77054db63` (2026-12-10 01:11:01
-  EST) and wired at `9ad9ca2ca` (01:18:41 EST) — **after** the recorded run ended (2026-12-09 19:40:53
+- `src/ast/java-untyped-receiver-refusal.ts` was added at commit `59ded239b` (2026-12-10 01:11:01
+  EST) and wired at `0d4486d3b` (01:18:41 EST) — **after** the recorded run ended (2026-12-09 19:40:53
   EST).
 - Live store: `refused-java-untyped-receiver-member` = **0**, and `metadata LIKE
   '%untyped-receiver%'` = **0**. The guard is absent from the designated store.
@@ -466,7 +466,7 @@ checker does not cover `calls`/`instantiates`, and 4 known-wrong rows remain res
    live `externalProvenance = java-external-declaration` is 30,868 (0 refuted).
 8. **GOAL-STATE prose "0 in typescript/java/csharp" is inaccurate for Java** — its own table says
    1/10 file, and the live store confirms `junit` carries `module_directive` (`GOAL-STATE.md:2364-2365`).
-9. **Stale js-* labels: 17 rows** (11 resolved + 6 refused) predate fixes `3ea3101db` / `03b089d37`.
+9. **Stale js-* labels: 17 rows** (11 resolved + 6 refused) predate fixes `d3ebc1f93` / `c0cd2bbbd`.
 10. **Errorprone page histogram mismatch.** `JAVA-ERRORPRONE-9-ROWS.md:119-120` quotes
     `59,965 / 45,626 / 22,586`; live is `59,967 / 50,870 / 37,642` (same resolved 302,072). The
     "policy-keyed and basis-keyed agree" conclusion holds, but the quoted numbers are stale.
@@ -480,7 +480,7 @@ checker does not cover `calls`/`instantiates`, and 4 known-wrong rows remain res
 13. **`SOURCE-POPULATION` header attributes 3,662 to bb-ship** though only jverify/jd2 hold it.
 14. **Store-wide GAP is 121, not 19** — the 19 figure is stale; the 17 is Java only.
 15. **Live DB has post-narrowing shape with an earlier index-status time.** `brain_index_status`
-    `time_updated = 1796863253000` = 2026-12-09 19:40:53 EST while the narrowing commit `9477c3734`
+    `time_updated = 1796863253000` = 2026-12-09 19:40:53 EST while the narrowing commit `724ea36be`
     is 2026-12-14 21:44:42 EST and the DB mtime is 2026-12-14 21:40:21 EST. The status row was not
     updated after the narrowing; state this as an unresolved provenance question, not a resolved one.
 16. **`JAVA-FINAL-CERTIFICATION.md` C9 quotes 1h16m18s (4,578,000 ms) while `performance_stats` gives
@@ -526,9 +526,9 @@ WHERE target_symbol_id IS NULL
 - Copy backfill (§3): 16 `json_set` UPDATEs in one transaction on the copy; java GAP-with-reasonCode
   1 → 17; `PRAGMA quick_check` ok; copy then deleted.
 
-**Commits referenced.** `JAVA-FINAL-CERTIFICATION` `2e0c82b1e`; `JAVA-ERRORPRONE-9-ROWS` `6a52c1e7e`;
-`JAVA-PREFIX-COLLISION-CLASSIFIED`; `SHIPPED` page `5def6b070`; untyped-guard module `77054db63`,
-wiring `9ad9ca2ca`; js-label fixes `3ea3101db`, `03b089d37`; narrowing `9477c3734`; `GOAL-STATE.md`
+**Commits referenced.** `JAVA-FINAL-CERTIFICATION` `8c72e3bf0`; `JAVA-ERRORPRONE-9-ROWS` `f8b4f51e8`;
+`JAVA-PREFIX-COLLISION-CLASSIFIED`; `SHIPPED` page `76c6c8494`; untyped-guard module `59ded239b`,
+wiring `0d4486d3b`; js-label fixes `d3ebc1f93`, `c0cd2bbbd`; narrowing `724ea36be`; `GOAL-STATE.md`
 measured 2026-12-15.
 
 **Status of this page: reconciliation only.** It proposes no store write, re-opens no guard, and

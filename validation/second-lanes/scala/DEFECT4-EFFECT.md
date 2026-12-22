@@ -147,7 +147,7 @@ pass. The store cannot distinguish these and `bb index` was forbidden, so I did 
 **That is the right question, and the repository can answer it without an index.**
 
 ```
-applyR1ScopingRefusal first landed   2026-12-07 22:13  (9e5b96e3a "a bare leaf may not bind across files...")
+applyR1ScopingRefusal first landed   2026-12-07 22:13  (4faf9fce2 "a bare leaf may not bind across files...")
 scala store built                    2026-12-14 17:45  — SEVEN DAYS LATER
 ```
 

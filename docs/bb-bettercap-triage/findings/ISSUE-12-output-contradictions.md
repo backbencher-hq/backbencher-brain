@@ -1,7 +1,7 @@
 # ISSUE-12 — Output contradictions: security “39 leads” vs “0 stored”, and visualize’s “whole project”
 
 Lane: `payload-honesty`. Issue 12 of 12. Date: 2026-11-18 (UTC).
-Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `be4c0ef25`, `node bin/bb --version` = `0.1.6`.
+Product: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `9281e9b07`, `node bin/bb --version` = `0.1.6`.
 Specimen: bettercap index projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`; cross-checks on
 workspace index `1d3d57103be91b8f9716d70199fe28a3f39245d9` (`.corpus/` JS) and
 `bb_tests/repositories/gql-gqlgen/graphql` (`3cc41674…`).

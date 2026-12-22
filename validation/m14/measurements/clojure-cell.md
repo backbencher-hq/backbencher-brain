@@ -5,7 +5,7 @@
 - the gate: `script/m14/incoming-gate.ts` · sha256 `35ccc6e95a1b2d28b14edc4009aaf40d4377987d57177cc4123461c0f1305fa2`
 - the arbiter: `script/m14/incoming-rule.ts` · sha256 `9965df35342a6c336e715936fa2e4d27b2b313b62068d1a7f8a1738f260e18fc`
 - the spec: `script/m14/spec/clojure-completeness.json` · sha256 `2990c3d6e1977b16cd9bdf32cc58e97c4beb8c110efc9cbb693a03e35c5868a7`
-- **THE TREE AS A COMMIT: `de58a434aebaf9305ae9237c34ab4f53427d8ba8`** — clojure: the owner's six DONE conditions, read from committed artifacts
+- **THE TREE AS A COMMIT: `14524f1a9d88ac7c25b79b69e39224ae034a07be`** — clojure: the owner's six DONE conditions, read from committed artifacts
 - **THE ABSOLUTE CORPUS ROOT: `<corpus-root>/bb_tests/repositories`**
 - **THE POPULATION: 646 file(s) in 3 repositories** (the arm's own line: population: 646 parsed of 646 sampled (corpus has 646 .clj,cljs,cljc,edn files across 3 repos; stride sample))
 

@@ -1,7 +1,7 @@
 # rust + python owner-channel measurement — 2026-12-05
 # BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories; two identical whole-population runs
 #
-# CORRECTION (supersedes the numbers first committed in 33ad9c73e):
+# CORRECTION (supersedes the numbers first committed in c555fe1c4):
 #   An earlier artifact in this file carried arm A = 41,965 resolved / 95,832 amb.
 #   That was a STALE JSON, produced before the probe keyed the qualified-name space.
 #   Runs A and B below are byte-identical to each other and reproduce the shipped
@@ -174,7 +174,7 @@ would have resolved: python 27,773, java 18,972, typescript 3,946, cpp 339, rust
 no owner today, so its loss is conditional on sealing).
 
 ## COMMIT-MESSAGE DEFECT, recorded rather than silently rewritten
-Commit 84a095feb's message was mangled by shell command substitution on backticks: the words
+Commit b09598449's message was mangled by shell command substitution on backticks: the words
 "a declined owner", "receiver.toByteArray()" and "toByteArray" were replaced by empty strings, so
 three sentences in it read as blank in places. THE SUBSTANCE AND EVERY NUMBER IN IT ARE CORRECT
 and this artifact is the authority for both. It was left unrepaired deliberately: the repair needs

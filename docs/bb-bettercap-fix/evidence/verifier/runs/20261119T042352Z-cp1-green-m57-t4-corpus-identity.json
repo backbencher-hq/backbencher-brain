@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "FAIL",
   "expectRed": false,
-  "gitHead": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "gitDirtyFiles": 98,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1",
   "stdout": "  ok M4: the identity comparator rejects a different corpus\n  ok M4: the identity comparator accepts an identical corpus\n  ok M1: T1-after-census.json carries a corpus block\n  ok M1: T1-after-census.json carries a classifierEpoch\nFAIL M2: T1-after-census.json matches the LIVE corpus :: recorded={\"files\":3338,\"symbols\":180772,\"relationships\":189499,\"flagged\":0,\"digest\":\"e3b0c44298fc1c14\"} live={\"files\":0,\"symbols\":0,\"relationships\":0,\"flagged\":0,\"digest\":\"e3b0c44298fc1c14\"}\n  ok M3: T1-after-census.json was measured under the CURRENT classifier\nFAIL M1: T5-predicate-unity.json carries a corpus block :: null\n  ok M1: T5-predicate-unity.json carries a classifierEpoch\nFAIL M2: T5-predicate-unity.json matches the LIVE corpus :: recorded={\"files\":-1,\"symbols\":-1,\"relationships\":-1,\"flagged\":-1,\"digest\":\"-\"} live={\"files\":0,\"symbols\":0,\"relationships\":0,\"flagged\":0,\"digest\":\"e3b0c44298fc1c14\"}\n  ok M3: T5-predicate-unity.json was measured under the CURRENT classifier\n  (live corpus: {\"files\":0,\"symbols\":0,\"relationships\":0,\"flagged\":0,\"digest\":\"e3b0c44298fc1c14\"}; classifierEpoch=d1af1c1e4ba070dc)\n",

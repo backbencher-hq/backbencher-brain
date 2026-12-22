@@ -390,7 +390,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "workingTreeRelevantChanges": [],
         "verifierCommand": "bun run script/m21/verify-embedding-queue.ts",
         "evidenceFile": "E2.json",
@@ -592,7 +592,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.082Z",
-    "contentSha256": "2cad5bc7dfa52a49526003588897bd87de4f185de7b888281f8247d080eda330"
+    "sealedAt": "2026-12-22T03:55:34.236Z",
+    "contentSha256": "90d3c1130223e8c0679a03ef67f9221cc7f95e804b3cbcc28159f4c21f0f7a74"
   }
 }

@@ -2,7 +2,7 @@ XLNG-007 RED capture — drop rule reverted to its pre-XLNG-008 form, 2026-12-09
 ==============================================================================
 The XLNG-007 defect had two halves. Half (a) — the call site is stored at
 `metadata.bridgeEvidence.line`, which the reader never checked — was fixed in
-49618e5ac. Half (b) — the drop rule classifies on `bindingBasis` alone, so a
+d5ae32ba3. Half (b) — the drop rule classifies on `bindingBasis` alone, so a
 row whose stored record NAMES a bridge is still dropped as a "spelling
 collision" — was STILL RED at HEAD, and only XLNG-008 closes it.
 

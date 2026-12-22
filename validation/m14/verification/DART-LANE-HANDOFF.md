@@ -33,7 +33,7 @@ into OK.
 
 Instrument commit: the instrument and the eight checker bugs I fixed in it are described in
 `.tmp-un8/verify_resolved.py`'s own comments; the round-9 evidence is in
-`validation/m14/verification/SMALL-LANGS-STATE.md` (commit `80850a583`).
+`validation/m14/verification/SMALL-LANGS-STATE.md` (commit `846624537`).
 
 **A CAVEAT THAT MUST TRAVEL WITH THESE NUMBERS.** They are LOW because most rows are
 UNVERIFIABLE, not because the stores are clean. Ruby's 4,046 unverifiable rows are 44% of its
@@ -66,7 +66,7 @@ published for R and none should be until a store reaches `complete`.
 ## Open items this lane identified and did NOT fix (lead-owned files)
 
 - `parallel-indexer.ts` / `import-resolution.ts`: the `strict-absent` fall-through is implemented in
-  `incoming-rule.ts:2145` and in the store writer (commit `72cb62492`), and I confirmed on every
+  `incoming-rule.ts:2145` and in the store writer (commit `03f74fe7a`), and I confirmed on every
   store that the population is **clojure-only** (18,635 rows; rust 7,702, scala 1,402, r 2,718,
   elixir 1,013, ruby 485, swift 1,615, dart 458 all have ZERO refused by
   `refused-external-claim`).

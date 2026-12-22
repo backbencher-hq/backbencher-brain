@@ -1,6 +1,6 @@
 # julia pass 2 — the truth oracles, and the rate behind the 4 MISSING rows
 
-Measured at HEAD `2b96ac9ed`, 2026-12-02, by the julia lane's second pass.
+Measured at HEAD `3551f5d55`, 2026-12-02, by the julia lane's second pass.
 Corpus: `<corpus-root>/bb_tests/repositories/julia` (941 tracked `.jl`), `DataFrames.jl` (73).
 
 ## 0. THE CORRECT DIFFERENTIAL INVOCATION
@@ -24,7 +24,7 @@ Measured output, byte-identical to the Lead's:
 
 `WAVE4-PASS2-GAPS-MEASURED.md` GAP 1 states **"julia: NONE"**. That is a **wrong query**, not a
 missing oracle. `grep 'deriveJulia' script/m14/differential.ts` at the gaps file's own commit
-`2b96ac9ed` returns **16 lines**, and the truth block at `differential.ts:26667-26745` registers
+`3551f5d55` returns **16 lines**, and the truth block at `differential.ts:26667-26745` registers
 **nine** derivations:
 
 ```

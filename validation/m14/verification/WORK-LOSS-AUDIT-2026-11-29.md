@@ -11,10 +11,10 @@ All four lanes commit to **`main` in the shared checkout** — no side branch, n
 
 | lane | analyzer last touched by | state |
 | --- | --- | --- |
-| scala | `dd9b5f7a7` | in `main` |
-| kotlin | `bd8c72c6a` *(see §4)* | in `main` |
-| swift | `48df06994` | in `main` |
-| groovy | `230c94fc7` | in `main` |
+| scala | `8c0cfa4df` | in `main` |
+| kotlin | `d6b23388a` *(see §4)* | in `main` |
+| swift | `f1421519b` | in `main` |
+| groovy | `d104d525f` | in `main` |
 
 **57 commits** on `main` in the last 400 touch one of the four lanes.
 
@@ -52,7 +52,7 @@ to `bd9009e71`; resolve it by full refname when needed.
 
 ## 4. One attribution defect, already recorded, content verified
 
-Kotlin's type-parameter work sits inside commit `bd8c72c6a`, whose message is about **elixir**. Cause: a
+Kotlin's type-parameter work sits inside commit `d6b23388a`, whose message is about **elixir**. Cause: a
 concurrent lane committed the shared index while our `git add` was staged (documented in
 `FINAL-ROUND-JVM-SWIFT-2026-11-29.md` §22.6).
 
@@ -66,7 +66,7 @@ by reading `git log`.
 
 ## 5. Things deliberately NOT touched
 
-- **`stash@{0}`** — "WIP on main: f251e4da1", holding **c / dart / rust** work (302-line `dart.md`,
+- **`stash@{0}`** — "WIP on main: abd851f32", holding **c / dart / rust** work (302-line `dart.md`,
   `differential.ts`, `real-c-analyzer.ts`, rust mutant + completeness specs). **NOT ours. Not popped,
   not dropped, not inspected further.** Other lanes' in-flight work is their property.
 - **`.agents/worktrees/*` and `.tools/wt-*`** — other lanes' isolated trees. `bash` has 1 uncommitted
@@ -118,7 +118,7 @@ noise:
   `swift-determinism.json` (the check that proves a number is reproducible rather than merely recorded).
 
 **The repo's own convention keeps these:** 2,537 probe scripts under `script/m14/tmp/` are already tracked,
-so an untracked probe was an inconsistency, not cleanliness. Committed as `c30fb3c10`.
+so an untracked probe was an inconsistency, not cleanliness. Committed as `5e2bd2ebe`.
 
 **Why it mattered:** the round's closing ledger tells a reopened lane to read the censuses "under
 `validation/m14/measurements/`" — and **half of those censuses were untracked**, so the instruction pointed at
@@ -131,8 +131,8 @@ dependency on a machine.*
 `real-kotlin-analyzer.ts:1438` pointed at `.lead-probe/ann-shape.ts` as the proof that kotlin's annotation
 grammar was probed rather than copied. **That path was a scratch directory** — a citation to a file not in the
 repository is worse than no citation, because it reads as proven. Probes moved to
-`script/m14/tmp/lead-probe/`, comment repointed, kotlin digest updated (`f6d4c2d2c`). A kotlin *fixture* also
-cited the scratch path and was repointed with a **one-line** edit (`6759de723`) — the first attempt was a
+`script/m14/tmp/lead-probe/`, comment repointed, kotlin digest updated (`5b0c0cbf1`). A kotlin *fixture* also
+cited the scratch path and was repointed with a **one-line** edit (`5a0fdcfd9`) — the first attempt was a
 `json.dump` that reformatted 170 lines to change one string, reverted and redone properly.
 
 ### 2.2 swifts `calls` cause table existed under two filenames that were SHELL MISTAKES
@@ -155,7 +155,7 @@ kotlin type parameters
               ^^^ INVARIANT                                ^^^^^^ INVARIANT
 ```
 **Edges invariant, resolved up** — the additive signature that the feature displaced nothing, shown as
-evidence rather than asserted as a conclusion (`680943632`).
+evidence rather than asserted as a conclusion (`29ecbd4b9`).
 
 ## 3. A gate blind spot found while doing this
 
@@ -174,7 +174,7 @@ classes 1 and 2 and separating them needs section awareness. **§28 of the round
 fixtures      scala 88/88 · kotlin 75/75 · swift 27/27 · groovy 86/86     all PASS
 sign-off      scala · kotlin · swift · groovy   11/11 each, 0 dead cites in the docs, 0 dup headings
 digests       scala 82d08f92… · kotlin bcd8e0cd… · swift 976e6e84… · groovy 8e0a15ed…  ALL MATCH DISK
-BOOM          scala 7a6764262 · kotlin 01274501d · swift 29ff6174f · groovy d39f17349
+BOOM          scala a429f705d · kotlin a4bf5aca9 · swift cae61fb25 · groovy ccbfd69fb
 uncommitted   0 lane files · 0 lane evidence files · 0 lane probes
 ```
 

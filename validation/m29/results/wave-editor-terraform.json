@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
   "language": "terraform",
   "raw": {
     "definition": {
@@ -504,7 +504,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:20:55.337Z",
-    "contentSha256": "59beecd3437e6f98810adeb7ea323bc7108fb92d07984a56ea07406a7cf41472"
+    "sealedAt": "2026-12-22T03:55:33.616Z",
+    "contentSha256": "217b3b4cee1ec36f0ffa79cbccbdde04d7f960f44e23cb7bad97caa22124f18a"
   }
 }

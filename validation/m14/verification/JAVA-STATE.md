@@ -8,8 +8,8 @@
 > numbers, the cross-lane safety check, and the explicit list of what remains undone.
 >
 > **CORRECTION (2026-11-17): the workflow-disable statements below are STALE.**
-> The `if: false` guards introduced in `ec6a39ce7` were re-enabled by
-> `1a0510718` ("CI: re-enable the workflows disabled for the 0.1.4 push"),
+> The `if: false` guards introduced in `01fd2a9a9` were re-enabled by
+> `0610d2c26` ("CI: re-enable the workflows disabled for the 0.1.4 push"),
 > which is present in `origin/main`. GitHub Actions are therefore currently
 > **ENABLED**, and `.github/workflows/java-analyzer-verification.yml` is active
 > for pull requests that touch Java paths. Every "still disabled" row quoted
@@ -22,12 +22,12 @@ the 2026-11-16 stabilization batch started. It does **not** recreate
 unavailable historical gate data or claim evidence from an absent corpus.
 
 - Branch: `main`; base commit before this batch:
-  `0ec8ae4b939c29eeaa70f18037d05d0341f02d0b`
-- Implementation 1: `aede90bc478003b9aeab192fbc44527c99bb443c`
+  `95dd162490e3531c40d6bafaa495dd9d828ba1d1`
+- Implementation 1: `0448b7b45841f73be80c2eaca01a19a7aa912617`
   (`generic-method-alpha-equivalence` for unbounded method variables).
-- Implementation 2: `f4759a6ed15ef8276b0ef31b55b1bcd3e13e5000`
+- Implementation 2: `e81cb2e88375fe8c082ba253aa063bfdd775d2e6`
   (generic return compatibility and fast-path guard).
-- Evidence review: `65c42aa0903324c2c6506a2fb9c19b28275d20a5`
+- Evidence review: `009163c6267f240bdba99bd18a05d244ea8f4219`
   (`validation/m12/verification/java-differential-adjudication-2026-11-16.md`).
 - No changes to shared `script/m14/` oracle/arbiter files, M12 ground truth,
   or GitHub workflow settings.
@@ -94,7 +94,7 @@ unmeasured here and remains a task for the independent verifier.
 
 ## Consolidated audit feedback and targeted correction
 
-Independent audit of range `0ec8ae4b9..8ff51ba73` reported:
+Independent audit of range `95dd16249..e12240a56` reported:
 
 - Java M14: **87 pass / 2 fail** out of 89.
 - Failing fixtures: `override-unbounded-method-alpha-equivalence` and
@@ -122,24 +122,24 @@ corpus checks for this correction remain UNMEASURED until rerun.
 Existing fixtures/expectations and M12 ground truth are intentionally
 unchanged. No regex added.
 
-## Remediation batch — 2026-11-16 (post 91d1401)
+## Remediation batch — 2026-11-16 (post 8436a70)
 
-**Development base:** `91d1401a12d22860a1d0a7d1d502f568d00ced30`
+**Development base:** `8436a70a72babe1b0e39e13226c65dfede9ebe21`
 (after the previous agent reported 89/89 M14 fixtures and 12/12
 method-generic compiler oracle judgments).
 
 The current remediation commits on `main` are:
-- `18d504f38c46296b12fdfc7d16515325bb92b3dd` —
+- `949fe2d7e55306765a531a52c55be36e34e1fb97` —
   preserve project-owned `Logger`, `String`, and `equals(int)` calls;
   hoist builtin lookup tables to avoid rebuilding them on each call.
-- `42c82c3eb84a11b0480602cf7bf0616968296e64` —
+- `100614c3d515727031f5750f4cc405aa9cbadf2f` —
   require explicit Lombok and Spring Data identity before generating
   phantom members; avoid duplicate accessors when declared.
-- `cc81abd3c8ea3876e3a7a98050d14164ecf34e82` —
+- `ddfc8924e02015a65bedaa5b924eb720610228c0` —
   prioritize project ownership over ordinary library namespace prefixes,
   narrow ambiguous `jakarta.*` external claims, and fix library-citation
   early termination on one project-owned target.
-- `1795eab966b9ac99005f6dcd540241f9cca82b89` —
+- `04769cebfc113b4276ceb240db8c76e1dff9d779` —
   replace file-wide type-name evidence in builtin-call filtering with
   lexical visibility and explicit import precedence.
 
@@ -272,7 +272,7 @@ Both halves now behave correctly:
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | **PASS** (exit 0) |
-| `npm run typecheck:scripts` | exits 2 with **2 pre-existing errors** in `script/m14/c-k1-loss-probe.ts`, which hardcodes `<corpus-root>` placeholder import paths (committed in `72703613b`, "Public tree: drop internal-ops docs and the local corpus path"). **Unrelated to the Java analyzer.** |
+| `npm run typecheck:scripts` | exits 2 with **2 pre-existing errors** in `script/m14/c-k1-loss-probe.ts`, which hardcodes `<corpus-root>` placeholder import paths (committed in `5d87a9731`, "Public tree: drop internal-ops docs and the local corpus path"). **Unrelated to the Java analyzer.** |
 
 ### M12 differential (fresh run on this host)
 
@@ -398,7 +398,7 @@ analyzer cannot see it, so 0.5 is the correct claim — not a resolution gap.
 ### GitHub Actions
 
 All five jobs across `ci.yml`, `lane-protection.yml` and
-`os-matrix.yml` carry `if: false` (commit `ec6a39ce7`). The workflow runs
+`os-matrix.yml` carry `if: false` (commit `01fd2a9a9`). The workflow runs
 are **skipped**, not successful. Restoring them is an explicit
 repository-owner decision and was not taken here.
 
@@ -448,7 +448,7 @@ This is a **new draft-PR checkpoint** (PR #1, branch
 | --- | --- |
 | `npm run typecheck` | PASS |
 | `bun run script/m14/run-fixtures.ts --lang java` | **98 pass / 0 fail** |
-| Red-control: same 98 fixtures on original analyzer `29a579243` | **93 pass / 5 fail** |
+| Red-control: same 98 fixtures on original analyzer `0f5f93b00` | **93 pass / 5 fail** |
 | `JavaMethodGenericOverrideOracle` | **12/12 javac facts** |
 | `JavaAnalyzerRemediationOracle` | **13/13 javac facts** |
 | `JavaAnalyzerSemanticOracle` | **10/10 javac facts** |
@@ -484,7 +484,7 @@ review-branch section, not its historical account of how the work evolved.
 
 | Evidence | Latest independently executed result |
 | --- | --- |
-| Source commit under test | `a817d82b53832e390833f2ba8f86ee37b72d3890` |
+| Source commit under test | `240616372aca32ec59c2afd2fe71d956fa9bfd8a` |
 | Java M14 fixtures | **103 pass / 0 fail** |
 | Original analyzer on same fixture set | **94 pass / 9 fail** |
 | Java 21 compiler oracles | **12/12 + 13/13 + 12/12 = 37/37** |
@@ -537,7 +537,7 @@ until the remaining evidence has been reviewed.
 **Current verification record** (the previous 103-fixture snapshot is historical):
 
 - Source branch `audit/java-semantic-proof-20261116` at the latest PR head.
-- [Successful Java semantic CI run 44025333667](https://github.com/backbencher-hq/backbencher-brain/actions/runs/44025333667) on commit `bc9fdd80faa862fb7ac3d46a242671e5d26f4f6c`:
+- [Successful Java semantic CI run 44025333667](https://github.com/backbencher-hq/backbencher-brain/actions/runs/44025333667) on commit `9a5cbc853620f42da06be89fac365df694b0d7a8`:
   **104/104 Java fixtures**; pre-fix analyzer **94 pass, 10 fail** (each of
   ten named regressions asserted); existing compiler oracles 12/12 and 13/13,
   semantic oracle **15/15**, total **40/40**; TypeScript typecheck PASS.

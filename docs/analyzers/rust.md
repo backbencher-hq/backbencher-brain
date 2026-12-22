@@ -286,7 +286,7 @@ post-loop is one pass over the symbol list. No O(n²) or per-symbol O(n) scans.
   had not followed two contract changes and three emitters. Every one of the 26
   disagreements was re-diagnosed individually: **0 were analyzer defects.**
   The 5 false negatives were 4 impl-symbol rows still naming the container
-  `<Type>` (the shipped surface is `<Type>::r#impl`, M60-C / `f7778c7ad`,
+  `<Type>` (the shipped surface is `<Type>::r#impl`, M60-C / `fbc138d28`,
   measured at 1,375 symbols + 35 `contains` targets) and 1 calls row still
   targeting the bare `new`. Of the 21 false positives, 13 were `imports` /
   `exports` relationships the R3 emitters (2026-10-23) publish while the 2026
@@ -587,7 +587,7 @@ at HEAD, and this is the correction rather than a silent edit:
    which is **not an object in this repository** (`git cat-file -t d52c665be`
    → `fatal`). The shipped analyzer hashes `c4e5afbb…`. And the "only later
    changes were refusal counters and a derive line-index correction" note
-   omits `f7778c7ad`, which renamed every impl container symbol
+   omits `fbc138d28`, which renamed every impl container symbol
    `<Type>::impl` → `<Type>::r#impl` — a name-surface change the M60-C gate
    measured at 1,375 symbols + 35 `contains` targets, not a counter-only edit.
 3. **The arm is reproducible but not identical.** Thirteen types are

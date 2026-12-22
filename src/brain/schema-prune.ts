@@ -31,8 +31,8 @@ export interface PruneTarget {
 }
 
 export const PRUNABLE_COLUMNS: PruneTarget[] = [
-  { table: "brain_file", column: "indexed_at", removedIn: "949fba9f2" },
-  { table: "brain_import", column: "is_dynamic", removedIn: "949fba9f2" },
+  { table: "brain_file", column: "indexed_at", removedIn: "cf394837e" },
+  { table: "brain_import", column: "is_dynamic", removedIn: "cf394837e" },
 ]
 
 export interface PruneFinding {

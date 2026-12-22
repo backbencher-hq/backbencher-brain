@@ -38,7 +38,7 @@ try {
   check("bb_ask file count branch returns count", /\d+ files/.test(statFiles.answer))
 
   // "handleRequest" IS A SYMBOL NAME IN THIS FIXTURE, so the exact-name route answers it
-  // (commit 9d14047db) and reports `indexed`: the identity comes straight from
+  // (commit 7d51cfce8) and reports `indexed`: the identity comes straight from
   // `brain_symbol.name`, which is the taxonomy's `indexed` class ("directly persisted from
   // source, AST, schema or relationship data", docs/M10-EVIDENCE-GOVERNANCE.md) and the
   // documented behaviour ("exact name lookup, not a similarity claim", docs/BB_ASK.md).

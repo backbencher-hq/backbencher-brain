@@ -43,7 +43,7 @@ is that sample shape, not the population rate.
 
 Strategy 1 (`r1-qualified-name`) JOINs `target_external = _res_qname.qualified_name` against a
 PROJECT-WIDE table. For any symbol whose qualified name is its own name, that matches a **bare
-leaf with no file scoping**. Measured, then fixed in `9e5b96e3a` and `5b134e6b8`:
+leaf with no file scoping**. Measured, then fixed in `4faf9fce2` and `b60262e3f`:
 
 | store | r1 bare+cross | withdrawn |
 |---|---:|---:|

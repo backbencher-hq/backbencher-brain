@@ -1,6 +1,6 @@
 # ISSUE-05 — `test_mapping` reports `session.New:155` as tested by unrelated `caplets/` + `js/` tests at 0.85 (leaf-name resolution artifact)
 
-- **Lane:** `go-testintel` · **Task:** task-5 · **Product:** `backbencher-brain` HEAD `be4c0ef25` · **bb:** 0.1.6
+- **Lane:** `go-testintel` · **Task:** task-5 · **Product:** `backbencher-brain` HEAD `9281e9b07` · **bb:** 0.1.6
 - **Date:** 2026-11-18 · **Specimen:** `<corpus-root>/bettercap` (projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`, 1973 files / 55,785 symbols)
 - **Read-only campaign:** no source edits, no reindex of bettercap, no writes to bettercap. Repro of record: `evidence/go-testintel/05-mapping-session-fp.json` (145,969 B, exit 0, 3.7 s).
 

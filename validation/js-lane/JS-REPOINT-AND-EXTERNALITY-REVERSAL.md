@@ -58,7 +58,7 @@ they are the same corpus (7,004 common files, 4 rebuild-only, 0 fleet-only, matc
 
 ---
 
-## B. THE 1,744 IMPORTS FIX (`733a47773`) — STILL NOT APPLIED TO THE STORE
+## B. THE 1,744 IMPORTS FIX (`90f199b7a`) — STILL NOT APPLIED TO THE STORE
 
 The fix is committed and **verified present in the compiled `dist`**
 (`dist/chunk-SHDG4G4D.js` contains the `if (!fileId && !isDefault && er.src)` branch), so a `--post`
@@ -159,7 +159,7 @@ Precaution taken before attempting it, per the standing rule: `sqlite3 .backup` 
 | item | state |
 |---|---|
 | instrument repoint | **NOT DONE — sent to lead as the exact diff in §A** |
-| `--post` applying `733a47773` | **BLOCKED by the lock**; refused cleanly, store untouched |
+| `--post` applying `90f199b7a` | **BLOCKED by the lock**; refused cleanly, store untouched |
 | declared-externality pass | **NOT STARTED, and now shown to be the wrong fix** (§C) |
 | workspace resolver | **PROPOSED, not started** (§C.4) |
 

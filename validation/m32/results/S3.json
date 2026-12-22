@@ -2,7 +2,7 @@
   "status": "verified",
   "milestone": "M32",
   "issue": "S3",
-  "currentCommit": "ec9b3e634f24475199797a38ff34918b43af1a9d",
+  "currentCommit": "4a5d473fc6f99f4d780745230478267b08fa9017",
   "verifierCommand": "npx tsx script/m32/verify-doctor-fix.ts",
   "evidenceFile": "S3.json",
   "generatedAt": "2026-12-20T22:41:01.481Z",

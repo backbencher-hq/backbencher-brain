@@ -1,6 +1,6 @@
 # WAVE4 — HEALTH AND INSTRUMENTS: does the instrument's number mean what its label claims?
 
-Standing reviewer lane (task-31). Measured 2026-12-03 on branch `main` at HEAD `940d49824`.
+Standing reviewer lane (task-31). Measured 2026-12-03 on branch `main` at HEAD `7b6d4642b`.
 Working tree: `<corpus-root>/mcp/backbencher-brain`.
 
 Scope: **the HEALTH and INSTRUMENT surfaces** — `bb_health` (both doors), `bb_analyze mode=stats`,

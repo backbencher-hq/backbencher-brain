@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "commit": "b4701c2f26a3eceafab023473b4d6578112fed60",
+  "commit": "6fa9e68ded87092d4afbc3fff165c98e196e9017",
   "language": "dart",
   "raw": {
     "definition": {
@@ -365,7 +365,7 @@
   "status": "verified",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:20:23.886Z",
-    "contentSha256": "09ca7a6a6fc72c08bf09a33b0b8035c4c4be27ff5983c72e4431c01a321ff3f0"
+    "sealedAt": "2026-12-22T03:55:33.643Z",
+    "contentSha256": "f60e72081d3ab34daea505659c5164bc3eef69be3680648f88259f9de4f7d8f2"
   }
 }

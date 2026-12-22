@@ -352,4 +352,4 @@ change**. Verified end-to-end through the real analyzer: a 4-file probe now emit
 |---|---|
 | `src/ast/real-javascript-analyzer.ts` | `uses` member-expression arm publishes `javascriptUnresolvedReceiver` on untyped-receiver rows (host-global receivers excluded) |
 | `src/ast/premerge-js-analyzer.ts` | the same change, kept in lockstep |
-| `script/m14/axis-b-type-coverage.ts` | **committed by lead as a40b2292d** — scoped per language via `brain_file.language`, and reads `binding-policy-taxonomy.ts` instead of a hand-written prefix list. My finding; the committed fix is the lead's. |
+| `script/m14/axis-b-type-coverage.ts` | **committed by lead as bd18d26e5** — scoped per language via `brain_file.language`, and reads `binding-policy-taxonomy.ts` instead of a hand-written prefix list. My finding; the committed fix is the lead's. |

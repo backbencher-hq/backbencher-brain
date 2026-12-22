@@ -3,7 +3,7 @@
 Status: **GREEN — DONE.** P0-1 defect gate RED→GREEN, CP1 bettercap shape confirmed, the two CP1
 gate-slice regressions (R1/R2) fixed and re-verified: **all 6 slice gates exit 0**, `npx tsc --noEmit`
 exit 0/0 errors. This was the lane's last source edit. Task: `task-9`. Date: 2026-11-18. Baseline: HEAD
-`75448b029` (triage commit `be4c0ef25` archive used for pre-fix runs). bb 0.1.6.
+`6743236de` (triage commit `9281e9b07` archive used for pre-fix runs). bb 0.1.6.
 
 Charter inputs read: `docs/bb-bettercap-fix/FIX-CHARTER.md`, triage `findings/ISSUE-01-unsafe-refactor.md`,
 `PLAN.md` §2. Bettercap: read-only, `dryRun:true` only, never reindexed.
@@ -85,7 +85,7 @@ BB_DATA_DIR=$PWD/.tools/triage-fix/edit-safety/bb-data npx tsx script/m71/verify
 
 | run | tree | result | evidence |
 |---|---|---|---|
-| genuine pre-fix RED | archived triage commit `be4c0ef25` (`git archive` → `.tools/triage-fix/edit-safety/pre-fix`, read-only) | **6 passed, 8 failed, exit 1** | `evidence/…/03-gate-RED-prefix-tree.txt` |
+| genuine pre-fix RED | archived triage commit `9281e9b07` (`git archive` → `.tools/triage-fix/edit-safety/pre-fix`, read-only) | **6 passed, 8 failed, exit 1** | `evidence/…/03-gate-RED-prefix-tree.txt` |
 | GREEN | current working tree | **23 passed, 0 failed, exit 0** | `evidence/…/02-gate-GREEN.txt` |
 
 Pre-fix RED (all target causes fail, controls pass):
@@ -198,7 +198,7 @@ Evidence: pre-R1/R2 slice `05-*`; baseline pre-fix gates `06-*`; post-fix slice 
 |---|---|
 | `01-gate-RED.txt` | RED gate run on pre-fix working tree (6 failures) — original capture |
 | `02-gate-GREEN.txt` | GREEN gate run on fixed tree (23 passed, 0 failed, exit 0) |
-| `03-gate-RED-prefix-tree.txt` | genuine pre-fix RED from archived `be4c0ef25` tree (8 failures incl. G7 compile verdict `undefined: modules.LoadModules`) |
+| `03-gate-RED-prefix-tree.txt` | genuine pre-fix RED from archived `9281e9b07` tree (8 failures incl. G7 compile verdict `undefined: modules.LoadModules`) |
 | `04-bettercap-CP1-dryrun.json` (+`.err`) | REAL bettercap dry-run: 3 files / 3 sites, `main.go` planned, `verification` declared |
 | `05-m13-gate-summary.txt`, `05-script_*.txt` | CP1 gate slice raw outputs (includes the two regressions) |
 | `06-baseline-prefix-verify-edit-freshness.txt`, `06-baseline-prefix-verify-edit-crossfile.txt` | pre-fix baseline runs of the two red gates (both GREEN pre-fix → regressions attributable to this change set) |

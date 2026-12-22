@@ -2,7 +2,7 @@
  "instrument": "script/m14/python-type-census.ts",
  "corpus": {
   "view": {
-   "head": "6351091d3691742cb32cb895767b3d2a39042cb8",
+   "head": "226ab0271952327dae4269a405e7f00985827208",
    "analyzer": "48c8a003ee4837336f94aba420b02d941a221126",
    "grammarWasm": "wasm/tree-sitter-python.wasm",
    "grammarSha256": "16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47",

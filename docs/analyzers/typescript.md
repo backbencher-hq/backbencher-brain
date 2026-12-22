@@ -436,7 +436,7 @@ The history, in the order it happened:
    M12.09 regex-free rewrite; five stragglers removed 2026-09-27;
 2. three more survived and were removed 2026-11-03, all in the `part_of` path (file-stem suffix
    strip, reference-directive unwrap, quote trim);
-3. **Release 0.1.4 (commit `f5325a909`, 2026-11-14) reintroduced FOUR** — `isArrayIndex`
+3. **Release 0.1.4 (commit `6568899d7`, 2026-11-14) reintroduced FOUR** — `isArrayIndex`
    (`/^(0|[1-9]\d*)$/`), `literalKey`'s number test (`/^\d+$/`), and TWO copies of the string-literal
    test (`/^(['"])([^\\\r\n]*)\1$/`) in the container/loop alias work — while this page still said
    "0, and the claim is now true"; the lane's own `ts-no-regex-count.ts` and the fleet

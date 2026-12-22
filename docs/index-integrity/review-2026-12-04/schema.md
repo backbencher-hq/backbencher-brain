@@ -4,7 +4,7 @@ STATUS: COMPLETE
 
 Store reviewed: `file:<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro&immutable=1` (read-only).
 DDL sources of truth: `src/brain/schema-ddl.ts` (1,238 lines), `src/brain/brain.sql.ts` (455 lines).
-Indexed commit: `7306597d6` ("scala: the whole-population arm…", 2026-12-04 17:02 -0500), which is **the HEAD** — `git diff 7306597d..HEAD` is empty for `pool-worker.ts` and `parallel-indexer.ts`.
+Indexed commit: `b9c52b002` ("scala: the whole-population arm…", 2026-12-04 17:02 -0500), which is **the HEAD** — `git diff b9c52b00..HEAD` is empty for `pool-worker.ts` and `parallel-indexer.ts`.
 
 ## 1. Verdict
 
@@ -297,9 +297,9 @@ The design is real: `carriesSnippet()` (pool-worker.ts:1531) admits `function, c
 
 The measurement says that claim is FALSE for some of those bodies, and content search is where it shows. Content search matches on `name LIKE ? OR qualified_name LIKE ? OR docstring LIKE ? OR source_text LIKE ?` (content-search.ts:449-455 bounded path, :347 classic path). A symbol whose kind is excluded has NULL `source_text`, so **every word that appears only inside that symbol's body is unreachable**, even though the word is genuinely in the file and genuinely describes the system.
 
-MEASURED on four tokens, each verified present in the source tree at the indexed commit `7306597d`, each living ONLY inside a `constant` array initialiser, each returning **0 rows** from the exact content-search predicate:
+MEASURED on four tokens, each verified present in the source tree at the indexed commit `b9c52b00`, each living ONLY inside a `constant` array initialiser, each returning **0 rows** from the exact content-search predicate:
 
-| token | the constant it lives in (line at 7306597d:src/ast/…) | content-search rows |
+| token | the constant it lives in (line at b9c52b00:src/ast/…) | content-search rows |
 |---|---|---|
 | `CompletableFuture` | `JAVA_STDLIB_TYPES`, engine.ts:2615 | **0** |
 | `itertools` | `PYTHON_STDLIB_TYPES`, engine.ts:2622 | **0** |
@@ -436,7 +436,7 @@ Severity: **HIGH** = a documented capability returns wrong or empty answers; **M
 
 | id | where | what is wrong | measurement | severity |
 |---|---|---|---|---|
-| **SC-1** | `src/ast/pool-worker.ts:1495-1537` (`SNIPPET_KINDS` / `carriesSnippet`) | `property`/`constant`/`variable`/`enum_member`/`module` bodies are never stored, and content search has no other field that can reach a word inside them. A word that exists only in a literal initialiser is unreachable by every retrieval path. | 4 tokens verified present at `7306597d` and each returning **0** rows from the exact content predicate (`CompletableFuture`, `itertools`, `plaintext`, `tree-sitter-matlab.wasm`); 2 function-body controls return 5 and 12. `source_text` 44,448/217,481. | **HIGH** |
+| **SC-1** | `src/ast/pool-worker.ts:1495-1537` (`SNIPPET_KINDS` / `carriesSnippet`) | `property`/`constant`/`variable`/`enum_member`/`module` bodies are never stored, and content search has no other field that can reach a word inside them. A word that exists only in a literal initialiser is unreachable by every retrieval path. | 4 tokens verified present at `b9c52b00` and each returning **0** rows from the exact content predicate (`CompletableFuture`, `itertools`, `plaintext`, `tree-sitter-matlab.wasm`); 2 function-body controls return 5 and 12. `source_text` 44,448/217,481. | **HIGH** |
 | **SC-2** | `parallel-indexer.ts:5681` (bound) but analyzers emit nothing | `docstring` promised by 4 doc pages, populated on 89 of 217,481 rows (0.04%). TS (60% of corpus) and Python (41 rows) extract essentially nothing. | 89 rows; python 41, graphql 18, yaml 16, r 11, solidity 3. | **HIGH** |
 | **SC-3** | `pool-worker.ts:1934-1937` + `parallel-indexer.ts:5661-5663` | `is_override` 7, `is_getter` 2, `is_setter` 0 of 217,481. The store is correctly wired; the analyzers do not emit the keys on real code, and only Dart emits getter/setter at all. | 9 rows total, all fixtures (`fixtures/wave2-symbol-cols/*`, `script/m14/tmp/csdeep19-*.cs`); 0 in `src/`. | **HIGH** |
 | **SC-4** | `parallel-indexer.ts:5702` bound; producers publish | `is_declaration` = 3 of 217,481. The declaration/definition tie-breaker in `import-resolution.ts:639/1294` never fires. | 3 rows: 2 `.c` drafts + 1 rust fixture. | **MED** |

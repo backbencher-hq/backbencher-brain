@@ -40,8 +40,8 @@ made in this checkout silently reformatted its **staged** files to decorated sty
 | `script/bench/lib/profile.ts` | 0 | **85** — NOT repaired, another lane's file |
 | `script/bench/replay-anchor.ts` | 3 | **213** — NOT repaired, another lane's file |
 
-The TypeScript analyzer's reformat entered at `c53664ea8` (16:39), i.e. an **earlier** instance of the
-same hook; JavaScript's entered at my own commit `87dd8c98d` (21:47) before I noticed.
+The TypeScript analyzer's reformat entered at `69b6a28df` (16:39), i.e. an **earlier** instance of the
+same hook; JavaScript's entered at my own commit `82ecf3a4e` (21:47) before I noticed.
 
 ## The harm is not stylistic
 

@@ -43,7 +43,7 @@ establishing truth first; fix files get assigned after `PLAN.md` is reviewed.
 - Writes outside the workspace are sandbox-denied; a denied operation reports as
   `[sandbox: file access denied under <mode> mode]` (or an ENOENT on a directory create).
 
-- Product identity: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `be4c0ef25` — subject
+- Product identity: repo `<corpus-root>/mcp/backbencher-brain`, HEAD `9281e9b07` — subject
   `Release 0.1.6: five analyzers, one graph`; `bb --version` = 0.1.6; CLI entry `node bin/bb`
   (local dist build dated 2026-11-18 16:10). Record HEAD sha + `node bin/bb --version` + date in
   every finding.

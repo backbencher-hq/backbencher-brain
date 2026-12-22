@@ -3,7 +3,7 @@
   "tool": "bb_annotations",
   "gate": "read door",
   "status": "verified",
-  "currentCommit": "bf07c89866726208eac5ef0755b364fbe649ccc8",
+  "currentCommit": "77da5431a10de92481939c238a8dadd0a93ccd86",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_annotations/verify-read-door.ts",
   "generatedAt": "2026-12-13T09:10:50.000Z",
   "checks": 45,

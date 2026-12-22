@@ -1382,7 +1382,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // libspec (the CLJS `["dayjs" :as d]` form) is read above and never reaches this test.
         // CRITERION 5: NO REGEX. This guard was written as `/[\[\]\s]/.test(libName)`, and the lane's
         // own criterion forbids regex in this analyzer — it already has five literals removed for the
-        // same reason (ba215f8ab). `isPublishableName` performs EXACTLY this test as a character scan:
+        // same reason (ea1742a11). `isPublishableName` performs EXACTLY this test as a character scan:
         // it rejects whitespace and every reader-terminating character (which includes `[` and `]`),
         // and it is the function this lane trusts everywhere else a name's shape is in question. Reusing
         // it keeps ONE definition of "a name may not contain these characters" instead of two that can

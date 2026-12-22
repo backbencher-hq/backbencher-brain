@@ -5,7 +5,7 @@
   "negatives": {
     "planned": 6
   },
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "relevantInputsHash": "68eeb3a6af0aeb63c1a345ace53731df3317c63d",
   "verifierCommand": "npx tsx script/m29/verify-giant-repo.ts",
   "sourceFingerprint": "6a3d150919931a246c2fc9cd814a5c47842bf27498677efdc75af9547bbe6cb1",
@@ -22,13 +22,13 @@
   "evidenceFile": "R3-verify.json",
   "generatedAt": "2026-12-21T08:48:42.635Z",
   "details": [
-    "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD 70340d91",
+    "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD ce586ab5",
     "R2: relevant inputs unchanged since the evidence run: evidence=d6c2e204b484750be21a5d13121a0a3a4e9f007a vs current=68eeb3a6af0aeb63c1a345ace53731df3317c63d — re-run giant-repo-budget.ts --reuse to refresh",
     "R6: live probe skipped (no persistent index — run --index-only first): declared skip, not a silent pass"
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:48:42.636Z",
-    "contentSha256": "639dcea9239c6c9ec7688308dfc5176a5e7cfe1cd628b1bef7a58b40e0b5294a"
+    "sealedAt": "2026-12-22T03:55:33.589Z",
+    "contentSha256": "b04ad1e767ad3418098c9021485467969ef42d9441cdae68f07cf4d8778e827a"
   }
 }

@@ -47,22 +47,22 @@ cites for its fixes.
 
 | wave file | date | stated scope | stated status | defines (ids) | claims FIXED (commit) |
 |---|---|---|---|---|---|
-| `WAVE-STATE.md` | 2026-12-02 | durable "what is fixed / what is left" handoff; gates = only evidence | "D2/D3 single-denylist fix" landed; gates 38/38, tsc clean, selftest 50/50 | (re-states 22 ids owned elsewhere) | W1, W6, W19, D2/D3, D10 — cites 9a63d3bff, 479918cae, 411e342f5 |
-| `WAVE1-NEW-DEFECTS.md` | 2026-12-02/03 | analyzers + tools + scripts/docs hunt, *while* fixers work; 21 confirmed | all 21 dispositioned; W15 retracted, W5 sound | W1–W21 | W1,W2-4,W6,W7,W9–W14,W16–W21 (a0427e01f, a30de7027, b987af1d4) |
+| `WAVE-STATE.md` | 2026-12-02 | durable "what is fixed / what is left" handoff; gates = only evidence | "D2/D3 single-denylist fix" landed; gates 38/38, tsc clean, selftest 50/50 | (re-states 22 ids owned elsewhere) | W1, W6, W19, D2/D3, D10 — cites 520829157, c198842df, 9fdbef221 |
+| `WAVE1-NEW-DEFECTS.md` | 2026-12-02/03 | analyzers + tools + scripts/docs hunt, *while* fixers work; 21 confirmed | all 21 dispositioned; W15 retracted, W5 sound | W1–W21 | W1,W2-4,W6,W7,W9–W14,W16–W21 (db0d766ed, c451ed576, 1c2bfd9dd) |
 | `WAVE1-REVIEW-DOCS.md` | 2026-12-02 | reviewer `hunter-b`: dead code, outdated docs, gates that cannot fail | 16 ids filed | D1–D16 | none in-file (handed to ledger) |
-| `WAVE1-VERIFICATION.md` | 2026-12-02 | adversarial verifier `verifier-w1`, read-only | 33 ids adjudicated | (adjudicates A/B/C/D/E/F/G/H/K/L/R ids) | cites 9049a2158, bae6c7b41, bc0b68a5e |
-| `WAVE-2-PLAN.md` | 2026-12-03 | owner decisions: remove local vectors; cross-language real; ownership contract | plan only, no ids | — (RQ-1/2/3 source) | — (commit 631151bec is the plan commit) |
+| `WAVE1-VERIFICATION.md` | 2026-12-02 | adversarial verifier `verifier-w1`, read-only | 33 ids adjudicated | (adjudicates A/B/C/D/E/F/G/H/K/L/R ids) | cites 86d1f5d18, a7ceb0a37, 91cc592e0 |
+| `WAVE-2-PLAN.md` | 2026-12-03 | owner decisions: remove local vectors; cross-language real; ownership contract | plan only, no ids | — (RQ-1/2/3 source) | — (commit 69cb4343e is the plan commit) |
 | `WAVE-2-TABLES.md` | 2026-12-03 | the five empty tables | measured; `brain_query_cache` removed | — | none (table-removal, no id) |
-| `WAVE-2-SYMBOL-COLUMNS.md` | 2026-12-03 | symbol column repair | **"partial, measured"** | — | cites 0752dba34, dfef04d22, f2b0f59f1, f70827f92 |
+| `WAVE-2-SYMBOL-COLUMNS.md` | 2026-12-03 | symbol column repair | **"partial, measured"** | — | cites fd96709ba, 3d172de44, 9b0bdb2ff, 1f00177cb |
 | `WAVE-2-LEAD-AUDIT.md` | 2026-12-03 | lead's independent post-`--force` audit | improvements + 1 regression (W1 violations 0→54) | — | `is_cross_language` 2→**18**, local vectors 367→**0**, super_types→135, api_contract_path→38 |
-| `WAVE3-NEW-DEFECTS.md` | 2026-12-03 | standing review: tools, test gates, docs contradicting code | **5 rows, 5 FIXED** | W22–W26 | W22,W23,W24,W25,W26 (229adbf78, cfd6fbf5d, 027d71288, b987af1d4-for-W14) |
-| `WAVE4-ANALYZERS.md` | 2026-12-03 | analyzers/extraction hunt at HEAD 55cb21a4f | rows REAL | (A-ids colliding with ledger A1–A3 — see §3) | cites 55cb21a4f, 8bda1014d, d1b58926f |
+| `WAVE3-NEW-DEFECTS.md` | 2026-12-03 | standing review: tools, test gates, docs contradicting code | **5 rows, 5 FIXED** | W22–W26 | W22,W23,W24,W25,W26 (e76bcfc28, 89e8967be, 37a666441, 1c2bfd9dd-for-W14) |
+| `WAVE4-ANALYZERS.md` | 2026-12-03 | analyzers/extraction hunt at HEAD c9441121a | rows REAL | (A-ids colliding with ledger A1–A3 — see §3) | cites c9441121a, 603788cb3, eaa5bcc0b |
 | `WAVE4-DOCS-DEADCODE.md` | 2026-12-03 | docs that cause defects + dead code | 13 rows REAL | A1–A4, B1–B6, C1–C3 | none — all REAL |
 | `WAVE4-HEALTH-INSTRUMENTS.md` | 2026-12-03 | do instrument numbers mean what labels claim | 4 rows REAL | H-T1–H-T4 | none |
 | `WAVE4-QUERY-TOOLS.md` | 2026-12-03 | do the 4 query tools answer honestly | 6 rows | Q-T1–Q-T6 | none |
 | `WAVE4-SCRIPTS.md` | 2026-12-03 | every harness under `script/` **except m59** | 8 REAL + NOTE-1 | S1–S8, NOTE-1 | none |
 | `WAVE4-TEST-GATES.md` | 2026-12-03 | gates that cannot fail or are not wired | 10 rows (G-T1 REAL, G-T8/T9 sound) | G-T1–G-T10 | none |
-| `WAVE5-ANALYZERS.md` | 2026-12-04 | 50 analyzers + registries at e514ff9fe | 10 rows | AN-T1–AN-T10 | none in-file (ledger G2 carries 4 as FIXED) |
+| `WAVE5-ANALYZERS.md` | 2026-12-04 | 50 analyzers + registries at 731b84149 | 10 rows | AN-T1–AN-T10 | none in-file (ledger G2 carries 4 as FIXED) |
 | `WAVE5-DATABASE.md` | 2026-12-04 | schema-ddl, brain.sql, live DB | DB-T1..DB-T12 defined here | DB-T1,DB-T3,DB-T7–DB-T12 | none in-file (ledger rows FIXED) |
 | `WAVE5-DOCS.md` | 2026-12-04 | removed local-vector fallback + "numbers no instant had" | 14 rows | C1–C5 (**collide** with ledger C1–C5), DR-T1–DR-T9 | 1 row cites RQ-1/2 |
 | `WAVE5-ENGINE.md` | 2026-12-04 | retrieval engine declared facts vs emitting code | 8 rows | E-T1–E-T8 (**collides** with ledger E1–E9 namespace) | none |
@@ -70,9 +70,9 @@ cites for its fixes.
 | `WAVE5-GATES.md` | 2026-12-04 | new defects in the gates themselves | 6 GT-N rows + m59 census | GT-N1..GT-N8 (in-file census) | none — all REAL |
 | `WAVE5-INDEXER.md` | 2026-12-04 | owner span must enclose its child | 8 rows | IX-T1–IX-T8 | none in-file (ledger IX-T1..T5 FIXED) |
 | `CROSS-LANGUAGE-FIXTURE-ONLY.md` | 2026-12-03 21:22 | refutes the 18-edge claim | **all 18 are fixtures; real = 0** | — | none |
-| `T5-CROSS-LANGUAGE-VERDICT.md` | 2026-12-03 22:35 | why "878" is not an answer | RQ-3 verdict | — | cites 8bda1014d, 91ca1307b |
+| `T5-CROSS-LANGUAGE-VERDICT.md` | 2026-12-03 22:35 | why "878" is not an answer | RQ-3 verdict | — | cites 603788cb3, f8a4ce558 |
 | `FIXED-REAUDIT.md` | 2026-12-03/04 | do the ledger's 72 FIXED claims still hold | **59 HOLDS / 5 rate / 6 DIVERGES / 1 REFUTED / 1 SOUND** | re-audits 86 ledger ids | none new; withdraws I2 |
-| `REINDEX-MEASUREMENT.md` | 2026-12-04 | full `index --force` (7,477 files, 59m) before/after | fixes verified on live corpus | IX-T1..T5, DB-T3 | 6a5e46c6e, 1f3e748f2, b987af1d4, ecee12df1, b90774e2c |
+| `REINDEX-MEASUREMENT.md` | 2026-12-04 | full `index --force` (7,477 files, 59m) before/after | fixes verified on live corpus | IX-T1..T5, DB-T3 | 69210b3e6, af67ca981, 1c2bfd9dd, 21bc801b2, 63537cd0a |
 | `DEFECT-LEDGER.md` | 2026-12-01→04 | master ledger, departments A–R + Wave-5 rows | "131 lines / 128 distinct ids / 72 FIXED-starting" | **143 distinct ids** | 70 claimed FIXED |
 | `CAMPAIGN-STATE.md` | 2026-12-03 21:09 | durable handoff; the file a new session reads FIRST | "ACTIVE, not complete — the record is the blocker" | W14, W22–W26 (fixed list) | W14,W22,W23,W24,W25,W26 + 3 instrument commits |
 | `REQUESTS.md` | 2026-12-03 | the owner-request join, RQ-1..RQ-7 | 4 DONE, 2 PARTIAL, 1 IN FORCE | RQ-1..RQ-7 | — |
@@ -135,15 +135,15 @@ listed only where a file names one; "—" means the file claims FIXED without a 
 | W6 | bash `local` phantoms | FIXED | — | — |
 | W7 | `carriesSnippet` kind gate | REFUTED as filed / FIXED as real | — | — |
 | W8 | `calls` population stale | STALE (re-measured 463,461→457,302 live) | — | — |
-| W9–W13 | impact/patterns/health/search surface honesty | FIXED | a0427e01f (W13) | — |
-| W14 | orphan detector ranked `TaintAnalyzer` #1 | FIXED | b987af1d4 | — |
+| W9–W13 | impact/patterns/health/search surface honesty | FIXED | db0d766ed (W13) | — |
+| W14 | orphan detector ranked `TaintAnalyzer` #1 | FIXED | 1c2bfd9dd | — |
 | W15 | (filed defect) | **RETRACTED** false positive | — | — |
-| W16–W21 | stats/analyze/doc/vector/purge/caller-cap | FIXED | a30de7027 (W20) | — |
-| W22 | `exactCallers` pinned to `edgeLimit` | FIXED | 229adbf78 | — |
-| W23 | published `syntaxErrors 113` vs 115 recorded | FIXED | cfd6fbf5d | — |
-| W24 | gate green on a comment-only file | FIXED | 027d71288 | — |
-| W25 | `line_count` limitation string "non-blank" | FIXED | cfd6fbf5d | — |
-| W26 | `BB_ANALYZE.md:192` vs `:211` | FIXED | cfd6fbf5d | — |
+| W16–W21 | stats/analyze/doc/vector/purge/caller-cap | FIXED | c451ed576 (W20) | — |
+| W22 | `exactCallers` pinned to `edgeLimit` | FIXED | e76bcfc28 | — |
+| W23 | published `syntaxErrors 113` vs 115 recorded | FIXED | 89e8967be | — |
+| W24 | gate green on a comment-only file | FIXED | 37a666441 | — |
+| W25 | `line_count` limitation string "non-blank" | FIXED | 89e8967be | — |
+| W26 | `BB_ANALYZE.md:192` vs `:211` | FIXED | 89e8967be | — |
 | D2 | imports 0/10,672 resolved | FIXED | — | **HOLDS-RATE** |
 | D3 | `package_name` NULL on 21,945 | FIXED | — | **DIVERGES** |
 | C1 | `_res_best` ROW_NUMBER ~50 GB | FIXED | — | HOLDS |
@@ -151,23 +151,23 @@ listed only where a file names one; "—" means the file claims FIXED without a 
 | C3 | `bridge_mechanism` NULL on all | FIXED | — | HOLDS |
 | C6 | `_dt_best` unbounded window | FIXED | — | HOLDS |
 | C7 | no measured full-pass wall time | RESOLVED (537,982 ms) | — | — |
-| I1,I3,I4,I5,I7,I9,I10,I11,I12 | cross-language pass/phase/wiring | FIXED | 411e342f5 (I9), 8a5ad4b76 (I10) | all HOLDS |
+| I1,I3,I4,I5,I7,I9,I10,I11,I12 | cross-language pass/phase/wiring | FIXED | 9fdbef221 (I9), a220a37e6 (I10) | all HOLDS |
 | **I2** | cross-language evidence stamp | **REFUTED by FIXED-REAUDIT** — ledger still says FIXED | — | **REFUTED** |
-| K2,K3,K4,K8,K9,K10,K12,K16,K17,K18–K21 | indexer resolution/crash/identity | FIXED | 9049a2158, a575fe3d5, 9348871ae, c5b9f948e, f07c4f019 | HOLDS |
-| L1,L2,L4,L5,L7,L8,L11 | instrument fixes | FIXED | f28426a1c (L8) | HOLDS |
-| R2,R4,R5,R6,R7,R9 | reviewer-1 order/crash classes | FIXED | a575fe3d5, d0b1db858, c5b9f948e | HOLDS |
-| A2 | evidence-path symbols | CLOSED — rule verified (0/7,311), store residue pending purge | fde11dfd1 | — |
-| A4 | 64 parse errors double-stored | FIXED | 9f6d29049 | **DIVERGES** |
+| K2,K3,K4,K8,K9,K10,K12,K16,K17,K18–K21 | indexer resolution/crash/identity | FIXED | 86d1f5d18, 07641e95c, 3338fadaa, 1eea3b85f, 30fef167f | HOLDS |
+| L1,L2,L4,L5,L7,L8,L11 | instrument fixes | FIXED | 43e1f08a5 (L8) | HOLDS |
+| R2,R4,R5,R6,R7,R9 | reviewer-1 order/crash classes | FIXED | 07641e95c, aade43d5f, 1eea3b85f | HOLDS |
+| A2 | evidence-path symbols | CLOSED — rule verified (0/7,311), store residue pending purge | 8b9d6818c | — |
+| A4 | 64 parse errors double-stored | FIXED | 181aa944f | **DIVERGES** |
 | E4,E5 | embedding queue / drop counter | RESOLVED / FIXED | — | E5 HOLDS |
 | F1 | `inferredAt` frozen | FIXED | — | **DIVERGES** |
 | F2,F3,F4 | enrichment distribution/criticality/one_of | FIXED | — | HOLDS / HOLDS-RATE |
-| G5,G6,G7,G10,G11 | classifier/metadata/perf/circular | FIXED/RESOLVED | 838518c4d, 502ba67a4, f51cf541c | HOLDS |
-| DB-T1 | `is_override/getter/setter` NULL on all | FIXED | 0ffd388f4 | — |
-| DB-T3 | 436 dangling `resolved_symbol_id` | FIXED (writer; **436 live rows NOT repaired**) | ecee12df1 | — |
-| DB-T7 | `dependency_metrics.external` literal 0 | FIXED | e2fe5b7d1 | — |
-| DB-T8 | duplicate 13.6 MB index | FIXED | 4d225c52c | — |
-| DB-T10 | status row certifies stale counts | FIXED | b90774e2c | — |
-| DB-T11 | run history appended twice | FIXED | a115efd9e | — |
+| G5,G6,G7,G10,G11 | classifier/metadata/perf/circular | FIXED/RESOLVED | d36389bdb, 5f2cffc25, 71c60a2c2 | HOLDS |
+| DB-T1 | `is_override/getter/setter` NULL on all | FIXED | ee527a6ea | — |
+| DB-T3 | 436 dangling `resolved_symbol_id` | FIXED (writer; **436 live rows NOT repaired**) | 21bc801b2 | — |
+| DB-T7 | `dependency_metrics.external` literal 0 | FIXED | b7275f1dc | — |
+| DB-T8 | duplicate 13.6 MB index | FIXED | 8a896598b | — |
+| DB-T10 | status row certifies stale counts | FIXED | 63537cd0a | — |
+| DB-T11 | run history appended twice | FIXED | c32454465 | — |
 
 ### 3c. CONTESTED — claimed FIXED in the ledger, still REAL in the wave that found it
 
@@ -179,14 +179,14 @@ opens the ledger concludes it is closed, with nothing on disk saying which is cu
 | id | wave file says (REAL) | ledger says (FIXED) | truth as measured here |
 |---|---|---|---|
 | `A1` | `WAVE4-DOCS-DEADCODE.md:20` — a **different A1** (docs/`bb index --incremental` nonexistent flag) | `DEFECT-LEDGER.md:17` — scope/.bbignore A1, FIXED | **id collision, not a real contradiction** (§3e) |
-| `AN-T1` | `WAVE5-ANALYZERS.md:29` REAL | `:787` FIXED `ac4d5bf80` | resolved by ledger; wave file stale → **ledger is right** |
+| `AN-T1` | `WAVE5-ANALYZERS.md:29` REAL | `:787` FIXED `000ac2945` | resolved by ledger; wave file stale → **ledger is right** |
 | `B2` | `WAVE4-DOCS-DEADCODE.md:59` REAL | `:28` FIXED | **id collision** (dead-code B2 ≠ search B2) |
 | `B3` | `WAVE4-DOCS-DEADCODE.md:60` REAL | `:29` FIXED | **id collision** |
-| `DR-T1` | `WAVE5-DOCS.md:67` REAL | `:798` FIXED `60a6b2062`+`fe2393668` | grep-verified: both commits exist, tombstone text is live → **ledger is right, wave file stale** |
-| `E-T1` | `WAVE5-ENGINE.md:74` REAL (latent) | `:792` FIXED `6a8bf88c7` | "latent — no production caller" survives either way; **ledger is right** |
-| `IX-T1` | `WAVE5-INDEXER.md:40` REAL | `:784` FIXED `6a5e46c6e` | **ledger is right**; REINDEX-MEASUREMENT confirms 15,293→6 |
-| `IX-T2` | `WAVE5-INDEXER.md:41` REAL | `:785` FIXED `6a5e46c6e` | **ledger is right**; 12→6 cycles |
-| `IX-T4` | `WAVE5-INDEXER.md:43` REAL (narrowed) | `:786` FIXED `1f3e748f2` | **ledger is right**; bodies-mid-token 1,839→0 |
+| `DR-T1` | `WAVE5-DOCS.md:67` REAL | `:798` FIXED `133e2999b`+`e83526d63` | grep-verified: both commits exist, tombstone text is live → **ledger is right, wave file stale** |
+| `E-T1` | `WAVE5-ENGINE.md:74` REAL (latent) | `:792` FIXED `7cb5e1185` | "latent — no production caller" survives either way; **ledger is right** |
+| `IX-T1` | `WAVE5-INDEXER.md:40` REAL | `:784` FIXED `69210b3e6` | **ledger is right**; REINDEX-MEASUREMENT confirms 15,293→6 |
+| `IX-T2` | `WAVE5-INDEXER.md:41` REAL | `:785` FIXED `69210b3e6` | **ledger is right**; 12→6 cycles |
+| `IX-T4` | `WAVE5-INDEXER.md:43` REAL (narrowed) | `:786` FIXED `af67ca981` | **ledger is right**; bodies-mid-token 1,839→0 |
 
 **Verdict on the 9:** 3 are id collisions (not defects in the record's truth, defects in its
 naming) and 6 are **stale wave files whose defects are genuinely fixed**. The dangerous direction
@@ -198,7 +198,7 @@ for a defect that is closed**, so the record over-reports open work.
 
 | id | file:line | what is still open |
 |---|---|---|
-| `A4` | `WAVE4-DOCS-DEADCODE.md:23` | `src/cli/index.ts:1617` still advertises "the 12-point index integrity check". **Confirmed live: `dist/chunk-I7QBENGI.js` still contains `12-point`.** ledger row A4 is a *different* A4 (parse errors) and is FIXED `9f6d29049`. |
+| `A4` | `WAVE4-DOCS-DEADCODE.md:23` | `src/cli/index.ts:1617` still advertises "the 12-point index integrity check". **Confirmed live: `dist/chunk-I7QBENGI.js` still contains `12-point`.** ledger row A4 is a *different* A4 (parse errors) and is FIXED `181aa944f`. |
 | `AN-T2,3,5,6,7,9,10` | `WAVE5-ANALYZERS.md:30,31,33,34,35,37,38` | 7 analyzer defects, no commit, no ledger row |
 | `B4` | `WAVE4-DOCS-DEADCODE.md:61` | dead-code finding, no ledger row |
 | `DR-T3,4,8,9` | `WAVE5-DOCS.md:69,70,81,82` | 4 doc-truth defects still REAL |
@@ -235,8 +235,8 @@ Every row below was re-run this turn. Commands are read-only (`sqlite3 mode=ro&i
 | **T3** | "`request` column absent — `grep '\| request \|'` = 0 across all 3 ledgers" | **DONE.** `grep -c "\| request \|"`: `DEFECT-LEDGER.md` **15**, `WAVE1-NEW-DEFECTS.md` **5**, `WAVE3-NEW-DEFECTS.md` **5**. (WAVE3's 5 hits are `\| request \| **—** \|` per-defect metadata lines, not table headers — the W22–W26 tables have no id/status/request table at all.) | grep counts | **DONE as a column, DECORATIVE as a rule** — see §6. |
 | **T4** | "1,182 vs 1,186 vs 1,191 unresolved relative imports — four candidate values, none reconciled" | **NOT DONE, and the candidates are all wrong.** Live `brain_import` = **32,978** rows; `import_path LIKE './%' OR LIKE '../%'` = **10,686**; the looser `LIKE '%./%' OR LIKE '../%'` = **10,687**. None of 1,182 / 1,186 / 1,187 / 1,191 is reproducible from the live store. Those figures were a *candidate* count at an older population (the denominator itself has since moved 783,725→775,926 edges). | sqlite3 counts above | **NOT DONE.** The unresolved list should be re-derived or, better, deleted: the figure is no longer load-bearing because `CROSS-LANGUAGE-FIXTURE-ONLY.md:112` already rules **"must not be quoted as a denominator"**. |
 | **T5** | "RQ-3 cross-language 18 of 1,191 real hand-offs" | **FALSE, both halves.** Live `is_cross_language=1` = **20** (not 18). Path class of those 20: `src/` **2**, `docs/` **2**, `script/` **10**, `test/` **2**, `validation/` **6** — so **real product hand-offs from `src/` = 2, not 0 and not 18**, and 18 of 20 sit in the fixture/evidence population. `bridge_mechanism`: subprocess 14, http-contract 2, import-path 2, generated-code 1, ffi 1. The 1,191 denominator is withdrawn by the record's own verdict. | sqlite3 join on `brain_file.relative_path` | **NOT DONE, and the stated number is now wrong in three ways** (18→20, denominator withdrawn, "0 real" is actually 2 in `src/`). |
-| **T6** | "m59 8 pre-existing failures — measured identical at HEAD, not regressions; done = 24/24" | **NOT DONE, but the stated count is stale.** The gate that has 24 checks is `script/m59/verify-call-cap-honesty.ts`, and it is **22/24, exit 1** — i.e. **2 failures, not 8**. The two: `fixture: the default-filter check is non-vacuous` and `raiseable: edgeLimit=1000 returns EVERY site`. `GT-N2`'s two RED m59 gates are now **GREEN**: `verify-865-metadata-survival` **12/12 exit 0**, `verify-868-js-oracle-decorator` **5/5 exit 0** (commit `5a3d8fe90` landed). | ran all three this turn | **NOT DONE** (2 real failures remain) — but the record's "8" and `WAVE5-GATES.md:105`'s "passes, 22/24; the known 2" disagree about *which* number is the known gap. |
-| **T7** | "artifact staleness — parity gate only WARNED; ENFORCED `940d49824`, wired into `npm run verify`" | **DONE as wiring, and the gate is currently FAILING.** `script/verify-engine-dist-parity.ts` is a real `check(...)` (the old WARN branch is gone, `:90` comments it), it is segment **40 of 379** in `npm run verify`, and it exits **1** right now: `11/12 checks`, `dist=2026-12-04T06:16:50Z newest-src=2026-12-05T02:34:19Z delta=73049s`. That is the gate **working** — it caught that `dist/` is 20 hours stale and `bin/bb` ships the old bundle. | ran the gate | **DONE** (mechanism), **RED right now** (state). This is the only TODO whose done-condition is satisfied *and* verified to fail correctly. |
+| **T6** | "m59 8 pre-existing failures — measured identical at HEAD, not regressions; done = 24/24" | **NOT DONE, but the stated count is stale.** The gate that has 24 checks is `script/m59/verify-call-cap-honesty.ts`, and it is **22/24, exit 1** — i.e. **2 failures, not 8**. The two: `fixture: the default-filter check is non-vacuous` and `raiseable: edgeLimit=1000 returns EVERY site`. `GT-N2`'s two RED m59 gates are now **GREEN**: `verify-865-metadata-survival` **12/12 exit 0**, `verify-868-js-oracle-decorator` **5/5 exit 0** (commit `a36e151b9` landed). | ran all three this turn | **NOT DONE** (2 real failures remain) — but the record's "8" and `WAVE5-GATES.md:105`'s "passes, 22/24; the known 2" disagree about *which* number is the known gap. |
+| **T7** | "artifact staleness — parity gate only WARNED; ENFORCED `7b6d4642b`, wired into `npm run verify`" | **DONE as wiring, and the gate is currently FAILING.** `script/verify-engine-dist-parity.ts` is a real `check(...)` (the old WARN branch is gone, `:90` comments it), it is segment **40 of 379** in `npm run verify`, and it exits **1** right now: `11/12 checks`, `dist=2026-12-04T06:16:50Z newest-src=2026-12-05T02:34:19Z delta=73049s`. That is the gate **working** — it caught that `dist/` is 20 hours stale and `bin/bb` ships the old bundle. | ran the gate | **DONE** (mechanism), **RED right now** (state). This is the only TODO whose done-condition is satisfied *and* verified to fail correctly. |
 
 ---
 
@@ -331,7 +331,7 @@ master**. Wave-4/5 lanes wrote to their own files and never appended.
 
 The file a fresh session is told to read **first** (`:1-4`) says, 19 lines apart:
 
-- `:34` — `context` populated **535,621 of 783,725 = 68.34%** · **"✅ FIXED `8bda1014d`"**
+- `:34` — `context` populated **535,621 of 783,725 = 68.34%** · **"✅ FIXED `603788cb3`"**
 - `:44` — `context` looks like "a why per edge" · actually **"0 of 783,725 — no writer exists at all"**
 - `:53` — **"`context` = 0.00% … the column that carries the why is empty on all 783,725 edges"**
 - `:56` — **"It is not a record defect. It is product work."** → but `:88` T1 lists it as an open TODO
@@ -372,9 +372,9 @@ record has no doc-truth register.
 | **DT-8** | `docs/index-integrity/CAMPAIGN-STATE.md:35` | `confidence` = 0.9 on **459,735 of 463,461 calls = 99.20%** | Live: 0.9 is **466,342 of 775,926 edges = 60.1%**; 1.0 is **205,416 (26.5%)**. The doc's denominator `calls` = 463,461 no longer matches the live calls count **457,302** — and it compares a *calls* numerator against an *all-edge* store. |
 | **DT-9** | `docs/index-integrity/CAMPAIGN-STATE.md:27` | vectors **215,282 = 99.8873%** (243 uncovered) | Live `brain_semantic_embedding` = **30,508 rows total**: **10,373** dense provider (`nvidia/nemotron-3.5-embed-8b`, 4096-dim) + **20,135** `tfidf-v1` sparse. Deny-vector coverage against 217,481 symbols is **4.8% dense / 14.0% any**. **99.8873% is not a number the live store holds under any denominator.** |
 | **DT-10** | `docs/index-integrity/CAMPAIGN-STATE.md:37` + `REQUESTS.md:26` | `is_cross_language=1` = **18 of 783,725**; *"0 real product hand-offs"* | Live = **20**. Path class: `src/` **2**, `docs/` **2**, `script/` **10**, `test/` **2**, `validation/` **6**. So **2 real product hand-offs exist** — the doc's "0" is *pessimistically* wrong. `REQUESTS.md`'s denominator **1,191** is withdrawn by `CROSS-LANGUAGE-FIXTURE-ONLY.md:112` in the same directory. |
-| **DT-11** | `docs/index-integrity/CAMPAIGN-STATE.md:92` | *"RQ-3 cross-language 18 of 1,191 real hand-offs"* | Already filed as `DR-T7` (`WAVE5-DOCS.md:80`) and **still unfixed**. The refuting verdict landed 85 minutes *after* this line (`699b82c3e` 21:25 vs `1944d37ee` 21:11) and the line was never updated. Both numbers are wrong (DT-10). |
+| **DT-11** | `docs/index-integrity/CAMPAIGN-STATE.md:92` | *"RQ-3 cross-language 18 of 1,191 real hand-offs"* | Already filed as `DR-T7` (`WAVE5-DOCS.md:80`) and **still unfixed**. The refuting verdict landed 85 minutes *after* this line (`2fbfc771c` 21:25 vs `b03459444` 21:11) and the line was never updated. Both numbers are wrong (DT-10). |
 | **DT-12** | `docs/index-integrity/CAMPAIGN-STATE.md:28-30` | `is_declaration=1` = 3 · `docstring` = 89 · `super_types` = 135 | Live: is_declaration **3** ✓, docstring **89** ✓, super_types **136** (off by 1, minor) — but the **table is cited as evidence of health** while ledger `E1`/`E2` record these as **CONFIRMED, NOT FIXED** defects (89 docstrings = 0.041%; is_declaration on 3 of 217,481). **A sound number presented with the opposite sign.** |
-| **DT-13** | `docs/index-integrity/CAMPAIGN-STATE.md:32-33` | `has_syntax_errors=1` = 113 · `error_report NOT NULL` = 115 | Live: **114** and **116**. Both moved by exactly 1. W23's own fix commit `cfd6fbf5d` changed the published number; the CAMPAIGN-STATE table was never re-run. |
+| **DT-13** | `docs/index-integrity/CAMPAIGN-STATE.md:32-33` | `has_syntax_errors=1` = 113 · `error_report NOT NULL` = 115 | Live: **114** and **116**. Both moved by exactly 1. W23's own fix commit `89e8967be` changed the published number; the CAMPAIGN-STATE table was never re-run. |
 | **DT-14** | `docs/TROUBLESHOOTING.md:7,12` | *"`bb index --incremental`/`--changed` processes only changed files"* — the **first** remedy in the guide | **`--incremental` does not exist.** The `index` command declares only `--changed --force --no-setup --post --resume --skip-post-processing --verbose`. `grep '"--incremental"' src/` = **0**. A user following the #1 remedy gets an unknown-option error. Filed as `A1` in `WAVE4-DOCS-DEADCODE.md:20` and **still open**. |
 | **DT-15** | `docs/index-integrity/CAMPAIGN-STATE.md:91` (T4) | four candidate values **1,182 / 1,186 / 1,187 / 1,191** for unresolved relative imports | Live: `brain_import` = **32,978**; `'./' or '../'` = **10,686**; looser `'%./%'` = **10,687**. **None of the four candidates is reproducible.** The TODO is unresolvable as written and should be withdrawn, not solved. |
 | **DT-16** | `docs/index-integrity/CAMPAIGN-STATE.md:93` (T6) | *"m59 8 pre-existing failures … done = 24/24"* | Ran this turn: `verify-call-cap-honesty` = **22/24, exit 1** → **2 failures, not 8**. `verify-865-metadata-survival` = **12/12 exit 0** and `verify-868-js-oracle-decorator` = **5/5 exit 0** (both GREEN now). The "8" is a stale count of a population that changed. |

@@ -62,7 +62,7 @@ now**, and whichever verdict the lane records, the numbers travel with it.
 ## `extends` — 47 unresolved on this repo
 
 Same rule applies. The dump's first row is the shape: `extends unres →
-UIResponder … base-kind-presumed-class`, which is the disposition `95a339e5a` deliberately chose (a Swift
+UIResponder … base-kind-presumed-class`, which is the disposition `515bfd950` deliberately chose (a Swift
 base that is neither Swift-declared nor a known protocol is presumed a class and left UNRESOLVED rather
 than guessed). **That is a recorded deliberate choice, not a defect** — and it means `extends`'s residual
 is largely self-inflicted by design and should be described that way.

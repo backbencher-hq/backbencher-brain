@@ -1,7 +1,7 @@
 # C# close-out — the prioritized work list
 
 **Status: READ-ONLY analysis finished. No source edited. Awaiting approval.**
-Branch `main`, HEAD `be4c0ef25`. Prepared 2026-11-19.
+Branch `main`, HEAD `9281e9b07`. Prepared 2026-11-19.
 
 This is the whole remaining C# close-out, ordered by what must be true before the lane
 can be called finished. Every item states its measurement, its evidence, and the exact

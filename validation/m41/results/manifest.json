@@ -52,7 +52,7 @@
       "evidence": {
         "evidenceFile": "G1.json",
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "generatedAt": "2026-11-08T01:13:20.345Z",
         "passed": 32,
         "failed": 0,
@@ -81,7 +81,7 @@
       "evidence": {
         "evidenceFile": "T1.json",
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "generatedAt": "2026-11-16T01:51:02.247Z",
         "passed": 21,
         "failed": 0,
@@ -110,7 +110,7 @@
       "evidence": {
         "evidenceFile": "T2.json",
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "generatedAt": "2026-11-16T01:52:09.379Z",
         "passed": 63,
         "failed": 0,
@@ -139,7 +139,7 @@
       "evidence": {
         "evidenceFile": "T3.json",
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "generatedAt": "2026-11-16T01:53:16.875Z",
         "passed": 63,
         "failed": 0,
@@ -168,7 +168,7 @@
       "evidence": {
         "evidenceFile": "S1.json",
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "generatedAt": "2026-11-16T01:54:23.858Z",
         "passed": 67,
         "failed": 0,
@@ -197,7 +197,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "verifierCommand": "npx tsx script/m41/verify-seo-onboarding.ts",
         "evidenceFile": "S2.json",
         "ownerConfirmationsFile": "S2-OWNER-CONFIRMATIONS.json",
@@ -229,7 +229,7 @@
       "evidence": {
         "evidenceFile": "D1.json",
         "status": "verified",
-        "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+        "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
         "generatedAt": "2026-11-16T01:51:03.030Z",
         "passed": 18,
         "failed": 0,
@@ -260,7 +260,7 @@
       "evidence": {
         "evidenceFile": "X1.json",
         "status": "verified",
-        "currentCommit": "3867ddc2682babefe242d144fb6779729506c850",
+        "currentCommit": "1ed5eda319057bb661c7be6fbb55e9b491101914",
         "generatedAt": "2026-11-08T01:12:55.201Z",
         "passed": 36,
         "failed": 0,
@@ -273,7 +273,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.117Z",
-    "contentSha256": "a983685d784e1d1a40586183d31fadc82152b0d2de32bf2a1cad1ea73df51288"
+    "sealedAt": "2026-12-22T03:55:33.461Z",
+    "contentSha256": "f056a8a13d86c92cfe335802f0c723ecb3d1c50110bb1fdfabc9414f41b0f3c3"
   }
 }

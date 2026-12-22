@@ -7,7 +7,7 @@
   "passed": 21,
   "failed": 0,
   "negativeCases": 4,
-  "currentCommit": "72703613b32ddf185a412d4d1f52faf24b28367a",
+  "currentCommit": "5d87a9731932fc9eb2887ab7414f4bc6585813f7",
   "verifierCommand": "npx tsx script/m41/verify-truth-pipeline.ts",
   "evidenceFile": "T1.json",
   "generatedAt": "2026-11-16T01:51:02.247Z",

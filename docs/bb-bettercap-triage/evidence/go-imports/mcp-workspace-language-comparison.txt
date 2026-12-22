@@ -1,6 +1,6 @@
 # Language comparison — same tool (bb_analyze mode=dependencies), different analyzers
 # Workspace project 1d3d57103be91b8f9716d70199fe28a3f39245d9 (MCP tools are workspace-scoped).
-# date 2026-11-18; HEAD be4c0ef25; bb 0.1.6; fixture-index creation BLOCKED in this sandbox
+# date 2026-11-18; HEAD 9281e9b07; bb 0.1.6; fixture-index creation BLOCKED in this sandbox
 # (bb index cannot mkdir ~/.bb/projects), so existing indexes were used (Lead ENV FACT).
 
 ## TS — `bb_analyze {"mode":"dependencies","filePath":"src/intelligence/analysis","limit":25}`

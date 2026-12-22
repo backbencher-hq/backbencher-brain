@@ -82,7 +82,7 @@ callee's `field_expression` is being walked.
 | | |
 | --- | --- |
 | store | `.tmp-java-lane/bb-head/projects/4b7814a7…/brain.db` |
-| store-building commit | `72cb62492a5eacb5689b0eccf911de49acb73100` |
+| store-building commit | `03f74fe7aef6f81ad0cdbb8f51bb3427be7eedf1` |
 | resolved java rows | 289,019 |
 | oracle coverage | **2.21%** (6,383 compared, 1,923 ok, 4,460 wrong) |
 | corpus | `.corpus2/guava` |

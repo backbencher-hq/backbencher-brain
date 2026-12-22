@@ -9,7 +9,7 @@
     "rule": "the gate's population rule: git ls-files TRACKED paths per corpus entry; a corpus entry is a REPO only if it is a directory and a real git checkout; admitted = extension in {.py,.pyi,.pyw} AND size <= 1 MiB (the engine's own full-AST limit); a symlinked corpus entry IS a repository (statSync follows the link)"
   },
   "digests": {
-    "head": "15e132a7f5e1917d88de3609450463a6e6992ca7",
+    "head": "a855dac0639dcb29c2e888b9b38e8e36ad7d928a",
     "analyzer": "38bac6943fd2f3aadac482fd85252bb3b48ed6e3",
     "probe": "3e99b7660f983b22391e75792d1ebdf72aa359b7"
   },

@@ -1066,7 +1066,7 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
       // (`fixtures/css/<name>::--narrow`), because the analyzers derive a file scope from the path
       // they are given. Handing every fixture the REAL path changed those prefixes at once for css,
       // scss, dart, fsharp and erlang — 33 fixtures that had been green went red in one commit
-      // (962f73d13), none of them in the language the change was made for, and 16 of the 33 were css.
+      // (889854b2e), none of them in the language the change was made for, and 16 of the 33 were css.
       //
       // A lane that genuinely needs the real path asks for it, exactly as it already asks for
       // `projectRoot`: ruby's require arithmetic walks the path's ANCESTOR directories relative to

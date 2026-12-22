@@ -77,4 +77,4 @@ script/with-index-lock.sh kotlin-reindex env \
 ```
 
 `dist/` is already current (built 01:33:41, newer than every commit that affects it), so no rebuild is
-needed and the `fc9a33945` build guard does not come into play.
+needed and the `b85bd73c5` build guard does not come into play.

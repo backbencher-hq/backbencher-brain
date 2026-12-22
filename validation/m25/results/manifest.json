@@ -40,7 +40,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 86,
@@ -67,7 +67,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-extension-skeleton.ts",
         "evidenceFile": "E1.json",
         "passed": 53,
@@ -97,7 +97,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-auto-index.ts",
         "evidenceFile": "E2.json",
         "passed": 52,
@@ -127,7 +127,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-status-surface.ts",
         "evidenceFile": "E3.json",
         "passed": 35,
@@ -157,7 +157,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-packaging.ts",
         "evidenceFile": "E4.json",
         "passed": 96,
@@ -187,7 +187,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-harness-core.ts",
         "evidenceFile": "V1.json",
         "passed": 26,
@@ -217,7 +217,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/run-vscode-e2e.mts",
         "evidenceFile": "E5.json",
         "passed": 90,
@@ -255,7 +255,7 @@
       ],
       "evidence": {
         "status": "blocked",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/run-fork-e2e.mts",
         "evidenceFile": "F-CURSOR.json",
         "forks": {
@@ -310,7 +310,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-cross-platform.ts",
         "evidenceFile": "E7-linux.json",
         "os": "linux",
@@ -345,7 +345,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-listing.ts",
         "evidenceFile": "D1.json",
         "passed": 22,
@@ -377,7 +377,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+        "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
         "verifierCommand": "npx tsx script/m25/verify-closure.ts",
         "evidenceFile": "X1.json",
         "passed": 37,
@@ -389,7 +389,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:20:49.788Z",
-    "contentSha256": "f411bb976bde983b8dbf9ca8fc9fca95a24cc1dae2750d4fcdb2934688310d0d"
+    "sealedAt": "2026-12-22T03:55:34.220Z",
+    "contentSha256": "3fdd0fc165238d1cc58a8d3db9e06a709ca5bde9dd5ec37b5269a1b0138b1ca4"
   }
 }

@@ -185,7 +185,7 @@ arbiter     11/11 · 0 dead cites · digest sha256:87b7fd9977d61b20 ok
 **The lane is also the wave's sharpest illustration of the `otherUnresolved` column defect:**
 **9,068 reported against a real residual of 145 — a 62x overstatement**, and its `uses` type reads **9,010 reported
 against 105 real**. That is not a solidity problem; it is the column's. The decomposition now published beside the
-sum (`d42ac2891`) makes the true figure readable without re-basing any historical number.
+sum (`1775ac83c`) makes the true figure readable without re-basing any historical number.
 
 **Cross-language remains a proved structural zero, and the trap was refused rather than papered over:** 931 of 931
 files are `.sol`, and no `.js`/`.ts` file names a `.sol` symbol. **238 js + 51 ts files reference `.sol` only as
@@ -230,7 +230,7 @@ $ grep -n 'deriveSolidity' script/m14/differential.ts
 ```
 
 Five matches — **three registered oracles**, not zero. They were registered 2026-10-18
-(`2e38ed6d5`), five days before the closure commit `da1220ad2`, and both files are tracked and clean.
+(`8c747b641`), five days before the closure commit `1797d8ab6`, and both files are tracked and clean.
 
 **And the verdict is real, not empty:**
 

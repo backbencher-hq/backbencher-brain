@@ -13,7 +13,7 @@
     "node": "v24.24.0",
     "runtime": "fork-run"
   },
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m25/run-fork-e2e.mts",
   "evidenceFile": "F-WINDSURF.json",
   "generatedAt": "2026-12-21T09:18:52.782Z",
@@ -22,7 +22,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:18:52.782Z",
-    "contentSha256": "6fe3c88ee6e04a2e8060d698b13032c7ddd037a67afecc68315a8cd914aa7626"
+    "sealedAt": "2026-12-22T03:55:34.231Z",
+    "contentSha256": "e8e68e4c7d13d7dff4cbc37e49a2e9bdd915e2e5a3d28b9ab385725927145b22"
   }
 }

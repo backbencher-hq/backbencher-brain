@@ -116,7 +116,7 @@ not.** I recommend closing 0 and recording 17 as the bounded remainder.
    looks familiar".
 
 2. **17 rows carry a stale `js-*` basis label** (`js-same-file-declaration`: 11 resolved + 6 refused),
-   all with **correct** bindings. The store predates fix `3ea3101db` by 5h05m; that fix prevents new
+   all with **correct** bindings. The store predates fix `d3ebc1f93` by 5h05m; that fix prevents new
    labels and deliberately does not rewrite existing rows. They clear on the next re-post.
 
 ## 7. The finding that closed the lane

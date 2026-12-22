@@ -235,7 +235,7 @@ async function probeLang(
     if (oracleFn && missing.length === 0 && fabricated.length === 0) {
       const oracle = await oracleFor(lang, oracleFn, src)
       // Match oracle targets the way the differential does (label + normTarget):
-      // a lane that publishes the member LEAF (SDJ-14 scala, 77566408c swift) and
+      // a lane that publishes the member LEAF (SDJ-14 scala, 520905877 swift) and
       // an oracle that still derives the qualified `Owner.member` are the same
       // edge, which is exactly the equalization `normTarget` performs.
       const diffMod: any = await import("./differential")
@@ -709,8 +709,8 @@ class Host
       // THE OVERRIDE TARGET SPELLING IS PER-LANE, AND THE PROBE MUST READ IT FROM THE
       // LANE'S OWN CONTRACT. The class-family lanes moved the target to the member NAME
       // (the go precedent 2abb2f33c: "THE TARGET IS THE MEMBER NAME … the pair moves to
-      // metadata; the SOURCE keeps Receiver.Method"). Swift followed in 77566408c and
-      // scala in SDJ-14 (706280143); php and ruby (and perl's EXTERNAL guess) still
+      // metadata; the SOURCE keeps Receiver.Method"). Swift followed in 520905877 and
+      // scala in SDJ-14 (f92bffe72); php and ruby (and perl's EXTERNAL guess) still
       // publish the qualified target. Measured at HEAD — python/javascript/java/swift/
       // perl: in-file `->handle`; swift external `->handle` with metadata.overriddenOwner
       // (`Base` in-file, `ExternalBase` on the 0.5 guess); php/ruby unchanged. The
@@ -1014,7 +1014,7 @@ class Host
       `  def open(x: Int): Int = 4`,
       "}", "",
     ].join("\n"),
-    // SDJ-14 (706280143): the analyzer's `overrides` target is the member leaf and
+    // SDJ-14 (f92bffe72): the analyzer's `overrides` target is the member leaf and
     // the declaring owner moves to metadata.declaringType (the java/groovy contract).
     // The oracle's deriveTreeEdges still spells the qualified pair; the probe compares
     // oracle targets through the differential's normTarget, so both spellings agree.

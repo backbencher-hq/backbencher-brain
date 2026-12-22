@@ -1,6 +1,6 @@
 # MASTER REVIEW — the index, and the plan for the wave
 
-**Date:** 2026-12-04 · **Repo:** `backbencher-brain` @ `main` (`7306597d6`) · **Mode:** REVIEW ONLY.
+**Date:** 2026-12-04 · **Repo:** `backbencher-brain` @ `main` (`b9c52b002`) · **Mode:** REVIEW ONLY.
 No `src/` was modified, no `bb index` was run, `dist/` was not rebuilt. Every number came from
 SQL against the live store or from reading source; nothing was taken from the committed docs
 on trust.
@@ -280,7 +280,7 @@ all wrong at exactly that depth.
 
 ## 6. Method — what was NOT verified
 
-- **No reindex.** All numbers are from the existing store at `7306597d6`.
+- **No reindex.** All numbers are from the existing store at `b9c52b002`.
 - **No `dist/` rebuild**, so every claim the record inherited through `bin/bb` is a claim about a
   20-hour-old bundle. This is why Step 0 exists.
 - `npm run verify` was **not** run in full (it rebuilds `dist/`, which the review forbids).

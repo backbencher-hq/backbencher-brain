@@ -15,9 +15,9 @@ a lane report — six of the eight lane sessions in this wave died and a report 
 
 | lane | fixtures | mutants | arbiter | digest vs disk | BOOM |
 | --- | --- | --- | --- | --- | --- |
-| **vue** | **65/65** | **59/59 caught** | 11/11 · 0/0 | `a0dbae823d564e4a` ✓ | `f892dfafd` |
-| **svelte** | **55/55** | **42/42 caught** | 11/11 · 0/0 | `1d43f82152f36b56` ✓ | `642a58fed` |
-| **solidity** | **37/37** | **50/50 caught** | 11/11 · 0/0 | `6b8f2bde9b09cf53` ✓ | `1621b77db` |
+| **vue** | **65/65** | **59/59 caught** | 11/11 · 0/0 | `a0dbae823d564e4a` ✓ | `9cb132daf` |
+| **svelte** | **55/55** | **42/42 caught** | 11/11 · 0/0 | `1d43f82152f36b56` ✓ | `a7b3e10d9` |
+| **solidity** | **37/37** | **50/50 caught** | 11/11 · 0/0 | `6b8f2bde9b09cf53` ✓ | `bc1ab0c61` |
 | **julia** | **12/12** | **33/33 caught** | 11/11 · 0/0 | `3c84b19990f3201e` ✓ | `12419dba3` |
 
 **169 fixtures, 184 mutants, 184 caught, 0 survived.** 0 dead citations, 0 duplicate headings, and all eight

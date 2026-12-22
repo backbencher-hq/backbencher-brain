@@ -11,7 +11,7 @@ Read first, so nothing below re-files a settled item: `DEFECT-LEDGER.md` (131 ro
 **Already settled — not re-filed here:** non-code-file extraction (G1 pinned contract) ·
 coverage/vectors 215,282 of 215,525 (W7 by design) · `confidence` 459,735 of 463,461 at exactly
 0.9 (documented literal) · cross-language 18 of 18 fixtures (T5) · context non-null now
-535,621 = 68.34% (`8bda1014d`) · `is_declaration` near-absent (**E2**, already an open ledger row —
+535,621 = 68.34% (`603788cb3`) · `is_declaration` near-absent (**E2**, already an open ledger row —
 A2 below touches the same column but reports a *different* fact and does not re-file E2).
 
 Measurement target: project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, DB **read-only** via
@@ -23,8 +23,8 @@ of the two measurement passes. No `bb index` was run. No DB copy was made. No fi
 one was modified.
 
 Store at measurement: **216,173 `brain_symbol` rows**, **7,405 `brain_file` rows**,
-**785,133 relationships**, **33,183 imports**, HEAD `55cb21a4f` (findings first reproduced at
-`d1b58926f`, re-verified unchanged at `55cb21a4f`).
+**785,133 relationships**, **33,183 imports**, HEAD `c9441121a` (findings first reproduced at
+`eaa5bcc0b`, re-verified unchanged at `c9441121a`).
 
 **Request provenance.** No row below cites an `RQ-n` from `REQUESTS.md`. All rows were found by
 this reviewer, not asked for by the owner, so `request` = `—` on every row.

@@ -52,7 +52,7 @@
       "evidence": {
         "evidenceFile": "G1.json",
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "generatedAt": "2026-11-09T13:40:17.728Z",
         "passed": 41,
         "failed": 0,
@@ -82,7 +82,7 @@
       "evidence": {
         "evidenceFile": "E1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:43:40.788Z",
         "passed": 31,
         "failed": 0,
@@ -112,7 +112,7 @@
       "evidence": {
         "evidenceFile": "T1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:43:17.581Z",
         "passed": 29,
         "failed": 0,
@@ -142,7 +142,7 @@
       "evidence": {
         "evidenceFile": "L1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:43:43.097Z",
         "passed": 44,
         "failed": 0,
@@ -172,7 +172,7 @@
       "evidence": {
         "evidenceFile": "D1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:45:02.583Z",
         "passed": 54,
         "failed": 0,
@@ -202,7 +202,7 @@
       "evidence": {
         "evidenceFile": "S1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:45:23.853Z",
         "passed": 38,
         "failed": 0,
@@ -231,7 +231,7 @@
       "evidence": {
         "evidenceFile": "I1.json",
         "status": "verified",
-        "currentCommit": "27ffaa8bb22ad4dbccbd6012e7c9d4d2b465f34e",
+        "currentCommit": "30b5783a018ac7421c936d06377bb47a9ae2ecd0",
         "generatedAt": "2026-11-09T14:45:24.575Z",
         "passed": 32,
         "failed": 0,
@@ -261,7 +261,7 @@
       "evidence": {
         "evidenceFile": "D2.json",
         "status": "verified",
-        "currentCommit": "7a6e759c1cdbcb103c5d202d30864a60349e3fe7",
+        "currentCommit": "807c669523b25005bb69b374a32ca4bea639104a",
         "generatedAt": "2026-11-08T02:53:48.693Z",
         "passed": 43,
         "failed": 0,
@@ -292,7 +292,7 @@
       "evidence": {
         "evidenceFile": "X1.json",
         "status": "verified",
-        "currentCommit": "3867ddc2682babefe242d144fb6779729506c850",
+        "currentCommit": "1ed5eda319057bb661c7be6fbb55e9b491101914",
         "generatedAt": "2026-11-08T01:16:30.796Z",
         "passed": 50,
         "failed": 0,
@@ -305,7 +305,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.132Z",
-    "contentSha256": "9d24867707286aeeedab5507748b5afa9aa9d05d6aaa153bdf4748402426e182"
+    "sealedAt": "2026-12-22T03:55:34.202Z",
+    "contentSha256": "a6605709e541bbac2994c9268eb3c78e2a082a6834eef55e3368d00a8b6d338f"
   }
 }

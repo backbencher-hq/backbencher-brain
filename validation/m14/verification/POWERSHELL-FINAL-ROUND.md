@@ -13,7 +13,7 @@ files over 30 repositories** (CONFIRMED at HEAD, see item 1.1).
 
 ## 0. HEAD state measured before any change (the baseline this list is written against)
 
-Every number below was produced on this worktree at commit `e81e7f307` with no edits.
+Every number below was produced on this worktree at commit `ebd8696d0` with no edits.
 
 | # | Instrument | Command | Result at HEAD |
 | --- | --- | --- | --- |

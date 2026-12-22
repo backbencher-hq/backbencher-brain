@@ -91,7 +91,7 @@ defect, not a mechanism defect, and `src/ast/override-context.ts:160-200` had al
 finding down for javascript/python/java.
 
 **Remedy.** `localEdgeName(fqn)` (`override-context.ts:175`), the same one shipped for
-cpp/perl/groovy in `9dbbbd52a` and standard in java (`33,720/33,720`), python (`33,541/33,541`) and
+cpp/perl/groovy in `c2c7fb462` and standard in java (`33,720/33,720`), python (`33,541/33,541`) and
 csharp. The owner is real identity and is NOT discarded: it moves to `metadata.declaringType`
 (java's `:3403` pattern).
 
@@ -212,7 +212,7 @@ pending the Lead's ruling, because it makes the analyzer publish symbols it does
 
 #### 2.2.1 CLASS A FIXED — the before/after, and the 56-row remainder named
 
-Class A (type parameters) was ruled GO and shipped as SDJ-15 (`fb78f4ca0`). Measured on the same
+Class A (type parameters) was ruled GO and shipped as SDJ-15 (`2b0522b12`). Measured on the same
 cats-effect population, same invocation, the arm's own `references` row:
 
 | | edges | resolved | amb(decl) | unresolved |

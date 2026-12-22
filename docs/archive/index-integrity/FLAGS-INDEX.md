@@ -4,7 +4,7 @@
 this session and can be fixed later. This file is that index. One row per issue, one id, one owner
 to-be-decided. Nothing here is fixed yet — this wave was read-only by design.
 
-**Wave:** 2026-12-06 · **after** = HEAD `90591eec7` · **before** = tag `v0.2.4` (`20f13e058`)
+**Wave:** 2026-12-06 · **after** = HEAD `c64619fd9` · **before** = tag `v0.2.4` (`72205da7b`)
 
 **Request ids introduced by this wave:**
 
@@ -16,7 +16,7 @@ to-be-decided. Nothing here is fixed yet — this wave was read-only by design.
 
 ---
 
-## P0 — blocks the release   (BOTH FIXED 2026-12-06, commit `579dbe76f`)
+## P0 — blocks the release   (BOTH FIXED 2026-12-06, commit `265e0fe0e`)
 
 > **AB-1 and AB-2 are FIXED and proven on a fresh index.** lodash: embeddings **2,030 → 3,576
 > (100%)**; JSON duplicate `contains` **52 → 1** with all 2,043 distinct facts preserved and
@@ -34,9 +34,9 @@ to-be-decided. Nothing here is fixed yet — this wave was read-only by design.
 | id | issue | evidence | where |
 |---|---|---|---|
 | **AB-3** | **Only 9 of 50 rows (18%) are proven fixed relative to 0.2.4.** The rest are: 5 non-discriminating, 3 inverted, 28 unrunnable against the tag, 3 too slow, 1 fails its own declared exit, 1 withdrawn. | `validation/ab/wave-b-row-classification.md` | BOARD.md |
-| ~~**AB-4**~~ | **FIXED `260ca1f78`.** `DT-1`/`DT-2` re-armed and demonstrated: old command stays green with the defect restored, new command goes red. | `validation/ab/proof-fixes.md` | BOARD.md DT-1, DT-2 |
+| ~~**AB-4**~~ | **FIXED `7d240209a`.** `DT-1`/`DT-2` re-armed and demonstrated: old command stays green with the defect restored, new command goes red. | `validation/ab/proof-fixes.md` | BOARD.md DT-1, DT-2 |
 | **AB-4 (old)** | **`DT-1` and `DT-2` proofs are INVERTED.** `grep -c`/`grep -q` exit 0 when the string IS PRESENT, so they pass *because* the fix's disclaimer text exists — and would FAIL on a doc that stopped mentioning the phrase. | 0.2.4 has 2 hits, HEAD has 1; both exit 0. | BOARD.md DT-1, DT-2 |
-| ~~**AB-5**~~ | **FIXED `260ca1f78`** — `XL-8` and `SC-5` re-armed; both now exit 0 at HEAD and 1 on v0.2.4. | `validation/ab/proof-fixes.md` | BOARD.md |
+| ~~**AB-5**~~ | **FIXED `7d240209a`** — `XL-8` and `SC-5` re-armed; both now exit 0 at HEAD and 1 on v0.2.4. | `validation/ab/proof-fixes.md` | BOARD.md |
 | **AB-5 (old)** | **`XL-8` proof is INVERTED** — passes only because the fix inserted the comment it greps for. The enum still has **0** writers. | `wave-b` §c2 | BOARD.md XL-8 |
 | ~~**AB-6**~~ | **WITHDRAWN — the subagent measured G-7's command WITHOUT its `touch` arm.** Run as declared (`touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts`) it exits **1**, matching `accept_exit: 1`. G-7 is DISCIMINATING, not failing. Recorded because a false P1 in a release gate is worse than no row. | re-run 2026-12-06 17:38, exit 1 as declared | — |
 | **AB-7** | **13 rows describe defects that NEVER EXISTED in 0.2.4** (SEM-2, XL-1, XL-2, XL-6, XL-7, SC-1, EN-3, RV-B-2, RV-A-2, EN-2, NEW-1, SEM-4, DW-3). Real internal work, but cannot be counted as fixes relative to the release. | grep at the tag = 0 hits for each marker | BOARD.md |
@@ -71,8 +71,8 @@ Not everything is a flag. Measured on two corpora, both directions:
 
 | | |
 |---|---|
-| P0 blocking | **0** — AB-1 and AB-2 FIXED and verified (`579dbe76f`) |
-| P1 record | **4 remaining** — AB-3, AB-4/5 (FIXED `260ca1f78`), AB-6 withdrawn |
+| P0 blocking | **0** — AB-1 and AB-2 FIXED and verified (`265e0fe0e`) |
+| P1 record | **4 remaining** — AB-3, AB-4/5 (FIXED `7d240209a`), AB-6 withdrawn |
 | P2 environment | **4** |
 | Rows proven fixed vs 0.2.4 | **9 / 50 (18%)** |
 | Wave A corpora completed | **3 of 5** (lodash TS · Argu F# · cloogle.org multi-language) — stopped by disk (3.0 GB free) |

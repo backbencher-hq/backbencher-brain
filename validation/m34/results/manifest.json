@@ -50,7 +50,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "6f58af5f8cba56b476636157a13cefb231d8dbb1",
         "verifierCommand": "npx tsx script/m34/verify-governance.ts",
         "evidenceFile": "G1.json",
         "generatedAt": "2026-12-18T07:50:39.276Z",
@@ -79,7 +79,7 @@
       "evidenceFile": "S1.json",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "6f58af5f8cba56b476636157a13cefb231d8dbb1",
         "verifierCommand": "npx tsx script/m34/verify-install-smoke.ts",
         "evidenceFile": "S1.json",
         "generatedAt": "2026-12-18T07:56:05.378Z",
@@ -108,7 +108,7 @@
       "evidenceFile": "S2.json",
       "evidence": {
         "status": "verified",
-        "currentCommit": "f66169cc79bfe14fd6df6c6c198f890b50e7002b",
+        "currentCommit": "6f58af5f8cba56b476636157a13cefb231d8dbb1",
         "verifierCommand": "npx tsx script/m34/verify-script-gate.ts",
         "evidenceFile": "S2.json",
         "generatedAt": "2026-12-18T07:56:24.346Z",
@@ -142,14 +142,14 @@
         "failed": 0,
         "negativeCases": 6,
         "verifierCommand": "npx tsx script/m34/verify-closure.ts",
-        "currentCommit": "a0f42c1d042c012f0e0567924b3adc1ee28e1951",
+        "currentCommit": "d1e54d12f2cd718c5289c0308516011d9f47d0e7",
         "blockedReason": "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the three verifiers (those are gated separately in npm run verify and re-run at closure)."
       }
     }
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.115Z",
-    "contentSha256": "3fecd7a8dcf12c9a8bc7ef3c6979c81a54a08ae05fab65f286ba91926c57b394"
+    "sealedAt": "2026-12-22T03:55:33.685Z",
+    "contentSha256": "d4334f944027090fcee9e94d6a426910681841582cc2d24440963a1ac60be11f"
   }
 }

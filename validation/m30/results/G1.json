@@ -2,7 +2,7 @@
   "status": "verified",
   "milestone": "M30",
   "issue": "G1",
-  "currentCommit": "0bd4a6f49187e2f6d7c87eded3baad906921b24a",
+  "currentCommit": "4b7038ef5a03b8445d4fad8b96afdf62768169c3",
   "verifierCommand": "bun run script/m30/verify-governance.ts",
   "evidenceFile": "G1.json",
   "generatedAt": "2026-12-20T15:08:38.028Z",

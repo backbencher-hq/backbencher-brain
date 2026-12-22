@@ -382,7 +382,7 @@ boundary, not a bridge) or **0** (real product hand-offs), and the only defensib
 **Why T4's four numbers are unreconcilable**: the record never stored the SQL, only the result. Two
 of the variants (`1,182`, `1,186`) are consistent with `COUNT(DISTINCT …)` and `SUM()` over
 *different* store snapshots taken mid-reindex — the campaign's own `WAVE1-NEW-DEFECTS.md` records
-`f55300f81` ("vector count read mid-reindex") as a precedent for exactly that failure mode. I cannot
+`16ff165b7` ("vector count read mid-reindex") as a precedent for exactly that failure mode. I cannot
 prove which; I can prove none of them is a count of hand-offs, which makes the dispute moot.
 
 ---

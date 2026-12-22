@@ -26,7 +26,7 @@
       ]
     }
   },
-  "currentCommit": "fd566e924e5e1573d2c85674437665fa0f60312c",
+  "currentCommit": "921797ff33de352e924b3b65da32e19fe7dc477e",
   "verifierCommand": "npx tsx script/m26/verify-polyglot-e2e.ts",
   "sourceFingerprint": "6e7e4f2e1ef1a47b9d39a715d4d6811780f24e291c7e508f8ccdeb9ad2c36436",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -40,7 +40,7 @@
   "generatedAt": "2026-12-21T02:03:25.247Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T02:03:25.248Z",
-    "contentSha256": "9baeadcb30cf17814ae41bddfd4caae1d30f9a99b14b0b06155f312c5787dc3c"
+    "sealedAt": "2026-12-22T03:55:33.690Z",
+    "contentSha256": "84ba004c848a55f1c76c005bda871fc9cd7a99df3523a192935d8fcff0963e64"
   }
 }

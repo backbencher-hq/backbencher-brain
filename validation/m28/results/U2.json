@@ -40,7 +40,7 @@
       "observed": "anchor not found in src/mcp/tools/bb_graph/handler.ts"
     }
   ],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "sourceFingerprint": "95bd209ae26145fd23f221b89c6e589f50a88db6fbf488fc9b65a5c7eb095e4e",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -107,7 +107,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:10:14.566Z",
-    "contentSha256": "4162101a91a6e5cf2afdc55be29d43b4c97ecc73495714292fe6e4012c11e22e"
+    "sealedAt": "2026-12-22T03:55:34.199Z",
+    "contentSha256": "7d9fe56b2ada10c002b18f80a2c8c06c14433cd1005d05835b0023885f73793e"
   }
 }

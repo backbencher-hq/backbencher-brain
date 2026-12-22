@@ -39,7 +39,7 @@ so they never appear as a `function` declaration in that file. **Counted properl
 three, vue two, svelte two** — all registered, several since 2026-10-18, five days before pass 1's closure.
 
 **I wrote a GAP document on that false premise, dispatched four agents against it, and told the owner three of
-four lanes had never been correctness-checked.** Corrected in `04dbac7d1`. **Two lanes caught the error before
+four lanes had never been correctness-checked.** Corrected in `5b4163be8`. **Two lanes caught the error before
 I did.**
 
 > **The rule, violated twice in one hour by me: a grep that returns nothing is evidence about the PATTERN, never

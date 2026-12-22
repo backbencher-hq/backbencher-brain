@@ -99,7 +99,7 @@
       "owner": "src/lsp owner — NOT edited by the m24 lane-1 repair"
     }
   ],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "sourceFingerprint": "9b6795fe471fbd1d22f12d88295f57b50cc22ee3c1bf2e994ea9a9595eb47329",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -121,7 +121,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:10:38.919Z",
-    "contentSha256": "1dd42a8a5e84ebb73b3d0b737491284fc066ebfc3799b784d728af22a34796b2"
+    "sealedAt": "2026-12-22T03:55:33.478Z",
+    "contentSha256": "721e8b596c67d63642d400a634053b7173f9188a12021a782a951a0778e9c02c"
   }
 }

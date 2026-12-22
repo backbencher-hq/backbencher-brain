@@ -25,7 +25,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m33/verify-man-page.ts",
   "evidenceFile": "S3.json",
   "generatedAt": "2026-12-21T07:44:33.012Z",

@@ -42,7 +42,7 @@
   "note": "Complexity envelope per analyzer: wall time, symbols/s, relationships/s, peak RSS. Budgets are declared per analyzer in docs/analyzers/. 'corpus_subset' was a 400-file sample and has been replaced by a full-corpus run; see runs[].note for why the two disagree.",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-08T00:38:12.189Z",
-    "contentSha256": "ca725c8714af046ae4491359df5f14acb550a3987a3c6e579941cec0f5c1c147"
+    "sealedAt": "2026-12-22T03:55:33.505Z",
+    "contentSha256": "ae840180bf4a9101e33665b8b2d03001230cbf693005e9723ed9a05e587b161e"
   }
 }

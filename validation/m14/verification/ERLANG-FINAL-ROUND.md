@@ -112,7 +112,7 @@ spelling via `metadata.fqn`.
 ### Shared machinery reported to the lead, not routed around
 
 1. `script/m14/run-fixtures.ts` `isFileScopeUnit` compared a real-path `ownerName` against a logical
-   fixture spelling, so the clause admitted nothing — **fixed in this branch (commit `51915eecb`),
+   fixture spelling, so the clause admitted nothing — **fixed in this branch (commit `dfb48ef36`),
    lead-approved and re-verified across four lanes**; class priced at 311 files / 8 with exports / 18 rows (first read 313/9/21; the instrument's module detector was wrong — see D-6).
 2. `script/m14/differential.ts` — `LANG_REPOS.erlang` still names `rebar3`; the differential's
    default draw does not reflect the admitted population.

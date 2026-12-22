@@ -407,7 +407,7 @@ decls) **17.7%**; base B (top-level any) **65.3%** — not a recovery projection
 
 - **No store mutation.** Read-only throughout; no `bb index`, no `--post`, no DB write. The two
   pending JS units (799 field-access restore; 2,568 host-global reparse) remain **unposted** — the
-  799 restore is built and wired (`7e1e3cc22`) but the store still carries **1,768
+  799 restore is built and wired (`ec8f4f1b7`) but the store still carries **1,768
   `refused-field-access` rows** (434 symbol-scoped + 1,334 file-level), i.e. it has NOT landed.
 - **The 12,704 same-file-rebindable wrong rows are now IMPLEMENTED and measured end-to-end on a COPY
   (`src/ast/js-file-level-same-file-rebind.ts`, §3.5: 20,023 → 7,319 wrong, 0 new wrong), but NOT

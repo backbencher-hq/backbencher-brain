@@ -72,7 +72,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m61/verify-ledger-truth.ts",
   "evidenceFile": "V7.json",
   "generatedAt": "2026-12-21T08:58:13.997Z",
@@ -139,7 +139,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:58:13.997Z",
-    "contentSha256": "67280b8d731dc65fd4a2c341b242517d19b059b09b944f43271000ddd22801e8"
+    "sealedAt": "2026-12-22T03:55:34.254Z",
+    "contentSha256": "c6d09a4111b8f7d282ef7d0d68a49fe2a8430f619ebdff4c08882109966485b4"
   }
 }

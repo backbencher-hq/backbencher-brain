@@ -1,6 +1,6 @@
 # ISSUE-03 — Go file-dependency graph: every import external/unresolved, zero internal dependents
 
-- **Lane:** `go-imports` · **Task:** task-3 · **Product:** `backbencher-brain` HEAD `be4c0ef25` · **bb:** 0.1.6
+- **Lane:** `go-imports` · **Task:** task-3 · **Product:** `backbencher-brain` HEAD `9281e9b07` · **bb:** 0.1.6
 - **Date:** 2026-11-18 · **Specimen:** `<corpus-root>/bettercap` (projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`, 1972 files / 55,785 symbols)
 - **Read-only campaign:** no source edits, no reindex of bettercap, no writes to bettercap.
 
@@ -64,7 +64,7 @@ Ground truth — `<corpus-root>/bettercap/go.mod:1` = `module github.com/betterc
 
 DB ground truth (bettercap, `evidence/go-imports/db-queries.txt`): 1972 files / **369 Go files**; `brain_import` **1,948 rows**, `is_external=1` on **1,947** (the 1 internal row is `modules/ui/ui/index.html → /assets/images/logo.png`); Go rows **1,880 across 346 files, 1,880 external, 0 internal, `resolved_symbol_id` non-null on 0 rows**; Go specifier split **326 same-module / 1,105 stdlib / 449 third-party**; `imports` relationships **1,908** (target symbol non-null 358, target null 1,550) — **0 have a same-module target** and **0 target a file under `session/`**.
 
-## Root cause (file:line + quoted code, HEAD be4c0ef25)
+## Root cause (file:line + quoted code, HEAD 9281e9b07)
 
 The defect is a three-link chain; all three links must be fixed for a Go project to get an internal edge.
 

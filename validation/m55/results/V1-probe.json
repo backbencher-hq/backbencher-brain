@@ -8,7 +8,7 @@
   "reason": "declared fixture workspace is absent: <corpus-root>/bb-demo-hub",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T08:33:12.837Z",
-    "contentSha256": "922a4d46de92c4026a6d604a9f06df5d4c724544cdb097d12cd2660f6505b547"
+    "sealedAt": "2026-12-22T03:55:34.281Z",
+    "contentSha256": "88ae355f7c959595a9e14057e9a82dd084c62f45131550acb3d0a3ea2e08f385"
   }
 }

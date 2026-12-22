@@ -69,7 +69,7 @@
         "failed": 0,
         "mutantsCaught": 5,
         "mutantsTotal": 5,
-        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
         "negativeCases": 0
       }
     },
@@ -100,7 +100,7 @@
         "realFailed": 0,
         "mutantsCaught": 9,
         "mutantsTotal": 9,
-        "currentCommit": "1fe8385ae7aa2e6394bc42c9286104fb6ff1c9a8",
+        "currentCommit": "5dc70f3b8a776f3568037a64ae3cdb5668bcd95c",
         "blockedReason": "the analyzer stores relationship line_number = 0 for every row today; the call-site positions here are derived from the caller's own source, which is why they are exact. The stored-value path (a future analyzer change) is exercised only as a declared fallback."
       }
     },
@@ -130,7 +130,7 @@
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 7,
-        "currentCommit": "a223e54f6de48620320ae357801a44a67b939118",
+        "currentCommit": "2fc3918521aaf4c088d6375112707b59beb991ee",
         "blockedReason": "The analyzers of the confirmatory languages DID stop storing line_number = 0 for call rows: measured on a real `bb index` run of this repository's own sources, every TypeScript call row carries a real call-site line (rows for `main`, `twiceOneLine`, `twiceTwoLines` stored lines 4, 10, 13 and 14). The prior limitation text ('verified on the demo index: every TypeScript/Java usage row carries 0') is STALE and is corrected here. Per-language coverage of a real call-site line is M59.A7's claim; on the five real indexes read for this integration, real lines dominate (e.g. 765,602 of 766,227 rows on 818db37d; 99c211a1 is 160,007 of 160,007) but NULL lines exist (625 on 818db37d, 384 on 6f461b7b) and are what the labelled-declaration-substitute branch is for."
       }
     },
@@ -159,7 +159,7 @@
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 4,
-        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
         "blockedReason": "No analyzer on this machine writes a rest/variadic FLAG (isRest/rest/variadic) or isImplicit for anything but a receiver — the fixture declares the flag form AND the stored-name form (`...rest`, `*rest`) and the gate exercises both. The flag is the declared contract for analyzers; the name marker is the fallback the renderer honors today."
       }
     },
@@ -188,7 +188,7 @@
         "failed": 0,
         "realFailed": 0,
         "negativeCases": 7,
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "blockedReason": "The fixture's RED proof is the M2 mutant (the pre-T5 rule reintroduced → the gate fails) plus the issue's own step-zero wire probe; the pre-fix build is not replayed because the owner module is new (authored with the fix), so the RED form is reproduced by planting the old rule rather than by reverting code."
       }
     },
@@ -218,7 +218,7 @@
         "failed": 0,
         "mutantsCaught": 4,
         "mutantsTotal": 4,
-        "currentCommit": "a85636eeb3570947d63fc45269e8f1f8e3f698a3",
+        "currentCommit": "6d932c3fcf4946b4c437eb6d45e47fbf86a83c26",
         "negativeCases": 0
       }
     },
@@ -247,7 +247,7 @@
         "failed": 21,
         "realFailed": 21,
         "negativeCases": 14,
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
         "blockedReason": "The frames leg depends on the declared EXTERNAL fixture (<corpus-root>/bb-demo-hub), its owner index in ~/.bb, and the display tooling — by owner decision the fixture is not vendored into the repo, so on a machine without it the leg is BLOCKED-WITH-REASON, never green."
       },
       "progress": {
@@ -290,7 +290,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:54:59.129Z",
-    "contentSha256": "3d9a58bef71b09880c3d34771522a334239debab1b69e1355fbda60ed850bb67"
+    "sealedAt": "2026-12-22T03:55:34.263Z",
+    "contentSha256": "19af003ef1752ac4ac67dfda85f1595c1ae3c86345b9012d886c900e357d56cb"
   }
 }

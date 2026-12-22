@@ -21,12 +21,12 @@ go 314,300 edges = 128,823 resolved + 61,190 external + 116,824 by_design + 7,46
 
 | unit | commit | measured effect |
 |---|---|---|
-| package disposition (imports) | `80e868c49` | imports GAP 5,119 → 0 |
+| package disposition (imports) | `bfa519f4b` | imports GAP 5,119 → 0 |
 | stdlib-promoted methods | — | resolved **+1,150** (predicted 1,150) |
 | same-package reachability (r1 gauge) | — | resolved **+19,187** |
-| same-package rebind | `6633f315f` | resolved **+15,271** (predicted 15,271) |
-| external-qualifier disposition | `a2a4895f4` | external **+5,962** (predicted 5,962) |
-| field-type external | `124c780e1` | external **+165**, GAP **−165** (predicted 165) |
+| same-package rebind | `bb1ccb785` | resolved **+15,271** (predicted 15,271) |
+| external-qualifier disposition | `309e93fdd` | external **+5,962** (predicted 5,962) |
+| field-type external | `350a022e9` | external **+165**, GAP **−165** (predicted 165) |
 
 Four of the six landed on the predicted number to the row. The two that moved `resolved` beyond
 prediction did so for a reason found by diffing the store, not by reasoning about the code.
@@ -42,7 +42,7 @@ prediction did so for a reason found by diffing the store, not by reasoning abou
   serve 15% while calling itself one line.
 - **1,660 ambiguous field types** — the field name has more than one declared type project-wide. Refused
   by every pass rather than resolved by picking a winner.
-- **814 analyzer-debt rows** — FIXED at emission (`typeExpression`, commit `8fbae92f3`); they now carry
+- **814 analyzer-debt rows** — FIXED at emission (`typeExpression`, commit `5908eac15`); they now carry
   a shape.
 - **5,119 imports** — correctly by-design. All name `github.com/hashicorp/nomad*`, all 237 directories
   exist. The only honest path is a schema-level package entity, refuted as a lane fix by

@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "PASS",
   "expectRed": false,
-  "gitHead": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
+  "gitHead": "6743236de67c513dfda9e2a82fc94cf6bd8d802c",
   "gitDirtyFiles": 97,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata-cp1",
   "stdout": "  ok U5: the search demotion comparator equals the canonical predicate\n  ok U7: the corrected corpus really has zero flagged files (precondition)\n  ok U1a: testMapping reports 0 test files\n  ok U1a: testMapping DISCLOSES the absence\n  ok U1b: testQuality lists 0 test files and discloses\n  ok U1c: testGaps discloses the absence of evidence edges\n  ok U2: suggestions refused or returned empty on a test-free corpus (no fabrication)\n  ok U2: no suggestion is located in a test-shaped file\n  ok U3: no orphan finding is located in a test-shaped file\n  ok U4: no rule finding is located in a test-shaped file\n  ok U6: doc-engine's test-fact sources are empty on the corrected corpus\n",

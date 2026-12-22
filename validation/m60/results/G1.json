@@ -2,7 +2,7 @@
   "gate": "M60.G1",
   "title": "Standing rules R1–R4 and the gate that enforces them",
   "at": "2026-12-21T08:08:51.656Z",
-  "atCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "atCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "passed": 154,
   "failed": 4,
   "negatives": 132,

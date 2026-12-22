@@ -3,9 +3,9 @@
 **Question.** For every board row that carries an `accept_cmd`, does the row's own proof actually
 *prove a fix relative to the last published release*?
 
-- **HEAD** = `<corpus-root>/mcp/backbencher-brain` @ `90591eec7` (working tree)
+- **HEAD** = `<corpus-root>/mcp/backbencher-brain` @ `c64619fd9` (working tree)
 - **v0.2.4** = `<corpus-root>/mcp/backbencher-brain/.cmp/v024` (byte-exact export of tag `v0.2.4`
-  = `20f13e058`, 2026-11-30; ancestor of HEAD, 781 commits ahead; has `dist/` and `bin/bb`)
+  = `72205da7b`, 2026-11-30; ancestor of HEAD, 781 commits ahead; has `dist/` and `bin/bb`)
 - Board: `docs/index-integrity/BOARD.md`, **58 rows**, of which **50 carry `accept_cmd`** and 8 do not
   (EN-1, NEW-3, SC-13, SC-15, SC-26, SC-3, SC-4, XL-9). Six rows carry a **superseded second**
   `accept_cmd` (57 instances total); both are classified.
@@ -89,7 +89,7 @@ differential). Their HEAD arm was run and passes; their 0.2.4 arm is **UNMEASURE
 | SC-10 | FIXED | `grep -q literalApiPath src/ast/real-typescript-analyzer.ts` | 0 | **1** | **DISCRIMINATING** | Declared 0 ✓ |
 | DW-1 | PARTIAL | `npx tsx script/m61/verify-orphan-gates.ts` | 0 | **1** | **DISCRIMINATING** | Same gate as G-6; 0.2.4 exit 1 measured |
 | DW-2 | PARTIAL | `bash -c "test ! -e script/m14/tmp-anchor.ts && test -e script/tmp-clj-shapes.ts"` | 0 | **1** | **DISCRIMINATING** | 0.2.4 has **both** files (`tmp-anchor.ts` present) ⇒ test fails as designed; HEAD has only the survivor |
-| DW-3 | FIXED | `bash -c "[ $(git ls-files \| grep -c ".scratch-") -eq 0 ]"` | 0 | **0** | **NON-DISCRIMINATING** | **The 0.2.4 measurement is invalid**: `.cmp/v024` resolves to the **HEAD** repo (`git rev-parse --git-dir` → `…/backbencher-brain/.git`; `.cmp/` untracked), so that 0 is HEAD's answer. Authoritative per-commit: `git ls-tree -r v0.2.4 \| grep -c .scratch-` = **0**; `88423d8cd^` = **14** ⇒ defect in the fix's parent, **not** in the release ⇒ **NOT-IN-0.2.4** |
+| DW-3 | FIXED | `bash -c "[ $(git ls-files \| grep -c ".scratch-") -eq 0 ]"` | 0 | **0** | **NON-DISCRIMINATING** | **The 0.2.4 measurement is invalid**: `.cmp/v024` resolves to the **HEAD** repo (`git rev-parse --git-dir` → `…/backbencher-brain/.git`; `.cmp/` untracked), so that 0 is HEAD's answer. Authoritative per-commit: `git ls-tree -r v0.2.4 \| grep -c .scratch-` = **0**; `16a6ecb8a^` = **14** ⇒ defect in the fix's parent, **not** in the release ⇒ **NOT-IN-0.2.4** |
 
 `*` not executed (G-4 is WITHDRAWN and its command provably cannot see the claim).
 `²` second, superseded `accept_cmd` on the same row.

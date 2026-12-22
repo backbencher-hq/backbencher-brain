@@ -781,7 +781,7 @@ export interface IndexSummaryInput {
    * per-phase timings and the wall time.
    *
    * RV-A/B finding: this line was DROPPED in the same refactor that dropped
-   * `derived: <pass>` (commit da05d4050), and `script/verify-package-install.ts`
+   * `derived: <pass>` (commit e84a2d1d4), and `script/verify-package-install.ts`
    * asserts it reaches the summary (`output.includes("run:") && ...("workers")`).
    * Every value comes from the run's own accounting; a missing field is OMITTED,
    * never zero-filled.

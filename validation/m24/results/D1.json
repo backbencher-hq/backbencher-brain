@@ -2,7 +2,7 @@
   "issue": "496",
   "code": "D1",
   "status": "verified",
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "sourceFingerprint": "f8a9005d8fad7268eb61afcb29c6e642c68930e6a9e7601f3c9126fb2021e910",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -27,7 +27,7 @@
       "evidenceFile": "validation/m24/results/L2.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+      "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
       "generatedAt": "2026-12-21T09:10:52.424Z",
       "passed": 65,
       "failed": 0,
@@ -39,7 +39,7 @@
       "evidenceFile": "validation/m24/results/L3.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+      "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
       "generatedAt": "2026-12-21T09:10:54.288Z",
       "passed": 122,
       "failed": 0,
@@ -51,7 +51,7 @@
       "evidenceFile": "validation/m24/results/L4.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+      "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
       "generatedAt": "2026-12-21T09:10:56.084Z",
       "passed": 61,
       "failed": 0,
@@ -63,7 +63,7 @@
       "evidenceFile": "validation/m24/results/L5.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+      "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
       "generatedAt": "2026-12-21T09:10:58.432Z",
       "passed": 104,
       "failed": 0,
@@ -79,7 +79,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:11:08.897Z",
-    "contentSha256": "8fa752646bd24ec5c888107f4d4489bed73a427991a09800a69c95d354e54404"
+    "sealedAt": "2026-12-22T03:55:33.480Z",
+    "contentSha256": "34f05761d61c3e5fd594deff650448c41ef5aaf76b56fee08238506451f4eb07"
   }
 }

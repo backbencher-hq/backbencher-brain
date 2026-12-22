@@ -11,7 +11,7 @@
     "gateSha256": "35ccc6e95a1b2d28b14edc4009aaf40d4377987d57177cc4123461c0f1305fa2",
     "arbiterSha256": "9965df35342a6c336e715936fa2e4d27b2b313b62068d1a7f8a1738f260e18fc",
     "specSha256": "2990c3d6e1977b16cd9bdf32cc58e97c4beb8c110efc9cbb693a03e35c5868a7",
-    "treeAsACommit": "de58a434aebaf9305ae9237c34ab4f53427d8ba8",
+    "treeAsACommit": "14524f1a9d88ac7c25b79b69e39224ae034a07be",
     "treeSubject": "clojure: the owner's six DONE conditions, read from committed artifacts",
     "absoluteCorpusRoot": "<corpus-root>/bb_tests/repositories",
     "repoCount": 3,

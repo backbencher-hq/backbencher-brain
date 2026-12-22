@@ -103,7 +103,7 @@ instrument records the pair under `meta.overridesSelfResolution`.
 ## 3. The contradiction (D1) — resolved, and the `types` channel is the TRUE one
 
 The committed instrument published the same 5,863 edges as fully resolved **and** fully unresolved.
-Traced to three broken links; two are fixed here, one was the Lead's (now fixed, `643a9c71b`):
+Traced to three broken links; two are fixed here, one was the Lead's (now fixed, `ce3454885`):
 
 - **D1a** — the gate's marker table printed the SIGNATURE in the column its header promised as TYPE, so
   `groovy-arm-merge.ts`'s `if (!TYPES.includes(m[1])) continue` rejected every row silently.
@@ -444,7 +444,7 @@ Full verdicts with counts: `validation/m14/measurements/groovy-three-zeros-2026-
 - **`calls` — A NAMED PERMANENT RESIDUAL, with a priced handoff. Ruled by the Lead; the arm was NOT run
   and the 300 reachable rows were deliberately NOT shipped.**
 
-  **What is in the tree.** `buildReceiverTypeIndex` (`40f4eb350`) — a per-file map of local name →
+  **What is in the tree.** `buildReceiverTypeIndex` (`be6519bea`) — a per-file map of local name →
   declared type, from four facts the file states (a declared parameter type, a declared field/property
   type, a `def x = new Foo()` binding, a cast), carrying swift's four refusals: no `self`/`super`, no
   chain deeper than one segment, no name with two conflicting types in one file (a CONFLICT is recorded

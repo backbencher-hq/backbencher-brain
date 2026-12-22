@@ -2010,7 +2010,7 @@ no longer exists, which is why none is carried forward here.
 | # | job | measured finding | verdict |
 | --- | --- | --- | --- |
 | 1 | `imports` 4 % of 316,504 | of 427 rows in the stride, **161 (37.7 %) name a package INSIDE the project**, 158 stdlib, 104 third-party, 4 undecided. Negative control fires exactly (+3). | **diagnosis CONFIRMED, fix REFUSED as laundering** |
-| 2 | `overrides` 0 % of 1,001 | the 0 % is measured against a target the analyzer stopped emitting on **2026-11-04** (`5b3feb738`); live rows are name-shaped and **0 of 7 resolve on whole-repo caddy** | **STALE READING, not a broken derivation** |
+| 2 | `overrides` 0 % of 1,001 | the 0 % is measured against a target the analyzer stopped emitting on **2026-11-04** (`b868bce7b`); live rows are name-shaped and **0 of 7 resolve on whole-repo caddy** | **STALE READING, not a broken derivation** |
 | 3/4 | `calls`/`uses`/`references` walls | `uses` carries the largest **same-file defect: 1,200 of 5,080 walls** name a declaration in their own file. Control fires exactly (+3). | **file-scope defect class, quantified** |
 | 5 | `causeRulings.__byKind` | Go's **216-node** grammar vocabulary measured against the clause-6 refuter | **blocked on memory; `part_of` NOT ruled** |
 

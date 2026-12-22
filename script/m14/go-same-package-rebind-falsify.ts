@@ -24,7 +24,7 @@
  */
 import Database from "better-sqlite3"
 
-// `--old` runs the SAME plants against the v1 module (commit 6633f315f, snapshot in
+// `--old` runs the SAME plants against the v1 module (commit bb1ccb785, snapshot in
 // validation/go-lane/results/go-same-package-rebind-old.ts) to show what the falsifier caught
 // BEFORE the fix. It is expected to FAIL: the negatives get bound and is_cross_file is hard-coded.
 const useOld = process.argv.includes("--old")
@@ -290,7 +290,7 @@ check("IDEMPOTENT: plants unchanged", posKeys.concat(negKeys).every((k) => targe
 
 // ── UNDO PATH: the wrong-rebind repair un-binds the v1 shapes and keeps sound + admissible rows ──
 //
-// The four `undo_*` rows are bound exactly the way the v1 pass (6633f315f) could have bound them:
+// The four `undo_*` rows are bound exactly the way the v1 pass (bb1ccb785) could have bound them:
 // basis go-same-package-scope, target set, is_cross_file hard-coded 0/1. The fixed pass above must
 // NOT have re-touched them (`pos_bare` and `pos_xtest` are the sound/admissible controls).
 {

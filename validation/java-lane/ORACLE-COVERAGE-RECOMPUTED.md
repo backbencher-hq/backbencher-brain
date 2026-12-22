@@ -27,7 +27,7 @@ Expected ~45. If it reports 0, the marker binding failed; if ~45, it held.
 
 ## THE NUMBER — wrong rate on the reconstructed 4.92% base
 
-Store: commit `72cb62492`, 289,019 resolved java, oracle = reactor-keyed + nested-merged.
+Store: commit `03f74fe7a`, 289,019 resolved java, oracle = reactor-keyed + nested-merged.
 
 | type | resolved | compared | ok | **WRONG** |
 | --- | --: | --: | --: | --: |

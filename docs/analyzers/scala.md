@@ -190,10 +190,10 @@ PascalCase detection (`first >= 65 && first <= 90`) and AST node/field
 access throughout.
 
 **Re-measured 2026-12-15, and the sentence now means something narrower and true.** The clean point is
-the campaign commit `ba215f8ab` ("no-regex: remove the five regex literals from …"). **Zero regex
-constructs have been ADDED since it** — 171 added lines across `ba215f8ab..HEAD`, of which **0** contain
+the campaign commit `ea1742a11` ("no-regex: remove the five regex literals from …"). **Zero regex
+constructs have been ADDED since it** — 171 added lines across `ea1742a11..HEAD`, of which **0** contain
 `new RegExp`, a regex literal, or a `.test(`/`.exec(` call — and of the **5** `/…/` literal FORMS that
-still match a naive grep in this file, **all 5 were already present at `ba215f8ab`** and every one is
+still match a naive grep in this file, **all 5 were already present at `ea1742a11`** and every one is
 **inside a comment** (the zero-regex string helpers' own equivalence proofs, e.g.
 `≡ /identifier|type_identifier|_parameter$/.test(t)` documenting the `includes`
 that replaced it). So the honest statement is: **0 executable regex sites; 5 commented ones, all
@@ -391,7 +391,7 @@ resolved.
 **THE FIX (SDJ-14).** `target: localEdgeName(s.name)` at all three emission sites
 (`real-scala-analyzer.ts:1045`, `:1084`, `:1108`; the SEARCH-side row was already the leaf), with
 the declaring ancestor moved to `metadata.declaringType`. This is the remedy already shipped for
-cpp/perl/groovy (`9dbbbd52a`) and standard on java (33,720/33,720 resolved), python (33,541/33,541)
+cpp/perl/groovy (`c2c7fb462`) and standard on java (33,720/33,720 resolved), python (33,541/33,541)
 and csharp. `grep -n "RelationshipType.Overrides"` returns exactly 3 sites — a fourth appearing
 without that count moving is the regression.
 
@@ -510,7 +510,7 @@ Sibling live flags for contrast, same census: `opaque_modifier` 458/323 ->
 ## Where the lane actually stands — measured 2026-12-04, numbers refreshed 2026-12-15
 
 **The word "closed" was used about this lane on 2026-11-29 and it was never true.** The commit that
-carried it (`7a67642`, "scala: BOOM — the lane is closed") changed only documentation. This section
+carried it (`a429f70`, "scala: BOOM — the lane is closed") changed only documentation. This section
 is the state a fresh reader can re-derive from tracked files, and it is different from that commit's
 claim in a way that matters.
 
@@ -699,7 +699,7 @@ DECIDED 16,367 · WRONG 1,586 · 9.690%      ARM 4 888 -> 0
 
 > **Why the number moved, and why it moved the way it did.** The oracle's declaration regex rejected
 > SCOPED access modifiers (`private[scala]`), hiding 283 corpus declarations from three arms. The fix
-> (C12, `905955efc`) is a STRICT SUPERSET of the old pattern, so it can only move rows from "undeclared"
+> (C12, `1e2c16ad2`) is a STRICT SUPERSET of the old pattern, so it can only move rows from "undeclared"
 > to "declared": ARM 3 fell **185 → 182** (three rows were a CORRECT bind the oracle could not see) while
 > ARM 4 stayed **888**. Decided rose 17,240 → 17,255 and wrong 2,473 → 2,474, so the rate moved
 > 14.345% → **14.338%** — slightly *better*, for a reason that is an instrument correction rather than an
@@ -743,7 +743,7 @@ alone.
 
 The criterion-4 oracle (`validation/second-lanes/scala/oracle-scala.ts`) reports
 `ARM 3 control-open : 2152 decided · 182 WRONGLY bound to a project symbol` (was 2157 / 185 before the
-C12 oracle fix at `905955efc`). **The analyzer is not
+C12 oracle fix at `1e2c16ad2`). **The analyzer is not
 at fault**, and no change in this lane's analyzer files can fix the arm.
 
 Measured on the 3 GB scala store **before p5** (pre-p5 figures, kept for the record): 811 platform-rooted

@@ -1,5 +1,5 @@
 RUBY LANE — AUDIT INSTRUMENT SWEEP (2026-11-29, wave 6)
-commit 2500975ee
+commit 094ba9f42
 corpus <corpus-root>/bb_tests/repositories · 958 admitted .rb · 14 repos
 
 == applicable-set (D1: is the label set right for ruby?)

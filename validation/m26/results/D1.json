@@ -186,7 +186,7 @@
     }
   ],
   "docFile": "docs/m26/GRAPH.md",
-  "currentCommit": "c3918f4b9882f730047dafc63ea6d7eb0aef8d9e",
+  "currentCommit": "c54d915326d4770dc108d1fa714b9460c95ef223",
   "verifierCommand": "npx tsx script/m26/verify-graph-docs.ts",
   "sourceFingerprint": "22aec1373ebfe99166e84ed1bcb76b9dfbe423be6c9a73b6ab94d132eac4192c",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -205,7 +205,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:58:36.571Z",
-    "contentSha256": "bf2deac7ba64f207199a04cb202b890b58187c9731b56765851c43f9400d8e57"
+    "sealedAt": "2026-12-22T03:55:33.693Z",
+    "contentSha256": "e0cc23f0e5ee83f9b07b13bb0e9e28e9c59a7cbdc9fa4e806e80911d3f4323b1"
   }
 }

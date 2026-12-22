@@ -16,7 +16,7 @@ the repository, not a transcript. Update this file, never a chat summary.
 The backbone gate grew 31 → 38 this wave because three of its checks could not fail:
 its cross-language invariants were vacuously true on an empty store (D10), and two
 wiring checks regex'd `parallel-indexer.ts` as TEXT so a comment satisfied them (D15).
-Both now carry planted-defect proofs. **Anything measured before 9a63d3bff / 479918cae
+Both now carry planted-defect proofs. **Anything measured before 520829157 / c198842df
 was measured by a gate that could stay green on an empty store.**
 
 ## Fixed this wave, with the measurement
@@ -72,7 +72,7 @@ fix must be followed by a commit; a summary is not a deliverable.
 | id | what | evidence |
 |---|---|---|
 | **D2/D3** | both admission points read the ONE denylist; **gate written** | fixture stored 1 of 6 → 6 of 6; `verify-symbol-name-admission.ts` **16/16**, including its own stale-build self-check |
-| **D11** | "has links" asserted `links.length >= 0`, true for every array | `52a0600b8` |
+| **D11** | "has links" asserted `links.length >= 0`, true for every array | `89bddf3a2` |
 | **D14** | `healthy` contract published the INVERSE of its code on all 3 surfaces | doc now states both halves + the unproven-void boundary |
 | **L6** | name-coincidence at confidence 1.0 | real population is **141 rows**, not 1,022,373; 47 are `head`, a shell builtin declared in 66 files. The ledger's "96.9%" does not reproduce — a 1,685-row sample matched 1,685/1,685 |
 | **D5/D6** | deleted 1,958 lines of dead modules with recorded reasons | zero importers proven by grep |
@@ -139,10 +139,10 @@ Open by owner:
 | **R6** | a run that died in the derived phases certified `complete`, and a no-op run PROMOTED partial→complete | post-parse status is now honestly `partial`; no-op preserves the stored status |
 | **A4** | every indexing error stored twice, compounding per run | 64 published / 32 distinct → 32; simulated 2 runs 32→64 with new timestamps (a real repeat is a new fact) |
 | **W7** | code declarations outside the snippet list carried no body | 0 of 13,459 → languages-gated admission; cost measured first: 3,426 symbols / **3.29 MB**, vs 19.1 MB if markdown/json prose were admitted |
-| **W6** | a bash `local` became a file-level symbol | `792d28914` |
-| **I9** | cross-language reconstructed every endpoint language as the literal `"unknown"` | `411e342f5` |
+| **W6** | a bash `local` became a file-level symbol | `62956c48e` |
+| **I9** | cross-language reconstructed every endpoint language as the literal `"unknown"` | `9fdbef221` |
 | **L8** | orphan ranking put untrustworthy rows first | demotion runs BEFORE the page cut (cutting first was the actual defect) |
-| **J6, A2** | closed as verified | `080db922e` |
+| **J6, A2** | closed as verified | `092415b56` |
 | **D4, G2, G4, other** | fixer-tools/fixer-analyzer refinements | see their commits |
 
 ### W7 is the clearest instance of the campaign's actual bug

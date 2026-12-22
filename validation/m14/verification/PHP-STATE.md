@@ -1,7 +1,7 @@
 # PHP-STATE — the lane's verified state, from tracked files alone
 
 **Author: Muhammad Ishaq Khan.**
-Branch `analyzer/PHP-final`, merged with `main` at `53ead79e3` and again for R109. Every number below
+Branch `analyzer/PHP-final`, merged with `main` at `81b3065bd` and again for R109. Every number below
 was produced by a command recorded beside it, and re-run against the tree this page describes.
 
 ## The headline

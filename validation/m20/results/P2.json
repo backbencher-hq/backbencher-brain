@@ -7,7 +7,7 @@
   "passed": 7,
   "failed": 0,
   "negativeCases": 1,
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "sourceFingerprint": "acca04608bb1fbb4b7016431726c76c26308cbb5248c916086ecc1c611c6fc88",
   "verifierCommand": "bun run script/m20/verify-patterns-orphan-semantics.ts",
   "evidenceFile": "P2.json",

@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "f9aa0b8743a080ae0ca8accf9d3abceb97b044fe2b6098921cd47cb115833af2",
-    "sealedAt": "2026-12-20T07:51:50.000Z"
+    "sealedAt": "2026-12-22T03:55:33.751Z",
+    "contentSha256": "1755393f2176a01225658ca0f3979b953fbd264fa233f15381f8f88fdb0c8958"
   },
   "checks": [
     {
@@ -2819,7 +2819,7 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "commit": "2802aed0df50e378f833969b056c3432684607f9",
   "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "languages": {
@@ -5684,7 +5684,7 @@
     }
   ],
   "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "regeneratedAtCommit": "2802aed0df50e378f833969b056c3432684607f9",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"

@@ -1,7 +1,7 @@
 # ISSUE-02 — Cross-language edges: Go stdlib imports + JS property names re-bound by name collision
 
 - **Lane:** `cross-lang` · **Issue:** report item 2 · **Task:** `task-2`
-- **HEAD:** `be4c0ef25` ("Release 0.1.6: five analyzers, one graph")
+- **HEAD:** `9281e9b07` ("Release 0.1.6: five analyzers, one graph")
 - **bb:** `0.1.6` (`node bin/bb --version`) · **Date:** 2026-11-18 (UTC)
 - **Subject index:** bettercap `<corpus-root>/bettercap`, projectId `4c7590f1cba319aac298a50453c0ec440f2dc857`
 - **Verdict: `REAL-BUT-MISDESCRIBED`** — every observed row reproduces exactly; the description of *what the row is* and *how far it extends* is wrong.

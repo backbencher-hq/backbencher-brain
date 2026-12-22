@@ -246,15 +246,15 @@ plausible story.
 
 | unit | commit | measured |
 |---|---|---|
-| generic type-parameter SYMBOLS | `48df06994` | a generic parameter IS a declaration; java's precedent measured 1,588 `references` rows naming a declaration that existed nowhere, scala moved 3,963 of a predicted 4,019 (98.6%). Purely additive — no target spelling changes, no resolution displaced |
-| the lane's FIRST external claim (XCTest) | `88d1ab16e` | `calls` unresolved **1,382 → 654**, extOK **0 → 728**, **resolved and ambiguous INVARIANT**, extFAIL **0**. The 728 was PRE-REGISTERED from the census (781 rows − 53 for `wait`, a real project function) |
-| `decorates` — an emitter where the label read 0 | `6ab0ae935` | **0 → 1,913 edges**. A `0` is either a real absence or a missing emitter, and proving which is the finding |
-| the attribute citation | `96f70b162` | decorates unresolved **1,911 → 338**, extOK **0 → 1,573**, **edges and resolved INVARIANT**, extFAIL **0** |
-| the C-function fabrication rule | `f153a59c7` | `instantiates` unresolved **194 → 100**, exactly the 94 predicted; edges FALL by 94 because the fabrication is deleted |
+| generic type-parameter SYMBOLS | `f1421519b` | a generic parameter IS a declaration; java's precedent measured 1,588 `references` rows naming a declaration that existed nowhere, scala moved 3,963 of a predicted 4,019 (98.6%). Purely additive — no target spelling changes, no resolution displaced |
+| the lane's FIRST external claim (XCTest) | `134df3052` | `calls` unresolved **1,382 → 654**, extOK **0 → 728**, **resolved and ambiguous INVARIANT**, extFAIL **0**. The 728 was PRE-REGISTERED from the census (781 rows − 53 for `wait`, a real project function) |
+| `decorates` — an emitter where the label read 0 | `acdf3fb26` | **0 → 1,913 edges**. A `0` is either a real absence or a missing emitter, and proving which is the finding |
+| the attribute citation | `3bfd24e72` | decorates unresolved **1,911 → 338**, extOK **0 → 1,573**, **edges and resolved INVARIANT**, extFAIL **0** |
+| the C-function fabrication rule | `e40d8a910` | `instantiates` unresolved **194 → 100**, exactly the 94 predicted; edges FALL by 94 because the fabrication is deleted |
 
 ### Reverted, with the A/B preserved
 
-**1. Receiver typing (`1c749c69d` shipped, `f28e32740` reverted).** Built `metadata.owner` +
+**1. Receiver typing (`de9e40458` shipped, `41af487b8` reverted).** Built `metadata.owner` +
 `ownerEvidence` from four declaration forms, measured it on a clean same-analyzer / same-98-file
 alamofire A/B, and it LOST:
 
@@ -294,7 +294,7 @@ asserted the owner metadata was *"additive only … cannot move a resolution or 
   grep hit of the form `extension X` is evidence X is EXTERNAL.** Full pricing in
   `validation/m14/measurements/swift-implements-extends-verdicts-2026-11-29.md`.
 - **`extends` — the residual is SELF-INFLICTED BY DESIGN.** A base neither declared nor known to be
-  a protocol is presumed a class and left unresolved on purpose (`95a339e5a`), because 452 of 1,336
+  a protocol is presumed a class and left unresolved on purpose (`515bfd950`), because 452 of 1,336
   `extends` edges (33.8%) named a type the corpus declares as a PROTOCOL. Resolving it needs a
   project index (D11), not a fix.
 
@@ -1453,7 +1453,7 @@ distinct problems inside already-failing fixtures).
 
 > **Two mutants SURVIVED this round and were repaired — the exact failure mode this programme keeps
 > hitting.** `swift/guess-at-verified-confidence` and `swift/drop-external-override-guess` both filtered
-> on `target === "ExternalBase.handle"`, the DOTTED spelling that commit `77566408c` removed. Their
+> on `target === "ExternalBase.handle"`, the DOTTED spelling that commit `520905877` removed. Their
 > filters stopped matching, so both reported `0 -> 0 failures` and would have passed forever while
 > proving nothing. They now key on the bare target plus `metadata.overriddenOwner`, which is the
 > identity that survives the spelling change. **A mutant whose filter stopped matching is not a passing

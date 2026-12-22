@@ -31,7 +31,7 @@ reindex + measurement.
 | indexer | `api_contract_path` present | **38** | W5-class, sound |
 | indexer | `has_syntax_errors=1` | **113** | FIXED to 115-recorded identity |
 | indexer | `error_report NOT NULL` | **115** | `115 = 113 hard + 2 declared-dialect + 0 unexplained` |
-| **enrichment** | `context` populated | **535,621 of 783,725 = 68.34%** | **✅ FIXED `8bda1014d` — 2,274 → 535,621; 1,209 distinct** |
+| **enrichment** | `context` populated | **535,621 of 783,725 = 68.34%** | **✅ FIXED `603788cb3` — 2,274 → 535,621; 1,209 distinct** |
 | enrichment | `confidence` = 0.9 exactly | **459,735 of 463,461 calls = 99.20%** | **🟡 literal by design, documented — not a measured claim** |
 | enrichment | `metadata` populated | 783,725 = 100.00% | sound |
 | **cross-language** | `is_cross_language=1` | **18 of 783,725** | **🔴 18 of 18 are FIXTURES; 0 real product hand-offs** |
@@ -62,8 +62,8 @@ it is the largest real gap left. **It is not a record defect. It is product work
 | wave | scope | state | commits |
 |---|---|---|---|
 | **Wave 1** | 123 ids, `DEFECT-LEDGER.md` (A–L, R) | **CLOSED — 0 OPEN** | see ledger |
-| **Wave 2** | 2 owner decisions, `WAVE-2-PLAN.md` (RQ-1/2/3) | RQ-1 DONE, RQ-2 DONE, **RQ-3 PARTIAL** | `631151bec` |
-| **Wave 3** | 5 defects `WAVE3-NEW-DEFECTS.md` + W14 carried | **code DONE, record STALE** | `b987af1d4` `229adbf78` `027d71288` `cfd6fbf5d` |
+| **Wave 2** | 2 owner decisions, `WAVE-2-PLAN.md` (RQ-1/2/3) | RQ-1 DONE, RQ-2 DONE, **RQ-3 PARTIAL** | `69cb4343e` |
+| **Wave 3** | 5 defects `WAVE3-NEW-DEFECTS.md` + W14 carried | **code DONE, record STALE** | `1c2bfd9dd` `e76bcfc28` `37a666441` `89e8967be` |
 
 ---
 
@@ -71,13 +71,13 @@ it is the largest real gap left. **It is not a record defect. It is product work
 
 | id | defect | commit | old → fixed |
 |---|---|---|---|
-| **W14** | orphan detector ranked `TaintAnalyzer` #1 though imported+instantiated | `b987af1d4` | `13,673 → 13,662`; both symbols gone from top-5; −11 = 10 fn + 1 cls, **0 files** |
-| **W22** | `exactCallers` pinned to `edgeLimit` while `totalsAreLowerBounds` stayed false | `229adbf78` | `L=200 exact=200 lb=True` · `L=5000 exact=513 lb=False`; identity holds |
-| **W23** | published `syntaxErrors 113` vs 115 recorded | `cfd6fbf5d` | `115 = 113 + 2 + 0 unexplained` |
-| **W24** | gate passed 7/7 on a comment-only file | `027d71288` | 7 → **12 checks**, `0/12` on comments |
-| **W25** | `project-stats.ts:175` said "non-blank"; store says PHYSICAL | `cfd6fbf5d` | `engine.ts` 3040/3040 · `doctor.ts` 806/806 |
-| **W26** | `BB_ANALYZE.md:192` contradicted `:211` | `cfd6fbf5d` | one sentence, PHYSICAL |
-| **instrument** | 3 bugs in my OWN measuring tool | `e37676d0f` `aa0a1504b` `c00367664` | incl. `m59:156` = `=== false \|\| === true`, a **tautology** — the reason W22 escaped its own cap gate |
+| **W14** | orphan detector ranked `TaintAnalyzer` #1 though imported+instantiated | `1c2bfd9dd` | `13,673 → 13,662`; both symbols gone from top-5; −11 = 10 fn + 1 cls, **0 files** |
+| **W22** | `exactCallers` pinned to `edgeLimit` while `totalsAreLowerBounds` stayed false | `e76bcfc28` | `L=200 exact=200 lb=True` · `L=5000 exact=513 lb=False`; identity holds |
+| **W23** | published `syntaxErrors 113` vs 115 recorded | `89e8967be` | `115 = 113 + 2 + 0 unexplained` |
+| **W24** | gate passed 7/7 on a comment-only file | `37a666441` | 7 → **12 checks**, `0/12` on comments |
+| **W25** | `project-stats.ts:175` said "non-blank"; store says PHYSICAL | `89e8967be` | `engine.ts` 3040/3040 · `doctor.ts` 806/806 |
+| **W26** | `BB_ANALYZE.md:192` contradicted `:211` | `89e8967be` | one sentence, PHYSICAL |
+| **instrument** | 3 bugs in my OWN measuring tool | `0df6c01a3` `850c31e5e` `d4b7eaa92` | incl. `m59:156` = `=== false \|\| === true`, a **tautology** — the reason W22 escaped its own cap gate |
 
 ---
 
@@ -91,7 +91,7 @@ it is the largest real gap left. **It is not a record defect. It is product work
 | **T4** | **1,182 vs 1,186 vs 1,191** unresolved relative imports | four candidate values, none reconciled | one number + the command that produced it |
 | **T5** | **RQ-3 cross-language 18 of 1,191 real hand-offs** | bridges land but population is thin | marked edges rise toward 1,191, proven on a REAL repo |
 | **T6** | m59 8 pre-existing failures | measured identical at HEAD, not regressions | 24/24 |
-| **T7** | artifact staleness | 4 times a real fix looked absent because `dist/` was not rebuilt; the parity gate only WARNED and was in no chain | **ENFORCED `940d49824`** — now a real `check(...)` and wired into `npm run verify`; RED->GREEN proven by touching src (FAIL 11/12, exit 1) then `npx tsup` (PASS 12/12, exit 0) |
+| **T7** | artifact staleness | 4 times a real fix looked absent because `dist/` was not rebuilt; the parity gate only WARNED and was in no chain | **ENFORCED `7b6d4642b`** — now a real `check(...)` and wired into `npm run verify`; RED->GREEN proven by touching src (FAIL 11/12, exit 1) then `npx tsup` (PASS 12/12, exit 0) |
 
 ---
 
@@ -150,7 +150,7 @@ store — verified by checking every `bb index` process on the box; the other ag
 `.cmp/` is byte-exact copies of released trees plus snapshots (untracked, regenerable). It was being
 self-indexed: **12,114 of 19,606 files were `.cmp`, carrying 1,462,162 of 2,271,686 relationships —
 63% of the graph.** Every number computed from that index described vendored copies of code this
-repository already indexes. Excluded in `cb12fda07` via `.bbignore`. Same class as the `.corpus*/`
+repository already indexes. Excluded in `1438dc49d` via `.bbignore`. Same class as the `.corpus*/`
 rule already there.
 
 ### Lane isolation recipe (CORRECTED)
@@ -391,7 +391,7 @@ Measured on every store on disk, counting r1 rows with no dot in the target spel
 | typescript | 4,042 | 3,238 |
 | C (redis) | 249 | — |
 
-Fixed in `9e5b96e3a`. Withdrawals, and **zero** of them had a same-file candidate the resolver
+Fixed in `4faf9fce2`. Withdrawals, and **zero** of them had a same-file candidate the resolver
 should have preferred — so withdrawal, not rebinding, was right. There was nothing correct to
 point them at.
 
@@ -419,7 +419,7 @@ after a verification pass should be suspected of converting UNVERIFIABLE into OK
 
 ## HAZARD 5: `source_symbol_id` IS NULL FOR MOST OF THE ROWS YOU NEED IT FOR
 
-The r1 scoping fix (`9e5b96e3a`) joined `brain_relationship.source_symbol_id` to reach the source
+The r1 scoping fix (`4faf9fce2`) joined `brain_relationship.source_symbol_id` to reach the source
 file. On the react store that column is NULL for **33,078 of the 39,416** rows the pass exists to
 examine. The pass therefore scanned 6,338 rows, withdrew 0, and reported `withdrawn: 0` — and the
 defect looked closed. It was not.
@@ -434,7 +434,7 @@ rather than a warning:
 > - `<project>:rel:file:<relativePath>:<name>:<relType>:<line>` — source is a FILE
 > - `<project>:rel:<sourceSymbolId>:<targetName>:<relType>:<line>` — source is a symbol
 
-Fixed in `5b134e6b8`: 39,416 scanned, 29,180 withdrawn, 10,236 kept. The kept rows all have an
+Fixed in `b60262e3f`: 39,416 scanned, 29,180 withdrawn, 10,236 kept. The kept rows all have an
 import reaching the target's file, which is the evidence the filter discriminates rather than
 refuses wholesale.
 
@@ -631,7 +631,7 @@ has a 26% reachable ceiling and 68.9% of its unresolved rows name a leaf with mu
 
 ## THE NINTH SILENT PROJECTION: AN ALIASED EXPORT LOSES ITS DECLARED NAME — **CLOSED**
 
-> **STATUS: FIXED in `fb0f50ccb` by lane-javascript.** One condition widened in
+> **STATUS: FIXED in `7a741f61d` by lane-javascript.** One condition widened in
 > `collectExportStatement`: `localName` is now recorded on ANY aliased export specifier, not only
 > `as default`. `name` still publishes the alias, `isDefault` is untouched, `viaAliasDefault`
 > remains exactly default-only, and an UNALIASED `export { x }` still writes no metadata (or every
@@ -680,7 +680,7 @@ The lane checked what they were instead of reporting the 37, and reported the tr
 | 6 | named re-export clauses | `reexportsByFile` empty for every barrel |
 | 7 | python colon gate | excluded every python import row before the planner |
 | 8 | TS `path.normalize` | did not clamp at root; resolved outside the project |
-| 9 | aliased export specifier | declared name dropped unless the alias is `default` | **FIXED `fb0f50ccb`** |
+| 9 | aliased export specifier | declared name dropped unless the alias is `default` | **FIXED `7a741f61d`** |
 
 Every one yields a SMALLER set and reports a clean zero. The test for a new candidate is:
 **does a smaller-than-expected map turn into a passing result?**
@@ -1186,7 +1186,7 @@ itself imprecise: it is informative about a DIFFERENT axis than the one readers 
 ### THE ACTUAL DEFECT, precisely stated
 Readers sort by `confidence` alone. `confidence` is an EDGE-ROLE literal. Binding strength lives in
 `bindingBasis`. **The sort asks one column a question it was never built to answer** — and the
-`6b773a006` tiebreak patched that at two readers instead of fixing the column that readers sort on.
+`7c3c81923` tiebreak patched that at two readers instead of fixing the column that readers sort on.
 
 That is why the reader-side patch keeps going inert: each time this campaign adds a basis
 (`owner-member`, `solidity-member-field-rebind`, `strict-absent-restored-r2`, `js-same-file-declaration`,

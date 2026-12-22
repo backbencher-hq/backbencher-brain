@@ -5,7 +5,7 @@ are already RESOLVED by the gate's own rule. No analyzer change is warranted, an
 The finding below is the measurement that establishes it, with a control capable of firing.
 
 Everything here is **whole-repository `caddy` (361 of 361 files)** — not a stride. Analyzer digest
-`70779863d249171a`, branch commit `47d9889c4`. Instrument self-test **PASS (control fired)**,
+`70779863d249171a`, branch commit `8c092abf8`. Instrument self-test **PASS (control fired)**,
 **parse failures 0**, **degraded 0**, run twice **byte-identical** (`cmp` clean).
 
 ---

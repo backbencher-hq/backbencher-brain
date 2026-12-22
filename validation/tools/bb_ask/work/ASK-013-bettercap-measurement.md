@@ -241,7 +241,7 @@ fix it** — see §7.
 
 1. The code-side fix (ASK-016: hash order + code pool) is **already shipped and on by default** in
    HEAD — `src/intelligence/search/semantic-search.ts:676-677` defaults to `hash` and code-only,
-   commit `8aa3d0bf6`. The ledger row still reads "OFF by default"; **that sentence is stale** and I
+   commit `f040d6f6c`. The ledger row still reads "OFF by default"; **that sentence is stale** and I
    corrected it (ledger ASK-016 Notes). RESEARCH-FINAL §8.7 had it right; the ledger row lagged.
 2. ASK-017 (the declaration) is likewise already shipped: `scanCapSentence()` derives the sentence and
    the sample fraction from the scan, and the answer publishes `pool=` / `poolOf=` / `scanned=`.

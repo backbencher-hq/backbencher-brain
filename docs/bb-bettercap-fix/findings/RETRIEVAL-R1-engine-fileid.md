@@ -1,7 +1,7 @@
 # [retrieval] R1 — engine-level `findSymbol` `fileId` is still an absolute path (next round)
 
 Lane: retrieval. Status: **FIXED** (commit `ee45e176d`, verified; see "Resolution" below).
-Landed wave-1 fix: commit `380a7e473`. Related: triage `docs/bb-bettercap-triage/findings/ISSUE-08-search-symbol-mode.md`.
+Landed wave-1 fix: commit `85e611c0d`. Related: triage `docs/bb-bettercap-triage/findings/ISSUE-08-search-symbol-mode.md`.
 
 ## Observed
 

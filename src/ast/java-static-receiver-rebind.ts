@@ -23,7 +23,7 @@
  *      the same `Maps.toMap` reasoning that governs the override rebind — so the row is REFUSED, not
  *      guessed, and counted as provably mis-owned.
  *
- * MEASURED on guava at commit 72cb62492 (289,019 resolved java rows, 32,489 with a dotted callee):
+ * MEASURED on guava at commit 03f74fe7a (289,019 resolved java rows, 32,489 with a dotted callee):
  *
  *     receiver is a bare type name                  16,543
  *       ... not a type the source reactor declares     468   -> untouched

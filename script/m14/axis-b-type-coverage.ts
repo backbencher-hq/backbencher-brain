@@ -504,7 +504,7 @@ const internalAll = T.edges - T.external
 // coverage of the lane, and quoting it alone lets two very different stores share one number.
 //
 // The second-lanes instrument found this on clojure: 84.4% net against 54% raw, because 36% of that
-// population left the denominator before the division (commit 9e3469edd). Applying the same test here
+// population left the denominator before the division (commit 1350d80cc). Applying the same test here
 // shows the effect is large and UNEVEN:
 //
 //     java    37.5% raw vs 57.4% net   (34.6% of its edges are external)

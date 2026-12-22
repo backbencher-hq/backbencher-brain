@@ -1,7 +1,7 @@
 # KOTLIN — the ten criteria, re-run on the store with BOTH fixes applied
 
-Store: `.tmp-un3/kotlin` · re-indexed with `cross-file-contains-refusal` (f7b1fe6b7) and the
-FLAG-based override guard (2a135f127). Run log: `.tmp-kotlin-lane/reindex3.log`.
+Store: `.tmp-un3/kotlin` · re-indexed with `cross-file-contains-refusal` (473355ef2) and the
+FLAG-based override guard (3643bf4a5). Run log: `.tmp-kotlin-lane/reindex3.log`.
 Instrument: `verify_kotlin_ladder.py` (language-scoped, buckets from `binding-policy-taxonomy.ts`);
 the census was also run through the taxonomy's own COALESCEd SQL — all 11 kinds agree.
 

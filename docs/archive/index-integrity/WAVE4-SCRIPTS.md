@@ -13,7 +13,7 @@ Read first, so nothing here re-files a settled item: `DEFECT-LEDGER.md` (131 row
 **Request provenance.** No row here cites an `RQ-n` from `REQUESTS.md`. Every row was found by this
 reviewer, not asked for by the owner, so the `request` column is `—` on all of them.
 
-Measurement target: project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, HEAD `940d49824`.
+Measurement target: project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, HEAD `7b6d4642b`.
 Quiet window confirmed before every run: `ps -eo args | grep -E 'bin/bb (index|tool)' | grep -v grep | wc -l` = **0**.
 `unset TMPDIR SQLITE_TMPDIR` before every command. No `bb index` was run. No file under `script/` was modified.
 
@@ -26,7 +26,7 @@ Quiet window confirmed before every run: `ps -eo args | grep -E 'bin/bb (index|t
 > product does*; the condition measures *that the code ran*.
 
 The campaign has already established this exact shape twice — m59's floor tautology
-(`=== false || === true`, `f346c156a`) and D12's `noExit.length >= 0`
+(`=== false || === true`, `3e5ab78d2`) and D12's `noExit.length >= 0`
 (`script/m62/verify-gates-can-fail.ts:139-141`). **Both were found by hand, and neither was
 found by the campaign's own detector.** Row S1 is why.
 
@@ -89,7 +89,7 @@ is itself a result:
    would have been a wrong report.
 3. **m59's eight failures.** Not touched — owned by two other lanes, and `script/m59/` was excluded
    from the census by construction, not by accident.
-4. **`verify-engine-dist-parity` warning-only.** Already adjudicated `940d49824`; read, confirmed
+4. **`verify-engine-dist-parity` warning-only.** Already adjudicated `7b6d4642b`; read, confirmed
    fixed, not re-filed.
 
 ## The one thing this row set does NOT prove

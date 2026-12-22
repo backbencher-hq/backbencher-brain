@@ -2,7 +2,7 @@
   "probe": "m72-security-phase0",
   "what": "Phase-0 honesty-demotion contract: registry tier baseline, answer-surface strings, public claim files, and the real-corpus parameterized-SQL defect",
   "generatedAt": "2026-12-12T00:05:42.328Z",
-  "head": "1e39f96690a2164580dfbcc56cd9a2589b5170f5",
+  "head": "ea5a58e6c70bd8db5bd4d3a4ee392e62b8f6dd95",
   "command": "npx tsx script/m72/verify-security-phase0.ts",
   "checks": 37,
   "passed": 35,

@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "a20c6e844a145c41ef2662c6a5d3a214cb8d62a7",
+  "currentCommit": "b9e793910124625ec1acb4aee510fc363322f2d0",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a9-purge.ts",
   "evidenceFile": "A9.json",

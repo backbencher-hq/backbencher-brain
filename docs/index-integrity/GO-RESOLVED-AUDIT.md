@@ -1,7 +1,7 @@
 # GO — RESOLVED-TRUTH, TWO CORPORA AT HEAD
 
-**Store-building commit** `f48463117` (the commit that contains the third guard; stores were built
-at `795a10f4e` and finalised under `f48463117` — both stated below per corpus).
+**Store-building commit** `51550b708` (the commit that contains the third guard; stores were built
+at `6baf16b24` and finalised under `51550b708` — both stated below per corpus).
 **Corpus dirs** `/tmp/go-consul-copy` (copy of `.corpus/consul`), `/tmp/go-nomad-copy`
 (copy of `.corpus/nomad`), both `.git` excluded.
 **Store status** `complete`; every store was read with **no indexer alive**, `brain.db-wal`

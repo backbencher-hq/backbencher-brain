@@ -7,7 +7,7 @@
   "passed": 21,
   "failed": 0,
   "failures": [],
-  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "currentCommit": "ce586ab510a17539016cc62820bcfccd14d19f58",
   "verifierCommand": "npx tsx script/m25/verify-install-docs.ts",
   "evidenceFile": "D1-install.json",
   "mutantsCaught": 3,
@@ -25,7 +25,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T09:19:34.349Z",
-    "contentSha256": "2c0154513755569be9c773fdd4fa3121b3b6bb2016eca5fc6db8c3fdc77d3904"
+    "sealedAt": "2026-12-22T03:55:34.230Z",
+    "contentSha256": "3e46fc7315c777aafc9e31521b7022dc40a107aad3ee893bffe2af730fe839b8"
   }
 }

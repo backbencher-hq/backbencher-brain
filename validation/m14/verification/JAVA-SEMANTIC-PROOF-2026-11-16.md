@@ -1,6 +1,6 @@
 # Java semantic proof — review branch
 
-Base commit: `29a579243458490ff23d8de3f7f8f46aad120a43`.
+Base commit: `0f5f93b008af5263982230fcd1c63b82e6ebcf0d`.
 Branch: `audit/java-semantic-proof-20261116`.
 
 ## Scope
@@ -48,7 +48,7 @@ claim of complete Spring Data signature modeling.
 The targeted implementation **has been executed** on GitHub Actions:
 `103/103` Java fixtures, `94/103` on the original analyzer (nine negative
 controls), `37/37` compiler facts and production TypeScript typecheck PASS
-(run 44022401654, commit a817d82b). That run is not evidence for the
+(run 44022401654, commit 24061637). That run is not evidence for the
 admitted local corpus, cross-file indexed graph, or full verification suite.
 
 Spring Data generic parameter **and** return types remain unbound, not

@@ -75,7 +75,7 @@ policy** (294 `refused-production-to-test-declaration`, 171 `refused-r1-bare-lea
 
 > **Zero `languageNamespace` rows sit in GAP with no policy and no external claim.**
 
-So there is **nothing unclaimed for the `924ce06a3` promotion to close in R** — unlike ruby's 1,653.
+So there is **nothing unclaimed for the `ab697e09d` promotion to close in R** — unlike ruby's 1,653.
 This is a verified negative, not an assumption: the query returns 0.
 
 ## 4. Coverage and accuracy

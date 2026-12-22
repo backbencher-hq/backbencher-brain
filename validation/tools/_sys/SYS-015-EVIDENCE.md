@@ -129,7 +129,7 @@ Three, all restored by copying a snapshot back — never by a destructive git co
 
 - `docs/tools/bb_health.md` — damaged by my own `--only bb_health --write` while
   investigating the cause (the workspace curation lagged the page; since repaired by the
-  health lane at `140eaf0dd`). Restored, sha matches `HEAD`.
+  health lane at `ec1323f00`). Restored, sha matches `HEAD`.
 - `docs/tools/bb_graph.md` — the gate's planted victim, restored from a pre-run snapshot.
 - `docs/tools/bb_*.md` (16) — restored between the RED and GREEN arms of the guard so the
   tree was never left dirty; then legitimately restamped by `--write --all`.

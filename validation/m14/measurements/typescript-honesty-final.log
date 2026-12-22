@@ -17,11 +17,11 @@ ok   M14.0.SVELTE-CENSUS all-green (8 checks)
 ok   regression baselines present (grammar, fixtures, differential)
 ok   corpus pins present (<corpus-root>/mcp/backbencher-brain/.corpus-tail/VBA-Web, <corpus-root>/mcp/backbencher-brain/.corpus-tail/robotics-toolbox-matlab, Clyde, DISMTools, Exposed, FSharp.Data, P3D-Legacy, afnetworking, alamofire, ansible, cabal, cargo, cats-effect, clean-stdlib, clj-kondo, clojure, consul, cython, dart-http, dplyr, duckdb, element-plus, elixir, fmt, fsharp, geb, go-tools, gql-graphql-platform, grails-core, hledger, jq, julia, kong, kotlinx-coroutines, kubernetes, lodash, mojo, nim, nim-lang-nimble, nlohmann-json, otp, pb-googleapis, phoenix, phpmyadmin, phpunit, plack, powershell, sampleapp, rack, rake, rebar3, redis, requests, ripgrep, scala3, sdwebimage, shadcn-svelte, solidity, sqlite, svelte, swift-nio, terraform, tf-aws-components, vue-core, vue-element-admin, zig, zls)
 ok   differential evidence declares its code inputs clean at the commit it names
-HONESTY-GATE FAIL: M14.0.F1: 10 declared input(s) changed since a4db342b5b — regenerate (src/ast/engine.ts, src/ast/member-owner-resolution.ts, src/ast/parallel-indexer.ts, src/ast/pool-worker.ts, …)
+HONESTY-GATE FAIL: M14.0.F1: 10 declared input(s) changed since 4fb4368b15 — regenerate (src/ast/engine.ts, src/ast/member-owner-resolution.ts, src/ast/parallel-indexer.ts, src/ast/pool-worker.ts, …)
 HONESTY-GATE FAIL: M14.0.F2: lineage "7ce95431bd2573283fb55cab44de296d4da10bd9" is not a commit in this repository — refresh the artifact
-HONESTY-GATE FAIL: M14.0.F4: 79 declared input(s) changed since c6d227bd1c — regenerate (src/ast/engine.ts, src/ast/pool-worker.ts, src/ast/project-index.ts, src/ast/real-cpp-analyzer.ts, …)
+HONESTY-GATE FAIL: M14.0.F4: 79 declared input(s) changed since 1140d9f871 — regenerate (src/ast/engine.ts, src/ast/pool-worker.ts, src/ast/project-index.ts, src/ast/real-cpp-analyzer.ts, …)
 HONESTY-GATE FAIL: M14.0.F5: lineage "53432b48a82e1829994862d85b5d630c8d4ebc68" is not a commit in this repository — refresh the artifact
-HONESTY-GATE FAIL: M14.0.F7: 10 declared input(s) changed since a4db342b5b — regenerate (src/ast/engine.ts, src/ast/member-owner-resolution.ts, src/ast/parallel-indexer.ts, src/ast/pool-worker.ts, …)
+HONESTY-GATE FAIL: M14.0.F7: 10 declared input(s) changed since 4fb4368b15 — regenerate (src/ast/engine.ts, src/ast/member-owner-resolution.ts, src/ast/parallel-indexer.ts, src/ast/pool-worker.ts, …)
 HONESTY-GATE FAIL: M14.0.F8: lineage "7ce95431bd2573283fb55cab44de296d4da10bd9" is not a commit in this repository — refresh the artifact
 HONESTY-GATE FAIL: M14.0.F9: lineage "9b542f2c5d60a79eb8644f6c38f375a48bd14db6" is not a commit in this repository — refresh the artifact
 ok   evidence freshness: 2 artifact(s) current against their declared inputs

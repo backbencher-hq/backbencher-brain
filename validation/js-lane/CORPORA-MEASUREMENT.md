@@ -8,7 +8,7 @@ touched.
 
 | fix | commit | what it does |
 | --- | --- | --- |
-| Fix 3 | `14ad49136` | literal receivers: withdraw the name binding + claim the builtin prototype member |
+| Fix 3 | `b6ee4da9e` | literal receivers: withdraw the name binding + claim the builtin prototype member |
 | Fix 4 | this commit | expression receivers (`binary_expression`, `assignment_expression`, `function_expression`): withdraw the name binding |
 
 Fix 4 is new work found on moment: `JS_WITHDRAWAL_RECEIVER_TYPES` listed `ternary_expression` but

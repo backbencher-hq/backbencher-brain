@@ -2,7 +2,7 @@
 
 **Author: Muhammad Ishaq Khan.**
 
-## The defect (same class as TypeScript f87e44662)
+## The defect (same class as TypeScript 9789f155f)
 
 A member call whose receiver the analyzer cannot type emitted **no `metadata.owner`**, so the row fell
 through to the store's NAME model, which binds by bare name. When more than one file declares the

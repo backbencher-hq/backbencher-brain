@@ -147,7 +147,7 @@ differential **100% / MISSING 0 / unexplained 0** with unchanged hashes · js-ce
 doc-truth **PASS** · witnesses **PASS** · analyzer regex **0**.
 
 One scripts typecheck error exists and is **not this lane's**: `script/m14/c-k1-loss-probe.ts` embeds
-an absolute path that the public-tree scrub (`72703613b`) removed, so it cannot resolve `src/ast/engine`.
+an absolute path that the public-tree scrub (`5d87a9731`) removed, so it cannot resolve `src/ast/engine`.
 Confirmed by `git log` on that file — untouched by me.
 
 

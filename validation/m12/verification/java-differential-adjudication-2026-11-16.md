@@ -3,9 +3,9 @@
 ## Scope and baseline
 
 - Repository: `backbencher-hq/backbencher-brain`
-- Start commit: `0ec8ae4b939c29eeaa70f18037d05d0341f02d0b`
-- First implementation: `aede90bc478003b9aeab192fbc44527c99bb443c`
-- Return-consistency follow-up: `f4759a6ed15ef8276b0ef31b55b1bcd3e13e5000`
+- Start commit: `95dd162490e3531c40d6bafaa495dd9d828ba1d1`
+- First implementation: `0448b7b45841f73be80c2eaca01a19a7aa912617`
+- Return-consistency follow-up: `e81cb2e88375fe8c082ba253aa063bfdd775d2e6`
 - Current source of M12 figures: `validation/m12/results/java-differential.json`, Git blob `d59416bd094639945a5152460c8e900484d744cf`.
 - The M12 artifact is **not refreshed by this batch**. It is a historical comparison with stale input hashes; do not attribute its numbers to the new implementation.
 - Independently reported pre-batch M12 figures (`TP=95, FP=105, FN=21, unknown=6`) differ from the *committed* artifact (`TP=95, FP=108, FN=21, unknown=4`). Neither is a sealed current-corpus precision claim.
@@ -92,7 +92,7 @@ the new fixtures exist.
 - Pinned/incoming corpus: **not available in this environment**.
 - CI, lane protection, OS matrix: jobs currently have `if: false`, so
   GitHub records **skips**, not passes. The temporary disable was intentional
-  (commit `ec6a39ce7`) and must be explicitly restored/approved.
+  (commit `01fd2a9a9`) and must be explicitly restored/approved.
 
 ### Independent agent acceptance work
 

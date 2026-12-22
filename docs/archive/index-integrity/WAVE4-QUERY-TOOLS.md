@@ -1,6 +1,6 @@
 # WAVE4 — QUERY TOOLS: do the four query tools answer honestly?
 
-Standing reviewer lane (task-33). Measured 2026-12-03 on branch `main` at HEAD `940d49824`.
+Standing reviewer lane (task-33). Measured 2026-12-03 on branch `main` at HEAD `7b6d4642b`.
 Working tree: `<corpus-root>/mcp/backbencher-brain`.
 
 Scope: **the ANSWER four query tools return** — `bb_ask`, `bb_search`, `bb_patterns`,

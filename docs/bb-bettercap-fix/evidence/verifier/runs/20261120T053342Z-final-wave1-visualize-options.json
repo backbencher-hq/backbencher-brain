@@ -16,7 +16,7 @@
   "signal": null,
   "verdict": "FAIL",
   "expectRed": false,
-  "gitHead": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "gitHead": "85e611c0d06e46ca34426c9cf4498e9cae508e0e",
   "gitDirtyFiles": 72,
   "bbDataDir": "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/verifier/bbdata-final",
   "stdout": "[brain] preparing the parallel worker pool (7 files)…\n[brain] ✓ worker pool available — using 7 workers with 45s timeouts\n  [1/8] resolving cross-file relationships…\n  ✓ resolved in 27ms [plan=linear largest-intermediate=9]\n  [2/8] enriching relationships (the why: role, pattern, layer, criticality)…\n  enriching reading 0%\n  enriching counting 0%\n  enriching done 100%\n  ✅ Enriched 1 relationships (1 patterns) in 12ms\n        patterns: callback 1\n        ⚠ 8 dangling sources — declared, not hidden\n  [3/8] computing gravity scores…\n  ✓ gravity in 2ms\n  [4/8] analyzing taint flows & security…\n        security leads: 0 (tier leads; not findings)\n  [5/8] computing project health…\n  ✓ taint(1ms) + health(12ms)\n  [6/8] integrity & freshness…\n  ✓ health check in 6ms\n  ✅ Index health: 100% — all checks passed\n  [7/8] vector blobs…\n  ✓ vector blobs: 0/0 promoted in 4ms\n  [8/8] planner stats (ANALYZE)…\n  ✓ planner stats (ANALYZE) in 1ms\n",

@@ -2,7 +2,7 @@
   "status": "verified",
   "milestone": "M32",
   "issue": "H1",
-  "currentCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "currentCommit": "78f301c1b87a6d80a542ab803ba100e0dd627f05",
   "verifierCommand": "npx tsx script/m32/verify-honesty-docs.ts",
   "evidenceFile": "H1.json",
   "generatedAt": "2026-12-21T06:14:51.403Z",

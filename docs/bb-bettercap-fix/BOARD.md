@@ -20,7 +20,7 @@ Checkpoints: CP1 = wave-1 integrated (typecheck+build+gates+verifier+commit). CP
 
 ## Verifier facts (CP baseline)
 - Build: `npm run build` GREEN (1.3s build, 2.46s wall), dist 8.8 MB / 155 chunks / 1055 relative refs; `script/verify-dist-integrity.ts` exit 0 = **no dangling chunk references** (the triage `database-HE6EE3VA.js` class is gone after rebuild).
-- Pre-fix snapshot: `.tools/verifier/pre-fix` from `git archive 75448b02` — CP1 RED reference.
+- Pre-fix snapshot: `.tools/verifier/pre-fix` from `git archive 6743236d` — CP1 RED reference.
 - Baseline with default env: many gates fail with `ENOENT mkdir ~/.bb/projects/<hash>`; **with `BB_DATA_DIR=.tools/verifier/bbdata`, edit-rename/edit-unit pass (exit 0)** ⇒ those are environment failures, not pre-existing product failures.
 - Harness: `script/m-fix/verify-fix-campaign.ts --label <name> --json [--expect-red] -- <cmd>` + selftest records under evidence/verifier/runs/.
 - Lanes detected during RED: 4 gate suites RED-accepted (edit-safety 6 fails; payload-honesty 48 fails; retrieval 26 fails; go-testintel 5 fails; embeddings-health 2 gate legs; cross-lang mutation-gated P02 gate). Go phase1 + verifier baseline2 outstanding.
@@ -40,7 +40,7 @@ Checkpoints: CP1 = wave-1 integrated (typecheck+build+gates+verifier+commit). CP
 - DoD gaps: lane status pages for go-imports/go-testintel/retrieval would be nice; Lead to write consolidated STATUS if lanes stay cut.
 
 ## FINAL closure (2026-11-20)
-- Wave-1 CP1 commit `380a7e473` (verified CLEAN by verifier: VERIFICATION-CP1).
+- Wave-1 CP1 commit `85e611c0d` (verified CLEAN by verifier: VERIFICATION-CP1).
 - Wave-2 commit `9de770006` landed on main as `9caaebdde`: Go import identity phase 2 (go.mod module path persisted + isExternal + dependency-engine Go branch + package-main span attribution), P0-2 write-side package-scoped binding (applyP02PackageScopedBinding + rule-2 carve-out), P2-6 typed BB_SCHEMA_INCOMPATIBLE old-index refusal through CLI/MCP doors, P2-7 dist-integrity gate + self-test + OPS protocol.
 - VERIFICATION-FINAL: **FINAL PASS** — 46-run suite 38 exit 0, zero regressions vs CP1, 7 pre-existing REDs + 1 env-only doc-surface failure documented, symptom script 34/0/5, tsc clean, dist integrity clean.
 - Write-side real-source proof (fresh 393-file bettercap Go subset index, derived: full): refactor dry-run 3 files/3 sites incl modules_test.go; main.go:47 bound with bindingBasis=import-path (504 import-path bindings); modules_test.go:16 bound; func main 21 calls/module 0; imports 326 internal/0 same-module external; cross name-resolution structural 0; GO1 378/0 fabricated; deps(session) internal 348/dependents 2470.

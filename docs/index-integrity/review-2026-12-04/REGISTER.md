@@ -3,7 +3,7 @@
 Companion to [MASTER-REVIEW.md](<corpus-root>/mcp/backbencher-brain/docs/index-integrity/review-2026-12-04/MASTER-REVIEW.md).
 This file is the thing you open when you want to know *what is wrong, who fixes it, in what order*.
 
-**Review date:** 2026-12-04 · **commit:** `7306597d6` · **mode:** review only (no `src/` writes, no
+**Review date:** 2026-12-04 · **commit:** `b9c52b002` · **mode:** review only (no `src/` writes, no
 reindex, `dist/` untouched).
 
 ---
@@ -148,7 +148,7 @@ Legend: **P0** ships a false statement to a user · **P1** documented capability
 
 This replaces the earlier draft. The verification pass struck 8 claims and added 4, so scope is
 **35 items: 9 P0, 8 P1, 8 P2, 10 P3** — and every one was re-read in source or re-counted at
-`6930d0204`.
+`e2a330a84`.
 
 ### 3.1 The constraint that shapes the plan
 
@@ -287,7 +287,7 @@ migration, not a code change, and belongs in Step 6.
 
 ## PART 5 — WHAT WAS NOT VERIFIED
 
-- **No reindex** — every number is from the store at `7306597d6`.
+- **No reindex** — every number is from the store at `b9c52b002`.
 - **No `dist/` rebuild** — so every claim the record inherited through `bin/bb` is about a 20h-old
   bundle. That is exactly why Step 0 exists.
 - `npm run verify` was **not** run in full (it rebuilds `dist/`).

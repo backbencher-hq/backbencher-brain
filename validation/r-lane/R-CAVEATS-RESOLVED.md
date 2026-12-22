@@ -1,6 +1,6 @@
 # R — CAVEATS RESOLVED, AND THE STORE RECOVERY DEBT
 
-**Round 6.** The ggproto gap I refused to certify R over has been implemented (`05ea1f495`). This
+**Round 6.** The ggproto gap I refused to certify R over has been implemented (`58765aed5`). This
 document answers the two caveats I raised with strict readings, and reports one operational fact the
 Lead must know before any number can be re-measured.
 
@@ -157,7 +157,7 @@ about rows whose classification is already proven.
 
 ### Verdict: R is **STILL NOT DONE**, and now for exactly two named reasons.
 
-Criterion 6 — **the reason I refused in round 5 — is closed** by `05ea1f495`. That was the right call
+Criterion 6 — **the reason I refused in round 5 — is closed** by `58765aed5`. That was the right call
 to refuse and the right call to fix.
 
 What remains is **not** a language-modelling gap; it is **bookkeeping the campaign already demands**:

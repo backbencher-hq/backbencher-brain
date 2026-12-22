@@ -1,4 +1,4 @@
-# C# analyzer — a Lead's review of the whole lane at HEAD `be4c0ef25`
+# C# analyzer — a Lead's review of the whole lane at HEAD `9281e9b07`
 
 **Scope.** Everything in this checkout that constitutes the C# lane: the analyzer, its grammar,
 its spec, its fixtures, its truth oracle, its instruments, its gates, and the documents that claim

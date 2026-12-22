@@ -1137,7 +1137,7 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
             // `overrides 15,601 edges / 0 resolved / 15,570 otherUnresolved / 31 external` — the
             // only type on the table with a ZERO resolved column. The cause is the spelling, not
             // the mechanism, and the remedy is the one already shipped for cpp/perl/groovy
-            // (commit 9dbbbd52a) and standard in java (33,720/33,720 resolved), python
+            // (commit c2c7fb462) and standard in java (33,720/33,720 resolved), python
             // (33,541/33,541) and csharp: `localEdgeName` at override-context.ts:175.
             //
             // WHY THE SPELLING IS THE CAUSE. The gate (and production's store) resolves a target

@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p2-honesty-fields.ts",
   "evidenceFile": "P2.json",
@@ -14,7 +14,7 @@
   "watchlistAssignments": 113,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-20T13:04:31.085Z",
-    "contentSha256": "3a6e3177713dbdb4dbf6be471b9ab769f7dcaaf1e70a98c771adb3a3e581f00a"
+    "sealedAt": "2026-12-22T03:55:34.147Z",
+    "contentSha256": "d285741d482d6b601bf765cc61d185bb73c9dddaf0fdf734465e5d99b2eba028"
   }
 }

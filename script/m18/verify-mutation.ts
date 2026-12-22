@@ -69,7 +69,7 @@ async function main() {
   console.log("── X9.5  planted coverage-report removal ──")
   // Removing the coverage CHECK CALL (commenting out the push) must fail the
   // coverage-presence check. Target the call site line — it may sit behind the
-  // opt-in `deferEmbeddingCoverage` guard (5f4def698), so find the full line
+  // opt-in `deferEmbeddingCoverage` guard (16e8ab569), so find the full line
   // that contains the call and delete that line.
   const healthPath = path.join(ROOT_DIR, "src/brain/brain-index-health.ts")
   const healthBackup = readFileSync(healthPath, "utf8")

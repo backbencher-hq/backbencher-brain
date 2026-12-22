@@ -6,7 +6,7 @@
   "whatWasMeasured": "src/lsp/evidence_tier.ts (the imported owner) vs the PRE-FIX inline derivation bb_graph's tierFor carried (transcribed verbatim in this script, and byte-identical to the body script/m28/verify-surface-parity.ts plants as mutant M1)",
   "shippedDoorNowDelegates": false,
   "dataDir": "<corpus-root>/mcp/backbencher-brain/.bbdata-verify",
-  "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+  "currentCommit": "ff0301dec77c58a689b21ca7adfd5983a4f73e95",
   "verifierCommand": "npx tsx script/m28/measure-surface-divergence.ts",
   "evidenceFile": "U2-CORPUS.json",
   "generatedAt": "2026-12-20T14:02:19.447Z",
@@ -3614,7 +3614,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-20T14:02:19.448Z",
-    "contentSha256": "a90574a60f4c62073206967611ed8b36c2eb0e70580f85285b8d1d08067ec525"
+    "sealedAt": "2026-12-22T03:55:34.187Z",
+    "contentSha256": "8965da9edb35e417b6f86b0a6ee27257261d981bd046d18bd09fb318b1f402ec"
   }
 }

@@ -1,7 +1,7 @@
 # go-testintel — P1-3: validated test mapping + language-aware test-quality model
 
 - **Lane:** `go-testintel` · **Task:** task-12 (P1-3) · **Triage spec:** `docs/bb-bettercap-triage/findings/ISSUE-05-test-mapping.md`, `ISSUE-06-test-quality.md`, `PLAN.md` §6
-- **Landed in:** `380a7e473` (`fix: wave-1 bettercap-report fixes across analyzers and tools`) · **Verified at HEAD:** `09b82be95`
+- **Landed in:** `85e611c0d` (`fix: wave-1 bettercap-report fixes across analyzers and tools`) · **Verified at HEAD:** `09b82be95`
 - **Status:** **GREEN** — both lane gates PASS on the landed tree; RED evidence retained; bettercap E2E recorded.
 - **Read-only specimen:** `<corpus-root>/bettercap` (projectId `4c7590f1…`, never reindexed/written). All E2E reads went through the shipped engines.
 

@@ -8,7 +8,7 @@
   "failed": 0,
   "failures": [],
   "negativeCases": 4,
-  "currentCommit": "03d0579b3dbc078db69dff1ec4808f67384f7bd7",
+  "currentCommit": "c77fa559cca98aa7bd4e394aaddf9439e534fddd",
   "verifierCommand": "npx tsx script/m28/verify-closure.ts",
   "barViolations": [],
   "perMutantRecords": {
@@ -21,7 +21,7 @@
   "generatedAt": "2026-12-19T04:03:09.953Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:03:09.954Z",
-    "contentSha256": "f013e7c6e36c5538c50323e45d0714db05fda87e2fa548b45d7d601d979cc564"
+    "sealedAt": "2026-12-22T03:55:34.200Z",
+    "contentSha256": "d0fbd7a0edb5c2b024438cfdd5392d473b5ec364d09fef6f99d1924d4b5e63ed"
   }
 }

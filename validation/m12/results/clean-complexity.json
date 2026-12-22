@@ -78,7 +78,7 @@
   "note": "Complexity envelope per analyzer: wall time, symbols/s, relationships/s, peak RSS. Budgets are declared per analyzer in docs/analyzers/.",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-10-08T00:38:12.180Z",
-    "contentSha256": "92af9593365a94c4ff55211b6ee99108d16d53a6f186622ed2d9b6faee4f3862"
+    "sealedAt": "2026-12-22T03:55:33.502Z",
+    "contentSha256": "6d9fd59887b702b06f7f19027c2bdbb1764f122ac3f565075d9840a4f61ca1ca"
   }
 }
