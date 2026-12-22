@@ -34,6 +34,53 @@ import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { type AcquireOptions, withLock } from "./lock.ts"
+import { fingerprintForGate, gateForVerifierCommand, type RegistryGateLite } from "./gate_input_fingerprint.ts"
+
+const REPO_ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
+
+/** One registry read + one hash per gate command per process: a gate that seals
+ *  several records must not re-hash its inputs for each one. */
+const fingerprintCache = new Map<string, { inputFingerprint: string; inputFingerprintAlgorithm: string; inputFingerprintCovers: number } | null>()
+let registryCache: { gates: RegistryGateLite[] } | null | undefined
+
+function registryForStamp(): { gates: RegistryGateLite[] } | null {
+  if (registryCache !== undefined) return registryCache
+  try {
+    const raw = JSON.parse(readFileSync(path.join(REPO_ROOT, "script/verify/gates.json"), "utf8")) as { gates?: RegistryGateLite[] }
+    registryCache = Array.isArray(raw.gates) ? { gates: raw.gates } : null
+  } catch {
+    registryCache = null
+  }
+  return registryCache
+}
+
+/** Add the inputFingerprint fields to a record when its verifierCommand names a
+ *  registry gate. Records with no regex-matchable verifierCommand are untouched
+ *  (the fingerprint is only a claim if we know which command it describes). */
+export function stampInputFingerprint<T extends Record<string, unknown>>(record: T): T {
+  if (typeof record.inputFingerprint === "string" && /^[0-9a-f]{64}$/.test(record.inputFingerprint)) return record
+  const cmd = record.verifierCommand
+  if (typeof cmd !== "string" || cmd.length === 0) return record
+  const registry = registryForStamp()
+  if (!registry) return record
+  let fp = fingerprintCache.get(cmd)
+  if (fp === undefined) {
+    const gate = gateForVerifierCommand(registry, cmd)
+    try {
+      fp = gate ? fingerprintForGate(gate, REPO_ROOT) : null
+    } catch {
+      fp = null
+    }
+    fingerprintCache.set(cmd, fp)
+  }
+  if (!fp) return record
+  return {
+    ...record,
+    inputFingerprint: fp.inputFingerprint,
+    inputFingerprintAlgorithm: fp.inputFingerprintAlgorithm,
+    inputFingerprintCovers: fp.inputFingerprintCovers,
+  } as T
+}
 
 /** The seal envelope carried in every sealed record under the key `bbSeal`. */
 export interface EvidenceSeal {
@@ -162,8 +209,15 @@ export function writeSealed(
   now = new Date(),
   lock: AcquireOptions = {},
 ): EvidenceSeal {
-  const seal = sealFor(record, now)
-  const sealed: Record<string, unknown> = { ...record, [SEAL_KEY]: seal }
+  // Input fingerprint (Phase 2 freshness rule): a record written through the one
+  // write path carries the digest of the bytes its gate declares as inputs, so
+  // freshness is a content question ("did the files the gate read change?"), not
+  // a commit question. Provenance (`currentCommit`) is kept; it is not a
+  // pass/fail input. Stamping is best-effort: a record with no matching registry
+  // gate (or an unreadable registry) is written exactly as before.
+  const stamped = stampInputFingerprint(record)
+  const seal = sealFor(stamped, now)
+  const sealed: Record<string, unknown> = { ...stamped, [SEAL_KEY]: seal }
   const content = `${JSON.stringify(sealed, null, 2)}\n`
   const dir = path.dirname(filePath)
   mkdirSync(dir, { recursive: true })

@@ -245,7 +245,7 @@ try {
 
   // M3: a write that skips sealing breaks the round-trip — the library's own
   // trusted read refuses what its writer produced (R2 would fail).
-  await runMutant("write-skips-seal", "const sealed: Record<string, unknown> = { ...record, [SEAL_KEY]: seal }", "const sealed: Record<string, unknown> = { ...record }", (mod) => {
+  await runMutant("write-skips-seal", "const sealed: Record<string, unknown> = { ...stamped, [SEAL_KEY]: seal }", "const sealed: Record<string, unknown> = { ...stamped }", (mod) => {
     const p = path.join(tmp, "m3.json")
     ;(mod.writeSealed as typeof writeSealed)(p, record)
     return (mod.readEvidence as typeof readEvidence)(p).ok === false
