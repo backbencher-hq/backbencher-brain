@@ -22,7 +22,7 @@
 // the empty tree when there is no remote). Gates marked `always` and the
 // release tier's evidence writers run regardless.
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { loadVerifyRegistry, type Gate, type GateTier } from "../lib/verify-registry.ts"
@@ -214,11 +214,18 @@ const after = before ? validationSnapshot() : null
 const failed = results.filter((r) => !r.ok)
 const totalMs = Date.now() - started
 
-// The read-only guard: a verify run must leave the evidence namespace byte-identical.
-// Any difference is a failure naming the file and, by mtime interval, the gate that
-// was running when it changed.
+// The read-only guard: a verify run must leave the evidence namespace untouched.
+// A gate that writes under validation/ is a bug for a default verify run — the
+// single writer is `npm run evidence:update`. Any difference is reported with the
+// gate that was running at the change, and the changed files are restored from
+// git (tracked) or removed (new) so the tree is clean again.
 let writes: { path: string; gates: string[] }[] = []
 if (before && after) {
+  const tracked = new Set(
+    (spawnSync("git", ["ls-files", "-z", "--", "validation"], { cwd: ROOT, encoding: "utf8" }).stdout ?? "")
+      .split("\0")
+      .filter(Boolean),
+  )
   for (const p of new Set([...before.keys(), ...after.keys()])) {
     const b = before.get(p)
     const a = after.get(p)
@@ -240,6 +247,22 @@ if (before && after) {
     }
     if (writes.length > 40) console.log(`   … and ${writes.length - 40} more`)
     console.log("   verify is read-only by default; run `npm run evidence:update` to write evidence intentionally.")
+    // Restore: tracked files come back from git, new files are removed.
+    const trackedWrites = writes.map((w) => w.path).filter((p) => tracked.has(p))
+    if (trackedWrites.length) {
+      spawnSync("git", ["checkout", "--", ...trackedWrites], { cwd: ROOT, stdio: "ignore" })
+    }
+    const fresh = writes.map((w) => w.path).filter((p) => !tracked.has(p))
+    for (const p of fresh) {
+      try {
+        rmSync(path.join(ROOT, p), { force: true })
+      } catch {
+        /* best-effort cleanup */
+      }
+    }
+    if (trackedWrites.length || fresh.length) {
+      console.log(`   restored ${trackedWrites.length} tracked file(s) from git and removed ${fresh.length} new file(s)`)
+    }
   }
 }
 
