@@ -15,7 +15,7 @@
     {
       "name": "lead-contract: the default pipeline persisted the tainted symbol's lead",
       "pass": true,
-      "detail": "stored=1 [{\"id\":\"sec:331c4128219b3e5c2b28e97fdb8f3dee61dc02fe:331c4128219b3e5c2b28e97fdb8f3dee61dc02fe:src/app.ts:typescript.sql.query:157:170\",\"vulnerability_type\":\"sql_injection\",\"severity\":\"high\",\"state\":\"lead\",\"tier\":\"leads\",\"rule_id\":\"typescript.sql.query\",\"sink_line\":6}]"
+      "detail": "stored=1 [{\"id\":\"sec:80e7118480af96c97b9726fa9ceefeadd26f1389:80e7118480af96c97b9726fa9ceefeadd26f1389:src/app.ts:typescript.sql.query:157:170\",\"vulnerability_type\":\"sql_injection\",\"severity\":\"high\",\"state\":\"lead\",\"tier\":\"leads\",\"rule_id\":\"typescript.sql.query\",\"sink_line\":6}]"
     },
     {
       "name": "lead-contract: the stored lead is the SQLi rule at the concatenated sink",
@@ -285,7 +285,7 @@
     {
       "name": "bounds: recordRun reports a recorded run id",
       "pass": true,
-      "detail": "recorded run: d4c2d59d-0a5a-48b4-919e-67e65a55c289"
+      "detail": "recorded run: 90ea63c4-c6c9-44a2-9d19-37199167ef23"
     },
     {
       "name": "bounds: the recordRun answer satisfies the canonical M72 lead contract",
@@ -357,13 +357,13 @@
     {
       "name": "library-door: an unindexed project is refused by name",
       "pass": true,
-      "detail": "bb_security: no index found for project 57479229a7833c91b370a454db4ecfec71d089eb: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/57479229a7833c91b370a454db4ecfec71d089eb/brain.db — run: bb index <project>"
+      "detail": "bb_security: no index found for project 2a57139aee5230f81669cec60288f401704173a9: <corpus-root>/mcp/backbencher-brain/.bbdata-verify/projects/2a57139aee5230f81669cec60288f401704173a9/brain.db — run: bb index <project>"
     },
     {
       "name": "library-door: the refused call did not create an index [negative]",
       "pass": true,
       "negative": true,
-      "detail": "created <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/57479229a7833c91b370a454db4ecfec71d089eb/brain.db"
+      "detail": "created <corpus-root>/mcp/backbencher-brain/.bbdata-verify/projects/2a57139aee5230f81669cec60288f401704173a9/brain.db"
     }
   ],
   "negativeCases": 13,
@@ -383,5 +383,5 @@
     "The Phase-1 engine is INTRA-SYMBOL: a source/sink pair inside an anonymous callback (a symbol the indexer does not store) is not attributed. Fixtures therefore put the pair in a named function body, which is the shape the engine claims.",
     "Real-repository precision/recall is not measured here; the m15 deep suite sizes the corpus and script/m72 owns the per-language engine gates."
   ],
-  "generatedAt": "2026-12-18T06:28:15.938Z"
+  "generatedAt": "2026-12-20T09:26:29.611Z"
 }

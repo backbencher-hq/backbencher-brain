@@ -40,33 +40,33 @@
     {
       "name": "CLI: health reports counts",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "CLI: health reports freshness line",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "CLI: verbose adds the language breakdown",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integrity battery did not "
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNDETERMINED — the integrity battery did not "
     },
     {
       "name": "CLI: default output does NOT leak the verbose breakdown [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integrity battery did not "
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNDETERMINED — the integrity battery did not "
     },
     {
       "name": "MCP: health reports counts",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNDETERMINED — the integr"
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNDETERMINED — the integr"
     },
     {
       "name": "MCP: integrity report present",
       "pass": true,
-      "detail": "project: /tmp/bb-health-e2e-0IQzmt\nprojectId: b99bae102bdd61e083566948b893636bc3cdd064\nhealth: UNHEALTHY\nfiles=5 symbols=5 relationships=5 i"
+      "detail": "project: /tmp/bb-health-e2e-qlEy9l\nprojectId: aee6ef39c43e83e8a216708260025e80d70442a4\nhealth: UNHEALTHY\nfiles=5 symbols=5 relationships=5 i"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): files count matches DB",
@@ -136,7 +136,7 @@
     {
       "name": "corpus go-tools/go/analysis/passes (Go): embedding totals consistent",
       "pass": true,
-      "detail": "total=79"
+      "detail": "total=0"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): schema version is a positive number",
@@ -158,5 +158,5 @@
   "limitations": [
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is M14."
   ],
-  "generatedAt": "2026-12-18T10:25:52.976Z"
+  "generatedAt": "2026-12-20T09:21:31.894Z"
 }

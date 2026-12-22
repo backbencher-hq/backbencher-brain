@@ -5,7 +5,7 @@
   "code": "A4",
   "tool": "bb_ask",
   "title": "bb_ask: integration (index + embeddings + freshness + read-only)",
-  "verifiedState": "known-gap",
+  "verifiedState": "verified",
   "layers": [
     "integration"
   ],
@@ -29,25 +29,25 @@
       "name": "integration: a semantic answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797575737147},\"wal\":{\"size\":1767512,\"mtimeMs\":1797575739630}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797575737147},\"wal\":{\"size\":1767512,\"mtimeMs\":1797575739630}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797757918050},\"wal\":{\"size\":1742792,\"mtimeMs\":1797757919070}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797757918050},\"wal\":{\"size\":1742792,\"mtimeMs\":1797757919070}}"
     },
     {
       "name": "integration: an aggregate answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797575737147},\"wal\":{\"size\":1767512,\"mtimeMs\":1797575739630}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797575737147},\"wal\":{\"size\":1767512,\"mtimeMs\":1797575739630}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1797757918050},\"wal\":{\"size\":1742792,\"mtimeMs\":1797757919070}} after={\"db\":{\"size\":4096,\"mtimeMs\":1797757918050},\"wal\":{\"size\":1742792,\"mtimeMs\":1797757919070}}"
     },
     {
       "name": "integration: a changed file is marked STALE [negative]",
       "pass": true,
       "negative": true,
-      "detail": "--- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [STALE — file changed since index"
+      "detail": "--- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [MISSING — file no longer on disk"
     },
     {
       "name": "integration: a deleted file is marked MISSING, not 'changed' [negative]",
-      "pass": false,
+      "pass": true,
       "negative": true,
-      "detail": "--- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [STALE — file changed since index"
+      "detail": "--- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [MISSING — file no longer on disk"
     },
     {
       "name": "integration: the changed file's result carries stale=true and is not marked missing",
@@ -56,8 +56,8 @@
     },
     {
       "name": "integration: the deleted file's result carries missing=true",
-      "pass": false,
-      "detail": "{\"betaStale\":true}"
+      "pass": true,
+      "detail": "{\"betaStale\":true,\"betaMissing\":true}"
     },
     {
       "name": "integration: after refresh the changed file is no longer stale",
@@ -84,8 +84,8 @@
   "negativeCases": 5,
   "summary": {
     "total": 13,
-    "passed": 11,
-    "failed": 2
+    "passed": 13,
+    "failed": 0
   },
   "decisions": {
     "resolution": "every cited source resolves to an indexed brain_file row",
@@ -96,5 +96,5 @@
   "limitations": [
     "The lexical-fallback leg's read-only status depends on the shared content-search/symbol-search engines and is asserted in the honesty gate, which names that dependency."
   ],
-  "generatedAt": "2026-12-18T06:35:41.884Z"
+  "generatedAt": "2026-12-20T09:12:00.369Z"
 }

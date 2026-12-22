@@ -7,7 +7,7 @@
   "passed": 21,
   "failed": 0,
   "failures": [],
-  "currentCommit": "bf886efd6cf0ef8424a23f756560b33eb61bb9b1",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m25/verify-install-docs.ts",
   "evidenceFile": "D1-install.json",
   "mutantsCaught": 3,
@@ -17,7 +17,7 @@
     "ok: M: install doc launching without a clean profile passes",
     "ok: M: install doc omitting the status command passes"
   ],
-  "generatedAt": "2026-12-19T03:45:07.898Z",
+  "generatedAt": "2026-12-21T09:19:34.349Z",
   "limitations": [
     "S2/S3 use the pinned test host (same editor core as the documented GUI launch); the GUI variant needs a human at the palette and remains the owner spot-check.",
     "Artifact identity (VSIX == built bits) is E4's verified gate; this script proves the documented steps execute on a clean profile.",
@@ -25,7 +25,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:45:07.899Z",
-    "contentSha256": "df530f744b374897ca98c92c6eecfcfe66064bc2f18d4fd268ed687f600c1b1c"
+    "sealedAt": "2026-12-21T09:19:34.349Z",
+    "contentSha256": "2c0154513755569be9c773fdd4fa3121b3b6bb2016eca5fc6db8c3fdc77d3904"
   }
 }

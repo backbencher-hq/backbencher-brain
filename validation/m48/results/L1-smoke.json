@@ -1,7 +1,7 @@
 {
   "runtime": "node-source",
   "status": "verified",
-  "commit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "commit": "a3a832de03be8bdace1789a74289e5e7d9cfe1e6",
   "machine": {
     "kernel": "Linux 7.2.15-76070215-generic",
     "kernelSource": "os.type() + os.release()",
@@ -15,43 +15,43 @@
   "features": [
     {
       "op": "hover",
-      "p95WarmMs": 12.528945999999905,
+      "p95WarmMs": 9.097936000000118,
       "samples": 60,
       "passed": true
     },
     {
       "op": "definition",
-      "p95WarmMs": 4.901098999999704,
+      "p95WarmMs": 3.6298430000001645,
       "samples": 60,
       "passed": true
     },
     {
       "op": "references",
-      "p95WarmMs": 5.6518819999996595,
+      "p95WarmMs": 4.224388999999974,
       "samples": 60,
       "passed": true
     },
     {
       "op": "documentSymbol",
-      "p95WarmMs": 4.731259000000136,
+      "p95WarmMs": 4.575323000000026,
       "samples": 60,
       "passed": true
     },
     {
       "op": "workspaceSymbol",
-      "p95WarmMs": 5.103412999999819,
+      "p95WarmMs": 4.572364000000107,
       "samples": 60,
       "passed": true
     },
     {
       "op": "prepareCallHierarchy",
-      "p95WarmMs": 5.660333999999693,
+      "p95WarmMs": 4.113032000000203,
       "samples": 60,
       "passed": true
     },
     {
       "op": "callHierarchyExpand",
-      "p95WarmMs": 5.982355000000098,
+      "p95WarmMs": 5.88826999999992,
       "samples": 60,
       "passed": true
     }
@@ -100,7 +100,7 @@
     {
       "name": "L2: hover names greet",
       "ok": true,
-      "detail": "{\"provenance\":{\"source\":\"bb_index\",\"evidenceClass\":\"stale\",\"engine\":\"bb_lsp hover@m24.l2\",\"limitations\":[\"index-sourced; no compiler-backed types (complement stance)\"],\"stale\":true},\"symbol\":{\"name\":\"greet\",\"qualifiedName\":\"Greeter.greet\",\"symbolType\":\"method\",\"signature\":\"method greet(…)\",\"parameters\":null,\"usageCount\":1,\"unresolvedNameMatches\":{\"name\":\"greet\",\"external\":0,\"unresolved\":0,\"total\":0},\"omittedUsageRows\":{\"unresolvable\":0,\"unnamedOtherEnd\":0,\"unmappableOtherEnd\":0},\"indexedFileCount\":1,\"evidenceTiers\":[\"structural\"],\"connectedSection\":\"**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-jBfKM1%2Fmain.ts%22%2C%22line%22%3A6%2C%22character%22%3A9%7D%5D)\",\"usagesSection\":\"**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\\n1. [main — main.ts:7 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-jBfKM1%2Fmain.ts%22%2C%22line%22%3A6%2C%22character%22%3A9%7D%5D)\",\"containmentSection\":\"\",\"definition\":{\"line\":1,\"character\":2},\"actionsSection\":\"**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-jBfKM1%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-jBfKM1%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-jBfKM1%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D)\",\"crossLanguageSection\":\"\",\"annotationSection\":\"\",\"stale\":true,\"freshnessStatus\":\"stale\",\"filePath\":\"/tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"lineStart\":2,\"lineEnd\":2,\"typeLine\":{\"provenance\":\"unknown\",\"text\":\"unknown\",\"confidence\":null,\"reason\":\"the engine returned no entry for this function; no type is asserted\",\"withheld\":\"no-engine-answer\",\"withheldText\":null,\"storedProvenanceUnknown\":false,\"stale\":false,\"witness\":null},\"docComment\":\"\"}}"
+      "detail": "{\"provenance\":{\"source\":\"bb_index\",\"evidenceClass\":\"stale\",\"engine\":\"bb_lsp hover@m24.l2\",\"limitations\":[\"index-sourced; no compiler-backed types (complement stance)\"],\"stale\":true},\"symbol\":{\"name\":\"greet\",\"qualifiedName\":\"Greeter.greet\",\"symbolType\":\"method\",\"signature\":\"method greet(…)\",\"parameters\":null,\"usageCount\":1,\"unresolvedNameMatches\":{\"name\":\"greet\",\"external\":0,\"unresolved\":0,\"total\":0},\"omittedUsageRows\":{\"unresolvable\":0,\"unnamedOtherEnd\":0,\"unmappableOtherEnd\":0},\"indexedFileCount\":1,\"evidenceTiers\":[\"structural\"],\"connectedSection\":\"**connected**: called by [main](command:bb.openUsage?%5B%7B%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-T5j8bg%2Fmain.ts%22%2C%22line%22%3A6%2C%22character%22%3A9%7D%5D)\",\"usagesSection\":\"**usages** — 1 stored reference (usage sites only; declaration and callees excluded) — the index stores no call-site line for these, so each opens the referencing declaration _(counted once per place: usage sites that resolve to the same file and line count as one, and the shared rows are reported separately)_\\n1. [main — main.ts:7 _(this is the calling symbol's declaration, not the call site)_](command:bb.openUsage?%5B%7B%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-T5j8bg%2Fmain.ts%22%2C%22line%22%3A6%2C%22character%22%3A9%7D%5D)\",\"containmentSection\":\"\",\"definition\":{\"line\":1,\"character\":2},\"actionsSection\":\"**actions**: [Open in graph](command:bb.openGraph?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-T5j8bg%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D) · [Impact analysis](command:bb.openImpact?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-T5j8bg%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D) · [Call hierarchy](command:bb.showCallHierarchy?%5B%7B%22symbol%22%3A%22greet%22%2C%22file%22%3A%22%2Ftmp%2Fbblsp-v1-ws-T5j8bg%2Fmain.ts%22%2C%22line%22%3A1%2C%22character%22%3A2%7D%5D)\",\"crossLanguageSection\":\"\",\"annotationSection\":\"\",\"stale\":true,\"freshnessStatus\":\"stale\",\"filePath\":\"/tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"lineStart\":2,\"lineEnd\":2,\"typeLine\":{\"provenance\":\"unknown\",\"text\":\"unknown\",\"confidence\":null,\"reason\":\"the engine returned no entry for this function; no type is asserted\",\"withheld\":\"no-engine-answer\",\"withheldText\":null,\"storedProvenanceUnknown\":false,\"stale\":false,\"witness\":null},\"docComment\":\"\"}}"
     },
     {
       "name": "L2: hover usage count matches fixture relationship",
@@ -125,17 +125,17 @@
     {
       "name": "L3: definition resolves to an LSP Location",
       "ok": true,
-      "detail": "{\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}}}"
+      "detail": "{\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}}}"
     },
     {
       "name": "L3: definition location is 0-based line 1",
       "ok": true,
-      "detail": "{\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}}}"
+      "detail": "{\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}}}"
     },
     {
       "name": "L3: references returns LSP Location[]",
       "ok": true,
-      "detail": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":[{\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":6,\"character\":9},\"end\":{\"line\":9,\"character\":1}}},{\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"en"
+      "detail": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":[{\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":6,\"character\":9},\"end\":{\"line\":9,\"character\":1}}},{\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"en"
     },
     {
       "name": "L3: definition outside index is honest empty",
@@ -165,12 +165,12 @@
     {
       "name": "L5: prepareCallHierarchy returns CallHierarchyItem[]",
       "ok": true,
-      "detail": "[{\"name\":\"greet\",\"kind\":6,\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}},\"selectionRange\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}},\"detail\":\"method gre"
+      "detail": "[{\"name\":\"greet\",\"kind\":6,\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}},\"selectionRange\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,\"character\":7}},\"detail\":\"method gre"
     },
     {
       "name": "L5: incomingCalls returns CallHierarchyIncomingCall[]",
       "ok": true,
-      "detail": "[{\"from\":{\"name\":\"main\",\"kind\":12,\"uri\":\"file:///tmp/bblsp-v1-ws-jBfKM1/main.ts\",\"range\":{\"start\":{\"line\":6,\"character\":0},\"end\":{\"line\":9,\"character\":1}},\"selectionRange\":{\"start\":{\"line\":6,\"characte"
+      "detail": "[{\"from\":{\"name\":\"main\",\"kind\":12,\"uri\":\"file:///tmp/bblsp-v1-ws-T5j8bg/main.ts\",\"range\":{\"start\":{\"line\":6,\"character\":0},\"end\":{\"line\":9,\"character\":1}},\"selectionRange\":{\"start\":{\"line\":6,\"characte"
     },
     {
       "name": "L5: the fixture's caller is reported",

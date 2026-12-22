@@ -10,10 +10,10 @@
   "negativeCases": 8,
   "mutantsCaught": 8,
   "mutantsTotal": 8,
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-12-18T13:05:08.536Z",
+  "generatedAt": "2026-12-21T09:02:43.621Z",
   "schemaVersion": 1,
   "laws": [
     "P1 engine-derives-address",
@@ -433,7 +433,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:05:08.537Z",
-    "contentSha256": "c56e90f1c681b43da13887e64237a86374f8727c9f0d0b75c2d7b093fe867bb3"
+    "sealedAt": "2026-12-21T09:02:43.622Z",
+    "contentSha256": "02a5d9d8876c7fd1960a06a21dd6018c950f047cdf7a8a6c73f401d24f3fab6a"
   }
 }

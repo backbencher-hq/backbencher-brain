@@ -23,9 +23,9 @@
     },
     "healthCoverageLine": "The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 0 symbols are indexed.",
     "semanticVector": {
-      "ms": 525,
+      "ms": 1810,
       "method": "keyword-fallback",
-      "reason": "configured-space-under-covered",
+      "reason": "no-query-vector",
       "resultCount": 0,
       "relevantSubsetHits": 0
     },
@@ -39,5 +39,5 @@
     "The giant index has 0 vector embeddings (S3 bounded them off by design); 0% coverage is reported, never hidden.",
     "tfidf/vector-path exclusion is verified on a deterministic temp index (fixed engine vectors) — the mechanism, not a 1M-row cosine."
   ],
-  "generatedAt": "2026-12-18T10:39:58.403Z"
+  "generatedAt": "2026-12-21T05:52:01.042Z"
 }

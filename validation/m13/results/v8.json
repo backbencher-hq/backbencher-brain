@@ -86,7 +86,7 @@
       "name": "exact: and it is NOT marked as folded [negative]",
       "pass": true,
       "negative": true,
-      "detail": "{\"source\":\"1074f0c634c10e8060725a111e6d4d88d17df2a3:src/core/service.ts:run:2\",\"target\":\"1074f0c634c10e8060725a111e6d4d88d17df2a3:src/core/s"
+      "detail": "{\"source\":\"e3b51dabc802b4e19bc3c9fddf46ec13e2a7d05e:src/core/service.ts:run:2\",\"target\":\"e3b51dabc802b4e19bc3c9fddf46ec13e2a7d05e:src/core/s"
     },
     {
       "name": "exact: no edge claims a fold without naming the member [negative]",
@@ -181,5 +181,5 @@
     "One fixture shape (a TypeScript class with method members); the fold's cap (`capped`) is not driven to its limit here.",
     "The fold is asserted through the handler, which is the door a caller uses; the engine's own helper is not called directly."
   ],
-  "generatedAt": "2026-12-18T06:32:09.404Z"
+  "generatedAt": "2026-12-20T09:30:36.567Z"
 }

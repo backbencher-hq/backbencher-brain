@@ -30,6 +30,6 @@ arrival and shows the upgrade needs no consumer change.
 
 - **G1** (#874, known-gap): the M62 ledger; the bar re-audit that re-executes A1/A2/A3/D1 on every run; the chain wiring audit; the lane's prerequisites (M55 + M61 bars)
 - **A1** (#875, verified): the address owner: CallSiteAddress contract, pure derivation, one formatter, the 0-based projection
-- **A2** (#876, verified): consumer adoption: the engine, the hub payload, bb_graph, the webview mirror and the declared kinds; the permanence lint
+- **A2** (#876, known-gap): consumer adoption: the engine, the hub payload, bb_graph, the webview mirror and the declared kinds; the permanence lint
 - **A3** (#877, verified): the generated address doc and the M59 arrival hook (three store states, the no-code-change upgrade, multiplicity, declared coverage)
 - **X1** (#878, verified): the lane closure audit: M62 plus the IDE lane re-audited at one HEAD, with generated packs

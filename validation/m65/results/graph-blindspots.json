@@ -1,7 +1,7 @@
 {
   "gate": "M65.graph-blindspots",
-  "at": "2026-12-18T07:41:44.423Z",
-  "atCommit": "945a7d0a302add09fe66689b98ccca67e54f936c",
+  "at": "2026-12-20T12:05:36.867Z",
+  "atCommit": "a20c6e844a145c41ef2662c6a5d3a214cb8d62a7",
   "command": "bun run script/m65/verify-graph-blindspots.ts",
   "status": "pass",
   "checks": [
@@ -44,7 +44,7 @@
     {
       "name": "cross-language-state-is-seedable",
       "passed": true,
-      "detail": "call row e97077c28d90c53ef28483c06f9ab3af061009c6:rel:e97077c28d90c53ef28483c06f9ab3af061009c6:src/caller.ts:realCallerTs:2:blindTargetTs:calls:3:site:91 flagged as cross-language for the measurement",
+      "detail": "call row 132b9e72e16c770e76275fb272f62dcd6c4142d9:rel:132b9e72e16c770e76275fb272f62dcd6c4142d9:src/caller.ts:realCallerTs:2:blindTargetTs:calls:3:site:91 flagged as cross-language for the measurement",
       "negative": false
     },
     {
@@ -137,10 +137,10 @@
   ],
   "contract": "bb_graph publishes the two filters it applies (noiseFiltered, crossLanguageExcluded) and counts the rows its JOIN cannot reach (unattributed, per direction, null when not counted) — measured through the real MCP door",
   "before": "noise fixture answered callers: 0 · truncated: false with only a prose provenance note; includeCrossLanguage: false dropped 29 of 270 edges uncounted; the unattributed class had no field at all (11.0% of this repo's stored rows)",
-  "note": "store: /tmp/m65-graph-blindspots-YU49uS",
+  "note": "store: /tmp/m65-graph-blindspots-5xR7lJ",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T07:41:44.427Z",
-    "contentSha256": "6bc55fb32f4e7c6f926c07d3b86ac3f17d78a1a01a6d8084d02d4c59b9096bd3"
+    "sealedAt": "2026-12-20T12:05:36.870Z",
+    "contentSha256": "cc247c54bf2c7758fd396f9f9c088c623bd46d7b5e41d2567f3f396912e66d5f"
   }
 }

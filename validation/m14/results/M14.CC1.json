@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "5d04b201df8a7a1cc4eef27506ebd749eac1a6eef659c481fc963e650dc4e785",
-    "sealedAt": "2026-12-20T02:08:19.000Z"
+    "contentSha256": "ca8a9be8e781e9ec46ae50469a2f95a9e550c193d5f7d5f11cd50fe854e78bfb",
+    "sealedAt": "2026-12-20T07:51:50.000Z"
   },
   "checks": [
     {
@@ -67,8 +67,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
-  "committedAt": "2026-12-19T21:08:19-05:00",
+  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "failures": [],
     "ooFailures": [],
@@ -205,8 +205,8 @@
       "description": "scala qualified_calls absence declared pending under #383"
     }
   ],
-  "regeneratedAt": "2026-12-19T21:08:19-05:00",
-  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "regeneratedAt": "2026-12-20T02:51:50-05:00",
+  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Cross-language consistency gate"

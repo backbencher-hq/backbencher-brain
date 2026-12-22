@@ -23,14 +23,14 @@
     },
     "contentSearchMatchedMs": {
       "median": 0,
-      "p95": 3,
+      "p95": 5,
       "runs": 5
     },
-    "contentSearchMissMs": 0,
+    "contentSearchMissMs": 1,
     "semanticFallback": {
       "method": "keyword-fallback",
-      "reason": "configured-space-under-covered",
-      "ms": 512
+      "reason": "no-query-vector",
+      "ms": 943
     }
   },
   "negatives": [
@@ -39,5 +39,5 @@
     "Top-hit presence is asserted for verified names, not full-repo behavioral recall.",
     "Content search on a giant corpus bounds substring phases at PHASE_CAP=2000 candidates; a no-match text query is a single bounded full scan (~6-7s on 1M symbols, measured) and is recorded honestly rather than hidden."
   ],
-  "generatedAt": "2026-12-18T10:39:55.719Z"
+  "generatedAt": "2026-12-21T05:52:03.295Z"
 }

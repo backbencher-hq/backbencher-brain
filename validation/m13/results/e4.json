@@ -236,5 +236,5 @@
     "the declaration-range widening is refused across a newline, so a multi-line modifier/annotation prefix keeps the indexed span rather than being guessed at.",
     "a grammar that exposes no declaration names structurally (measured: Elixir) still relies on the retained keyword fallback for full-declaration updates."
   ],
-  "generatedAt": "2026-12-20T07:49:47.789Z"
+  "generatedAt": "2026-12-20T08:54:31.088Z"
 }

@@ -1,23 +1,23 @@
 {
   "latency": {
-    "coldFirst": 2077,
+    "coldFirst": 622,
     "warmAll": [
-      1910,
-      1961,
-      1969,
-      2077,
-      2146
+      531,
+      533,
+      604,
+      622,
+      636
     ],
-    "p95": 2146,
-    "median": 1969,
-    "lastDerivedMs": 44,
+    "p95": 636,
+    "median": 604,
+    "lastDerivedMs": 21,
     "note": "absolute wall-clock on shared machine; dominated by pre-existing pool startup — flagged for perf follow-up"
   },
   "status": "verified",
-  "currentCommit": "998871af96aa439389918d9757596b243038b678",
+  "currentCommit": "7900c3f28fb8ee4ee43fa08f0af6fd4d443f30b4",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a3-write-parity.ts",
-  "generatedAt": "2026-12-18T08:26:36.244Z",
+  "generatedAt": "2026-12-20T12:03:15.627Z",
   "passed": 30,
   "failed": 0,
   "negativeCases": 5,
@@ -25,7 +25,7 @@
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T08:26:36.244Z",
-    "contentSha256": "300d7183e58dfee590f1cdf25648484a13cd3764ed24344883382594ef1d3c40"
+    "sealedAt": "2026-12-20T12:03:15.627Z",
+    "contentSha256": "6a2fea88447c8331d4233870d4c04fa6e6c28469ddc5fd06b553494be8e2967f"
   }
 }

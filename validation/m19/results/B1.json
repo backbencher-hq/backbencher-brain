@@ -13,19 +13,19 @@
         "repo": "rake",
         "files": 109,
         "symbols": 1771,
-        "ms": 12121
+        "ms": 13085
       },
       {
         "repo": "lodash",
         "files": 76,
         "symbols": 3606,
-        "ms": 47976
+        "ms": 46334
       },
       {
         "repo": "element-plus",
         "files": 2583,
-        "symbols": 28162,
-        "ms": 618595
+        "symbols": 28021,
+        "ms": 570045
       }
     ],
     "aspnetcore": {
@@ -49,5 +49,5 @@
     "The intellij full cold ten-slice timing ledger is not claimed because the first fresh batch took 1,216.877 seconds.",
     "Scale completion does not prove analyzer AST precision."
   ],
-  "generatedAt": "2026-12-18T10:39:58.490Z"
+  "generatedAt": "2026-12-21T05:51:57.743Z"
 }

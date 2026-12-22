@@ -364,18 +364,18 @@
     {
       "name": "offset: page 2 begins where page 1 ended",
       "pass": true,
-      "detail": "whole=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3 p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
+      "detail": "whole=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:BaseHandler:2,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:render:4,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:run:3 p2=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:render:4,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: the cursor is what moved (page 2 is not page 1 again) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "p1=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1 p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
+      "detail": "p1=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:BaseHandler:2,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1 p2=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:render:4,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: consecutive pages TILE the unpaged answer — nothing repeated, nothing skipped",
       "pass": true,
-      "detail": "p1+p2=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3 whole=5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:BaseHandler:2,5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:render:4,5a029e2639829c56b82cf05740e2228a419af170:src/api/handlers.ts:run:3"
+      "detail": "p1+p2=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:BaseHandler:2,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:render:4,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:run:3 whole=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:BaseHandler:2,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:render:4,337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/handlers.ts:run:3"
     },
     {
       "name": "offset: paging does not change the denominator",
@@ -463,17 +463,17 @@
     {
       "name": "annotations: the note on the returned symbol is attached",
       "pass": true,
-      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
+      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-20T09:30:31.572Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
     },
     {
       "name": "annotations: and attributed to the NODE it was written on",
       "pass": true,
-      "detail": "item={\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"} parseNode=5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1"
+      "detail": "item={\"node\":\"337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-20T09:30:31.572Z\"} parseNode=337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1"
     },
     {
       "name": "annotations: the author class is carried",
       "pass": true,
-      "detail": "{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}"
+      "detail": "{\"node\":\"337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-20T09:30:31.572Z\"}"
     },
     {
       "name": "annotations: a note on the same NAME at another path is counted, not attached",
@@ -484,7 +484,7 @@
       "name": "annotations: a note on a symbol this page does not return is not counted [negative]",
       "pass": true,
       "negative": true,
-      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"5a029e2639829c56b82cf05740e2228a419af170:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-18T06:32:03.788Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
+      "detail": "{\"notes\":1,\"nodes\":1,\"notesOnOtherPaths\":1,\"items\":[{\"node\":\"337b5f9a3ac862953fc4f605f3b4e05e90b9042c:src/api/parse.ts:parse:1\",\"name\":\"parse\",\"author\":\"agent\",\"body\":\"parsing is the hot path; keep it allocation-free\",\"updated\":\"2026-12-20T09:30:31.572Z\"}],\"capped\":false,\"rule\":\"notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere\"}"
     },
     {
       "name": "annotations: the DEFAULT text format states the layer",
@@ -626,5 +626,5 @@
     "The vocabulary assertions are made through the handler against a fixture whose stored values are known; a value the index would hold in another project is not enumerated here.",
     "Small fixture; the option matrix is about plumbing, not about scale."
   ],
-  "generatedAt": "2026-12-18T06:32:03.822Z"
+  "generatedAt": "2026-12-20T09:30:31.658Z"
 }

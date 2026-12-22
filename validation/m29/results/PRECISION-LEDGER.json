@@ -2,7 +2,7 @@
   "milestone": "M29.R4",
   "issue": 539,
   "generatedBy": "npx tsx script/m29/generate-precision-ledger.ts --write",
-  "inputsHash": "69224290d6bed974ceca22f8b1dd96cffb8fd51c",
+  "inputsHash": "d623e66f187883d5d54f09a8d6d838e27d3b5944",
   "inputs": [
     "validation/m29/results/wave-1-approval.json",
     "validation/m29/results/wave-2-approval.json",
@@ -168,9 +168,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "grails-core",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 10.9,
+        "differentialMissing": 1,
+        "differentialUnexplained": 12,
+        "msPerFile": 8.5,
         "evidenceTiersPinned": 2,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -222,7 +222,7 @@
         "differentialFloor": "lodash",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 279.4,
+        "msPerFile": 262.2,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -273,8 +273,8 @@
       "analyzerPrecision": {
         "differentialFloor": "Exposed",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 41.8,
+        "differentialUnexplained": 19,
+        "msPerFile": 53.5,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -326,7 +326,7 @@
         "differentialFloor": "cython",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 45.7,
+        "msPerFile": 72.5,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -376,9 +376,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "scala3",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 3.8,
+        "differentialMissing": 55,
+        "differentialUnexplained": 37,
+        "msPerFile": 10.1,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -428,9 +428,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "vue-core",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 113.1,
+        "differentialMissing": 189,
+        "differentialUnexplained": 221,
+        "msPerFile": 51.8,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -480,9 +480,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "jq",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 203.8,
+        "differentialMissing": 6,
+        "differentialUnexplained": 2,
+        "msPerFile": 111.6,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -532,9 +532,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "fmt",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 154.1,
+        "differentialMissing": 287,
+        "differentialUnexplained": 2043,
+        "msPerFile": 194.8,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -585,8 +585,8 @@
       "analyzerPrecision": {
         "differentialFloor": "go-tools",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 36.4,
+        "differentialUnexplained": 113,
+        "msPerFile": 23.2,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -636,9 +636,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "grails-core",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 17.7,
+        "differentialMissing": 3,
+        "differentialUnexplained": 8,
+        "msPerFile": 10.9,
         "evidenceTiersPinned": 2,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -688,9 +688,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "ripgrep",
-        "differentialMissing": 0,
+        "differentialMissing": 4,
         "differentialUnexplained": 0,
-        "msPerFile": 80.9,
+        "msPerFile": 50.6,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -742,7 +742,7 @@
         "differentialFloor": "svelte",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 11.3,
+        "msPerFile": 10.4,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -844,9 +844,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "zig",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 85.5,
+        "differentialMissing": 22,
+        "differentialUnexplained": 46,
+        "msPerFile": 40.6,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -898,7 +898,7 @@
         "differentialFloor": "otp",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 3.6,
+        "msPerFile": 5.9,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1000,9 +1000,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "clj-kondo",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 9.6,
+        "differentialMissing": 39,
+        "differentialUnexplained": 19,
+        "msPerFile": 18.9,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1054,7 +1054,7 @@
         "differentialFloor": "powershell",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 115.1,
+        "msPerFile": 54,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1105,8 +1105,8 @@
       "analyzerPrecision": {
         "differentialFloor": "svelte",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 6.4,
+        "differentialUnexplained": 1,
+        "msPerFile": 4.4,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1156,9 +1156,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "sampleapp",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 91.7,
+        "differentialMissing": 9,
+        "differentialUnexplained": 4,
+        "msPerFile": 183.9,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1209,8 +1209,8 @@
       "analyzerPrecision": {
         "differentialFloor": "elixir",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 20.1,
+        "differentialUnexplained": 4,
+        "msPerFile": 24.7,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1260,9 +1260,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "rebar3",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 8,
+        "differentialMissing": 9,
+        "differentialUnexplained": 200,
+        "msPerFile": 8.6,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1314,7 +1314,7 @@
         "differentialFloor": "fsharp",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 39.8,
+        "msPerFile": 39.7,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1417,8 +1417,8 @@
       "analyzerPrecision": {
         "differentialFloor": "cabal",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 11.1,
+        "differentialUnexplained": 1,
+        "msPerFile": 5.2,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1469,8 +1469,8 @@
       "analyzerPrecision": {
         "differentialFloor": "tf-aws-components",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 5,
+        "differentialUnexplained": 16,
+        "msPerFile": 4.6,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1522,7 +1522,7 @@
         "differentialFloor": "otp",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 1.8,
+        "msPerFile": 2.9,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1624,9 +1624,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "julia",
-        "differentialMissing": 83,
-        "differentialUnexplained": 434,
-        "msPerFile": 722,
+        "differentialMissing": 0,
+        "differentialUnexplained": 1,
+        "msPerFile": 121.6,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1730,7 +1730,7 @@
         "differentialFloor": "redis",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 5.8,
+        "msPerFile": 5.3,
         "evidenceTiersPinned": 14,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1780,9 +1780,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "scala3",
-        "differentialMissing": 0,
+        "differentialMissing": 2,
         "differentialUnexplained": 0,
-        "msPerFile": 2.2,
+        "msPerFile": 0.4,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1937,8 +1937,8 @@
       "analyzerPrecision": {
         "differentialFloor": "mojo",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 17,
+        "differentialUnexplained": 1,
+        "msPerFile": 29,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -1990,8 +1990,8 @@
         "differentialFloor": "phpunit",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 8.7,
-        "evidenceTiersPinned": 3,
+        "msPerFile": 10.7,
+        "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
       "evidence": {
@@ -2197,8 +2197,8 @@
       "analyzerPrecision": {
         "differentialFloor": "rake",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 3.9,
+        "differentialUnexplained": 1,
+        "msPerFile": 4.8,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2300,9 +2300,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "element-plus",
-        "differentialMissing": 56,
-        "differentialUnexplained": 3,
-        "msPerFile": 21.691,
+        "differentialMissing": 58,
+        "differentialUnexplained": 4,
+        "msPerFile": 10.3,
         "evidenceTiersPinned": 3,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2352,9 +2352,9 @@
       },
       "analyzerPrecision": {
         "differentialFloor": "solidity",
-        "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 6.4,
+        "differentialMissing": 14,
+        "differentialUnexplained": 1,
+        "msPerFile": 7.4,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2458,7 +2458,7 @@
         "differentialFloor": "swift-nio",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 38.8,
+        "msPerFile": 65,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2562,7 +2562,7 @@
         "differentialFloor": "cargo",
         "differentialMissing": 0,
         "differentialUnexplained": 0,
-        "msPerFile": 0.1,
+        "msPerFile": 0.2,
         "evidenceTiersPinned": 2,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2769,8 +2769,8 @@
       "analyzerPrecision": {
         "differentialFloor": "grails-core",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 3.1,
+        "differentialUnexplained": 4,
+        "msPerFile": 2.7,
         "evidenceTiersPinned": 4,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },
@@ -2821,8 +2821,8 @@
       "analyzerPrecision": {
         "differentialFloor": "kubernetes",
         "differentialMissing": 0,
-        "differentialUnexplained": 0,
-        "msPerFile": 31.459,
+        "differentialUnexplained": 8,
+        "msPerFile": 8.7,
         "evidenceTiersPinned": 5,
         "source": "validation/m14/results/M14.0.SPEC.json (sections e/f/d — M14's evidence, published here)"
       },

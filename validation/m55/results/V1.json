@@ -12,7 +12,7 @@
     "total": 14,
     "caught": 14
   },
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "sourceFingerprint": "ac1d9dd03c48a91b0ecd6c2950dd623965144331dac1e9d896b9e994ca98faf2",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -29,7 +29,7 @@
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-live-surface.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-12-18T12:38:28.490Z",
+  "generatedAt": "2026-12-21T08:33:16.522Z",
   "live": {
     "fixture": "<corpus-root>/bb-demo-hub",
     "fixturePresent": false,
@@ -210,7 +210,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:38:28.490Z",
-    "contentSha256": "610ce24858d88837a79281aabfc90f681951475749a7c8052fcf09eb2bc04d57"
+    "sealedAt": "2026-12-21T08:33:16.522Z",
+    "contentSha256": "1d756cdc06d522b93c3f53636c6b6593c36103de2ed8192753a1de703b35a752"
   }
 }

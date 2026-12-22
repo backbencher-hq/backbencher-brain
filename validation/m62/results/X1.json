@@ -4,13 +4,13 @@
   "milestone": "M62",
   "status": "known-gap",
   "checks": 33,
-  "passed": 23,
+  "passed": 24,
   "failed": 9,
   "realFailed": 9,
   "negativeCases": 10,
   "mutantsCaught": 0,
   "mutantsTotal": 0,
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "sourceFingerprint": "2ff3e1fbef31edc4c1a696b096cf530b22776607ef38ce449cbe57713a79f09f",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -26,7 +26,7 @@
   ],
   "verifierCommand": "npx tsx script/m62/verify-closure.ts",
   "evidenceFile": "X1.json",
-  "generatedAt": "2026-12-18T13:05:13.551Z",
+  "generatedAt": "2026-12-21T09:02:03.652Z",
   "schemaVersion": 1,
   "chain": [
     {
@@ -37,7 +37,7 @@
     {
       "code": "A2",
       "ok": false,
-      "last": "[INFO] [08:05:08] [project-health] project health computed {\"projectId\":\"0685d44a7f738161f72d7f10744e513e68e55ff6\",\"complexityScore\":95,\"maintainabilityScore\":81,\"techDebtScore\":100,\"codeQualityScore\":92,\"languages\":22,\"bottlenecks\":0}"
+      "last": "[INFO] [04:01:57] [project-health] project health computed {\"projectId\":\"cad0d5e9cf21475b1050f22a31de3cfd65689529\",\"complexityScore\":95,\"maintainabilityScore\":81,\"techDebtScore\":100,\"codeQualityScore\":92,\"languages\":22,\"bottlenecks\":0}"
     },
     {
       "code": "A3",
@@ -58,7 +58,7 @@
     {
       "name": "m26 (The Graph)",
       "findings": [
-        "43 lane file(s) changed since it ran: script/m24/verify-call-hierarchy.ts, script/m24/verify-freshness.ts, script/m24/verify-hover-latency.ts"
+        "7 lane file(s) changed since it ran: script/m24/verify-hover-latency.ts, src/intelligence/contracts.ts, src/intelligence/documentation/doc-engine.ts"
       ]
     },
     {
@@ -107,7 +107,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:05:13.551Z",
-    "contentSha256": "3b84c219b1a0f521019014fcc84af9d5924e031b7ccb7e39663f174fd12c1ae0"
+    "sealedAt": "2026-12-21T09:02:03.653Z",
+    "contentSha256": "0aeea6069e8856875561935d55402e8c133b8943639313c0725c86b523138f7e"
   }
 }

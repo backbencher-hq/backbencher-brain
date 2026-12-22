@@ -11,7 +11,7 @@
     "repo": "rake",
     "files": 109,
     "symbols": 1771,
-    "ms": 12121,
+    "ms": 11184,
     "machine": {
       "platform": "linux",
       "arch": "x64",
@@ -49,22 +49,22 @@
         "repo": "rake",
         "files": 109,
         "symbols": 1771,
-        "ms": 12121,
-        "seconds": 12.121
+        "ms": 11184,
+        "seconds": 11.184
       },
       {
         "repo": "lodash",
         "files": 76,
         "symbols": 3606,
-        "ms": 47976,
-        "seconds": 47.976
+        "ms": 38175,
+        "seconds": 38.175
       },
       {
         "repo": "element-plus",
         "files": 2583,
         "symbols": 28162,
-        "ms": 618595,
-        "seconds": 618.595
+        "ms": 853993,
+        "seconds": 853.993
       }
     ],
     "curve": [
@@ -72,19 +72,19 @@
         "repo": "rake",
         "files": 109,
         "symbols": 1771,
-        "ms": 12121
+        "ms": 11184
       },
       {
         "repo": "lodash",
         "files": 76,
         "symbols": 3606,
-        "ms": 47976
+        "ms": 38175
       },
       {
         "repo": "element-plus",
         "files": 2583,
         "symbols": 28162,
-        "ms": 618595
+        "ms": 853993
       }
     ]
   },
@@ -93,5 +93,5 @@
     "Giant file counts are DISCOVERY here - indexing them is S2/S3.",
     "Element-plus is the largest INDEXED anchor; intellij is not indexed in this verifier."
   ],
-  "generatedAt": "2026-12-18T10:39:53.601Z"
+  "generatedAt": "2026-12-21T06:07:10.888Z"
 }

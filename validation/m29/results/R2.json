@@ -2,13 +2,13 @@
   "issue": "M29.R2",
   "code": "R2",
   "milestone": "M29",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 430,
-  "passed": 430,
-  "failed": 0,
+  "passed": 429,
+  "failed": 1,
   "mutantsCaught": 9,
   "mutantsTotal": 9,
-  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m29/verify-wave-execution.ts",
   "sourceFingerprint": "c2d7efd505ba1e38ddceeb24beac5b2c7ce92f818191fa81639d25554abaac06",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -20,7 +20,7 @@
     "script/m29/wave-protocol.ts"
   ],
   "evidenceFile": "R2.json",
-  "generatedAt": "2026-12-19T04:11:47.251Z",
+  "generatedAt": "2026-12-21T08:48:39.821Z",
   "approval": {
     "record": "validation/m29/results/wave-1-approval.json",
     "approvedBy": "owner (ishaq2321)",
@@ -734,7 +734,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:11:47.252Z",
-    "contentSha256": "6930bbadd9cfd5dc44af3dac296fdff1935e28341e977e0683c285b62c2a7dd2"
+    "sealedAt": "2026-12-21T08:48:39.822Z",
+    "contentSha256": "bda951b004c777bc39e51c64dc29cbde5816cbde7be3bd18aed1dcd123f1f72d"
   }
 }

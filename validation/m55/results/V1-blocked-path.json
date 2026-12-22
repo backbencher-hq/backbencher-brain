@@ -25,11 +25,11 @@
     "indexedProjectDir": null
   },
   "flows": [],
-  "generatedAt": "2026-12-18T12:38:28.323Z",
+  "generatedAt": "2026-12-21T08:33:16.351Z",
   "reason": "rig prerequisites absent: Xvfb (display tooling), xdotool (display tooling), import (display tooling), declared fixture workspace (<corpus-root>/mcp/backbencher-brain/validation/m55/.blocked-path-fixture-absent)",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:38:28.451Z",
-    "contentSha256": "7f630ed5d74a86a0af8da077a0b8f6292572af55714cee8f9592241bb52f5569"
+    "sealedAt": "2026-12-21T08:33:16.487Z",
+    "contentSha256": "1a194f4fe2cdc76fd38f8a80340c9085e11369dc66224622b1afcd34f759fa5c"
   }
 }

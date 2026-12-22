@@ -15,10 +15,10 @@
     "negatives": 0
   },
   "failures": [],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-sealing.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-12-18T12:44:12.467Z",
+  "generatedAt": "2026-12-21T08:54:53.624Z",
   "limitations": [
     "Seals verify INTEGRITY (the record is exactly what its writer sealed), not freshness — freshness stays the M29 relevance rule's job.",
     "R11 asserts the declared temp+rename contract (no temp residue); a true crash-injection test would need a filesystem fault injector and is out of scope for V1.",
@@ -62,7 +62,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:44:12.468Z",
-    "contentSha256": "a17cbfe829c7fd172b05e4ffb5491217ec3c76fa62e7e3830c84faa799413141"
+    "sealedAt": "2026-12-21T08:54:53.625Z",
+    "contentSha256": "69cbd588700e0d61af1b85c88e91bfa83f6fc59727a293e0d293b2488c22dd7c"
   }
 }

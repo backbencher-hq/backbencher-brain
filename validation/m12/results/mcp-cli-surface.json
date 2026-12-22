@@ -204,8 +204,8 @@
     },
     {
       "language": "fsharp",
-      "file": "fsharp/Domain.fs",
-      "symbol": "Domain",
+      "file": "fsharp/Services.fs",
+      "symbol": "Services",
       "line": 1,
       "capabilities": {
         "indexed": true,
@@ -474,8 +474,8 @@
     },
     {
       "language": "nim",
-      "file": "nim/mac.nim",
-      "symbol": "mac",
+      "file": "nim/painter.nim",
+      "symbol": "painter",
       "line": 1,
       "capabilities": {
         "indexed": true,
@@ -690,8 +690,8 @@
     },
     {
       "language": "svelte",
-      "file": "svelte/App.svelte",
-      "symbol": "App",
+      "file": "svelte/UserList.svelte",
+      "symbol": "UserList",
       "line": 1,
       "capabilities": {
         "indexed": true,

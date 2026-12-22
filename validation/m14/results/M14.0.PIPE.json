@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "c8d2377cea1e1fa7596b4104c69beac9708b0012e23e1e611ec36d299d795c2b",
-    "sealedAt": "2026-12-20T02:08:19.000Z"
+    "contentSha256": "7d07c93e057d29a8baec1f858cd171d551744198d84880d64a8a5956fd8b698c",
+    "sealedAt": "2026-12-20T07:51:50.000Z"
   },
   "checks": [
     {
@@ -17,10 +17,10 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
-  "committedAt": "2026-12-19T21:08:19-05:00",
+  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
-    "durationMs": 3065,
+    "durationMs": 32445,
     "failures": [],
     "perfBaselineRef": "docs/M14-COMPLETENESS-LEDGER.md#perf-baselines"
   },
@@ -37,8 +37,8 @@
       "description": "duration recorded for F9 trend; hard ceiling intentionally coarse to stay machine-tolerant"
     }
   ],
-  "regeneratedAt": "2026-12-19T21:08:19-05:00",
-  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "regeneratedAt": "2026-12-20T02:51:50-05:00",
+  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Pipeline end-to-end gate"

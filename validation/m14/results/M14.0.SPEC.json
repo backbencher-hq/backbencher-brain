@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "23f59463f44f5b62a61f06c1c53c785977b57ec2635e8bd877b3fae9c0b3a4ad",
-    "sealedAt": "2026-12-20T02:08:19.000Z"
+    "contentSha256": "f9aa0b8743a080ae0ca8accf9d3abceb97b044fe2b6098921cd47cb115833af2",
+    "sealedAt": "2026-12-20T07:51:50.000Z"
   },
   "checks": [
     {
@@ -2819,8 +2819,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
-  "committedAt": "2026-12-19T21:08:19-05:00",
+  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "languages": {
       "bash": {
@@ -5683,8 +5683,8 @@
       "description": "rust rulings RUST-D1/D2/D3 (2026-08-28): trait supertraits -> extends, impl -> implements, no class-based overrides edge; macro_rules! bodies opaque token trees (invocations call the macro NAME only, no expansion); scope tied to pinned tree-sitter-rust. 185/185 types classified A-H 8/8; ripgrep:rust differential 1948/1948 0 missing 0 unexplained; 122/122 mutants incl. 7 rust; union_item + trait associated_type gaps closed fixture-first; use-list import contract pinned (module/items, alias-aware, wildcards, extern crate) — CORRECTED 2026-11-19: RUST-D1's 'no overrides edge exists by design' is SUPERSEDED. The analyzer emits 2,910 overrides rows (impl Trait for Type method -> trait method leaf, 1.0 local / 0.85 cross-file) and deriveRustOverridesTruth audits them; the 2026-11-19 differential returns 0 missing / 0 unexplained on both ripgrep (6,690 truth) and cargo (3,885 truth). The ruling was never enforced by any gate — coverage.excluded is [] and all 14 canonical types are implemented. The counts above are the 2026-08-28 arm's and are kept as history; current whole-population counts are in validation/m14/verification/RUST-STATE.md"
     }
   ],
-  "regeneratedAt": "2026-12-19T21:08:19-05:00",
-  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "regeneratedAt": "2026-12-20T02:51:50-05:00",
+  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"

@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "9bfbe0648107a71012518e42259f5d6cc5f31953bee225ea46550dc52ee8c713",
-    "sealedAt": "2026-12-20T02:08:19.000Z"
+    "contentSha256": "48983a986b3d71547a804a06ed11a77696b6712e426ff3dafeb8dc1683777fa8",
+    "sealedAt": "2026-12-20T07:51:50.000Z"
   },
   "checks": [
     {
@@ -22,8 +22,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
-  "committedAt": "2026-12-19T21:08:19-05:00",
+  "commit": "75f79983d337773851beb64dc17b18d4e513dfcb",
+  "committedAt": "2026-12-20T02:51:50-05:00",
   "data": {
     "claimedCarriersBroken": [],
     "claimedCarriersProbed": 38,
@@ -53,8 +53,8 @@
       "description": "the corpus is the pinned bb_tests repositories and rotates as a pool; the census reports what those files contain, not what the HTML specification permits, so a carrier that no corpus exercises is outside its reach and is covered only by CARRIER_PROBES"
     }
   ],
-  "regeneratedAt": "2026-12-19T21:08:19-05:00",
-  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "regeneratedAt": "2026-12-20T02:51:50-05:00",
+  "regeneratedAtCommit": "75f79983d337773851beb64dc17b18d4e513dfcb",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "html carrier census"

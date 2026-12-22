@@ -1,16 +1,16 @@
 {
   "status": "verified",
-  "currentCommit": "998871af96aa439389918d9757596b243038b678",
+  "currentCommit": "a20c6e844a145c41ef2662c6a5d3a214cb8d62a7",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a7-cli-parity.ts",
   "evidenceFile": "A7.json",
-  "generatedAt": "2026-12-18T08:30:25.046Z",
+  "generatedAt": "2026-12-20T12:05:45.664Z",
   "passed": 25,
   "failed": 0,
   "negativeCases": 6,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T08:30:25.047Z",
-    "contentSha256": "6cdd180f7fd3361ac376db1098fe0f81d84b8b919b9f6ae7ad35de2a76d53919"
+    "sealedAt": "2026-12-20T12:05:45.665Z",
+    "contentSha256": "0238fc80bae87c6c8f964d3743bd4b2b688391fa3d57b9bb3e1c4df02b4a55f7"
   }
 }

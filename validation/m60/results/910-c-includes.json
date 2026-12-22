@@ -12,10 +12,10 @@
   ],
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m60/verify-910-c-includes.ts",
   "evidenceFile": "910-c-includes.json",
-  "generatedAt": "2026-12-18T11:58:01.688Z",
+  "generatedAt": "2026-12-21T08:08:51.019Z",
   "fixture": {
     "files": [
       "util.h",

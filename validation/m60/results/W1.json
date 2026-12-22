@@ -1,7 +1,7 @@
 {
   "gate": "M60.W1",
-  "at": "2026-12-18T11:57:59.953Z",
-  "atCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "at": "2026-12-21T08:34:49.887Z",
+  "atCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "issues": {
     "816": "cross-language name-resolution FP — FIXED+CLOSED (15c918af: nearest-candidate deterministic resolver, pinned in verify-index.ts, proven by revert)",
     "818": "dart F5 lane re-measure — CLOSED (DT wave landed; lane 100/0/0 at HEAD)"

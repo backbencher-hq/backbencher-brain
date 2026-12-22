@@ -17,5 +17,5 @@
     "Peak RSS is required for ASP.NET slices; the separate Paperclip full-finalization control records both runner and /usr/bin/time RSS, but it does not substitute for missing ASP.NET slice RSS.",
     "The DB lives in the local brain store for each project; counts are read at verify time, not hardcoded."
   ],
-  "generatedAt": "2026-12-18T10:39:54.430Z"
+  "generatedAt": "2026-12-21T05:52:01.366Z"
 }

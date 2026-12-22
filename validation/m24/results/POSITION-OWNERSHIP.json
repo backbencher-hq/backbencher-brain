@@ -2,8 +2,8 @@
   "issue": "M24.lane4-position-ownership",
   "code": "POSITION-OWNERSHIP",
   "status": "verified",
-  "currentCommit": "e0b28595c32f83f5e504e7bd8bd173d27cc38f85",
-  "sourceFingerprint": "90f6b95a702cf90d0f6f1f146ae6dd0195f30a13820e85cf9cc8bb7f16de93ce",
+  "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+  "sourceFingerprint": "b44aea92284e613a52a53cbf2f4bea8404fb0d019263a4e4a8942c981e34a457",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-position-arithmetic.ts",
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-position-arithmetic.ts",
   "evidenceFile": "POSITION-OWNERSHIP.json",
-  "generatedAt": "2026-12-18T09:55:02.860Z",
+  "generatedAt": "2026-12-20T14:02:04.146Z",
   "passed": 7,
   "failed": 0,
   "failures": [],
@@ -114,7 +114,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T09:55:02.861Z",
-    "contentSha256": "18ff92096082e896bf3a26d61eddede5d165ecb470612568faa1afe184198626"
+    "sealedAt": "2026-12-20T14:02:04.147Z",
+    "contentSha256": "9970c92535bd6554763d79d26979ae6a4b2ba7ddd6fed51d7664ac79b5749bdc"
   }
 }

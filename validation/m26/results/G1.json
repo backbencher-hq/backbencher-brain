@@ -7,11 +7,11 @@
   "passed": 70,
   "failed": 0,
   "negativeCases": 10,
-  "currentCommit": "fd566e924e5e1573d2c85674437665fa0f60312c",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m26/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-21T05:23:32.079Z",
+  "generatedAt": "2026-12-21T08:43:59.216Z",
   "ledger": "validation/m26/results/manifest.json",
   "m25Bar": {
     "ledgerStatus": "open",
@@ -23,7 +23,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T05:23:32.080Z",
-    "contentSha256": "b4b5f8dc438582b9be47fa1b28136844a884fb11319d9e3dbdcdb21f4968188c"
+    "sealedAt": "2026-12-21T08:43:59.217Z",
+    "contentSha256": "b02da342074eb667252613a8c8a2ae55b5b5c164dbf2bd5473248c974be5c81c"
   }
 }

@@ -38,7 +38,7 @@
     {
       "name": "corpus rake/lib/rake (Ruby): pagination offset honored (distinct pages)",
       "pass": true,
-      "detail": "p1=Application@20 p2=@application@9"
+      "detail": "p1=Application@20 p2=application@8"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): modified file's result is flagged stale (never fresh) [negative]",
@@ -170,5 +170,5 @@
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is M14.",
     "A sub-directory with no resolvable symbol is skipped (recorded, not failed)."
   ],
-  "generatedAt": "2026-12-18T05:33:09.633Z"
+  "generatedAt": "2026-12-20T09:02:05.965Z"
 }

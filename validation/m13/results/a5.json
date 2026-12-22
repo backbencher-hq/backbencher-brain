@@ -14,7 +14,7 @@
     {
       "name": "CLI (source entry): stats answer carries provenance, bounds and the count",
       "pass": true,
-      "detail": "answer: There are 1 symbols in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-18T06:21:20.000Z (1 s ago); these counts describe the index"
+      "detail": "answer: There are 1 symbols in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-20T09:16:19.000Z (1 s ago); these counts describe the index"
     },
     {
       "name": "CLI (source entry): empty query rejected [negative]",
@@ -25,7 +25,7 @@
     {
       "name": "MCP (source entry): answer carries provenance and bounds",
       "pass": true,
-      "detail": "answer: Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no clo"
+      "detail": "answer: Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The matches below come fro"
     },
     {
       "name": "MCP (source entry): empty query rejected [negative]",
@@ -67,7 +67,7 @@
       "name": "corpus rake/lib/rake (Ruby): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): stat answer matches indexed count exactly",
@@ -98,7 +98,7 @@
       "name": "corpus graphql-js/src (TypeScript): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i"
     },
     {
       "name": "corpus rebar3/apps (Erlang): stat answer matches indexed count exactly",
@@ -129,7 +129,7 @@
       "name": "corpus rebar3/apps (Erlang): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: the configured embedding space covers only 200 of 4,833 indexed symbols (4.138%), which is und"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i"
     },
     {
       "name": "corpus go-tools/go/analysis/passes (Go): stat answer matches indexed count exactly",
@@ -160,7 +160,7 @@
       "name": "corpus go-tools/go/analysis/passes (Go): no fabricated count in a non-aggregate answer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so th"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i"
     }
   ],
   "negativeCases": 6,
@@ -179,5 +179,5 @@
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is the corpus lane.",
     "A sub-directory with no resolvable symbols is skipped (recorded, not failed)."
   ],
-  "generatedAt": "2026-12-18T06:23:37.854Z"
+  "generatedAt": "2026-12-20T09:19:36.817Z"
 }

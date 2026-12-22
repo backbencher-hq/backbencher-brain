@@ -2,12 +2,15 @@
   "issue": "M61.V3 reproducibility auditor (issue #844)",
   "code": "V3",
   "milestone": "M61",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 37,
-  "passed": 37,
-  "failed": 0,
-  "realFailed": 0,
-  "failures": [],
+  "passed": 35,
+  "failed": 2,
+  "realFailed": 2,
+  "failures": [
+    "R4: every sampled member reproduces — m29/R4-verify.json DID NOT REPRODUCE — status: stored=\"verified\" fresh=\"known-gap\"; passed: stored=22 fresh=18; failed: stored=0 fresh=4 | required milestone m29 has no reproducing member",
+    "R4: the audit verdict is verified — m29/R4-verify.json DID NOT REPRODUCE — status: stored=\"verified\" fresh=\"known-gap\"; passed: stored=22 fresh=18; failed: stored=0 fresh=4 | required milestone m29 has no reproducing member"
+  ],
   "checksList": [
     "ok: R1: the sample parses and declares a minimum",
     "ok: R1: the declared minimum is at least 5",
@@ -35,9 +38,9 @@
     "ok: R3: the divergence names the altered field with both values",
     "ok: R3: the doctored audit verdict is known-gap",
     "ok: R4: the real stored evidence is byte-unchanged (independent hash)",
-    "ok: R4: every sampled member reproduces",
+    "FAIL: R4: every sampled member reproduces — m29/R4-verify.json DID NOT REPRODUCE — status: stored=\"verified\" fresh=\"known-gap\"; passed: stored=22 fresh=18; failed: stored=0 fresh=4 | required milestone m29 has no reproducing member",
     "ok: R4: at least the declared minimum reproduced",
-    "ok: R4: the audit verdict is verified",
+    "FAIL: R4: the audit verdict is verified — m29/R4-verify.json DID NOT REPRODUCE — status: stored=\"verified\" fresh=\"known-gap\"; passed: stored=22 fresh=18; failed: stored=0 fresh=4 | required milestone m29 has no reproducing member",
     "ok: R4: the real stored evidence is byte-unchanged by the audit",
     "ok: R4: the audit reports its isolation mode",
     "ok: M: diff-blind",
@@ -47,10 +50,10 @@
     "ok: M: clobber-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-reproducibility.ts",
   "evidenceFile": "V3.json",
-  "generatedAt": "2026-12-18T12:47:11.142Z",
+  "generatedAt": "2026-12-21T09:01:21.732Z",
   "sample": {
     "file": "script/m61/reproducibility-sample.json",
     "declaredMinimum": 5,
@@ -74,13 +77,13 @@
   },
   "audit": {
     "isolation": "git-worktree-detached",
-    "reproduced": 6,
-    "diverged": 0,
+    "reproduced": 5,
+    "diverged": 1,
     "blocked": 2,
     "storedUntouched": true,
     "perMember": [
       "m24:reproduced",
-      "m29:reproduced",
+      "m29:diverged",
       "m42:blocked",
       "m42:reproduced",
       "m44:blocked",
@@ -96,7 +99,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:47:11.142Z",
-    "contentSha256": "f90c4c2e57d52b430c6b9a3a8c9d9df615d2d9ef8bc68890ee819fe4a934410f"
+    "sealedAt": "2026-12-21T09:01:21.732Z",
+    "contentSha256": "abf8a5348f424020e0d4ef8f8ff84aca6d8a4e1215ae0e93f46efeffc4161f98"
   }
 }

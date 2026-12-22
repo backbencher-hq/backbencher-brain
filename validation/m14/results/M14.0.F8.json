@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "e66602bebbd672105068f740de01adbaf2bbef59104ff28c76d3a5cc6f982716",
-    "sealedAt": "2026-12-18T06:58:39.000Z"
+    "contentSha256": "9ad9d9386e2ce8fbc71992df98fe069bf982e2442af348f506c9d220845b19aa",
+    "sealedAt": "2026-12-21T05:54:49.000Z"
   },
   "checks": [
     {
@@ -223,8 +223,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
-  "committedAt": "2026-12-18T01:58:39-05:00",
+  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "committedAt": "2026-12-21T00:54:49-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F8",
   "layers": [
@@ -235,8 +235,8 @@
       "description": "Census samples up to 60 files per language from the F5 corpus repo; rare shapes outside the sample are caught by future corpus rotations and F9 probes"
     }
   ],
-  "regeneratedAt": "2026-12-18T01:58:39-05:00",
-  "regeneratedAtCommit": "9af23909b62104a231ed43751ea8b5b6d5a3f13e",
+  "regeneratedAt": "2026-12-21T00:54:49-05:00",
+  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Corpus-census gate: real-corpus parse-tree types must be classified in the spec (haskell blind-spot detector, permanent)"

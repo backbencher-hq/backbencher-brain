@@ -782,17 +782,17 @@
     {
       "name": "CLI accepts valid write dry-run",
       "pass": true,
-      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-boundary-W7TMZw/src/new.ts\",\n      \"before\": \"\",\n      \"after\": \"export "
+      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-boundary-rbpWzU/src/new.ts\",\n      \"before\": \"\",\n      \"after\": \"export "
     },
     {
       "name": "CLI rejects write without filePath",
       "pass": true,
-      "detail": "error: bb_edit write mode requires filePath\nCommand failed: node <corpus-root>/mcp/backbencher-brain/bin/bb tool bb_edit --dir /tmp/bb-edit-boundary-W7TMZw --args {\"mode\":\"write\",\"content\":\"x\"}\nerro"
+      "detail": "error: bb_edit write mode requires filePath\nCommand failed: node <corpus-root>/mcp/backbencher-brain/bin/bb tool bb_edit --dir /tmp/bb-edit-boundary-rbpWzU --args {\"mode\":\"write\",\"content\":\"x\"}\nerro"
     },
     {
       "name": "MCP accepts valid write dry-run",
       "pass": true,
-      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-boundary-W7TMZw/src/mcp-new.ts\",\n      \"before\": \"\",\n      \"after\": \"exp"
+      "detail": "{\n  \"mode\": \"write\",\n  \"dryRun\": true,\n  \"changes\": [\n    {\n      \"path\": \"/tmp/bb-edit-boundary-rbpWzU/src/mcp-new.ts\",\n      \"before\": \"\",\n      \"after\": \"exp"
     },
     {
       "name": "MCP rejects write without filePath",
@@ -822,5 +822,5 @@
     "This verifies the boundary contract only; engine semantics (AST identity rename, per-language masking, rollback) are E2-E6.",
     "The compiled CLI path requires a fresh build (bin/bb); the MCP path under Bun executes src/mcp/server.ts directly."
   ],
-  "generatedAt": "2026-12-20T07:49:51.432Z"
+  "generatedAt": "2026-12-20T08:53:55.799Z"
 }

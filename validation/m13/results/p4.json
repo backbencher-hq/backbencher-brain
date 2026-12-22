@@ -19,23 +19,23 @@
     {
       "name": "CLI: contains 'patterns' header",
       "pass": true,
-      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
+      "detail": "patterns (17 found, 6 recorded) recorded run 68391d63-3033-4aa5-8eb0-6a5d3b3cadff: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
     },
     {
       "name": "CLI: contains 'recorded run'",
       "pass": true,
-      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
+      "detail": "patterns (17 found, 6 recorded) recorded run 68391d63-3033-4aa5-8eb0-6a5d3b3cadff: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%"
     },
     {
       "name": "CLI: called symbol 'handleRequest' NOT flagged as orphaned [negative]",
       "pass": true,
       "negative": true,
-      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
+      "detail": "patterns (17 found, 6 recorded) recorded run 68391d63-3033-4aa5-8eb0-6a5d3b3cadff: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
     },
     {
       "name": "CLI: all-scope output has findings",
       "pass": true,
-      "detail": "patterns (17 found, 6 recorded) recorded run d91eb18d-a419-42cc-a22d-170e271cc5fb: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
+      "detail": "patterns (17 found, 6 recorded) recorded run 68391d63-3033-4aa5-8eb0-6a5d3b3cadff: new=6 repeated=0 resolved=0\n  [warning] god-class @ src/app.ts:7 (80%)\n  [info] orphaned_function @ src/app.ts:3 (70%)\n  [info] orphaned_class @ src/app.ts:7 (70%)\n  [info] orphaned_function @ src/app.ts:2 (70%)\n  [in"
     },
     {
       "name": "CLI orphaned: output mentions 'orphaned code'",
@@ -56,12 +56,12 @@
     {
       "name": "CLI history: returns JSON object with runs",
       "pass": true,
-      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"d91eb18d-a419-42cc-a22d-170e271cc5fb\",\n      \"projectId\": \"c14effad14a6f01726c2a3815ed0d0d45589e431\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"eng"
+      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"68391d63-3033-4aa5-8eb0-6a5d3b3cadff\",\n      \"projectId\": \"3f693e01653729c9c7f2cc7a309b26ba5be4cf83\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"eng"
     },
     {
       "name": "CLI history: includes the recorded run",
       "pass": true,
-      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"d91eb18d-a419-42cc-a22d-170e271cc5fb\",\n      \"projectId\": \"c14effad14a6f01726c2a3815ed0d0d45589e431\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"engineVersion\": \"m10.04\",\n      \"inputHash\": \"79a39139bad0651bad48e83113de79d9b4d175db24f1eac7ec191ebb9"
+      "detail": "{\n  \"runs\": [\n    {\n      \"id\": \"68391d63-3033-4aa5-8eb0-6a5d3b3cadff\",\n      \"projectId\": \"3f693e01653729c9c7f2cc7a309b26ba5be4cf83\",\n      \"kind\": \"patterns\",\n      \"status\": \"completed\",\n      \"engineVersion\": \"m10.04\",\n      \"inputHash\": \"79a39139bad0651bad48e83113de79d9b4d175db24f1eac7ec191ebb9"
     },
     {
       "name": "CLI default: includes patterns header",
@@ -219,7 +219,7 @@
     {
       "name": "corpus rebar3/apps (Erlang): framework types detected in index → framework patterns emitted",
       "pass": true,
-      "detail": "indexed frameworks=rebar3,Erlang,otp,cowboy,eunit emitted=5"
+      "detail": "indexed frameworks=eunit,Erlang,rebar3,otp,cowboy emitted=5"
     },
     {
       "name": "corpus rebar3/apps (Erlang): no zero-confidence stubs [negative]",
@@ -311,7 +311,7 @@
     {
       "name": "corpus cabal/Cabal/src (Haskell): framework types detected in index → framework patterns emitted",
       "pass": true,
-      "detail": "indexed frameworks=lens,hspec-quickcheck,servant emitted=2"
+      "detail": "indexed frameworks=hspec-quickcheck,lens,servant emitted=2"
     },
     {
       "name": "corpus cabal/Cabal/src (Haskell): no zero-confidence stubs [negative]",
@@ -335,5 +335,5 @@
     "Only a small sub-directory per repo is indexed (full 29-repo indexing is hours-long); broader coverage is M14.",
     "Framework detection depends on the analyzer assigning framework_type; repos without detectable frameworks skip that class."
   ],
-  "generatedAt": "2026-12-18T06:28:07.775Z"
+  "generatedAt": "2026-12-20T09:26:22.566Z"
 }

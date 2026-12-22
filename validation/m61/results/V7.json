@@ -4,9 +4,9 @@
   "milestone": "M61",
   "status": "known-gap",
   "checks": 24,
-  "passed": 20,
-  "failed": 4,
-  "realFailed": 4,
+  "passed": 22,
+  "failed": 2,
+  "realFailed": 2,
   "negativeCases": 15,
   "mutantsTotal": 15,
   "mutantsCaught": 15,
@@ -72,20 +72,20 @@
       "caught": true
     }
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-ledger-truth.ts",
   "evidenceFile": "V7.json",
-  "generatedAt": "2026-12-18T13:29:15.536Z",
+  "generatedAt": "2026-12-21T08:58:13.997Z",
   "census": {
     "lanesWithManifest": 22,
-    "claimLedgers": 17,
+    "claimLedgers": 18,
     "nonClaimLedgersExcluded": [
       "m17",
       "m18",
       "m19"
     ],
-    "entries": 148,
-    "trustedRecords": 94,
+    "entries": 169,
+    "trustedRecords": 112,
     "projection": {
       "projected": [
         "m24",
@@ -115,29 +115,21 @@
   },
   "ledgerDrift": {
     "overclaims": [
-      "m55.V1: ledger=verified record=known-gap (V1.json) [overclaim]"
+      "m29.R2: ledger=verified record=known-gap (R2.json) [overclaim]"
     ],
     "underclaims": [
-      "m29.R1: ledger=known-gap record=verified (R1.json) [underclaim]",
-      "m55.X1: ledger=known-gap record=verified (X1.json) [underclaim]"
+      "m26.G1: ledger=known-gap record=verified (G1.json) [underclaim]",
+      "m29.R1: ledger=known-gap record=verified (R1.json) [underclaim]"
     ],
     "total": 3
   },
   "closureHonesty": {
     "hollowEntries": [
-      "m20.C1: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
       "m20.C2: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
-      "m20.P1: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
-      "m20.P2: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
-      "m20.D1: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
-      "m20.D2: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)",
       "m20.C3: status=known-gap with no recorded reason (contract §8.3: blocked records the reason, never omits it)"
     ],
     "closedOverUnverified": [],
-    "statusNotMechanical": [
-      "m41: ledger=open derived=closed (mechanical)",
-      "m56: ledger=open derived=closed (mechanical)"
-    ]
+    "statusNotMechanical": []
   },
   "limitations": [
     "The drift census reads `status` from each record through the trusted sealed read. A record whose seal does not verify is counted as UNTRUSTED and excluded from the drift count rather than being assumed to agree with the ledger — an unverifiable record is a separate finding, not a pass.",
@@ -147,7 +139,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:29:15.536Z",
-    "contentSha256": "0f399d1e5f886b7189828e59cebd54ef79c20df7d4b5afd776464c1075c7a7de"
+    "sealedAt": "2026-12-21T08:58:13.997Z",
+    "contentSha256": "67280b8d731dc65fd4a2c341b242517d19b059b09b944f43271000ddd22801e8"
   }
 }

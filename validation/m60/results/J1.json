@@ -1,7 +1,7 @@
 {
   "gate": "M60.J1",
-  "at": "2026-12-18T11:57:59.953Z",
-  "atCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "at": "2026-12-21T08:34:49.887Z",
+  "atCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "issues": {
     "739": "java bare member reads — FIXED+CLOSED (3256a83e: fixture+2 mutants, lane 39/39)",
     "740": "kotlin member reads — FIXED+CLOSED (29f0c1e5: fixture+3 mutants, kotlinx lane 100/0/0)",

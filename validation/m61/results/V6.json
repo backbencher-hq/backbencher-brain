@@ -4,14 +4,11 @@
   "milestone": "M61",
   "status": "known-gap",
   "checks": 22,
-  "passed": 17,
-  "failed": 5,
-  "realFailed": 5,
+  "passed": 20,
+  "failed": 2,
+  "realFailed": 2,
   "failures": [
     "E1: tdz-dynamic-import is extinct (mutant present, traced, wired, proven) — tdz-dynamic-import: script/m61/verify-lint.ts's record declares failed checks — the mutant gate is not green",
-    "E1: silent-capability-cap is extinct (mutant present, traced, wired, proven) — silent-capability-cap: script/m29/verify-wave-protocol.ts's record declares failed checks — the mutant gate is not green",
-    "E1: self-staling-byte-gated-doc is extinct (mutant present, traced, wired, proven) — self-staling-byte-gated-doc: script/m29/verify-wave-protocol.ts's record declares failed checks — the mutant gate is not green",
-    "E1: concurrent-clobber is extinct (mutant present, traced, wired, proven) — concurrent-clobber: script/m61/verify-lock.ts's record declares failed checks — the mutant gate is not green",
     "E1: on-demand-gate-rot is extinct (mutant present, traced, wired, proven) — on-demand-gate-rot: script/m61/verify-lint.ts's record declares failed checks — the mutant gate is not green"
   ],
   "checksList": [
@@ -20,9 +17,9 @@
     "ok: E0: every class entry is structurally valid and lane-scoped",
     "ok: E0: every required class id is declared",
     "FAIL: E1: tdz-dynamic-import is extinct (mutant present, traced, wired, proven) — tdz-dynamic-import: script/m61/verify-lint.ts's record declares failed checks — the mutant gate is not green",
-    "FAIL: E1: silent-capability-cap is extinct (mutant present, traced, wired, proven) — silent-capability-cap: script/m29/verify-wave-protocol.ts's record declares failed checks — the mutant gate is not green",
-    "FAIL: E1: self-staling-byte-gated-doc is extinct (mutant present, traced, wired, proven) — self-staling-byte-gated-doc: script/m29/verify-wave-protocol.ts's record declares failed checks — the mutant gate is not green",
-    "FAIL: E1: concurrent-clobber is extinct (mutant present, traced, wired, proven) — concurrent-clobber: script/m61/verify-lock.ts's record declares failed checks — the mutant gate is not green",
+    "ok: E1: silent-capability-cap is extinct (mutant present, traced, wired, proven)",
+    "ok: E1: self-staling-byte-gated-doc is extinct (mutant present, traced, wired, proven)",
+    "ok: E1: concurrent-clobber is extinct (mutant present, traced, wired, proven)",
     "ok: E1: unsealed-evidence-trust is extinct (mutant present, traced, wired, proven)",
     "FAIL: E1: on-demand-gate-rot is extinct (mutant present, traced, wired, proven) — on-demand-gate-rot: script/m61/verify-lint.ts's record declares failed checks — the mutant gate is not green",
     "ok: E3: an extinct class produces no findings",
@@ -38,10 +35,10 @@
     "ok: M: record-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-extinction.ts",
   "evidenceFile": "V6.json",
-  "generatedAt": "2026-12-18T12:47:14.366Z",
+  "generatedAt": "2026-12-21T08:58:13.089Z",
   "classes": [
     "tdz-dynamic-import",
     "silent-capability-cap",
@@ -65,7 +62,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:47:14.366Z",
-    "contentSha256": "bb5ba2c8d14e5cea00fdf3f6a53193456f8948e330cab719f9f7e4fa19d17876"
+    "sealedAt": "2026-12-21T08:58:13.089Z",
+    "contentSha256": "7ba6b7d4c38063f9be8da4dbc04c2178d780ce4a45c163ccfd04302c0d707491"
   }
 }

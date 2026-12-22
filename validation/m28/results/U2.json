@@ -40,8 +40,8 @@
       "observed": "anchor not found in src/mcp/tools/bb_graph/handler.ts"
     }
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
-  "sourceFingerprint": "7cf574d162855d374378e39e3334ef88b184a5e33b68c7cd9cd129c05b64fcae",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "sourceFingerprint": "95bd209ae26145fd23f221b89c6e589f50a88db6fbf488fc9b65a5c7eb095e4e",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m28/verify-surface-parity.ts",
@@ -54,7 +54,7 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-surface-parity.ts",
   "evidenceFile": "U2.json",
-  "generatedAt": "2026-12-18T13:08:34.131Z",
+  "generatedAt": "2026-12-21T08:10:14.566Z",
   "counts": {
     "seededRelationshipShapes": 400,
     "seededShapesReturnedByBbGraph": 0,
@@ -103,11 +103,11 @@
     "fixture relationship kinds: calls,contains,exports,imports,references",
     "seeded 400 relationship shapes across 24 probe symbols (400 kind x confidence x stored-class combinations)",
     "seed reachability: 0 rows returned for 400 seeded; 0 of 24 pages declared the requested filter (filterNarrowed), 0 declared a bound (truncated)",
-    "seeded a member-through-owner shape: u2SeedMember (field) owned by Warehouse (class)"
+    "seeded a member-through-owner shape: u2SeedMember (field) owned by Barcode (class)"
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:08:34.131Z",
-    "contentSha256": "4eff42e28fa5dafdbb3592ac144f0115c31863960b4adcb66af969e6dfba8a5e"
+    "sealedAt": "2026-12-21T08:10:14.566Z",
+    "contentSha256": "4162101a91a6e5cf2afdc55be29d43b4c97ecc73495714292fe6e4012c11e22e"
   }
 }

@@ -7,11 +7,11 @@
   "passed": 29,
   "failed": 2,
   "negativeCases": 7,
-  "currentCommit": "9287515aa89eac626202f3e9f05d3fb2a4800fca",
+  "currentCommit": "a3a832de03be8bdace1789a74289e5e7d9cfe1e6",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m42/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-18T11:52:03.457Z",
+  "generatedAt": "2026-12-21T07:38:38.130Z",
   "ledger": "validation/m42/results/manifest.json",
   "interactionBudgets": {
     "documentHighlightP95Ms": 25,
@@ -29,7 +29,7 @@
   "blockedReason": "2 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit; G1: M29 bar — M29 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T11:52:03.488Z",
-    "contentSha256": "d973bf1cfd22665e6a918c20dd96d6499468859bf31c1291cd67331413affda3"
+    "sealedAt": "2026-12-21T07:38:38.145Z",
+    "contentSha256": "f921abde7d5157b70b541d48e7b4b7c6979761dd2257f094bf58c278b484a711"
   }
 }

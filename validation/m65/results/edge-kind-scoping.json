@@ -17,7 +17,7 @@
     "src/mcp/tools/bb_graph/handler.ts:175 scoped"
   ],
   "fixture": {
-    "project": "m65-kind-scope-proj-XVTLCW",
+    "project": "m65-kind-scope-proj-4CcQcC",
     "nestedRows": [
       "realTest-calls->nested",
       "TestHost-contains->nested"
@@ -127,7 +127,7 @@
   "status": "failing",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T11:16:40.784Z",
-    "contentSha256": "39ba55e3fd33301cbb5a7478953a990d30a2c838a9e6efff8f8d089bff0c4ac8"
+    "sealedAt": "2026-12-21T08:08:53.042Z",
+    "contentSha256": "f0d9c1e0f17a317f45fd8627fb188e9f2dbcb10331ef40b343a2160501fcbc0d"
   }
 }

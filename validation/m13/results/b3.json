@@ -45,5 +45,5 @@
   "limitations": [
     "The e2e layer (real MCP stdio + compiled CLI) is exercised by each tool's own e2e issue (E9/S2/…), not by the harness itself."
   ],
-  "generatedAt": "2026-12-20T02:53:24.954Z"
+  "generatedAt": "2026-12-20T08:53:50.747Z"
 }

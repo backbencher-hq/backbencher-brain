@@ -1,8 +1,8 @@
 {
   "code": "CALLSITE-AGREEMENT",
   "status": "known-gap",
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
-  "sourceFingerprint": "45921d35372fb95f059c25ce3a1caa2133d338e3f1482a0772b3ae32e5caccc5",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
+  "sourceFingerprint": "239c1222976efc5e64ae1b9b6dbe93e4c8925dc7c4d4981d98af304c2d73c7b5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-callsite-agreement.ts",
@@ -14,7 +14,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-callsite-agreement.ts",
   "evidenceFile": "CALLSITE-AGREEMENT.json",
-  "generatedAt": "2026-12-18T13:08:27.958Z",
+  "generatedAt": "2026-12-21T08:10:06.879Z",
   "passed": 7,
   "failed": 6,
   "failures": [
@@ -96,7 +96,7 @@
   },
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:08:27.958Z",
-    "contentSha256": "eaefb51f5591dd76179cece7294f3b5089ba70e22de9fdc8a28ddc02ba290105"
+    "sealedAt": "2026-12-21T08:10:06.879Z",
+    "contentSha256": "5ae452e80eb514773c011a8ec8c0601802212e4933539fa83334b44088b9f93b"
   }
 }

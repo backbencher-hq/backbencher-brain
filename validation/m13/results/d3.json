@@ -35,7 +35,7 @@
     {
       "name": "corpus rake project: has output",
       "pass": true,
-      "detail": "len=5995"
+      "detail": "len=5958"
     },
     {
       "name": "corpus rebar3 project: has output",
@@ -56,5 +56,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-12-18T06:36:04.222Z"
+  "generatedAt": "2026-12-20T09:40:43.493Z"
 }

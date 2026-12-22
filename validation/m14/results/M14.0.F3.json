@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "3d45dc3a44f5645ad1aaa4991d161db43c354114584cacec4dda5fefcc62231e",
-    "sealedAt": "2026-12-20T02:08:19.000Z"
+    "contentSha256": "6c2d50488fbd39727cee3149b92bda2f27ae13cc808803e29e678af92e38a3c7",
+    "sealedAt": "2026-12-21T05:54:49.000Z"
   },
   "checks": [
     {
@@ -307,8 +307,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
-  "committedAt": "2026-12-19T21:08:19-05:00",
+  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "committedAt": "2026-12-21T00:54:49-05:00",
   "data": {
     "details": [
       {
@@ -10463,8 +10463,8 @@
       "description": "fixture failures document CURRENT analyzer defects honestly; they convert to passes during wave fixes, never by editing expectations to match buggy output"
     }
   ],
-  "regeneratedAt": "2026-12-19T21:08:19-05:00",
-  "regeneratedAtCommit": "b2c48acd52264cc149870f0a72aed5d5f4c1b588",
+  "regeneratedAt": "2026-12-21T00:54:49-05:00",
+  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"

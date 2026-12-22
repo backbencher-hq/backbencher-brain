@@ -418,5 +418,5 @@
     "Per-tool verifiers adopt the Harness in their own M13 issue (E7/S1/A3/…); the legacy M10-M12 verifiers are migrated as each tool is rebuilt.",
     "The JSON Schema file documents the shape; verify-evidence.ts is the executable enforcement (no external JSON Schema engine dependency)."
   ],
-  "generatedAt": "2026-12-20T02:53:24.952Z"
+  "generatedAt": "2026-12-20T08:53:50.745Z"
 }

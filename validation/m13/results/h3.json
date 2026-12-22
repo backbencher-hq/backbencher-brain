@@ -101,7 +101,7 @@
       "name": "coverage: output labels it coverage, never a quality claim [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-integrity-gqkmhF\nprojectId: bd422683d8ecdbf45b7e08605c236d8c9a3589e2\nhealth: UNDETERMINED — the integrity battery did not run, so nothin"
+      "detail": "project: /tmp/bb-health-integrity-EB9cLO\nprojectId: 44bbe4d25b188dcaa3e7d2d1017639a1f0c065de\nhealth: UNDETERMINED — the integrity battery did not run, so nothin"
     },
     {
       "name": "docs: embedding coverage labeled as stored state, not quality",
@@ -124,5 +124,5 @@
     "The WAL-size and ratio sanity checks are environment-dependent; their status is recorded as computed, not forced.",
     "M14-observed defect FIXED by M51.A3: the indexer once stored same-file edges with dangling source ids (dangling-source > 0 on fresh indexes). Since M51, a fresh index must report 0 — a nonzero value now means an indexer regression."
   ],
-  "generatedAt": "2026-12-18T06:23:46.446Z"
+  "generatedAt": "2026-12-20T09:19:47.230Z"
 }

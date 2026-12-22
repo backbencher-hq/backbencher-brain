@@ -25,10 +25,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m33/verify-man-page.ts",
   "evidenceFile": "S3.json",
-  "generatedAt": "2026-12-18T12:05:42.090Z",
+  "generatedAt": "2026-12-21T07:44:33.012Z",
   "limitations": [
     "Rendering is checked with groff -man -Tascii -ww and man -l (both present in this environment); a CI host without groff would surface the B checks as failures, not silent passes.",
     "The command list pinned here is duplicated from src/cli/index.ts by hand; S4's parity gate derives the list from the built binary, so drift between page, help, and code fails at least one gate.",

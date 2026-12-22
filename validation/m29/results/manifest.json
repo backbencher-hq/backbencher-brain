@@ -31,7 +31,7 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "f7c32ee9aac575d6c80ab558a8fb22b089e3f125",
+        "currentCommit": "a3a832de03be8bdace1789a74289e5e7d9cfe1e6",
         "verifierCommand": "npx tsx script/m29/verify-governance.ts",
         "evidenceFile": "G1.json",
         "passed": 67,
@@ -44,7 +44,7 @@
       "code": "R1",
       "githubIssue": 536,
       "tool": "wave-protocol",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Document and mechanize the onboarding protocol: analyzer #419 conformance -> position gate -> freshness gate -> IDE fixtures -> mutants -> latency budget -> claim-level assignment. One command runs the full checklist for a candidate language (contract §9 binding enforced mechanically: IDE claim level <= analyzer evidence level).",
       "acceptanceCriteria": [
         "Wave gate runner script; per-step pass/fail output",
@@ -57,12 +57,12 @@
         "Limitations declared"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "status": "known-gap",
+        "currentCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
         "verifierCommand": "npx tsx script/m29/verify-wave-protocol.ts",
         "evidenceFile": "R1.json",
-        "passed": 36,
-        "failed": 0,
+        "passed": 33,
+        "failed": 3,
         "mutantsCaught": 7,
         "mutantsTotal": 7,
         "blockedReason": "S5 (per-language server leg) and S6 (in-editor leg) are R2 execution work; in the dry-run they are declared blockers that cap at I1."
@@ -151,7 +151,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "dadb80ad49610e59dc15f80a75220ad675decd05",
+        "currentCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
         "verifierCommand": "npx tsx script/m29/verify-precision-ledger.ts",
         "evidenceFile": "R4-verify.json",
         "passed": 22,
@@ -283,7 +283,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-21T01:55:51.068Z",
-    "contentSha256": "87a0150603706cdd130bfeb2482843ca978a4ea6f4de2ff1a4e972373e3c6dbd"
+    "sealedAt": "2026-12-21T07:38:38.094Z",
+    "contentSha256": "0596576b379e79cabb6d1d2c1d59f2403d02405a66f6972d6ed0ad955343f1c1"
   }
 }

@@ -95,7 +95,7 @@
     {
       "name": "corpus graphql-js/src (TypeScript): has links when the engine found any",
       "pass": true,
-      "detail": "69 link(s) returned; engine found 270 before the page cap"
+      "detail": "69 link(s) returned; engine found 268 before the page cap"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): returns no more than maxLinks",
@@ -105,7 +105,7 @@
     {
       "name": "corpus graphql-js/src (TypeScript): a truncated link set is DECLARED",
       "pass": true,
-      "detail": "found 270, returned 69, truncated=true"
+      "detail": "found 268, returned 69, truncated=true"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): no dangling",
@@ -162,5 +162,5 @@
   "limitations": [
     "Small sub-directory; full-repo M14."
   ],
-  "generatedAt": "2026-12-18T06:32:01.303Z"
+  "generatedAt": "2026-12-20T09:30:29.090Z"
 }

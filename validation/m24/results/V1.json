@@ -2,7 +2,7 @@
   "issue": "495",
   "code": "V1",
   "status": "verified",
-  "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "sourceFingerprint": "48d4d14da245397b0cb333db731bd824809729befbd13323564490d2ff8df3e4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-harness.ts",
   "evidenceFile": "V1.json",
-  "generatedAt": "2026-12-19T03:13:02.092Z",
+  "generatedAt": "2026-12-21T09:11:07.294Z",
   "passed": 26,
   "failed": 0,
   "failures": [],
@@ -26,7 +26,7 @@
     {
       "runtime": "node-source",
       "status": "verified",
-      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "commit": "70340d91b253664328281c430f3b9a704d319e27",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -46,43 +46,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 7.932619000000159,
+          "p95WarmMs": 8.147958000000017,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 3.1997819999996864,
+          "p95WarmMs": 2.4717099999998027,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 4.001639000000068,
+          "p95WarmMs": 6.088908999999603,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 3.7657030000000304,
+          "p95WarmMs": 4.781996000000163,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 3.424644000000171,
+          "p95WarmMs": 3.2165729999996984,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 5.7233500000002095,
+          "p95WarmMs": 3.258730000000014,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 8.818208000000595,
+          "p95WarmMs": 3.7132709999996223,
           "samples": 60,
           "passed": true
         }
@@ -91,7 +91,7 @@
     {
       "runtime": "node-dist",
       "status": "verified",
-      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "commit": "70340d91b253664328281c430f3b9a704d319e27",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -111,43 +111,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 8.441802999999709,
+          "p95WarmMs": 6.481593999999859,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 3.5078020000000834,
+          "p95WarmMs": 2.951168000000507,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 3.2268809999995938,
+          "p95WarmMs": 3.2664880000002086,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 3.418192999999519,
+          "p95WarmMs": 3.3520250000001397,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 3.925170000000435,
+          "p95WarmMs": 2.9689009999992777,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 3.548595999999634,
+          "p95WarmMs": 3.2771139999995285,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 5.226469999999608,
+          "p95WarmMs": 4.0368429999998625,
           "samples": 60,
           "passed": true
         }
@@ -156,7 +156,7 @@
     {
       "runtime": "bun-source",
       "status": "verified",
-      "commit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+      "commit": "70340d91b253664328281c430f3b9a704d319e27",
       "machine": {
         "kernel": "Linux 7.2.15-76070215-generic",
         "kernelSource": "os.type() + os.release()",
@@ -176,43 +176,43 @@
       "features": [
         {
           "op": "hover",
-          "p95WarmMs": 10.451982000000498,
+          "p95WarmMs": 9.905275000000074,
           "samples": 60,
           "passed": true
         },
         {
           "op": "definition",
-          "p95WarmMs": 4.413066000000981,
+          "p95WarmMs": 3.97754199999963,
           "samples": 60,
           "passed": true
         },
         {
           "op": "references",
-          "p95WarmMs": 4.079695000000356,
+          "p95WarmMs": 3.6937410000000455,
           "samples": 60,
           "passed": true
         },
         {
           "op": "documentSymbol",
-          "p95WarmMs": 3.7549790000011853,
+          "p95WarmMs": 3.1705620000002455,
           "samples": 60,
           "passed": true
         },
         {
           "op": "workspaceSymbol",
-          "p95WarmMs": 3.891195999998672,
+          "p95WarmMs": 2.6918980000000374,
           "samples": 60,
           "passed": true
         },
         {
           "op": "prepareCallHierarchy",
-          "p95WarmMs": 6.138175000000047,
+          "p95WarmMs": 3.0266810000002806,
           "samples": 60,
           "passed": true
         },
         {
           "op": "callHierarchyExpand",
-          "p95WarmMs": 5.845215999999709,
+          "p95WarmMs": 5.212848999999551,
           "samples": 60,
           "passed": true
         }
@@ -291,7 +291,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:13:02.095Z",
-    "contentSha256": "e197b5e0f11ad2d1d03ed096bd915d4b54dde76fd03ded736a91319828911072"
+    "sealedAt": "2026-12-21T09:11:07.299Z",
+    "contentSha256": "8809fff34b5d7b744a189e4e070446746f3dd7375130c5ccca65c2286fd6830a"
   }
 }

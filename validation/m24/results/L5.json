@@ -2,7 +2,7 @@
   "issue": "494",
   "code": "L5",
   "status": "verified",
-  "currentCommit": "98f3699b9c69739d369dbb8cc34762132cc2858f",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "sourceFingerprint": "9d7a3ed7bbf29e3beb4cf7fff5f8e571897c81a3958dfa5bd465c455d56d9d37",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -14,7 +14,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-call-hierarchy.ts",
   "evidenceFile": "L5.json",
-  "generatedAt": "2026-12-19T03:12:52.117Z",
+  "generatedAt": "2026-12-21T09:10:58.432Z",
   "passed": 104,
   "failed": 0,
   "failures": [],
@@ -42,7 +42,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:12:52.117Z",
-    "contentSha256": "e32dbcd3ed1ca26e3e9a61d58d0a134dfc4009e5f1455d8c832dd145aa705c32"
+    "sealedAt": "2026-12-21T09:10:58.432Z",
+    "contentSha256": "4e585c57e6decee57235f9f6c7be6e849df5ef1b0831576efc53ab4c7081c640"
   }
 }

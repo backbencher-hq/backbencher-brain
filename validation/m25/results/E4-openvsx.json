@@ -3,15 +3,15 @@
   "blocked": true,
   "reason": "OVSX_PAT not set in the environment — live publish awaits owner credentials (declared blocked state, issue #502 closure requirement).",
   "artifact": "ide/vscode/bb-lsp-vscode-0.1.0.vsix",
-  "artifactBytes": 28712429,
+  "artifactBytes": 28712909,
   "extensionVersion": "0.1.0",
   "targetRegistry": "https://open-vsx.org",
   "publishCommand": "OVSX_PAT=... npx --yes ovsx publish --pat $OVSX_PAT ide/vscode/bb-lsp-vscode-0.1.0.vsix",
   "listingUrl": null,
-  "generatedAt": "2026-12-19T03:50:15.478Z",
+  "generatedAt": "2026-12-21T09:20:11.507Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:50:15.484Z",
-    "contentSha256": "fb41991460ec625e2eb9e54463e130faa032eb0996fbcc8b3ce2fb741518fed4"
+    "sealedAt": "2026-12-21T09:20:11.513Z",
+    "contentSha256": "c23c3497fe528f97d352ef217e9e946980f236d6d677fe45594a87087ac22ae4"
   }
 }

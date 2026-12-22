@@ -10,18 +10,18 @@
   "realFailed": 2,
   "negatives": 1,
   "failures": [
-    "A2: every sealed record's bbSeal verifies (no stale seal anywhere in validation/) — 3: m14/results/M14.6.perl.json (899c6dee != ec875984, sealed 2026-10-12T18:39:55); m21/results/manifest.json (40ce3320 != 5ae3b793, sealed 2026-10-17T16:31:49); m62/results/manifest.json (d272cc2c != 823f8006, sealed 2026-12-17T13:54:49)",
-    "A4: every register row names a file whose seal still equals the refreshed digest — validation/m14/results/M14.0.SPEC.json: register says newDigest f18e8e15 but the file's seal is e3e48280; validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m21/results/R2.json: register says newDigest d71b5f29 but the file's seal is 2a8b9e59; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434"
+    "A2: every sealed record's bbSeal verifies (no stale seal anywhere in validation/) — 2: m14/results/M14.6.perl.json (899c6dee != ec875984, sealed 2026-10-12T18:39:55); m62/results/manifest.json (d04e5e48 != cc829635, sealed 2026-12-21T01:54:59)",
+    "A4: every register row names a file whose seal still equals the refreshed digest — validation/m14/results/M14.0.SPEC.json: register says newDigest f18e8e15 but the file's seal is f9aa0b87; validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m21/results/R2.json: register says newDigest d71b5f29 but the file's seal is 0c19d3ba; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434"
   ],
   "checksList": [
     "ok: A1: the namespace scan visited records",
     "ok: A1: the scan found sealed records to verify (a walker that reads nothing cannot pass)",
-    "FAIL: A2: every sealed record's bbSeal verifies (no stale seal anywhere in validation/) — 3: m14/results/M14.6.perl.json (899c6dee != ec875984, sealed 2026-10-12T18:39:55); m21/results/manifest.json (40ce3320 != 5ae3b793, sealed 2026-10-17T16:31:49); m62/results/manifest.json (d272cc2c != 823f8006, sealed 2026-12-17T13:54:49)",
+    "FAIL: A2: every sealed record's bbSeal verifies (no stale seal anywhere in validation/) — 2: m14/results/M14.6.perl.json (899c6dee != ec875984, sealed 2026-10-12T18:39:55); m62/results/manifest.json (d04e5e48 != cc829635, sealed 2026-12-21T01:54:59)",
     "ok: A2: no sealed record carries a malformed bbSeal envelope",
     "ok: A2: no record claiming a seal is unparseable (an unverifiable seal is a refusal, not a pass)",
     "ok: A3: every seal verdict agrees with the library's trusted read",
     "ok: A3: the agreement check compared every sealed record",
-    "FAIL: A4: every register row names a file whose seal still equals the refreshed digest — validation/m14/results/M14.0.SPEC.json: register says newDigest f18e8e15 but the file's seal is e3e48280; validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m21/results/R2.json: register says newDigest d71b5f29 but the file's seal is 2a8b9e59; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434",
+    "FAIL: A4: every register row names a file whose seal still equals the refreshed digest — validation/m14/results/M14.0.SPEC.json: register says newDigest f18e8e15 but the file's seal is f9aa0b87; validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m21/results/R2.json: register says newDigest d71b5f29 but the file's seal is 0c19d3ba; validation/m40/results/A2.json: register says newDigest 709b6139 but the file's seal is ff9de434",
     "ok: A4: every register row carries a written reason",
     "ok: A5: the scan found a valid sealed record to use as the proof's baseline",
     "ok: A5: a sealed record's untouched copy reads valid",
@@ -30,16 +30,16 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-18T12:38:38.672Z",
+  "generatedAt": "2026-12-21T09:01:30.549Z",
   "data": {
     "namespace": "validation",
     "scanned": 9092,
     "sealed": 502,
-    "valid": 499,
-    "staleCount": 3,
+    "valid": 500,
+    "staleCount": 2,
     "badEnvelopeCount": 0,
     "unsealed": 8412,
     "unparseable": 38,
@@ -65,7 +65,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T12:38:38.673Z",
-    "contentSha256": "4ef2bdb6722854182127089a1e2f0cb6d2a67ccb3f1dc92d20ceefd4e5f48271"
+    "sealedAt": "2026-12-21T09:01:30.550Z",
+    "contentSha256": "fc78f3ce0997bf8e608a31eda536359d3026decf53693a357287f449074c04bb"
   }
 }

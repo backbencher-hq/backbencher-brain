@@ -56,10 +56,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m61/verify-orphan-gates.ts",
   "evidenceFile": "V5.json",
-  "generatedAt": "2026-12-18T13:09:14.727Z",
+  "generatedAt": "2026-12-21T09:00:43.175Z",
   "census": {
     "verifiers": 803,
     "wiredByNpmScripts": 489,
@@ -72,9 +72,7 @@
     "undeclaredSourceNamed": []
   },
   "ledgerDrift": [
-    "m20.X1: ledger=verified record=known-gap (X1.json)",
-    "m55.V1: ledger=verified record=known-gap (V1.json)",
-    "m62.A2: ledger=verified record=known-gap (A2.json)",
+    "m29.R2: ledger=verified record=known-gap (R2.json)",
     "m62.X1: ledger=verified record=known-gap (X1.json)"
   ],
   "sourceNamedExemptions": {
@@ -125,7 +123,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:09:14.727Z",
-    "contentSha256": "e941d0285202ed5fc79d922d93248c479aca2575e78bc9ce76c90e72c5ba9b59"
+    "sealedAt": "2026-12-21T09:00:43.175Z",
+    "contentSha256": "db2fb67306d8bdb2099a143bc8066ca1d4debdf3f578d0a91f8441bfd91c22e2"
   }
 }

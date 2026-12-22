@@ -13,11 +13,11 @@
     "caught": 8
   },
   "anchorDrift": 0,
-  "currentCommit": "e0b28595c32f83f5e504e7bd8bd173d27cc38f85",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m55/verify-type-inference.ts",
   "evidenceFile": "T6.json",
-  "generatedAt": "2026-12-18T09:59:43.804Z",
+  "generatedAt": "2026-12-21T08:34:33.725Z",
   "volatileFields": [
     "generatedAt — the wall clock of the run",
     "bbSeal — seals generatedAt, so it moves with it",
@@ -27,8 +27,8 @@
     "machine.loadavg — the machine's load at run time"
   ],
   "fixture": {
-    "workspace": "/tmp/m55-t6-ws-XcE22D",
-    "projectId": "8ab12c75c40b71fd6add50de174d92bcd5dfe971",
+    "workspace": "/tmp/m55-t6-ws-Vw9GvT",
+    "projectId": "5357f6241d1dc9b14d90f01adc225c6c84801e3c",
     "symbols": 10
   },
   "observed": {
@@ -345,40 +345,40 @@
   "latency": {
     "perShape": {
       "ts-literal": {
-        "p95": 4.056985999999597,
-        "p50": 2.908720000001267,
+        "p95": 5.519279000000097,
+        "p50": 3.7338479999998526,
         "n": 200
       },
       "ts-void": {
-        "p95": 4.163735000001907,
-        "p50": 2.792771000000357,
+        "p95": 5.565620999997918,
+        "p50": 3.757247000001371,
         "n": 200
       },
       "scala": {
-        "p95": 5.336085999995703,
-        "p50": 2.856018000005861,
+        "p95": 6.898208999999042,
+        "p50": 4.043303000005835,
         "n": 200
       },
       "kotlin": {
-        "p95": 4.163116000003356,
-        "p50": 3.036825000002864,
+        "p95": 12.316048000000592,
+        "p50": 9.173664999994799,
         "n": 200
       },
       "over-ceiling": {
-        "p95": 4.135213999994448,
-        "p50": 2.90856299999723,
+        "p95": 9.332362000001012,
+        "p50": 4.869818999999552,
         "n": 200
       }
     },
     "loadAtStart": [
-      2.18,
-      2.64,
-      3.4
+      5.21,
+      6.61,
+      6.76
     ],
     "loadAtEnd": [
-      1.75,
-      2.46,
-      3.3
+      5.07,
+      6.15,
+      6.58
     ]
   },
   "machine": {
@@ -387,9 +387,9 @@
     "cpus": 8,
     "ramGB": 16.6,
     "loadavg": [
-      1.75,
-      2.46,
-      3.3
+      5.07,
+      6.15,
+      6.58
     ]
   },
   "failures": [],
@@ -403,7 +403,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T09:59:43.834Z",
-    "contentSha256": "2fc15a3c5c9d23ddef2ad1c303bd4a700086fe9ce090944be066d07b9f9e551f"
+    "sealedAt": "2026-12-21T08:34:33.794Z",
+    "contentSha256": "93656e8ca58e59392da14f9625509f5edcc878cc0a2b1f896462785f99bc74f7"
   }
 }

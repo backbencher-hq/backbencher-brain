@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "e9c0a7bed8a64b99870f294c0cdae0cd3ea3252cdc47d9ff1c4471c74c914b8f",
-    "sealedAt": "2026-12-20T22:52:10.000Z"
+    "contentSha256": "7675303e7dc595d53662f4ac37797eaa972d0731f01fdf7e86ca78fe2c5cb636",
+    "sealedAt": "2026-12-21T05:23:38.000Z"
   },
   "checks": [
     {
@@ -319,8 +319,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "29856d6bf085bc5523397953accc56a0b1610b00",
-  "committedAt": "2026-12-20T17:52:10-05:00",
+  "commit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
+  "committedAt": "2026-12-21T00:23:38-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F9",
   "layers": [
@@ -331,8 +331,8 @@
       "description": "Probe snippets are minimal shapes per defect class, not full programs; cross-file resolution classes remain covered by the differential corpora (F5)"
     }
   ],
-  "regeneratedAt": "2026-12-20T17:52:10-05:00",
-  "regeneratedAtCommit": "29856d6bf085bc5523397953accc56a0b1610b00",
+  "regeneratedAt": "2026-12-21T00:23:38-05:00",
+  "regeneratedAtCommit": "78844109a90284b22132b6b5f4e32eb4fc3f9dd8",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Defect-class probe battery: historical defect classes asserted on analyzer AND oracle, plus gate self-tests"

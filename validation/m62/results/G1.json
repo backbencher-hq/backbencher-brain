@@ -4,13 +4,13 @@
   "milestone": "M62",
   "status": "known-gap",
   "checks": 22,
-  "passed": 17,
+  "passed": 18,
   "failed": 4,
   "realFailed": 4,
   "negativeCases": 8,
   "mutantsCaught": 0,
   "mutantsTotal": 0,
-  "currentCommit": "012523004d2bcee2e709b4320d4354104892a724",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "sourceFingerprint": "c3cd0738a791767d7a2567d0dca04ecdb9c01f9cf2076b7beb0cc752bdee459e",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -20,7 +20,7 @@
   ],
   "verifierCommand": "npx tsx script/m62/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-18T13:04:50.850Z",
+  "generatedAt": "2026-12-21T09:02:48.426Z",
   "schemaVersion": 1,
   "barReAudit": [
     {
@@ -31,7 +31,7 @@
     {
       "code": "A2",
       "ok": false,
-      "last": "[INFO] [08:04:46] [project-health] project health computed {\"projectId\":\"e9afe1c7c5821ab10ad6f3efd0dea50757d133b8\",\"complexityScore\":95,\"maintainabilityScore\":81,\"techDebtScore\":100,\"codeQualityScore\":92,\"languages\":22,\"bottlenecks\":0}"
+      "last": "[INFO] [04:02:43] [project-health] project health computed {\"projectId\":\"61252204cdad41f14f46394b5846fc3623c26627\",\"complexityScore\":95,\"maintainabilityScore\":81,\"techDebtScore\":100,\"codeQualityScore\":92,\"languages\":22,\"bottlenecks\":0}"
     },
     {
       "code": "A3",
@@ -64,7 +64,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-18T13:04:50.851Z",
-    "contentSha256": "8443e7bd9dd6a63949ea34bac3b277bd1c9e78f06cf999d2e3963f79a7329ac3"
+    "sealedAt": "2026-12-21T09:02:48.427Z",
+    "contentSha256": "48e5331bc4678b537dae04ba1b8e05c2995716feedd9b13f25aacbeb1b13fc66"
   }
 }

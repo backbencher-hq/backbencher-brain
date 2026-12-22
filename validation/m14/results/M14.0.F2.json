@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "47902d5d391540c4a58f041e7e2c9dd10fbcb081a6b251856dc5f2228a6b854b",
-    "sealedAt": "2026-12-20T22:52:10.000Z"
+    "contentSha256": "34748b2ea60203fb4373751ced23ae29200c0f98f08ce865d9471ef97c111201",
+    "sealedAt": "2026-12-21T05:54:49.000Z"
   },
   "checks": [
     {
@@ -25,8 +25,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "29856d6bf085bc5523397953accc56a0b1610b00",
-  "committedAt": "2026-12-20T17:52:10-05:00",
+  "commit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
+  "committedAt": "2026-12-21T00:54:49-05:00",
   "data": {
     "adoptionAdopted": 12,
     "adoptionLegacy": [],
@@ -53,8 +53,8 @@
       "description": "adoption counts artifacts that carry schemaVersion 2; it does not assert how many artifacts there should be"
     }
   ],
-  "regeneratedAt": "2026-12-20T17:52:10-05:00",
-  "regeneratedAtCommit": "29856d6bf085bc5523397953accc56a0b1610b00",
+  "regeneratedAt": "2026-12-21T00:54:49-05:00",
+  "regeneratedAtCommit": "21b73bebbf20ea578cc6cb01c0b2beca1173e4c3",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Evidence harness v2"

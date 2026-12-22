@@ -36,7 +36,7 @@
     {
       "name": "POSITIVE: the lead is intra-symbol (source_symbol_id === sink_symbol_id, no stitching)",
       "pass": true,
-      "detail": "src=0fd6a06d7add25a6bbeab3ac2ed18797dad803f5:src/app.ts:findUser:3 sink=0fd6a06d7add25a6bbeab3ac2ed18797dad803f5:src/app.ts:findUser:3"
+      "detail": "src=fb398e70310065d9f33c00959d7236b2917de1a3:src/app.ts:findUser:3 sink=fb398e70310065d9f33c00959d7236b2917de1a3:src/app.ts:findUser:3"
     },
     {
       "name": "POSITIVE: the lead carries source, sink and reach evidence (traceable to a rule)",
@@ -102,7 +102,7 @@
       "name": "lead-state: no stored lead spans two symbols (intra-symbol only) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "[\"b4280a125d6afc73eaae328d2835ebd25a4ac9c7:src/back.py:run:2|b4280a125d6afc73eaae328d2835ebd25a4ac9c7:src/back.py:run:2\",\"b4280a125d6afc73eaae328d2835ebd25a4ac9c7:src/front.ts:findUser:3|b4280a125d6afc73eaae328d2835ebd25a4ac9c7:src/front.ts:findUser:3\"]"
+      "detail": "[\"3d846ce919eb5ae1a3dc0d18f67f807de88b93b4:src/back.py:run:2|3d846ce919eb5ae1a3dc0d18f67f807de88b93b4:src/back.py:run:2\",\"3d846ce919eb5ae1a3dc0d18f67f807de88b93b4:src/front.ts:findUser:3|3d846ce919eb5ae1a3dc0d18f67f807de88b93b4:src/front.ts:findUser:3\"]"
     },
     {
       "name": "lead-state: the M72 store has no cross-language column [negative]",
@@ -198,13 +198,13 @@
     {
       "name": "CLI: an unindexed project is refused by name",
       "pass": true,
-      "detail": "exit=1 out=error: No index found for /tmp/bb-sec-cli-unindexed-vcjqEI. Run: bb index \"/tmp/bb-sec-cli-unindexed-vcjqEI\" (or restart bb mcp after indexing).\n"
+      "detail": "exit=1 out=error: No index found for /tmp/bb-sec-cli-unindexed-eH2KgY. Run: bb index \"/tmp/bb-sec-cli-unindexed-eH2KgY\" (or restart bb mcp after indexing).\n"
     },
     {
       "name": "CLI: a refused read does not create an index [negative]",
       "pass": true,
       "negative": true,
-      "detail": "created <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/91328d7dbe10e21ffefc64a29d25f207f8d8dd90/brain.db"
+      "detail": "created <corpus-root>/mcp/backbencher-brain/.bbdata-verify/projects/c7c7276a92d70b35f997c9f6bffe435505aac15d/brain.db"
     },
     {
       "name": "MCP: the tool answers with the banner and tier declaration",
@@ -402,5 +402,5 @@
     "The Phase-1 engine is intra-symbol, so a source/sink pair split across functions (or inside an anonymous callback) is not a lead; the fixtures place the pair in one named function, which is the shape the engine claims.",
     "Corpus legs assert stored-lead INVARIANTS, not recall: a spec that does not cover a corpus's API can honestly produce zero leads, and that is recorded as a count, not a pass."
   ],
-  "generatedAt": "2026-12-18T06:29:12.894Z"
+  "generatedAt": "2026-12-20T09:27:33.087Z"
 }

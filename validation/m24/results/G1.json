@@ -7,11 +7,11 @@
   "passed": 30,
   "failed": 0,
   "negativeCases": 11,
-  "currentCommit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m24/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-19T04:21:20.863Z",
+  "generatedAt": "2026-12-21T09:20:49.711Z",
   "ledger": "validation/m24/results/manifest.json",
   "limitations": [
     "This gate validates governance metadata and mutation response; it does not verify LSP feature implementations.",
@@ -19,7 +19,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:21:20.886Z",
-    "contentSha256": "76a08d66513c9dc8a0b6fdbcfd41af150af7f9ffc4a46ec8084842a56933fb27"
+    "sealedAt": "2026-12-21T09:20:49.736Z",
+    "contentSha256": "2ca55282a1767fc190eadcae8253180641cb0e99c359400639e9a442ab5aa6e3"
   }
 }

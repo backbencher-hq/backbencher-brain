@@ -6,13 +6,13 @@
   "status": "blocked",
   "blockedReason": "No macOS hardware or runner on this machine (process.platform is linux); the OS-matrix workflow (.github/workflows/os-matrix.yml) executes the macOS native leg on its GitHub-hosted runner and uploads the E7-darwin.json artifact for the owner to persist. Recorded blocked locally, never claimed.",
   "runnableInstead": "npx tsx script/m25/verify-cross-platform.ts (on the target OS runner)",
-  "currentCommit": "bf886efd6cf0ef8424a23f756560b33eb61bb9b1",
+  "currentCommit": "70340d91b253664328281c430f3b9a704d319e27",
   "verifierCommand": "npx tsx script/m25/verify-cross-platform.ts",
   "evidenceFile": "E7-darwin.json",
-  "generatedAt": "2026-12-19T03:50:40.382Z",
+  "generatedAt": "2026-12-21T09:20:37.762Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T03:50:40.382Z",
-    "contentSha256": "69597cddcc557dd8e96a9b20cd4ec8aa96a0624addd4b9e09b11f1697d1837ba"
+    "sealedAt": "2026-12-21T09:20:37.763Z",
+    "contentSha256": "c4a89968ac565195b68d6fa860d2506de0674878af5cee5fb21fd4812dc8c53c"
   }
 }

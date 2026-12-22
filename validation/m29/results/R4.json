@@ -4,12 +4,12 @@
     "validation/m29/results/PRECISION-LEDGER.json",
     "docs/m29/PRECISION-LEDGER.md"
   ],
-  "inputsHash": "69224290d6bed974ceca22f8b1dd96cffb8fd51c",
-  "commit": "3f034b67db2ca211a2f27fe58685b0a44f49d653",
-  "generatedAt": "2026-12-19T04:11:51.416Z",
+  "inputsHash": "d623e66f187883d5d54f09a8d6d838e27d3b5944",
+  "commit": "70340d91b253664328281c430f3b9a704d319e27",
+  "generatedAt": "2026-12-21T08:48:45.651Z",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-19T04:11:51.417Z",
-    "contentSha256": "050473325a7f897a4ce681b7398f7d43d25deb781ac56ff51343173b21850b46"
+    "sealedAt": "2026-12-21T08:48:45.652Z",
+    "contentSha256": "6025f8e43011279043555740629930af4bb8eed4ee9946f3d4c2a2188f6ba487"
   }
 }
