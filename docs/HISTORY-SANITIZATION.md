@@ -42,3 +42,21 @@ working tree.
   the guarantee complete before a public release is to recreate the remote
   repository from the sanitized clone (or ask GitHub support to purge the old
   objects). No release tag or package references the old history.
+
+## Residual surfaces outside git history (owner decision)
+
+The rewrite covers every git ref and object in this repository. A few
+**external copies** are not reachable by a git rewrite and were checked:
+
+- **Published npm versions** (`@backbencher/brain` 0.1.x/0.2.0–0.2.4) are already
+  immutable on the registry and contain the old identifier inside bundled comment
+  strings. They cannot be edited in place; the current source (next release) is clean.
+- **GitHub release assets** for v0.1.0–v0.1.3 (old tarballs and the evidence archive)
+  were uploaded before the rewrite and still contain old identifiers and paths. They
+  can only be replaced by re-uploading (new checksums), not edited.
+- **Closed pull-request heads** (`refs/pull/N/head`) are read-only refs held by
+  GitHub; the one closed PR's head is a pre-rewrite commit. The repository is still
+  private, so none of these is public; before making it public, either recreate the
+  repository from the clean clone or ask GitHub to purge old objects.
+- Everything tracked by the current commit and reachable from the current branches
+  and tags is clean (verified by object scan and fresh-clone scan).
