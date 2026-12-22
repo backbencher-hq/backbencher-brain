@@ -12,6 +12,7 @@
 // Run LAST in the M17 verify chain.
 import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 let checks = 0, passed = 0, failed = 0
 function ck(label: string, cond: boolean, detail?: string) { checks++; if (cond) passed++; else { failed++; console.log("  FAIL: " + label + (detail ? " — " + detail : "")) } }
@@ -61,7 +62,7 @@ async function main() {
   ck("C1: zero hollow patterns across " + verifiers.length + " M17 verifiers", hollow === 0, "hollow=" + hollow)
 
   // ── 3. Wiring: M17 verifiers in package.json verify + quality gate ──────
-  const pkg = readFileSync(path.join(ROOT_DIR, "package.json"), "utf8")
+  const pkg = verifyChainFor(ROOT_DIR)
   const gate = readFileSync(path.join(ROOT_DIR, "script/verify-quality-gate.ts"), "utf8")
   for (const v of ["verify-tool-history.ts", "verify-closure-gate.ts"]) {
     ck("C1: " + v + " wired into package.json verify", pkg.includes(v))

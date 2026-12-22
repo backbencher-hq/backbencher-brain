@@ -12,6 +12,7 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 type Issue = {
   code: string
@@ -131,7 +132,7 @@ negative("no auto-pass assertions in any M35 verifier", autoPassHits.length === 
 //               list must be wired — completeness is enforced exactly when
 //               the milestone claims completion, not before it can exist.
 const pkg = JSON.parse(readFileSync(PKG_PATH, "utf8"))
-const verifyScript: string = pkg.scripts["verify"] ?? ""
+const verifyScript: string = verifyChainFor(GOV_ROOT)
 const REQUIRED_GATES = ["verify-governance.ts", "verify-gate-selftest.ts", "verify-freshness-core.ts", "verify-envelope-contract.ts", "verify-s1-read-paths.ts", "verify-s2-derived.ts", "verify-s3-graph-migrate.ts", "staleness-corpus.ts", "verify-docs-staleness.ts", "verify-closure.ts"]
 const existingGates = existsSync(M35_SCRIPTS)
   ? readdirSync(M35_SCRIPTS).filter((f) => (f.startsWith("verify-") || f === "staleness-corpus.ts") && f.endsWith(".ts"))

@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../src/mcp/tool-registry"
+import { verifyChainFor } from "./lib/verify-registry.ts"
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)))
 const baseline = JSON.parse(readFileSync(resolve(root, "docs/data/m10-baseline.json"), "utf8")) as any
@@ -154,8 +155,8 @@ for (const claim of baseline.legacyInventory.claimsToReview) {
   const activeRemoved = !SOURCES.includes(claim) && !SOURCES.includes(normalized)
   check(`M10.06 superiority claim absent from shipped source: ${claim}`, activeRemoved)
 }
-for (const command of baseline.verification.requiredCommands) check(`required command ${command}`, command === "npm run verify" ? packageJson.scripts.verify.includes("verify-m10-baseline.ts") : command === "npm run docs:verify" ? typeof packageJson.scripts["docs:verify"] === "string" : true)
-check("baseline verifier is in aggregate verify", packageJson.scripts.verify.includes("verify-m10-baseline.ts"))
+for (const command of baseline.verification.requiredCommands) check(`required command ${command}`, command === "npm run verify" ? verifyChainFor(root).includes("verify-m10-baseline.ts") : command === "npm run docs:verify" ? typeof packageJson.scripts["docs:verify"] === "string" : true)
+check("baseline verifier is in aggregate verify", verifyChainFor(root).includes("verify-m10-baseline.ts"))
 check("baseline verifier is in quality gate", readFileSync(resolve(root, "script/verify-quality-gate.ts"), "utf8").includes("verify-m10-baseline.ts"))
 check("governance document exists and defines evidence", governance.includes("Evidence Taxonomy") && governance.includes("Non-Negotiable Closure Standard"))
 check("disposition ledger exists and defines decisions", ledger.includes("initial, evidence-backed hypothesis") && ledger.includes("Sentinel"))

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../src/mcp/tool-registry"
+import { verifyChainFor } from "./lib/verify-registry.ts"
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)))
 const auditPath = resolve(root, "docs/data/m10-final-audit.json")
@@ -94,7 +95,7 @@ check("claims policy has explicit statement",
 for (const verifier of audit.m10Verifiers) {
   const filename = verifier.split("/").pop()!
   check(`${filename} exists`, existsSync(resolve(root, verifier)))
-  check(`${filename} wired into npm run verify`, packageJson.scripts.verify.includes(verifier))
+  check(`${filename} wired into npm run verify`, verifyChainFor(root).includes(verifier))
   check(`${filename} wired into quality gate`, qualityGate.includes(filename))
 }
 

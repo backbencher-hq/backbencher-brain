@@ -12,6 +12,7 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -81,7 +82,7 @@ console.log("M34.X1 closure-gate verifier")
 
 const ledger = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"))
 const plan = readFileSync(PLAN_PATH, "utf8")
-const pkg = readFileSync(PACKAGE_PATH, "utf8")
+const pkg = verifyChainFor(ROOT)
 
 // ---------------------------------------------------------------------------
 // 1. Ledger: all 4 issues present with the real GitHub numbers; the three

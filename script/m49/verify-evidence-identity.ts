@@ -60,6 +60,7 @@ import { fileURLToPath } from "node:url"
 // live consumer, not a claim, so it has no `emitEvidence` producer by design — it is exempt from
 // rule 2 below (an exemption that is DISCLOSED, never silent: the ids are printed each run).
 import { MEASUREMENT_RECORDS } from "../m14/evidence-harness"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const argValue = (flag: string) => {
@@ -229,7 +230,7 @@ function producersIn(dir: string): Producer[] {
 /** The battery = `verify` plus every `bun|npm run <alias>` it names, expanded. */
 function batteryText(): string {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
-  const verify = pkg.scripts.verify ?? ""
+  const verify = verifyChainFor(ROOT)
   const parts = [verify]
   for (const m of verify.matchAll(/(?:bun|npm) run ([A-Za-z0-9:_.-]+)/g)) {
     if (pkg.scripts[m[1]]) parts.push(pkg.scripts[m[1]])

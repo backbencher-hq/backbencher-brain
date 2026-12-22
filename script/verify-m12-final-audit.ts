@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { verifyChainFor } from "./lib/verify-registry.ts"
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)))
 const auditPath = resolve(root, "docs/data/m12-final-audit.json")
@@ -127,7 +128,7 @@ for (const gate of audit.gates.requiredGates) {
   // The quality-gate config is the gate itself; it cannot be wired into its own
   // body. Every other required gate must appear in the aggregate verify chain.
   if (filename !== "verify-quality-gate.ts") {
-    check(`${filename} wired into npm run verify`, packageJson.scripts.verify.includes(filename) || packageJson.scripts.verify.includes(gate))
+    check(`${filename} wired into npm run verify`, verifyChainFor(root).includes(filename) || verifyChainFor(root).includes(gate))
   }
 }
 

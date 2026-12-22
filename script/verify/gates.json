@@ -1,0 +1,5224 @@
+{
+  "schemaVersion": 1,
+  "note": "Gate registry for script/verify/run.ts. `tier` is the smallest tier a gate runs in: pr ⊂ deep ⊂ release. `corpus` runs only with the external corpora present. `inputs` are the paths a change can affect (used by --changed).",
+  "tiers": {
+    "pr": "CI pull-request and push bar (the certified fast set)",
+    "deep": "all product-truth gates: behavior, static, docs, analyzer audits, selftests, measurements (no bookkeeping, no corpora)",
+    "release": "deep + evidence, governance and closure gates (bookkeeping at one HEAD / one run)",
+    "corpus": "m19/m20 gates that need local external checkouts; run only where the corpora exist"
+  },
+  "gates": [
+    {
+      "id": "verify-engine-dist-parity",
+      "command": "npx tsx script/verify-engine-dist-parity.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": true,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-engine-dist-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "npm-run-build",
+      "command": "npm run build",
+      "category": "static",
+      "tier": "deep",
+      "always": true,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/parse-integrity-selftest",
+      "command": "bun run audit:parse-integrity-selftest",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/parse-integrity",
+      "command": "bun run audit:parse-integrity",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/grammar",
+      "command": "bun run audit:grammar",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/grammar-consistency",
+      "command": "bun run audit:grammar-consistency",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/grammar-pins",
+      "command": "bun run audit:grammar-pins",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/parse-success-selftest",
+      "command": "bun run audit:parse-success-selftest",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/parse-success",
+      "command": "bun run audit:parse-success",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/attr-line-base",
+      "command": "bun run audit:attr-line-base",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/include-names",
+      "command": "bun run audit:include-names",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/name-surface",
+      "command": "bun run audit:name-surface",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/evidence",
+      "command": "bun run audit:evidence",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/fixtures",
+      "command": "bun run audit:fixtures",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/fixture-provenance",
+      "command": "bun run audit:fixture-provenance",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/mutations",
+      "command": "bun run audit:mutations",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/script-typecheck",
+      "command": "bun run audit:script-typecheck",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/differential",
+      "command": "bun run audit:differential",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/pipeline",
+      "command": "bun run audit:pipeline",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/consistency",
+      "command": "bun run audit:consistency",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/cluster",
+      "command": "bun run audit:cluster",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/cluster-systems",
+      "command": "bun run audit:cluster-systems",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/completeness",
+      "command": "bun run audit:completeness",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/analyzer-docs",
+      "command": "bun run audit:analyzer-docs",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/fleet",
+      "command": "bun run audit:fleet",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/carrier-census",
+      "command": "bun run audit:carrier-census",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/toml-census",
+      "command": "bun run audit:toml-census",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/svelte-census",
+      "command": "bun run audit:svelte-census",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/js-census",
+      "command": "bun run audit:js-census",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-quality-gate",
+      "command": "bun run script/verify-quality-gate.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": true,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-quality-gate.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m10-governance",
+      "command": "bun run script/verify-m10-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m10-baseline",
+      "command": "bun run script/verify-m10-baseline.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m10-baseline.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-evidence-governance",
+      "command": "bun run script/verify-evidence-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-intelligence-consolidation",
+      "command": "bun run script/verify-intelligence-consolidation.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-intelligence-consolidation.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-analysis-governance",
+      "command": "bun run script/verify-analysis-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m10-benchmarks",
+      "command": "bun run script/verify-m10-benchmarks.ts",
+      "category": "measure",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m10-benchmarks.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-deletion-safety",
+      "command": "bun run script/verify-deletion-safety.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-deletion-safety.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-contract-diff",
+      "command": "bun run script/verify-contract-diff.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-contract-diff.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-contract-authority",
+      "command": "bun run script/m13/verify-contract-authority.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-contract-authority.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-declared-dialect",
+      "command": "bun run script/m13/verify-declared-dialect.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-declared-dialect.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-evidence",
+      "command": "bun run script/m13/verify-evidence.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-evidence.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-safety-primitives",
+      "command": "bun run script/m13/verify-safety-primitives.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-safety-primitives.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-boundary",
+      "command": "bun run script/m13/verify-edit-boundary.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-boundary.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-rename",
+      "command": "bun run script/m13/verify-edit-rename.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-rename.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-mask",
+      "command": "bun run script/m13/verify-edit-mask.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-mask.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-body",
+      "command": "bun run script/m13/verify-edit-body.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-body.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-freshness",
+      "command": "bun run script/m13/verify-edit-freshness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-freshness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-atomicity",
+      "command": "bun run script/m13/verify-edit-atomicity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-atomicity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-unit",
+      "command": "bun run script/m13/verify-edit-unit.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-unit.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-integration",
+      "command": "bun run script/m13/verify-edit-integration.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-integration.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-e2e",
+      "command": "bun run script/m13/verify-edit-e2e.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-e2e.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-corpus",
+      "command": "bun run script/m13/verify-edit-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-honesty",
+      "command": "bun run script/m13/verify-edit-honesty.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-honesty.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-batch",
+      "command": "bun run script/m13/verify-edit-batch.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-batch.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-edit-docs",
+      "command": "bun run script/m13/verify-edit-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-search-e2e",
+      "command": "bun run script/m13/verify-search-e2e.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-search-e2e.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-search-corpus",
+      "command": "bun run script/m13/verify-search-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-search-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-search-honesty",
+      "command": "bun run script/m13/verify-search-honesty.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-search-honesty.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-search-docs",
+      "command": "bun run script/m13/verify-search-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-contract",
+      "command": "bun run script/m13/verify-ask-contract.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-contract.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-provenance",
+      "command": "bun run script/m13/verify-ask-provenance.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-provenance.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-adversarial",
+      "command": "bun run script/m13/verify-ask-adversarial.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-adversarial.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-integration",
+      "command": "bun run script/m13/verify-ask-integration.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-integration.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-e2e-corpus",
+      "command": "bun run script/m13/verify-ask-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-docs",
+      "command": "bun run script/m13/verify-ask-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-ask-honesty",
+      "command": "bun run script/m13/verify-ask-honesty.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-honesty.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-mutability",
+      "command": "bun run script/m13/verify-health-mutability.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-mutability.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-verbose",
+      "command": "bun run script/m13/verify-health-verbose.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-verbose.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-integrity",
+      "command": "bun run script/m13/verify-health-integrity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-integrity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m64/verify-actionability",
+      "command": "bun run script/m64/verify-actionability.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m64/verify-actionability.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-refresh",
+      "command": "bun run script/m13/verify-health-refresh.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-refresh.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-e2e-corpus",
+      "command": "bun run script/m13/verify-health-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-health-docs",
+      "command": "bun run script/m13/verify-health-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-patterns-contract",
+      "command": "bun run script/m13/verify-patterns-contract.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-patterns-contract.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-patterns-rules",
+      "command": "bun run script/m13/verify-patterns-rules.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-patterns-rules.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-patterns-orphans",
+      "command": "bun run script/m13/verify-patterns-orphans.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-patterns-e2e-corpus",
+      "command": "bun run script/m13/verify-patterns-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-patterns-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-patterns-docs",
+      "command": "bun run script/m13/verify-patterns-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-security-contract",
+      "command": "bun run script/m13/verify-security-contract.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-security-contract.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-security-handler",
+      "command": "bun run script/m13/verify-security-handler.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-security-handler.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-security-adversarial",
+      "command": "bun run script/m13/verify-security-adversarial.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-security-adversarial.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-security-docs",
+      "command": "bun run script/m13/verify-security-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-contract",
+      "command": "bun run script/m13/verify-visualize-contract.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-contract.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-fidelity",
+      "command": "bun run script/m13/verify-visualize-fidelity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-fidelity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-e2e-corpus",
+      "command": "bun run script/m13/verify-visualize-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-docs",
+      "command": "bun run script/m13/verify-visualize-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-options",
+      "command": "bun run script/m13/verify-visualize-options.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-options.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-target-literals",
+      "command": "bun run script/m13/verify-visualize-target-literals.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-target-literals.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-views",
+      "command": "bun run script/m13/verify-visualize-views.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-views.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-owner-fold",
+      "command": "bun run script/m13/verify-visualize-owner-fold.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-owner-fold.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-visualize-honesty",
+      "command": "bun run script/m13/verify-visualize-honesty.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-honesty.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-migrate-accuracy",
+      "command": "bun run script/m13/verify-migrate-accuracy.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-migrate-accuracy.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-migrate-e2e-corpus",
+      "command": "bun run script/m13/verify-migrate-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-migrate-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-migrate-docs",
+      "command": "bun run script/m13/verify-migrate-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "bun-run-validation-tools-bb-migrate-work-verify-mig-order-declaration-ts",
+      "command": "bun run validation/tools/bb_migrate/work/verify-mig-order-declaration.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "bun-run-validation-tools-bb-migrate-work-verify-mig-import-accounting-ts",
+      "command": "bun run validation/tools/bb_migrate/work/verify-mig-import-accounting.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-analyze-modes",
+      "command": "npx tsx script/m13/verify-analyze-modes.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-analyze-modes.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-analyze-handler",
+      "command": "npx tsx script/m13/verify-analyze-handler.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-analyze-handler.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-analyze-e2e-corpus",
+      "command": "bun run script/m13/verify-analyze-e2e-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-analyze-e2e-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-analyze-docs",
+      "command": "npx tsx script/m13/verify-analyze-docs.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-doc-facts",
+      "command": "bun run script/m13/verify-doc-facts.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-doc-modes",
+      "command": "bun run script/m13/verify-doc-modes.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-doc-e2e-corpus",
+      "command": "bun run script/m13/verify-doc-e2e-corpus.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m13/verify-doc-docs",
+      "command": "bun run script/m13/verify-doc-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m10-final-audit",
+      "command": "bun run script/verify-m10-final-audit.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m10-final-audit.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m11-corpus",
+      "command": "bun run script/verify-m11-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m11-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m11-differential-harness",
+      "command": "bun run script/verify-m11-differential-harness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m11-differential-harness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m11-parser-matrix",
+      "command": "bun run script/verify-m11-parser-matrix.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m11-parser-matrix.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m11-lifecycle",
+      "command": "bun run script/verify-m11-lifecycle.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m11-lifecycle.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m14/verify-ruling-tables-registered",
+      "command": "bun run script/m14/verify-ruling-tables-registered.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m14/verify-ruling-tables-registered.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/population",
+      "command": "bun run audit:population",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m12/verify-regex-census",
+      "command": "bun run script/m12/verify-regex-census.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m12/verify-regex-census.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-m12-final-audit",
+      "command": "bun run script/verify-m12-final-audit.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-m12-final-audit.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-core",
+      "command": "bun run script/verify-core.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-core.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-engine",
+      "command": "bun run script/verify-engine.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-engine.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-index",
+      "command": "bun run script/verify-index.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-index.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-embed",
+      "command": "bun run script/verify-embed.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-embed.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-freshness",
+      "command": "bun run script/verify-freshness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-freshness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-schema",
+      "command": "bun run script/verify-schema.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-schema.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-tool-registry",
+      "command": "bun run script/verify-tool-registry.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-public-surface",
+      "command": "bun run script/verify-public-surface.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-public-surface.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-tool-docs",
+      "command": "bun run script/verify-tool-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-tool-page-claims",
+      "command": "bun run script/verify-tool-page-claims.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-tool-page-claims.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-integration-docs",
+      "command": "bun run script/verify-integration-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-integration-runtime",
+      "command": "bun run script/verify-integration-runtime.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-integration-runtime.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-module-boundaries",
+      "command": "bun run script/verify-module-boundaries.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-module-boundaries.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-search-modes",
+      "command": "bun run script/verify-search-modes.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-search-modes.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-semantic",
+      "command": "bun run script/verify-semantic.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-semantic.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-graph",
+      "command": "bun run script/verify-graph.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-graph.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-analyze",
+      "command": "bun run script/verify-analyze.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-analyze.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-patterns",
+      "command": "bun run script/verify-patterns.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-patterns.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-security",
+      "command": "npx tsx script/verify-security.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-security.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-tool-history",
+      "command": "bun run script/verify-tool-history.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-tool-history.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-test-intel",
+      "command": "bun run script/verify-test-intel.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-test-intel.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-test-quality",
+      "command": "bun run script/verify-test-quality.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-test-quality.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-analysis-history",
+      "command": "bun run script/verify-analysis-history.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-analysis-history.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-edit",
+      "command": "bun run script/verify-edit.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-edit.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-health",
+      "command": "bun run script/verify-health.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-health.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-doc-design",
+      "command": "bun run script/verify-doc-design.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-doc",
+      "command": "bun run script/verify-doc.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-visualize-migrate",
+      "command": "bun run script/verify-visualize-migrate.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-visualize-migrate.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-cli-surface",
+      "command": "bun run script/verify-cli-surface.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-cli-surface.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-mcp",
+      "command": "bun run script/verify-mcp.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-mcp.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "tools/verify-retired-mode-gates",
+      "command": "npx tsx script/tools/verify-retired-mode-gates.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/tools/verify-retired-mode-gates.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-contracts",
+      "command": "bun run script/verify-contracts.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-contracts.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "verify-mcp-e2e",
+      "command": "bun run script/verify-mcp-e2e.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/verify-mcp-e2e.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m12/verify-m12-surface",
+      "command": "bun run script/m12/verify-m12-surface.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m12/verify-m12-surface.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-contracts",
+      "command": "bun run script/m15/verify-contracts.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-contracts.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-registry-handlers",
+      "command": "bun run script/m15/verify-registry-handlers.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-registry-handlers.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-safety-primitives",
+      "command": "bun run script/m15/verify-safety-primitives.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-safety-primitives.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-edit-classification",
+      "command": "bun run script/m15/verify-edit-classification.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-edit-classification.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-edit-regex",
+      "command": "bun run script/m15/verify-edit-regex.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-edit-regex.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-edit-mask",
+      "command": "bun run script/m15/verify-edit-mask.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-edit-mask.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-edit-crossfile",
+      "command": "bun run script/m15/verify-edit-crossfile.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-edit-crossfile.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-edit-e2e-docs",
+      "command": "bun run script/m15/verify-edit-e2e-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-search-complete",
+      "command": "bun run script/m15/verify-search-complete.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-search-complete.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-ask-deep",
+      "command": "bun run script/m15/verify-ask-deep.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-ask-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-health-deep",
+      "command": "bun run script/m15/verify-health-deep.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-health-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-patterns-deep",
+      "command": "bun run script/m15/verify-patterns-deep.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-patterns-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-security-deep",
+      "command": "npx tsx script/m15/verify-security-deep.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-security-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-doc-deep",
+      "command": "bun run script/m15/verify-doc-deep.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-analyze-deep",
+      "command": "bun run script/m15/verify-analyze-deep.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-analyze-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-visualize-migrate-deep",
+      "command": "bun run script/m15/verify-visualize-migrate-deep.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-visualize-migrate-deep.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-matrix-coverage-closure",
+      "command": "bun run script/m15/verify-matrix-coverage-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-edit-real-repo",
+      "command": "bun run script/m16/verify-edit-real-repo.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-edit-real-repo.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-ask-stats",
+      "command": "bun run script/m16/verify-ask-stats.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-ask-stats.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-tool-runs",
+      "command": "bun run script/m16/verify-tool-runs.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-tool-runs.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-docs-truth",
+      "command": "bun run script/m16/verify-docs-truth.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-embedding-lifecycle",
+      "command": "bun run script/m16/verify-embedding-lifecycle.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-embedding-lifecycle.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m16/verify-closure-gate",
+      "command": "bun run script/m16/verify-closure-gate.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m17/verify-closure-gate",
+      "command": "bun run script/m17/verify-closure-gate.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m17/verify-mutation",
+      "command": "bun run script/m17/verify-mutation.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m17/verify-mutation.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m18/verify-closure-gate",
+      "command": "bun run script/m18/verify-closure-gate.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m18/verify-mutation",
+      "command": "bun run script/m18/verify-mutation.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m18/verify-mutation.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m19/verify-scale-bench",
+      "command": "bun run script/m19/verify-scale-bench.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-giant-aspnetcore",
+      "command": "bun run script/m19/verify-giant-aspnetcore.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-giant-intellij",
+      "command": "bun run script/m19/verify-giant-intellij.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/rebuild-content-search-index",
+      "command": "bun run script/m19/rebuild-content-search-index.ts \"${BB_INTELLIJ_ROOT:-$HOME/intellij-community}\"",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-retrieval-scale",
+      "command": "bun run script/m19/verify-retrieval-scale.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-fallback-scale",
+      "command": "bun run script/m19/verify-fallback-scale.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-bench-docs",
+      "command": "bun run script/m19/verify-bench-docs.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m19/verify-closure-gate",
+      "command": "bun run script/m19/verify-closure-gate.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m19/verify-mutation",
+      "command": "bun run script/m19/verify-mutation.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m20/verify-governance",
+      "command": "bun run script/m20/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-corpus-registry",
+      "command": "bun run script/m20/verify-corpus-registry.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "m20/verify-migration-methodology",
+      "command": "bun run script/m20/verify-migration-methodology.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-migration-methodology.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-migration-mappings",
+      "command": "bun run script/m20/verify-migration-mappings.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-migration-mappings.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-migration-order",
+      "command": "bun run script/m20/verify-migration-order.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-migration-order.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-patterns-parameter-scan",
+      "command": "bun run script/m20/verify-patterns-parameter-scan.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-patterns-parameter-scan.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-patterns-orphan-semantics",
+      "command": "bun run script/m20/verify-patterns-orphan-semantics.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-patterns-pagination-history",
+      "command": "bun run script/m20/verify-patterns-pagination-history.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-patterns-pagination-history.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-security-flow-boundary",
+      "command": "npx tsx script/m20/verify-security-flow-boundary.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-security-flow-boundary.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-security-adversarial",
+      "command": "npx tsx script/m20/verify-security-adversarial.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-security-adversarial.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-security-history",
+      "command": "npx tsx script/m20/verify-security-history.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-security-history.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-doc-modes",
+      "command": "bun run script/m20/verify-doc-modes.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-doc-citations",
+      "command": "bun run script/m20/verify-doc-citations.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-doc-examples-diagrams",
+      "command": "bun run script/m20/verify-doc-examples-diagrams.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-cross-tool-parity",
+      "command": "bun run script/m20/verify-cross-tool-parity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-cross-tool-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m20/verify-real-repo-ledger",
+      "command": "bun run script/m20/verify-real-repo-ledger.ts",
+      "category": "corpus",
+      "tier": "corpus",
+      "always": false,
+      "inputs": [
+        "script/m19/**",
+        "validation/m19/**"
+      ],
+      "timeoutSec": 1800
+    },
+    {
+      "id": "audit/doc-truth-emissions-selftest",
+      "command": "bun run audit:doc-truth-emissions-selftest",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/doc-truth-emissions",
+      "command": "bun run audit:doc-truth-emissions",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/hygiene-selftest",
+      "command": "bun run audit:hygiene-selftest",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/hygiene",
+      "command": "bun run audit:hygiene",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/census",
+      "command": "bun run audit:census",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/fixture-coverage-selftest",
+      "command": "bun run audit:fixture-coverage-selftest",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/fixture-coverage",
+      "command": "bun run audit:fixture-coverage",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/probes",
+      "command": "bun run audit:probes",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/evidence-harness",
+      "command": "bun run audit:evidence-harness",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "audit/honesty",
+      "command": "bun run audit:honesty",
+      "category": "m14-audit",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/**",
+        "src/ast/**",
+        "validation/m14/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-governance",
+      "command": "bun run script/m35/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-gate-selftest",
+      "command": "bun run script/m35/verify-gate-selftest.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-gate-selftest.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-freshness-core",
+      "command": "bun run script/m35/verify-freshness-core.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-freshness-core.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-envelope-contract",
+      "command": "bun run script/m35/verify-envelope-contract.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-envelope-contract.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "npm-run-docs-verify",
+      "command": "npm run docs:verify",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-s1-read-paths",
+      "command": "bun run script/m35/verify-s1-read-paths.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-s1-read-paths.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-s2-derived",
+      "command": "bun run script/m35/verify-s2-derived.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-s2-derived.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-s3-graph-migrate",
+      "command": "bun run script/m35/verify-s3-graph-migrate.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-s3-graph-migrate.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/staleness-corpus",
+      "command": "bun run script/m35/staleness-corpus.ts --check",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m35/staleness-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-docs-staleness",
+      "command": "bun run script/m35/verify-docs-staleness.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m35/verify-closure",
+      "command": "bun run script/m35/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-governance",
+      "command": "npx tsx script/m30/verify-governance.ts",
+      "category": "governance",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-setup",
+      "command": "npx tsx script/m30/verify-setup.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-setup.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-first-run-hook",
+      "command": "npx tsx script/m30/verify-first-run-hook.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-first-run-hook.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-key-validation",
+      "command": "npx tsx script/m30/verify-key-validation.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-key-validation.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-rate-limit",
+      "command": "npx tsx script/m30/verify-rate-limit.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-rate-limit.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-honesty-docs",
+      "command": "npx tsx script/m30/verify-honesty-docs.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m30/verify-closure",
+      "command": "bun run script/m30/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-governance",
+      "command": "npx tsx script/m32/verify-governance.ts",
+      "category": "governance",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-smoke",
+      "command": "npx tsx script/m32/verify-smoke.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-smoke.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-setup-show",
+      "command": "npx tsx script/m32/verify-setup-show.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-setup-show.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-doctor",
+      "command": "npx tsx script/m32/verify-doctor.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-doctor-fix",
+      "command": "npx tsx script/m32/verify-doctor-fix.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-honesty-docs",
+      "command": "npx tsx script/m32/verify-honesty-docs.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m32/verify-closure",
+      "command": "bun run script/m32/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-governance",
+      "command": "npx tsx script/m33/verify-governance.ts",
+      "category": "governance",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-version",
+      "command": "npx tsx script/m33/verify-version.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-version.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-unknown-command",
+      "command": "npx tsx script/m33/verify-unknown-command.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-unknown-command.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-man-page",
+      "command": "npx tsx script/m33/verify-man-page.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-help-parity",
+      "command": "npx tsx script/m33/verify-help-parity.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-help-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-honesty-docs",
+      "command": "npx tsx script/m33/verify-honesty-docs.ts",
+      "category": "docs",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m33/verify-closure",
+      "command": "bun run script/m33/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m34/verify-governance",
+      "command": "npx tsx script/m34/verify-governance.ts",
+      "category": "governance",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m34/verify-install-smoke",
+      "command": "npx tsx script/m34/verify-install-smoke.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m34/verify-install-smoke.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m34/verify-script-gate",
+      "command": "npx tsx script/m34/verify-script-gate.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m34/verify-script-gate.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m34/verify-closure",
+      "command": "bun run script/m34/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m36/verify-governance",
+      "command": "bun run script/m36/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m36/verify-ci-repair",
+      "command": "bun run script/m36/verify-ci-repair.ts",
+      "category": "m36",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m36/verify-ci-repair.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m36/verify-verify-fast",
+      "command": "bun run script/m36/verify-verify-fast.ts",
+      "category": "m36",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m36/verify-verify-fast.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m36/verify-closure",
+      "command": "bun run script/m36/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-governance",
+      "command": "bun run script/m40/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-gate-selftest",
+      "command": "bun run script/m40/verify-gate-selftest.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-gate-selftest.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a1-post-entry",
+      "command": "bun run script/m40/verify-a1-post-entry.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a1-post-entry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a2-bounded-post",
+      "command": "bun run script/m40/verify-a2-bounded-post.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a2-bounded-post.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a3-write-parity",
+      "command": "bun run script/m40/verify-a3-write-parity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a3-write-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/lifecycle-corpus",
+      "command": "bun run script/m40/lifecycle-corpus.ts --gate",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/lifecycle-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a5-flag-semantics",
+      "command": "bun run script/m40/verify-a5-flag-semantics.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a5-flag-semantics.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a6-health-refresh",
+      "command": "bun run script/m40/verify-a6-health-refresh.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a6-health-refresh.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-import-resolution",
+      "command": "bun run script/m40/verify-import-resolution.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-import-resolution.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m65/verify-refresh-resolution",
+      "command": "bun run script/m65/verify-refresh-resolution.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m65/verify-refresh-resolution.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m65/verify-graph-blindspots",
+      "command": "bun run script/m65/verify-graph-blindspots.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m65/verify-graph-blindspots.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m65/verify-edge-kind-scoping",
+      "command": "bun run script/m65/verify-edge-kind-scoping.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m65/verify-edge-kind-scoping.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a7-cli-parity",
+      "command": "bun run script/m40/verify-a7-cli-parity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a7-cli-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a8-config",
+      "command": "bun run script/m40/verify-a8-config.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a8-config.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-a9-purge",
+      "command": "bun run script/m40/verify-a9-purge.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-a9-purge.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m40/verify-closure",
+      "command": "bun run script/m40/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-governance",
+      "command": "bun run script/m43/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-gate-selftest",
+      "command": "bun run script/m43/verify-gate-selftest.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-gate-selftest.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-p1-index-lock",
+      "command": "bun run script/m43/verify-p1-index-lock.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-p1-index-lock.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-a1-mcp-auto-refresh",
+      "command": "bun run script/m43/verify-a1-mcp-auto-refresh.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-a1-mcp-auto-refresh.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-a2-cli-auto-refresh",
+      "command": "bun run script/m43/verify-a2-cli-auto-refresh.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-a2-cli-auto-refresh.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-a3-flag-semantics",
+      "command": "bun run script/m43/verify-a3-flag-semantics.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-a3-flag-semantics.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-a4-corpus",
+      "command": "bun run script/m43/verify-a4-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-a4-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-arbiter-typecheck",
+      "command": "bun run script/m43/verify-arbiter-typecheck.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-arbiter-typecheck.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m43/verify-closure",
+      "command": "bun run script/m43/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-governance",
+      "command": "bun run script/m24/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m25/verify-governance",
+      "command": "bun run script/m25/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m26/verify-governance",
+      "command": "bun run script/m26/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-positions",
+      "command": "bun run script/m24/verify-positions.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-positions.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-freshness",
+      "command": "bun run script/m24/verify-freshness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-freshness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-server",
+      "command": "bun run script/m24/verify-server.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-server.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-hover",
+      "command": "bun run script/m24/verify-hover.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-hover.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-navigation",
+      "command": "bun run script/m24/verify-navigation.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-navigation.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-symbols",
+      "command": "bun run script/m24/verify-symbols.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-symbols.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-call-hierarchy",
+      "command": "bun run script/m24/verify-call-hierarchy.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-call-hierarchy.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-harness",
+      "command": "bun run script/m24/verify-harness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-harness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-docs",
+      "command": "bun run script/m24/verify-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-closure",
+      "command": "bun run script/m24/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m29/verify-governance",
+      "command": "bun run script/m29/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m42/verify-governance",
+      "command": "bun run script/m42/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m44/verify-governance",
+      "command": "bun run script/m44/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m29/verify-wave-protocol",
+      "command": "npx tsx script/m29/verify-wave-protocol.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m29/verify-wave-protocol.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m29/verify-precision-ledger",
+      "command": "npx tsx script/m29/verify-precision-ledger.ts",
+      "category": "evidence",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m29/verify-precision-improvements",
+      "command": "bun run script/m29/verify-precision-improvements.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m29/verify-precision-improvements.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m41/verify-governance",
+      "command": "npx tsx script/m41/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-governance",
+      "command": "bun run script/m48/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-p1-impact-unity",
+      "command": "bun run script/m48/verify-p1-impact-unity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-p1-impact-unity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-p2-honesty-fields",
+      "command": "bun run script/m48/verify-p2-honesty-fields.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-p2-honesty-fields.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-p3-agreement",
+      "command": "bun run script/m48/verify-p3-agreement.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-p3-agreement.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-p4-param-matrix",
+      "command": "bun run script/m48/verify-p4-param-matrix.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-p4-param-matrix.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-c1-corpus",
+      "command": "bun run script/m48/verify-c1-corpus.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-c1-corpus.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-c2-edge-mutations",
+      "command": "bun run script/m48/verify-c2-edge-mutations.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-c2-edge-mutations.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/l1-hub-smoke",
+      "command": "bun run script/m48/l1-hub-smoke.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/l1-hub-smoke.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-l1-hub-guard",
+      "command": "bun run script/m48/verify-l1-hub-guard.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-l1-hub-guard.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m48/verify-closure",
+      "command": "bun run script/m48/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-governance",
+      "command": "bun run script/m49/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-r1-intake",
+      "command": "bun run script/m49/verify-r1-intake.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-r1-intake.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-r2-regex",
+      "command": "bun run script/m49/verify-r2-regex.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-r2-regex.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-clj-core-list",
+      "command": "bun run script/m49/verify-clj-core-list.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-clj-core-list.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-closure",
+      "command": "bun run script/m49/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-evidence-lineage",
+      "command": "bun run script/m49/verify-evidence-lineage.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-script-integrity",
+      "command": "bun run script/m49/verify-script-integrity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-script-integrity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-census-lineage",
+      "command": "bun run script/m49/verify-census-lineage.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-evidence-identity",
+      "command": "bun run script/m49/verify-evidence-identity.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-family-parity",
+      "command": "bun run script/m49/verify-family-parity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-family-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m49/verify-sweep-state-freeze",
+      "command": "bun run script/m49/verify-sweep-state-freeze.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m60/payload-matrix",
+      "command": "npx tsx script/m60/payload-matrix.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m60/payload-matrix.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m60/verify-family-closure-truth",
+      "command": "npx tsx script/m60/verify-family-closure-truth.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m60/verify-910-c-includes",
+      "command": "bun run script/m60/verify-910-c-includes.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m60/verify-910-c-includes.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m60/verify-standing-rules",
+      "command": "bun run script/m60/verify-standing-rules.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m60/verify-standing-rules.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m59/verify-language-surface",
+      "command": "bun run script/m59/verify-language-surface.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m59/verify-language-surface.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-governance",
+      "command": "bun run script/m50/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-gate-selftest",
+      "command": "bun run script/m50/verify-gate-selftest.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-gate-selftest.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-planner-stats",
+      "command": "bun run script/m50/verify-planner-stats.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-planner-stats.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a2-param-aliases",
+      "command": "bun run script/m50/verify-a2-param-aliases.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a2-param-aliases.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-vector-blobs",
+      "command": "bun run script/m50/verify-vector-blobs.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-vector-blobs.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a2-bounded-work",
+      "command": "bun run script/m50/verify-a2-bounded-work.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a2-bounded-work.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a2-test-sources",
+      "command": "bun run script/m50/verify-a2-test-sources.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a2-test-sources.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a3-guidance-truth",
+      "command": "bun run script/m50/verify-a3-guidance-truth.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a3-guidance-truth.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a4-adoption",
+      "command": "bun run script/m50/verify-a4-adoption.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a4-adoption.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-a5-verify-chain",
+      "command": "bun run script/m50/verify-a5-verify-chain.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-a5-verify-chain.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "BB-DATA-DIR-BB-DATA-DIR-PWD-bbdata-readonly-npx-tsx-validation-tools-bb-ask-work",
+      "command": "BB_DATA_DIR=${BB_DATA_DIR:-$PWD/.bbdata-readonly} npx tsx validation/tools/bb_ask/work/verify-uniq001-search-pointer.mts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m50/verify-closure",
+      "command": "bun run script/m50/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-governance",
+      "command": "bun run script/m57/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-gate-selftest",
+      "command": "bun run script/m57/verify-gate-selftest.ts",
+      "category": "selftest",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-gate-selftest.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-t1-classifier",
+      "command": "bun run script/m57/verify-t1-classifier.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-t1-classifier.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-t2-consumers",
+      "command": "bun run script/m57/verify-t2-consumers.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-t2-consumers.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-t3-scope-all",
+      "command": "bun run script/m57/verify-t3-scope-all.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-t3-scope-all.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-t4-corpus-identity",
+      "command": "bun run script/m57/verify-t4-corpus-identity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-t4-corpus-identity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-t5-predicate-unity",
+      "command": "bun run script/m57/verify-t5-predicate-unity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-t5-predicate-unity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m57/verify-closure",
+      "command": "bun run script/m57/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m44/verify-hub-list",
+      "command": "bun run script/m44/verify-hub-list.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m44/verify-hub-list.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m45/verify-governance",
+      "command": "npx tsx script/m45/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m45/verify-capture-harness",
+      "command": "npx tsx script/m45/verify-capture-harness.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m45/verify-capture-harness.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m45/verify-d1",
+      "command": "npx tsx script/m45/verify-d1.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m45/verify-d1.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m56/verify-governance",
+      "command": "npx tsx script/m56/verify-governance.ts",
+      "category": "governance",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-governance",
+      "command": "npx tsx script/m55/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-tiers",
+      "command": "npx tsx script/m55/verify-tiers.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-tiers.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-live-surface",
+      "command": "npx tsx script/m55/verify-live-surface.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-live-surface.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-seal-audit",
+      "command": "npx tsx script/m61/verify-seal-audit.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-sealing",
+      "command": "npx tsx script/m61/verify-sealing.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-sealing.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-lock",
+      "command": "npx tsx script/m61/verify-lock.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-lock.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-reproducibility",
+      "command": "npx tsx script/m61/verify-reproducibility.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-reproducibility.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-lint",
+      "command": "npx tsx script/m61/verify-lint.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-lint.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-claims",
+      "command": "npx tsx script/m61/verify-claims.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-claims.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-extinction",
+      "command": "npx tsx script/m61/verify-extinction.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-extinction.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-governance",
+      "command": "npx tsx script/m61/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-closure",
+      "command": "npx tsx script/m61/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-address",
+      "command": "npx tsx script/m62/verify-address.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-address.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-consumers",
+      "command": "npx tsx script/m62/verify-consumers.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-consumers.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-arrival",
+      "command": "npx tsx script/m62/verify-arrival.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-arrival.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-docs",
+      "command": "npx tsx script/m62/verify-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-governance",
+      "command": "npx tsx script/m62/verify-governance.ts",
+      "category": "governance",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-closure",
+      "command": "npx tsx script/m62/verify-closure.ts",
+      "category": "closure",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-callsite-agreement",
+      "command": "npx tsx script/m24/verify-callsite-agreement.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-callsite-agreement.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-position-arithmetic",
+      "command": "npx tsx script/m24/verify-position-arithmetic.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-position-arithmetic.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-hover-docs",
+      "command": "npx tsx script/m24/verify-hover-docs.ts",
+      "category": "docs",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "docs/**",
+        "script/tool-docs/**",
+        "src/mcp/tool-registry.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-usage-scope",
+      "command": "npx tsx script/m24/verify-usage-scope.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-usage-scope.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m26/verify-external-arm-plan",
+      "command": "npx tsx script/m26/verify-external-arm-plan.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m26/verify-external-arm-plan.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m26/verify-hub-group-order",
+      "command": "npx tsx script/m26/verify-hub-group-order.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m26/verify-hub-group-order.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/measure-surface-divergence",
+      "command": "npx tsx script/m28/measure-surface-divergence.ts",
+      "category": "measure",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/measure-surface-divergence.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/verify-surface-parity",
+      "command": "npx tsx script/m28/verify-surface-parity.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/verify-surface-parity.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/verify-index-portability",
+      "command": "npx tsx script/m28/verify-index-portability.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/verify-index-portability.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/verify-project-registry-honesty",
+      "command": "npx tsx script/m28/verify-project-registry-honesty.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/verify-project-registry-honesty.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/verify-schema-repair",
+      "command": "npx tsx script/m28/verify-schema-repair.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/verify-schema-repair.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m28/verify-mcp-stdout",
+      "command": "bun run script/m28/verify-mcp-stdout.ts",
+      "category": "static",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m28/verify-mcp-stdout.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-evidence-tree-clean",
+      "command": "npx tsx script/m55/verify-evidence-tree-clean.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-hover-coverage",
+      "command": "npx tsx script/m55/verify-hover-coverage.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-hover-coverage.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-hover-coverage-redteam",
+      "command": "npx tsx script/m55/verify-hover-coverage-redteam.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-hover-coverage-redteam.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/verify-type-inference",
+      "command": "npx tsx script/m55/verify-type-inference.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-type-inference.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m55/measure-address-agreement",
+      "command": "npx tsx script/m55/measure-address-agreement.ts",
+      "category": "measure",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m55/measure-address-agreement.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-orphan-gates",
+      "command": "npx tsx script/m61/verify-orphan-gates.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m62/verify-suite",
+      "command": "npx tsx script/m62/verify-suite.mts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m61/verify-ledger-truth",
+      "command": "npx tsx script/m61/verify-ledger-truth.ts",
+      "category": "evidence",
+      "tier": "release",
+      "always": false,
+      "inputs": [
+        "validation/**",
+        "script/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m24/verify-real-index-positions",
+      "command": "npx tsx script/m24/verify-real-index-positions.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-real-index-positions.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m26/verify-inbound-basis",
+      "command": "npx tsx script/m26/verify-inbound-basis.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m26/verify-inbound-basis.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m65/verify-vocabulary-drift",
+      "command": "npx tsx script/m65/verify-vocabulary-drift.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/lib/**",
+        "script/m65/verify-vocabulary-drift.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-security-regressions",
+      "command": "npx tsx script/m15/verify-security-regressions.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/m15/verify-security-regressions.ts"
+      ],
+      "timeoutSec": 900
+    },
+    {
+      "id": "m15/verify-security-precision",
+      "command": "npx tsx script/m15/verify-security-precision.ts",
+      "category": "behavior",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "src/**",
+        "package.json",
+        "script/m15/verify-security-precision.ts"
+      ],
+      "timeoutSec": 900
+    }
+  ]
+}

@@ -16,6 +16,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const REGISTRY = path.join(ROOT, "script/m50/gates.json")
@@ -37,7 +38,7 @@ const check = (label: string, ok: boolean, detail = "") => {
 const registry = JSON.parse(readFileSync(REGISTRY, "utf8"))
 const pkg = JSON.parse(readFileSync(PKG, "utf8"))
 const chain = pkg.scripts["verify:m50"] ?? ""
-const fullChain = pkg.scripts.verify ?? ""
+const fullChain = verifyChainFor(ROOT)
 
 // ── 1. invariant ───────────────────────────────────────────────────────────
 {

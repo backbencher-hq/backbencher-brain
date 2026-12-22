@@ -12,6 +12,7 @@
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync, readdirSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 let checks = 0, passed = 0, failed = 0
 function ck(label: string, cond: boolean, detail?: string) { checks++; if (cond) passed++; else { failed++; console.log("  FAIL: " + label + (detail ? " — " + detail : "")) } }
@@ -60,7 +61,7 @@ async function main() {
   ck("C1: no hardcoded measured-count constants (runtime-computed only)", !/(?:recall\s*=\s*|coverage\s*=\s*|precision\s*=\s*)\d/.test(verifiers.map((v) => readFileSync(path.join(verifierDir, v), "utf8")).join("\n")), "scan for count=NNN literals")
 
   // ── 3. Wiring ────────────────────────────────────────────────────────────
-  const pkg = readFileSync(path.join(ROOT_DIR, "package.json"), "utf8")
+  const pkg = verifyChainFor(ROOT_DIR)
   const gate = readFileSync(path.join(ROOT_DIR, "script/verify-quality-gate.ts"), "utf8")
   for (const v of ["verify-closure-gate.ts", "verify-mutation.ts"]) {
     ck("C1: m18/" + v + " wired into package.json", pkg.includes("m18/" + v))

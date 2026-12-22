@@ -21,6 +21,7 @@ import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { descriptionMatches } from "../lib/tool-doc-description"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const RESULTS = path.join(root, "validation", "m13", "results")
@@ -119,7 +120,7 @@ harness.check("evidence: this gate has an emitted record (sec4.json)", ownRecord
 
 // ── 4. Release gate: a false "verified" claim is refused ──────────────────
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 const S_VERIFIERS = ["verify-security-contract", "verify-security-handler", "verify-security-adversarial"]
 for (const verifier of S_VERIFIERS) {
   harness.check(`gate: ${verifier}.ts wired`, gateSrc.includes(`m13/${verifier}.ts`) && verifyScript.includes(`script/m13/${verifier}.ts`))

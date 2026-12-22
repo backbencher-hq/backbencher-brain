@@ -16,6 +16,7 @@ import path from "node:path"
 import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const harness = new Harness({
   issue: "M13.34",
@@ -93,7 +94,7 @@ harness.check("evidence: all 5 H-issues claim verified with negatives", evDocs.l
 
 // ── 3. Release gate blocks 'verified' unless H1-H5 all pass ────────────────
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 const H_VERIFIERS = ["verify-health-mutability", "verify-health-verbose", "verify-health-integrity", "verify-health-refresh", "verify-health-e2e-corpus"]
 for (const v of H_VERIFIERS) {
   harness.check(`gate: ${v}.ts wired into quality gate`, gateSrc.includes(`m13/${v}.ts`))

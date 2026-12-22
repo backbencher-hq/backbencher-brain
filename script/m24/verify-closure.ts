@@ -90,6 +90,7 @@ const SECTION6_CATEGORIES: Array<{
 // drift-gated against the approval record by script/m29/verify-governance.ts).
 import { LAUNCH_LANGUAGES } from "../../src/lsp/launch_languages"
 import { parseSealedRecord } from "../lib/evidence.ts"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 const SIX_FEATURES = ["hover", "definition", "references", "documentSymbol", "workspaceSymbol", "callHierarchy"]
 
 let checks = 0
@@ -281,7 +282,7 @@ for (const { category, code, mutantName } of SECTION6_CATEGORIES) {
 // Completion bar audit (master plan, item-by-item at current HEAD)
 // ---------------------------------------------------------------------------
 const doc = existsSync(DOC_PATH) ? readFileSync(DOC_PATH, "utf8") : ""
-const pkg = existsSync(PACKAGE_PATH) ? readFileSync(PACKAGE_PATH, "utf8") : ""
+const pkg = verifyChainFor(ROOT)
 
 // Item 1: five launch languages serve the six features. The honest claim at
 // this HEAD is I1 (protocol-passed, language-agnostic) for all five; I2

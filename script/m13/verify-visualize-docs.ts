@@ -6,6 +6,7 @@ import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { descriptionMatches } from "../lib/tool-doc-description"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const harness = new Harness({
   issue: "M13.47", code: "V4", tool: "bb_visualize",
@@ -59,7 +60,7 @@ for (const code of ["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"]) {
 
 // Gate
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 for (const v of ["verify-visualize-contract", "verify-visualize-fidelity", "verify-visualize-e2e-corpus", "verify-visualize-options", "verify-visualize-target-literals", "verify-visualize-views", "verify-visualize-owner-fold", "verify-visualize-honesty"]) {
   harness.check("gate: " + v + " wired", gateSrc.includes("m13/" + v + ".ts") && verifyScript.includes("script/m13/" + v + ".ts"))
 }

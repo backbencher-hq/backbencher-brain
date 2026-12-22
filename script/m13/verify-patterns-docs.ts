@@ -22,6 +22,7 @@ import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { toolModuleSourceOf } from "../lib/tool-sources.ts"
 import { descriptionMatches } from "../lib/tool-doc-description"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const harness = new Harness({
   issue: "M13.39",
@@ -153,7 +154,7 @@ harness.check("evidence: all 4 P-issues claim verified with negatives", evDocs.l
 
 // ── 4. Release gate blocks 'verified' unless P1-P4 all pass ────────────────
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 const P_VERIFIERS = ["verify-patterns-contract", "verify-patterns-rules", "verify-patterns-orphans", "verify-patterns-e2e-corpus"]
 for (const v of P_VERIFIERS) {
   harness.check(`gate: ${v}.ts wired into quality gate`, gateSrc.includes(`m13/${v}.ts`))

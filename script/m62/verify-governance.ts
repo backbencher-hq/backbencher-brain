@@ -31,6 +31,7 @@ import { fileURLToPath } from "node:url"
 import { readEvidence, verifySeal, writeSealed } from "../lib/evidence.ts"
 import { fingerprintFields } from "../m61/claim_fingerprints.ts"
 import {
+import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   EXPECTED_CODES,
   GATE_COMMANDS,
   PREREQUISITE_RECORDS,
@@ -170,7 +171,7 @@ function main(): void {
   // --- R4: chain wiring ----------------------------------------------------------------
   console.log("\nR4: chain wiring (a gate wired nowhere rots)")
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
-  const chainErrors = chainFindings(String(pkg.scripts.verify ?? ""), String(pkg.scripts["verify:fast"] ?? ""), WIRED_COMMANDS)
+  const chainErrors = chainFindings(verifyChainFor(ROOT), fastChainFor(ROOT), WIRED_COMMANDS)
   check("R4: every M62 gate command is wired into npm run verify and verify:fast", chainErrors.length === 0, chainErrors.join(", "))
 
   // --- R5: negatives ---------------------------------------------------------------------

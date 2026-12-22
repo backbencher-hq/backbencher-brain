@@ -25,6 +25,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const M49_DIR = path.join(ROOT, "script/m49")
@@ -216,7 +217,7 @@ function main() {
 
   // --- 4. Chain wiring ------------------------------------------------------
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
-  const verifyScript = String(pkg.scripts?.verify ?? "")
+  const verifyScript = verifyChainFor(ROOT)
   check("package.json verify runs M49 governance", verifyScript.includes("script/m49/verify-governance.ts"))
   check("package.json verify runs M49 R1", verifyScript.includes("script/m49/verify-r1-intake.ts"))
   check("package.json verify runs M49 R2", verifyScript.includes("script/m49/verify-r2-regex.ts"))

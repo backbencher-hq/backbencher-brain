@@ -38,6 +38,7 @@ import os from "node:os";
 import { ISSUE_RELEVANT_FILES } from "./relevance.ts";
 import { readEvidenceAllowingLegacy as readSealedRecord, writeSealed } from "../lib/evidence.ts";
 import { parseSealedRecord } from "../lib/evidence.ts"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..");
 
@@ -414,7 +415,7 @@ function main(): void {
   console.log(`      verified: ${verifiedCount}/${ledger.issues.length}${partial.length ? ` · partial: ${partial.join(",")}` : ""}`);
 
   // --- G1 wiring: the gate itself must be in the chains ----------------------
-  const pkg = readFileSync(PACKAGE, "utf8");
+  const pkg = verifyChainFor(ROOT);
   check("G1: the governance gate is wired into the shared verify chain", pkg.includes("script/m55/verify-governance.ts"));
 
   // --- Mutants: the ledger rules can FAIL ------------------------------------

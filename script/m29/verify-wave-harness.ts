@@ -29,6 +29,7 @@ import { mkdtempSync } from "node:fs"
 import { writeSealed } from "../lib/evidence.ts"
 import { fingerprintFields } from "../m61/claim_fingerprints.ts"
 import { parseSealedRecord } from "../lib/evidence.ts"
+import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const PKG = path.join(ROOT, "package.json")
@@ -78,8 +79,8 @@ console.log("M29.V1 verifier — wired, fail-able machinery (issue #541)\n")
 // W1: wiring proof — machine-read from package.json
 // ---------------------------------------------------------------------------
 const pkg = parseSealedRecord(PKG) as { scripts: Record<string, string> }
-const verifyChain = (pkg.scripts["verify"] ?? "").split(" && ")
-const fastChain = (pkg.scripts["verify:fast"] ?? "").split(" && ")
+const verifyChain = verifyChainFor(ROOT).split(" && ")
+const fastChain = fastChainFor(ROOT).split(" && ")
 const inVerify = (tool: string): boolean => verifyChain.some((s) => s.includes(tool))
 const inFast = (tool: string): boolean => fastChain.some((s) => s.includes(tool))
 check("W1: R1 runner gate wired into npm run verify", inVerify(RUNNER_GATE))

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { verifyChainFor } from "./lib/verify-registry.ts"
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)))
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { scripts: Record<string, string> }
@@ -20,7 +21,7 @@ const check = (label: string, condition: boolean): void => {
   else { failures++; console.log(`  FAIL: ${label}`) }
 }
 for (const script of requiredScripts) check(`package script ${script}`, typeof pkg.scripts[script] === "string")
-const verify = pkg.scripts.verify ?? ""
+const verify = verifyChainFor(root)
 for (const checkScript of requiredChecks) check(`verify includes ${checkScript}`, verify.includes(checkScript))
 check("docs verification is part of aggregate gate", verify.includes("verify-tool-docs.ts"))
 check("M20 governance gate is part of aggregate gate", verify.includes("m20/verify-governance.ts"))

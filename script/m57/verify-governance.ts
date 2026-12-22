@@ -18,6 +18,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { execFileSync } from "node:child_process"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -41,7 +42,7 @@ for (const g of gates.gates) {
 
 // 2. chain wiring --------------------------------------------------------------
 const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
-const chain: string = pkg.scripts?.verify ?? ""
+const chain: string = verifyChainFor(ROOT)
 const m57chain: string = pkg.scripts?.["verify:m57"] ?? ""
 for (const g of gates.gates) {
   check(`G1.2a: ${g.script} is in the npm verify chain`, chain.includes(`script/m57/${g.script}`))

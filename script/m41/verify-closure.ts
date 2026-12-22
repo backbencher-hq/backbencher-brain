@@ -31,6 +31,7 @@
 import { execFileSync, spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -383,7 +384,7 @@ const CI_REQUIRED = [
 const CHAIN_REQUIRED = [...CI_REQUIRED, "npx tsx script/m41/verify-closure.ts"]
 const ciMissing = missingCommands(ciText, CI_REQUIRED)
 check("X1: CI verify-site job runs the whole M41 chain", ciMissing.length === 0, ciMissing.join(", "))
-const chainMissing = missingCommands(String(pkg?.scripts?.verify ?? ""), CHAIN_REQUIRED)
+const chainMissing = missingCommands(verifyChainFor(ROOT), CHAIN_REQUIRED)
 check("X1: the local verify chain runs every M41 gate and the closure gate", chainMissing.length === 0, chainMissing.join(", "))
 check("X1: the site declares its deploy target (vercel.json present)", existsSync(path.join(ROOT, "website/vercel.json")))
 

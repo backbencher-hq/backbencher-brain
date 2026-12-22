@@ -35,6 +35,7 @@
 import { execFileSync, spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs"
 import path from "node:path"
+import { verifyChainFor, fastChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -465,10 +466,10 @@ const CHAIN_REQUIRED = [
 
 const ciMissing = missingCommands(ciText, SITE_JOB_REQUIRED)
 check("X1: CI verify-site job runs every M56 site gate and the M41 chain", ciMissing.length === 0, ciMissing.join(", "))
-const chainText = String(pkg?.scripts?.verify ?? "")
+const chainText = verifyChainFor(ROOT)
 const chainMissing = missingCommands(chainText, CHAIN_REQUIRED)
 check("X1: the local verify chain runs every M56 gate and both closure gates", chainMissing.length === 0, chainMissing.join(", "))
-const fastText = String(pkg?.scripts?.["verify:fast"] ?? "")
+const fastText = fastChainFor(ROOT)
 check("X1: M56 governance rides verify:fast (the CI verify job)", missingCommands(fastText, ["npx tsx script/m56/verify-governance.ts"]).length === 0, "verify:fast must carry the M56 governance gate")
 check("X1: CI actually invokes verify:fast", ciText.includes("npm run verify:fast"), "verify job must run verify:fast")
 

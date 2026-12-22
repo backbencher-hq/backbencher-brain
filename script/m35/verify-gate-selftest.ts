@@ -328,11 +328,18 @@ for (const gate of GATES) {
     }, null, 2) + "\n")
     // The conforming world claims closure (all verified), so its package.json
     // must carry the FULL gate wiring — governance enforces exactly that.
-    const pkgPath = path.join(sandbox, "package.json")
-    const sandboxPkg = JSON.parse(readFileSync(pkgPath, "utf8"))
-    const missingWiring = REQUIRED_GATES.filter((g) => !String(sandboxPkg.scripts["verify"] ?? "").includes(`script/m35/${g}`))
-    sandboxPkg.scripts["verify"] = String(sandboxPkg.scripts["verify"] ?? "") + (missingWiring.length ? " && " + missingWiring.map((g) => `bun run script/m35/${g}`).join(" && ") : "")
-    writeFileSync(pkgPath, JSON.stringify(sandboxPkg, null, 2) + "\n")
+    // The conforming sandbox carries a gate registry with every REQUIRED_GATE
+    // present (the verify chain is the registry now; package.json only names
+    // the orchestrator).
+    const regPath = path.join(sandbox, "script/verify/gates.json")
+    mkdirSync(path.dirname(regPath), { recursive: true })
+    const sandboxReg = JSON.parse(readFileSync(path.join(ROOT, "script/verify/gates.json"), "utf8")) as { gates: { id: string; command: string; category: string; tier: string; inputs: string[]; timeoutSec?: number }[] }
+    const present = new Set(sandboxReg.gates.map((g) => g.command))
+    for (const g of REQUIRED_GATES) {
+      const cmd = `bun run script/m35/${g}`
+      if (!present.has(cmd)) present.add(cmd), sandboxReg.gates.push({ id: `m35/${g}`, command: cmd, category: "m35", tier: "release", inputs: [], timeoutSec: 900 })
+    }
+    writeFileSync(regPath, JSON.stringify(sandboxReg, null, 2) + "\n")
     mkdirSync(path.join(sandbox, "validation/m35"), { recursive: true })
     writeFileSync(path.join(sandbox, "validation/m35/ledger.json"), JSON.stringify(worldLedger, null, 2) + "\n")
     const control = runGate(gate.script, { BB_M35_ROOT: sandbox })

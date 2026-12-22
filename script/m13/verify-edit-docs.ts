@@ -46,6 +46,7 @@ import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { EDIT_OPTIONS_BY_MODE } from "../../src/mcp/tool-validation"
 import { MAX_BATCH_EDITS } from "../../src/intelligence/edit/edit-engine"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const harness = new Harness({
   issue: "M13.17",
@@ -314,7 +315,7 @@ harness.check(`evidence: all ${E_FILES.length} E-issues claim verified with nega
 
 // ── 3. Release gate blocks 'verified' unless every E-issue passes ──────────
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 const E_VERIFIERS = ["verify-edit-boundary", "verify-edit-rename", "verify-edit-mask", "verify-edit-body", "verify-edit-freshness", "verify-edit-atomicity", "verify-edit-unit", "verify-edit-integration", "verify-edit-e2e", "verify-edit-corpus", "verify-edit-honesty", "verify-edit-batch"]
 for (const v of E_VERIFIERS) {
   harness.check(`gate: ${v}.ts wired into quality gate`, gateSrc.includes(`m13/${v}.ts`))

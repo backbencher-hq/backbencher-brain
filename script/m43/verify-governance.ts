@@ -18,6 +18,7 @@
 import { readFileSync, existsSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 
@@ -131,7 +132,7 @@ check("every M43 verifier is registered in gates-registry.json",
 
 // ── 4. npm run verify wiring ──
 const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts?: Record<string, string> }
-const verifyScript = pkg.scripts?.verify ?? ""
+const verifyScript = verifyChainFor(ROOT)
 check("package.json has a verify script", verifyScript.length > 0)
 check("verify chain wires the M43 gates",
   onDiskVerifiers.every((v) => verifyScript.includes(`script/m43/${v}`)),

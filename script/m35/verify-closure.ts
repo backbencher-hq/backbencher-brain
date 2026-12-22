@@ -21,6 +21,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const RESULTS = path.join(ROOT, "validation/m35/results")
@@ -121,7 +122,7 @@ async function main() {
 
   // ── 4. wiring (derived, not hardcoded) ──
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
-  const verifyChain = pkg.scripts.verify ?? ""
+  const verifyChain = verifyChainFor(ROOT)
   for (const [label, script] of CONTENT_GATES) {
     check(`wiring: ${label} in npm run verify`, verifyChain.includes(script), "")
   }

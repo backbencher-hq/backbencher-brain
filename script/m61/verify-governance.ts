@@ -28,6 +28,7 @@ import { readEvidence, readEvidenceAllowingLegacy, writeSealed } from "../lib/ev
 import { lockExists } from "../lib/lock.ts"
 import { canFailProofs } from "./gate_lint.ts"
 import {
+import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   EXPECTED_CODES,
   EXPECTED_ISSUE_NUMBERS,
   PREREQUISITE_RECORDS,
@@ -192,8 +193,8 @@ check("G1: every trusted evidence record verifies through the trusted read", sea
 // --- Deliverable 4: wiring --------------------------------------------------------
 console.log("\nwiring: the milestone's gates are in the declared chains")
 const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
-const fast = pkg.scripts["verify:fast"] ?? ""
-const full = pkg.scripts["verify"] ?? ""
+const fast = fastChainFor(ROOT)
+const full = verifyChainFor(ROOT)
 for (const [code, gate] of V_GATES) {
   check(`G1: ${code} is wired into verify and verify:fast`, fast.includes(gate) && full.includes(gate), `${gate}: fast=${fast.includes(gate)} full=${full.includes(gate)}`)
 }
@@ -281,9 +282,9 @@ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
   rmSync(tmp, { force: true })
 }
 {
-  const unwired = { ...pkg, scripts: { ...pkg.scripts, "verify:fast": fast.replace("script/m61/verify-lint.ts", ""), verify: full.replace("script/m61/verify-lint.ts", "") } }
-  const wiredFast = (unwired.scripts["verify:fast"] ?? "").includes("script/m61/verify-lint.ts")
-  const wiredFull = (unwired.scripts["verify"] ?? "").includes("script/m61/verify-lint.ts")
+  const unwired = { verify: full.replace("script/m61/verify-lint.ts", ""), fast: fast.replace("script/m61/verify-lint.ts", "") }
+  const wiredFast = unwired.fast.includes("script/m61/verify-lint.ts")
+  const wiredFull = unwired.verify.includes("script/m61/verify-lint.ts")
   negative("a gate dropped from both chains passes the wiring check", !(wiredFast && wiredFull))
 }
 {

@@ -221,12 +221,36 @@ export function attribute(records: RecordInfo[], scripts: ScriptInfo[], gatePath
 }
 
 /** Tier membership, machine-read from the declared sources. */
+
+/** Commands in a tier from the gate registry (sync; the orchestrator's own source of truth). */
+function registryCommandsForTier(tier: string): string[] {
+  try {
+    const reg = JSON.parse(readFileSync(path.join(ROOT, "script/verify/gates.json"), "utf8")) as { gates: { command: string; tier: string }[] }
+    const gates = reg.gates
+    if (tier === "pr") return gates.filter((g) => g.tier === "pr").map((g) => g.command)
+    if (tier === "deep") return gates.filter((g) => g.tier === "pr" || g.tier === "deep").map((g) => g.command)
+    if (tier === "corpus") return gates.filter((g) => g.tier === "corpus").map((g) => g.command)
+    return gates.filter((g) => g.tier !== "corpus").map((g) => g.command)
+  } catch {
+    return []
+  }
+}
+
 export function readTiers(reg: Registry): { name: string; commands: string[] }[] {
   const out: { name: string; commands: string[] }[] = []
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }
   for (const t of reg.tiers) {
     if (t.kind === "npm-script" && t.script) {
       const cmd = pkg.scripts[t.script] ?? ""
+      // The verify tiers are the gate registry now: `npm run verify` /
+      // `verify:fast` name the orchestrator, so the command list comes from
+      // script/verify/gates.json instead of the package.json string.
+      if (/script\/verify\/run\.ts/.test(cmd)) {
+        const tierMatch = cmd.match(/--tier\s+(pr|deep|release|corpus)/)
+        const tier = tierMatch ? tierMatch[1] : t.script === "verify:fast" ? "pr" : "deep"
+        out.push({ name: t.name, commands: registryCommandsForTier(tier) })
+        continue
+      }
       out.push({ name: t.name, commands: cmd.split("&&").map((c) => c.trim()) })
     } else if (t.kind === "script-list" && t.source) {
       const src = readFileSync(path.join(ROOT, t.source), "utf8")

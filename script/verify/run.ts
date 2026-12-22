@@ -1,0 +1,207 @@
+// script/verify/run.ts — the verify orchestrator.
+//
+// Replaces the 386-step `&&` string that package.json's `verify` script used to
+// be. That string had four failure modes the design could not fix:
+//
+//   1. fail-fast: one red gate hid the other 385. A fix pass cost a full rerun;
+//   2. serial: hundreds of process starts ran one after another;
+//   3. no tiers: the PR bar, the product-truth set, the bookkeeping set and the
+//      external-corpus set were one undifferentiated list;
+//   4. no inputs: nothing could answer "which gates does this change affect?".
+//
+// This runner reads `script/verify/gates.json`, selects gates from the requested
+// tier, runs them with bounded concurrency, enforces a per-gate timeout, prints
+// EVERY failure in one pass, and writes a JSON report.
+//
+// Modes
+//   node script/verify/run.ts [--tier pr|deep|release|corpus] [--jobs N]
+//                             [--only <id>[,<id>]] [--changed [--since <ref>]]
+//                             [--json <file>] [--list] [--timeout-scale F]
+// With --changed, a gate runs only when at least one path matched by its
+// declared `inputs` globs changed since the base ref (default origin/main, or
+// the empty tree when there is no remote). Gates marked `always` and the
+// release tier's evidence writers run regardless.
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { loadVerifyRegistry, type Gate, type GateTier } from "../lib/verify-registry.ts"
+
+const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
+const args = process.argv.slice(2)
+
+function arg(name: string): string | undefined {
+  const i = args.indexOf(name)
+  if (i === -1) return undefined
+  const next = args[i + 1]
+  return next && !next.startsWith("--") ? next : ""
+}
+const has = (name: string) => args.includes(name)
+
+const tier = (arg("--tier") ?? "deep") as GateTier
+const jobs = Math.max(1, Number(arg("--jobs") ?? Math.min(6, Math.max(2, os.cpus().length - 1))))
+const only = arg("--only")?.split(",").map((s) => s.trim()).filter(Boolean)
+const changedMode = has("--changed")
+const since = arg("--since")
+const jsonOut = arg("--json")
+const listOnly = has("--list")
+const timeoutScale = Number(arg("--timeout-scale") ?? "1") || 1
+
+const registry = loadVerifyRegistry()
+
+const TIER_MEMBERS: Record<GateTier, (g: Gate) => boolean> = {
+  pr: (g) => g.tier === "pr",
+  deep: (g) => g.tier === "pr" || g.tier === "deep",
+  release: (g) => g.tier !== "corpus",
+  corpus: (g) => g.tier === "corpus",
+}
+if (!(tier in TIER_MEMBERS)) {
+  console.error(`unknown tier ${tier}; expected one of ${Object.keys(TIER_MEMBERS).join(", ")}`)
+  process.exit(2)
+}
+
+let gates = registry.gates.filter(TIER_MEMBERS[tier])
+if (only?.length) {
+  const wanted = new Set(only)
+  gates = registry.gates.filter((g) => wanted.has(g.id) || wanted.has(g.command))
+}
+
+function globToRegExp(glob: string): RegExp {
+  let out = ""
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i]
+    if (c === "*") {
+      if (glob[i + 1] === "*") {
+        out += ".*"
+        i++
+        if (glob[i + 1] === "/") i++
+      } else out += "[^/]*"
+    } else if (c === "?") out += "[^/]"
+    else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&")
+  }
+  return new RegExp(`^${out}$`)
+}
+
+function changedFiles(): string[] {
+  const base = since ?? "origin/main"
+  // The three-dot form asks what changed on this branch since it diverged; the
+  // fallback to HEAD~1 keeps --changed useful in a repo with no remote.
+  for (const spec of [`${base}...HEAD`, `HEAD~1..HEAD`]) {
+    const r = spawnSync("git", ["diff", "--name-only", spec], { cwd: ROOT, encoding: "utf8" })
+    if (r.status === 0) return r.stdout.split("\n").filter(Boolean)
+  }
+  return []
+}
+
+if (changedMode) {
+  const changed = changedFiles()
+  gates = gates.filter((g) => {
+    if (g.always) return true
+    if (g.tier === "release") return true
+    return g.inputs.some((glob) => {
+      const re = globToRegExp(glob)
+      return changed.some((f) => re.test(f) || re.test(path.basename(f)))
+    })
+  })
+  console.log(`verify: --changed (${since ?? "origin/main"}, fallback HEAD~1): ${changed.length} file(s), ${gates.length} gate(s) selected`)
+}
+
+if (listOnly) {
+  for (const g of gates) console.log(`${g.tier}\t${g.id}\t${g.command}`)
+  process.exit(0)
+}
+
+if (!gates.length) {
+  console.log(`verify[${tier}]: no gates to run`)
+  process.exit(0)
+}
+
+interface Result {
+  id: string
+  command: string
+  tier: string
+  category: string
+  ok: boolean
+  status: number | null
+  ms: number
+  timedOut: boolean
+  stdoutTail: string
+}
+
+const results: Result[] = []
+let next = 0
+const started = Date.now()
+
+function runOne(g: Gate): Result {
+  const t0 = Date.now()
+  const timeoutMs = Math.max(1000, (g.timeoutSec ?? 900) * 1000 * timeoutScale)
+  const r = spawnSync("bash", ["-c", g.command], {
+    cwd: ROOT,
+    encoding: "utf8",
+    timeout: timeoutMs,
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, CI: process.env.CI ?? "1" },
+  })
+  const ms = Date.now() - t0
+  const timedOut = !!(r.error && (r.error as NodeJS.ErrnoException).code === "ETIMEDOUT")
+  const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.trim()
+  return {
+    id: g.id,
+    command: g.command,
+    tier: g.tier,
+    category: g.category,
+    ok: !timedOut && r.status === 0,
+    status: r.status,
+    ms,
+    timedOut,
+    stdoutTail: out.slice(-1500),
+  }
+}
+
+async function worker() {
+  for (;;) {
+    const i = next++
+    if (i >= gates.length) return
+    const g = gates[i]!
+    const res = runOne(g)
+    results.push(res)
+    const mark = res.ok ? "ok  " : res.timedOut ? "TIME" : "FAIL"
+    console.log(`  ${mark} ${g.id} (${((Date.now() - started) / 1000).toFixed(0)}s elapsed, ${(res.ms / 1000).toFixed(1)}s)`)
+  }
+}
+
+console.log(`verify[${tier}]: ${gates.length} gate(s), ${jobs} job(s)`)
+await Promise.all(Array.from({ length: Math.min(jobs, gates.length) }, () => worker()))
+
+const failed = results.filter((r) => !r.ok)
+const totalMs = Date.now() - started
+
+if (failed.length) {
+  console.log(`\nverify[${tier}]: ${gates.length - failed.length}/${gates.length} passed, ${failed.length} FAILED`)
+  for (const f of failed) {
+    console.log(`\n── FAIL ${f.id} (${f.timedOut ? "timeout" : `exit ${f.status}`}) ──`)
+    console.log(`   ${f.command}`)
+    console.log(f.stdoutTail.split("\n").map((l) => `   ${l}`).join("\n"))
+  }
+} else {
+  console.log(`\nverify[${tier}]: ${gates.length}/${gates.length} passed in ${(totalMs / 1000).toFixed(0)}s`)
+}
+
+const report = {
+  tier,
+  startedAt: new Date(started).toISOString(),
+  totalMs,
+  jobs,
+  changedMode,
+  passed: gates.length - failed.length,
+  failed: failed.length,
+  gates: results.sort((a, b) => a.id.localeCompare(b.id)),
+}
+if (jsonOut) {
+  const p = path.isAbsolute(jsonOut) ? jsonOut : path.join(ROOT, jsonOut)
+  mkdirSync(path.dirname(p), { recursive: true })
+  writeFileSync(p, JSON.stringify(report, null, 2) + "\n")
+  console.log(`report: ${p}`)
+}
+
+process.exit(failed.length ? 1 : 0)

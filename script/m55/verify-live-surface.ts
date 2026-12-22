@@ -66,6 +66,7 @@ import { EDITOR_CONTENT_REGION, navigationSpannedFile, noNavigationReason, type 
 import { runWireProbe, DECLARED_FIXTURE, type ProbeResult } from "./wire-probe.ts"
 import { CAPTURE_FLOWS, FRAMES_DIR, PIXEL_READ, SCREEN, rigPreflight } from "./screenshot-protocol.ts"
 import { parseSealedRecord } from "../lib/evidence.ts"
+import { verifyChainFor, fastChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = M55_ROOT
 const EVIDENCE = path.join(ROOT, "validation/m55/results/V1.json")
@@ -599,9 +600,9 @@ check(
 // --- R5: wiring ---------------------------------------------------------------------
 console.log("\nR5: wiring — the gate is in the chains (machine-read, not a doc claim)")
 const pkg = parseSealedRecord(PACKAGE) as { scripts: Record<string, string> }
-const inVerify = (pkg.scripts.verify ?? "").includes("m55/verify-live-surface")
-const inFast = (pkg.scripts["verify:fast"] ?? "").includes("m55/verify-live-surface")
-check("R5: the gate is in the local npm verify chain", inVerify, "package.json scripts.verify")
+const inVerify = verifyChainFor(M55_ROOT).includes("m55/verify-live-surface")
+const inFast = fastChainFor(M55_ROOT).includes("m55/verify-live-surface")
+check("R5: the gate is in the local npm verify chain", inVerify, "script/verify/gates.json")
 // CORRECTION (M36.S2 interplay, found while re-running this gate): the V1
 // acceptance criterion originally read "wired into the npm verify chain and the
 // CI verify:fast chain". That is no longer the honest wiring: verify:fast is now
@@ -622,7 +623,7 @@ check(
 const legIsInChain = (chain: string): boolean => chain.includes("m55/verify-live-surface")
 mutant(
   "M15: a display-dependent leg planted back into the runner-certified verify:fast subset",
-  !legIsInChain(pkg.scripts["verify:fast"] ?? "") && legIsInChain("npx tsx script/m55/verify-live-surface.ts && npx tsx script/m30/verify-governance.ts"),
+  !legIsInChain(fastChainFor(M55_ROOT)) && legIsInChain("npx tsx script/m55/verify-live-surface.ts && npx tsx script/m30/verify-governance.ts"),
 )
 
 // --- R6: the findings document (frames are evidence; evidence must not rot) --------

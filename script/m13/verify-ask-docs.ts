@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url"
 import { Harness } from "./harness"
 import { validateEvidence } from "./verify-evidence"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const TSX_CLI = path.join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs")
@@ -207,7 +208,7 @@ const OTHER_GATES = ["verify-ask-contract", "verify-ask-provenance", "verify-ask
   tampered.summary.failed = 3
   harness.negative("release gate: a tampered document cannot claim verified", validateEvidence(tampered).length > 0, validateEvidence(tampered).join("; ").slice(0, 160))
   const gateSrc = readFileSync(path.join(REPO_ROOT, "script", "verify-quality-gate.ts"), "utf8")
-  const verifyScript = (JSON.parse(readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")) as any).scripts.verify ?? ""
+  const verifyScript = verifyChainFor(REPO_ROOT)
   const A_VERIFIERS = ["verify-ask-contract", "verify-ask-provenance", "verify-ask-adversarial", "verify-ask-integration", "verify-ask-e2e-corpus"]
   for (const verifier of A_VERIFIERS) {
     harness.check(`wiring: ${verifier}.ts is in the quality gate`, gateSrc.includes(`m13/${verifier}.ts`))

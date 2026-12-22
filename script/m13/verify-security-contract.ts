@@ -18,6 +18,7 @@ import { Harness } from "./harness"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { descriptionMatches } from "../lib/tool-doc-description"
 import { readToolSource } from "../lib/tool-sources.ts"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const harness = new Harness({
   issue: "M13.40",
@@ -139,7 +140,7 @@ harness.negative("sec: contracts file has NO hardcoded executable mode list for 
 
 // ── 5. The gate itself is wired into the verification chain ────────────────
 const gateSrc = readFileSync(path.join(root, "script", "verify-quality-gate.ts"), "utf8")
-const verifyScript = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as any).scripts.verify ?? ""
+const verifyScript = verifyChainFor(root)
 const wired = gateSrc.includes("m13/verify-security-contract.ts") && verifyScript.includes("script/m13/verify-security-contract.ts")
 harness.check("sec: this contract gate is wired into the verify chain", wired, wired ? "present" : "missing from verify-quality-gate.ts or package.json verify")
 
