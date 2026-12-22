@@ -137,3 +137,75 @@ export function inputFingerprintOf(command: string, globs: readonly string[], ro
 
 /** A record's stored fingerprint is valid when it is 64 lowercase hex. */
 export const INPUT_FINGERPRINT_HEX_64 = /^[0-9a-f]{64}$/
+
+// ── registry lookup + freshness rule ─────────────────────────────────────────
+
+export interface RegistryGateLite {
+  id: string
+  command: string
+  inputs: string[]
+}
+
+/** The script path in a command, or null. Works for `npx tsx script/x.ts`,
+ *  `bun run script/x.ts`, `npm run <alias>` (null), and args after the path. */
+export function scriptOfCommand(command: string): string | null {
+  const m = command.match(/script\/[A-Za-z0-9_./-]+\.(?:ts|mts|js|mjs)/)
+  return m ? m[0] : null
+}
+
+/** The registry gate a verifier command names. Command shapes differ between a
+ *  record (npx tsx / bun run) and the registry (npx tsx / bun run / npm run), so
+ *  the match is on the SCRIPT PATH, not on the full command string. */
+export function gateForVerifierCommand(
+  registry: { gates: RegistryGateLite[] },
+  verifierCommand: string,
+): RegistryGateLite | undefined {
+  const script = scriptOfCommand(verifierCommand)
+  if (!script) return undefined
+  return registry.gates.find((g) => g.command.includes(script))
+}
+
+/** The fingerprint for a gate record: its registry gate's inputs + command. */
+export function fingerprintForGate(gate: RegistryGateLite, root: string): InputFingerprint {
+  return inputFingerprintOf(gate.command, gate.inputs, root)
+}
+
+export type FreshnessVerdict =
+  | { fresh: true; basis: "input-fingerprint"; fingerprint: string }
+  | { fresh: false; basis: "input-fingerprint"; fingerprint: string; stored: string; gate: string }
+  | { fresh: null; basis: "no-fingerprint"; reason: string }
+
+/**
+ * The one freshness rule for an evidence record.
+ *
+ *   fresh:   record.inputFingerprint === recomputed fingerprint of the gate's
+ *            declared inputs (the bytes the gate read have not moved).
+ *   stale:   the fingerprint exists and differs (an input changed, or the gate
+ *            command changed) — re-run the gate through `evidence:update`.
+ *   null:    no fingerprint on the record yet (legacy record). The caller may
+ *            fall back to its old provenance rule; it is NOT fresh by default.
+ *
+ * `currentCommit` is deliberately not consulted: it is provenance, not a
+ * pass/fail input.
+ */
+export function classifyRecordFreshness(
+  record: Record<string, unknown>,
+  registry: { gates: RegistryGateLite[] },
+  root: string,
+): FreshnessVerdict {
+  const stored = record.inputFingerprint
+  const cmd = record.verifierCommand
+  if (typeof stored !== "string" || !INPUT_FINGERPRINT_HEX_64.test(stored)) {
+    return {
+      fresh: null,
+      basis: "no-fingerprint",
+      reason: typeof cmd === "string" ? `record for ${cmd} carries no inputFingerprint yet` : "record carries no verifierCommand",
+    }
+  }
+  if (typeof cmd !== "string") return { fresh: null, basis: "no-fingerprint", reason: "record carries no verifierCommand" }
+  const gate = gateForVerifierCommand(registry, cmd)
+  if (!gate) return { fresh: null, basis: "no-fingerprint", reason: `no registry gate for ${cmd}` }
+  const now = fingerprintForGate(gate, root)
+  if (now.inputFingerprint === stored) return { fresh: true, basis: "input-fingerprint", fingerprint: stored }
+  return { fresh: false, basis: "input-fingerprint", fingerprint: now.inputFingerprint, stored, gate: gate.id }
+}

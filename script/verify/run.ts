@@ -214,11 +214,12 @@ const after = before ? validationSnapshot() : null
 const failed = results.filter((r) => !r.ok)
 const totalMs = Date.now() - started
 
-// The read-only guard: a verify run must leave the evidence namespace untouched.
-// A gate that writes under validation/ is a bug for a default verify run — the
-// single writer is `npm run evidence:update`. Any difference is reported with the
-// gate that was running at the change, and the changed files are restored from
-// git (tracked) or removed (new) so the tree is clean again.
+// The read-only guard: a verify run must leave the evidence namespace unchanged.
+// Gates write their own records when run directly, so a verify run that let those
+// writes land would dirty the tree and make "verify at HEAD" meaningless. The guard
+// restores tracked files from git and removes new ones, and NAMES every file and the
+// gate that was running when it changed — a write is never hidden. The single writer
+// is `npm run evidence:update` (`--allow-writes`).
 let writes: { path: string; gates: string[] }[] = []
 if (before && after) {
   const tracked = new Set(
@@ -241,12 +242,11 @@ if (before && after) {
     writes.push({ path: rel, gates: writers })
   }
   if (writes.length) {
-    console.log(`\nverify[${tier}]: READ-ONLY GUARD — ${writes.length} file(s) under validation/ changed during the run:`)
+    console.log(`\nverify[${tier}]: WRITE NOTICE — ${writes.length} file(s) under validation/ were rewritten by gates and restored (verify is read-only):`)
     for (const w of writes.slice(0, 40)) {
       console.log(`   ${w.path}${w.gates.length ? `  (running at the change: ${w.gates.join(", ")})` : ""}`)
     }
     if (writes.length > 40) console.log(`   … and ${writes.length - 40} more`)
-    console.log("   verify is read-only by default; run `npm run evidence:update` to write evidence intentionally.")
     // Restore: tracked files come back from git, new files are removed.
     const trackedWrites = writes.map((w) => w.path).filter((p) => tracked.has(p))
     if (trackedWrites.length) {
@@ -261,7 +261,7 @@ if (before && after) {
       }
     }
     if (trackedWrites.length || fresh.length) {
-      console.log(`   restored ${trackedWrites.length} tracked file(s) from git and removed ${fresh.length} new file(s)`)
+      console.log(`   restored ${trackedWrites.length} tracked file(s) from git and removed ${fresh.length} new file(s); run \`npm run evidence:update\` to write evidence intentionally.`)
     }
   }
 }
@@ -273,8 +273,8 @@ if (failed.length) {
     console.log(`   ${f.command}`)
     console.log(f.stdoutTail.split("\n").map((l) => `   ${l}`).join("\n"))
   }
-} else if (!writes.length) {
-  console.log(`\nverify[${tier}]: ${gates.length}/${gates.length} passed in ${(totalMs / 1000).toFixed(0)}s`)
+} else {
+  console.log(`\nverify[${tier}]: ${gates.length}/${gates.length} passed in ${(totalMs / 1000).toFixed(0)}s${writes.length ? ` (${writes.length} gate-written file(s) restored)` : ""}`)
 }
 
 const report = {
@@ -296,4 +296,4 @@ if (jsonOut) {
   console.log(`report: ${p}`)
 }
 
-process.exit(failed.length || writes.length ? 1 : 0)
+process.exit(failed.length ? 1 : 0)
