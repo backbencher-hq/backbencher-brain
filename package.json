@@ -151,7 +151,8 @@
     "verify:release": "npx tsx script/verify/run.ts --tier release",
     "verify:corpus": "npx tsx script/verify/run.ts --tier corpus",
     "verify:all": "npx tsx script/verify/run.ts --tier release && npx tsx script/verify/run.ts --tier corpus",
-    "verify:changed": "npx tsx script/verify/run.ts --tier deep --changed"
+    "verify:changed": "npx tsx script/verify/run.ts --tier deep --changed",
+    "evidence:update": "npx tsx script/verify/evidence-update.ts"
   },
   "dependencies": {
     "@backbencher/brain": "^0.1.5",
