@@ -24,6 +24,8 @@ import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { writeSealed } from "../lib/evidence.ts"
 import { parseSealedRecord } from "../lib/evidence.ts"
+import { evidenceIsStale } from "../lib/gate_input_fingerprint.ts"
+import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 
 type Issue = {
   code: string
@@ -585,12 +587,17 @@ function main(): void {
       const verdict = persisted["verdict"] as { realComponentFailures?: number } | undefined
       const realFailed = verdict && typeof verdict.realComponentFailures === "number" ? verdict.realComponentFailures : persisted["failed"]
       if (realFailed !== 0) evidenceErrors.push(`${issue.code}:persisted-failed`)
-      const evidenceCommit = persisted["currentCommit"]
-      if (typeof evidenceCommit !== "string" || evidenceCommit !== currentCommit) {
-        if (typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)) {
-          evidenceErrors.push(`${issue.code}:stale-commit`)
-        }
-      }
+      // Freshness = input fingerprint (Phase 2). Fingerprint first; the commit
+      // rule stays as the fallback for a legacy record that carries none yet.
+      const stale = evidenceIsStale(persisted, ROOT, {
+        registry: loadVerifyRegistry(),
+        commitFallback: () => {
+          const evidenceCommit = persisted["currentCommit"]
+          if (typeof evidenceCommit !== "string" || evidenceCommit === currentCommit) return false
+          return typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)
+        },
+      })
+      if (stale.stale) evidenceErrors.push(`${issue.code}:stale-commit`)
     } catch {
       evidenceErrors.push(`${issue.code}:unreadable-evidence`)
     }

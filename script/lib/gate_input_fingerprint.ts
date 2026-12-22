@@ -30,6 +30,9 @@ import { createHash } from "node:crypto"
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 
+/** The repo root this module resolves relative to (overridable for a sandbox). */
+export const REPO_ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
+
 export const INPUT_FINGERPRINT_ALGORITHM =
   "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL"
 
@@ -95,8 +98,37 @@ export function resolveInputFiles(globs: readonly string[], root: string, maxFil
     }
   }
   if (magic.length) {
+    // Walk only the directories a glob can match. Walking the whole repo first
+    // exhausted the file cap on the big top-level trees (validation/ has 20k
+    // files) and returned zero for `src/**` — the resolver must be prefix-driven,
+    // never a full-repo walk with a cap.
+    const docRoots = new Set<string>()
+    for (let g of globs) {
+      if (!/[*?]/.test(g)) continue
+      // Strip the magic tail to find the literal directory prefix.
+      const segs = g.split("/")
+      const literal: string[] = []
+      for (const s of segs) {
+        if (/[*?]/.test(s)) break
+        literal.push(s)
+      }
+      if (literal[0] && /[*?]/.test(literal[0])) {
+        // glob starts with magic (e.g. `**/*.json`): walk from root
+        docRoots.add("")
+      } else {
+        docRoots.add(literal.join("/"))
+      }
+    }
     const entries: WalkEntry[] = []
-    walk(root, "", entries, maxFiles)
+    for (const dir of docRoots) {
+      const dabs = path.join(root, dir)
+      try {
+        if (!statSync(dabs).isDirectory()) continue
+      } catch {
+        continue
+      }
+      walk(root, dir, entries, maxFiles)
+    }
     for (const e of entries) {
       if (magic.some((re) => re.test(e.rel))) found.add(e.rel)
     }
@@ -165,9 +197,19 @@ export function gateForVerifierCommand(
   return registry.gates.find((g) => g.command.includes(script))
 }
 
+// A gate checks many records, all naming the same verifierCommand; hashing the
+// full input set per record would read the same bytes N times. One process run
+// sees one tree, so memoizing by (root, command, globs) is exact for the run.
+const fingerprintMemo = new Map<string, InputFingerprint>()
+
 /** The fingerprint for a gate record: its registry gate's inputs + command. */
 export function fingerprintForGate(gate: RegistryGateLite, root: string): InputFingerprint {
-  return inputFingerprintOf(gate.command, gate.inputs, root)
+  const key = `${root}\0${gate.command}\0${gate.inputs.join("\0")}`
+  const hit = fingerprintMemo.get(key)
+  if (hit) return hit
+  const fp = inputFingerprintOf(gate.command, gate.inputs, root)
+  fingerprintMemo.set(key, fp)
+  return fp
 }
 
 export type FreshnessVerdict =
@@ -258,4 +300,27 @@ export function provenanceCommits(records: EvidenceLike[]): Set<string> {
     if (typeof record.currentCommit === "string" && record.currentCommit.length > 0) out.add(record.currentCommit)
   }
   return out
+}
+
+/**
+ * The decision helper for a gate that checks whether a persisted record is
+ * stale. Fingerprint first; the old commit rule only for a legacy record that
+ * carries no fingerprint yet (so a tree mid-migration still audits honestly).
+ *
+ *   { stale: false, basis: "input-fingerprint" }  inputs unchanged → fresh
+ *   { stale: true,  basis: "input-fingerprint" }  an input (or the command) moved
+ *   { stale: <commit rule>, basis: "commit-fallback" }  legacy record, no fingerprint
+ */
+export function evidenceIsStale(
+  record: Record<string, unknown>,
+  root: string,
+  opts: {
+    registry: { gates: RegistryGateLite[] }
+    commitFallback: () => boolean
+  },
+): { stale: boolean; basis: "input-fingerprint" | "commit-fallback" } {
+  const v = classifyRecordFreshness(record, opts.registry, root)
+  if (v.fresh === true) return { stale: false, basis: "input-fingerprint" }
+  if (v.fresh === false) return { stale: true, basis: "input-fingerprint" }
+  return { stale: opts.commitFallback(), basis: "commit-fallback" }
 }

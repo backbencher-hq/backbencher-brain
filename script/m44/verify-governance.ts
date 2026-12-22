@@ -21,6 +21,8 @@ import { writeSealed } from "../lib/evidence.ts"
 import { parseSealedRecord } from "../lib/evidence.ts"
 import { projectLaneLedger } from "../m61/ledger_gate_wiring.ts"
 import type { ProjectableLedger } from "../m61/ledger_projection.ts"
+import { evidenceIsStale } from "../lib/gate_input_fingerprint.ts"
+import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
 const EVIDENCE_DIR = path.join(ROOT, "validation/m44/results")
@@ -275,12 +277,16 @@ for (const issue of ledger.issues) {
     // honest state unrecordable and leaves the closure precondition naming it
     // impossible to clear. Same rule as the m27/m28/m29/m42 gates.
     if (realFailed !== 0 && issue.status === "verified") evidenceErrors.push(`${issue.code}:persisted-failed`)
-    const evidenceCommit = persisted["currentCommit"]
-    if (typeof evidenceCommit !== "string" || evidenceCommit !== currentCommit) {
-      if (typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)) {
-        evidenceErrors.push(`${issue.code}:stale-commit`)
-      }
-    }
+    // Freshness = input fingerprint (Phase 2); commit rule is the legacy fallback.
+    const stale = evidenceIsStale(persisted, ROOT, {
+      registry: loadVerifyRegistry(),
+      commitFallback: () => {
+        const evidenceCommit = persisted["currentCommit"]
+        if (typeof evidenceCommit !== "string" || evidenceCommit === currentCommit) return false
+        return typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)
+      },
+    })
+    if (stale.stale) evidenceErrors.push(`${issue.code}:stale-commit`)
   } catch {
     evidenceErrors.push(`${issue.code}:unreadable-evidence`)
   }

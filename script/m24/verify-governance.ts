@@ -17,6 +17,8 @@ import path from "node:path"
 import { readEvidenceAllowingLegacy, writeSealed } from "../lib/evidence.ts"
 import { projectLaneLedger } from "../m61/ledger_gate_wiring.ts"
 import type { ProjectableLedger } from "../m61/ledger_projection.ts"
+import { evidenceIsStale } from "../lib/gate_input_fingerprint.ts"
+import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 
 type Issue = {
   code: string
@@ -455,17 +457,17 @@ function main(): void {
       // bar, which is how this lane's whole chain stalled. The same rule the
       // m27/m28/m29/m42/m44 gates carry.
       if (realFailed !== 0 && issue.status === "verified") evidenceErrors.push(`${issue.code}:persisted-failed`)
-      const evidenceCommit = persisted["currentCommit"]
-      if (typeof evidenceCommit !== "string" || evidenceCommit !== currentCommit) {
-        // Evidence records the commit at generation time; committing the
-        // evidence itself moves HEAD. Evidence stays fresh when no file
-        // RELEVANT to this issue changed since its commit — unrelated changes
-        // (other issues' components, other milestones' work, evidence
-        // artifacts) do not invalidate it.
-        if (typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)) {
-          evidenceErrors.push(`${issue.code}:stale-commit`)
-        }
-      }
+      // Freshness = input fingerprint (Phase 2). Fingerprint first; the commit
+      // rule stays as the fallback for a legacy record that carries none yet.
+      const stale = evidenceIsStale(persisted, ROOT, {
+        registry: loadVerifyRegistry(),
+        commitFallback: () => {
+          const evidenceCommit = persisted["currentCommit"]
+          if (typeof evidenceCommit !== "string" || evidenceCommit === currentCommit) return false
+          return typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)
+        },
+      })
+      if (stale.stale) evidenceErrors.push(`${issue.code}:stale-commit`)
     } catch {
       evidenceErrors.push(`${issue.code}:unreadable-evidence`)
     }

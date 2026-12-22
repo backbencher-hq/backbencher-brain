@@ -15,10 +15,10 @@
       "tier": "deep",
       "always": true,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-engine-dist-parity.ts"
+        "script/verify-engine-dist-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -29,9 +29,9 @@
       "tier": "deep",
       "always": true,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/lib/**"
+        "script/lib/**",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -42,9 +42,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -55,9 +58,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -68,9 +74,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -81,9 +90,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -94,9 +106,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -107,9 +122,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -120,9 +138,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -133,9 +154,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -146,9 +170,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -159,9 +186,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -172,9 +202,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -185,9 +218,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -198,9 +234,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -211,9 +250,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -224,9 +266,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -237,9 +282,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -250,9 +298,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -263,9 +314,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -276,9 +330,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -289,9 +346,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -302,9 +362,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -315,9 +378,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -328,9 +394,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -341,9 +410,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -354,9 +426,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -367,9 +442,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -380,9 +458,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -393,10 +474,10 @@
       "tier": "deep",
       "always": true,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-quality-gate.ts"
+        "script/verify-quality-gate.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -407,8 +488,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/verify-m10-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -419,10 +505,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m10-baseline.ts"
+        "script/verify-m10-baseline.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -433,8 +519,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/verify-evidence-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -445,10 +536,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-intelligence-consolidation.ts"
+        "script/verify-intelligence-consolidation.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -459,8 +550,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/verify-analysis-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -471,10 +567,11 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m10-benchmarks.ts"
+        "script/verify-m10-benchmarks.ts",
+        "src/**",
+        "benchmarks/**"
       ],
       "timeoutSec": 900
     },
@@ -485,10 +582,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-deletion-safety.ts"
+        "script/verify-deletion-safety.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -499,10 +596,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-contract-diff.ts"
+        "script/verify-contract-diff.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -513,10 +610,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-contract-authority.ts"
+        "script/m13/verify-contract-authority.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -527,10 +624,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-declared-dialect.ts"
+        "script/m13/verify-declared-dialect.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -541,10 +638,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-evidence.ts"
+        "script/m13/verify-evidence.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -555,10 +652,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-safety-primitives.ts"
+        "script/m13/verify-safety-primitives.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -569,10 +666,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-boundary.ts"
+        "script/m13/verify-edit-boundary.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -583,10 +680,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-rename.ts"
+        "script/m13/verify-edit-rename.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -597,10 +694,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-mask.ts"
+        "script/m13/verify-edit-mask.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -611,10 +708,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-body.ts"
+        "script/m13/verify-edit-body.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -625,10 +722,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-freshness.ts"
+        "script/m13/verify-edit-freshness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -639,10 +736,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-atomicity.ts"
+        "script/m13/verify-edit-atomicity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -653,10 +750,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-unit.ts"
+        "script/m13/verify-edit-unit.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -667,10 +764,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-integration.ts"
+        "script/m13/verify-edit-integration.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -681,10 +778,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-e2e.ts"
+        "script/m13/verify-edit-e2e.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -695,10 +792,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-corpus.ts"
+        "script/m13/verify-edit-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -709,10 +806,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-honesty.ts"
+        "script/m13/verify-edit-honesty.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -723,10 +820,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-edit-batch.ts"
+        "script/m13/verify-edit-batch.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -737,9 +834,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-edit-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -750,10 +850,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-search-e2e.ts"
+        "script/m13/verify-search-e2e.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -764,10 +864,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-search-corpus.ts"
+        "script/m13/verify-search-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -778,10 +878,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-search-honesty.ts"
+        "script/m13/verify-search-honesty.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -792,9 +892,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-search-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -805,10 +908,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-contract.ts"
+        "script/m13/verify-ask-contract.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -819,10 +922,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-provenance.ts"
+        "script/m13/verify-ask-provenance.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -833,10 +936,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-adversarial.ts"
+        "script/m13/verify-ask-adversarial.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -847,10 +950,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-integration.ts"
+        "script/m13/verify-ask-integration.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -861,10 +964,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-e2e-corpus.ts"
+        "script/m13/verify-ask-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -875,9 +978,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-ask-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -888,10 +994,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-ask-honesty.ts"
+        "script/m13/verify-ask-honesty.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -902,10 +1008,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-health-mutability.ts"
+        "script/m13/verify-health-mutability.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -916,10 +1022,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-health-verbose.ts"
+        "script/m13/verify-health-verbose.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -930,10 +1036,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-health-integrity.ts"
+        "script/m13/verify-health-integrity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -944,10 +1050,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m64/verify-actionability.ts"
+        "script/m64/verify-actionability.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -958,10 +1064,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-health-refresh.ts"
+        "script/m13/verify-health-refresh.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -972,10 +1078,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-health-e2e-corpus.ts"
+        "script/m13/verify-health-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -986,9 +1092,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-health-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -999,10 +1108,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-patterns-contract.ts"
+        "script/m13/verify-patterns-contract.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1013,10 +1122,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-patterns-rules.ts"
+        "script/m13/verify-patterns-rules.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1027,8 +1136,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-patterns-orphans.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -1039,10 +1153,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-patterns-e2e-corpus.ts"
+        "script/m13/verify-patterns-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1053,9 +1167,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-patterns-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1066,10 +1183,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-security-contract.ts"
+        "script/m13/verify-security-contract.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1080,10 +1197,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-security-handler.ts"
+        "script/m13/verify-security-handler.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1094,10 +1211,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-security-adversarial.ts"
+        "script/m13/verify-security-adversarial.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1108,9 +1225,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-security-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1121,10 +1241,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-contract.ts"
+        "script/m13/verify-visualize-contract.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1135,10 +1255,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-fidelity.ts"
+        "script/m13/verify-visualize-fidelity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1149,10 +1269,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-e2e-corpus.ts"
+        "script/m13/verify-visualize-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1163,9 +1283,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-visualize-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1176,10 +1299,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-options.ts"
+        "script/m13/verify-visualize-options.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1190,10 +1313,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-target-literals.ts"
+        "script/m13/verify-visualize-target-literals.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1204,10 +1327,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-views.ts"
+        "script/m13/verify-visualize-views.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1218,10 +1341,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-owner-fold.ts"
+        "script/m13/verify-visualize-owner-fold.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1232,10 +1355,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-visualize-honesty.ts"
+        "script/m13/verify-visualize-honesty.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1246,10 +1369,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-migrate-accuracy.ts"
+        "script/m13/verify-migrate-accuracy.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1260,10 +1383,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-migrate-e2e-corpus.ts"
+        "script/m13/verify-migrate-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1274,9 +1397,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-migrate-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1287,9 +1413,9 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/lib/**"
+        "script/lib/**",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1300,9 +1426,9 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/lib/**"
+        "script/lib/**",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1313,10 +1439,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-analyze-modes.ts"
+        "script/m13/verify-analyze-modes.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1327,10 +1453,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-analyze-handler.ts"
+        "script/m13/verify-analyze-handler.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1341,10 +1467,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m13/verify-analyze-e2e-corpus.ts"
+        "script/m13/verify-analyze-e2e-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1355,9 +1481,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-analyze-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1368,9 +1497,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-doc-facts.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1381,9 +1513,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-doc-modes.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1394,9 +1529,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-doc-e2e-corpus.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1407,9 +1545,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m13/verify-doc-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1420,10 +1561,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m10-final-audit.ts"
+        "script/verify-m10-final-audit.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1434,10 +1575,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m11-corpus.ts"
+        "script/verify-m11-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1448,10 +1589,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m11-differential-harness.ts"
+        "script/verify-m11-differential-harness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1462,10 +1603,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m11-parser-matrix.ts"
+        "script/verify-m11-parser-matrix.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1476,10 +1617,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m11-lifecycle.ts"
+        "script/verify-m11-lifecycle.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1490,10 +1631,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m14/verify-ruling-tables-registered.ts"
+        "script/m14/verify-ruling-tables-registered.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1504,9 +1645,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -1517,10 +1661,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m12/verify-regex-census.ts"
+        "script/m12/verify-regex-census.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1531,10 +1675,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-m12-final-audit.ts"
+        "script/verify-m12-final-audit.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1545,10 +1689,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-core.ts"
+        "script/verify-core.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1559,10 +1703,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-engine.ts"
+        "script/verify-engine.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1573,10 +1717,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-index.ts"
+        "script/verify-index.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1587,10 +1731,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-embed.ts"
+        "script/verify-embed.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1601,10 +1745,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-freshness.ts"
+        "script/verify-freshness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1615,10 +1759,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-schema.ts"
+        "script/verify-schema.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1629,10 +1773,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-tool-registry.ts"
+        "script/verify-tool-registry.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1643,10 +1787,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-public-surface.ts"
+        "script/verify-public-surface.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1657,9 +1801,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/verify-tool-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1670,10 +1817,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-tool-page-claims.ts"
+        "script/verify-tool-page-claims.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1684,9 +1831,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/verify-integration-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1697,10 +1847,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-integration-runtime.ts"
+        "script/verify-integration-runtime.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1711,10 +1861,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-module-boundaries.ts"
+        "script/verify-module-boundaries.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1725,10 +1875,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-search-modes.ts"
+        "script/verify-search-modes.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1739,10 +1889,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-semantic.ts"
+        "script/verify-semantic.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1753,10 +1903,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-graph.ts"
+        "script/verify-graph.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1767,10 +1917,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-analyze.ts"
+        "script/verify-analyze.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1781,10 +1931,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-patterns.ts"
+        "script/verify-patterns.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1795,10 +1945,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-security.ts"
+        "script/verify-security.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1809,10 +1959,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-tool-history.ts"
+        "script/verify-tool-history.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1823,10 +1973,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-test-intel.ts"
+        "script/verify-test-intel.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1837,10 +1987,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-test-quality.ts"
+        "script/verify-test-quality.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1851,10 +2001,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-analysis-history.ts"
+        "script/verify-analysis-history.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1865,10 +2015,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-edit.ts"
+        "script/verify-edit.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1879,10 +2029,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-health.ts"
+        "script/verify-health.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1893,9 +2043,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/verify-doc-design.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1906,9 +2059,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/verify-doc.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -1919,10 +2075,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-visualize-migrate.ts"
+        "script/verify-visualize-migrate.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1933,10 +2089,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-cli-surface.ts"
+        "script/verify-cli-surface.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1947,10 +2103,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-mcp.ts"
+        "script/verify-mcp.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1961,10 +2117,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/tools/verify-retired-mode-gates.ts"
+        "script/tools/verify-retired-mode-gates.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1975,10 +2131,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-contracts.ts"
+        "script/verify-contracts.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -1989,10 +2145,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/verify-mcp-e2e.ts"
+        "script/verify-mcp-e2e.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2003,10 +2159,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m12/verify-m12-surface.ts"
+        "script/m12/verify-m12-surface.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2017,10 +2173,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-contracts.ts"
+        "script/m15/verify-contracts.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2031,10 +2187,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-registry-handlers.ts"
+        "script/m15/verify-registry-handlers.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2045,10 +2201,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-safety-primitives.ts"
+        "script/m15/verify-safety-primitives.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2059,10 +2215,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-edit-classification.ts"
+        "script/m15/verify-edit-classification.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2073,10 +2229,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-edit-regex.ts"
+        "script/m15/verify-edit-regex.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2087,10 +2243,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-edit-mask.ts"
+        "script/m15/verify-edit-mask.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2101,10 +2257,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-edit-crossfile.ts"
+        "script/m15/verify-edit-crossfile.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2115,9 +2271,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-edit-e2e-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2128,10 +2287,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-search-complete.ts"
+        "script/m15/verify-search-complete.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2142,10 +2301,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-ask-deep.ts"
+        "script/m15/verify-ask-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2156,10 +2315,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-health-deep.ts"
+        "script/m15/verify-health-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2170,10 +2329,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-patterns-deep.ts"
+        "script/m15/verify-patterns-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2184,10 +2343,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-security-deep.ts"
+        "script/m15/verify-security-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2198,9 +2357,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-doc-deep.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2211,10 +2373,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-analyze-deep.ts"
+        "script/m15/verify-analyze-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2225,10 +2387,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m15/verify-visualize-migrate-deep.ts"
+        "script/m15/verify-visualize-migrate-deep.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2239,8 +2401,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m15/verify-matrix-coverage-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2251,10 +2418,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m16/verify-edit-real-repo.ts"
+        "script/m16/verify-edit-real-repo.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2265,10 +2432,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m16/verify-ask-stats.ts"
+        "script/m16/verify-ask-stats.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2279,10 +2446,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m16/verify-tool-runs.ts"
+        "script/m16/verify-tool-runs.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2293,9 +2460,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-docs-truth.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2306,10 +2476,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m16/verify-embedding-lifecycle.ts"
+        "script/m16/verify-embedding-lifecycle.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2320,8 +2490,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m16/verify-closure-gate.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2332,8 +2507,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m17/verify-closure-gate.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2344,10 +2524,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m17/verify-mutation.ts"
+        "script/m17/verify-mutation.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -2358,8 +2540,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m18/verify-closure-gate.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2370,10 +2557,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m18/verify-mutation.ts"
+        "script/m18/verify-mutation.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -2384,8 +2573,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-scale-bench.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2396,8 +2589,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-giant-aspnetcore.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2408,8 +2605,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-giant-intellij.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2420,8 +2621,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/rebuild-content-search-index.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2432,8 +2637,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-retrieval-scale.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2444,8 +2653,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-fallback-scale.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2456,8 +2669,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-bench-docs.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2468,8 +2685,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-closure-gate.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2480,8 +2702,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m19/verify-mutation.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2492,8 +2718,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2504,8 +2735,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-corpus-registry.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2516,10 +2751,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-migration-methodology.ts"
+        "script/m20/verify-migration-methodology.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2530,10 +2765,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-migration-mappings.ts"
+        "script/m20/verify-migration-mappings.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2544,10 +2779,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-migration-order.ts"
+        "script/m20/verify-migration-order.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2558,10 +2793,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-patterns-parameter-scan.ts"
+        "script/m20/verify-patterns-parameter-scan.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2572,8 +2807,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-patterns-orphan-semantics.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2584,10 +2824,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-patterns-pagination-history.ts"
+        "script/m20/verify-patterns-pagination-history.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2598,10 +2838,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-security-flow-boundary.ts"
+        "script/m20/verify-security-flow-boundary.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2612,10 +2852,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-security-adversarial.ts"
+        "script/m20/verify-security-adversarial.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2626,10 +2866,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-security-history.ts"
+        "script/m20/verify-security-history.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2640,9 +2880,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-doc-modes.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2653,9 +2896,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-doc-citations.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2666,9 +2912,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-doc-examples-diagrams.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2679,10 +2928,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m20/verify-cross-tool-parity.ts"
+        "script/m20/verify-cross-tool-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2693,8 +2942,12 @@
       "tier": "corpus",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m20/verify-real-repo-ledger.ts",
         "script/m19/**",
-        "validation/m19/**"
+        "script/m20/**",
+        "src/**"
       ],
       "timeoutSec": 1800
     },
@@ -2705,9 +2958,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2718,9 +2974,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2731,9 +2990,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2744,9 +3006,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2757,9 +3022,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2770,9 +3038,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2783,9 +3054,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2796,9 +3070,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2809,9 +3086,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2822,9 +3102,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "script/m14/**",
-        "src/ast/**",
-        "validation/m14/**"
+        "package.json",
+        "script/lib/**",
+        "src/**",
+        "grammars/**",
+        "docs/analyzers/**",
+        "script/m14/**"
       ],
       "timeoutSec": 900
     },
@@ -2835,8 +3118,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2847,10 +3135,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-gate-selftest.ts"
+        "script/m35/verify-gate-selftest.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -2861,10 +3151,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-freshness-core.ts"
+        "script/m35/verify-freshness-core.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2875,10 +3165,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-envelope-contract.ts"
+        "script/m35/verify-envelope-contract.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2889,9 +3179,11 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2902,10 +3194,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-s1-read-paths.ts"
+        "script/m35/verify-s1-read-paths.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2916,10 +3208,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-s2-derived.ts"
+        "script/m35/verify-s2-derived.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2930,10 +3222,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/verify-s3-graph-migrate.ts"
+        "script/m35/verify-s3-graph-migrate.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2944,10 +3236,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m35/staleness-corpus.ts"
+        "script/m35/staleness-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -2958,9 +3250,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-docs-staleness.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -2971,8 +3266,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m35/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2983,8 +3283,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -2995,10 +3300,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m30/verify-setup.ts"
+        "script/m30/verify-setup.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3009,10 +3314,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m30/verify-first-run-hook.ts"
+        "script/m30/verify-first-run-hook.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3023,10 +3328,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m30/verify-key-validation.ts"
+        "script/m30/verify-key-validation.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3037,10 +3342,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m30/verify-rate-limit.ts"
+        "script/m30/verify-rate-limit.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3051,9 +3356,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-honesty-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3064,8 +3372,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m30/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3076,8 +3389,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3088,10 +3406,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m32/verify-smoke.ts"
+        "script/m32/verify-smoke.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3102,10 +3420,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m32/verify-setup-show.ts"
+        "script/m32/verify-setup-show.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3116,9 +3434,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-doctor.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3129,9 +3450,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-doctor-fix.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3142,9 +3466,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-honesty-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3155,8 +3482,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m32/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3167,8 +3499,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3179,10 +3516,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m33/verify-version.ts"
+        "script/m33/verify-version.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3193,10 +3530,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m33/verify-unknown-command.ts"
+        "script/m33/verify-unknown-command.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3207,9 +3544,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-man-page.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3220,10 +3560,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m33/verify-help-parity.ts"
+        "script/m33/verify-help-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3234,9 +3574,12 @@
       "tier": "pr",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-honesty-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3247,8 +3590,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m33/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3259,8 +3607,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m34/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3271,10 +3624,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m34/verify-install-smoke.ts"
+        "script/m34/verify-install-smoke.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3285,10 +3638,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m34/verify-script-gate.ts"
+        "script/m34/verify-script-gate.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3299,8 +3652,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m34/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3311,8 +3669,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m36/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3323,10 +3686,10 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m36/verify-ci-repair.ts"
+        "script/m36/verify-ci-repair.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3337,10 +3700,10 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m36/verify-verify-fast.ts"
+        "script/m36/verify-verify-fast.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3351,8 +3714,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m36/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3363,8 +3731,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3375,10 +3748,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-gate-selftest.ts"
+        "script/m40/verify-gate-selftest.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -3389,10 +3764,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a1-post-entry.ts"
+        "script/m40/verify-a1-post-entry.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3403,10 +3778,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a2-bounded-post.ts"
+        "script/m40/verify-a2-bounded-post.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3417,10 +3792,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a3-write-parity.ts"
+        "script/m40/verify-a3-write-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3431,10 +3806,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/lifecycle-corpus.ts"
+        "script/m40/lifecycle-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3445,10 +3820,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a5-flag-semantics.ts"
+        "script/m40/verify-a5-flag-semantics.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3459,10 +3834,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a6-health-refresh.ts"
+        "script/m40/verify-a6-health-refresh.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3473,10 +3848,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-import-resolution.ts"
+        "script/m40/verify-import-resolution.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3487,10 +3862,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m65/verify-refresh-resolution.ts"
+        "script/m65/verify-refresh-resolution.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3501,10 +3876,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m65/verify-graph-blindspots.ts"
+        "script/m65/verify-graph-blindspots.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3515,10 +3890,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m65/verify-edge-kind-scoping.ts"
+        "script/m65/verify-edge-kind-scoping.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3529,10 +3904,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a7-cli-parity.ts"
+        "script/m40/verify-a7-cli-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3543,10 +3918,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a8-config.ts"
+        "script/m40/verify-a8-config.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3557,10 +3932,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m40/verify-a9-purge.ts"
+        "script/m40/verify-a9-purge.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3571,8 +3946,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m40/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3583,8 +3963,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3595,10 +3980,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-gate-selftest.ts"
+        "script/m43/verify-gate-selftest.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -3609,10 +3996,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-p1-index-lock.ts"
+        "script/m43/verify-p1-index-lock.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3623,10 +4010,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-a1-mcp-auto-refresh.ts"
+        "script/m43/verify-a1-mcp-auto-refresh.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3637,10 +4024,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-a2-cli-auto-refresh.ts"
+        "script/m43/verify-a2-cli-auto-refresh.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3651,10 +4038,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-a3-flag-semantics.ts"
+        "script/m43/verify-a3-flag-semantics.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3665,10 +4052,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-a4-corpus.ts"
+        "script/m43/verify-a4-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3679,10 +4066,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m43/verify-arbiter-typecheck.ts"
+        "script/m43/verify-arbiter-typecheck.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3693,8 +4080,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m43/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3705,8 +4097,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3717,8 +4114,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m25/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3729,8 +4131,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m26/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3741,10 +4148,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-positions.ts"
+        "script/m24/verify-positions.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3755,10 +4162,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-freshness.ts"
+        "script/m24/verify-freshness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3769,10 +4176,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-server.ts"
+        "script/m24/verify-server.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3783,10 +4190,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-hover.ts"
+        "script/m24/verify-hover.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3797,10 +4204,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-navigation.ts"
+        "script/m24/verify-navigation.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3811,10 +4218,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-symbols.ts"
+        "script/m24/verify-symbols.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3825,10 +4232,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-call-hierarchy.ts"
+        "script/m24/verify-call-hierarchy.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3839,10 +4246,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-harness.ts"
+        "script/m24/verify-harness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3853,9 +4260,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -3866,8 +4276,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3878,8 +4293,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m29/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3890,8 +4310,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m42/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3902,8 +4327,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m44/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3914,10 +4344,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m29/verify-wave-protocol.ts"
+        "script/m29/verify-wave-protocol.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3928,8 +4358,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m29/verify-precision-ledger.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3940,10 +4375,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m29/verify-precision-improvements.ts"
+        "script/m29/verify-precision-improvements.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3954,8 +4389,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m41/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3966,8 +4406,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -3978,10 +4423,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-p1-impact-unity.ts"
+        "script/m48/verify-p1-impact-unity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -3992,10 +4437,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-p2-honesty-fields.ts"
+        "script/m48/verify-p2-honesty-fields.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4006,10 +4451,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-p3-agreement.ts"
+        "script/m48/verify-p3-agreement.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4020,10 +4465,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-p4-param-matrix.ts"
+        "script/m48/verify-p4-param-matrix.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4034,10 +4479,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-c1-corpus.ts"
+        "script/m48/verify-c1-corpus.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4048,10 +4493,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-c2-edge-mutations.ts"
+        "script/m48/verify-c2-edge-mutations.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -4062,10 +4509,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/l1-hub-smoke.ts"
+        "script/m48/l1-hub-smoke.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4076,10 +4523,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m48/verify-l1-hub-guard.ts"
+        "script/m48/verify-l1-hub-guard.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4090,8 +4537,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m48/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4102,8 +4554,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4114,10 +4571,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m49/verify-r1-intake.ts"
+        "script/m49/verify-r1-intake.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4128,10 +4585,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m49/verify-r2-regex.ts"
+        "script/m49/verify-r2-regex.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4142,10 +4599,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m49/verify-clj-core-list.ts"
+        "script/m49/verify-clj-core-list.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4156,8 +4613,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4168,8 +4630,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-evidence-lineage.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4180,10 +4647,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m49/verify-script-integrity.ts"
+        "script/m49/verify-script-integrity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4194,8 +4661,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-census-lineage.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4206,8 +4678,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-evidence-identity.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4218,10 +4695,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m49/verify-family-parity.ts"
+        "script/m49/verify-family-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4232,8 +4709,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m49/verify-sweep-state-freeze.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4244,10 +4726,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m60/payload-matrix.ts"
+        "script/m60/payload-matrix.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4258,8 +4740,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m60/verify-family-closure-truth.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4270,10 +4757,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m60/verify-910-c-includes.ts"
+        "script/m60/verify-910-c-includes.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4284,10 +4771,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m60/verify-standing-rules.ts"
+        "script/m60/verify-standing-rules.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4298,10 +4785,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m59/verify-language-surface.ts"
+        "script/m59/verify-language-surface.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4312,8 +4799,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4324,10 +4816,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-gate-selftest.ts"
+        "script/m50/verify-gate-selftest.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -4338,10 +4832,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-planner-stats.ts"
+        "script/m50/verify-planner-stats.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4352,10 +4846,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a2-param-aliases.ts"
+        "script/m50/verify-a2-param-aliases.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4366,10 +4860,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-vector-blobs.ts"
+        "script/m50/verify-vector-blobs.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4380,10 +4874,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a2-bounded-work.ts"
+        "script/m50/verify-a2-bounded-work.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4394,10 +4888,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a2-test-sources.ts"
+        "script/m50/verify-a2-test-sources.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4408,10 +4902,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a3-guidance-truth.ts"
+        "script/m50/verify-a3-guidance-truth.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4422,10 +4916,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a4-adoption.ts"
+        "script/m50/verify-a4-adoption.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4436,10 +4930,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m50/verify-a5-verify-chain.ts"
+        "script/m50/verify-a5-verify-chain.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4450,9 +4944,9 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/lib/**"
+        "script/lib/**",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4463,8 +4957,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m50/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4475,8 +4974,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4487,10 +4991,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-gate-selftest.ts"
+        "script/m57/verify-gate-selftest.ts",
+        "src/**",
+        "script/**",
+        "docs/**"
       ],
       "timeoutSec": 900
     },
@@ -4501,10 +5007,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-t1-classifier.ts"
+        "script/m57/verify-t1-classifier.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4515,10 +5021,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-t2-consumers.ts"
+        "script/m57/verify-t2-consumers.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4529,10 +5035,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-t3-scope-all.ts"
+        "script/m57/verify-t3-scope-all.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4543,10 +5049,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-t4-corpus-identity.ts"
+        "script/m57/verify-t4-corpus-identity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4557,10 +5063,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m57/verify-t5-predicate-unity.ts"
+        "script/m57/verify-t5-predicate-unity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4571,8 +5077,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m57/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4583,10 +5094,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m44/verify-hub-list.ts"
+        "script/m44/verify-hub-list.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4597,8 +5108,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m45/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4609,10 +5125,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m45/verify-capture-harness.ts"
+        "script/m45/verify-capture-harness.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4623,10 +5139,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m45/verify-d1.ts"
+        "script/m45/verify-d1.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4637,8 +5153,13 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m56/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4649,8 +5170,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4661,10 +5187,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/verify-tiers.ts"
+        "script/m55/verify-tiers.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4675,10 +5201,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/verify-live-surface.ts"
+        "script/m55/verify-live-surface.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4689,8 +5215,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-seal-audit.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4701,10 +5232,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-sealing.ts"
+        "script/m61/verify-sealing.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4715,10 +5246,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-lock.ts"
+        "script/m61/verify-lock.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4729,10 +5260,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-reproducibility.ts"
+        "script/m61/verify-reproducibility.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4743,10 +5274,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-lint.ts"
+        "script/m61/verify-lint.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4757,10 +5288,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-claims.ts"
+        "script/m61/verify-claims.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4771,10 +5302,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m61/verify-extinction.ts"
+        "script/m61/verify-extinction.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4785,8 +5316,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4797,8 +5333,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4809,10 +5350,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m62/verify-address.ts"
+        "script/m62/verify-address.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4823,10 +5364,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m62/verify-consumers.ts"
+        "script/m62/verify-consumers.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4837,10 +5378,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m62/verify-arrival.ts"
+        "script/m62/verify-arrival.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4851,9 +5392,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -4864,8 +5408,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-governance.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4876,8 +5425,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-closure.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -4888,10 +5442,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-callsite-agreement.ts"
+        "script/m24/verify-callsite-agreement.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4902,10 +5456,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-position-arithmetic.ts"
+        "script/m24/verify-position-arithmetic.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4916,9 +5470,12 @@
       "tier": "deep",
       "always": false,
       "inputs": [
+        "package.json",
+        "script/lib/**",
+        "script/m24/verify-hover-docs.ts",
         "docs/**",
-        "script/tool-docs/**",
-        "src/mcp/tool-registry.ts"
+        "src/mcp/tool-registry.ts",
+        "script/m13/**"
       ],
       "timeoutSec": 900
     },
@@ -4929,10 +5486,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-usage-scope.ts"
+        "script/m24/verify-usage-scope.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4943,10 +5500,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m26/verify-external-arm-plan.ts"
+        "script/m26/verify-external-arm-plan.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4957,10 +5514,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m26/verify-hub-group-order.ts"
+        "script/m26/verify-hub-group-order.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4971,10 +5528,11 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/measure-surface-divergence.ts"
+        "script/m28/measure-surface-divergence.ts",
+        "src/**",
+        "benchmarks/**"
       ],
       "timeoutSec": 900
     },
@@ -4985,10 +5543,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/verify-surface-parity.ts"
+        "script/m28/verify-surface-parity.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -4999,10 +5557,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/verify-index-portability.ts"
+        "script/m28/verify-index-portability.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5013,10 +5571,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/verify-project-registry-honesty.ts"
+        "script/m28/verify-project-registry-honesty.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5027,10 +5585,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/verify-schema-repair.ts"
+        "script/m28/verify-schema-repair.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5041,10 +5599,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m28/verify-mcp-stdout.ts"
+        "script/m28/verify-mcp-stdout.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5055,8 +5613,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m55/verify-evidence-tree-clean.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -5067,10 +5630,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/verify-hover-coverage.ts"
+        "script/m55/verify-hover-coverage.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5081,10 +5644,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/verify-hover-coverage-redteam.ts"
+        "script/m55/verify-hover-coverage-redteam.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5095,10 +5658,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/verify-type-inference.ts"
+        "script/m55/verify-type-inference.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5109,10 +5672,11 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m55/measure-address-agreement.ts"
+        "script/m55/measure-address-agreement.ts",
+        "src/**",
+        "benchmarks/**"
       ],
       "timeoutSec": 900
     },
@@ -5123,8 +5687,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-orphan-gates.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -5135,8 +5704,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m62/verify-suite.mts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -5147,8 +5721,13 @@
       "tier": "release",
       "always": false,
       "inputs": [
-        "validation/**",
-        "script/**"
+        "package.json",
+        "script/lib/**",
+        "script/m61/verify-ledger-truth.ts",
+        "src/**",
+        "docs/**",
+        "validation/*/ledger.json",
+        "validation/*/results/manifest.json"
       ],
       "timeoutSec": 900
     },
@@ -5159,10 +5738,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m24/verify-real-index-positions.ts"
+        "script/m24/verify-real-index-positions.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5173,10 +5752,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m26/verify-inbound-basis.ts"
+        "script/m26/verify-inbound-basis.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5187,10 +5766,10 @@
       "tier": "deep",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
         "script/lib/**",
-        "script/m65/verify-vocabulary-drift.ts"
+        "script/m65/verify-vocabulary-drift.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5201,9 +5780,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/m15/verify-security-regressions.ts"
+        "script/lib/**",
+        "script/m15/verify-security-regressions.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     },
@@ -5214,9 +5794,10 @@
       "tier": "pr",
       "always": false,
       "inputs": [
-        "src/**",
         "package.json",
-        "script/m15/verify-security-precision.ts"
+        "script/lib/**",
+        "script/m15/verify-security-precision.ts",
+        "src/**"
       ],
       "timeoutSec": 900
     }
