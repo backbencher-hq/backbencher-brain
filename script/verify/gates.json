@@ -19,7 +19,8 @@
         "script/verify-engine-dist-parity.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "pre": true
     },
     {
       "id": "npm-run-build",
@@ -31,7 +32,8 @@
         "script/lib/**",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "pre": true
     },
     {
       "id": "audit/parse-integrity-selftest",

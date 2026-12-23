@@ -230,6 +230,21 @@ async function worker() {
 
 console.log(`verify[${tier}]: ${gates.length} gate(s), ${jobs} job(s)`)
 const before = allowWrites ? null : validationSnapshot()
+// PRE gates run FIRST, SEQUENTIALLY, in registry order: the build and the
+// dist-parity check are prerequisites — the parity check compares dist/ against
+// src/ and must not race the build that refreshes it.
+const preGates = gates.filter((g) => g.pre === true)
+const parallelGates = gates.filter((g) => g.pre !== true)
+for (const g of preGates) {
+  const res = runOne(g)
+  results.push(res)
+  const mark = res.ok ? "ok  " : res.timedOut ? "TIME" : "FAIL"
+  console.log(`  ${mark} ${g.id} (pre, ${((Date.now() - started) / 1000).toFixed(0)}s elapsed, ${(res.ms / 1000).toFixed(1)}s)`)
+}
+// The parallel phase iterates over the remaining gates only.
+const PRE_COUNT = preGates.length
+const originalGates = gates
+gates = parallelGates
 await Promise.all(Array.from({ length: Math.min(jobs, gates.length) }, () => worker()))
 const after = before ? validationSnapshot() : null
 
@@ -296,14 +311,14 @@ if (before && after) {
 }
 
 if (failed.length) {
-  console.log(`\nverify[${tier}]: ${gates.length - failed.length}/${gates.length} passed, ${failed.length} FAILED`)
+  console.log(`\nverify[${tier}]: ${originalGates.length - failed.length}/${originalGates.length} passed, ${failed.length} FAILED`)
   for (const f of failed) {
     console.log(`\n── FAIL ${f.id} (${f.timedOut ? "timeout" : `exit ${f.status}`}) ──`)
     console.log(`   ${f.command}`)
     console.log(f.stdoutTail.split("\n").map((l) => `   ${l}`).join("\n"))
   }
 } else {
-  console.log(`\nverify[${tier}]: ${gates.length}/${gates.length} passed in ${(totalMs / 1000).toFixed(0)}s${writes.length ? ` (${writes.length} gate-written file(s) restored)` : ""}`)
+  console.log(`\nverify[${tier}]: ${originalGates.length}/${originalGates.length} passed in ${(totalMs / 1000).toFixed(0)}s${writes.length ? ` (${writes.length} gate-written file(s) restored)` : ""}`)
 }
 
 const report = {
@@ -314,7 +329,7 @@ const report = {
   changedMode,
   readOnly: !allowWrites,
   validationWrites: writes.map((w) => w.path),
-  passed: gates.length - failed.length,
+  passed: originalGates.length - failed.length,
   failed: failed.length,
   gates: results.sort((a, b) => a.id.localeCompare(b.id)),
 }

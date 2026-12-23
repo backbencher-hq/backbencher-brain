@@ -24,6 +24,8 @@ export interface Gate {
   category: string
   tier: GateTier
   always?: boolean
+  /** Prerequisite: runs first, sequentially, before the parallel phase. */
+  pre?: boolean
   inputs: string[]
   timeoutSec?: number
   notes?: string
