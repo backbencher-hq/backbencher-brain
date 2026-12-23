@@ -20,6 +20,7 @@
 import { readFileSync, existsSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
+import { verifyChainFor } from "../../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../../..")
 const WAVE2_DIR = path.join(ROOT, "script/m31/wave2")
@@ -118,7 +119,10 @@ check("every wave-2 verifier is registered in gates-registry.json",
 const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts?: Record<string, string> }
 const docsVerify: string = pkg.scripts?.["docs:verify"] ?? ""
 check("docs:verify chains wave-2 governance", docsVerify.includes("script/m31/wave2/verify-governance.ts"))
-const verifyScript: string = pkg.scripts?.["verify"] ?? ""
+// The verify chain is the registry now (`package.json` verify names the
+// orchestrator); read it through the one reader so the wiring check keeps its
+// meaning.
+const verifyScript: string = verifyChainFor(ROOT)
 check("npm run verify runs docs:verify (wave-2 included transitively)", verifyScript.includes("npm run docs:verify"))
 
 // ── 5. Auto-pass audit of wave-2 verifiers ──
