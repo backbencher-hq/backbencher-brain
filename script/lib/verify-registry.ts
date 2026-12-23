@@ -75,11 +75,40 @@ export function loadVerifyRegistry(root: string = REPO_ROOT): GateRegistry {
   return raw
 }
 
-/** Every registry command, joined the way the old shell chain did. */
+/** Expand an npm/bun alias to the script commands it runs (one level, plus
+ *  transitively — a chain is a chain). Used by verifyChainFor so a gate that
+ *  is removed as a duplicate but still RUNS through `npm run docs:verify`
+ *  stays visible to the wiring assertions ("is gate X in the verify chain?"). */
+function expandAliases(commands: string[], root: string, depth = 0): string[] {
+  if (depth > 4) return commands
+  let scripts: Record<string, string> = {}
+  try {
+    scripts = (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { scripts?: Record<string, string> }).scripts ?? {}
+  } catch {
+    return commands
+  }
+  const out: string[] = []
+  for (const cmd of commands) {
+    out.push(cmd)
+    const m = cmd.match(/^(?:npm|bun) run ([a-z0-9:_-]+)\s*$/)
+    if (!m) continue
+    const name = m[1]!
+    if (name === "verify" || name === "verify:fast" || name === "verify:pr" || name === "verify:release" || name === "verify:corpus" || name === "verify:all") continue
+    const expanded = scripts[name]
+    if (typeof expanded !== "string" || expanded.length === 0) continue
+    const parts = expanded.split(" && ").map((s) => s.trim()).filter(Boolean)
+    out.push(...expandAliases(parts, root, depth + 1))
+  }
+  return out
+}
+
+/** Every registry command, joined the way the old shell chain did. npm/bun
+ *  aliases are EXPANDED in the returned text: a gate reached through
+ *  `npm run docs:verify` is still "in the verify chain" for the wiring
+ *  assertions that search this string. */
 export function verifyChainFor(root: string = REPO_ROOT): string {
-  return loadVerifyRegistry(root)
-    .gates.map((g) => g.command)
-    .join(" && ")
+  const commands = loadVerifyRegistry(root).gates.map((g) => g.command)
+  return expandAliases(commands, root).join(" && ")
 }
 
 /** The PR-tier command list (the CI bar). */

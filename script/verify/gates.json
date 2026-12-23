@@ -1687,21 +1687,6 @@
       "timeoutSec": 900
     },
     {
-      "id": "verify-tool-docs",
-      "command": "bun run script/verify-tool-docs.ts",
-      "category": "docs",
-      "tier": "deep",
-      "always": false,
-      "inputs": [
-        "script/lib/**",
-        "script/verify-tool-docs.ts",
-        "docs/**",
-        "src/mcp/tool-registry.ts",
-        "script/m13/**"
-      ],
-      "timeoutSec": 900
-    },
-    {
       "id": "verify-tool-page-claims",
       "command": "bun run script/verify-tool-page-claims.ts",
       "category": "behavior",
@@ -1711,21 +1696,6 @@
         "script/lib/**",
         "script/verify-tool-page-claims.ts",
         "src/**"
-      ],
-      "timeoutSec": 900
-    },
-    {
-      "id": "verify-integration-docs",
-      "command": "bun run script/verify-integration-docs.ts",
-      "category": "docs",
-      "tier": "deep",
-      "always": false,
-      "inputs": [
-        "script/lib/**",
-        "script/verify-integration-docs.ts",
-        "docs/**",
-        "src/mcp/tool-registry.ts",
-        "script/m13/**"
       ],
       "timeoutSec": 900
     },
