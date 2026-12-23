@@ -2878,7 +2878,7 @@
       "id": "audit/honesty",
       "command": "bun run audit:honesty",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -2887,7 +2887,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "evidence freshness is a release-time bookkeeping check (the m14 evidence corpus is regenerated at release); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m35/verify-governance",
@@ -3416,7 +3417,7 @@
       "id": "m40/verify-gate-selftest",
       "command": "bun run script/m40/verify-gate-selftest.ts",
       "category": "selftest",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -3426,7 +3427,8 @@
         "docs/**"
       ],
       "timeoutSec": 900,
-      "serial": true
+      "serial": true,
+      "notes": "gate-selftest mutation suite (evidence-side audit); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m40/verify-a1-post-entry",
@@ -3629,7 +3631,7 @@
       "id": "m43/verify-gate-selftest",
       "command": "bun run script/m43/verify-gate-selftest.ts",
       "category": "selftest",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -3639,7 +3641,8 @@
         "docs/**"
       ],
       "timeoutSec": 900,
-      "serial": true
+      "serial": true,
+      "notes": "gate-selftest mutation suite (evidence-side audit); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m43/verify-p1-index-lock",
@@ -4118,14 +4121,15 @@
       "id": "m48/verify-l1-hub-guard",
       "command": "bun run script/m48/verify-l1-hub-guard.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m48/verify-l1-hub-guard.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "commit-coordination bookkeeping (COORDINATION.md rows, commit pins); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m48/verify-closure",
@@ -4159,27 +4163,29 @@
       "id": "m49/verify-r1-intake",
       "command": "bun run script/m49/verify-r1-intake.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m49/verify-r1-intake.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "review-intake protocol bookkeeping (review folders, board rows); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m49/verify-r2-regex",
       "command": "bun run script/m49/verify-r2-regex.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m49/verify-r2-regex.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "regex-census policy bookkeeping (baseline/policy doc counts); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m49/verify-clj-core-list",
@@ -4226,14 +4232,15 @@
       "id": "m49/verify-script-integrity",
       "command": "bun run script/m49/verify-script-integrity.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m49/verify-script-integrity.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "meta check on the gate scripts themselves (the runner surface), not product behaviour; moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m49/verify-census-lineage",
@@ -4374,7 +4381,7 @@
       "id": "m50/verify-gate-selftest",
       "command": "bun run script/m50/verify-gate-selftest.ts",
       "category": "selftest",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -4384,7 +4391,8 @@
         "docs/**"
       ],
       "timeoutSec": 900,
-      "serial": true
+      "serial": true,
+      "notes": "gate-selftest mutation suite (evidence-side audit); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m50/verify-planner-stats",
@@ -4481,14 +4489,15 @@
       "id": "m50/verify-a5-verify-chain",
       "command": "bun run script/m50/verify-a5-verify-chain.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m50/verify-a5-verify-chain.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "verification-chain bookkeeping (the chain itself; temporarily corrupts the frozen baseline); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "BB-DATA-DIR-BB-DATA-DIR-PWD-bbdata-readonly-npx-tsx-validation-tools-bb-ask-work",
@@ -4603,14 +4612,15 @@
       "id": "m57/verify-t5-predicate-unity",
       "command": "bun run script/m57/verify-t5-predicate-unity.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m57/verify-t5-predicate-unity.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs a real indexed DB (BB_M57_REAL_DB=1); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m57/verify-closure",
@@ -4657,27 +4667,29 @@
       "id": "m45/verify-capture-harness",
       "command": "npx tsx script/m45/verify-capture-harness.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m45/verify-capture-harness.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "artifact-dependent (capture corpus / film frames); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m45/verify-d1",
       "command": "npx tsx script/m45/verify-d1.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m45/verify-d1.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "artifact-dependent (session films / raw capture records); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m56/verify-governance",
@@ -4724,14 +4736,15 @@
       "id": "m55/verify-live-surface",
       "command": "npx tsx script/m55/verify-live-surface.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m55/verify-live-surface.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs a live editor display (Xvfb frames), not runner-certifiable; moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m61/verify-seal-audit",
@@ -4790,40 +4803,43 @@
       "id": "m61/verify-lint",
       "command": "npx tsx script/m61/verify-lint.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m61/verify-lint.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "verifier lint over the evidence corpus (gate hygiene bookkeeping); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m61/verify-claims",
       "command": "npx tsx script/m61/verify-claims.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m61/verify-claims.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "claim/ledger bookkeeping (published numbers vs ledgers); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m61/verify-extinction",
       "command": "npx tsx script/m61/verify-extinction.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m61/verify-extinction.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "mutant-extinction bookkeeping over lane records; moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m61/verify-governance",
@@ -4939,14 +4955,15 @@
       "id": "m24/verify-callsite-agreement",
       "command": "npx tsx script/m24/verify-callsite-agreement.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m24/verify-callsite-agreement.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "measures a REAL index; with none it reports 0 rows (vacuous); moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m24/verify-position-arithmetic",
@@ -4993,14 +5010,15 @@
       "id": "m26/verify-external-arm-plan",
       "command": "npx tsx script/m26/verify-external-arm-plan.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m26/verify-external-arm-plan.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the pinned real-index brain.db of a specific project; moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m26/verify-hub-group-order",
@@ -5152,7 +5170,7 @@
       "id": "m55/measure-address-agreement",
       "command": "npx tsx script/m55/measure-address-agreement.ts",
       "category": "measure",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -5160,7 +5178,8 @@
         "src/**",
         "benchmarks/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "a measurement over a live index, not an invariant; moved by the verify redesign (deep = product truth)"
     },
     {
       "id": "m61/verify-orphan-gates",
