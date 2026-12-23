@@ -358,7 +358,16 @@ function extractInterfaceFields(src: string, iface: string): string[] {
 
 function onboardedLanguages(): string[] {
   if (!existsSync(FIXTURES)) fail("validation/m14/fixtures missing — cannot enumerate onboarded languages")
-  return readdirSync(FIXTURES).sort()
+  // `validation/m14/fixtures/` ALSO carries non-language work directories
+  // (index/, laptop-a/, overrides-guess-audit/, w1-clamp/) beside one dir per
+  // language. Treating every directory as a language made analyzerPathFor read
+  // a file that does not exist (ENOENT: real-index-analyzer.ts). A fixture dir
+  // is a language when an analyzer module for it exists (alias-aware).
+  const dirs = readdirSync(FIXTURES).sort()
+  const withAnalyzer = dirs.filter((d) => existsSync(path.join(ROOT, analyzerPathFor(d))))
+  const skipped = dirs.filter((d) => !withAnalyzer.includes(d))
+  if (skipped.length) console.log(`  ${skipped.length} fixture dir(s) are not languages (no analyzer): ${skipped.join(", ")}`)
+  return withAnalyzer
 }
 
   // The language->analyzer-module mapping lives in ONE exported table
