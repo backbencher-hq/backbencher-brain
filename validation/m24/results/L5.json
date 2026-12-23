@@ -40,12 +40,12 @@
     "the machine-readable absence reason is carried on the component result; src/lsp/server.ts (another lane) maps the wire response and currently returns a bare `null` / bare `[]` — the exact patch is reported",
     "the declared-absence and staleness vocabulary lives in src/lsp/symbols.ts (this lane owns both files); a dedicated src/lsp/declared_absence.ts owner would be the right home and is reported"
   ],
-  "inputFingerprint": "f32cde553e7de62e9e71606d828c13daa6c6f792ac68c965154fa86a695f196e",
+  "inputFingerprint": "3ffcf52bf2daa9031a176373680c6b0bf5e67d49f7c9a3e67a6231003fa32a86",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:01:02.264Z",
-    "contentSha256": "c2d28401a413e5ec9d5920e3934401e8c4106908ef005832057d40780e60b29f"
+    "sealedAt": "2026-12-23T00:11:20.966Z",
+    "contentSha256": "4edd6b28e91737fddca8e9b7c8daa6ea16e19dd089175785122640c59a6297de"
   }
 }

@@ -34,7 +34,7 @@
     "The command list pinned here is duplicated from src/cli/index.ts by hand; S4's parity gate derives the list from the built binary, so drift between page, help, and code fails at least one gate.",
     "npm-installed man availability depends on the user's MANPATH; the gate proves the page ships in the tarball and is wired via the man field."
   ],
-  "inputFingerprint": "fdd6a27e6981fcf39adcba0465f40073fd8ab4e3e9fffab923abb71bcb47b61c",
+  "inputFingerprint": "94e76d0d3e8261b6b3f40d37a15ba86fd63c3b9218f9d540d5bf6b0ddfc31d62",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1670
 }

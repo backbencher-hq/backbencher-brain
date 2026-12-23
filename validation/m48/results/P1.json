@@ -17,7 +17,7 @@
     "hint": "ambiguous member resolves through its owning declaration at the hinted file; unusable hint refused",
     "component": "empty relationshipTypes refused; scan ceiling => declared unknown; refused rule => failed, not zero"
   },
-  "inputFingerprint": "f9d52f24a99a6c00162c0d6dd5ed3fdf5135d481349771cc50f11691fcd396c6",
+  "inputFingerprint": "f427ea4148a4a053089aac79ef2819941a53d1694782074a7878a94f3968e4bb",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

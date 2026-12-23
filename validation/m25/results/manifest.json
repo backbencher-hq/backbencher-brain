@@ -26,7 +26,7 @@
       "code": "G1",
       "githubIssue": 498,
       "tool": "governance",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "M25 ledger, closure gate, verify wiring; standing M24 completion-bar re-audit; contract vocabulary lint over M25 artifacts",
       "acceptanceCriteria": [
         "ledger + gate + verify wiring as in M24.G1",
@@ -39,14 +39,14 @@
         "clean rerun recorded"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+        "status": "known-gap",
+        "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
         "verifierCommand": "npx tsx script/m25/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 86,
-        "failed": 0,
+        "passed": 85,
+        "failed": 1,
         "negativeCases": 21,
-        "blockedReason": "1 check(s) failed: G1: M24 bar — ledger closed with all 11 issues verified (mechanical) — the relevant tree was clean at measure time"
+        "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit — the relevant tree was clean at measure time"
       }
     },
     {
@@ -389,7 +389,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:19.126Z",
-    "contentSha256": "fad9f06129dea51436d1746f1edb623c8bd9da1097140639698272ed93b0931a"
+    "sealedAt": "2026-12-23T00:09:57.213Z",
+    "contentSha256": "284f7244fb17194178a8ce7188b1b68fb0424e2c1bbe879ac24975dbec755783"
   }
 }

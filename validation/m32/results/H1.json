@@ -36,7 +36,7 @@
     "Banned-vocabulary lint is scoped to M32-relevant lines (setup/doctor/embedding claims), not the whole README — pre-existing governance quotes elsewhere are outside M32's claim surface.",
     "Binary cross-check asserts output shape (headers, findings, precedence line) on a fresh fixture; full output-text equality is covered by S1/S2/S3 verifiers."
   ],
-  "inputFingerprint": "058edcff7b841e6a4a536ebddc61079e584e03feb493843c2d554d955e8cbeb4",
+  "inputFingerprint": "308d9a6eebdcd8e9ec283deeeca5dfc2ec3c217fbd1852e6524650f8b8fdd753",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1670
 }

@@ -16,7 +16,7 @@
   "limitations": [
     "Fixture-level transport parity and read-only proof; real-repository parity is owned by M20.X2."
   ],
-  "inputFingerprint": "6fc161e5fd0d9f39a0b09a5031c0cd03300697a1fa7e5664e38b3501fdf44a72",
+  "inputFingerprint": "94be034e115271a10710bd565243961d615b22f92bd61da0977bb6734b8c4ceb",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

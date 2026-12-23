@@ -46,7 +46,7 @@
     "Typographic symbols (— ✓ ✗ … ⚠ →) are script-neutral and allowed by design; M33.S4 remains the per-string English gate on help surfaces.",
     "Gate C scans the enumerated CLI surfaces; a new command's help is covered only once added to the surface list (M33.S4 parity gate flags undeclared commands, which closes that gap)."
   ],
-  "inputFingerprint": "480344d0ce59fdcf03b42cd37b28593cefd1200325aeec16ab45dcb95458726a",
+  "inputFingerprint": "8bb009e5ccf5485d5fc6414dad8af78881aa9d313a9c8885d9391f67c4b96a53",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

@@ -9,7 +9,7 @@
   "failed": 0,
   "negativeCases": 5,
   "negativesDescription": "no-auto-refresh-not-refresh, parity-no-stale, disabled-not-refresh, disabled-differs-from-control, status-never-reindexes",
-  "inputFingerprint": "a57df0fb9f4a0698b7bdcb7a9193d67a682062a19d349f0e6064206c1abe8f78",
+  "inputFingerprint": "b28dce7219c229c454080f0051eb21407c510083db55a7274d72fe1fb7a624c6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

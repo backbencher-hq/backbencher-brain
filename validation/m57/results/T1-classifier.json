@@ -12,7 +12,7 @@
   },
   "verifierCommand": "npx tsx script/m57/verify-t1-classifier.ts",
   "status": "known-gap",
-  "inputFingerprint": "89e05e4d9a22e2c36332be763d8dc422bcaa88fccabc6a33859b9085a65e36c8",
+  "inputFingerprint": "ebe170968a460605432b10a9dc21509a0bd7cfba90bfaa8f04159ae8ba3f2ad4",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

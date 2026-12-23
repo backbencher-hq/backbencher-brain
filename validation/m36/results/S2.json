@@ -40,7 +40,7 @@
     "Runner certification (fresh-HOME) was empirical at S2 build time; a future runner-image change that breaks a gate will surface as a red CI verify job, not a silent pass.",
     "The build job check asserts byte-structure (steps, order, matrix, cache), not raw bytes; any real edit to the build job changes one of the asserted facts."
   ],
-  "inputFingerprint": "1455cf6341710687ee0adca000b43a96a8e4f019fb1182cf66c8482f55a7cf13",
+  "inputFingerprint": "9f051b48e20f02eca249995dbbd871798d3f96be74e8d0789738affc77f1297f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

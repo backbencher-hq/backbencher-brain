@@ -21,5 +21,8 @@
     "Closure audit reads machine-emitted evidence and the ledger; it does not re-run the six verifiers (those are gated separately in npm run verify and re-run at closure).",
     "Evidence-freshness check requires the evidence commit to equal HEAD at audit time; after this evidence file is committed the recorded commit is the functional-code HEAD, matching the house pattern.",
     "Live-key validation (S3) is evidence-recorded as verified at the last gated run; a live re-run requires BB_M30_LIVE_KEYS=1 + keys in env."
-  ]
+  ],
+  "inputFingerprint": "e4ad3e8c829dc7386847a32cdf14313ca55b8b888cbd1508ce5b011a99c66549",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1989
 }

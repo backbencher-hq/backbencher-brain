@@ -31,20 +31,20 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
+        "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
         "verifierCommand": "npx tsx script/m29/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 67,
-        "failed": 2,
+        "passed": 66,
+        "failed": 3,
         "negativeCases": 10,
-        "blockedReason": "2 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned) — the relevant tree was clean at measure time"
+        "blockedReason": "3 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned); G1: every non-planned ledger item has matching persisted evidence at the current commit — relevant uncommitted files at measure time: script/m29/verify-governance.ts"
       }
     },
     {
       "code": "R1",
       "githubIssue": 536,
       "tool": "wave-protocol",
-      "status": "known-gap",
+      "status": "verified",
       "scope": "Document and mechanize the onboarding protocol: analyzer #419 conformance -> position gate -> freshness gate -> IDE fixtures -> mutants -> latency budget -> claim-level assignment. One command runs the full checklist for a candidate language (contract §9 binding enforced mechanically: IDE claim level <= analyzer evidence level).",
       "acceptanceCriteria": [
         "Wave gate runner script; per-step pass/fail output",
@@ -57,12 +57,12 @@
         "Limitations declared"
       ],
       "evidence": {
-        "status": "known-gap",
-        "currentCommit": "22395ee0e2277482c48a8ad842c0727d8a177262",
+        "status": "verified",
+        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
         "verifierCommand": "npx tsx script/m29/verify-wave-protocol.ts",
         "evidenceFile": "R1.json",
-        "passed": 33,
-        "failed": 3,
+        "passed": 36,
+        "failed": 0,
         "mutantsCaught": 7,
         "mutantsTotal": 7,
         "blockedReason": "S5 (per-language server leg) and S6 (in-editor leg) are R2 execution work; in the dry-run they are declared blockers that cap at I1."
@@ -72,7 +72,7 @@
       "code": "R2",
       "githubIssue": 537,
       "tool": "wave-1-execution",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "Execute R1 for the next language(s) chosen by the #419 ledger at execution time (candidates: javascript INVENTORY-DONE, vue NOT-STARTED; actual set owner-approved). End-to-end: gates, fixtures, mutants, budgets, claim levels, IDE matrix updated.",
       "acceptanceCriteria": [
         "Wave gate green for the onboarded language(s)",
@@ -85,12 +85,12 @@
         "Owner spot-check scheduled"
       ],
       "evidence": {
-        "status": "verified",
-        "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
+        "status": "known-gap",
+        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
         "verifierCommand": "npx tsx script/m29/verify-wave-execution.ts",
         "evidenceFile": "R2.json",
-        "passed": 430,
-        "failed": 0,
+        "passed": 429,
+        "failed": 1,
         "mutantsCaught": 9,
         "mutantsTotal": 9,
         "approvalRecord": "validation/m29/results/wave-1-approval.json",
@@ -124,12 +124,12 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
+        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
         "verifierCommand": "npx tsx script/m29/verify-giant-repo.ts",
         "evidenceFile": "R3-verify.json",
         "passed": 24,
         "failed": 3,
-        "blockedReason": "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD 42cc7918",
+        "blockedReason": "R2: evidence commit is an ancestor of HEAD: e2abf6f5 vs HEAD 6d4c5198",
         "negativeCases": 6
       }
     },
@@ -151,7 +151,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "22395ee0e2277482c48a8ad842c0727d8a177262",
+        "currentCommit": "3f67f9927e3ce3d7599e60a86d1b15eaedaa3f77",
         "verifierCommand": "npx tsx script/m29/verify-precision-ledger.ts",
         "evidenceFile": "R4-verify.json",
         "passed": 22,
@@ -181,7 +181,7 @@
       ],
       "evidence": {
         "status": "verified",
-        "currentCommit": "42cc7918077b1b8136770786e5f76e3318d6bf40",
+        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
         "verifierCommand": "npx tsx script/m29/verify-precision-improvements.ts",
         "evidenceFile": "R5-verify.json",
         "passed": 20,
@@ -283,7 +283,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.452Z",
-    "contentSha256": "f69f1b4246139dbb9a8b4b280d441214d5d5d4a487ea764d40d755bdd13e4fb8"
+    "sealedAt": "2026-12-23T00:09:59.481Z",
+    "contentSha256": "dfe9a211cc69ca1135f7f1adcb0f2153ed722171604b2baa8eda14ad0d31dcbf"
   }
 }

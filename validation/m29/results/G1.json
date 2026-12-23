@@ -4,14 +4,16 @@
   "milestone": "M29",
   "status": "known-gap",
   "checks": 76,
-  "passed": 74,
-  "failed": 2,
+  "passed": 73,
+  "failed": 3,
   "negativeCases": 10,
-  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
-  "workingTreeRelevantChanges": [],
+  "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
+  "workingTreeRelevantChanges": [
+    "script/m29/verify-governance.ts"
+  ],
   "verifierCommand": "npx tsx script/m29/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-21T07:38:38.085Z",
+  "generatedAt": "2026-12-23T00:09:59.191Z",
   "ledger": "validation/m29/results/manifest.json",
   "m28Bar": {
     "ledgerStatus": "open",
@@ -21,13 +23,13 @@
     "This gate validates governance metadata, mutation response, and the M28 bar; it does not verify the wave protocol, giant-repo budgets, or the precision ledger.",
     "A run with relevant uncommitted M29 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
-  "blockedReason": "2 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned) - the relevant tree was clean at measure time",
+  "blockedReason": "3 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned); G1: every non-planned ledger item has matching persisted evidence at the current commit - relevant uncommitted files at measure time: script/m29/verify-governance.ts",
+  "inputFingerprint": "dd0440c2c1c33a4f59d3e88af1b4996b36d5545e0fc7ca35c1c7d813b6cd8adc",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1989,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:48.583Z",
-    "contentSha256": "32721a94e9c8d026d143d0246a7d0a69304d8ee01f96362de602f095d392a357"
-  },
-  "inputFingerprint": "6fc69fc1b9ae6e5212992fdcb26e9996e23dcb5f72276bac666f5ad0da042fac",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+    "sealedAt": "2026-12-23T00:11:22.517Z",
+    "contentSha256": "bf2d32b900d183d8eb1a13f0dd7d10bbe4df66e7d1e91ac632ecc76eec63f84f"
+  }
 }

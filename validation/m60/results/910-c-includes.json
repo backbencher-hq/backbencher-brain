@@ -45,7 +45,7 @@
     "brain_import.is_external now carries the analyzer's classification; a dependency the analyzer does not classify stays 0 (unknown is not external).",
     "Pool discovery was observed coming back short once in ~6 runs (the two .ts files missing while the .c files indexed), which is a harness fault and is re-driven up to 3 times by index(); the root cause is not established."
   ],
-  "inputFingerprint": "a629abb62a38f3f7e67a1d16e061b23114abd77470fad2398af8df41cd5cef68",
+  "inputFingerprint": "a94da28e147b013fa57613fb0f4558f1da77c0c524aa688ae004c283ac97b717",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

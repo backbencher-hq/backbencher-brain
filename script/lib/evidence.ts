@@ -65,7 +65,7 @@ export function stampInputFingerprint<T extends Record<string, unknown>>(record:
   if (!registry) return record
   let fp = fingerprintCache.get(cmd)
   if (fp === undefined) {
-    const gate = gateForVerifierCommand(registry, cmd)
+    const gate = gateForVerifierCommand(registry, cmd, REPO_ROOT)
     try {
       fp = gate ? fingerprintForGate(gate, REPO_ROOT) : null
     } catch {

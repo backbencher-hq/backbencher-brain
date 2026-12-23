@@ -14,7 +14,7 @@
   ],
   "verifierCommand": "npx tsx script/m50/verify-vector-blobs.ts",
   "status": "verified",
-  "inputFingerprint": "2b8d26776fc99b1dc4bd6b8938b14cb806313f87cd09a0926d4ebd76705f50cd",
+  "inputFingerprint": "8974322b8542fd90cc4923f3cd9f0c4c7b5bd38ed9898a06fbc1c030d8b25d23",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

@@ -29,7 +29,7 @@
     "selftest: status verified — blocked",
     "selftest: every non-infra gate has a proven mutation — A2"
   ],
-  "inputFingerprint": "4afb7e5e5e393ced8797eba90b5ced31907c4034b246fa2f7545a378612b2d64",
+  "inputFingerprint": "c9d0eca30bfb0151ba75250303f40508d738a62a1813ed41c4c00db93e6e3035",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+  "inputFingerprintCovers": 1989
 }

@@ -64,7 +64,7 @@
     "Live-call budget is 1 request per provider per run; free-tier rate limits are respected and 429 soft-pass is accepted as a valid outcome.",
     "Network-error mapping is tested against a closed local port, not real internet failures."
   ],
-  "inputFingerprint": "95a37cc920dd5b0d431d754324998f728ae4049a6fdee9636367b56504bf7c10",
+  "inputFingerprint": "82d8b2995fb3652398fbba810a639d7c8e3a10187cd3b4205b737facc18043a3",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

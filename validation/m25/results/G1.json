@@ -2,16 +2,16 @@
   "issue": "M25.G1",
   "code": "G1",
   "milestone": "M25",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 92,
-  "passed": 92,
-  "failed": 0,
+  "passed": 91,
+  "failed": 1,
   "negativeCases": 21,
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m25/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-21T09:20:49.774Z",
+  "generatedAt": "2026-12-23T00:09:56.909Z",
   "ledger": "validation/m25/results/manifest.json",
   "m24Bar": {
     "ledgerStatus": "closed",
@@ -21,12 +21,13 @@
     "This gate validates governance metadata, mutation response, and the M24 bar; it does not verify extension features.",
     "A run with relevant uncommitted M25 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
+  "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit - the relevant tree was clean at measure time",
+  "inputFingerprint": "1d81160c5ffdbcc52c5a21433312a737d02d9360b7a773c4ac3eae1a0a347409",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1989,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.963Z",
-    "contentSha256": "a183f28e1358a0d107842f46a15abd525e9fe9b850ccdff402c4035e637bc5fe"
-  },
-  "inputFingerprint": "1c9f6160128291cb91839b055f38ab4bcd42940eb9079dcf2795dc17bf935bfe",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+    "sealedAt": "2026-12-23T00:11:21.868Z",
+    "contentSha256": "74f0f165294b84eeff09843540a4ce67ca86d57bfc4db8cb4ec352fe8b5e337a"
+  }
 }

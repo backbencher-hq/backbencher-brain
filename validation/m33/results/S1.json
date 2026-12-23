@@ -30,7 +30,7 @@
     "Mutant probes run the mutated component in a child process (npx tsx); a broken tsx runtime would surface as survivor, not as a false pass.",
     "Version parity is pinned to package.json's version field; publishing without a version bump keeps the three forms consistent by construction."
   ],
-  "inputFingerprint": "4d0e87574c2b5c3a4a8178551cb05ecd2536082263df8849f04ebd69c3c8e210",
+  "inputFingerprint": "9882eb569ff57c88473a1b66ba415d6c21e00a6b28f5e674be87d47e171aeb95",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

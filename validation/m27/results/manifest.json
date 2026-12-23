@@ -30,13 +30,13 @@
       ],
       "evidence": {
         "status": "known-gap",
-        "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+        "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
         "verifierCommand": "npx tsx script/m27/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 70,
-        "failed": 1,
+        "passed": 69,
+        "failed": 2,
         "negativeCases": 11,
-        "blockedReason": "not verified at 6d4c5198577fe682fcd7bb5356c27c19c7f860d1: G1: M26 bar — ledger closed with all issues verified (mechanical)"
+        "blockedReason": "not verified at f115fc4ab4eb40a7362731869637df28ada7cdfb: G1: M26 bar — ledger closed with all issues verified (mechanical) ; G1: M26 bar — M26 governance gate exits 0 at HEAD (spawned)"
       }
     },
     {
@@ -203,8 +203,8 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.544Z",
-    "contentSha256": "b6f7492de5bb83ccde28da1b6f7c59dac10596340a85f1b9a9bb1ba0256c2e5f"
+    "sealedAt": "2026-12-23T00:09:58.199Z",
+    "contentSha256": "f73a5360075bf9c2a0277c6a624603de849cf9540fb8bfd9450691a2f335afa5"
   },
-  "updatedAt": "2026-12-21T08:43:59.358Z"
+  "updatedAt": "2026-12-23T00:09:58.199Z"
 }

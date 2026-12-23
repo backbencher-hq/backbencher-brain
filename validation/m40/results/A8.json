@@ -15,7 +15,7 @@
     "nothing: defaults, configured=false",
     "model-only: configured=false (base-url required)"
   ],
-  "inputFingerprint": "06e7ebb349c4f58352203a49d05e925ae417c8608dda9e92ed32147623246172",
+  "inputFingerprint": "4cce8374bdb5a8f98b3092d118c71c16510020d0f3cad66542a975db2783eafa",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

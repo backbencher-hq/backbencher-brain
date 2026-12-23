@@ -11,7 +11,7 @@
   "status": "known-gap",
   "method": "generation/idempotence/check-semantics/ghost-scan over the real onboard module + the real CLI, with four mutations (ghost injected, row deleted, predicate falsifiability, retired-name discipline)",
   "registryTools": 16,
-  "inputFingerprint": "4fea4dca1b9f03f571f80b6695f73c98116ff69fa3b6230d36e867f74d529f8c",
+  "inputFingerprint": "d4df4091d44d38506e9f4788ff71ea4f865b2692dca7c932111ff82a10e2108b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424
 }

@@ -4,27 +4,27 @@
   "milestone": "M27",
   "status": "known-gap",
   "checks": 71,
-  "passed": 70,
-  "failed": 1,
+  "passed": 69,
+  "failed": 2,
   "negativeCases": 11,
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m27/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-21T08:43:59.347Z",
+  "generatedAt": "2026-12-23T00:09:58.185Z",
   "ledger": "validation/m27/results/manifest.json",
   "m26Bar": {
     "ledgerStatus": "open",
-    "m26GateExit": 0
+    "m26GateExit": 1
   },
-  "blockedReason": "not verified at 6d4c5198577fe682fcd7bb5356c27c19c7f860d1: G1: M26 bar — ledger closed with all issues verified (mechanical)",
+  "blockedReason": "not verified at f115fc4ab4eb40a7362731869637df28ada7cdfb: G1: M26 bar — ledger closed with all issues verified (mechanical) ; G1: M26 bar — M26 governance gate exits 0 at HEAD (spawned)",
   "limitations": [
     "This gate validates governance metadata, mutation response, and the M26 bar; it does not verify editor adapters.",
     "A run with relevant uncommitted M27 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.546Z",
-    "contentSha256": "5975d1aa16020b2a57b3fb26817c7eb6b35f510613eccd0b22b2337828db65d4"
+    "sealedAt": "2026-12-23T00:09:58.188Z",
+    "contentSha256": "c7fdc74b99875ef9cf4058e6f7a195adc54e80db863626cb9068507bf13473ba"
   }
 }

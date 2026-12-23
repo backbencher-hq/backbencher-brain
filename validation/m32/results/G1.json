@@ -20,7 +20,7 @@
     "Banned-vocabulary lint covers M32 docs and the ledger, not arbitrary source comments.",
     "GitHub issue numbers are enforced exactly (milestone 32, issues 561–567); refiling on GitHub requires updating REAL_ISSUE_NUMBERS and the ledger together."
   ],
-  "inputFingerprint": "44870deef1c7d2fb950b6e356e58650ce9746eea60be82e39f08d21f1449469a",
+  "inputFingerprint": "55b8349517bed4f32084303644ff3994dacc124c3dd92fa7ddb5463345d2c28b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+  "inputFingerprintCovers": 1989
 }

@@ -10,12 +10,12 @@
   "negativeCases": 7,
   "failures": [],
   "registryToolCount": 16,
-  "inputFingerprint": "32d9f4c193911a11f7f24949d81f0c473e7a9b3ebe5df62281c69de3f436e77a",
+  "inputFingerprint": "1f949bd48df65044a52083feaf41fce9b0b34206ad56a32337ed0c5d0a7454f8",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018,
+  "inputFingerprintCovers": 1989,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:57:14.180Z",
-    "contentSha256": "830ee89294dc9fad9ea21088cdb85571650bd155537505454b1723376319f90e"
+    "sealedAt": "2026-12-23T00:11:33.906Z",
+    "contentSha256": "6966f16a9793e5f6643deba803f14537d67b0e584cf65bc13aaa704112bb9a53"
   }
 }

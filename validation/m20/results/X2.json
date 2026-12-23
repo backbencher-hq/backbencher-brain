@@ -53,7 +53,7 @@
     "Wall-clock measurements are environment-dependent (concurrent co-agent indexing may inflate times); they prove completion and scale, not a performance guarantee.",
     "Corpus coverage is limited to the repositories present on this machine at run time."
   ],
-  "inputFingerprint": "5af75a588f749001340207738f803dda7bac9612ff4fb1353c626e14f4736dc3",
+  "inputFingerprint": "c9b5e5ba544f5e2efb3c7a9cd38b22980a661fb2e0f8898e4d4f6b0cc8f2071c",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 456
 }

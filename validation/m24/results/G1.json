@@ -7,22 +7,22 @@
   "passed": 30,
   "failed": 0,
   "negativeCases": 11,
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "npx tsx script/m24/verify-governance.ts",
   "evidenceFile": "G1.json",
-  "generatedAt": "2026-12-21T09:20:49.711Z",
+  "generatedAt": "2026-12-23T00:09:56.043Z",
   "ledger": "validation/m24/results/manifest.json",
   "limitations": [
     "This gate validates governance metadata and mutation response; it does not verify LSP feature implementations.",
     "A run with relevant uncommitted M24 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
+  "inputFingerprint": "e67b43c5498974305c637bcfd0c955e5433211f9fc26e7b8f636827add6d898c",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1989,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:46.826Z",
-    "contentSha256": "1ded4b7d1b2433043282a318a2658addd7c1765aa136179a3ba727c67b4c79f4"
-  },
-  "inputFingerprint": "be79baeeefdb3894f200d4f0e57a48a3afa0171d36ae2fab154a3481c1fb2bf4",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+    "sealedAt": "2026-12-23T00:11:20.541Z",
+    "contentSha256": "7b85606518f2b5d6381c02a24b1b6b472c1c0939bb46d31b7da8836cfc0db760"
+  }
 }

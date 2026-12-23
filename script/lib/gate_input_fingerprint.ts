@@ -187,14 +187,32 @@ export function scriptOfCommand(command: string): string | null {
 
 /** The registry gate a verifier command names. Command shapes differ between a
  *  record (npx tsx / bun run) and the registry (npx tsx / bun run / npm run), so
- *  the match is on the SCRIPT PATH, not on the full command string. */
+ *  the match is on the SCRIPT PATH, not on the full command string.
+ *
+ *  A verifier command whose script exists on disk but is NOT in the registry
+ *  (a lane's own verifier, run by its closure gate) still gets a content basis:
+ *  its own script + package.json + the shared library. Recording "no
+ *  fingerprint" for those records kept them on the legacy commit rule forever,
+ *  which is the orthodoxy this module exists to end. */
 export function gateForVerifierCommand(
   registry: { gates: RegistryGateLite[] },
   verifierCommand: string,
+  root?: string,
 ): RegistryGateLite | undefined {
   const script = scriptOfCommand(verifierCommand)
   if (!script) return undefined
-  return registry.gates.find((g) => g.command.includes(script))
+  const registered = registry.gates.find((g) => g.command.includes(script))
+  if (registered) return registered
+  if (root !== undefined) {
+    try {
+      if (statSync(path.join(root, script)).isFile()) {
+        return { id: `script:${script}`, command: verifierCommand, inputs: [script, "package.json", "script/lib/**"] }
+      }
+    } catch {
+      /* script absent: no basis */
+    }
+  }
+  return undefined
 }
 
 // A gate checks many records, all naming the same verifierCommand; hashing the
@@ -245,7 +263,7 @@ export function classifyRecordFreshness(
     }
   }
   if (typeof cmd !== "string") return { fresh: null, basis: "no-fingerprint", reason: "record carries no verifierCommand" }
-  const gate = gateForVerifierCommand(registry, cmd)
+  const gate = gateForVerifierCommand(registry, cmd, root)
   if (!gate) return { fresh: null, basis: "no-fingerprint", reason: `no registry gate for ${cmd}` }
   const now = fingerprintForGate(gate, root)
   if (now.inputFingerprint === stored) return { fresh: true, basis: "input-fingerprint", fingerprint: stored }

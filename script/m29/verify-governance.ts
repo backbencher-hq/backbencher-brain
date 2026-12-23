@@ -26,6 +26,8 @@ import { writeSealed } from "../lib/evidence.ts"
 import { parseSealedRecord } from "../lib/evidence.ts"
 import { projectLaneLedger } from "../m61/ledger_gate_wiring.ts"
 import type { ProjectableLedger } from "../m61/ledger_projection.ts"
+import { evidenceIsStale } from "../lib/gate_input_fingerprint.ts"
+import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 
 type Issue = {
   code: string
@@ -551,10 +553,18 @@ function main(): void {
       // G1 stuck at 74/75 through every run). The status cross-check below still
       // applies to X1; only its commit pin is skipped, for exactly the
       // self-referential reason G1 itself is excluded above.
-      if (issue.code !== "X1" && (typeof evidenceCommit !== "string" || evidenceCommit !== currentCommit)) {
-        if (typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)) {
-          evidenceErrors.push(`${issue.code}:stale-commit`)
-        }
+      // Freshness = input fingerprint (Phase 2). Fingerprint first; the commit
+      // rule stays as the fallback for a legacy record that carries none yet.
+      // X1 is skipped as before (it is written when this closure finishes).
+      if (issue.code !== "X1") {
+        const stale = evidenceIsStale(persisted, ROOT, {
+          registry: loadVerifyRegistry(),
+          commitFallback: () => {
+            if (typeof evidenceCommit !== "string" || evidenceCommit === currentCommit) return false
+            return typeof evidenceCommit !== "string" || commitDiffTouchesRelevant(issue.code, evidenceCommit, currentCommit)
+          },
+        })
+        if (stale.stale) evidenceErrors.push(`${issue.code}:stale-commit`)
       }
     } catch {
       evidenceErrors.push(`${issue.code}:unreadable-evidence`)
