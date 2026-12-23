@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 235,
+    "internal-record": 236,
     "per-tool-evidence": 73
   },
-  "total": 353,
+  "total": 354,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -32,6 +32,11 @@
     },
     {
       "path": "SECURITY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "archive/docs-pre-consolidation/MCP_TOOL_MIGRATION.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
     },
@@ -1786,7 +1791,7 @@
       ],
       "evidenceDir": "validation/tools/bb_search",
       "evidenceDirExists": true,
-      "filesNaming": 100
+      "filesNaming": 101
     },
     {
       "tool": "bb_ask",
@@ -1798,7 +1803,7 @@
       ],
       "evidenceDir": "validation/tools/bb_ask",
       "evidenceDirExists": true,
-      "filesNaming": 97
+      "filesNaming": 98
     },
     {
       "tool": "bb_health",
@@ -1810,7 +1815,7 @@
       ],
       "evidenceDir": "validation/tools/bb_health",
       "evidenceDirExists": true,
-      "filesNaming": 93
+      "filesNaming": 94
     },
     {
       "tool": "bb_patterns",
@@ -1822,7 +1827,7 @@
       ],
       "evidenceDir": "validation/tools/bb_patterns",
       "evidenceDirExists": true,
-      "filesNaming": 99
+      "filesNaming": 100
     },
     {
       "tool": "bb_security",
@@ -1833,7 +1838,7 @@
       ],
       "evidenceDir": "validation/tools/bb_security",
       "evidenceDirExists": true,
-      "filesNaming": 80
+      "filesNaming": 81
     },
     {
       "tool": "bb_visualize",
@@ -1845,7 +1850,7 @@
       ],
       "evidenceDir": "validation/tools/bb_visualize",
       "evidenceDirExists": true,
-      "filesNaming": 69
+      "filesNaming": 70
     },
     {
       "tool": "bb_migrate",
@@ -1855,7 +1860,7 @@
       ],
       "evidenceDir": "validation/tools/bb_migrate",
       "evidenceDirExists": true,
-      "filesNaming": 46
+      "filesNaming": 47
     },
     {
       "tool": "bb_analyze",
@@ -1868,7 +1873,7 @@
       ],
       "evidenceDir": "validation/tools/bb_analyze",
       "evidenceDirExists": true,
-      "filesNaming": 89
+      "filesNaming": 90
     },
     {
       "tool": "bb_doc",
@@ -1880,7 +1885,7 @@
       ],
       "evidenceDir": "validation/tools/bb_doc",
       "evidenceDirExists": true,
-      "filesNaming": 73
+      "filesNaming": 74
     },
     {
       "tool": "bb_edit",
@@ -1893,7 +1898,7 @@
       ],
       "evidenceDir": "validation/tools/bb_edit",
       "evidenceDirExists": true,
-      "filesNaming": 71
+      "filesNaming": 72
     },
     {
       "tool": "bb_index",

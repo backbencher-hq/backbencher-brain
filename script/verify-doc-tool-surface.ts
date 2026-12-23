@@ -192,19 +192,29 @@ async function main(): Promise<number> {
   for (const entry of catalogTools) check(`catalog: ${entry.name} is registered`, toolNames.has(entry.name), "phantom catalog entry")
 
   // 2. generated website data parity ----------------------------------------
-  const websiteData = await import("../website/src/data/tools.generated.ts") as { TOOL_FACTS: ToolFact[] }
-  const websiteNames = websiteData.TOOL_FACTS.map((tool) => tool.name).sort()
-  check("website generated data carries exactly the registered tools",
-    JSON.stringify(websiteNames) === JSON.stringify([...toolNames].sort()), websiteNames.join(","))
-  for (const tool of websiteData.TOOL_FACTS) {
-    const registered = registry.find((entry) => entry.name === tool.name)
-    // The website data table carries curated facts (no raw inputSchema); its
-    // mode list must still equal the registry. Parameters are proven on the
-    // catalog (above) and on the generated per-tool pages (byte-gated by
-    // script/verify-tool-docs.ts).
-    check(`website: ${tool.name} modes equal the registry`,
-      Boolean(registered) && JSON.stringify(tool.modes) === JSON.stringify(registered!.modes),
-      Boolean(registered) ? JSON.stringify(tool.modes) : "not registered")
+  // The website lives in its own repository now (website/ was removed here —
+  // the copy was a divergent duplicate). When this checkout still carries
+  // website/, the generated data table is parity-checked as before; when it
+  // does not, the check is DECLARED absent — never silently skipped and never a
+  // crash on an import of a tree that has its own owner.
+  const websiteDataPath = join(ROOT, "website", "src", "data", "tools.generated.ts")
+  if (existsSync(websiteDataPath)) {
+    const websiteData = await import("../website/src/data/tools.generated.ts") as { TOOL_FACTS: ToolFact[] }
+    const websiteNames = websiteData.TOOL_FACTS.map((tool) => tool.name).sort()
+    check("website generated data carries exactly the registered tools",
+      JSON.stringify(websiteNames) === JSON.stringify([...toolNames].sort()), websiteNames.join(","))
+    for (const tool of websiteData.TOOL_FACTS) {
+      const registered = registry.find((entry) => entry.name === tool.name)
+      // The website data table carries curated facts (no raw inputSchema); its
+      // mode list must still equal the registry. Parameters are proven on the
+      // catalog (above) and on the generated per-tool pages (byte-gated by
+      // script/verify-tool-docs.ts).
+      check(`website: ${tool.name} modes equal the registry`,
+        Boolean(registered) && JSON.stringify(tool.modes) === JSON.stringify(registered!.modes),
+        Boolean(registered) ? JSON.stringify(tool.modes) : "not registered")
+    }
+  } else {
+    console.log("  website/ is absent from this checkout (its own repository) — generated-data parity declared absent")
   }
 
   // 3. generated tool pages are one per registered tool ---------------------
