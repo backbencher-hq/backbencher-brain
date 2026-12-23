@@ -1,3 +1,0 @@
-type Query {
-  "ééé" field: String
-}

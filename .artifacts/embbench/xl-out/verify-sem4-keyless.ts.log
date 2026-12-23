@@ -1,4 +1,0 @@
-verify-doctor (keyless): exit 0, checks: 49/49 passed
-
-SEM-4: PASS — the doctor gate passes with no embedding key, so the gate and the
-       product agree that keyword-only is a supported mode.

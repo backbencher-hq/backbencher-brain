@@ -1,9 +1,0 @@
-[before] this.method bound=0 unbound=0
-[before] this.field.method bound=0/0 (must stay put)
-[outcome] thisReceiverResolved=0 thisReceiverDeclined=0
-[outcome] heritageFilledFromEdges=0
-[after]  this.method bound=0 unbound=0
-[after]  this.field.method bound=0/0
-
-DELTA this.method bound: 0 -> 0 (+0)
-DELTA chain bound:       0 -> 0 (must be 0 change)
