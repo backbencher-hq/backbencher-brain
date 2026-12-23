@@ -88,7 +88,14 @@ async function main() {
   const planQ = `EXPLAIN QUERY PLAN SELECT COUNT(*) c FROM brain_relationship r WHERE r.project_id = ? AND r.relationship_type IN ('calls','instantiates','extends','implements') AND r.target_symbol_id IN (${cascade})`
   const planRows = raw2.prepare(planQ).all(pid, sid!, "x:", "x;", pid) as Array<{ detail: string }>
   const planText = planRows.map((p) => p.detail).join(" | ")
-  check("P3 plan uses brain_symbol_owner_idx", planText.includes("brain_symbol_owner_idx"), planText)
+  // The plan must use an OWNER-RANGE index for the cascade member scan. There
+  // are two, and either is the fix: the composite `(project_id, owner_symbol_id)`
+  // index is the sharper one (the engine declares both in OWNER_RANGE_INDEXES),
+  // so a planner that picks the composite MUST NOT fail the gate for not picking
+  // the single-column spelling.
+  const OWNER_RANGE_INDEXES = ["brain_symbol_project_owner_idx", "brain_symbol_owner_idx"] as const
+  const ownerPlan = (text: string): boolean => OWNER_RANGE_INDEXES.some((i) => text.includes(i))
+  check("P3 plan uses an owner-range index", ownerPlan(planText), planText)
   check("P3 plan does NOT scan brain_symbol_project_idx", !planText.includes("brain_symbol_project_idx"), planText)
 
   // P4 — latency ceiling on the healed DB (real traversal hop).
@@ -115,6 +122,7 @@ async function main() {
     `const Database = require(${JSON.stringify(path.join(ROOT, "node_modules/better-sqlite3"))});
      const db = new Database(${JSON.stringify(BrainDatabase.getDbPath(pid as string))});
      db.exec('DROP INDEX IF EXISTS brain_symbol_owner_idx');
+     db.exec('DROP INDEX IF EXISTS brain_symbol_project_owner_idx');
      const plan = db.prepare(${JSON.stringify(planQ)}).all(${JSON.stringify(String(pid))}, ${JSON.stringify(sid!)}, 'x:', 'x;', ${JSON.stringify(String(pid))});
      console.log(JSON.stringify(plan));
      db.close()`,
@@ -128,13 +136,13 @@ async function main() {
      db.close()`,
   ], { stdio: ["ignore", "pipe", "pipe"], cwd: ROOT, encoding: "utf8" })
   const planTextMut = (JSON.parse(mutOut) as Array<{ detail: string }>).map((p) => p.detail).join(" | ")
-  check("M1 mutation: owner index dropped -> owner_idx plan GONE", !planTextMut.includes("brain_symbol_owner_idx"), planTextMut)
+  check("M1 mutation: owner-range indexes dropped -> owner-range plan GONE", !ownerPlan(planTextMut), planTextMut)
 
   // restore: heal again and re-assert P3 (leave the world conforming)
   BrainDatabase.closeByPath(BrainDatabase.getDbPath(pid as string))
   const raw4 = await BrainDatabase.getRawInstance(pid as string)
   const planRestored = (raw4.prepare(planQ).all(pid, sid!, "x:", "x;", pid) as Array<{ detail: string }>).map((p) => p.detail).join(" | ")
-  check("restore: owner_idx plan returns after heal", planRestored.includes("brain_symbol_owner_idx"), planRestored)
+  check("restore: owner-range plan returns after heal", ownerPlan(planRestored), planRestored)
 
   console.log(`\n${pass} passed, ${failed} failed`)
   // ── evidence stamp (M50 pattern: every gate seals its run with the commit
