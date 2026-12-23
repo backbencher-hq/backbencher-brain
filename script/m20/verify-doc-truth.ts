@@ -245,17 +245,26 @@ try {
     const exact = await doc({ mode: "file", target: "src/lib/math.ts", limit: 20 })
     check("file mode: an EXACT path still resolves", exact.citations.length > 0,
       `target="src/lib/math.ts" citations=${exact.citations.length}`)
-    // A file-mode result may still carry project-wide evidence (an open
-    // finding); what must be empty is the FILE evidence.
-    const absent = await doc({ mode: "file", target: "no/such/file.ts", limit: 20 })
-    const absentFiles = absent.citations.filter((citation) => citation.kind === "file")
-    check("file mode: an absent path resolves to no files", absentFiles.length === 0,
-      `target="no/such/file.ts" fileCitations=${absentFiles.length} allCitations=${absent.citations.length} kinds=${JSON.stringify([...new Set(absent.citations.map((c) => c.kind))])}`)
-    // Negative twin: the engine DISCRIMINATES (exact yes, absent no), so a
+    // An absent path is REFUSED BY NAME (doc-engine: file mode no longer answers
+    // a path the index does not hold with a project-wide inventory under a
+    // `file: no/such/file.ts` title). The gate asserts the refusal; the
+    // negative twin is that an existing path still resolves.
+    let absentRefused = false
+    let absentMessage = ""
+    try {
+      const absent = await doc({ mode: "file", target: "no/such/file.ts", limit: 20 })
+      const absentFiles = absent.citations.filter((citation) => citation.kind === "file")
+      absentMessage = `resolved with ${absentFiles.length} file citation(s) — expected a refusal`
+    } catch (error: any) {
+      absentMessage = String(error?.message ?? error)
+      absentRefused = absentMessage.includes("no indexed file matches") || error?.name === "DocRequestError"
+    }
+    check("file mode: an absent path is refused by name", absentRefused, `target="no/such/file.ts" — ${absentMessage.slice(0, 160)}`)
+    // Negative twin: the engine DISCRIMINATES (exact yes, absent refused), so a
     // directory scoring 0 is a resolution defect, not a dead fixture.
     negative("file-mode resolution discriminates existing from absent",
-      exact.citations.filter((c) => c.kind === "file").length > 0 && absentFiles.length === 0,
-      `exact resolved ${exact.citations.filter((c) => c.kind === "file").length} file(s), absent resolved ${absentFiles.length} — so an existing directory scoring 0 is a real miss`)
+      exact.citations.filter((c) => c.kind === "file").length > 0 && absentRefused,
+      `exact resolved ${exact.citations.filter((c) => c.kind === "file").length} file(s), absent refused=${absentRefused}`)
   }
 
   // ── T2 (D1): an empty result must not report passed ─────────────────────
