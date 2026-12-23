@@ -1,5 +1,5 @@
 {
-  "issue": "M56.S1 \u2014 Support Consolidation (#784)",
+  "issue": "M56.S1 — Support Consolidation (#784)",
   "code": "S1",
   "milestone": "m56",
   "status": "verified",
@@ -21,5 +21,8 @@
   ],
   "questions": 21,
   "sections": 5,
-  "details": []
+  "details": [],
+  "inputFingerprint": "8c84fdd16ece93affb15b98ba752c34c88a92dc0367427f0056cd1611afcda07",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

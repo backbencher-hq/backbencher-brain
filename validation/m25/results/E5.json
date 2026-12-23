@@ -906,7 +906,10 @@
   "limitations": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:19.122Z",
-    "contentSha256": "4c9fabb05a93aa4944d6536ec0fa72d6b78eebc9e2c36cfcdb4c19627c72a398"
-  }
+    "sealedAt": "2026-12-23T00:13:53.092Z",
+    "contentSha256": "29253061dc18258b43f6f41b6ddef7793c0557dcc9e9e5fb5479c538c5402c8c"
+  },
+  "inputFingerprint": "ddaa39941d0f59919bb449adc73d553473c3825dba87739552bbb2595f329e61",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

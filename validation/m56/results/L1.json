@@ -1,5 +1,5 @@
 {
-  "issue": "M56.L1 \u2014 Language surface (#787)",
+  "issue": "M56.L1 — Language surface (#787)",
   "code": "L1",
   "milestone": "m56",
   "status": "verified",
@@ -58,5 +58,8 @@
     "The ledger's ruled/non-constructed split is generated from the canonical analyzer pages in docs/analyzers: a page with no complete, source-consistent relationship table leaves its family's absences marked unrecorded rather than filling them in. The table is byte-checked against a fresh derivation on every run.",
     "The homepage pin requires a `data-analyzer=\"<name>\"` point with the generated emits count for every family, and `data-analyzers` = the family total; a missing family cannot pass."
   ],
-  "failures": []
+  "failures": [],
+  "inputFingerprint": "03376b1acfd2559bcc58c191dc8ffdba43c46971d018a7935840839b76765a0e",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

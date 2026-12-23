@@ -27,10 +27,10 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "f115fc4ab4eb40a7362731869637df28ada7cdfb",
+  "currentCommit": "d73cd7d4ee5ff44601279539008e00dd739c7561",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-23T00:13:16.877Z",
+  "generatedAt": "2026-12-23T00:17:06.942Z",
   "data": {
     "namespace": "validation",
     "scanned": 9093,
@@ -60,12 +60,12 @@
     "A seal verifies INTEGRITY (the record is exactly what its writer sealed), not freshness or truth: a stale-DATA record with a valid seal passes here by design.",
     "A5's can-fail proof uses copies of a real sealed record in a temp dir; the classification of the real namespace is the same code path run once, read-only, so no real artifact is written by the audit."
   ],
-  "inputFingerprint": "8fb7e01eb93130474e2e1ccb1461e630e2077fff73deaa2354789eb686cbfc9e",
+  "inputFingerprint": "958dded894662f39f3061c33b59f00598387b5192b931a076aa88a06bce9f5f7",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1989,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:13:16.879Z",
-    "contentSha256": "9c694fc8912d1bdc6111c428c381c1827b3c3da1ab44e13f5bb5fc5b28f7b162"
+    "sealedAt": "2026-12-23T00:17:06.945Z",
+    "contentSha256": "3fe1227b1d2476594571af9098a061925fa62213bfd5e03b90e0265e0d8222a7"
   }
 }

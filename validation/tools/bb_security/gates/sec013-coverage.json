@@ -115,5 +115,8 @@
       "status": "ok",
       "detail": "the same answer names what was excluded, so the qualification resolves"
     }
-  ]
+  ],
+  "inputFingerprint": "fd84bc10c181d6affe25103ba305c400e5b4307cef380699bd86dcc37b513220",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

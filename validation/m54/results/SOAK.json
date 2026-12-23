@@ -12,7 +12,10 @@
   "verdict": "store-phase FK enforcement loses no data; 'spurious rejection' claim unreproduced",
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:48.578Z",
-    "contentSha256": "54e892d45b87c9b8f9de351be4e362f79dfaa823f10c658dd850af25a5c79340"
-  }
+    "sealedAt": "2026-12-23T00:14:06.601Z",
+    "contentSha256": "9c197de8b369fa2068df09f6734889e5073f2ee2b20b400b2735125a54e3877a"
+  },
+  "inputFingerprint": "6383d1a5e987995adece4c078d0858c1da528174bf3f79ab3d6acfd5f758576d",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

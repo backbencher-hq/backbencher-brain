@@ -78,5 +78,8 @@
     "Check 2 reads milliseconds, so it is load-sensitive by construction; the minimum over interleaved repeats bounds that sensitivity but does not remove it. Check 1 uses no clock.",
     "Tier pools are copies of this repository's own source files, so the numbers describe TypeScript-in-TS. Other languages have different relationship densities.",
     "This gate cannot see whether resolution attached the same target to the same edge. The relationship-multiset digests in script/perf/rel-digest.mjs carry that claim."
-  ]
+  ],
+  "inputFingerprint": "4a5cf50efcd71757f75b292bd04f0f24a065a74c4da2e1ea24b7bdfb85def8a9",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

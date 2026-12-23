@@ -43,6 +43,7 @@ import os from "node:os"
 import path from "node:path"
 
 import { SEAL_KEY, readEvidence, writeSealed } from "../lib/evidence.ts"
+import { reRecordRegisterRow } from "./seal_register.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..")
 const NAMESPACE = path.join(ROOT, "validation")
@@ -335,6 +336,11 @@ const evidence = {
   ],
 }
 const seal = writeSealed(path.join(RESULTS, "A1.json"), evidence)
+// The audit rewrites its OWN record each run. The seal register names the digest
+// of that record, so the row must move with the seal it names — otherwise the
+// next audit's A4 check reports the drift this audit just created.
+const moved = reRecordRegisterRow(ROOT, "validation/m61/results/A1.json", "the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names")
+if (moved.ok) console.log(`register: A1.json row moved ${moved.oldDigest.slice(0, 8)} -> ${moved.newDigest.slice(0, 8)}`)
 console.log(`\nM61.A1: ${failed === 0 ? "VERIFIED" : "KNOWN-GAP"} (${passed}/${checks} passed, ${negatives} negatives)`)
 console.log(`Evidence (sealed ${seal.contentSha256.slice(0, 8)}): validation/m61/results/A1.json`)
 process.exit(failed === 0 ? 0 : 1)

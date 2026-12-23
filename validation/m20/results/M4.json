@@ -206,5 +206,8 @@
     "This audits REACHABILITY and INTERNAL CONSISTENCY of the dictionary. It does not and cannot verify that a mapping is semantically correct — `express -> fastapi` is a claim, and a wrong claim is reachable.",
     "A row in the declared non-import class is unreachable by design and will stay unreachable until the planner can detect call expressions or framework usage, not just imports.",
     "The `asp.net` row documents a framework mapping. The planner cannot yet detect a framework from an import, so it is declared rather than silently counted as coverage."
-  ]
+  ],
+  "inputFingerprint": "c39940770f3ac428f1cfda0059cb6b3f71cc1f0166fdfca029834d4afdb7c8fc",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

@@ -96,5 +96,8 @@
       "ok": true,
       "detail": "no public tool binding; narrative/reference page"
     }
-  ]
+  ],
+  "inputFingerprint": "e72f49b6f1aa13581f623c258b56250d22200822a31c349f9e05daa6cb7df26f",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

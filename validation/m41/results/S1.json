@@ -20,5 +20,8 @@
     "The canonical-removal mutant rebuilds the site three times total; a broken build aborts the mutant proof.",
     "Structured data covers SoftwareApplication (/) and FAQPage (/faq); other schema.org types are simply not claimed, not falsified.",
     "Routes are discovered from website/src/app by directory layout, so a page Next.js would not serve as a static route is still counted as one; the required-route contract list must name any page added, and that onboarding is a deliberate edit to this verifier."
-  ]
+  ],
+  "inputFingerprint": "6fc26221522da1127da76f2566c74d31666c4a7bc55e22dfcedc5e337697539b",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

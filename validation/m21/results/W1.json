@@ -56,5 +56,8 @@
     "The timeout fixture relies on BB_FILE_TIMEOUT_MS + BB_WORKER_DELAY_PARSE_MS debug hooks (env-gated, zero default effect) to make the master-side timeout deterministic.",
     "The startup fixture relies on BB_WORKER_STARTUP_TIMEOUT_MS + BB_WORKER_DELAY_READY_MS debug hooks; the 700ms watchdog value is fixture-only, the production default is 30s.",
     "Poison accounting counts batches dropped when a worker dies before file_start; a worker that dies mid-file is accounted as a timeout, not a poison pill."
-  ]
+  ],
+  "inputFingerprint": "ed43b22415c297d390738bf9a8b10aa317dd14d209ccfbacfe050f519f1019a5",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

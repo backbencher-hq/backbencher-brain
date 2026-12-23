@@ -20,5 +20,8 @@
   "limitations": [
     "Fixture-level truth/self-consistency gate; the same predicate set runs against real indexed repositories by bb_tests/bb_doc/verify-corpus.ts.",
     "api mode's surface is planted in the fixture (a file the index marks net_http with an exported symbol) rather than drawn from a real HTTP project; the negative half removes the attribution and proves the mode then claims nothing."
-  ]
+  ],
+  "inputFingerprint": "953afa101460887763f66a5df2138bad600c69afd5867a594d464cc082e0c6f5",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }

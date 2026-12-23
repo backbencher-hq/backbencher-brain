@@ -55,7 +55,7 @@ for (const file of files) {
   const record = parsed as Record<string, unknown>
   const cmd = record.verifierCommand
   if (typeof cmd !== "string" || cmd.length === 0) continue
-  const gate = gateForVerifierCommand(registry, cmd)
+  const gate = gateForVerifierCommand(registry, cmd, ROOT)
   if (!gate) {
     skipped++
     continue

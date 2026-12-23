@@ -27,5 +27,8 @@
     "The byte-identity proof runs the canonical generator (script/verify-tool-docs.ts); it therefore covers all 18 generated artifacts, not the site file alone.",
     "Rendered checks reuse website/.next when it is newer than every site source, and rebuild otherwise (a fresh checkout always rebuilds).",
     "N4 proves the rendered detectors are sensitive on synthetic HTML; N1/N2/N3 are real mutations. No end-to-end rebuild mutant is run here because M41.T2 already proves that class (N2) for the built site."
-  ]
+  ],
+  "inputFingerprint": "b0bf2c51456be68a366e9b63f6be7889d48f5f905679ca89b2aa6fc6f4329772",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 13
 }
