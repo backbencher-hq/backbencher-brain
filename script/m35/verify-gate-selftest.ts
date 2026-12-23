@@ -50,9 +50,9 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
-      from: "return textResult(JSON.stringify({ ...found, freshness: buildStalenessEnvelope(detail.summary, { kind: \"dir\" }) }, null, 2))",
-      to: "return textResult(JSON.stringify(found, null, 2))",
+      file: "src/mcp/tools/bb_search/handler.ts",
+      from: "            freshness: buildStalenessEnvelope(detail.summary, relativeScope === undefined ? { kind: \"dir\" } : { kind: \"file\", path: relativeScope }),",
+      to: "            freshness: undefined,",
     },
   },
   {
@@ -65,8 +65,8 @@ const GATES: GateSpec[] = [
     mutate: () => {},
     mutateEvidence: {
       file: "src/brain/freshness.ts",
-      from: "dir: 'run: bb index --changed",
-      to: "dir: 'run: bb reindex --changed",
+      from: "manual repair: run: bb index --changed (or the bb_index tool with the project path",
+      to: "manual repair: run: bb reindex --changed (or the bb_index tool with the project path",
     },
   },
   {
@@ -78,9 +78,9 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
-      from: "{ onRows: (statuses) => { for (const n of nodes) if (!n.isExternal) n.stale = statuses.get(n.filePath || n.file) !== \"fresh\" } },",
-      to: "{ onRows: (statuses) => { for (const n of nodes) if (!n.isExternal) n.stale = statuses.get(n.filePath || n.file) === \"fresh\" } },",
+      file: "src/mcp/tools/bb_analyze/handler.ts",
+      from: "                if (!x.external && x.resolution !== \"unresolved\") x.stale = statuses.get(relToFileId().get(x.path) ?? \"\") !== \"fresh\"",
+      to: "                if (!x.external && x.resolution !== \"unresolved\") x.stale = statuses.get(relToFileId().get(x.path) ?? \"\") === \"fresh\"",
     },
   },
   {
@@ -92,7 +92,7 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
+      file: "src/mcp/tools/bb_analyze/handler.ts",
       from: "      const detail = resolveRowsFreshnessDetailed(raw, projectId as any, resolved, { freshnessMode: mode })",
       to: "      const detail = { ...resolveRowsFreshnessDetailed(raw, projectId as any, resolved, { freshnessMode: mode }), summary: { fresh: 0, stale: 0, missing: 0, staleRatio: 0, freshnessMode: mode } }",
     },
@@ -107,7 +107,7 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
+      file: "src/mcp/tools/shared.ts",
       from: "    isStale: (rel) => rel != null && statuses.get(relToId.get(rel) ?? \"\") === \"stale\",",
       to: "    isStale: (rel) => rel != null && statuses.get(relToId.get(rel) ?? \"\") !== \"stale\",",
     },
@@ -121,9 +121,9 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
-      from: "      p.stale = migStatus(p.sourceFile) === \"stale\"",
-      to: "      p.stale = migStatus(p.sourceFile) !== \"stale\"",
+      file: "src/mcp/tools/bb_migrate/handler.ts",
+      from: "    plan.stale = statusOf(typeof plan.sourceFile === \"string\" ? plan.sourceFile : undefined) === \"stale\"",
+      to: "    plan.stale = statusOf(typeof plan.sourceFile === \"string\" ? plan.sourceFile : undefined) !== \"stale\"",
     },
   },
   {
@@ -135,9 +135,9 @@ const GATES: GateSpec[] = [
     surfaces: [],
     mutate: () => {},
     mutateEvidence: {
-      file: "src/mcp/tool-handlers.ts",
-      from: "      l.stale = (!!s && vizStatus(s.filePath) === \"stale\") || (!!t && vizStatus(t.filePath) === \"stale\")",
-      to: "      l.stale = (!!s && vizStatus(s.filePath) === \"stale\") && (!!t && vizStatus(t.filePath) === \"stale\")",
+      file: "src/mcp/tools/bb_visualize/handler.ts",
+      from: "    link.stale = (!!source && statusOf(source.filePath) === \"stale\") || (!!target && statusOf(target.filePath) === \"stale\")",
+      to: "    link.stale = (!!source && statusOf(source.filePath) === \"stale\") && (!!target && statusOf(target.filePath) === \"stale\")",
     },
   },
   {
@@ -164,8 +164,8 @@ const GATES: GateSpec[] = [
     mutate: () => {},
     mutateEvidence: {
       file: "docs/tools/bb_health.md",
-      from: "This tool does not report index staleness. Output reflects the index as of the last bb index run; run bb index --changed to refresh changed files before acting on results.",
-      to: "Staleness surfaces as: per-row stale flags; remediation: run: bb reindex --changed",
+      from: "bb index --changed",
+      to: "bb reindex --changed",
     },
   },
   {
