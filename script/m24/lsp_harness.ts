@@ -217,7 +217,12 @@ class LspClient {
       command = "npx"
       args = ["tsx", SERVER_SOURCE, "--dir", wsDir]
     } else if (runtime === "node-dist") {
-      command = process.execPath
+      // `process.execPath` is the interpreter RUNNING this harness. The registry
+      // invokes the harness with `bun run ...`, so execPath is bun — and the
+      // "node-dist" leg then launched bun against the compiled dist, which
+      // failed with "undefined is not an object". The leg is about NODE + dist,
+      // so resolve node explicitly (an override is allowed for tests).
+      command = process.env.BB_NODE_BIN ?? (process.versions.bun ? "node" : process.execPath)
       args = [SERVER_DIST, "--dir", wsDir]
     } else {
       command = "bun"
