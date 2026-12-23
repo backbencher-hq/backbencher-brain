@@ -31,7 +31,6 @@ import { fileURLToPath } from "node:url"
 import { readEvidence, verifySeal, writeSealed } from "../lib/evidence.ts"
 import { fingerprintFields } from "../m61/claim_fingerprints.ts"
 import {
-import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   EXPECTED_CODES,
   GATE_COMMANDS,
   PREREQUISITE_RECORDS,
@@ -45,6 +44,7 @@ import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   type LedgerIssue,
   validateLedger,
 } from "./governance_core.ts"
+import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const RESULTS = path.join(ROOT, "validation/m62/results")

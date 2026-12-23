@@ -28,7 +28,6 @@ import { readEvidence, readEvidenceAllowingLegacy, writeSealed } from "../lib/ev
 import { lockExists } from "../lib/lock.ts"
 import { canFailProofs } from "./gate_lint.ts"
 import {
-import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   EXPECTED_CODES,
   EXPECTED_ISSUE_NUMBERS,
   PREREQUISITE_RECORDS,
@@ -44,6 +43,7 @@ import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
   type Ledger,
   type LedgerIssue,
 } from "./governance_core.ts"
+import { fastChainFor, verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
 const EVIDENCE_DIR = path.join(ROOT, "validation/m61/results")
