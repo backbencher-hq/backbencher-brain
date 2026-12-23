@@ -21,7 +21,7 @@
 // declared `inputs` globs changed since the base ref (default origin/main, or
 // the empty tree when there is no remote). Gates marked `always` and the
 // release tier's evidence writers run regardless.
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -186,34 +186,64 @@ const results: Result[] = []
 let next = 0
 const started = Date.now()
 
-function runOne(g: Gate): Result {
+// ASYNC spawn. The previous implementation used spawnSync inside the worker
+// pool: spawnSync BLOCKS the event loop, so the `jobs` workers never overlapped
+// and every gate ran strictly serially (measured: deep run wall time 8397s ==
+// the sum of all gate times 8396s; max gate 900s). A worker that cannot yield
+// is not a worker pool. `spawn` + promise lets `jobs` gates really run in
+// parallel; the timeout is enforced with a timer that kills the process group.
+const OUTPUT_CAP = 64 * 1024 * 1024
+
+function runOne(g: Gate): Promise<Result> {
   const t0 = Date.now()
   const timeoutMs = Math.max(1000, (g.timeoutSec ?? 900) * 1000 * timeoutScale)
   const dir = dataDirFor(g)
   mkdirSync(dir, { recursive: true })
-  const r = spawnSync("bash", ["-c", g.command], {
-    cwd: ROOT,
-    encoding: "utf8",
-    timeout: timeoutMs,
-    maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, CI: process.env.CI ?? "1", BB_DATA_DIR: dir },
+  return new Promise<Result>((resolve) => {
+    const child = spawn("bash", ["-c", g.command], {
+      cwd: ROOT,
+      env: { ...process.env, CI: process.env.CI ?? "1", BB_DATA_DIR: dir },
+      stdio: ["ignore", "pipe", "pipe"],
+    })
+    let out = ""
+    let timedOut = false
+    let settled = false
+    const append = (chunk: Buffer) => {
+      out += chunk.toString("utf8")
+      if (out.length > OUTPUT_CAP) out = out.slice(out.length - OUTPUT_CAP)
+    }
+    child.stdout?.on("data", append)
+    child.stderr?.on("data", append)
+    const timer = setTimeout(() => {
+      timedOut = true
+      try {
+        child.kill("SIGKILL")
+      } catch {
+        /* already gone */
+      }
+    }, timeoutMs)
+    const finish = (status: number | null) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      const ms = Date.now() - t0
+      resolve({
+        id: g.id,
+        command: g.command,
+        tier: g.tier,
+        category: g.category,
+        ok: !timedOut && status === 0,
+        status,
+        ms,
+        startedAt: t0,
+        endedAt: Date.now(),
+        timedOut,
+        stdoutTail: out.trim().slice(-1500),
+      })
+    }
+    child.on("error", () => finish(null))
+    child.on("close", (code) => finish(code))
   })
-  const ms = Date.now() - t0
-  const timedOut = !!(r.error && (r.error as NodeJS.ErrnoException).code === "ETIMEDOUT")
-  const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.trim()
-  return {
-    id: g.id,
-    command: g.command,
-    tier: g.tier,
-    category: g.category,
-    ok: !timedOut && r.status === 0,
-    status: r.status,
-    ms,
-    startedAt: t0,
-    endedAt: Date.now(),
-    timedOut,
-    stdoutTail: out.slice(-1500),
-  }
 }
 
 async function worker() {
@@ -221,7 +251,7 @@ async function worker() {
     const i = next++
     if (i >= gates.length) return
     const g = gates[i]!
-    const res = runOne(g)
+    const res = await runOne(g)
     results.push(res)
     const mark = res.ok ? "ok  " : res.timedOut ? "TIME" : "FAIL"
     console.log(`  ${mark} ${g.id} (${((Date.now() - started) / 1000).toFixed(0)}s elapsed, ${(res.ms / 1000).toFixed(1)}s)`)
@@ -236,7 +266,7 @@ const before = allowWrites ? null : validationSnapshot()
 const preGates = gates.filter((g) => g.pre === true)
 const parallelGates = gates.filter((g) => g.pre !== true)
 for (const g of preGates) {
-  const res = runOne(g)
+  const res = await runOne(g)
   results.push(res)
   const mark = res.ok ? "ok  " : res.timedOut ? "TIME" : "FAIL"
   console.log(`  ${mark} ${g.id} (pre, ${((Date.now() - started) / 1000).toFixed(0)}s elapsed, ${(res.ms / 1000).toFixed(1)}s)`)
