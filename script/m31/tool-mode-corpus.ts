@@ -34,6 +34,13 @@ const WRITE_TARGET = CHECK ? `${BASELINE}.fresh.${process.pid}` : BASELINE
 delete process.env.BB_EMBEDDING_BASE_URL
 delete process.env.BB_EMBEDDING_API_KEY
 delete process.env.BB_EMBEDDING_MODEL
+// "API keys deliberately absent" is not enough on a machine whose ~/.bb/config.json
+// carries a provider key: Config.get() merges the home config by design (SYS-011),
+// so bb_ask would race a real provider against the 2 s read-tool wait ceiling and
+// the corpus would see `embedding-timeout` on a slow network and `no-query-vector`
+// on a fast one — intermittent "drift" that is environment, not behavior. The
+// declared embedding kill switch makes the fixture deterministic everywhere.
+process.env.BB_EMBEDDING_DISABLED = "1"
 
 let checks = 0
 let passed = 0
@@ -373,7 +380,10 @@ async function main() {
     JSON.stringify((cc.negatives ?? {})[k]) !== JSON.stringify((ff.negatives ?? {})[k]))
   if (drift.length > 0) {
     console.error(`CORPUS CHECK: FAIL — behavior drifted from committed baseline. Drifting invocations: ${drift.slice(0, 10).join(", ")}${drift.length > 10 ? ` (+${drift.length - 10} more)` : ""}`)
-    rmSync(WRITE_TARGET, { force: true })
+    // Keep the fresh snapshot for inspection when BB_M31_KEEP_FRESH is set; the
+    // default still removes it so a check never leaves state behind.
+    if (!process.env.BB_M31_KEEP_FRESH) rmSync(WRITE_TARGET, { force: true })
+    else console.error(`CORPUS CHECK: fresh snapshot kept at ${WRITE_TARGET}`)
     process.exit(1)
   }
   console.log("CORPUS CHECK: PASS — observed behavior matches committed baseline")
