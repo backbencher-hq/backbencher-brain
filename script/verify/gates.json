@@ -114,7 +114,7 @@
       "id": "audit/parse-success-selftest",
       "command": "bun run audit:parse-success-selftest",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -123,13 +123,14 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/parse-success",
       "command": "bun run audit:parse-success",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -138,7 +139,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/attr-line-base",
@@ -159,7 +161,7 @@
       "id": "audit/include-names",
       "command": "bun run audit:include-names",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -168,13 +170,14 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/name-surface",
       "command": "bun run audit:name-surface",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -183,7 +186,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/evidence",
@@ -385,7 +389,7 @@
       "id": "audit/carrier-census",
       "command": "bun run audit:carrier-census",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -394,13 +398,14 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/toml-census",
       "command": "bun run audit:toml-census",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -409,13 +414,14 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/svelte-census",
       "command": "bun run audit:svelte-census",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -424,13 +430,14 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "audit/js-census",
       "command": "bun run audit:js-census",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -439,7 +446,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "verify-quality-gate",
@@ -802,14 +810,15 @@
       "id": "m13/verify-search-corpus",
       "command": "bun run script/m13/verify-search-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-search-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-search-honesty",
@@ -895,14 +904,15 @@
       "id": "m13/verify-ask-e2e-corpus",
       "command": "bun run script/m13/verify-ask-e2e-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-ask-e2e-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-ask-docs",
@@ -1001,14 +1011,15 @@
       "id": "m13/verify-health-e2e-corpus",
       "command": "bun run script/m13/verify-health-e2e-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-health-e2e-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-health-docs",
@@ -1123,14 +1134,15 @@
       "id": "m13/verify-security-adversarial",
       "command": "bun run script/m13/verify-security-adversarial.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-security-adversarial.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-security-docs",
@@ -1177,14 +1189,15 @@
       "id": "m13/verify-visualize-e2e-corpus",
       "command": "bun run script/m13/verify-visualize-e2e-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-visualize-e2e-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-visualize-docs",
@@ -1283,14 +1296,15 @@
       "id": "m13/verify-migrate-e2e-corpus",
       "command": "bun run script/m13/verify-migrate-e2e-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-migrate-e2e-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-migrate-docs",
@@ -1363,14 +1377,15 @@
       "id": "m13/verify-analyze-e2e-corpus",
       "command": "bun run script/m13/verify-analyze-e2e-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m13/verify-analyze-e2e-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-analyze-docs",
@@ -1421,7 +1436,7 @@
       "id": "m13/verify-doc-e2e-corpus",
       "command": "bun run script/m13/verify-doc-e2e-corpus.ts",
       "category": "docs",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -1430,7 +1445,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m13/verify-doc-docs",
@@ -2139,14 +2155,15 @@
       "id": "m15/verify-ask-deep",
       "command": "bun run script/m15/verify-ask-deep.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m15/verify-ask-deep.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m15/verify-health-deep",
@@ -2219,20 +2236,21 @@
       "id": "m15/verify-visualize-migrate-deep",
       "command": "bun run script/m15/verify-visualize-migrate-deep.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m15/verify-visualize-migrate-deep.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m15/verify-matrix-coverage-closure",
       "command": "bun run script/m15/verify-matrix-coverage-closure.ts",
       "category": "closure",
-      "tier": "release",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -2240,7 +2258,8 @@
         "src/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m16/verify-edit-real-repo",
@@ -2959,14 +2978,15 @@
       "id": "m35/verify-s1-read-paths",
       "command": "bun run script/m35/verify-s1-read-paths.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m35/verify-s1-read-paths.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m35/verify-s2-derived",
@@ -3678,14 +3698,15 @@
       "id": "m43/verify-a4-corpus",
       "command": "bun run script/m43/verify-a4-corpus.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m43/verify-a4-corpus.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m43/verify-arbiter-typecheck",
