@@ -2,7 +2,7 @@
   "issue": "490",
   "code": "L1",
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "sourceFingerprint": "86acc0993695df323232d216b5836f71c9fe7163286bf618a72c21e7e6d4d9d8",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-server.ts",
   "evidenceFile": "L1.json",
-  "generatedAt": "2026-12-21T09:10:47.590Z",
+  "generatedAt": "2026-12-23T00:00:47.812Z",
   "passed": 142,
   "failed": 0,
   "failures": [],
@@ -97,12 +97,12 @@
     "the DocumentUnroutable type is handled at the seam but NO component raises it at this commit: document_highlight.ts and hover.ts each guard their own parseForSafety call and return declared absence (tier unsupported_language / null), so the seam's typed arm has no in-tree producer. It is the path a future handler is meant to use, and it is gated by its own mutant ('seam: the typed unroutable signal is ignored'), which raises the type from a handler and observes the seam mis-handling it when the type test is removed",
     "the seam ALSO keeps a message-prefix arm for ASTEngine's 'Unsupported file type' throw. It is the backstop for a handler whose own guard is missing: it cannot be typed, because a plain Error from a dependency carries no type to test. Both real handlers guard themselves today, so no in-tree path reaches this arm — it is coverage for a handler that does not exist yet, and that is stated rather than counted as coverage of a live path. The coupling to src/ast/engine.ts is drift-gated by G-unroutable: the prefix is one named constant (ASTENGINE_UNROUTABLE_PREFIX) and the gate fails when engine.ts's throw stops matching it, with the reword planted into a copy to prove the gate can fail"
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:46.889Z",
-    "contentSha256": "e3460020cf666933153b29f0b098770f62845a6a76b611e24049844017a860e1"
-  },
   "inputFingerprint": "e3513fdc940183ba1f8ad2a29bbad688b2fd81656aa2c5b9df02ae26579b5dea",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 424,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:00:47.813Z",
+    "contentSha256": "41062782832d92d3fbd7de61d659ebed091deea2a72081bab6bb13c035d2c493"
+  }
 }

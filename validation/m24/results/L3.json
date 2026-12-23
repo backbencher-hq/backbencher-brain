@@ -2,7 +2,7 @@
   "issue": "492",
   "code": "L3",
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "sourceFingerprint": "a610c8c2f711733b758c211199b5bae4225460fc2652729bbf890977c7626c5c",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-navigation.ts",
   "evidenceFile": "L3.json",
-  "generatedAt": "2026-12-21T09:10:54.288Z",
+  "generatedAt": "2026-12-23T00:00:57.499Z",
   "passed": 122,
   "failed": 0,
   "failures": [],
@@ -103,12 +103,12 @@
     "NEW IN WAVE 2 — src/lsp/server.ts:729 navLocationToWire copies only path/line/character/endLine/endCharacter, so it DROPS loc.callSite. Consequence: the editor receives correct line-only ranges but cannot tell an exact call site from a labelled declaration substitute, and cannot see either omission counter. That is §15.2's identity requirement unmet at the wire. LSP permits extra properties on a Location object, so the fix is available; the wire shape is the server's decision and that file is not this lane's.",
     "NEW IN THE M55.T3 INTEGRATION — the same navLocationToWire also drops `coalescedRows`, the counter the integration added. Consequence at the wire: an editor showing a find-references list cannot learn that two stored rows share one of the served places. The wire count (`locations.length`) is still correct and still equals hover's count, so §14 rule 1's numeric requirement holds on the wire; what is missing is the multiplicity declaration. One line in server.ts, outside this lane's ownership."
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.024Z",
-    "contentSha256": "5fc71798cb59ccb5b05ca2beacf818f9c9fe754be89e926ddeb6b8192161b18b"
-  },
   "inputFingerprint": "ce4ceba92e158ed8c07ff0d38ded3c503f546a880c140ee7b7453186bf8787ae",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 424,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:00:57.500Z",
+    "contentSha256": "938daa9b499643eb41dabca44decfd351a48e997b18733ae32349c28d4e3cbf4"
+  }
 }

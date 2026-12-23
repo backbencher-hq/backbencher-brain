@@ -16,5 +16,10 @@
     "unresolvedSources": 61,
     "histFindings": 30,
     "badHistory": 0
+  },
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-22T23:57:14.177Z",
+    "contentSha256": "27bda2e64ee80cdc8974ec7dfa698cebe742a5f4c638a0fe7e8614b81b972cc5"
   }
 }

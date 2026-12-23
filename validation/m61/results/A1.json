@@ -3,15 +3,13 @@
   "code": "A1",
   "milestone": "M61",
   "title": "The seal audit — every seal that exists in validation/ verifies",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 15,
-  "passed": 14,
-  "failed": 1,
-  "realFailed": 1,
+  "passed": 15,
+  "failed": 0,
+  "realFailed": 0,
   "negatives": 1,
-  "failures": [
-    "A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514; validation/m51/results/A1.json: register row names a file that no longer exists"
-  ],
+  "failures": [],
   "checksList": [
     "ok: A1: the namespace scan visited records",
     "ok: A1: the scan found sealed records to verify (a walker that reads nothing cannot pass)",
@@ -20,7 +18,7 @@
     "ok: A2: no record claiming a seal is unparseable (an unverifiable seal is a refusal, not a pass)",
     "ok: A3: every seal verdict agrees with the library's trusted read",
     "ok: A3: the agreement check compared every sealed record",
-    "FAIL: A4: every register row names a file whose seal still equals the refreshed digest — validation/m17/results/S1.json: register says newDigest bffc71ec but the file's seal is ABSENT; validation/m17/results/S2.json: register says newDigest b30de315 but the file's seal is ABSENT; validation/m48/results/G1.json: register says newDigest 740bb5f1 but the file's seal is ABSENT; validation/m48/results/W1.json: register says newDigest 83857f93 but the file's seal is a7c63514; validation/m51/results/A1.json: register row names a file that no longer exists",
+    "ok: A4: every register row names a file whose seal still equals the refreshed digest",
     "ok: A4: every register row carries a written reason",
     "ok: A5: the scan found a valid sealed record to use as the proof's baseline",
     "ok: A5: a sealed record's untouched copy reads valid",
@@ -29,18 +27,18 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "5c9fbb0842debae3848ebb5716d4ad30b8cfc5d3",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-22T23:51:19.104Z",
+  "generatedAt": "2026-12-23T00:03:41.263Z",
   "data": {
     "namespace": "validation",
-    "scanned": 9092,
-    "sealed": 502,
-    "valid": 502,
+    "scanned": 9093,
+    "sealed": 506,
+    "valid": 506,
     "staleCount": 0,
     "badEnvelopeCount": 0,
-    "unsealed": 8412,
+    "unsealed": 8409,
     "unparseable": 38,
     "unparseablePaths": [
       "m12/fixtures/json/Invalid.json",
@@ -67,7 +65,7 @@
   "inputFingerprintCovers": 2018,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:51:19.106Z",
-    "contentSha256": "6f4ae22c3d83cf93ec275c1320874ed5cbdb5003a2bed25bf4fef015f6a70022"
+    "sealedAt": "2026-12-23T00:03:41.266Z",
+    "contentSha256": "bd58befaf1afad41c867670907edcfba39163cfcbf419d9072a032ba79713dce"
   }
 }

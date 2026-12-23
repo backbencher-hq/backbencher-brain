@@ -90,7 +90,8 @@ const SECTION6_CATEGORIES: Array<{
 // drift-gated against the approval record by script/m29/verify-governance.ts).
 import { LAUNCH_LANGUAGES } from "../../src/lsp/launch_languages"
 import { parseSealedRecord } from "../lib/evidence.ts"
-import { verifyChainFor } from "../lib/verify-registry.ts"
+import { loadVerifyRegistry, verifyChainFor } from "../lib/verify-registry.ts"
+import { closureConsistency } from "../lib/gate_input_fingerprint.ts"
 const SIX_FEATURES = ["hover", "definition", "references", "documentSymbol", "workspaceSymbol", "callHierarchy"]
 
 let checks = 0
@@ -546,21 +547,20 @@ try {
   headCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim()
 } catch {}
 
-const evidenceCommits = new Set(
-  SUITE.map(({ evidenceFile }) => {
-    const p = path.join(RESULTS, evidenceFile)
-    if (!existsSync(p)) return null
-    return parseSealedRecord<{ currentCommit?: string }>(p).currentCommit
-  }).filter(Boolean),
-)
-// "regenerated together" is about being measured over one controlled state, not
-// about the literal sha being equal: a benign commit between two regenerations
-// leaves both captures comparable (see headMoveTouchesMeasured above).
-const divergentCommits = [...evidenceCommits].filter((c) => String(c) !== headCommit && headMoveTouchesMeasured(String(c), headCommit))
+// Phase 2: consistency is by INPUT FINGERPRINT. Every suite record that carries
+// a fingerprint must still match its gate's declared inputs; legacy records
+// with none keep the old provenance-commit agreement. `currentCommit` is
+// provenance only — an unrelated commit no longer invalidates correct evidence.
+const evidenceRecords = SUITE.map(({ evidenceFile }) => {
+  const p = path.join(RESULTS, evidenceFile)
+  if (!existsSync(p)) return null
+  return { file: evidenceFile, record: parseSealedRecord<Record<string, unknown>>(p) }
+}).filter(Boolean) as Array<{ file: string; record: Record<string, unknown> }>
+const closure = closureConsistency(evidenceRecords, loadVerifyRegistry(), ROOT)
 check(
-  "X1: all suite evidence files share one commit (regenerated together)",
-  evidenceCommits.size === 1 || divergentCommits.length === 0,
-  evidenceCommits.size === 1 ? "" : `commits=${[...evidenceCommits].map((c) => String(c).slice(0, 8)).join(",")}; measured-path divergence=${divergentCommits.length}`,
+  "X1: all suite evidence records are consistent (fresh input fingerprint; legacy records share one commit)",
+  closure.ok,
+  closure.reason || `fresh=${closure.freshCount} legacy=${closure.legacyCount}`,
 )
 
 const ok = failed === 0

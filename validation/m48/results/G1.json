@@ -12,5 +12,10 @@
   "registryToolCount": 16,
   "inputFingerprint": "32d9f4c193911a11f7f24949d81f0c473e7a9b3ebe5df62281c69de3f436e77a",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+  "inputFingerprintCovers": 2018,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-22T23:57:14.180Z",
+    "contentSha256": "830ee89294dc9fad9ea21088cdb85571650bd155537505454b1723376319f90e"
+  }
 }

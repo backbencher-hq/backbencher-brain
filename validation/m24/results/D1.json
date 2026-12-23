@@ -2,7 +2,7 @@
   "issue": "496",
   "code": "D1",
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "sourceFingerprint": "f8a9005d8fad7268eb61afcb29c6e642c68930e6a9e7601f3c9126fb2021e910",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -11,7 +11,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-docs.ts",
   "evidenceFile": "D1.json",
-  "generatedAt": "2026-12-21T09:11:08.897Z",
+  "generatedAt": "2026-12-23T00:01:14.044Z",
   "passed": 47,
   "failed": 0,
   "failures": [],
@@ -27,8 +27,8 @@
       "evidenceFile": "validation/m24/results/L2.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-      "generatedAt": "2026-12-21T09:10:52.424Z",
+      "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+      "generatedAt": "2026-12-23T00:00:55.445Z",
       "passed": 65,
       "failed": 0,
       "upstreamFailures": [],
@@ -39,8 +39,8 @@
       "evidenceFile": "validation/m24/results/L3.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-      "generatedAt": "2026-12-21T09:10:54.288Z",
+      "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+      "generatedAt": "2026-12-23T00:00:57.499Z",
       "passed": 122,
       "failed": 0,
       "upstreamFailures": [],
@@ -51,8 +51,8 @@
       "evidenceFile": "validation/m24/results/L4.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-      "generatedAt": "2026-12-21T09:10:56.084Z",
+      "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+      "generatedAt": "2026-12-23T00:00:59.590Z",
       "passed": 61,
       "failed": 0,
       "upstreamFailures": [],
@@ -63,8 +63,8 @@
       "evidenceFile": "validation/m24/results/L5.json",
       "read": "ok",
       "status": "verified",
-      "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-      "generatedAt": "2026-12-21T09:10:58.432Z",
+      "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+      "generatedAt": "2026-12-23T00:01:02.264Z",
       "passed": 104,
       "failed": 0,
       "upstreamFailures": [],
@@ -77,12 +77,12 @@
     "per-language fixture evidence is M25 scope; the claim table states the language-agnostic protocol claim",
     "vocabulary lint covers docs/m24/ artifacts (tool doc + master plan); the contract and decision records are canonical and outside the lint surface"
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:46.589Z",
-    "contentSha256": "9250a700354a7cdde7ba8c1c0a32d193c5d63e97a2e3bd62e2b6047f4b7f3002"
-  },
   "inputFingerprint": "3e18f68c201b52f59af0c068885353f4fb585d293bd6f6942f639e23075e6a3d",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1670
+  "inputFingerprintCovers": 1670,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:01:14.044Z",
+    "contentSha256": "1faa8a5e798fb6870a77d8e2e3b1752763cadece95f2211ad505922eca380e11"
+  }
 }

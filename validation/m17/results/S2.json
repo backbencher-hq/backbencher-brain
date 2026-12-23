@@ -24,5 +24,10 @@
       "bad": 0
     }
   },
-  "negativeLine": "Proves persistence/history equivalence only, not taint-detection accuracy (phantom sinks are an analyzer-domain gap)."
+  "negativeLine": "Proves persistence/history equivalence only, not taint-detection accuracy (phantom sinks are an analyzer-domain gap).",
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-22T23:57:14.179Z",
+    "contentSha256": "ec58a635c173d7e646f2bb4f20586ab0a610cc518d638bb32a2415d87de7ce12"
+  }
 }

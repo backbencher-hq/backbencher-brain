@@ -2,8 +2,8 @@
   "issue": "494",
   "code": "L5",
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-  "sourceFingerprint": "9d7a3ed7bbf29e3beb4cf7fff5f8e571897c81a3958dfa5bd465c455d56d9d37",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+  "sourceFingerprint": "a545ea37de63edf8b6d18a20b3b032c0fae86487c73fe06e6b3aed9e7a69e74d",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-call-hierarchy.ts",
@@ -14,7 +14,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-call-hierarchy.ts",
   "evidenceFile": "L5.json",
-  "generatedAt": "2026-12-21T09:10:58.432Z",
+  "generatedAt": "2026-12-23T00:01:02.264Z",
   "passed": 104,
   "failed": 0,
   "failures": [],
@@ -40,12 +40,12 @@
     "the machine-readable absence reason is carried on the component result; src/lsp/server.ts (another lane) maps the wire response and currently returns a bare `null` / bare `[]` — the exact patch is reported",
     "the declared-absence and staleness vocabulary lives in src/lsp/symbols.ts (this lane owns both files); a dedicated src/lsp/declared_absence.ts owner would be the right home and is reported"
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.157Z",
-    "contentSha256": "77932ca143c97072c94c371824b30cb5bd53f56d6f48b6f9f75c5d2e9073e2b9"
-  },
   "inputFingerprint": "f32cde553e7de62e9e71606d828c13daa6c6f792ac68c965154fa86a695f196e",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 424,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:01:02.264Z",
+    "contentSha256": "c2d28401a413e5ec9d5920e3934401e8c4106908ef005832057d40780e60b29f"
+  }
 }

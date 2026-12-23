@@ -2,8 +2,8 @@
   "issue": "493",
   "code": "L4",
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
-  "sourceFingerprint": "97d250467c4071f4bea3abef5f43108974d9ae874bdb8f4ffa5c2a20c8650d47",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
+  "sourceFingerprint": "1b5f203acb3be57cbabb1138d7f704f9202a802686d1de8f30024a427d807555",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-symbols.ts",
@@ -14,7 +14,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-symbols.ts",
   "evidenceFile": "L4.json",
-  "generatedAt": "2026-12-21T09:10:56.084Z",
+  "generatedAt": "2026-12-23T00:00:59.590Z",
   "passed": 61,
   "failed": 0,
   "failures": [],
@@ -36,12 +36,12 @@
     "selectionRange is the identifier only when the stored start column provably lands on the symbol's own name; otherwise the stored declaration span is returned and DECLARED via selectionRangeBasis. A second stored span per symbol (name_line / name_byte_start / name_byte_end written by every analyzer) would remove the fallback.",
     "the machine-readable absence reason is carried on the component result; src/lsp/server.ts (another lane) maps the wire response and currently drops it — the exact patch is reported, and until it lands a generic client still reads a bare [] / null"
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.086Z",
-    "contentSha256": "2248d45a388037412c32f9089aa791a5d6bc70447172b12a5eb64057b398ad65"
-  },
   "inputFingerprint": "f617fd3dbea87c0a840aa375aba0e07e8ccd21f6ccc9e1560f4e1f417414b3ea",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 424,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:00:59.590Z",
+    "contentSha256": "8f000814c2eab56eb203fa8c446d7f26cc74cbe529b719ce24af6e5edad55587"
+  }
 }

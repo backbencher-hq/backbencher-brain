@@ -7,9 +7,9 @@
   "passed": 107,
   "failed": 0,
   "negativeCases": 6,
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "verifierCommand": "npx tsx script/m24/verify-closure.ts",
-  "sourceFingerprint": "ced234d437903ec22a8e50cb8a6beef08a5985b601b9544560bb652ca5281a89",
+  "sourceFingerprint": "3faaf1951e2447c48485e25fa8f67d1559d5551c2c4914234418ae88ebb1de8f",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m24/verify-closure.ts",
@@ -25,7 +25,7 @@
     "script/m24/verify-symbols.ts"
   ],
   "evidenceFile": "X1.json",
-  "generatedAt": "2026-12-21T09:11:09.051Z",
+  "generatedAt": "2026-12-23T00:01:15.119Z",
   "suite": [
     {
       "code": "P1",
@@ -121,12 +121,12 @@
     "Per-language I2 fixture evidence is M25 scope; this gate claims I1 (protocol-passed) for all five launch languages and never I2 for languages without fixture evidence.",
     "The bun-source harness leg is blocked where bun is absent (recorded with reason, never silently skipped)."
   ],
+  "inputFingerprint": "936ffbf3beeda1b4a236fbac81d37d1a9b08b2ae023f4cf9ebe56b71ab5cf952",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 2018,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.727Z",
-    "contentSha256": "5ce1ec527706861b69ba50bf567a28aa828221deddcaf4c6dd0dfe8e0ae234d4"
-  },
-  "inputFingerprint": "47be8ee4117f21dd6b96e5808a11f18cbd683f0663ae2d1b4d5523d352eefbf8",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 2018
+    "sealedAt": "2026-12-23T00:01:15.120Z",
+    "contentSha256": "5ecc3e324e881945fc854e271cde883e185ce426f74078144b00e62de725a4a5"
+  }
 }

@@ -99,7 +99,7 @@
       "owner": "src/lsp owner — NOT edited by the m24 lane-1 repair"
     }
   ],
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "10bc5a15e6b32596bf37ec26acd43b69f10522d3",
   "sourceFingerprint": "9b6795fe471fbd1d22f12d88295f57b50cc22ee3c1bf2e994ea9a9595eb47329",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -110,7 +110,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-freshness.ts",
   "evidenceFile": "P2.json",
-  "generatedAt": "2026-12-21T09:10:38.919Z",
+  "generatedAt": "2026-12-23T00:00:38.591Z",
   "limitations": [
     "Watcher exercised through real fs.watch on a temp directory. THIS RUN'S OS IS IN `measuredOs`, and the watcher event classes the claims are scoped to are in `watcherEventClasses`; the per-run event counts are printed to the run log rather than recorded, because they vary between runs of the same commit and evidence must regenerate byte-identically (contract §8.2, §10.2: platform scope is declared per claim, other OSes declared absent, never assumed).",
     "The convergence legs (G1, G2, G3, G4, G5 recovery, G7) assert convergence WITHIN a declared bound (6000 ms) and stability across a 150 ms window, rather than at the instant drain() returned: watcher delivery latency is the platform's. The one-directional guarantee — never fresh before the reindex lands — is asserted at full strength, and the 'pendingReindex never clears' mutant proves the bounded wait cannot hide a stuck monitor.",
@@ -119,12 +119,12 @@
     "The brain.db double is an interface double: `raw.prepare(...).get()/all()` are shaped to the monitor's two queries. A change to those SQL shapes inside src/lsp/freshness.ts would need this double updated (it fails loudly rather than silently passing, because the monitor's own freshness call would throw into the `try {}` that declares the file unknown).",
     "CORRECTION (M24 lane-1 wave 2) to this lane's wave-1 REPORT, kept in the open rather than deleted: wave 1 stated that script/m24/lsp_harness.ts:80 'is unguarded and throws on macOS — every M24 harness that calls machineInfo() (L1-L5, V1) dies there'. Both halves were wrong. It does not throw (a `sh -c` PIPELINE exits with its last stage's status, so `grep … | awk …` returns an empty string with exit status 0), and only V1 published machine facts from that harness. So the honest shape of that defect is the one this record's own watcher discipline is about: an absence that should have been DECLARED was published as a plausible-looking value (`ramGb: 0`, `cpu: \"\"`) inside a sealed VERIFIED record, with the only trace on stderr. Fixed in wave 2 and gated by V1's G5/G6 (`null` plus a reason is the only legal absence; `0` and `\"\"` are rejected)."
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-22T23:50:47.284Z",
-    "contentSha256": "aea5a4cdc6e10207cbabe4a783609c988c08b222970552fdeb683b2e1d8fb091"
-  },
   "inputFingerprint": "ab9331fb076fa19bb9ed0e828058d32509018ae4976dd005dd36edcf15a22feb",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 424,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:00:38.591Z",
+    "contentSha256": "849b977afb32c10220f895f5ccd87cb95b222c328c894aa426c256d52090402b"
+  }
 }
