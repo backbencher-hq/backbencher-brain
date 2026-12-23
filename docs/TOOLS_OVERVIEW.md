@@ -77,7 +77,7 @@ Cross-language migration planning with dependency ordering, methodology, and exp
 
 ### bb_analyze
 
-Structured program analysis: callers, callees, trace, dependencies, stats, complexity, impact, and test intelligence (mapping, gaps, impact, quality). **Category:** analysis. **Mutability:** read. **Requires index:** yes. **Modes:** `callers`, `callees`, `trace`, `dependencies`, `stats`, `complexity`, `impact`, `test_mapping`, `test_gaps`, `test_impact`, `test_quality`. Read-only.
+Structured program analysis: dependencies, stats, complexity, and test intelligence (mapping, gaps, impact, quality). The former `callers`/`callees`/`trace`/`impact` modes are retired — use `bb_graph` and `bb_impact` for the call graph and blast radius. **Category:** analysis. **Mutability:** read. **Requires index:** yes. **Modes:** `dependencies`, `stats`, `complexity`, `test_mapping`, `test_gaps`, `test_impact`, `test_quality`. Read-only.
 
 ### bb_doc
 

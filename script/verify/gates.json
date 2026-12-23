@@ -262,7 +262,7 @@
       "id": "audit/differential",
       "command": "bun run audit:differential",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -271,7 +271,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (moved to the corpus tier by the verify redesign)"
     },
     {
       "id": "audit/pipeline",
@@ -1308,25 +1309,27 @@
       "id": "bun-run-validation-tools-bb-migrate-work-verify-mig-order-declaration-ts",
       "command": "bun run validation/tools/bb_migrate/work/verify-mig-order-declaration.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (moved to the corpus tier by the verify redesign)"
     },
     {
       "id": "bun-run-validation-tools-bb-migrate-work-verify-mig-import-accounting-ts",
       "command": "bun run validation/tools/bb_migrate/work/verify-mig-import-accounting.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (moved to the corpus tier by the verify redesign)"
     },
     {
       "id": "m13/verify-analyze-modes",
@@ -2794,7 +2797,7 @@
       "id": "audit/census",
       "command": "bun run audit:census",
       "category": "m14-audit",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -2803,7 +2806,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs the external corpus checkout (moved to the corpus tier by the verify redesign)"
     },
     {
       "id": "audit/fixture-coverage-selftest",

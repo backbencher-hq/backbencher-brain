@@ -46,7 +46,14 @@ const targetLanguages = [...plan.tiers.tier1, ...plan.tiers.tier2]
 check("all 42 planned language targets are covered or explicitly planned",
   targetLanguages.length === 42 && targetLanguages.every((language: string) => coveredLanguages.has(language)))
 check("all corpus revisions are full commit hashes", manifest.repositories.every((r: any) => /^[0-9a-f]{40}$/.test(r.revision)))
-check("all repository paths are absolute", manifest.repositories.every((r: any) => r.path.startsWith("/")))
+// A scrubbed checkout spells the external root as the portable placeholder
+// (`<corpus-root>/...`) instead of one machine's absolute prefix. The property
+// under test is "every path is an external absolute/portable root", not one
+// host's home directory — the same allowance the manifest root check above makes.
+check(
+  "all repository paths are absolute (or the portable corpus-root placeholder)",
+  manifest.repositories.every((r: any) => r.path.startsWith("/") || r.path.startsWith("<corpus-root>/")),
+)
 check("all new acquisition destinations are external clone root", manifest.plannedAcquisitions.every((r: any) => r.destination === manifest.externalCloneRoot))
 check("dirty exploratory repositories are not evidence eligible", manifest.repositories.filter((r: any) => !r.clean).every((r: any) => !r.evidenceEligible))
 check("clean repositories are evidence eligible unless explicitly blocked", manifest.repositories.filter((r: any) => r.clean && !r.coverageNote?.includes("no substantial")).every((r: any) => r.evidenceEligible))
