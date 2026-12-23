@@ -159,8 +159,8 @@ async function main(): Promise<void> {
     check("R1: an unknown address never carries a numeric line", !allBefore.some((a: any) => a?.kind === "unknown" && typeof a?.line === "number"), allBefore.map((a: any) => normalize(a)).join(" "))
     check("R1: every non-exact address carries its declared note", allBefore.every((a: any) => a?.kind === "call-site" || (typeof a?.note === "string" && a.note.length > 0)))
     check("R1: the hub payload agrees with the engine for every row", hubAgrees(before), hubDetail(before))
-    check("R1: the bb_graph payload carries the declared kinds and notes", mcpDeclares(before.payload), JSON.stringify(before.payload.callers?.[0]?.callSite ?? null))
-    check("R1: a substitute is ALWAYS labeled in the agent's payload", before.payload.callers.every((e: any) => e.callSite.kind === "call-site" || (typeof e.callSite.note === "string" && e.callSite.note.length > 0)))
+    check("R1: the bb_graph payload carries the declared kinds and notes", mcpDeclares(before.payload), JSON.stringify(before.payload.data?.callers?.[0]?.callSite ?? null))
+    check("R1: a substitute is ALWAYS labeled in the agent's payload", (before.payload.data?.callers ?? []).every((e: any) => e.callSite.kind === "call-site" || (typeof e.callSite.note === "string" && e.callSite.note.length > 0)))
 
     // --- M1: the arrival invariant for an unknown store can fail ------------------
     {
@@ -288,7 +288,10 @@ function hubDetail(s: { byRow: Map<string, any>; hub: any }): string {
   return out.join(", ")
 }
 function mcpDeclares(payload: any): boolean {
-  const lists = [payload?.callers ?? [], payload?.callees ?? []]
+  // bb_graph answers with the bounded { summary, data } envelope; the edge lists
+  // live under `data`. Read both shapes so the gate follows the wire contract.
+  const data = payload?.data ?? payload
+  const lists = [data?.callers ?? [], data?.callees ?? []]
   return lists.every((list) => list.every((e: any) => ["call-site", "declaration", "unknown"].includes(e?.callSite?.kind) && (e.callSite.kind === "call-site" || typeof e.callSite.note === "string") && e.callSite.line !== 0))
 }
 

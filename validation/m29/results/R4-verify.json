@@ -11,7 +11,7 @@
     "mutantsTotal": 8,
     "ok": true
   },
-  "currentCommit": "3f67f9927e3ce3d7599e60a86d1b15eaedaa3f77",
+  "currentCommit": "cd4133311525d786ea032778c379e365f58c872e",
   "verifierCommand": "npx tsx script/m29/verify-precision-ledger.ts",
   "sourceFingerprint": "897b7a0e98c277d0893b8504b933abc44d39b24b8f3fad51b37601a237a5d12a",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -23,14 +23,14 @@
     "script/m29/wave-protocol.ts"
   ],
   "evidenceFile": "R4-verify.json",
-  "generatedAt": "2026-12-22T23:15:49.841Z",
+  "generatedAt": "2026-12-23T09:22:16.910Z",
   "details": [],
+  "inputFingerprint": "a9db0a3a1aea97f14907f5b64272d787c03137e1a5366b414fd505df857be7a7",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:56:14.808Z",
-    "contentSha256": "1b6e306507097bb492e4b9933826df6b0b8e84cc21153b6537c679479f936656"
-  },
-  "inputFingerprint": "ede4529782c2d4f57e6447052d5a52701019a3d9b2ec763d4c0bfc690124f5d4",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1988
+    "sealedAt": "2026-12-23T09:22:16.910Z",
+    "contentSha256": "aff0e11ef211e9fff2059554b2ad1b9f403e176094748be8d7a49d91cce20e2a"
+  }
 }
