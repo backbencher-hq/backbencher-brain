@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-04T01:36:59.329Z",
+  "generatedAt": "2026-12-23T03:21:50.518Z",
   "environment": {
     "embeddingProvider": "local-fallback (API keys deliberately absent)",
     "fixtureLanguages": [
@@ -12,8 +12,8 @@
     ],
     "dispatchPath": "validateToolArguments -> handler (server.ts sequence)"
   },
-  "validInvocations": 42,
-  "negativeInvocations": 30,
+  "validInvocations": 38,
+  "negativeInvocations": 34,
   "corpus": {
     "bb_search.symbols": {
       "kind": "text",
@@ -26,6 +26,8 @@
         "freshCount",
         "freshness",
         "matchMode",
+        "nextOffset",
+        "pageCut",
         "pageStaleCount",
         "query",
         "results",
@@ -38,12 +40,14 @@
       "scalars": {
         "searchMode": "content",
         "query": "invoice",
-        "total": 2,
-        "returned": 2,
+        "total": 3,
+        "returned": 3,
         "staleCount": 0,
-        "freshCount": 2,
+        "freshCount": 3,
         "pageStaleCount": 0,
         "truncated": false,
+        "pageCut": false,
+        "nextOffset": null,
         "matchMode": "phrase"
       },
       "arrayItemKeys": {
@@ -69,6 +73,8 @@
         "found",
         "freshness",
         "matches",
+        "pageLimit",
+        "pageLimitIsDefault",
         "returned",
         "totalMatches",
         "truncated"
@@ -77,10 +83,13 @@
         "found": true,
         "totalMatches": 1,
         "returned": 1,
-        "truncated": false
+        "truncated": false,
+        "pageLimit": 15,
+        "pageLimitIsDefault": true
       },
       "arrayItemKeys": {
         "matches": [
+          "absolutePath",
           "byteEnd",
           "byteStart",
           "fileId",
@@ -89,6 +98,8 @@
           "lineStart",
           "name",
           "relativePath",
+          "source",
+          "sourceTruncated",
           "stale",
           "symbolType"
         ]
@@ -123,421 +134,76 @@
     },
     "bb_ask.answer": {
       "kind": "text",
-      "textHead": "answer: Note: this ranking does not distinguish its top results — 5 other symbol(s) scored within the same margin of the best. The similarity numbers below sepa"
+      "textHead": "answer: Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The ma"
     },
     "bb_health.status": {
       "kind": "text",
-      "textHead": "project: <TMP>\nprojectId: <SHA1>\nfiles=6 symbols=20 relationships=31 imports=0 syntaxErrors=0\nfreshness: 6"
+      "textHead": "project: <TMP>\nprojectId: <SHA1>\nhealth: UNDETERMINED — the integrity battery did not run, so nothing vali"
     },
     "bb_health.refresh": {
       "kind": "text",
-      "textHead": "project: <TMP>\nprojectId: <SHA1>\nfiles=6 symbols=20 relationships=31 imports=0 syntaxErrors=0\nfreshness: 6"
+      "textHead": "project: <TMP>\nprojectId: <SHA1>\nhealth: UNDETERMINED — the integrity battery did not run, so nothing vali"
     },
     "bb_patterns.orphaned": {
       "kind": "text",
-      "textHead": "orphaned code (17 found):\n  orphaned_class Cart — src/cart.rb:1 (70%)\n  orphaned_function deleteUser — src/user-service.ts:5 (70%)\n  orphaned_class Invoice — sr"
+      "textHead": "orphaned code (16 found):\n  orphaned_class Cart — src/cart.rb:1 (70%)\n  orphaned_function deleteUser — src/user-service.ts:5 (70%)\n  orphaned_class Order — src/"
     },
     "bb_patterns.all": {
       "kind": "text",
-      "textHead": "patterns (19 found):\n  [info] orphaned_class @ src/billing.py:1 (70%)\n  [info] orphaned_function @ src/billing.py:8 (70%)\n  [info] orphaned_class @ src/cart.rb:"
+      "textHead": "patterns (18 found):\n  [info] orphaned_function @ src/billing.py:8 (70%)\n  [info] orphaned_class @ src/cart.rb:1 (70%)\n  [info] orphaned_function @ src/cart.rb:"
     },
     "bb_security.findings": {
       "kind": "text",
-      "textHead": "security: 0 critical / 0 high / 0 medium / 0 low (0 resolved flows, 0 unvalidated sources, 0 mitigated)\n  no findings with both endpoints resolved\n[scan: 0 tain"
+      "textHead": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyz"
     },
     "bb_visualize.project": {
       "kind": "json-object",
       "keys": [
-        "absenceNote",
-        "considered",
-        "declaredAbsent",
-        "excluded",
-        "format",
-        "freshness",
-        "layout",
-        "links",
-        "nodes",
-        "provenance",
-        "scope",
-        "target",
-        "totalNodesAvailable",
-        "truncation",
-        "view"
+        "data",
+        "summary"
       ],
-      "scalars": {
-        "scope": "project",
-        "target": null,
-        "format": "json",
-        "view": "graph",
-        "layout": "regions",
-        "declaredAbsent": false,
-        "absenceNote": null,
-        "totalNodesAvailable": 20
-      },
-      "arrayItemKeys": {
-        "nodes": [
-          "filePath",
-          "gravity",
-          "group",
-          "id",
-          "line",
-          "lineEnd",
-          "name",
-          "qualifiedName",
-          "stale",
-          "type",
-          "val"
-        ],
-        "links": [
-          "color",
-          "confidence",
-          "crossFile",
-          "crossLanguage",
-          "label",
-          "line",
-          "occurrences",
-          "rowId",
-          "rowIds",
-          "source",
-          "stale",
-          "target",
-          "type"
-        ]
-      }
+      "scalars": {},
+      "arrayItemKeys": {}
     },
     "bb_visualize.file": {
       "kind": "json-object",
       "keys": [
-        "absenceNote",
-        "considered",
-        "declaredAbsent",
-        "excluded",
-        "format",
-        "freshness",
-        "layout",
-        "links",
-        "nodes",
-        "provenance",
-        "scope",
-        "target",
-        "totalNodesAvailable",
-        "truncation",
-        "view"
+        "data",
+        "summary"
       ],
-      "scalars": {
-        "scope": "file",
-        "target": "src/user-service.ts",
-        "format": "json",
-        "view": "graph",
-        "layout": "regions",
-        "declaredAbsent": false,
-        "absenceNote": null,
-        "totalNodesAvailable": 5
-      },
-      "arrayItemKeys": {
-        "nodes": [
-          "filePath",
-          "gravity",
-          "group",
-          "id",
-          "line",
-          "lineEnd",
-          "name",
-          "qualifiedName",
-          "stale",
-          "type",
-          "val"
-        ],
-        "links": [
-          "color",
-          "confidence",
-          "crossFile",
-          "crossLanguage",
-          "label",
-          "line",
-          "occurrences",
-          "rowId",
-          "rowIds",
-          "source",
-          "stale",
-          "target",
-          "type"
-        ]
-      }
+      "scalars": {},
+      "arrayItemKeys": {}
     },
     "bb_visualize.symbol": {
       "kind": "json-object",
       "keys": [
-        "absenceNote",
-        "considered",
-        "declaredAbsent",
-        "excluded",
-        "format",
-        "freshness",
-        "layout",
-        "links",
-        "nodes",
-        "provenance",
-        "scope",
-        "target",
-        "totalNodesAvailable",
-        "truncation",
-        "view"
+        "data",
+        "summary"
       ],
-      "scalars": {
-        "scope": "symbol",
-        "target": "findUser",
-        "format": "json",
-        "view": "graph",
-        "layout": "regions",
-        "declaredAbsent": false,
-        "absenceNote": null,
-        "totalNodesAvailable": 1
-      },
-      "arrayItemKeys": {
-        "nodes": [
-          "filePath",
-          "gravity",
-          "group",
-          "id",
-          "line",
-          "lineEnd",
-          "name",
-          "qualifiedName",
-          "stale",
-          "type",
-          "val"
-        ]
-      }
+      "scalars": {},
+      "arrayItemKeys": {}
     },
     "bb_visualize.module": {
       "kind": "json-object",
       "keys": [
-        "absenceNote",
-        "considered",
-        "declaredAbsent",
-        "excluded",
-        "format",
-        "freshness",
-        "layout",
-        "links",
-        "nodes",
-        "provenance",
-        "scope",
-        "target",
-        "totalNodesAvailable",
-        "truncation",
-        "view"
+        "data",
+        "summary"
       ],
-      "scalars": {
-        "scope": "module",
-        "target": "src",
-        "format": "json",
-        "view": "graph",
-        "layout": "regions",
-        "declaredAbsent": false,
-        "absenceNote": null,
-        "totalNodesAvailable": 19
-      },
-      "arrayItemKeys": {
-        "nodes": [
-          "filePath",
-          "gravity",
-          "group",
-          "id",
-          "line",
-          "lineEnd",
-          "name",
-          "qualifiedName",
-          "stale",
-          "type",
-          "val"
-        ],
-        "links": [
-          "color",
-          "confidence",
-          "crossFile",
-          "crossLanguage",
-          "label",
-          "line",
-          "occurrences",
-          "rowId",
-          "rowIds",
-          "source",
-          "stale",
-          "target",
-          "type"
-        ]
-      }
+      "scalars": {},
+      "arrayItemKeys": {}
     },
     "bb_visualize.feature": {
       "kind": "json-object",
       "keys": [
-        "absenceNote",
-        "considered",
-        "declaredAbsent",
-        "excluded",
-        "format",
-        "freshness",
-        "layout",
-        "links",
-        "nodes",
-        "provenance",
-        "scope",
-        "target",
-        "totalNodesAvailable",
-        "truncation",
-        "view"
+        "data",
+        "summary"
       ],
-      "scalars": {
-        "scope": "feature",
-        "target": "billing",
-        "format": "json",
-        "view": "graph",
-        "layout": "regions",
-        "declaredAbsent": false,
-        "absenceNote": null,
-        "totalNodesAvailable": 1
-      },
-      "arrayItemKeys": {
-        "nodes": [
-          "filePath",
-          "gravity",
-          "group",
-          "id",
-          "line",
-          "lineEnd",
-          "name",
-          "qualifiedName",
-          "stale",
-          "type",
-          "val"
-        ],
-        "links": [
-          "color",
-          "confidence",
-          "crossFile",
-          "crossLanguage",
-          "label",
-          "line",
-          "matchedMembers",
-          "occurrences",
-          "ownerCascade",
-          "rowId",
-          "rowIds",
-          "source",
-          "stale",
-          "target",
-          "type"
-        ]
-      }
+      "scalars": {},
+      "arrayItemKeys": {}
     },
     "bb_migrate.plan": {
       "kind": "text",
-      "textHead": "migration target: python\ndependency order: findUser (partial)\nmethodology: base=4h relationships=4h missing-mappings=0h\n  charged edges by kind (one flat 2h rat"
-    },
-    "bb_analyze.callers": {
-      "kind": "json-object",
-      "keys": [
-        "callees",
-        "callers",
-        "found",
-        "freshness",
-        "mode",
-        "nodes",
-        "provenance",
-        "root",
-        "rootCandidates",
-        "rootMatch",
-        "summary",
-        "target"
-      ],
-      "scalars": {
-        "rootCandidates": 1,
-        "rootMatch": "exact",
-        "mode": "callers",
-        "target": "deleteUser",
-        "found": true
-      },
-      "arrayItemKeys": {}
-    },
-    "bb_analyze.callees": {
-      "kind": "json-object",
-      "keys": [
-        "callees",
-        "callers",
-        "found",
-        "freshness",
-        "mode",
-        "nodes",
-        "provenance",
-        "root",
-        "rootCandidates",
-        "rootMatch",
-        "summary",
-        "target"
-      ],
-      "scalars": {
-        "rootCandidates": 1,
-        "rootMatch": "exact",
-        "mode": "callees",
-        "target": "deleteUser",
-        "found": true
-      },
-      "arrayItemKeys": {
-        "callees": [
-          "callSite",
-          "confidence",
-          "depth",
-          "from",
-          "isCrossLanguage",
-          "metadata",
-          "relationshipType",
-          "rowId",
-          "sourceMatch",
-          "targetBasis",
-          "to"
-        ]
-      }
-    },
-    "bb_analyze.trace": {
-      "kind": "json-object",
-      "keys": [
-        "callees",
-        "callers",
-        "found",
-        "freshness",
-        "mode",
-        "nodes",
-        "provenance",
-        "root",
-        "rootCandidates",
-        "rootMatch",
-        "summary",
-        "target"
-      ],
-      "scalars": {
-        "rootCandidates": 1,
-        "rootMatch": "exact",
-        "mode": "trace",
-        "target": "deleteUser",
-        "found": true
-      },
-      "arrayItemKeys": {
-        "callees": [
-          "callSite",
-          "confidence",
-          "depth",
-          "from",
-          "isCrossLanguage",
-          "metadata",
-          "relationshipType",
-          "rowId",
-          "sourceMatch",
-          "targetBasis",
-          "to"
-        ]
-      }
+      "textHead": "migration target: python\ndependency order: findUser (partial)\norder coverage: every one of the 1 requested component(s) appears in dependencyOrder\nmethodology: "
     },
     "bb_analyze.dependencies": {
       "kind": "json-object",
@@ -560,6 +226,7 @@
           "fileId",
           "score",
           "stale",
+          "testFilesExcluded",
           "unresolvedSpecifiers"
         ]
       }
@@ -576,26 +243,30 @@
         "freshness",
         "languages",
         "linesOfCode",
+        "productionCodeFiles",
         "productionFiles",
         "projectId",
         "provenance",
         "relationships",
         "symbols",
         "symbolsWithComplexity",
-        "testFiles"
+        "testFiles",
+        "toolingFiles"
       ],
       "scalars": {
         "files": 6,
-        "linesOfCode": 52,
+        "linesOfCode": 50,
         "avgFileSize": 185.5,
         "avgFileSizeUnit": "bytes",
-        "symbols": 20,
-        "symbolsWithComplexity": 20,
+        "symbols": 23,
+        "symbolsWithComplexity": 23,
         "avgComplexity": 1,
-        "relationships": 31,
+        "relationships": 33,
         "callEdges": 14,
         "testFiles": 0,
         "productionFiles": 6,
+        "toolingFiles": 0,
+        "productionCodeFiles": 6,
         "projectId": "<SHA1>"
       },
       "arrayItemKeys": {
@@ -626,9 +297,9 @@
       "scalars": {
         "target": "entire project",
         "scope": "project",
-        "symbolCount": 20,
+        "symbolCount": 23,
         "breakdownReturned": 20,
-        "breakdownTruncated": false,
+        "breakdownTruncated": true,
         "filesInScope": 6,
         "filesMatchingScope": 6
       },
@@ -642,50 +313,6 @@
           "type"
         ]
       }
-    },
-    "bb_analyze.impact": {
-      "kind": "json-object",
-      "keys": [
-        "affectedFiles",
-        "crossLanguageFiles",
-        "depthCap",
-        "depthReached",
-        "directSymbols",
-        "found",
-        "freshness",
-        "nodeBudget",
-        "provenance",
-        "riskLevel",
-        "root",
-        "scope",
-        "source",
-        "target",
-        "totalSymbols",
-        "totalSymbolsIfKnown",
-        "transitiveFiles",
-        "truncated",
-        "truncationReason",
-        "unresolvedEdges"
-      ],
-      "scalars": {
-        "target": "findUser",
-        "found": true,
-        "scope": "transitive",
-        "directSymbols": 0,
-        "transitiveFiles": 0,
-        "crossLanguageFiles": 0,
-        "unresolvedEdges": 0,
-        "riskLevel": "low",
-        "truncated": false,
-        "truncationReason": null,
-        "depthCap": 5,
-        "nodeBudget": 200,
-        "depthReached": 0,
-        "totalSymbols": 0,
-        "totalSymbolsIfKnown": 0,
-        "source": "impact@lsp-canonical (computeImpact)"
-      },
-      "arrayItemKeys": {}
     },
     "bb_analyze.test_mapping": {
       "kind": "json-object",
@@ -774,31 +401,31 @@
     },
     "bb_doc.symbol": {
       "kind": "text",
-      "textHead": "# symbol: findUser\n\n1 file(s) and 1 symbol(s) in scope, 10 cited claim(s) across 5 section(s) from 6 source(s). No indexed evidence was found for: Tests.\n\n## AP"
+      "textHead": "# symbol: findUser\n\n1 file(s) and 1 symbol(s) in scope, 10 cited claim(s) across 5 section(s) from 5 source(s). No indexed evidence was found for: Tests.\n\n## AP"
     },
     "bb_doc.file": {
       "kind": "text",
-      "textHead": "# file: src/billing.py\n\n1 file(s) and 3 symbol(s) in scope, 7 cited claim(s) across 4 section(s) from 7 source(s). No indexed evidence was found for: Risks.\n\n##"
+      "textHead": "# file: src/billing.py\n\n1 file(s) and 4 symbol(s) in scope, 8 cited claim(s) across 4 section(s) from 8 source(s). No indexed evidence was found for: Risks.\n\n##"
     },
     "bb_doc.module": {
       "kind": "text",
-      "textHead": "# module: src\n\n5 file(s) and 19 symbol(s) in scope, 62 cited claim(s) across 4 section(s) from 80 source(s).\n\n## Purpose\n\n5 claims, 5 read directly from the ind"
+      "textHead": "# module: src\n\n5 file(s) and 21 symbol(s) in scope, 19 cited claim(s) across 4 section(s) from 19 source(s).\n\n## Purpose\n\n5 claims, 5 read directly from the ind"
     },
     "bb_doc.feature": {
       "kind": "text",
-      "textHead": "# feature: billing\n\n1 file(s) and 1 symbol(s) in scope, 7 cited claim(s) across 4 section(s) from 3 source(s). No indexed evidence was found for: Test coverage."
+      "textHead": "# feature: billing\n\n1 file(s) and 2 symbol(s) in scope, 11 cited claim(s) across 4 section(s) from 5 source(s). No indexed evidence was found for: Test coverage"
     },
     "bb_doc.api": {
       "kind": "text",
-      "textHead": "# api documentation\n\n6 file(s) and 0 symbol(s) in scope, 0 cited claim(s) across 5 section(s) from 6 source(s). No indexed evidence was found for: Endpoints, In"
+      "textHead": "# api documentation\n\n6 file(s) and 0 symbol(s) in scope, 0 cited claim(s) across 5 section(s) from 0 source(s). No indexed evidence was found for: Endpoints, In"
     },
     "bb_doc.project": {
       "kind": "text",
-      "textHead": "# project documentation\n\n6 file(s) and 20 symbol(s) in scope, 67 cited claim(s) across 5 section(s) from 64 source(s). No indexed evidence was found for: Risks."
+      "textHead": "# project documentation\n\n6 file(s) and 23 symbol(s) in scope, 19 cited claim(s) across 5 section(s) from 18 source(s). No indexed evidence was found for: Risks."
     },
     "bb_doc.coverage": {
       "kind": "text",
-      "textHead": "# coverage documentation\n\n6 file(s) and 20 symbol(s) in scope, 22 cited claim(s) across 4 section(s) from 60 source(s).\n\n## Documented\n\n3 claims, 3 read directl"
+      "textHead": "# coverage documentation\n\n6 file(s) and 23 symbol(s) in scope, 19 cited claim(s) across 4 section(s) from 20 source(s).\n\n## Documented\n\n3 claims, 3 read directl"
     },
     "bb_edit.write": {
       "kind": "json-object",
@@ -926,6 +553,7 @@
         "reindexed",
         "summary",
         "validated",
+        "verification",
         "warnings"
       ],
       "scalars": {
@@ -1009,14 +637,18 @@
       "kind": "json-object",
       "keys": [
         "candidates",
+        "declined",
         "deleted",
+        "derived",
         "errors",
         "mode",
         "outcome",
         "path",
         "processed",
         "reason",
-        "unchanged"
+        "skipped",
+        "unchanged",
+        "walCheckpointed"
       ],
       "scalars": {
         "mode": "dir",
@@ -1025,9 +657,12 @@
         "processed": 0,
         "deleted": 0,
         "errors": 0,
-        "unchanged": true,
+        "unchanged": 0,
+        "declined": 0,
+        "skipped": 0,
         "outcome": "no-op",
-        "reason": "no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)"
+        "reason": "no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)",
+        "walCheckpointed": false
       },
       "arrayItemKeys": {}
     }
@@ -1067,7 +702,7 @@
     },
     "bb_security.unknown-option": {
       "isError": true,
-      "head": "error: bb_security: unknown or irrelevant options: scanMode — accepted options: history, recordRun, limit"
+      "head": "error: bb_security: unknown or irrelevant options: scanMode — accepted options: history, recordRun, limit, offset"
     },
     "bb_security.bad-history-limit": {
       "isError": true,
@@ -1091,11 +726,27 @@
     },
     "bb_analyze.bad-mode": {
       "isError": true,
-      "head": "error: bb_analyze: mode must be one of: callers, callees, trace, dependencies, stats, complexity, impact, test_mapping, test_gaps, test_impact, test_quality"
+      "head": "error: bb_analyze: mode must be one of: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality"
     },
     "bb_analyze.missing-target": {
       "isError": true,
-      "head": "bb_analyze callers requires a non-empty target"
+      "head": "bb_analyze test_impact requires a non-empty target"
+    },
+    "bb_analyze.retired-callers": {
+      "isError": true,
+      "head": "error: bb_analyze: mode \"callers\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>"
+    },
+    "bb_analyze.retired-callees": {
+      "isError": true,
+      "head": "error: bb_analyze: mode \"callees\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>"
+    },
+    "bb_analyze.retired-trace": {
+      "isError": true,
+      "head": "error: bb_analyze: mode \"trace\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_graph with {\"symbol\":\"<name>\","
+    },
+    "bb_analyze.retired-impact": {
+      "isError": true,
+      "head": "error: bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"symbol\":\"<name>"
     },
     "bb_doc.bad-mode": {
       "isError": true,
