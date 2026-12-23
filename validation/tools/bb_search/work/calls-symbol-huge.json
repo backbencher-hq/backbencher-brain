@@ -1,4 +1,0 @@
-[
- {"label":"symbol.title.noLimit","args":{"mode":"symbol","symbolName":"title"}},
- {"label":"symbol.title.limit20","args":{"mode":"symbol","symbolName":"title","limit":20}}
-]

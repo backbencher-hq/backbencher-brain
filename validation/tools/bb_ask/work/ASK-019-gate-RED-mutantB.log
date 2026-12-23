@@ -1,6 +1,0 @@
-ARM exact-name: method=exact-name clause=true
-ARM semantic:   method=keyword-fallback clause=true
-ARM exact-name2: method=exact-name clause=true
-
-ASK-019 SIBLING DOOR: FAIL (1)
-  - the sibling-door clause LEAKED onto the keyword-fallback arm (MUTANT B: clause leaked)

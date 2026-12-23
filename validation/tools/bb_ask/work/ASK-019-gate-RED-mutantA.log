@@ -1,8 +1,0 @@
-ARM exact-name: method=exact-name clause=false
-ARM semantic:   method=vector clause=false
-ARM exact-name2: method=exact-name clause=false
-
-ASK-019 SIBLING DOOR: FAIL (3)
-  - exact-name arm does NOT name bb_search as the lookup door (MUTANT A: clause absent)
-  - exact-name arm does not mention bb_search at all
-  - a second exact-name lookup did NOT carry the clause, so it is not the arm's property

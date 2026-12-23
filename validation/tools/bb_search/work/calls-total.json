@@ -1,6 +1,0 @@
-[
- {"label":"a.limit2000","args":{"query":"a","limit":2000}},
- {"label":"a.offset19000","args":{"query":"a","offset":19000}},
- {"label":"a.default","args":{"query":"a"}},
- {"label":"handle.limit2000","args":{"query":"handle","limit":2000}}
-]

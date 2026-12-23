@@ -1,5 +1,0 @@
-ARM exact-name: method=exact-name clause=true
-ARM semantic:   method=vector clause=false
-ARM exact-name2: method=exact-name clause=true
-
-ASK-019 SIBLING DOOR: PASS — clause on every exact-name lookup, absent on every other route

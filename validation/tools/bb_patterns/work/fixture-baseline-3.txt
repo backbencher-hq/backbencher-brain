@@ -1,9 +1,0 @@
-orphaned code (442 found):
-  orphaned_function hubEntry — src/hub.ts:2 (70%)
-  orphaned_function deadA_0 — src/m0000.ts:10 (60%)
-[scan: 442 orphan candidate(s) (orphaned_function=441 orphaned_file=1); showing 2 — raise `limit` to see more (maximum 500)]
-[orphan-ranking: no candidate sits in a known-partial file, so this page's order carries no truncation artefact]
-[suppressed: manifestFile=1]
-[usage-evidence: refused 0 row(s) (selfLoop=0, inferred=0, lowConfidence=0); imports: 1768 row(s), 0 attributed to a file, 0 resolved by THIS ENGINE'S path-walk, 0 file(s) cleared; store: 1768 of 1768 import edge(s) carry a bound target_symbol_id (the INDEX's own resolution, a different measurement from the engine's path-walk above — read both, they are not meant to agree)]
-[provenance: static_finding via orphans@intelligence; scanned 2201 symbol(s) in 221 file(s); limitations: 3]
-[orphan-input: complete — every one of 222 indexed file(s) parsed to its recorded extents, so "no inbound edge" is a measurement over the whole source, not over a truncated one]

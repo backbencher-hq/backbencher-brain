@@ -1,1 +1,0 @@
-WalletResult\.(success|failure)\(

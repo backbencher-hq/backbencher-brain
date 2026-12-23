@@ -1,5 +1,0 @@
-
-WARN — 2 row(s) record a fix but no TERMINAL verdict (stopped at FIXED/RESOLVED/CLOSED):
-  line 1256  IMP-021
-  line 1457  UNIQ-001
-LEDGER: PASS — 258 rows, every one exactly 6 cells, ids unique, every row carries a status.

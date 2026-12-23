@@ -1,5 +1,0 @@
-[
- {"label":"srch008.bigpage","args":{"mode":"symbol","symbolName":"title","limit":2000}},
- {"label":"srch008.default","args":{"mode":"symbol","symbolName":"title"}},
- {"label":"srch008.bigpage.offset1500","args":{"mode":"symbol","symbolName":"title","offset":1500,"limit":2000}}
-]

@@ -1,7 +1,0 @@
-ARM fallback: method=keyword-fallback
-ARM fallback: suggested queries = ["http","proxy"]
-    bb_search(query='http') -> totalMatches=63
-    bb_search(query='proxy') -> totalMatches=89
-ARM exact-name: method=exact-name
-
-UNIQ-001 SEARCH POINTER: PASS — no sentence echo; 2 suggested queries resolve; file-read kept; ASK-019 clause intact

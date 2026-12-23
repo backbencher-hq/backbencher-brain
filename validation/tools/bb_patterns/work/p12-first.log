@@ -1,9 +1,0 @@
-  ok: S4 a Rails controller, a Flask route and a Laravel route are NOT classified as Next.js/SvelteKit [negative]
-  ok: S5 the declared frameworks still classify after the extension narrowing 4 controls
-  ok: S7 vendored asset bundles are excluded and hand-written product files are not
-  ok: S1 the published cost tracks the ENGINE span, not the handler total published=1230ms engine=1399ms ratio=0.88x
-  ok: S3 the elapsed figure is MEASURED, not a constant 1230 / 1493 / 1165 ms
-  ok: S2 the reported corpus size is the MEASURED relationship count 112233 rows (store 112233)
-  ok: S6 the answer DECLARES which frameworks the table does not cover [framework-coverage: the index records 9 framework type(s); 0 covered, 9 NOT covered — XML (1527 file(s)), Standard CSS …
-
-P12: VERIFIED (7/7 passed, 1 negatives)
