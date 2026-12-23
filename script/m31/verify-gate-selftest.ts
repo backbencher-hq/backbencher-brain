@@ -178,8 +178,15 @@ const GATES: GateSpec[] = [
     surfaces: [{ from: "docs/TOOLS_OVERVIEW.md", to: "docs/TOOLS_OVERVIEW.md" }, { from: "docs/tools/bb_search.md", to: "docs/tools/bb_search.md" }],
     mutate: (sandbox) => {
       // Mutation C: name a phantom DB artifact → schema existence check must fail.
+      // The anchor is an artifact the document ACTUALLY names today; `brain_query_cache`
+      // was removed from the overview (its table was renamed), so a replace on it
+      // became a no-op and the self-test reported the gate as blind over text that
+      // never changed. The mutation asserts the anchor landed.
       const p = path.join(sandbox, "docs/TOOLS_OVERVIEW.md")
-      writeFileSync(p, readFileSync(p, "utf8").replace("brain_query_cache", "brain_query_cache, brain_magic_store"))
+      const before = readFileSync(p, "utf8")
+      const after = before.replace("brain_project_health", "brain_project_health, brain_magic_store")
+      if (after === before) throw new Error("m31-tools-overview-artifacts mutation anchor not found: brain_project_health")
+      writeFileSync(p, after)
     },
   },
   {
