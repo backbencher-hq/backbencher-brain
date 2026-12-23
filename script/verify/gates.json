@@ -20,7 +20,8 @@
         "src/**"
       ],
       "timeoutSec": 900,
-      "pre": true
+      "pre": true,
+      "serial": true
     },
     {
       "id": "npm-run-build",
@@ -108,7 +109,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "audit/parse-success-selftest",
@@ -247,7 +249,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "audit/script-typecheck",
@@ -293,7 +296,8 @@
         "docs/analyzers/**",
         "script/m14/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "audit/consistency",
@@ -447,7 +451,8 @@
         "script/m14/**"
       ],
       "timeoutSec": 900,
-      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign",
+      "serial": true
     },
     {
       "id": "verify-quality-gate",
@@ -474,7 +479,8 @@
         "src/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "verify-m10-baseline",
@@ -737,7 +743,8 @@
         "script/m13/verify-edit-e2e.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m13/verify-edit-corpus",
@@ -804,7 +811,8 @@
         "script/m13/verify-search-e2e.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m13/verify-search-corpus",
@@ -1430,7 +1438,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m13/verify-doc-e2e-corpus",
@@ -1446,7 +1455,8 @@
         "script/m13/**"
       ],
       "timeoutSec": 900,
-      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign"
+      "notes": "needs the external corpus checkout (hard-fails on a clean clone); moved to the corpus tier by the verify redesign",
+      "serial": true
     },
     {
       "id": "m13/verify-doc-docs",
@@ -1513,7 +1523,8 @@
         "script/verify-m11-parser-matrix.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "verify-m11-lifecycle",
@@ -2339,7 +2350,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m18/verify-closure-gate",
@@ -2368,7 +2380,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m19/verify-scale-bench",
@@ -2502,7 +2515,8 @@
         "script/m20/**",
         "src/**"
       ],
-      "timeoutSec": 1800
+      "timeoutSec": 1800,
+      "serial": true
     },
     {
       "id": "m20/verify-governance",
@@ -2902,7 +2916,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m35/verify-freshness-core",
@@ -3146,7 +3161,8 @@
         "script/m32/verify-smoke.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m32/verify-setup-show",
@@ -3159,7 +3175,8 @@
         "script/m32/verify-setup-show.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m32/verify-doctor",
@@ -3174,7 +3191,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m32/verify-doctor-fix",
@@ -3189,7 +3207,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m32/verify-honesty-docs",
@@ -3204,7 +3223,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m32/verify-closure",
@@ -3245,7 +3265,8 @@
         "script/m33/verify-version.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m33/verify-unknown-command",
@@ -3258,7 +3279,8 @@
         "script/m33/verify-unknown-command.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m33/verify-man-page",
@@ -3273,7 +3295,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m33/verify-help-parity",
@@ -3286,7 +3309,8 @@
         "script/m33/verify-help-parity.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m33/verify-honesty-docs",
@@ -3301,7 +3325,8 @@
         "src/mcp/tool-registry.ts",
         "script/m13/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m33/verify-closure",
@@ -3342,7 +3367,8 @@
         "script/m34/verify-install-smoke.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m34/verify-script-gate",
@@ -3355,7 +3381,8 @@
         "script/m34/verify-script-gate.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m34/verify-closure",
@@ -3398,7 +3425,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m40/verify-a1-post-entry",
@@ -3610,7 +3638,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m43/verify-p1-index-lock",
@@ -3960,7 +3989,8 @@
         "script/m29/verify-precision-improvements.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m41/verify-governance",
@@ -4068,7 +4098,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m48/l1-hub-smoke",
@@ -4352,7 +4383,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m50/verify-planner-stats",
@@ -4512,7 +4544,8 @@
         "script/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m57/verify-t1-classifier",
@@ -5182,7 +5215,8 @@
         "script/m24/verify-real-index-positions.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true
     },
     {
       "id": "m26/verify-inbound-basis",
@@ -5248,7 +5282,8 @@
         ".github/workflows/**"
       ],
       "timeoutSec": 900,
-      "notes": "CI configuration contract (replaces the four M36 gates)"
+      "notes": "CI configuration contract (replaces the four M36 gates)",
+      "serial": true
     }
   ]
 }

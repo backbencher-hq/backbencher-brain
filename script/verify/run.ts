@@ -45,6 +45,33 @@ function dataDirFor(gate: Gate): string {
   return path.join(RUN_DATA_ROOT!, gate.id.replace(/[^A-Za-z0-9_.-]/g, "_"))
 }
 
+// A read-only HOME is the normal CI/sandbox case: with CI=1 npm writes its pack
+// cache under ~/.npm/_cacache and `npm pack` fails EROFS (measured: m33 man-page
+// fails "npm error rofs EROFS ... /home/.../.npm/_cacache/tmp/..."). Give the
+// run a writable cache unless the caller supplied one; never override theirs.
+function cacheUsable(dir: string | undefined): boolean {
+  if (!dir) return false
+  try {
+    mkdirSync(dir, { recursive: true })
+    // a write probe: an inherited ~/.npm can be a read-only mount (EROFS)
+    const probe = path.join(dir, `.verify-probe-${process.pid}`)
+    writeFileSync(probe, "1")
+    rmSync(probe, { force: true })
+    return true
+  } catch {
+    return false
+  }
+}
+// An inherited `npm_config_cache` is kept only when it is WRITABLE: `npx tsx`
+// sets it to ~/.npm, and on a read-only HOME the very first `npm pack` dies
+// EROFS before the gate can run. The private run root is the fallback.
+const NPM_CACHE = cacheUsable(process.env.npm_config_cache)
+  ? process.env.npm_config_cache!
+  : RUN_DATA_ROOT
+    ? path.join(RUN_DATA_ROOT, "_npm-cache")
+    : null
+if (NPM_CACHE) mkdirSync(NPM_CACHE, { recursive: true })
+
 function arg(name: string): string | undefined {
   const i = args.indexOf(name)
   if (i === -1) return undefined
@@ -202,7 +229,12 @@ function runOne(g: Gate): Promise<Result> {
   return new Promise<Result>((resolve) => {
     const child = spawn("bash", ["-c", g.command], {
       cwd: ROOT,
-      env: { ...process.env, CI: process.env.CI ?? "1", BB_DATA_DIR: dir },
+      env: {
+        ...process.env,
+        CI: process.env.CI ?? "1",
+        BB_DATA_DIR: dir,
+        ...(NPM_CACHE ? { npm_config_cache: NPM_CACHE } : {}),
+      },
       stdio: ["ignore", "pipe", "pipe"],
     })
     let out = ""
@@ -264,7 +296,8 @@ const before = allowWrites ? null : validationSnapshot()
 // dist-parity check are prerequisites — the parity check compares dist/ against
 // src/ and must not race the build that refreshes it.
 const preGates = gates.filter((g) => g.pre === true)
-const parallelGates = gates.filter((g) => g.pre !== true)
+const serialGates = gates.filter((g) => g.pre !== true && g.serial === true)
+const parallelGates = gates.filter((g) => g.pre !== true && g.serial !== true)
 for (const g of preGates) {
   const res = await runOne(g)
   results.push(res)
@@ -276,6 +309,15 @@ const PRE_COUNT = preGates.length
 const originalGates = gates
 gates = parallelGates
 await Promise.all(Array.from({ length: Math.min(jobs, gates.length) }, () => worker()))
+// SERIAL phase: gates that build or pack (`npm run build` holds a fleet lock and
+// clears dist/) run one at a time, AFTER the parallel readers are done. Run in
+// registry order so the build is the first of them.
+for (const g of serialGates) {
+  const res = await runOne(g)
+  results.push(res)
+  const mark = res.ok ? "ok  " : res.timedOut ? "TIME" : "FAIL"
+  console.log(`  ${mark} ${g.id} (serial, ${((Date.now() - started) / 1000).toFixed(0)}s elapsed, ${(res.ms / 1000).toFixed(1)}s)`)
+}
 const after = before ? validationSnapshot() : null
 
 const failed = results.filter((r) => !r.ok)

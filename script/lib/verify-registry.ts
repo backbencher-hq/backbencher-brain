@@ -26,6 +26,10 @@ export interface Gate {
   always?: boolean
   /** Prerequisite: runs first, sequentially, before the parallel phase. */
   pre?: boolean
+  /** Runs after the parallel phase, sequentially: the gate builds or packs, and
+   *  `npm run build` holds a fleet lock and clears dist/ — two in parallel
+   *  REFUSE (`another build already holds .fleet-build.lock`) or race readers. */
+  serial?: boolean
   inputs: string[]
   timeoutSec?: number
   notes?: string
