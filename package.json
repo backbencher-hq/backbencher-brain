@@ -142,7 +142,13 @@
     "verify:all": "npx tsx script/verify/run.ts --tier release && npx tsx script/verify/run.ts --tier corpus",
     "verify:changed": "npx tsx script/verify/run.ts --tier deep --changed",
     "evidence:update": "npx tsx script/verify/evidence-update.ts",
-    "verify:ci-config": "npx tsx script/verify/verify-ci-config.ts"
+    "verify:ci-config": "npx tsx script/verify/verify-ci-config.ts",
+    "audit:grammar-preflight": "bun run script/m60/verify-runtime-migration-preflight.ts",
+    "audit:grammar-rebuilds": "bun run script/m60/verify-local-rebuilds.ts",
+    "audit:grammar-scripts": "bun run script/m60/verify-script-typecheck.ts",
+    "audit:imports": "bun run script/m14/verify-js-imports-corpus.ts",
+    "audit:perl-wave": "bun run script/m14/verify-perl-wave.ts",
+    "verify:regex-policy": "npx tsx script/tools/verify-regex-policy.ts"
   },
   "dependencies": {
     "@backbencher/brain": "^0.1.5",
