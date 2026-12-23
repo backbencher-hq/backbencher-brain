@@ -28,7 +28,7 @@
     "Evidence-freshness check requires the evidence commit to be an ancestor of HEAD at audit time; the closure commits that pin the evidence land after the evidence commit by design (house pattern).",
     "GitHub issue numbers are enforced against the values filed at milestone-34 creation time; if issues are renumbered on GitHub, EXPECTED_ISSUES here and the ledger must be updated together."
   ],
-  "inputFingerprint": "20bb6e84f80b3522f77a0cc25bde25aca99626d297db103546a981cb5a270be2",
+  "inputFingerprint": "9b6fd602f1395a82e4e72023d2e9daab0982dc24c4461c81e397ca5e93030b2b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1988
 }

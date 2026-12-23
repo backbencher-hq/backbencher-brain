@@ -16,7 +16,7 @@
   "limitations": [
     "Fixture-level citation/freshness matrix; real-repository documentation coverage is owned by M20.X2."
   ],
-  "inputFingerprint": "a8a033f21e3ba8356bbadc7a28e2caef6aa30daebfc19b3b308cc0ab0d5f7121",
+  "inputFingerprint": "26ec009c88b102cfa91228b558b8a674634df38466d22f8302f7ef920be842ec",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }

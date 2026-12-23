@@ -22,12 +22,12 @@
     "This gate validates governance metadata, mutation response, and the M25 bar; it does not verify graph features.",
     "A run with relevant uncommitted M26 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
-  "inputFingerprint": "cb60c38e21456659d40db893a2a4b8cc8409bcbe61ae792168c31860390569d4",
+  "inputFingerprint": "208432952e202c820b10a9dfd5210957b0646ed27f11864538a82d23735e29b1",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:38.186Z",
-    "contentSha256": "66d13b4b2774a00901cc29fe4e3b54d44a0c69003101bc900a1ebe1f0f7bc089"
+    "sealedAt": "2026-12-23T00:56:14.079Z",
+    "contentSha256": "7418b51c19ef6b0163d50d22a6822ff61a9d972ea839c10bc3fda94277046967"
   }
 }

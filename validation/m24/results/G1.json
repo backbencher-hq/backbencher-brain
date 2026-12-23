@@ -17,12 +17,12 @@
     "This gate validates governance metadata and mutation response; it does not verify LSP feature implementations.",
     "A run with relevant uncommitted M24 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
-  "inputFingerprint": "7054f54acdf0e2e0ce448541ca7cf3aef01f7714cceb0061dba112c5f7474a2b",
+  "inputFingerprint": "10c2a8a0eae18d6e1973682e21dd74b188a0b9306266bc51c568090a61ccc5a3",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:36.582Z",
-    "contentSha256": "2ce75e4c6073ae55e5b0a4111892737bfcdb342e0b6d14a5e74fefcc17287727"
+    "sealedAt": "2026-12-23T00:56:12.552Z",
+    "contentSha256": "410b5cf20ff84623d4f26355b533c053b2c9f7938f3f3d737cf27a9a5d281879"
   }
 }

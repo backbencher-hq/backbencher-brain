@@ -148,10 +148,10 @@
     },
     {
       "path": "validation/m48/results/G1.json",
-      "oldDigest": "6966f16a9793e5f6643deba803f14537d67b0e584cf65bc13aaa704112bb9a53",
-      "newDigest": "57c0904e92e903f3b287b2f33a8d60b7295ee269844fa9abff81de570b6236f6",
-      "why": "sealed 2026-09-14T23:42:47-48Z by the one-shot M61 migration, then rewritten by the owning lane's own producer (a re-measure or a lineage re-stamp) which carried the old envelope forward; found by the repo-wide seal audit M61.A1, each record's content values are unchanged (the tool round-trips every write through the trusted read) and the refresh is re-verified by the audit | seal envelope restored: the register row claims a seal the record's producer dropped; content values unchanged | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:49.703Z",
+      "oldDigest": "57c0904e92e903f3b287b2f33a8d60b7295ee269844fa9abff81de570b6236f6",
+      "newDigest": "c3b50236bed721115bfe0c7b16bbd85299dcd291f7b5355a1c9c2c6711cef98d",
+      "why": "sealed 2026-09-14T23:42:47-48Z by the one-shot M61 migration, then rewritten by the owning lane's own producer (a re-measure or a lineage re-stamp) which carried the old envelope forward; found by the repo-wide seal audit M61.A1, each record's content values are unchanged (the tool round-trips every write through the trusted read) and the refresh is re-verified by the audit | seal envelope restored: the register row claims a seal the record's producer dropped; content values unchanged | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:25.836Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -283,10 +283,10 @@
     },
     {
       "path": "validation/m41/results/G1.json",
-      "oldDigest": "a1b2fa77382cc0e0d77d8a3182b9275e9117af851160c999bfa452dfb9e87f75",
-      "newDigest": "1bc55a960db531ed229f6f97b3cf4c18ea13e2adc8f4daa38fb4d6d3c8bac4a1",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:46.492Z",
+      "oldDigest": "1bc55a960db531ed229f6f97b3cf4c18ea13e2adc8f4daa38fb4d6d3c8bac4a1",
+      "newDigest": "cd6a1b71378050d4b58c49a34c55c71af621761bcf8f062f119d8325e5097a14",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:22.693Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -346,19 +346,19 @@
     },
     {
       "path": "validation/m24/results/G1.json",
-      "oldDigest": "7b85606518f2b5d6381c02a24b1b6b472c1c0939bb46d31b7da8836cfc0db760",
-      "newDigest": "2ce75e4c6073ae55e5b0a4111892737bfcdb342e0b6d14a5e74fefcc17287727",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:36.584Z",
+      "oldDigest": "2ce75e4c6073ae55e5b0a4111892737bfcdb342e0b6d14a5e74fefcc17287727",
+      "newDigest": "410b5cf20ff84623d4f26355b533c053b2c9f7938f3f3d737cf27a9a5d281879",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:12.555Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
     {
       "path": "validation/m24/results/X1.json",
-      "oldDigest": "e5131e08e9c060363c701ac7477ff0de8486906ed8b209ddc03b18b89bdb4ec9",
-      "newDigest": "880ea8d592be264805f27d2f349cd911f717000da0c2a8f0f926bd7fb68e9fac",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:37.635Z",
+      "oldDigest": "880ea8d592be264805f27d2f349cd911f717000da0c2a8f0f926bd7fb68e9fac",
+      "newDigest": "edcb7e5d414094827a0a16093edbcc6fed56d56062551b11d7386bf23e55c9ff",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:13.589Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -391,10 +391,10 @@
     },
     {
       "path": "validation/m24/results/D1.json",
-      "oldDigest": "9e6b898b3e65d5fa3bd57fe1539e0d71ec5ab487a5333cdabc5923496c29dbe3",
-      "newDigest": "b1009a3cbc4fc4e4a51885224a868cc69dc5baddcba16c864cb9cc83472c726a",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:36.341Z",
+      "oldDigest": "b1009a3cbc4fc4e4a51885224a868cc69dc5baddcba16c864cb9cc83472c726a",
+      "newDigest": "563adca538a80a4e8ee6f756564c01905c5299d50d2c677819dab5030df18fa1",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:12.323Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -1246,10 +1246,10 @@
     },
     {
       "path": "validation/m29/results/G1.json",
-      "oldDigest": "bf2d32b900d183d8eb1a13f0dd7d10bbe4df66e7d1e91ac632ecc76eec63f84f",
-      "newDigest": "82f30dc6578e6e5534626fd6cd6155b9883d00d66a046ac704c23831868dedf8",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:38.762Z",
+      "oldDigest": "82f30dc6578e6e5534626fd6cd6155b9883d00d66a046ac704c23831868dedf8",
+      "newDigest": "870f99cd7b249f0e123829b6d10ee299a80ac108c170f0a7d6e0c2e1c86643a2",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:14.500Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -1453,10 +1453,10 @@
     },
     {
       "path": "validation/m29/results/R4-verify.json",
-      "oldDigest": "8543f6d78c8fc91f8ad0c34e1f0ad7c763a5439c818cfd70fa5bc0b215de03e7",
-      "newDigest": "d9cc6ec9898f9245ecff96c27d5deb3d14b154cd471a6aaa11c903c3d0ef4cba",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:39.077Z",
+      "oldDigest": "d9cc6ec9898f9245ecff96c27d5deb3d14b154cd471a6aaa11c903c3d0ef4cba",
+      "newDigest": "1b6e306507097bb492e4b9933826df6b0b8e84cc21153b6537c679479f936656",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:14.812Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -1723,10 +1723,10 @@
     },
     {
       "path": "validation/m26/results/G1.json",
-      "oldDigest": "e9cb5f7dfb7710aefcce52584e2d4efeba91a25c0c27cce896a23b15cfe0502d",
-      "newDigest": "66d13b4b2774a00901cc29fe4e3b54d44a0c69003101bc900a1ebe1f0f7bc089",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:38.189Z",
+      "oldDigest": "66d13b4b2774a00901cc29fe4e3b54d44a0c69003101bc900a1ebe1f0f7bc089",
+      "newDigest": "7418b51c19ef6b0163d50d22a6822ff61a9d972ea839c10bc3fda94277046967",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:14.082Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -1849,10 +1849,10 @@
     },
     {
       "path": "validation/m44/results/G1.json",
-      "oldDigest": "ee5562227df93c3ae6444d04ac9e08702fab84e3cc79c56b26d75ebc0ba780d7",
-      "newDigest": "4349b94b56191590030979aaf7897d22b670d478b228a01f85d3cab26b9be522",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:48.546Z",
+      "oldDigest": "4349b94b56191590030979aaf7897d22b670d478b228a01f85d3cab26b9be522",
+      "newDigest": "534d3f566be0cec2935dc6be104227ef52a3dbd9a841f17e5493835fa623416d",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:24.725Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2083,19 +2083,19 @@
     },
     {
       "path": "validation/m62/results/G1.json",
-      "oldDigest": "d77552e7a0541eaf517a90fc5d7cb57f8f24c8639d9aaa79caa1b1ba670de381",
-      "newDigest": "7a161b5afed4a49d29767960031d59fe0237d9c33dac9e100a150897b02ddee1",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:55.925Z",
+      "oldDigest": "7a161b5afed4a49d29767960031d59fe0237d9c33dac9e100a150897b02ddee1",
+      "newDigest": "41d854655356d94d9155ba8331b6c98968fcd6542cc52590455a21fff5e2f816",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:31.838Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
     {
       "path": "validation/m62/results/X1.json",
-      "oldDigest": "888e36e5af2bd491db16c7421e7f9475a318ee8843ebbf94332cc176781939a4",
-      "newDigest": "ee459f6b4abd2e7618e8bb86009718f46480a5ac89d86e95cff6553d20fc8c85",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:56.153Z",
+      "oldDigest": "ee459f6b4abd2e7618e8bb86009718f46480a5ac89d86e95cff6553d20fc8c85",
+      "newDigest": "26c33fe9b19535d4766b7a7f4f855be3fa37b3f7ef204937f942fd990997cec3",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:32.069Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2110,10 +2110,10 @@
     },
     {
       "path": "validation/m62/results/D1.json",
-      "oldDigest": "0653491fe683de6b33deb553137009d805680ac1a2eb0169c19f301ebec31c82",
-      "newDigest": "1ece80a27fc91a6a02607605d5fd41323bf9a358eafc04886af666bdb38a0228",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:55.701Z",
+      "oldDigest": "1ece80a27fc91a6a02607605d5fd41323bf9a358eafc04886af666bdb38a0228",
+      "newDigest": "88ee7ea12c1b8840d40c286b903d94c663a374a509391c9b284cbdb23417a19d",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:31.618Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2272,10 +2272,10 @@
     },
     {
       "path": "validation/m56/results/G1.json",
-      "oldDigest": "005f67c91cdb04d1992280a2b72569773857022fd5839311a536d6ffbcab7308",
-      "newDigest": "5ab0c86d4008d311df0614f19d9fb87d2bba36fa9b9c7e28e227b54391c7eded",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:52.282Z",
+      "oldDigest": "5ab0c86d4008d311df0614f19d9fb87d2bba36fa9b9c7e28e227b54391c7eded",
+      "newDigest": "ddf6e921c20fe16459e70510dfefa0eae3dc0f7b3f775836b9155be3a4e9514d",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:28.313Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2326,10 +2326,10 @@
     },
     {
       "path": "validation/m42/results/G1.json",
-      "oldDigest": "436cfe1ddced8a6b2d71e141b1015a7e47705caf351bf377cd3c37a080114cdf",
-      "newDigest": "2df78b47185b9e84d8b1113493228a8d93cb586146c5cbe0be99c59a04792cc6",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:46.727Z",
+      "oldDigest": "2df78b47185b9e84d8b1113493228a8d93cb586146c5cbe0be99c59a04792cc6",
+      "newDigest": "1582fb1cfd134c5c9507184cc98e071b425329d244382c9646552135f5a6c180",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:22.916Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2434,10 +2434,10 @@
     },
     {
       "path": "validation/m25/results/G1.json",
-      "oldDigest": "74f0f165294b84eeff09843540a4ce67ca86d57bfc4db8cb4ec352fe8b5e337a",
-      "newDigest": "5dffbd41666e79dc96aa31faf4c7db6efd4697994a8e13b4931cb890ae55552b",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:37.939Z",
+      "oldDigest": "5dffbd41666e79dc96aa31faf4c7db6efd4697994a8e13b4931cb890ae55552b",
+      "newDigest": "ef73c2743ee801fb9cff73b0061c5ce625abaeebcc611b7708733d996105b863",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:13.831Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2623,10 +2623,10 @@
     },
     {
       "path": "validation/m61/results/V5.json",
-      "oldDigest": "512553f92a9d8d3137158b9e2a7e88c09200b3f4a1e7147054c2b5bf7e6b5682",
-      "newDigest": "9309ae5d19caa68105de89d5ec6eacbd36503c70644f25ebfad14f948eecd11c",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:54.780Z",
+      "oldDigest": "9309ae5d19caa68105de89d5ec6eacbd36503c70644f25ebfad14f948eecd11c",
+      "newDigest": "3ead7584511deb1fb9b7198e8e70e091fb475228cbbb58748d9369f0fb28f649",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:30.730Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2650,10 +2650,10 @@
     },
     {
       "path": "validation/m61/results/V7.json",
-      "oldDigest": "bf3ca39b8a8cca3c0a9b5ce2d9d83e5c957d8240e32503a5f30665dff4b15ad1",
-      "newDigest": "eb7221ae4896a1ed8e8291c5402b22d8e3de3ea4e173f7d14d9acab4b6e322d1",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:55.086Z",
+      "oldDigest": "eb7221ae4896a1ed8e8291c5402b22d8e3de3ea4e173f7d14d9acab4b6e322d1",
+      "newDigest": "7730150dc114d6527159463e01df62280d364ced401e121aac4256a6e522944f",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:31.036Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2668,10 +2668,10 @@
     },
     {
       "path": "validation/m61/results/G1.json",
-      "oldDigest": "4d869f11480a6b87b6ae69348502ebe634bc51e858d852baf1df6b0b4d321d3b",
-      "newDigest": "c829e83093120a19ea189e07e2a303eaae35ff0ab074103c4fc69b88d7e8104f",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:54.194Z",
+      "oldDigest": "c829e83093120a19ea189e07e2a303eaae35ff0ab074103c4fc69b88d7e8104f",
+      "newDigest": "5ba2f0d970678faf82139cf88a975ce73e2ce070d467b2d9def312d9ca4858ce",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:30.219Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2776,19 +2776,19 @@
     },
     {
       "path": "validation/m55/results/G1.json",
-      "oldDigest": "92cce86aa8de537de360c2111ed41a43540f80e318afc7ae84377e5b7a358ffd",
-      "newDigest": "0d6d8bd5198822e9ec5ec12a95011364323f24780e4ee8a6ae64eb57c04b3dec",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:51.501Z",
+      "oldDigest": "0d6d8bd5198822e9ec5ec12a95011364323f24780e4ee8a6ae64eb57c04b3dec",
+      "newDigest": "e5a7628c5e257fd77ba095aa26c34afc9d1bf590a6d50472840a1330e9f10cc5",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:27.601Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
     {
       "path": "validation/m55/results/EVID-TREE.json",
-      "oldDigest": "1c4ad44884840bcb5ab2ee7847080f129dd1cef975bb1644be4dfb14d1aaef64",
-      "newDigest": "6799bb95997301289981ad83fee877b40558e691e6c6a3dc617d9034ad8b02b5",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:51.281Z",
+      "oldDigest": "6799bb95997301289981ad83fee877b40558e691e6c6a3dc617d9034ad8b02b5",
+      "newDigest": "f1d599eaabb8ad5f5d866223e688d0e5d64ab6232c76410474ff8f6e8ac75315",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
+      "at": "2026-12-23T00:56:27.371Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
@@ -2911,10 +2911,10 @@
     },
     {
       "path": "validation/m61/results/A1.json",
-      "oldDigest": "1c59d7dc7315ef4bd2f1ada77786641e66d905eb9076e334150d6fa7ecdd19f2",
-      "newDigest": "8c4e193f5b4ad989851e85b94816fa8a760e5ebf6710d0cf3da9de651944b6d8",
-      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
-      "at": "2026-12-23T00:52:47.277Z",
+      "oldDigest": "8c4e193f5b4ad989851e85b94816fa8a760e5ebf6710d0cf3da9de651944b6d8",
+      "newDigest": "713ee222a75d77a2e8dc8b217800423c6d70ee1c3d9efd157d73b5d1e559d735",
+      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
+      "at": "2026-12-23T00:57:10.442Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     }

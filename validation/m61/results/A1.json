@@ -27,10 +27,10 @@
     "ok: A5: a record with its seal stripped reads unsealed (not valid, not stale)",
     "ok: A5: a malformed envelope reads bad-envelope"
   ],
-  "currentCommit": "d1becb25fd002eba8b30e23687180c448db9bcf5",
+  "currentCommit": "792c2a30be883975cb8b05ddcff1f2ea551ec392",
   "verifierCommand": "npx tsx script/m61/verify-seal-audit.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-12-23T00:52:47.004Z",
+  "generatedAt": "2026-12-23T00:57:10.148Z",
   "data": {
     "namespace": "validation",
     "scanned": 9094,
@@ -65,7 +65,7 @@
   "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:52:47.007Z",
-    "contentSha256": "8c4e193f5b4ad989851e85b94816fa8a760e5ebf6710d0cf3da9de651944b6d8"
+    "sealedAt": "2026-12-23T00:57:10.151Z",
+    "contentSha256": "713ee222a75d77a2e8dc8b217800423c6d70ee1c3d9efd157d73b5d1e559d735"
   }
 }

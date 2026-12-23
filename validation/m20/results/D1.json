@@ -16,7 +16,7 @@
   "limitations": [
     "Fixture-level mode/contract matrix; real-repository documentation coverage is owned by M20.X2."
   ],
-  "inputFingerprint": "df437af434b47b3471c70d215c840318613e635058686496fa1e9e53c1846b1d",
+  "inputFingerprint": "41ef581bb2904f0c4f1f63a22ab4df9881acfa9a400257b9605863f667d1e5b2",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }

@@ -44,7 +44,7 @@
     "Doctor never contacts providers; 'never-validated key' appears as no-index/info plus setup advice rather than a network probe.",
     "Binary section covers unconfigured and warn-only states end-to-end; a full mismatch journey on the binary requires a real indexed DB with a diverged config and is covered at function level (A5/A8)."
   ],
-  "inputFingerprint": "8c73049fcd87eb46c838e204cbd22c99a93d909bf966a3f8d53ce32184cb13d2",
+  "inputFingerprint": "05296ae1eb612d54db52a281c4098fc7a2d19de598e98feee5204b030601210f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }

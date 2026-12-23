@@ -22,12 +22,12 @@
     "A run with relevant uncommitted M25 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
   "blockedReason": "1 check(s) failed: G1: every non-planned ledger item has matching persisted evidence at the current commit - the relevant tree was clean at measure time",
-  "inputFingerprint": "ded88ce4338c33fe24724815835125be6b0c108c6ef06768eb5ca00bd6a94412",
+  "inputFingerprint": "d3a1e0dd8e6118b5fd236d6632992d46d67b6187c15596ffbeeed9b0ae514ab1",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:37.936Z",
-    "contentSha256": "5dffbd41666e79dc96aa31faf4c7db6efd4697994a8e13b4931cb890ae55552b"
+    "sealedAt": "2026-12-23T00:56:13.828Z",
+    "contentSha256": "ef73c2743ee801fb9cff73b0061c5ce625abaeebcc611b7708733d996105b863"
   }
 }

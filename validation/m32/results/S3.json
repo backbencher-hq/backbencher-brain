@@ -36,7 +36,7 @@
     "The action cap (MAX_FIX_ACTIONS) is exercised structurally; tiers are bounded at 3 so the >cap path is unreachable via real state.",
     "Binary section covers the apply and nothing-to-fix paths; dry-run on the binary equals `bb doctor` (no --fix), covered by S2's suite."
   ],
-  "inputFingerprint": "65e75adefa489d087c6011ab392a3b8530eba74126493c91b79c7fd953dd7cfa",
+  "inputFingerprint": "d36eeb12510a14f90ef8dcb817c476fdec07bff01009a78a1785eab858afb8b4",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }

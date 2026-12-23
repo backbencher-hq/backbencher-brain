@@ -77,12 +77,12 @@
     "per-language fixture evidence is M25 scope; the claim table states the language-agnostic protocol claim",
     "vocabulary lint covers docs/m24/ artifacts (tool doc + master plan); the contract and decision records are canonical and outside the lint surface"
   ],
-  "inputFingerprint": "7fff52885956213b547cf68b890868945cd1c1bf03d26f9f46a85de62406be75",
+  "inputFingerprint": "722f51dd2f38574610d2e5aa031cc02e794f2244949be9f36049478cceff5134",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:36.328Z",
-    "contentSha256": "b1009a3cbc4fc4e4a51885224a868cc69dc5baddcba16c864cb9cc83472c726a"
+    "sealedAt": "2026-12-23T00:56:12.320Z",
+    "contentSha256": "563adca538a80a4e8ee6f756564c01905c5299d50d2c677819dab5030df18fa1"
   }
 }

@@ -16,7 +16,7 @@
   "limitations": [
     "Fixture-level examples/diagrams honesty and tamper response; real-repository documentation coverage is owned by M20.X2."
   ],
-  "inputFingerprint": "b903128ad3caeabf393d0962d5c4088bc910dfddd78e6745a43bdd4426872f22",
+  "inputFingerprint": "13b2f441a3868f030b8859d52aec9bc1630b8746edfae6c8947eaa92c752490c",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }

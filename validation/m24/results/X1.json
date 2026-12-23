@@ -121,12 +121,12 @@
     "Per-language I2 fixture evidence is M25 scope; this gate claims I1 (protocol-passed) for all five launch languages and never I2 for languages without fixture evidence.",
     "The bun-source harness leg is blocked where bun is absent (recorded with reason, never silently skipped)."
   ],
-  "inputFingerprint": "6f883ae9c22b386302af52801587cd79a2c6638d8a7f59de7fe1ef53f3afae43",
+  "inputFingerprint": "f78ec45ac8a0dd4e302e521e05080648dfead7272f42181178b57552b6a76297",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:37.633Z",
-    "contentSha256": "880ea8d592be264805f27d2f349cd911f717000da0c2a8f0f926bd7fb68e9fac"
+    "sealedAt": "2026-12-23T00:56:13.587Z",
+    "contentSha256": "edcb7e5d414094827a0a16093edbcc6fed56d56062551b11d7386bf23e55c9ff"
   }
 }

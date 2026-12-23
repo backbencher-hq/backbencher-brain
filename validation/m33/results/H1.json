@@ -37,7 +37,7 @@
     "Doc mutants are string-level probes on the document text, not full re-runs of the docs gate; the verbatim pins double-check the same claims.",
     "The built-binary cross-check proves the -v and did-you-mean claims at run time; the man bb claim is proven by the S3 gate (npm pack + rendering)."
   ],
-  "inputFingerprint": "9e42e2bd156fa22e75dbfc3d54a0b8704faff7916f6bdf70aa00064f9356af65",
+  "inputFingerprint": "ca972eb3772788e6fa3f639fed4fa81e3dac4c0320126ceff60bf76d3bf6e4a2",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 1669
 }
