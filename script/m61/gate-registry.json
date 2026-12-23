@@ -3,7 +3,7 @@
   "milestone": "M61",
   "issue": "M61.V4 verifier lint (issue #845)",
   "authority": "docs/m61/M61-MASTER-PLAN.md D-4 (a gate that cannot fail is not evidence)",
-  "note": "Only what no single owner can express is declared here. Gate membership, outputs, sealing, can-fail proofs, tier membership and env vars are all DERIVED by script/m61/gate_lint.ts (from the records, the gate sources, package.json and the lane ladder) — never duplicated in this file.",
+  "note": "Only what no single owner can express is declared here. Gate membership, outputs, sealing, can-fail proofs, tier membership and env vars are all DERIVED by script/m61/gate_lint.ts (from the records, the gate sources, package.json and the lane ladder) \u2014 never duplicated in this file.",
   "lanes": [
     "m24",
     "m25",
@@ -73,6 +73,11 @@
       "name": "verify:pr",
       "kind": "npm-script",
       "script": "verify:pr"
+    },
+    {
+      "name": "verify:corpus",
+      "kind": "npm-script",
+      "script": "verify:corpus"
     }
   ],
   "declaredNonGates": [
@@ -82,23 +87,23 @@
     },
     {
       "path": "script/m29/generate-giant-corpus.ts",
-      "reason": "deterministic corpus generator — invoked BY the giant-repo gate"
+      "reason": "deterministic corpus generator \u2014 invoked BY the giant-repo gate"
     },
     {
       "path": "script/m29/generate-precision-ledger.ts",
-      "reason": "ledger generator — invoked BY the precision-ledger gate"
+      "reason": "ledger generator \u2014 invoked BY the precision-ledger gate"
     },
     {
       "path": "script/m29/giant-repo-budget.ts",
-      "reason": "latency runner — invoked BY the giant-repo gate"
+      "reason": "latency runner \u2014 invoked BY the giant-repo gate"
     },
     {
       "path": "script/m29/wave-execute.ts",
-      "reason": "wave runner — invoked BY the wave-execution gate"
+      "reason": "wave runner \u2014 invoked BY the wave-execution gate"
     },
     {
       "path": "script/m29/wave-protocol.ts",
-      "reason": "wave protocol data + helpers — no verdict of its own"
+      "reason": "wave protocol data + helpers \u2014 no verdict of its own"
     },
     {
       "path": "script/m55/lsp-wire.ts",
@@ -126,20 +131,20 @@
     },
     {
       "path": "script/m61/stamp-input-fingerprints.ts",
-      "reason": "evidence maintenance tool (backfills inputFingerprint on records whose verifierCommand names a gate) — it writes records; the verdict belongs to the gates that run the records. Invoked by the evidence writer, not a gate of its own."
+      "reason": "evidence maintenance tool (backfills inputFingerprint on records whose verifierCommand names a gate) \u2014 it writes records; the verdict belongs to the gates that run the records. Invoked by the evidence writer, not a gate of its own."
     }
   ],
   "declaredNoCanFail": [
     {
       "gate": "script/m25/run-fork-e2e.mts",
-      "reason": "fork-editor leg runner — same as the VS Code runner: the can-fail proof belongs to the shared assertion core."
+      "reason": "fork-editor leg runner \u2014 same as the VS Code runner: the can-fail proof belongs to the shared assertion core."
     }
   ],
   "declaredEnv": [
     {
       "name": "BB_DATA_DIR",
       "role": "input",
-      "reason": "the index data root — a data input, not a skip switch"
+      "reason": "the index data root \u2014 a data input, not a skip switch"
     },
     {
       "name": "BB_GATE_BREAK_STALE_LOCK",
@@ -160,11 +165,11 @@
   "declaredArtifactRecords": [
     {
       "record": "validation/m61/results/manifest.json",
-      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority, per-issue evidence) — a declared plan record whose every entry is a PROJECTION of a gate's record, not a gate verdict of its own"
+      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority, per-issue evidence) \u2014 a declared plan record whose every entry is a PROJECTION of a gate's record, not a gate verdict of its own"
     },
     {
       "record": "validation/m26/results/manifest.json",
-      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) — a declared plan record, not a gate verdict"
+      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) \u2014 a declared plan record, not a gate verdict"
     },
     {
       "record": "validation/m29/results/PRECISION-LEDGER.json",
@@ -180,19 +185,19 @@
     },
     {
       "record": "validation/m29/results/ramp-groovy.json",
-      "reason": "per-language ramp measurement produced by the declared ramp runner — measurement data, judged by the ramp gate"
+      "reason": "per-language ramp measurement produced by the declared ramp runner \u2014 measurement data, judged by the ramp gate"
     },
     {
       "record": "validation/m29/results/ramp-zig.json",
-      "reason": "per-language ramp measurement produced by the declared ramp runner — measurement data, judged by the ramp gate"
+      "reason": "per-language ramp measurement produced by the declared ramp runner \u2014 measurement data, judged by the ramp gate"
     },
     {
       "record": "validation/m29/results/wave-1-approval.json",
-      "reason": "owner approval record (approvedBy/approvedAt) — a human decision, not a gate verdict"
+      "reason": "owner approval record (approvedBy/approvedAt) \u2014 a human decision, not a gate verdict"
     },
     {
       "record": "validation/m29/results/wave-2-approval.json",
-      "reason": "owner approval record (approvedBy/approvedAt) — a human decision, not a gate verdict"
+      "reason": "owner approval record (approvedBy/approvedAt) \u2014 a human decision, not a gate verdict"
     },
     {
       "record": "validation/m29/results/wave-c.json",
@@ -304,19 +309,19 @@
     },
     {
       "record": "validation/m42/results/KNOWN-GAPS.json",
-      "reason": "the milestone's known-gaps register — a declaration of what is NOT done, not a gate verdict"
+      "reason": "the milestone's known-gaps register \u2014 a declaration of what is NOT done, not a gate verdict"
     },
     {
       "record": "validation/m42/results/board-closure.json",
-      "reason": "m42 board closure receipt (milestones + closed issue ids) — a bookkeeping artifact"
+      "reason": "m42 board closure receipt (milestones + closed issue ids) \u2014 a bookkeeping artifact"
     },
     {
       "record": "validation/m42/results/manifest.json",
-      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) — a declared plan record, not a gate verdict"
+      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) \u2014 a declared plan record, not a gate verdict"
     },
     {
       "record": "validation/m44/results/manifest.json",
-      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) — a declared plan record, not a gate verdict"
+      "reason": "the milestone's own ledger/manifest (schemaVersion, milestone, status, authority) \u2014 a declared plan record, not a gate verdict"
     },
     {
       "record": "validation/m24/results/manifest.superseded-e7c9819f4.json",
@@ -404,7 +409,7 @@
     },
     {
       "gate": "script/m27/verify-matrix.ts",
-      "reason": "editor×feature matrix: needs every editor runtime installed"
+      "reason": "editor\u00d7feature matrix: needs every editor runtime installed"
     },
     {
       "gate": "script/m28/verify-governance.ts",
@@ -444,11 +449,11 @@
     },
     {
       "gate": "script/m53/verify-r1-ladder.ts",
-      "reason": "the lane integration ladder (41 gates, ~15 min) — run deliberately, not per edit"
+      "reason": "the lane integration ladder (41 gates, ~15 min) \u2014 run deliberately, not per edit"
     },
     {
       "gate": "script/m61/verify-claim-fingerprints.ts",
-      "reason": "the §8.4 source-fingerprint gate (M61.V8): walks every validation/ record and re-derives each in-scope fingerprint from its declared coverage on disk. Read-only but repo-wide, so it is run deliberately rather than per edit; package.json wiring is outside the write scope of the lane that added it."
+      "reason": "the \u00a78.4 source-fingerprint gate (M61.V8): walks every validation/ record and re-derives each in-scope fingerprint from its declared coverage on disk. Read-only but repo-wide, so it is run deliberately rather than per edit; package.json wiring is outside the write scope of the lane that added it."
     }
   ]
 }
