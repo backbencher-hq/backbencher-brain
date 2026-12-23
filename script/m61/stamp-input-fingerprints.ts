@@ -15,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { readEvidence, writeSealed } from "../lib/evidence.ts"
+import { withLock } from "../lib/lock.ts"
 import { classifyRecordFreshness, fingerprintForGate, gateForVerifierCommand } from "../lib/gate_input_fingerprint.ts"
 import { loadVerifyRegistry } from "../lib/verify-registry.ts"
 import { reRecordRegisterRow } from "./seal_register.ts"
@@ -91,7 +92,11 @@ function writeRecord(file: string, record: Record<string, unknown>, rel: string)
     writeSealed(file, record)
     rescueRegisterRow(rel)
   } else {
-    writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`)
+    // An unsealed record's write is a read-modify-write of a results dir shared
+    // with the sealing writers, so it takes the declared dir lock like they do.
+    withLock(path.dirname(file), () => {
+      writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`)
+    })
   }
 }
 
