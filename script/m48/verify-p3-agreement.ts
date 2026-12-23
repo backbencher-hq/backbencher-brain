@@ -125,7 +125,12 @@ async function main() {
       const text = (await refusalText("bb_analyze", { mode: retiredMode, target: root })) ?? ""
       check(
         `P3: retired bb_analyze mode "${retiredMode}" refuses and names bb_graph (${root})`,
-        /RETIRED/.test(text) && text.includes("bb_graph"),
+        // The refusal contract: a retired mode is refused BY NAME and points at
+        // the sibling that answers the question. (The wording is the
+        // `retiredModeRefusal()` text in src/mcp/tools/bb_analyze/contract.ts;
+        // it no longer says "RETIRED" in caps, so match the contract, not the
+        // old casing.)
+        /is not a mode of this tool/.test(text) && /retired|another tool answers/i.test(text) && text.includes("bb_graph"),
         text.slice(0, 140),
       )
     }
@@ -160,7 +165,7 @@ async function main() {
     const text = (await refusalText("bb_analyze", { mode: "impact", target: root })) ?? ""
     check(
       `P3: retired bb_analyze mode "impact" refuses and names bb_impact (${root})`,
-      /RETIRED/.test(text) && text.includes("bb_impact"),
+      /is not a mode of this tool/.test(text) && /retired|another tool answers/i.test(text) && text.includes("bb_impact"),
       text.slice(0, 140),
     )
   }
