@@ -207,6 +207,9 @@ function listVerifiers(): string[] {
   return walk(path.join(ROOT, "script"))
     .map((f) => path.relative(ROOT, f).split(path.sep).join("/"))
     .filter((f) => /^script\/.*verify-[A-Za-z0-9_.-]+\.(ts|mts|js|mjs)$/.test(f))
+    // script/lib/ holds shared helpers (e.g. verify-registry.ts — the gate
+    // registry reader, not a gate); a library is not a verifier to wire.
+    .filter((f) => !f.startsWith("script/lib/"))
     .sort()
 }
 
@@ -240,12 +243,22 @@ function main(): void {
   // --- G0: the census sees the real tree ------------------------------------
   console.log("G0: the corpus census")
   const extraRoots = closureGateBodies().map((g) => readFileSync(path.join(ROOT, g), "utf8"))
+  // Phase 2: the verify chain is the gate registry (`script/verify/gates.json`);
+  // `package.json` verify/verify:fast name the orchestrator. A verifier in the
+  // registry IS wired, so its command is a reachability root beside the npm
+  // scripts (and beside the closure-gate bodies for the dependency sense).
+  const registryText = existsSync(path.join(ROOT, "script/verify/gates.json"))
+    ? readFileSync(path.join(ROOT, "script/verify/gates.json"), "utf8")
+    : "{}"
+  const registryRoots = ((JSON.parse(registryText) as { gates?: Array<{ command?: string }> }).gates ?? [])
+    .map((g) => String(g.command ?? ""))
+    .filter(Boolean)
   // The closure-gate bodies are roots for the DEPENDENCY sense; the npm-script
   // sense is what "wired" means for the inventory. Both are computed, and both
   // are reported, because a verifier named only by a closure gate that itself
   // is wired nowhere is still an orphan.
   const wiredByNpm = computeWired(pkg.scripts, verifiers, [])
-  const wired = computeWired(pkg.scripts, verifiers, extraRoots)
+  const wired = computeWired(pkg.scripts, verifiers, [...extraRoots, ...registryRoots])
   const orphans = verifiers.filter((v) => !wired.has(v))
 
   check("G0: the census sees verifier scripts on disk", verifiers.length > 100, `verifiers=${verifiers.length}`)

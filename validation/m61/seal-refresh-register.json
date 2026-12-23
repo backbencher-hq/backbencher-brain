@@ -2074,11 +2074,11 @@
     },
     {
       "path": "validation/m62/results/manifest.json",
-      "oldDigest": "8cd29891785fb9f71d0c63c4accd1383a9322925326d8749826e22421cc54bbd",
-      "newDigest": "6c142099d393c2354fcffca928b6b07f30c1b99bd3c36606c4f40e9948e04ce3",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions",
-      "at": "2026-12-22T09:20:19.053Z",
-      "tool": "script/m61/refresh-stale-seals.ts",
+      "oldDigest": "6c142099d393c2354fcffca928b6b07f30c1b99bd3c36606c4f40e9948e04ce3",
+      "newDigest": "f55d03961e9e7d325520838965a7d125dce36d521a77d018759029e61c5a418d",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | the ledger was re-projected from its records by script/m61/project-lane-ledgers.ts (3 entries changed), which writes through writeSealed: content and seal moved together; verdicts unchanged",
+      "at": "2026-12-23T04:20:59.384Z",
+      "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     },
     {

@@ -56,14 +56,14 @@
       "caught": true
     }
   ],
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "3ea235c7c7c427ba5b33440ca421e6df49e500bb",
   "verifierCommand": "npx tsx script/m61/verify-orphan-gates.ts",
   "evidenceFile": "V5.json",
-  "generatedAt": "2026-12-21T09:00:43.175Z",
+  "generatedAt": "2026-12-23T04:20:54.016Z",
   "census": {
-    "verifiers": 803,
-    "wiredByNpmScripts": 489,
-    "wiredIncludingClosureGateBodies": 504,
+    "verifiers": 800,
+    "wiredByNpmScripts": 213,
+    "wiredIncludingClosureGateBodies": 501,
     "orphans": 299,
     "declaredOrphans": 299,
     "verifiersNamedBySource": 469,
@@ -72,7 +72,6 @@
     "undeclaredSourceNamed": []
   },
   "ledgerDrift": [
-    "m29.R2: ledger=verified record=known-gap (R2.json)",
     "m62.X1: ledger=verified record=known-gap (X1.json)"
   ],
   "sourceNamedExemptions": {
@@ -121,12 +120,12 @@
     "The G5 ledger-vs-disk check reads `status` from each record; a lane whose governance gate never writes its manifest is only reported, not corrected, by this gate.",
     "This gate reports; it does not repair. Wiring a gate into package.json and projecting a ledger are lane-owner actions."
   ],
+  "inputFingerprint": "074b550ae023d2fc2d548e466d8094fcdabb5f78ebec04a0f2f1c06b179175ae",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:56:30.727Z",
-    "contentSha256": "3ead7584511deb1fb9b7198e8e70e091fb475228cbbb58748d9369f0fb28f649"
-  },
-  "inputFingerprint": "302f62979315bceb6c6bc1c4ac3677c51bd79308f235a84dcabe7add9a87d6d3",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1988
+    "sealedAt": "2026-12-23T04:20:54.017Z",
+    "contentSha256": "01fd003e2fb6257c19f8d969fc7371056d5c916be43497ef1d7f354aff11a5e2"
+  }
 }
