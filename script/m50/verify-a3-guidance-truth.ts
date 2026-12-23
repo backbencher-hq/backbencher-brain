@@ -120,9 +120,18 @@ try {
   check("C5 M1: a ghost name in the on-disk section is caught", driftGhost.action === "drift" && driftGhost.ghosts.includes("bb_select"), JSON.stringify(driftGhost.ghosts))
   check("C6 M1: --check did not repair the file behind our back", readFileSync(file, "utf8").includes("bb_select"))
 
-  writeFileSync(file, original.replace(/\| `bb_graph` \|[^\n]*\n/, ""))
+  // A deleted table row still leaves `bb_graph` mentioned in the task-disambiguation
+  // clauses (G9 requires a clause per registry tool), so "missing" (a name the
+  // guidance never mentions) is the wrong detector here: the section no longer
+  // equals the generator, and that is what `drift` reports.
+  const stripped = original.replace(/\| `bb_graph` \|[^\n]*\n/, "")
+  writeFileSync(file, stripped)
   const driftMissing = onboard(dir, { check: true })
-  check("C7 M2: a deleted registry row is caught", driftMissing.action === "drift" && driftMissing.missing.includes("bb_graph"), JSON.stringify(driftMissing.missing))
+  check(
+    "C7 M2: a deleted registry row is caught (section differs from the generator)",
+    stripped !== original && driftMissing.action === "drift" && driftMissing.changed,
+    JSON.stringify({ action: driftMissing.action, changed: driftMissing.changed, missing: driftMissing.missing }),
+  )
 
   writeFileSync(file, original)
   check("C8 restore is clean", onboard(dir, { check: true }).action === "unchanged")
