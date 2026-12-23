@@ -43,9 +43,10 @@ const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
  * that this list does not name.
  */
 const DECLARED_UNSUPPORTED: Array<{ lang: string; why: string }> = [
-  { lang: "nim", why: "no tree-sitter-nim wasm branch in engine.ts (#892)" },
-  { lang: "protobuf", why: "no tree-sitter-proto wasm branch in engine.ts (#892)" },
-  { lang: "vb", why: "no tree-sitter-vb wasm branch in engine.ts (#892)" },
+  // Nim, protobuf and VB now parse (engine.ts wires tree-sitter-nim,
+  // tree-sitter-proto and the repaired tree-sitter-vbnet), so the three old
+  // "#892 no wasm branch" declarations were stale and the gate flagged them.
+  // Add a language here ONLY while its grammar branch is genuinely absent.
 ]
 
 function extensionsByLanguage(): Map<string, string[]> {
