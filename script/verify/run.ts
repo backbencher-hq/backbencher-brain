@@ -22,13 +22,28 @@
 // the empty tree when there is no remote). Gates marked `always` and the
 // release tier's evidence writers run regardless.
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { loadVerifyRegistry, type Gate, type GateTier } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const args = process.argv.slice(2)
+
+// A clean clone has no `~/.bb`. When the caller did not choose a data dir, the
+// orchestrator provisions a private run root and gives EVERY gate its own
+// subdirectory (gates run concurrently and must not share a store). An explicit
+// BB_DATA_DIR from the caller is always honoured, unchanged.
+const CALLER_DATA_DIR = process.env.BB_DATA_DIR
+let RUN_DATA_ROOT: string | null = null
+if (!CALLER_DATA_DIR) {
+  RUN_DATA_ROOT = mkdtempSync(path.join(os.tmpdir(), "bb-verify-"))
+  console.log(`verify: BB_DATA_DIR not set — using a private run root for this run (${RUN_DATA_ROOT})`)
+}
+function dataDirFor(gate: Gate): string {
+  if (CALLER_DATA_DIR) return CALLER_DATA_DIR
+  return path.join(RUN_DATA_ROOT!, gate.id.replace(/[^A-Za-z0-9_.-]/g, "_"))
+}
 
 function arg(name: string): string | undefined {
   const i = args.indexOf(name)
@@ -174,12 +189,14 @@ const started = Date.now()
 function runOne(g: Gate): Result {
   const t0 = Date.now()
   const timeoutMs = Math.max(1000, (g.timeoutSec ?? 900) * 1000 * timeoutScale)
+  const dir = dataDirFor(g)
+  mkdirSync(dir, { recursive: true })
   const r = spawnSync("bash", ["-c", g.command], {
     cwd: ROOT,
     encoding: "utf8",
     timeout: timeoutMs,
     maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, CI: process.env.CI ?? "1" },
+    env: { ...process.env, CI: process.env.CI ?? "1", BB_DATA_DIR: dir },
   })
   const ms = Date.now() - t0
   const timedOut = !!(r.error && (r.error as NodeJS.ErrnoException).code === "ETIMEDOUT")
@@ -218,6 +235,13 @@ const after = before ? validationSnapshot() : null
 
 const failed = results.filter((r) => !r.ok)
 const totalMs = Date.now() - started
+if (RUN_DATA_ROOT) {
+  try {
+    rmSync(RUN_DATA_ROOT, { recursive: true, force: true })
+  } catch {
+    /* best-effort cleanup of the private run root */
+  }
+}
 
 // The read-only guard: a verify run must leave the evidence namespace unchanged.
 // Gates write their own records when run directly, so a verify run that let those
