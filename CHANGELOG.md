@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.2.5 — the verification chain rebuilt: tiers, read-only verify, content-fingerprint freshness
+
+A verification-infrastructure release. The product surface is unchanged; what changed is how the
+repository proves its own claims — and it is now provable on a clean clone.
+
+### `npm run verify` is a tiered, parallel orchestrator
+
+The 386-step `&&` shell chain is replaced by `script/verify/run.ts` over a structured gate registry
+(`script/verify/gates.json`: id, command, category, tier, inputs, timeout). Gates run in parallel with
+per-gate timeouts, every failure is reported in one pass, and the tiers are explicit:
+
+- `npm run verify:pr` — the fast PR/CI bar (35 runner-certified gates, the old `verify:fast` set);
+- `npm run verify` — the deep product-truth tier (behaviour, static, docs, analyzer audits,
+  selftests, measurements; no closure/governance bookkeeping, no external corpora);
+- `npm run verify:release` — deep + evidence, governance and closure;
+- `npm run verify:corpus` — gates that need the external corpus checkouts;
+- `npm run verify:changed [--since <ref>]` — only the gates whose declared inputs changed.
+
+### Verification is read-only; evidence has one writer
+
+`npm run verify` snapshots `validation/` before and after the run. A gate that rewrites its evidence
+record is reported (file + gate) and the file is restored from git, so a verification run never
+dirties the tree. Evidence is written in one place — `npm run evidence:update` — which runs the
+write-capable gates at one HEAD, projects each lane ledger from its records, reconciles the seal
+register and proves the seal audit.
+
+### Evidence freshness is a content fingerprint, not a commit
+
+A record written through `writeSealed` now carries `inputFingerprint`: the sha256 over its gate's
+declared input files and the gate command. An unrelated commit keeps evidence fresh; a change to a
+file the gate reads makes it stale. `currentCommit` stays in each record as provenance only, and the
+closure audits accept consistent evidence by fingerprint instead of demanding one shared commit.
+The governance and closure gates (m24-m34, m42, m44, m29) use the rule; the seal audit is green
+(M61.A1 VERIFIED, 507 sealed records valid).
+
+### CI
+
+- `ci.yml` — the PR bar: Node 20/22 matrix, typecheck, build, `npm test`, `npm run verify:pr`;
+  concurrency cancel, least permissions, job timeout.
+- `verify-deep.yml` — nightly + manual deep tier with a JSON report artifact.
+- `verify-release.yml` — tags + manual release tier plus `npm pack --dry-run`.
+- `verify:ci-config` — a contract gate over the workflow YAMLs (jobs, commands, node matrix, caching,
+  timeouts, forbidden secret prints) replacing the four M36 gates that asserted one old CI shape.
+
+### Fixes that fell out of the redesign
+
+- `m20/verify-doc-truth` assertion of the file-mode refusal contract; `m31` gate self-test 69/69 and
+  the m31 wave-2 governance; `docs/TOOLS_OVERVIEW.md` lists the live `bb_analyze` modes; the
+  `tool-mode-corpus` baseline regenerated and made deterministic (the declared embedding kill switch
+  is forced, so a machine whose `~/.bb/config.json` holds a provider key no longer races the 2 s
+  timeout); grammar-pins re-emitted after the sanitized C grammar PIN; `verify-m11-corpus` accepts
+  the portable corpus-root placeholder; `docs:verify` is green.
+- The gate registry is the single source of the verify chain: 40+ gates that read the old
+  `package.json` string now read `script/lib/verify-registry.ts`.
+
 ## 0.2.4 — the analyzer lanes, the cross-language fix, and the benchmark consolidation
 
 ### Cross-language facts: three defects that discarded a working capability
