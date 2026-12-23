@@ -44,7 +44,7 @@ async function main() {
   const { BrainDatabase } = await import(path.join(ROOT, "src/brain/database"))
   const { analyzeTaintFlows } = await import(path.join(ROOT, "src/intelligence/security/taint"))
   const { CrossLanguageSecurityAnalysis } = await import(path.join(ROOT, "src/security/cross-language-security"))
-  const { analyzeComplexity } = await import(path.join(ROOT, "src/intelligence/analysis/complexity"))
+  const { analyzeComplexity, COUPLING_RELATIONSHIP_TYPES } = await import(path.join(ROOT, "src/intelligence/analysis/complexity"))
   const { detectOrphans } = await import(path.join(ROOT, "src/intelligence/patterns/orphans"))
 
   let pass = 0
@@ -163,7 +163,18 @@ async function main() {
     .prepare("SELECT COUNT(*) AS n, COALESCE(SUM(COALESCE(complexity,0)),0) AS total FROM brain_symbol WHERE project_id = ?")
     .get(pid) as { n: number; total: number }
   const locRow = raw.prepare("SELECT COALESCE(SUM(line_count),0) AS lc FROM brain_file WHERE project_id = ?").get(pid) as { lc: number }
-  const relRow = raw.prepare("SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ?").get(pid) as { c: number }
+  // `couplingEdges` is a COUPLING count, not every row: the engine's derivation
+  // filters `relationship_type IN (COUPLING_RELATIONSHIP_TYPES)` (calls,
+  // instantiates, references, uses, imports, extends, implements, renders,
+  // decorates, mixes_in, part_of). Counting all rows under-measured the
+  // expectation (2640 vs 1758 = contains/other bookkeeping rows).
+  const relRow = raw
+    .prepare(
+      "SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND relationship_type IN (" +
+        COUPLING_RELATIONSHIP_TYPES.map(() => "?").join(",") +
+        ")",
+    )
+    .get(pid, ...COUPLING_RELATIONSHIP_TYPES) as { c: number }
   const cx = await analyzeComplexity(pid, { scope: "project", target: undefined } as any)
   const m = cx.metrics as any
   const expectAvg = agg.n > 0 ? Math.round((Number(agg.total) / Number(agg.n)) * 100) / 100 : null
