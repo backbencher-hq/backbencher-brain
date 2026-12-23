@@ -63,6 +63,16 @@
       "name": "verify:m54",
       "kind": "npm-script",
       "script": "verify:m54"
+    },
+    {
+      "name": "verify:release",
+      "kind": "npm-script",
+      "script": "verify:release"
+    },
+    {
+      "name": "verify:pr",
+      "kind": "npm-script",
+      "script": "verify:pr"
     }
   ],
   "declaredNonGates": [
@@ -113,6 +123,10 @@
     {
       "path": "script/m61/project-lane-ledgers.ts",
       "reason": "the generic lane-ledger projector: it rewrites each lane's manifest from that lane's records and throws if a record will not project. The verdict belongs to script/m61/verify-ledger-truth.ts (V7), which checks the projected ledgers."
+    },
+    {
+      "path": "script/m61/stamp-input-fingerprints.ts",
+      "reason": "evidence maintenance tool (backfills inputFingerprint on records whose verifierCommand names a gate) — it writes records; the verdict belongs to the gates that run the records. Invoked by the evidence writer, not a gate of its own."
     }
   ],
   "declaredNoCanFail": [

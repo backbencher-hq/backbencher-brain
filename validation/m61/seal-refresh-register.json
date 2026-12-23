@@ -2632,11 +2632,11 @@
     },
     {
       "path": "validation/m61/results/V4.json",
-      "oldDigest": "707a7fb4ba6ee0ce1ca411cb3f20709bcef12f7f464d710d7eb5ab5fb3fe3045",
-      "newDigest": "b4d7b985268305e85e0b66147e60095448d363ed8948870a4c60f1dddeb39fe6",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:24:54.521Z",
-      "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
+      "oldDigest": "b4d7b985268305e85e0b66147e60095448d363ed8948870a4c60f1dddeb39fe6",
+      "newDigest": "9ca67cb907880b3bcf040130b69240404eb00055e30097230c53ad04e00b6549",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the m61 lint gate re-ran after the tier registry update; its record moved with the seal",
+      "at": "2026-12-23T00:52:39.699Z",
+      "tool": "script/m61/refresh-stale-seals.ts (--re-record)",
       "envelopeOnly": true
     },
     {
@@ -2911,10 +2911,10 @@
     },
     {
       "path": "validation/m61/results/A1.json",
-      "oldDigest": "135d5cded189f4e49173fdaf4485bb35c057bc59b7c558729d7f648cfd7d4ab9",
-      "newDigest": "c630c0c11c960f7573479d0d5aea83a6fee20cc951cd99204fb021ae83daf915",
-      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
-      "at": "2026-12-23T00:25:10.063Z",
+      "oldDigest": "1c59d7dc7315ef4bd2f1ada77786641e66d905eb9076e334150d6fa7ecdd19f2",
+      "newDigest": "8c4e193f5b4ad989851e85b94816fa8a760e5ebf6710d0cf3da9de651944b6d8",
+      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
+      "at": "2026-12-23T00:52:47.277Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     }

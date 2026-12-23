@@ -12,10 +12,10 @@
     "G2: every orphan record is a declared artifact — G2: validation/m25/results/F-ANTIGRAVITY-attempt.json is an orphan record — no gate claims it (its writer must name itself, or declare it an artifact with a reason) | G2: validation/m29/results/R3-index.json is an orphan record — no gate claims it (its writer must name itself, or declare it an artifact with a reason) | G2: validation/m29/results/wave-3-approval.json is an orphan record — no gate claims it (its writer must name itself, or declare it an artifact with a reason)",
     "G3: every lane record is sealed or declared legacy — G3: script/m53/verify-r1-ladder.ts record validation/m53/results/.ladder-state.json is UNSEALED | G3: script/m24/verify-hover-docs.ts owns no lane record — it produces no evidence | G3: script/m24/verify-hover-latency.ts record validation/m24/results/L6.json is UNSEALED",
     "G4: every gate carries a can-fail proof or a declared reason — G4: script/m24/verify-callsite-agreement.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m24/verify-real-index-positions.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m28/measure-surface-divergence.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m55/verify-hover-coverage.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail",
-    "G5: every gate is wired into a tier, and fast ⊆ full — G5: script/m24/verify-hover-latency.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: script/m25/editor_evidence.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: verify:fast is not a subset of verify — missing from verify: script/m15/verify-security-regressions.ts, script/m15/verify-security-precision.ts",
+    "G5: every gate is wired into a tier, and fast ⊆ full — G5: script/m24/verify-hover-latency.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: script/m25/editor_evidence.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason",
     "G6: every BB_* env var a gate reads is declared — G6: script/m28/verify-surface-parity.ts reads undeclared env var BB_U2_FULL_SHAPE_MATRIX (declare it in declaredEnv with its role) | G6: script/m28/verify-mcp-stdout.ts reads undeclared env var BB_MCP_NODE (declare it in declaredEnv with its role)",
     "G7: no lane gate dynamically imports a lane module — G7: script/m24/verify-hover-latency.ts:137: dynamic import of a lane module (\"../../src/ast/parallel-indexer\") — import it statically (the TDZ class) | G7: script/m24/verify-hover-latency.ts:138: dynamic import of a lane module (\"../../src/util/project-id\") — import it statically (the TDZ class) | G7: script/m24/verify-hover-latency.ts:139: dynamic import of a lane module (\"../../src/brain/database\") — import it statically (the TDZ class)",
-    "G8: no lane gate runs a check after its last evidence write — G8: script/m24/verify-hover-docs.ts:196: a check runs AFTER the last evidence write (line 91) — the record can disagree with the run | G8: script/m24/verify-usage-scope.ts:161: a check runs AFTER the last evidence write (line 55) — the record can disagree with the run | G8: script/m25/verify-governance.ts:901: a check runs AFTER the last evidence write (line 880) — the record can disagree with the run",
+    "G8: no lane gate runs a check after its last evidence write — G8: script/m24/verify-hover-docs.ts:196: a check runs AFTER the last evidence write (line 91) — the record can disagree with the run | G8: script/m24/verify-usage-scope.ts:161: a check runs AFTER the last evidence write (line 55) — the record can disagree with the run | G8: script/m25/verify-governance.ts:908: a check runs AFTER the last evidence write (line 887) — the record can disagree with the run",
     "G0: the lint reports no unexplained failures at all — G1: script/m24/verify-hover-docs.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m24/verify-usage-scope.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m25/editor_evidence.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m26/verify-hub-group-order.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m26/verify-inbound-basis.ts runs checks but owns no lane record and is not declared a non-gate"
   ],
   "checksList": [
@@ -28,10 +28,10 @@
     "ok: G2: the census accounts for every record (gates + artifacts + orphans)",
     "FAIL: G3: every lane record is sealed or declared legacy — G3: script/m53/verify-r1-ladder.ts record validation/m53/results/.ladder-state.json is UNSEALED | G3: script/m24/verify-hover-docs.ts owns no lane record — it produces no evidence | G3: script/m24/verify-hover-latency.ts record validation/m24/results/L6.json is UNSEALED",
     "FAIL: G4: every gate carries a can-fail proof or a declared reason — G4: script/m24/verify-callsite-agreement.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m24/verify-real-index-positions.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m28/measure-surface-divergence.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail | G4: script/m55/verify-hover-coverage.ts carries 0 can-fail proofs (< floor 1) and is not declared in declaredNoCanFail",
-    "FAIL: G5: every gate is wired into a tier, and fast ⊆ full — G5: script/m24/verify-hover-latency.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: script/m25/editor_evidence.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: verify:fast is not a subset of verify — missing from verify: script/m15/verify-security-regressions.ts, script/m15/verify-security-precision.ts",
+    "FAIL: G5: every gate is wired into a tier, and fast ⊆ full — G5: script/m24/verify-hover-latency.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason | G5: script/m25/editor_evidence.ts is wired into NO execution tier and is not declared in declaredOnDemand with a reason",
     "FAIL: G6: every BB_* env var a gate reads is declared — G6: script/m28/verify-surface-parity.ts reads undeclared env var BB_U2_FULL_SHAPE_MATRIX (declare it in declaredEnv with its role) | G6: script/m28/verify-mcp-stdout.ts reads undeclared env var BB_MCP_NODE (declare it in declaredEnv with its role)",
     "FAIL: G7: no lane gate dynamically imports a lane module — G7: script/m24/verify-hover-latency.ts:137: dynamic import of a lane module (\"../../src/ast/parallel-indexer\") — import it statically (the TDZ class) | G7: script/m24/verify-hover-latency.ts:138: dynamic import of a lane module (\"../../src/util/project-id\") — import it statically (the TDZ class) | G7: script/m24/verify-hover-latency.ts:139: dynamic import of a lane module (\"../../src/brain/database\") — import it statically (the TDZ class)",
-    "FAIL: G8: no lane gate runs a check after its last evidence write — G8: script/m24/verify-hover-docs.ts:196: a check runs AFTER the last evidence write (line 91) — the record can disagree with the run | G8: script/m24/verify-usage-scope.ts:161: a check runs AFTER the last evidence write (line 55) — the record can disagree with the run | G8: script/m25/verify-governance.ts:901: a check runs AFTER the last evidence write (line 880) — the record can disagree with the run",
+    "FAIL: G8: no lane gate runs a check after its last evidence write — G8: script/m24/verify-hover-docs.ts:196: a check runs AFTER the last evidence write (line 91) — the record can disagree with the run | G8: script/m24/verify-usage-scope.ts:161: a check runs AFTER the last evidence write (line 55) — the record can disagree with the run | G8: script/m25/verify-governance.ts:908: a check runs AFTER the last evidence write (line 887) — the record can disagree with the run",
     "FAIL: G0: the lint reports no unexplained failures at all — G1: script/m24/verify-hover-docs.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m24/verify-usage-scope.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m25/editor_evidence.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m26/verify-hub-group-order.ts runs checks but owns no lane record and is not declared a non-gate | G1: script/m26/verify-inbound-basis.ts runs checks but owns no lane record and is not declared a non-gate",
     "ok: core: a record with declared mutants counts as proof",
     "ok: core: a record whose checksList names M: checks counts as proof",
@@ -52,10 +52,10 @@
     "ok: M: env-blind",
     "ok: R: this verifier's own evidence is a sealed record"
   ],
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "d1becb25fd002eba8b30e23687180c448db9bcf5",
   "verifierCommand": "npx tsx script/m61/verify-lint.ts",
   "evidenceFile": "V4.json",
-  "generatedAt": "2026-12-21T08:58:16.974Z",
+  "generatedAt": "2026-12-23T00:52:12.696Z",
   "census": {
     "gates": 122,
     "records": 252,
@@ -66,7 +66,7 @@
       },
       {
         "name": "verify",
-        "gateCount": 343
+        "gateCount": 279
       },
       {
         "name": "r1-ladder",
@@ -95,12 +95,20 @@
       {
         "name": "verify:m54",
         "gateCount": 5
+      },
+      {
+        "name": "verify:release",
+        "gateCount": 332
+      },
+      {
+        "name": "verify:pr",
+        "gateCount": 35
       }
     ],
     "orphans": 118,
     "artifactRecords": 47,
     "onDemandGates": 23,
-    "declaredNonGates": 12,
+    "declaredNonGates": 13,
     "declaredNoCanFail": 1
   },
   "limitations": [
@@ -108,12 +116,12 @@
     "Can-fail proof is a COUNT, not a quality judgement: a gate with one weak mutant passes the floor. Floor-raising per gate is a registry change, and the mutant quality is the job of the milestone's own closure.",
     "Tier membership is read from the declared command lists (package.json + the lane ladder). A gate wired only into a tier that nothing executes is still 'wired' — executing each tier is what X1 audits."
   ],
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:54.516Z",
-    "contentSha256": "b4d7b985268305e85e0b66147e60095448d363ed8948870a4c60f1dddeb39fe6"
-  },
   "inputFingerprint": "40f163043be5c0bbea4c1715a12b18f74862468b54000a93e27c4ca4c5372b24",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 423
+  "inputFingerprintCovers": 423,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:52:12.696Z",
+    "contentSha256": "9ca67cb907880b3bcf040130b69240404eb00055e30097230c53ad04e00b6549"
+  }
 }
