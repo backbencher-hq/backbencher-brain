@@ -52,7 +52,7 @@
     "CI green, the Vercel deploy and the GitHub closures are owner-side actions recorded above; this gate cannot observe them from the repository.",
     "D2's acceptance is owner visual approval; the ledger records that caveat and this gate fails if it is ever silently upgraded."
   ],
-  "inputFingerprint": "39f6f96f0976872419749e0e8df3b113e215461158c6d9332e9f8f8aa8f59705",
+  "inputFingerprint": "813467117ab5bbe7ae124914f785c9bdcdcb2b9ba7e0f6b74d095d8751aa894f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

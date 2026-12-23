@@ -29,7 +29,7 @@
     "The CLI's own example lines are not rendered on the site: `bb index --help` ships the example `bb index import --db <path>`, which uses a flag the command does not declare. The reference therefore states the commands and flags, and points at `bb --help` for examples; the CLI-side example is recorded as a product defect to fix, not published.",
     "Rendered checks reuse website/.next when it is newer than the docs page and the generated facts, and rebuild otherwise. N5 is a synthetic rendered probe and N4 is a real source mutation; no end-to-end rebuild mutant runs here (M41.T2 already proves that class for the built site)."
   ],
-  "inputFingerprint": "84b915ce3d4d0bf1a231469ceacdb40b66a5a7d47e8ed949c6e87b156302b86b",
+  "inputFingerprint": "2f01eb434dafe71ede9e77e224de80fe652202c2e62bcd3058ab30c2fef2994e",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

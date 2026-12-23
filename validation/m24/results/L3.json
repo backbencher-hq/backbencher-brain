@@ -103,12 +103,12 @@
     "NEW IN WAVE 2 — src/lsp/server.ts:729 navLocationToWire copies only path/line/character/endLine/endCharacter, so it DROPS loc.callSite. Consequence: the editor receives correct line-only ranges but cannot tell an exact call site from a labelled declaration substitute, and cannot see either omission counter. That is §15.2's identity requirement unmet at the wire. LSP permits extra properties on a Location object, so the fix is available; the wire shape is the server's decision and that file is not this lane's.",
     "NEW IN THE M55.T3 INTEGRATION — the same navLocationToWire also drops `coalescedRows`, the counter the integration added. Consequence at the wire: an editor showing a find-references list cannot learn that two stored rows share one of the served places. The wire count (`locations.length`) is still correct and still equals hover's count, so §14 rule 1's numeric requirement holds on the wire; what is missing is the multiplicity declaration. One line in server.ts, outside this lane's ownership."
   ],
-  "inputFingerprint": "4d816bf5348071c0ca08f49c07e53dfdab440df5969aa2b63321fc825880272b",
+  "inputFingerprint": "9682c58a323693317bbf4b8b139580ae429a3cffe34c30096e3e6d1999b85a54",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424,
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:20.796Z",
-    "contentSha256": "9c328a76db29884c0c62c20991cbc57e401a6541b428365050f0857f96837feb"
+    "sealedAt": "2026-12-23T00:24:36.831Z",
+    "contentSha256": "df8c231ceaa385ad4125596db54bc32d12850cc94f797f21460d1ceff592cfd1"
   }
 }

@@ -32,7 +32,7 @@
 //               whose declared multiplicity lies) each FAIL.//   R5 wiring:  the gate is in the local `npm run verify` chain, and is NOT in
 //               `verify:fast` — the latter is the M36.S2 runner-certified
 //               subset (exactly 21 gates, asserted by
-//               script/m36/verify-verify-fast.ts), and this leg needs a display
+//               script/verify/verify-ci-config.ts), and this leg needs a display
 //               and a packaged VSIX, which a CI runner cannot provide. Both
 //               directions are machine-read from package.json, and the mutant
 //               plants the leg back into the runner subset.
@@ -607,13 +607,15 @@ check("R5: the gate is in the local npm verify chain", inVerify, "script/verify/
 // acceptance criterion originally read "wired into the npm verify chain and the
 // CI verify:fast chain". That is no longer the honest wiring: verify:fast is now
 // the runner-certified subset — EXACTLY the 21 gates fresh-HOME-certified for CI
-// runners, asserted by script/m36/verify-verify-fast.ts — and this leg cannot
+// runners, asserted by script/verify/verify-ci-config.ts — and this leg cannot
 // run there (it needs Xvfb, xdotool, PIL and a packaged VSIX). So the gate
 // asserts BOTH directions: present in the local chain, absent from the runner
 // subset. A leg that needs a display being pointed at the runner subset is a
 // broken chain, not extra coverage.
-const m36Gate = existsSync(path.join(ROOT, "script/m36/verify-verify-fast.ts"))
-check("R5: the M36 runner-subset gate is present (the authority for what verify:fast may contain)", m36Gate, "script/m36/verify-verify-fast.ts")
+// The authority for what the PR bar may contain is the registry's pr tier plus
+// the CI config gate (verify-ci-config), which replaced the old M36 gate.
+const ciConfigGate = existsSync(path.join(ROOT, "script/verify/verify-ci-config.ts"))
+check("R5: the CI-config gate is present (the authority for what verify:fast/verify:pr may contain)", ciConfigGate, "script/verify/verify-ci-config.ts")
 check(
   "R5: the gate is NOT in verify:fast — this leg needs a display, so it is not runner-certifiable (M36.S2)",
   !inFast,

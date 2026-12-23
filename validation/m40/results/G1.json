@@ -41,7 +41,7 @@
     "every M40 verifier is registered in gates-registry.json — verify-import-resolution.ts",
     "evidence stamp agreement (content evidence at one commit) — divergent stamps: 6c17de5,0da914d,48f27f0,42cc791,4aa5861"
   ],
-  "inputFingerprint": "9b6c59de22c1cd7be369a5a3885db6feb601fa2fdd0c2047adf5590ca8ece0f4",
+  "inputFingerprint": "f6dbaa0a0ae825c4df62555c39b1c6ab380c1124a6e1816ed541b512413c186a",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

@@ -17,7 +17,7 @@
     "Key patterns match OpenRouter and NVIDIA shapes; a new provider format must be added to KEY_PATTERNS.",
     "GitHub issue numbers are enforced exactly (milestone 34, issues 575–578); refiling requires updating REAL_ISSUE_NUMBERS and the ledger together."
   ],
-  "inputFingerprint": "5cca9b2fae67ae64631c75ca876ef5c69489b9f97883b9509b6719bd942040c9",
+  "inputFingerprint": "3c2ce50bbc28e5fee276c39e4116acb0c565f8248e46cc2e63e1aae657fa3fab",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

@@ -8,7 +8,7 @@
   "failed": 0,
   "negativeCases": 3,
   "failures": [],
-  "inputFingerprint": "8412e9f4a622d9d747619975bcb72f8677a9e7c40733143bbbf6e1d2f9ea880a",
+  "inputFingerprint": "9f9fb522a72a2210d0ab379478cd0933fcde908d36aa05f0df1e3c2948a87459",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

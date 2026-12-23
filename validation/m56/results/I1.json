@@ -39,7 +39,7 @@
     "Rendered-HTML link scanning covers the surfaces that can link a retired path (support, nav, footer, docs, install); a retired link inside a long-form legal page would not be seen here."
   ],
   "failures": [],
-  "inputFingerprint": "36e636200dfa1b14e1ca68bb950258d343cc2084a0520efd27db2f71b3c5a3a0",
+  "inputFingerprint": "b9aea884cb319058bfc7313df9b7813c912467ff61be4209ae656cc367240391",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

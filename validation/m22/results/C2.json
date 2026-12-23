@@ -16,7 +16,7 @@
   "limitations": [
     "Help examples verified structurally + behaviorally for index; post-processing control verified by a full index run with --skip-post-processing (files stored, heavy phases skipped)."
   ],
-  "inputFingerprint": "720c91bf987d01a353338ca051e9c2303899526bdbf41a187dc307d1c7d2e0b3",
+  "inputFingerprint": "3d74b883f5ef225a699343749d6b0bf32b65d0e6d15d334b66d7d7e24e4dcc1f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

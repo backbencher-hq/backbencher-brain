@@ -1,0 +1,24 @@
+{
+  "issue": "CI configuration contract (replaces M36)",
+  "code": "C1",
+  "milestone": "M36",
+  "title": "CI workflows match the declared contract",
+  "status": "verified",
+  "checks": 65,
+  "passed": 65,
+  "failed": 0,
+  "negativeCases": 4,
+  "failures": [],
+  "currentCommit": "a3a978a5b267653ea72463743df400b8659cd660",
+  "verifierCommand": "npx tsx script/verify/verify-ci-config.ts",
+  "evidenceFile": "C1-config.json",
+  "generatedAt": "2026-12-23T00:22:30.209Z",
+  "inputFingerprint": "6168c7ea25b62381f6598aaee339daa413df06d52c9156a9db496701468d802d",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 22,
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-23T00:24:44.442Z",
+    "contentSha256": "87dd6d3b8f9fd125958b5ee8c2929c43796b48d02f6153d5059a6603cf899c47"
+  }
+}

@@ -41,7 +41,7 @@
   "failed": 0,
   "negativeCases": 1,
   "repo": "<corpus-root>/bb_tests/repositories/rake",
-  "inputFingerprint": "51fecc82e4ec1574e8a7d2cb7a5c4c68e9e5a72573b3e4a936f3665cfe58e18b",
+  "inputFingerprint": "c4309b986df9e3726c25ce130587793b2613c2314b3ea5460aaffefaf38503c6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

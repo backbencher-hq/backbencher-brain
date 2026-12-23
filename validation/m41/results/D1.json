@@ -25,7 +25,7 @@
     "Visual quality is asserted by screenshots plus owner review, not by pixel heuristics.",
     "The identity vocabulary scan covers UI source (app/components) by design; tool accent data and the tailwind violet alias are excluded intentionally."
   ],
-  "inputFingerprint": "2abc9ddbd163894ba473741ecf04a44fa4bb8953019c510018a40031281f70d0",
+  "inputFingerprint": "d4acb1a7dd55a9ee43a69f2e67ce6e6db794ba89688c706163e8687b1e461e6c",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

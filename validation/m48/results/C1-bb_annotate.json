@@ -98,7 +98,7 @@
       "bb_annotate"
     ]
   },
-  "inputFingerprint": "fda95048316cf67cd832e16223e24f68dc1ded138daa30cb552036834300e61f",
+  "inputFingerprint": "71c72ad91ea3f1997502752526444c974bd15bbf97319c1f31e5fb1d640678c8",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

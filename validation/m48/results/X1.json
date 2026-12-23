@@ -23,7 +23,7 @@
     "liveGates": 9,
     "ledgerIssues": 11
   },
-  "inputFingerprint": "2da01a43dd1a9de87f061d8d732c13ef56c7cb9b107b272a15a61bee9d6b8f30",
+  "inputFingerprint": "42e49a696579974f43f9c782b39a2fe01c476a67cf6f0c58c184ba19971675bf",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

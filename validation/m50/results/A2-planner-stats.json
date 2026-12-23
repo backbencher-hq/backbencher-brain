@@ -102,7 +102,7 @@
   ],
   "verifierCommand": "npx tsx script/m50/verify-planner-stats.ts",
   "status": "known-gap",
-  "inputFingerprint": "7b2d60bac0a5201606d17288075f360cef1ff43c644bb44fa5cf60b47e9a908d",
+  "inputFingerprint": "626328bef0bd8f579fd7047ab67224ac561ed9b00fd76fa8d7bdf88895eb5dbd",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

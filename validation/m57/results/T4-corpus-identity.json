@@ -10,7 +10,7 @@
   "classifierEpoch": "d1af1c1e4ba070dc",
   "verifierCommand": "BB_M57_REAL_DB=1 BB_M57_DATA_DIR=<data dir> bun run script/m57/verify-t4-corpus-identity.ts",
   "status": "known-gap",
-  "inputFingerprint": "bcf58233aa833d7dc91f4cc4b3a52bd4b413002360b75e526f962b47387606f1",
+  "inputFingerprint": "2de310f1c417115c8ce1a8bbda191d4bd55c20433b4c9c0811757bff90f8ad52",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

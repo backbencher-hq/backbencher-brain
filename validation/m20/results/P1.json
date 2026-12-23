@@ -17,7 +17,7 @@
     "Fixture-level parameter-scan coverage; real-repository corpus coverage is owned by M20.X2.",
     "Embedding coverage is not required for this structural pattern contract."
   ],
-  "inputFingerprint": "3a7128eff85a44a3de1b9cc4f26b5595c3d9d458723360a1cd5677209198c9e9",
+  "inputFingerprint": "ccc5d7d5808828113571c4bfac96fa3082b3bc597c1d93a513f19deae34a1253",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

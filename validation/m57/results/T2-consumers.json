@@ -11,7 +11,7 @@
   "classifierEpoch": "d1af1c1e4ba070dc",
   "verifierCommand": "BB_M57_REAL_DB=1 BB_M57_DATA_DIR=<data dir> bun run script/m57/verify-t2-consumers.ts",
   "status": "verified",
-  "inputFingerprint": "94e472d8a2f6b177ad98d27efed241958aad0088a69e01e6fd2a174a8e5e0456",
+  "inputFingerprint": "9618254f29ba0a1c7ffcf7fa9f20cf0fc07b7e5edadfb41cce2a66b3021c6f46",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

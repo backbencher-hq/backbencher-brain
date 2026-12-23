@@ -22,7 +22,7 @@
     "P3: retired bb_analyze mode \"impact\" refuses and names bb_impact (Service) — bb_analyze: mode \"impact\" is not a mode of this tool — it answered a question another tool answers with more detail. Use bb_impact with {\"sy"
   ],
   "fixtureNote": "cross-file chain leaf/Service/alpha/b1/b2/c1/d1 — callers+impact+visualize+cross_language",
-  "inputFingerprint": "7df9d8e1ee08002d351baeba5bd8d82195a0f3e116bee4897a6b2c59681ebced",
+  "inputFingerprint": "7eee0b41d2afc46bfc2edf124a95d83511620ffbfc46fa6ef2a9c4890d8d7a5c",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

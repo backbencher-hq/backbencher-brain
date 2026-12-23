@@ -19,7 +19,7 @@
     "Key patterns match OpenRouter (sk-or-v1-…) and NVIDIA (nvapi-…) shapes; a provider with a different key format must be added to KEY_PATTERNS.",
     "Banned-vocabulary lint covers M30 docs and the ledger, not arbitrary source comments."
   ],
-  "inputFingerprint": "94b5f655abd2582c33484641f7972b0b967b84bcf03fc100b52afdce6660ec3b",
+  "inputFingerprint": "71309619b2d302fe41bffb050c143304eb3da3f5378036267bc59b89c2b7e36a",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

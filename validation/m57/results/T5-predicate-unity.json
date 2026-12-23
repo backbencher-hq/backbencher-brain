@@ -13,7 +13,7 @@
   "classifierEpoch": "d1af1c1e4ba070dc",
   "verifierCommand": "npx tsx script/m57/verify-t5-predicate-unity.ts",
   "status": "known-gap",
-  "inputFingerprint": "2fe8b364d1cb1c3d14032761ba4cf783901caece46d024616350876eb4f690fb",
+  "inputFingerprint": "43ab50d83ef23ba441314d95bdd2b84128f2f65d8046d5e18fee3c994fbfcb74",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

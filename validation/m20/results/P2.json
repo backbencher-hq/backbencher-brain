@@ -18,7 +18,7 @@
     "Upstream environmental behaviour (not a gate assertion): an analyzer that resolves a call to EVERY same-named declaration makes both look consumed; the engine cannot disambiguate a resolution it was given, so such a symbol is not reported and the finding's class is an upstream coverage property.",
     "Dynamic dispatch, reflection and string-keyed lookups are invisible to a static resolver; the engine reports their targets with the limitation stated on the finding rather than fabricating a target."
   ],
-  "inputFingerprint": "4108d17d2a8aa4c33fb3cf572cb307fa3eb4a60c717c215f5bdc22268c76b81d",
+  "inputFingerprint": "23c48ba7dd78f29f3eb44840812513ff1300f56b851e455420c4dbc142f95712",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

@@ -227,7 +227,7 @@
     "Known gaps D2/E2/R3 remain intentionally open (fail-closed); X3 does not retroactively verify them.",
     "The classification rule uses interquartile-relative thresholds so a single oversized repo cannot tilt the verdict; UNRESOLVED is returned whenever runs disagree too much to support an honest claim."
   ],
-  "inputFingerprint": "a8f456354f5e0cebd38e5c4eb05e21984239f064ef9bd5f1cccd773af3f47be8",
+  "inputFingerprint": "41a52bf64280cb7d85f12b772861ba083781260bd82bc2099af003c12d8863e6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

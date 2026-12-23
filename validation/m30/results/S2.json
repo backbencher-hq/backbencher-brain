@@ -49,7 +49,7 @@
     "Full interactive wizard keystroke flow under TTY (provider selection through key entry) is covered by S1/S3 verifiers and manual testing, not here.",
     "The hook is tested via direct invocation of maybeRunFirstRunSetup, not through the full bb index command pipeline."
   ],
-  "inputFingerprint": "4cb633f6d3eefc2893cfe10e5fec42f4d27c1cd4cf420a482061442a7f5236a4",
+  "inputFingerprint": "19da90216830365470a87a40d960ef4ec105ebac0173658f2b7972e9d501d6c6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

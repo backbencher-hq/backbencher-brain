@@ -49,7 +49,7 @@
   ],
   "verifierCommand": "npx tsx script/m21/verify-index-resume.ts",
   "generatedAt": "2026-11-20T23:52:49.667Z",
-  "inputFingerprint": "c844564e903dccc1d7d86f974f826f719bb8cfc8df5d6e1de25a56090307e5bf",
+  "inputFingerprint": "9e12b04248f6a6d80e7edb967e487b3b959802233dac7109fa88fcfff8e22a5b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

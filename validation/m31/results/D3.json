@@ -32,7 +32,7 @@
   "negativeCases": 4,
   "negativeCasesDescription": "self-test mutations: phantom tool section, wrong mode list, phantom DB artifact, corrupted cross-link row",
   "currentCommit": "8f449a26e9badb54503abd55edcc6adec1b2e015",
-  "inputFingerprint": "346290cb10da25d8b1dfcf0bf61e73451aa521ff9c09071ee3739c2591e212db",
+  "inputFingerprint": "a8bb4c6b01be73df7b03f9011132c23343e8aa4368e4bd5a7e97e8ef748a2587",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

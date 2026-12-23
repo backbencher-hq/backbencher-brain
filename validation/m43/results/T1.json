@@ -15,7 +15,7 @@
   ],
   "laneOwnedErrorsReported": 0,
   "laneOwnedRunBreakingReported": 0,
-  "inputFingerprint": "487e3caf5bfd80c2743f98d3e0bb3ea79a186ed1b4d8a7a361b5d8255782c892",
+  "inputFingerprint": "9ed652256da81cffb34c7055700aa52381f88d6d1b1984a93f4bc2fc32f6130b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

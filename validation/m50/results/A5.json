@@ -15,7 +15,7 @@
     "verify-contract-diff": "13 failures at commit 15e4566a (11-tool frozen baseline vs 16 registered; stale category vocabulary)",
     "verify-tool-registry": "1 failure at commit 15e4566a (substring 'handler' test defeated by bb_search's own description)"
   },
-  "inputFingerprint": "e44bf957065c2dd56af18d0c52e115f4ba23c26ed52a68af81059f7b2881a373",
+  "inputFingerprint": "0f4426ef5a541bc8d185db5184ef9b7dadc8838d0f64e33db7d9c77b1ab1985f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

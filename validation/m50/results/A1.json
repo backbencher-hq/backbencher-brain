@@ -236,7 +236,7 @@
   ],
   "acceptanceNote": "This file is the A1 evidence: convictions above are A2's worklist. No fixes are claimed here. `passed`/`failed` count probe verdicts that returned vs ERROR/TIMEOUT — for a measurement issue that is the honest axis (the convictions ARE the output).",
   "verifierCommand": "bun run script/m50/probe-a1-latency.ts <caseIdx> (x20) && bun run script/m50/combine-a1.ts",
-  "inputFingerprint": "095b8f290e70ceaa9ef4733b202b89c9ae652866c00c9805c37006bffaafd1bb",
+  "inputFingerprint": "e510f64afc5c9b06dbcd7c7eb746760b5cf842f734a8101d4932137f04a3c9af",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

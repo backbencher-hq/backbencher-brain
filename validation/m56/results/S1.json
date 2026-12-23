@@ -22,7 +22,7 @@
   "questions": 21,
   "sections": 5,
   "details": [],
-  "inputFingerprint": "8c84fdd16ece93affb15b98ba752c34c88a92dc0367427f0056cd1611afcda07",
+  "inputFingerprint": "882397bd08be6f064670bb5c8662d948d775f51104604f8b084f49e4f28bf6c4",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

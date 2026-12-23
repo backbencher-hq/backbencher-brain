@@ -10,7 +10,7 @@
   "negativeCases": 2,
   "negativesDescription": "refusal-names-holder (module and tool door), per-project-isolation, release-removes-lockfile",
   "mutation": "not-run (control)",
-  "inputFingerprint": "b7c9e467cda5e27290b1c9d1e5054656b0d6ecfaca85c464ececcc9071079fa4",
+  "inputFingerprint": "20220a74270835ba8dc79ade2ce8c224a62ca3bf38efc6e8ea373f1ef9e346df",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

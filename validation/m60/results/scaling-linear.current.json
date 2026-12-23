@@ -99,7 +99,7 @@
     "Tier pools are copies of this repository's own source files, so the numbers describe TypeScript-in-TS. Other languages have different relationship densities.",
     "This gate cannot see whether resolution attached the same target to the same edge. The relationship-multiset digests in script/perf/rel-digest.mjs carry that claim."
   ],
-  "inputFingerprint": "17c3ed4fff409aaac793fbc712182b11f66cff24b3d88d5a6c42390b79960e16",
+  "inputFingerprint": "b0d93057b8a3f05d339392231df9363627ac72b8667405cafdb7ede8a0984df6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

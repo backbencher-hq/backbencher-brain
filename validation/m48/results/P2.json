@@ -14,10 +14,10 @@
   "watchlistAssignments": 113,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:34.076Z",
-    "contentSha256": "b81fbf9526eee0043db9203f332387efc12768c69554bf8da14276c4414b7006"
+    "sealedAt": "2026-12-23T00:24:49.867Z",
+    "contentSha256": "5db44809ce8dc8f851756145579a283b70251cb6992e8815d5544902763f39b1"
   },
-  "inputFingerprint": "e46c84848a16b915d4e314d9691eb4413da60ed0fde0d99688a13cdb105a3654",
+  "inputFingerprint": "745a49c12acf26cea9105ef2861a1d8237573e51b3f4e59d3305c55323bf433e",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

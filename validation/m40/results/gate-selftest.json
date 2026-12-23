@@ -65,7 +65,7 @@
     }
   ],
   "residueClean": true,
-  "inputFingerprint": "05352c917dd5c14e094c59e977c89e520f58a854a8f79b1b7271b2be19981fd2",
+  "inputFingerprint": "682a55db4c2f0c625264c836c640ce41a1086f47a5d929e34d451de7499a49a7",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 7511
+  "inputFingerprintCovers": 7512
 }

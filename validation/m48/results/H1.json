@@ -14,7 +14,7 @@
     "liveHits": 0,
     "installersAudited": 2
   },
-  "inputFingerprint": "811db1afe2598f06f9b5dac289fde770d1fbf0433ebef808bf13429b25642561",
+  "inputFingerprint": "02872f58748866081869f04f17572f4d3f0db5d410230549239cc99ce9c0b713",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

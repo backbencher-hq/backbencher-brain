@@ -63,7 +63,7 @@
     "Owner visual approval is required before this issue closes; the gate proves legibility mechanics, not taste."
   ],
   "failures": [],
-  "inputFingerprint": "47ce74fd2219427efb2eedce06cdb7dc18b12b4b148499940965cb3a6e329986",
+  "inputFingerprint": "cc6bf3b506b910bc8ce36f1b1e509d3aced313a3c8bca3ef1a315235057fbf33",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

@@ -143,7 +143,7 @@
     "DNS is checked via dns.google (Google's own resolver) — the authoritative path for GSC verification.",
     "Brave has no verification protocol; acceptance of the submit-url form is the only available signal."
   ],
-  "inputFingerprint": "688b9f1a0e171e5eb8489da902fbbf17df6bb923f02c3dc5f38441055d132eb0",
+  "inputFingerprint": "e73e78332054e468b4c2893bf8487a9e46f09efc8770f2cc9a225a2ed982d46f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

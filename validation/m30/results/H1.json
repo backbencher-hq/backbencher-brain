@@ -44,7 +44,7 @@
     "Banned-vocabulary lint covers the two edited docs; the full M14 gate (script/verify-honesty.ts) remains authoritative for all artifacts.",
     "Mutants are simulated against the doc text in memory; the pristine file is never modified by this verifier."
   ],
-  "inputFingerprint": "9c905c6d3d491788de5b4affd10d2f398026ebd7f609ad2f620e562664af5313",
+  "inputFingerprint": "b94d4278a4807737bebdd64c75105b67e087305615e2e8357293b211aa5f476b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1670
+  "inputFingerprintCovers": 1669
 }

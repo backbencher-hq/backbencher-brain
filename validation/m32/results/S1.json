@@ -36,7 +36,7 @@
     "Project-tier bb.json rendering is covered at function level; the binary section exercises env and global tiers end-to-end.",
     "Exit-code contract (1 when unconfigured) is asserted via the built binary; script-side process.exitCode behavior is out of scope for a pure-function suite."
   ],
-  "inputFingerprint": "960f4b08a8bf06e666ee9bb2b3a542e1270a6ec4fd3654bd83f602d4515c4fee",
+  "inputFingerprint": "2cf369f6026601f03252dfdb19eb11a86a27c814cc002598485a61d508d44785",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

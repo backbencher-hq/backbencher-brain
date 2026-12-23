@@ -53,7 +53,7 @@
     "Provider failure is simulated by patching SemanticEngine.embedMany to throw — the shape any dead/unavailable provider produces.",
     "The queue is process-wide; counters are deltas between snapshots to stay isolation-safe."
   ],
-  "inputFingerprint": "43afbb4bd953a724c9e6538cdb58d23b859bac086e824443de3d341bc33c6ebb",
+  "inputFingerprint": "b67bffeb129cef60d3e5f66217bc3f4b76aa16f8abd3b2f7a17e9d737afd9c13",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

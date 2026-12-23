@@ -85,7 +85,7 @@
     "Doc mutants mutate the doc text in memory and re-run the real contract against it. EMBEDDINGS.md is never modified by this verifier.",
     "Mutants are SKIPPED (not counted as failures) when the contract already fails, because a mutant applied to an already-broken document proves nothing about the mutant."
   ],
-  "inputFingerprint": "d92c4c889549c6c3bb1a987a4d36e9d43a192cfc773d037ebaa339af937cbcea",
+  "inputFingerprint": "acd9d526c21c16eb366ef8181ffbad75e76d4fcb3ba3a74d46e5a9ec1ba67c90",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

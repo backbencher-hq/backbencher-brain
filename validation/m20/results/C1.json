@@ -18,7 +18,7 @@
     "A run with relevant uncommitted M20 files is recorded as known-gap; this record was generated from a clean relevant project revision."
   ],
   "sourceFingerprint": "92197d49c8d49ffa39516171d62a40d197dac2cf6cb10d30085c9987ef47381f",
-  "inputFingerprint": "fcc4632392f16a5b68d21c951bf1836cca6eaa1af4675eff72454f51c872f36b",
+  "inputFingerprint": "6c784897f686783cb16c3267ebb7b108a0bcf820a12cc6c6b69b5ae4cd9b3c30",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

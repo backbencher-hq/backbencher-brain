@@ -8,7 +8,7 @@
   "passed": 32,
   "failed": 0,
   "negativeCases": 2,
-  "inputFingerprint": "affccacad03529e67ebb61d925a082f6635dcb24dfdb52e975d6b97888141cdf",
+  "inputFingerprint": "72b358b62201d6da4669059b8c41143492f0f1ebbb91da723ff177e618c4a458",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

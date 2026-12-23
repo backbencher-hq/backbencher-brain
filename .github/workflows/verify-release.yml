@@ -1,0 +1,59 @@
+name: Verify (release)
+
+# Release-tier verification on tags and manual dispatch: the full orchestrator
+# release tier (deep + evidence + governance + closure). The npm publish and
+# GitHub release themselves are the owner's action, not this workflow.
+# Contract: script/verify/ci-contract.json, enforced by verify-ci-config.ts.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: verify-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install man-page tooling (M33.S3 gate needs groff/man-db)
+        run: sudo apt-get update && sudo apt-get install -y groff man-db
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify (release tier)
+        run: npm run verify:release -- --json verify-release-report.json
+
+      - name: Pack check (npm pack --dry-run)
+        run: npx npm pack --dry-run
+
+      - name: Upload release report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-release-report
+          path: verify-release-report.json

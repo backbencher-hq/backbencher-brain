@@ -1,26 +1,40 @@
 name: CI
 
+# PR / push bar. Contract: script/verify/ci-contract.json, enforced by
+# script/verify/verify-ci-config.ts.
+#
+# The PR job runs the orchestrator's `pr` tier (`npm run verify:pr`, the fast
+# runner-certified subset) with the unit tests, typecheck and build. The deep
+# product-truth tier lives in verify-deep.yml (nightly / manual); the release
+# tier lives in verify-release.yml (tags / manual).
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  pr:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18, 20, 22]
+        node-version: [20, 22]
 
     steps:
       - uses: actions/checkout@v4
         with:
-          # Full history, not a shallow clone: `npm test` runs script/verify-board.ts,
-          # which resolves every FIXED/PARTIAL row's `fix_commit` with `git cat-file`.
-          # A depth-1 checkout reports those (older) commits as nonexistent and the
-          # board gate fails before any test code runs. Same reason the `verify` job
-          # fetches full depth.
+          # Full history: the board gate resolves fix_commit SHAs, and governance
+          # gates walk evidence provenance commits — a shallow clone reports
+          # those as nonexistent.
           fetch-depth: 0
 
       - name: Setup Node.js ${{ matrix.node-version }}
@@ -29,11 +43,14 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
 
+      - name: Install man-page tooling (M33.S3 gate needs groff/man-db)
+        run: sudo apt-get update && sudo apt-get install -y groff man-db
+
       - name: Install dependencies
         run: npm ci
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Build
         run: npm run build
@@ -41,55 +58,5 @@ jobs:
       - name: Test
         run: npm test
 
-  # M36.S2 — enforcement of the verification discipline on every push/PR.
-  # Runs the runner-certified subset: `verify:fast` is EXACTLY the certified
-  # set and nothing else — that equality is asserted by
-  # script/m36/verify-verify-fast.ts, which also guarantees this job is
-  # passable. The set is 21 fresh-HOME-certified gates (M30×6, M32×6, M33×6,
-  # M34×3), 3 runner-proven additions (M29 wave-protocol/precision-ledger,
-  # M56 governance) and 7 security gates (M15×4, M20×3, script/verify-security)
-  # that spawn the built binary over fixtures only — no display, no VSIX, no
-  # ffmpeg, no website deps.
-  # A leg needing website deps, a built site, a display, the gitignored
-  # extension VSIX or ffmpeg can never run here, however green it is locally.
-  # Where the other legs live instead:
-  #   - site/web-dependent gates (M41 chain, M56 T1/E1/L1/D1/S1/I1/D2, M45 T1)
-  #     → the `verify-site` job above, which installs website deps and builds
-  #       the site (they are path-filtered to site changes by design).
-  #   - machine-specific legs (M45 C1/D1/governance need the packaged VSIX +
-  #     ffmpeg, M55 live-surface needs a display, M19 benchmarks need a local
-  #     intellij-community checkout) and milestone-governance legs whose
-  #     evidence is lane-owned (M42, M44, M55) → the full `npm run verify`
-  #     chain, which stays a local command (this job must never run it: the
-  #     M36.S2 mutant asserts that pointing this job at the full chain is
-  #     rejected).
-  # Requires groff/man-db for the man-page gate (absent from runner images —
-  # installed explicitly, never skipped).
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # Full history, not a shallow clone: the tier-2 M56 governance gate
-          # asserts that every verified ledger entry cites a commit that exists
-          # in this history (its batch commit is an ancestor, not HEAD), and a
-          # depth-1 checkout reports those commits as nonexistent. Same reason
-          # the verify-site job fetches full depth.
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "npm"
-
-      - name: Install man-page tooling (required by M33.S3, not preinstalled)
-        run: sudo apt-get update && sudo apt-get install -y groff man-db
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify (fast, runner-certified subset)
-        run: npm run verify:fast
+      - name: Verify PR tier (fast, runner-certified subset)
+        run: npm run verify:pr

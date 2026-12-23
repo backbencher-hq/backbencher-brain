@@ -23,7 +23,7 @@
     "Generator parses SUPPORTED_LANGUAGES structurally; a refactor that renames the map must update generate-site-truth.ts in the same commit (the --check gate will catch divergence immediately).",
     "N3 is a source-level negative (the spawn-based variant would move tracked files); N1/N2 are fully spawned end-to-end."
   ],
-  "inputFingerprint": "d25c37e8c0902e0cfdc6ff839b2679907ec2d7f31de8c30c8f7871a30277cc6d",
+  "inputFingerprint": "89942e1418183a3eaf673d06100dc83ab8221d65a1b98bb80cd403eb9bb96912",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

@@ -289,12 +289,12 @@
     "CORRECTION to the correction: runHarness has more consumers than V1 — script/m27/verify-zed.ts:187, script/m27/verify-lsp4ij.ts:188, script/m27/verify-helix.ts:163 and script/m48/l1-hub-smoke.ts:29 all call it. They do not copy `.machine` into their evidence (checked), so only V1 published the bad values; but the defect was reachable from four more gates, and m48's L1-smoke.json WOULD carry cpu:\"/\"ramGb:0 if regenerated on a non-/proc host (the committed copy was measured on Linux).",
     "G5's cross-check compares the record against a live reading taken in the same process on the same host. It proves the record is this machine's truth; it cannot detect a host that reports a wrong value through node:os itself — that would need a second, independent source and is declared unverified."
   ],
-  "inputFingerprint": "853665d763fac2ba5ecfb361b42cdae3c7e9ba61cb24b250bf4361a5eb459baa",
+  "inputFingerprint": "d45f3b711486b3044a05ef3902de0b3bf9e08e981fac13e9a5e3abcf3d82768d",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424,
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:21.391Z",
-    "contentSha256": "0f2eea08bd1cb97a07f2501b3e196dee3ec485839d970a492f8aca63f52a0032"
+    "sealedAt": "2026-12-23T00:24:37.403Z",
+    "contentSha256": "d14ea4f716104ff91183178d09410add2e2e3bff5898e4804a8c4619edcf6b75"
   }
 }

@@ -36,12 +36,12 @@
     "selectionRange is the identifier only when the stored start column provably lands on the symbol's own name; otherwise the stored declaration span is returned and DECLARED via selectionRangeBasis. A second stored span per symbol (name_line / name_byte_start / name_byte_end written by every analyzer) would remove the fallback.",
     "the machine-readable absence reason is carried on the component result; src/lsp/server.ts (another lane) maps the wire response and currently drops it — the exact patch is reported, and until it lands a generic client still reads a bare [] / null"
   ],
-  "inputFingerprint": "338da8c32d6ef7abfc02c5ee5edaea77c8db077710662facd4997c120569b65d",
+  "inputFingerprint": "90452284fa2e9e9ff4dc91a9b3b12f061311105a32ea9f472fec3d9a9c87461a",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424,
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:20.878Z",
-    "contentSha256": "bcb8d115f65b4ff105b7050718aa42409dafcd8ca3a5871f3d7b0638f4dc5b64"
+    "sealedAt": "2026-12-23T00:24:36.910Z",
+    "contentSha256": "bb49ba03bd613772b0f32f4fb981344f00156e8be55385658166cfbf50b08bae"
   }
 }

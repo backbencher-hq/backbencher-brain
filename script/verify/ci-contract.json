@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "note": "The CI configuration contract enforced by script/verify/verify-ci-config.ts. Workflows, jobs, commands and hygiene rules are data here so a legitimate CI change edits one file and the gate follows; a broken config fails verification.",
+  "workflows": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/verify-deep.yml",
+    ".github/workflows/verify-release.yml",
+    ".github/workflows/lane-protection.yml",
+    ".github/workflows/os-matrix.yml"
+  ],
+  "triggers": [
+    { "workflow": ".github/workflows/ci.yml", "events": ["push", "pull_request"] },
+    { "workflow": ".github/workflows/verify-deep.yml", "events": ["schedule", "workflow_dispatch"] },
+    { "workflow": ".github/workflows/verify-release.yml", "events": ["push", "workflow_dispatch"] }
+  ],
+  "jobs": [
+    {
+      "name": "pr",
+      "workflow": ".github/workflows/ci.yml",
+      "runsOn": ["ubuntu-latest"],
+      "nodeVersion": ["20", "22"],
+      "commands": ["npm ci", "npm run typecheck", "npm run build", "npm test", "npm run verify:pr"],
+      "timeoutMinutes": 45,
+      "needsFullHistory": true
+    },
+    {
+      "name": "deep",
+      "workflow": ".github/workflows/verify-deep.yml",
+      "runsOn": ["ubuntu-latest"],
+      "nodeVersion": ["22"],
+      "commands": ["npm ci", "npm run verify"],
+      "timeoutMinutes": 180,
+      "needsFullHistory": true,
+      "uploadsArtifact": "verify-report"
+    },
+    {
+      "name": "release",
+      "workflow": ".github/workflows/verify-release.yml",
+      "runsOn": ["ubuntu-latest"],
+      "nodeVersion": ["22"],
+      "commands": ["npm ci", "npm run verify:release"],
+      "timeoutMinutes": 240,
+      "needsFullHistory": true
+    }
+  ],
+  "requiredStatusChecks": ["pr"],
+  "forbiddenPatterns": [
+    {
+      "id": "secret-echo",
+      "regex": "(echo|printf|cat).*\\$\\{\\{\\s*secrets\\.",
+      "why": "a workflow must never print a secret into the log; pass secrets through env: instead"
+    },
+    {
+      "id": "secret-in-run-args",
+      "regex": "run:.*\\$\\{\\{\\s*secrets\\.",
+      "why": "secret interpolation inside `run:` is a command-injection surface; use env:"
+    }
+  ],
+  "concurrency": [
+    { "workflow": ".github/workflows/ci.yml", "required": true },
+    { "workflow": ".github/workflows/verify-deep.yml", "required": true }
+  ],
+  "permissions": [
+    { "workflow": ".github/workflows/ci.yml", "required": true },
+    { "workflow": ".github/workflows/verify-deep.yml", "required": true },
+    { "workflow": ".github/workflows/verify-release.yml", "required": true }
+  ]
+}

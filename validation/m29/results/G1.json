@@ -24,12 +24,12 @@
     "A run with relevant uncommitted M29 files is recorded as known-gap; verified status requires a clean relevant tree."
   ],
   "blockedReason": "3 check(s) failed: G1: M28 bar — ledger closed with all 7 issues verified (mechanical); G1: M28 bar — M28 governance gate exits 0 at HEAD (spawned); G1: every non-planned ledger item has matching persisted evidence at the current commit - relevant uncommitted files at measure time: script/m29/verify-governance.ts",
-  "inputFingerprint": "dd0440c2c1c33a4f59d3e88af1b4996b36d5545e0fc7ca35c1c7d813b6cd8adc",
+  "inputFingerprint": "f363f5f02e372365301ef85e459b61149c314c135754107ca5569412920f9a0e",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989,
+  "inputFingerprintCovers": 1988,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:22.517Z",
-    "contentSha256": "bf2d32b900d183d8eb1a13f0dd7d10bbe4df66e7d1e91ac632ecc76eec63f84f"
+    "sealedAt": "2026-12-23T00:24:38.760Z",
+    "contentSha256": "82f30dc6578e6e5534626fd6cd6155b9883d00d66a046ac704c23831868dedf8"
   }
 }

@@ -32,7 +32,7 @@
   "status": "verified",
   "verifierCommand": "bun run script/m13/verify-patterns-handler-contract.ts",
   "generatedAt": "2026-12-09T12:03:45.996Z",
-  "inputFingerprint": "cf155a19bf35bbb6ff3784fcb5d21769a56d2c63d91ec9d9e03396e7a3326ba2",
+  "inputFingerprint": "71234360ee3791ada84ab5467652d1eab4de0403318b32b28064a49ab3ef4d08",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

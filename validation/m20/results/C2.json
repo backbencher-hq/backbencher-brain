@@ -30,7 +30,7 @@
     "Dirty checkouts and revision mismatches are recorded as known gaps and are not evidence-eligible.",
     "A clean project revision is required before this registry result can be closure evidence."
   ],
-  "inputFingerprint": "3b0743fb6ac3ba84e8f78a3a073d5790d44f2060728285e57d82da25f232034c",
+  "inputFingerprint": "ef1a5fb669e9a60c4fc647632b4c3f2abde148f0f33c23544cd1b841bd6ea239",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 456
+  "inputFingerprintCovers": 455
 }

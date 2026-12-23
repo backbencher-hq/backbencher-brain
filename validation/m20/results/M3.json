@@ -17,7 +17,7 @@
     "Mappings are advisory equivalence guidance, not translated source or proof of semantic compatibility.",
     "Only fixture-level mapping boundaries are measured here; real-repository coverage remains a later M20 item."
   ],
-  "inputFingerprint": "1c751f94fee853357e13acc59a1d7bdfc4d87cda74445b45159092ebaacc15a7",
+  "inputFingerprint": "8bc7923bc76b95692f9f7c86443a2d15b0bd47f16f09690c0e2232d082643e81",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

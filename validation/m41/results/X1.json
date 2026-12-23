@@ -43,7 +43,7 @@
     "The dashboard half of S2 (GSC/Bing/Brave) is owner-attested; no agent can enter those dashboards, so the gate proves the confirmations are present, confirmed and dated, not that the dashboards still look that way.",
     "CI green, the Vercel toggle and the GitHub closures are owner-side actions recorded above; this gate cannot observe them from the repository."
   ],
-  "inputFingerprint": "029b344101d121b500d786b1c63ce86a0158d12d5b07219b3f96bece07d53468",
+  "inputFingerprint": "bca9ae22438a70e5d98404f7b5fb63897b8815c46682a2f02c23312634107c1e",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

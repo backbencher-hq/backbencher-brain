@@ -24,7 +24,7 @@
     "ledger X1: evidence.failed matches on-disk file — ledger=3 disk=0",
     "evidence stamp agreement (content evidence at one commit) — divergent stamps: 1405b6f,81324ca"
   ],
-  "inputFingerprint": "d1814ef5b3bbb011d0632c50da2a0477ccd1d490ffd7c7f9e2e9f2529dbab0e4",
+  "inputFingerprint": "b8f362cacc44c852eaed3a734a5095221a99d4145b25d72fd3a2f05dbcc2805b",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

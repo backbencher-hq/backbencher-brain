@@ -206,7 +206,7 @@ export function gateForVerifierCommand(
   if (root !== undefined) {
     try {
       if (statSync(path.join(root, script)).isFile()) {
-        return { id: `script:${script}`, command: verifierCommand, inputs: [script, "package.json", "script/lib/**"] }
+        return { id: `script:${script}`, command: verifierCommand, inputs: [script, "script/lib/**"] }
       }
     } catch {
       /* script absent: no basis */

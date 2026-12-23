@@ -29,7 +29,7 @@
     "Suggestion quality is commander's Levenshtein implementation (v12.1.0); the gate pins that near-misses suggest and far-misses do not, not the exact algorithm.",
     "Mutant probes run the mutated component via npx tsx in a child process; the shipped pointer behavior itself is asserted against the rebuilt dist binary."
   ],
-  "inputFingerprint": "8f395f63ed9f2640e9976a761a1e89c929a3e4aeca67a2a47a24a3ea323887e3",
+  "inputFingerprint": "242039baba930b82809739d9d2afe85799fa9769139b91baa278121361958b76",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

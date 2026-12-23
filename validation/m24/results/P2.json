@@ -119,12 +119,12 @@
     "The brain.db double is an interface double: `raw.prepare(...).get()/all()` are shaped to the monitor's two queries. A change to those SQL shapes inside src/lsp/freshness.ts would need this double updated (it fails loudly rather than silently passing, because the monitor's own freshness call would throw into the `try {}` that declares the file unknown).",
     "CORRECTION (M24 lane-1 wave 2) to this lane's wave-1 REPORT, kept in the open rather than deleted: wave 1 stated that script/m24/lsp_harness.ts:80 'is unguarded and throws on macOS — every M24 harness that calls machineInfo() (L1-L5, V1) dies there'. Both halves were wrong. It does not throw (a `sh -c` PIPELINE exits with its last stage's status, so `grep … | awk …` returns an empty string with exit status 0), and only V1 published machine facts from that harness. So the honest shape of that defect is the one this record's own watcher discipline is about: an absence that should have been DECLARED was published as a plausible-looking value (`ramGb: 0`, `cpu: \"\"`) inside a sealed VERIFIED record, with the only trace on stderr. Fixed in wave 2 and gated by V1's G5/G6 (`null` plus a reason is the only legal absence; `0` and `\"\"` are rejected)."
   ],
-  "inputFingerprint": "747b7f15b7ece025fed33dc1cf12e156bb3825712462bb9a6c655d3e5e37b58b",
+  "inputFingerprint": "8bdca425bd6a01847c2a4c9e23827299c20e8217c2dfda1cf4b1a9e0b401e339",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424,
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:21.132Z",
-    "contentSha256": "41aecccdc2d7ae88a61791a61ea1bd26b78be5a9f11a83dcefc876616b4c0e8f"
+    "sealedAt": "2026-12-23T00:24:37.159Z",
+    "contentSha256": "b95a7395034f3061f70089a39bba4eda30559038f6261465af737f47153af323"
   }
 }

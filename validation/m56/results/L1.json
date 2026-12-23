@@ -59,7 +59,7 @@
     "The homepage pin requires a `data-analyzer=\"<name>\"` point with the generated emits count for every family, and `data-analyzers` = the family total; a missing family cannot pass."
   ],
   "failures": [],
-  "inputFingerprint": "03376b1acfd2559bcc58c191dc8ffdba43c46971d018a7935840839b76765a0e",
+  "inputFingerprint": "59c5037e6765fca38e992d86751011ef4ca48b85db553abeddb1c151cfe4e06d",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

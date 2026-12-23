@@ -9,7 +9,7 @@
   "failed": 0,
   "negativeCases": 2,
   "negativesDescription": "no-test-hook-among-public, no-auto-refresh-0-not-disable, quarantine-needs-hooks, guide-omits-rejected-form",
-  "inputFingerprint": "434c7b8b6d615d3b5a4fc1b2184dad1503e24d2a1d7f2efb2cbb3cb585742512",
+  "inputFingerprint": "c45bb58c3e1610b5ad4e4455a4f4525b77d36936330850be5d353bff2760c09f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

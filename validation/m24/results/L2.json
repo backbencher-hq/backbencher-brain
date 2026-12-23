@@ -48,12 +48,12 @@
     "G8's stimulus is a fixture double, not a real index. The 11.5%-of-symbols measurement in the header was taken on a real index by the lane that introduced the guard; this gate re-establishes the stimulus on a fixture and cannot re-measure the rate. The control asserts the stimulus is genuinely refused by the position owner, so G8 is not vacuous, but the rate itself is not re-measured here",
     "the anchor-drift gate covers anchors that are ABSENT, empty, no-op, or unresolvable, and RECORDS (without failing) anchors that occur more than once. It cannot see the failure this file's resilience mutant actually had — an anchor that still matches, planted into a guard that another lane had superseded upstream. That failure is only observable by an assertion, which is why it is recorded as a measured fact in the mutant's own comment rather than claimed as gated"
   ],
-  "inputFingerprint": "659d2fc3ff0a5cb6ea374b8cff3267ad6c194337a1b8d3ca17af4b0de36e4572",
+  "inputFingerprint": "cc3f7d62a1070d802a8c5e78b495e03ddb2d4c8229b7ea0974a7228a9441624f",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424,
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:11:20.715Z",
-    "contentSha256": "f87468e11895cb9de3bc37e2d13efb98f69161b5e0a301962f92393d27c8666a"
+    "sealedAt": "2026-12-23T00:24:36.751Z",
+    "contentSha256": "4732e53499f706ab9b6f20a166e003b00a864616e39024d335a364463c1a3cdb"
   }
 }

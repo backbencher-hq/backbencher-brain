@@ -39,7 +39,7 @@
   "receipts": {
     "projectIdSha1Prefix": "1d3d5710"
   },
-  "inputFingerprint": "95e6a87635aa47455e44c590912314e679d109e1628b9ba98511e2898d5d5c42",
+  "inputFingerprint": "cebf285bd4f727e11f3abc4da60c1409b2faca039c964dbf3892b885c30ae6a5",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 1989
+  "inputFingerprintCovers": 1988
 }

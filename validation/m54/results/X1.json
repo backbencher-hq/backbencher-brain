@@ -17,7 +17,7 @@
     "m21.R2": false,
     "m52.V1": false
   },
-  "inputFingerprint": "213c5f6995741988828899faa16e9a20781a649b760070d555fd8a2f04277756",
+  "inputFingerprint": "61eef488686627c8373400be611ed28f25e2f5e5da482748182a04e4080523ac",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

@@ -30,7 +30,7 @@
     "The installed binary is invoked as `node <prefix>/bin/bb` rather than via the npm bin shim; PATH shims are a packaging detail that varies by npm version.",
     "The dev-only-leak regex encodes today's dev directories (script/, validation/, docs/mN/, .github/, ide/, src/); a new top-level dev directory must be added to it."
   ],
-  "inputFingerprint": "358b043cb1baa62299d8cc1c0c77e53d0a63df22bd5b1e3b83c4de07cdbe1265",
+  "inputFingerprint": "55f1b7e8b8c387e189d07b4055a1199771bec4a9cf7854fd3792367a29f542c3",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

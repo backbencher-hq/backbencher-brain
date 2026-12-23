@@ -59,7 +59,7 @@
     "indentBytes": 6,
     "reconciled": true
   },
-  "inputFingerprint": "ee6e3a417c444b11065b6c4bca2aac6866ade517f0a129127a7f5df359c7868e",
+  "inputFingerprint": "186103854c2a8a7cc8c9e1eae3e935b7d613168b585ef8649a11cec3c4dc6916",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

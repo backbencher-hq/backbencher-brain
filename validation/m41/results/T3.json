@@ -25,7 +25,7 @@
     "N3 proves detector sensitivity on synthetic HTML; a full rebuild mutant (N2) covers the end-to-end path.",
     "Since M56.T1 no site field is hand-typed: tool facts are generated into website/src/data/tools.generated.ts and byte-checked by docs:verify, while this gate enforces registry coverage of the generated facts and of the display-only grouping."
   ],
-  "inputFingerprint": "d63cb2e82c95a78fdcb46d950b7715a5849eeae66f3304602de31b434c48d0df",
+  "inputFingerprint": "49f9cd170cae5c47b411055c1d9eabfdcd7f6b80287f98a088d63ce5d2fd86b5",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 13
+  "inputFingerprintCovers": 12
 }

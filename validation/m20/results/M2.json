@@ -25,7 +25,7 @@
     "Library equivalence remains advisory and is audited separately in M20.M3.",
     "A clean source revision is required before this result is closure evidence."
   ],
-  "inputFingerprint": "50ed432f562a248e8d490d310bb099f1d90399f73a0e706c28bee80758fbb7de",
+  "inputFingerprint": "6782ed625fedcfd843a4de044ca61da093b439cce8d69a23486d04c4227671fb",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }

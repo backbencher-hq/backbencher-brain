@@ -39,7 +39,7 @@
     "The verifier proves the quality cliff is fixed (batch degrades, run continues), not wall-clock index time; 429 storms still slow indexing by design.",
     "Local-word-vector fallback vectors are real but not asserted for semantic quality here; model-label separation is enforced by engine invariants tested elsewhere."
   ],
-  "inputFingerprint": "8b93d937fbcf1e4687979dca44e1abd467f4f8cfee36df50b25a2d3ff30bc08e",
+  "inputFingerprint": "b21f5cae93bcfa642f93a7e1c7f711f403f8a0096057cdb33417292f3d07627a",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 424
+  "inputFingerprintCovers": 423
 }
