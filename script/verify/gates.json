@@ -4471,13 +4471,14 @@
       "id": "BB-DATA-DIR-BB-DATA-DIR-PWD-bbdata-readonly-npx-tsx-validation-tools-bb-ask-work",
       "command": "BB_DATA_DIR=${BB_DATA_DIR:-$PWD/.bbdata-readonly} npx tsx validation/tools/bb_ask/work/verify-uniq001-search-pointer.mts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs a real project index/corpus on this machine (declared BLOCKED without one); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m50/verify-closure",
@@ -4994,7 +4995,7 @@
       "id": "m28/measure-surface-divergence",
       "command": "npx tsx script/m28/measure-surface-divergence.ts",
       "category": "measure",
-      "tier": "deep",
+      "tier": "corpus",
       "always": false,
       "inputs": [
         "script/lib/**",
@@ -5002,7 +5003,8 @@
         "src/**",
         "benchmarks/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "needs a real project index/corpus on this machine (declared BLOCKED without one); moved to the corpus tier by the verify redesign"
     },
     {
       "id": "m28/verify-surface-parity",
