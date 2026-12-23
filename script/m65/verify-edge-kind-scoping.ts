@@ -71,10 +71,6 @@ const DECLARED_ALL_KINDS_DOORS: Record<string, string> = {
   // `relationshipTypes` option (including `undefined`, which is the engine's
   // documented all-kinds default), so the inventory below sees it as carrying
   // the option; the disclosure a reader needs is on its own page and gate.
-  "src/mcp/tools/bb_analyze/handler.ts":
-    "the bb_analyze graph modes' door: their all-kinds default is DOCUMENTED (docs/tools/bb_analyze.md), " +
-    "the answer publishes its composition and the kinds searched, and a caller can pass relationshipTypes; " +
-    "mode `impact` walks the declared dependency kinds instead",
   "src/mcp/tools/shared.ts":
     "the shared graph-walk helper behind the analyze modes: it forwards the caller's relationshipTypes " +
     "unchanged and takes the engine default when none is given, which is the documented all-kinds policy " +
@@ -455,11 +451,21 @@ async function main() {
             ? `MISSING: ${missingKinds.join(", ")}`
             : "names every one of them"),
     )
+    // bb_analyze retired its callers/callees/trace/impact modes (they are
+    // bb_graph's and bb_impact's now), so the page no longer carries the old
+    // "DEFAULT kind set" sentence for modes it cannot execute. What it MUST
+    // still disclose is where the kind-set rule lives: the graph semantics
+    // moved to bb_graph, and the impact rule is IMPACT_REL_TYPES on bb_impact.
     const analyzePage = readFileSync(path.join(ROOT, "docs/tools/bb_analyze.md"), "utf8")
+    const disclosesWhereTheRuleLives =
+      analyzePage.includes("Graph kind-set semantics") &&
+      analyzePage.includes("bb_graph") &&
+      analyzePage.includes("IMPACT_REL_TYPES") &&
+      analyzePage.includes("bb_impact")
     check(
       "S3-the-bb_analyze-page-discloses-the-kind-set-its-graph-modes-walk",
-      analyzePage.includes("Callers/callees/trace answer from the graph engine's DEFAULT kind set") && analyzePage.includes("IMPACT_REL_TYPES"),
-      `docs/tools/bb_analyze.md ${analyzePage.includes("DEFAULT kind set") ? "carries" : "does NOT carry"} the all-kinds disclosure and ${analyzePage.includes("IMPACT_REL_TYPES") ? "names" : "does not name"} the dependency rule mode \`impact\` walks (regenerated from script/verify-tool-docs.ts)`,
+      disclosesWhereTheRuleLives,
+      `docs/tools/bb_analyze.md ${disclosesWhereTheRuleLives ? "discloses" : "does NOT disclose"} that the graph kind-set rule moved to bb_graph and names IMPACT_REL_TYPES as bb_impact's rule (regenerated from script/verify-tool-docs.ts)`,
     )
   }
 
