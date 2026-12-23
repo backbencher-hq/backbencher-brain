@@ -90,8 +90,10 @@ async function main() {
   negative("an off-by-one census", (rep.summary.candidatesTotal + 1) !== oracleCandidates)
 
   // ---- K3/K4: SQL-counted parameters, parity + boundaries ------------------
-  const rules = await detectIndexRules(pid, { confidenceThreshold: 0.6, maxResults: 100, includeFramework: true, includeAntiPatterns: true })
-  const paramFindings = rules.filter((f) => f.type === "long-parameter-list")
+  // `detectIndexRules` returns a RuleScanReport ({ findings, budget }), not a
+  // bare array — the report is what carries whether the scan was bounded.
+  const ruleReport = await detectIndexRules(pid, { confidenceThreshold: 0.6, maxResults: 100, includeFramework: true, includeAntiPatterns: true })
+  const paramFindings = ruleReport.findings.filter((f) => f.type === "long-parameter-list")
   // JS derivation over the SAME guard set — parity, not trust.
   const jsRows = raw.prepare(
     "SELECT s.name, s.parameters FROM brain_symbol s WHERE s.project_id = ? AND s.parameters IS NOT NULL AND s.parameters != '[]' AND json_valid(s.parameters)",
@@ -110,11 +112,11 @@ async function main() {
   // ---- K5: detectPatterns aggregates equal the independent census ----------
   const agg = await PatternBrainTools.detectPatterns(pid, { confidenceThreshold: 0.6, maxResults: 100 })
   const orphanCandidates = rep.summary.candidatesTotal
-  const ruleCount = rules.length
+  const ruleCount = ruleReport.findings.length
   const censusByType: Record<string, number> = { ...rep.summary.candidatesByRule }
-  for (const f of rules) censusByType[f.type] = (censusByType[f.type] ?? 0) + 1
+  for (const f of ruleReport.findings) censusByType[f.type] = (censusByType[f.type] ?? 0) + 1
   check("K5a: byType equals the independent census", JSON.stringify(agg.statistics.byType) === JSON.stringify(censusByType), `tool=${JSON.stringify(agg.statistics.byType)} census=${JSON.stringify(censusByType)}`)
-  const expectedConfSum = (rep.summary.candidatesAverageConfidence * orphanCandidates) + rules.reduce((a, f) => a + f.confidence, 0)
+  const expectedConfSum = (rep.summary.candidatesAverageConfidence * orphanCandidates) + ruleReport.findings.reduce((a, f) => a + f.confidence, 0)
   const expectedAvg = expectedConfSum / (orphanCandidates + ruleCount)
   check("K5b: averageConfidence equals the census mean", Math.abs(agg.statistics.averageConfidence - expectedAvg) < 1e-9, `tool=${agg.statistics.averageConfidence} expected=${expectedAvg}`)
   check("K5c: scan.candidatesEvaluated == candidates + rule findings", agg.scan.candidatesEvaluated === orphanCandidates + ruleCount, `tool=${agg.scan.candidatesEvaluated} expected=${orphanCandidates + ruleCount}`)
