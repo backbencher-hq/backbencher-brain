@@ -22,7 +22,7 @@ git clone https://github.com/backbencher-hq/backbencher-brain.git
 cd backbencher-brain
 npm ci              # exact dependency tree from package-lock.json
 npm run build       # tsup -> dist/ (the CLI entry point is bin/bb)
-npm run verify:fast # the ≤2-minute gate chain a PR must keep green
+npm run verify:pr   # the fast PR/CI bar (same 35 gates as verify:fast)
 ```
 
 Useful next steps:
@@ -31,12 +31,20 @@ Useful next steps:
 npm test                  # contract, engine, schema, registry, public-surface checks
 bb --version              # run the CLI from the repo: ./bin/bb --version
 npm run docs:verify       # tool-doc and docs-truth gates
-npm run verify            # the full gate suite (long; needs bun and native deps)
+npm run verify            # the deep product-truth tier (parallel, read-only)
+npm run verify:changed    # only the gates whose declared inputs changed
+npm run verify:release    # deep + evidence, governance and closure (the release gate)
+npm run evidence:update   # rewrite stale evidence records in one pass
 ```
 
-`npm run verify:fast` is the bar for a normal PR. If you change an analyzer, a gate
-script, the MCP surface, the install path or the site, run the matching deeper gate too
-— the fast chain tells you what it covers, and the full `npm run verify` is the union.
+`npm run verify:pr` is the bar for a normal PR: the orchestrator's `pr` tier from
+`script/verify/gates.json`, 35 gates run in parallel with every failure reported.
+`npm run verify` is the deep product-truth tier (behaviour, static, docs, analyzer
+audits, selftests, measurements) and is read-only — it restores any evidence file a gate
+rewrites. Evidence is written only by `npm run evidence:update`. Freshness is an input
+fingerprint: an unrelated commit does not invalidate evidence, a change to a file a gate
+reads does. If you change an analyzer, a gate script, the MCP surface, the install path
+or the site, run the matching deeper gate too — the tiers are cumulative.
 
 ## The evidence rule
 

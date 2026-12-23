@@ -8,10 +8,40 @@ verification runs under Bun with `bun:sqlite`. The supported commands are:
 npm run typecheck
 npm run build
 npm run docs:verify
-npm run verify
+npm run verify            # deep product-truth tier (read-only)
+npm run verify:pr         # the fast PR/CI bar
+npm run verify:release    # deep + evidence, governance and closure
+npm run verify:changed    # only gates whose declared inputs changed
+npm run verify:corpus     # corpus-dependent gates (needs the corpora)
+npm run evidence:update   # the single evidence writer (release tier, then sync)
 ```
 
-M10 baseline and governance gates run first inside `npm run verify`. They freeze the
+## Tiers and the orchestrator
+
+`npm run verify` is a thin wrapper over `script/verify/run.ts`, which reads the
+gate registry `script/verify/gates.json` (id, command, category, tier, inputs,
+timeout). Gates are grouped into tiers: `pr` (the fast runner-certified subset —
+35 gates), `deep` (pr + behaviour, static, docs, analyzer audits, selftests and
+measurements), `release` (deep + evidence, governance and closure), and `corpus`
+(gates that need the external corpora). The orchestrator runs gates in parallel
+with a per-gate timeout, reports **every** failure in one pass, and supports
+`--tier`, `--only <id>`, `--changed [--since <ref>]`, `--jobs N`, `--list` and
+`--json <file>`.
+
+`npm run verify` is **read-only**: it snapshots `validation/` before and after
+the run. A gate that rewrites its own evidence record is reported (file + gate)
+and the file is restored from git, so a verification run never dirties the
+tree. Evidence is written in one place — `npm run evidence:update` — which runs
+the write-capable gates at one HEAD, projects each lane ledger from its
+records, reconciles the seal register and proves the seal audit.
+
+Evidence freshness is a **content** question, not a commit question: a record
+carries `inputFingerprint` (sha256 over its gate's declared input files and the
+gate command). An unrelated commit keeps evidence fresh; a change to a file the
+gate reads makes it stale. `currentCommit` remains in each record as provenance
+only.
+
+M10 baseline and governance gates run inside the `verify` tiers. They freeze the
 runtime MCP registry, CLI options, package exports, legacy-intelligence inventory, and
 the evidence-based decision rules before later M10 issues migrate or remove anything.
 

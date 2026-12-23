@@ -585,6 +585,8 @@ npx tsx script/verify-embed.ts        # embeddings
 npx tsx script/verify-cli-surface.ts  # CLI surface
 npm test                              # engine + schema + tool registry + public surface
 npm run docs:verify                   # generated tool docs and documentation truth
+npm run verify                        # deep product-truth tier (read-only, parallel)
+npm run verify:pr                     # the fast PR/CI bar (35 gates)
 ```
 
 Documentation numbers are enforced rather than remembered: the indexing pages are gated against `src/`,

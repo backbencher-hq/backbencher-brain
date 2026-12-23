@@ -1,6 +1,11 @@
 # `npm run verify` — what to keep, what to change, what to remove
 
-**Status:** proposal for owner decision (2026-12-21). Nothing here is applied yet.
+**Status:** APPROVED and APPLIED (2026-12-22). The design below is implemented as the
+verify orchestrator (`script/verify/run.ts` + `script/verify/gates.json`), the
+tier commands (`verify:pr`, `verify`, `verify:release`, `verify:corpus`, `verify:all`,
+`verify:changed`), the read-only default with the single evidence writer
+(`evidence:update`), and input-fingerprint freshness. Section 1 records the chain as it
+was measured before the redesign; the live contract is `docs/VERIFICATION.md`.
 **Purpose:** make the verification chain a bounded, repeatable check that gives the
 same answer tomorrow and to a contributor on another machine — not a multi-day
 re-stamping exercise.
