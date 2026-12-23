@@ -17,6 +17,7 @@
 import { readFileSync, existsSync, readdirSync, mkdirSync, writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
+import { verifyChainFor } from "../lib/verify-registry.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const M48_DIR = path.join(ROOT, "script/m48")
@@ -112,9 +113,9 @@ async function main() {
   }
   check("every on-disk M48 verifier is registered in gates-registry.json", onDisk.every((v) => registered.includes(v)), onDisk.filter((v) => !registered.includes(v)).join(",") || "none-on-disk-yet")
 
-  // Chain wiring
-  const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts?: Record<string, string> }
-  const verifyScript: string = pkg.scripts?.["verify"] ?? ""
+  // Chain wiring — the verify chain is the gate registry now (`package.json`
+  // verify names the orchestrator); read it through the one reader.
+  const verifyScript: string = verifyChainFor(ROOT)
   check("npm run verify chains M48 governance", verifyScript.includes("script/m48/verify-governance.ts"), "")
   check("npm run verify chains M48 P1 impact-unity gate", verifyScript.includes("script/m48/verify-p1-impact-unity.ts"), "")
 
