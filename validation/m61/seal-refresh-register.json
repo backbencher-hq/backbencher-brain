@@ -1885,29 +1885,29 @@
     },
     {
       "path": "validation/m14/results/M14.0.F10.json",
-      "oldDigest": "2e551f033f04ef25adc2b16747ac709914ecb6673cc81048bbf5fbc3ee609941",
-      "newDigest": "c16b8488e4793cd4bf66ae73402fa696029949621221a4e42e0e26d4f6cbab4f",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions",
-      "at": "2026-12-22T09:20:18.592Z",
-      "tool": "script/m61/refresh-stale-seals.ts",
+      "oldDigest": "c16b8488e4793cd4bf66ae73402fa696029949621221a4e42e0e26d4f6cbab4f",
+      "newDigest": "7b9a2d06456999a11c8b825edda063d0adc5af42ec9ad6c71fe92956d9849ae5",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal",
+      "at": "2026-12-23T04:29:35.676Z",
+      "tool": "script/m61/refresh-stale-seals.ts (--re-record)",
       "envelopeOnly": true
     },
     {
       "path": "validation/m14/results/M14.0.F3.json",
-      "oldDigest": "e1dfebdd3849db2f3a43c562fa864c04fabb1faa1e4cac95fcce37108a21bedd",
-      "newDigest": "9dc68c37648d53e719fb10f96d26459123e04d96332aa73b9518939e8bb5f2c1",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions",
-      "at": "2026-12-22T09:20:18.608Z",
-      "tool": "script/m61/refresh-stale-seals.ts",
+      "oldDigest": "9dc68c37648d53e719fb10f96d26459123e04d96332aa73b9518939e8bb5f2c1",
+      "newDigest": "c960f25af1f5d3e69668872b9a61701b92109a35b37c00225d0749259cacdc8d",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal",
+      "at": "2026-12-23T04:29:35.670Z",
+      "tool": "script/m61/refresh-stale-seals.ts (--re-record)",
       "envelopeOnly": true
     },
     {
       "path": "validation/m14/results/M14.0.F1.json",
-      "oldDigest": "0e8e3b0aaeca2fab10c9d8b4bd4cf6e1a1b0d6707a14589d5941f79a2f14b2c3",
-      "newDigest": "d9303f1843f57138e28ad9bc3b7a9054bfaf1ee221a524b5c910bc81762771c2",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions",
-      "at": "2026-12-22T09:20:18.612Z",
-      "tool": "script/m61/refresh-stale-seals.ts",
+      "oldDigest": "d9303f1843f57138e28ad9bc3b7a9054bfaf1ee221a524b5c910bc81762771c2",
+      "newDigest": "0a7f0e2c498225bf97c47017a67c9fc5e0ada296ce22eae8aa9255bae6b251f7",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal",
+      "at": "2026-12-23T04:29:35.666Z",
+      "tool": "script/m61/refresh-stale-seals.ts (--re-record)",
       "envelopeOnly": true
     },
     {
@@ -2623,11 +2623,11 @@
     },
     {
       "path": "validation/m61/results/V5.json",
-      "oldDigest": "9309ae5d19caa68105de89d5ec6eacbd36503c70644f25ebfad14f948eecd11c",
-      "newDigest": "3ead7584511deb1fb9b7198e8e70e091fb475228cbbb58748d9369f0fb28f649",
-      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts",
-      "at": "2026-12-23T00:56:30.730Z",
-      "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
+      "oldDigest": "3ead7584511deb1fb9b7198e8e70e091fb475228cbbb58748d9369f0fb28f649",
+      "newDigest": "01fd003e2fb6257c19f8d969fc7371056d5c916be43497ef1d7f354aff11a5e2",
+      "why": "history sanitization: corpus name and personal/corpus paths scrubbed and commit-SHA citations remapped; record content values unchanged apart from those substitutions | history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal",
+      "at": "2026-12-23T04:29:35.676Z",
+      "tool": "script/m61/refresh-stale-seals.ts (--re-record)",
       "envelopeOnly": true
     },
     {
@@ -2911,10 +2911,10 @@
     },
     {
       "path": "validation/m61/results/A1.json",
-      "oldDigest": "8c4e193f5b4ad989851e85b94816fa8a760e5ebf6710d0cf3da9de651944b6d8",
-      "newDigest": "713ee222a75d77a2e8dc8b217800423c6d70ee1c3d9efd157d73b5d1e559d735",
-      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
-      "at": "2026-12-23T00:57:10.442Z",
+      "oldDigest": "713ee222a75d77a2e8dc8b217800423c6d70ee1c3d9efd157d73b5d1e559d735",
+      "newDigest": "13dfb06587667ff0849d880d3257aec0857d5709f491be8107d8bbf244924cea",
+      "why": "history sanitization pass 2: remaining personal-path forms scrubbed and commit-SHA citations remapped; content values unchanged apart from those substitutions | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfill by script/m61/stamp-input-fingerprints.ts moved the seal; the register row names the digest the file now carries | the gate re-ran (m24 closure suite / seal audit) and moved content and seal together; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the gate re-ran and rewrote its record through writeSealed; the register row moves with the seal | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | inputFingerprint backfilled by script/m61/stamp-input-fingerprints.ts | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names | the seal audit re-ran and re-sealed its own record; the register row moves with the seal it names",
+      "at": "2026-12-23T04:29:42.932Z",
       "tool": "script/m61/seal_register.ts (reRecordRegisterRow)",
       "envelopeOnly": true
     }
