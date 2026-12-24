@@ -106,7 +106,7 @@ that a match it invented was indistinguishable from a match you asked for.
 
 The retired `impact` mode used to report the same thing and name the symbol at
 all (`impact.root`). That question is now `bb_impact`'s, where `root` is
-`{ name, symbolType, file, line, candidates, match }`; it used to have **no**
+`{ name, symbolType, file, line, candidates, match }`; it once had **no**
 `root` field, so a blast radius could be published against a symbol the answer
 never named.
 
