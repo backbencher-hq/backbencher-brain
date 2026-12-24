@@ -398,10 +398,15 @@ export function crossLanguageCallSiteLine(
  *  The surfaces publish the source because "the indexer recorded a call site" and
  *  "a derived-bridge record named the call" are different evidence, and a reader
  *  that cannot tell them apart cannot audit the fact. One parse, two views. */
+/** Where a cross-language call-site line came from. The stored-column member
+ *  is spelled here (and in the owner's SQL constants) so a display surface can
+ *  carry the token without naming the column itself. */
+export type CallSiteSource = "metadata.line" | "bridgeEvidence.line" | "bridgeEvidence.declaredAtLine" | "line_number"
+
 export function crossLanguageCallSite(
   metadata: string | null | undefined,
   rowLineNumber?: number | null,
-): { line: number; source: "metadata.line" | "bridgeEvidence.line" | "bridgeEvidence.declaredAtLine" | "line_number" } | null {
+): { line: number; source: CallSiteSource } | null {
   const finite = (value: unknown): number | null =>
     typeof value === "number" && Number.isFinite(value) ? value : null
   if (metadata) {

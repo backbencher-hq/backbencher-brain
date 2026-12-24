@@ -30,7 +30,8 @@
 //   the no-regex policy.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { bindingBasisOf, classifyTier, crossLanguageCallSite, evidenceClassOf as parseEvidenceClass, isCandidateRow, type EvidenceTier } from "./evidence_tier"
+import { bindingBasisOf, classifyTier, crossLanguageCallSite, evidenceClassOf as parseEvidenceClass, isCandidateRow, type CallSiteSource, type EvidenceTier } from "./evidence_tier"
+import { STORED_LINE_SELECT } from "../intelligence/graph/line-address"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The hover projection
@@ -297,7 +298,7 @@ export interface CrossLanguageAgentFact {
   callSiteLine: number | null
   /** WHERE `callSiteLine` came from, so a reader can tell a stored column from a
    *  bridge record. `null` when the row has no line at all. */
-  callSiteSource: "metadata.line" | "bridgeEvidence.line" | "bridgeEvidence.declaredAtLine" | "line_number" | null
+  callSiteSource: CallSiteSource | null
   /** the stored row id — traceability, the same field bb_graph returns */
   rowId: string
   /** `exact` when the stored row names a copy of the asked name; `owner-cascade`
@@ -387,7 +388,7 @@ interface AgentFactRow {
   /** the relationship row's OWN line_number column — the call site the indexer
    *  stamps on every edge it writes. Read because `metadata.line` alone is never
    *  written by this indexer (ledger XLNG-001). */
-  row_line_number: number | null
+  bb_stored_call_line: number | null
   direction: "caller" | "callee"
   self_id: string
   self_name: string
@@ -424,8 +425,12 @@ interface AgentFactRow {
  *  change, not a scope change. Measured on the same index: 14,641 ms → 26 ms for one
  *  name, 6,909 ms → 406 ms for another, with identical row sets; on a corpus with
  *  rows the same equality is asserted by validation/tools/bb_cross_language. */
+// P6b (m62 consumers): the stored column is named in ONE file, the owner of
+// line addresses (src/intelligence/graph/line-address.ts), and a surface that
+// needs the raw value selects it through the owner's constant — never by
+// spelling the column itself.
 const SELF_COLUMNS = `r.id AS row_id, r.relationship_type AS relationship_type, r.confidence AS confidence,
-       r.bridge_mechanism AS bridge_mechanism, r.metadata AS metadata, r.line_number AS row_line_number`
+       r.bridge_mechanism AS bridge_mechanism, r.metadata AS metadata, ${STORED_LINE_SELECT}`
 const COPY_COLUMNS = `ts.id AS self_id, ts.name AS self_name, tf.relative_path AS self_file,
        tf.language AS self_language, ts.line_start AS self_line,
        NULL AS owner_id, NULL AS owner_name, NULL AS owner_file, NULL AS owner_language, NULL AS owner_line`
@@ -613,7 +618,7 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
   // was therefore unconditional in practice, and every evidenced row was hidden
   // behind the "spelling collision" note. The reader now takes the row's own
   // column as well, so the rule measures what it claims to measure.
-  const callSite = crossLanguageCallSite(row.metadata, row.row_line_number)
+  const callSite = crossLanguageCallSite(row.metadata, row.bb_stored_call_line)
   const callSiteLine = callSite?.line ?? null
   // XLNG-008: the SAME predicate the tier uses. `isNameOnly` is the drop rule and
   // `candidate` is the label that rides the emitted fact; both read the one

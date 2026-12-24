@@ -35,7 +35,7 @@ import { resolveRowsFreshnessDetailed, buildStalenessEnvelope } from "../../../b
 // The ONE owner of the evidence-tier vocabulary and derivation. The answer must
 // call it rather than re-derive a tier, so the tool and the editor cannot
 // disagree about the same stored row.
-import { classifyTier } from "../../../lsp/evidence_tier"
+import { classifyTier, isDeclaredTier } from "../../../lsp/evidence_tier"
 
 /** The tool's declared depth default. The engine's own default is the same
  *  number, so the agent door and the editor door answer the same graph when the
@@ -207,7 +207,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // `storedTierClaim` is published beside the derived tier so a reader can see
     // WHICH STEP decided it: a declared vocabulary member that the derivation
     // used, or null when the row's own kind/confidence/mechanism decided.
-    const STORED_TIER_CLAIM = new Set(["structural", "import_based", "usage_contextual", "reference_qualified", "inferred"])
+    // The declared vocabulary lives in src/lsp/evidence_tier (EVIDENCE_TIERS +
+    // isDeclaredTier) — not in a second Set here. A local copy drifts from the
+    // owner the moment the vocabulary is extended, which is exactly what U2 P1
+    // (script/m28/verify-surface-parity) convicts: "inline tier-vocabulary array".
+    const STORED_TIER_CLAIM = { has: (label: string) => isDeclaredTier(label) }
     const tierFor = (e: {
       relationshipType: string
       confidence: number | null

@@ -203,11 +203,15 @@ function mcpViolations(payloadText: string, engineCallers: string[], engineCalle
     return ["P3(mcp-parity unparseable payload)"]
   }
   const out: string[] = []
+  // bb_graph answers with the bounded `{ summary, data }` envelope; the edge
+  // lists live under `data`. Read both shapes so the gate follows the wire
+  // contract rather than the pre-envelope layout.
+  const data = payload?.data ?? payload
   const got = (list: any[]) => (Array.isArray(list) ? list.map((e: any) => normalize(e?.callSite)) : [])
   const multiset = (xs: string[]) => xs.slice().sort().join("|")
-  if (multiset(got(payload.callers)) !== multiset(engineCallers)) out.push("P3(mcp-parity callers)")
-  if (multiset(got(payload.callees)) !== multiset(engineCallees)) out.push("P3(mcp-parity callees)")
-  for (const [side, list] of [["callers", payload.callers], ["callees", payload.callees]] as Array<[string, any[]]>) {
+  if (multiset(got(data.callers)) !== multiset(engineCallers)) out.push("P3(mcp-parity callers)")
+  if (multiset(got(data.callees)) !== multiset(engineCallees)) out.push("P3(mcp-parity callees)")
+  for (const [side, list] of [["callers", data.callers], ["callees", data.callees]] as Array<[string, any[]]>) {
     for (const e of list ?? []) {
       const a = e?.callSite
       if (!["call-site", "declaration", "unknown"].includes(a?.kind)) out.push(`P3(mcp-declared-kind ${side})`)
