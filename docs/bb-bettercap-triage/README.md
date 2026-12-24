@@ -1,5 +1,9 @@
 # Bettercap report triage — campaign index
 
+> **Frozen triage deliverable — not current behaviour.** This directory is a historical evidence
+> base from 2026-11-18 (bb 0.1.6); the product has changed since. For the live surface see
+> `docs/tools/` and the current `README.md`.
+
 Status: **VERIFICATION COMPLETE 2026-11-18** · product HEAD `f7784d07a` / bb `0.1.6` · specimen
 `<corpus-root>/bettercap` (index `4c7590f1…`, 1972/1973 files, 55,785 symbols; never modified).
 

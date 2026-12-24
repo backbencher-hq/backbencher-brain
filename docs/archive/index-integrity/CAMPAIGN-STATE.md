@@ -1,5 +1,7 @@
 # CAMPAIGN STATE — the durable handoff (rewritten 2026-12-03 21:09, day 4)
 
+> **ARCHIVED — superseded.** This record was absorbed into `docs/index-integrity/CAMPAIGN-HISTORY.md`; do not read it first after a compaction. Kept for provenance.
+
 Read this first after any compaction. It replaces narration with measured numbers.
 Every figure below was produced by a command re-run twice in a quiet window (`procs=0`).
 

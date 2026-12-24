@@ -1,5 +1,11 @@
 # bb_doc / bb_edit latency — Phase 1 diagnosis (measured)
 
+> **Status: historical diagnosis, defects fixed.** Both findings below were repaired after
+> this measurement: the 10 s load timer is now cleared when the load settles
+> (`src/ast/engine.ts` keeps `loadTimer` and clears it), and the unindexed
+> `symbolTypesWithParameters` aggregate is no longer on the `bb_doc` path as measured here.
+> Keep this page as the measurement record; do not read it as open work.
+
 Measured with the COMPILED entry (`node bin/bb`), startup subtracted. Two stores were used and
 both are named below; the concurrent-reindex noise that made early numbers unstable is recorded
 so a re-run does not reproduce a wrong figure.

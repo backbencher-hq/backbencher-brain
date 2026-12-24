@@ -1,9 +1,11 @@
 # Skills inventory and gap analysis (2026-11-09)
 
-Status: IMPLEMENTED 2026-11-09. The nine skills described below now exist in `skills/`, ship
-as `@backbencher/skills` with an installer (`bin/bb-skills.mjs`), and are gated by
-`script/verify-skills.ts` (167/167 checks, run by `npm test`). This page keeps the audit that
-produced them: what was installed before, what the product surface is, and the budget rules.
+Status: MOVED. The nine skills described below were implemented on 2026-11-09 and lived in
+`skills/` with an installer (`bin/bb-skills.mjs`) and the `script/verify-skills.ts` gate; they
+now ship from their own repository (the `skills/` directory was removed with `website/` —
+commit `f6eb0560d`). This repository's `script/verify-skills-if-present.ts` reports the skip.
+This page keeps the audit that produced them: what was installed before, what the product
+surface is, and the budget rules.
 
 ## 1. What is installed today
 
