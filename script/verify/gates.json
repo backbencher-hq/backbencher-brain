@@ -9,6 +9,19 @@
   },
   "gates": [
     {
+      "id": "npm-run-build",
+      "command": "npm run build",
+      "category": "static",
+      "tier": "deep",
+      "always": true,
+      "inputs": [
+        "script/lib/**",
+        "src/**"
+      ],
+      "timeoutSec": 900,
+      "pre": true
+    },
+    {
       "id": "verify-engine-dist-parity",
       "command": "npx tsx script/verify-engine-dist-parity.ts",
       "category": "static",
@@ -22,19 +35,6 @@
       "timeoutSec": 900,
       "pre": true,
       "serial": true
-    },
-    {
-      "id": "npm-run-build",
-      "command": "npm run build",
-      "category": "static",
-      "tier": "deep",
-      "always": true,
-      "inputs": [
-        "script/lib/**",
-        "src/**"
-      ],
-      "timeoutSec": 900,
-      "pre": true
     },
     {
       "id": "audit/parse-integrity-selftest",

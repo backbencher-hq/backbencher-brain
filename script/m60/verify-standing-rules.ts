@@ -32,7 +32,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import path from "node:path"
-import { computeFamilyClosure, loadFamilies, foldOwed } from "./family-closure"
+import { computeFamilyClosure, loadFamilies, foldOwed, ANALYZER_FILE_ALIAS } from "./family-closure"
 // R11's ruling set lives in the census MODULE — a hand-grown relation table with the #913
 // ruling recorded beside each extension — so the gate imports it instead of keeping a
 // second copy that could drift from it. Safe because that script guards its entry point
@@ -387,8 +387,14 @@ function main() {
     // again. A verifier's expectation must be derived from the authority, not
     // transcribed from the count that happened to hold when it was written.
     const fixturesDir = path.join(ROOT, "validation/m14/fixtures")
+    // A fixture DIRECTORY is a language when an analyzer module exists for it;
+    // index/, laptop-a/, overrides-guess-audit/ and w1-clamp/ are work dirs
+    // (same rule as script/m60/payload-matrix.ts).
     const onboarded = existsSync(fixturesDir)
-      ? readdirSync(fixturesDir).filter((f) => { try { return statSync(path.join(fixturesDir, f)).isDirectory() } catch { return false } }).sort()
+      ? readdirSync(fixturesDir)
+          .filter((f) => { try { return statSync(path.join(fixturesDir, f)).isDirectory() } catch { return false } })
+          .filter((f) => existsSync(path.join(ROOT, "src/ast", ANALYZER_FILE_ALIAS[f] ?? `real-${f}-analyzer.ts`)))
+          .sort()
       : []
     const matrixLangs = Array.isArray(m.surface?.languages) ? [...m.surface.languages].sort() : []
     check("matrix languages are enumerable (authority readable)", onboarded.length > 0, `fixtures dir: ${onboarded.length}`)
