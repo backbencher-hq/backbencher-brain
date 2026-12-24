@@ -1,20 +1,11 @@
 {
   "gate": "M60.P1",
-  "title": "Payload-seam matrix — 33 declared fields × 33 onboarded languages × 4 seam stages",
-  "at": "2026-09-29T01:58:05.685Z",
-  "commit": "0da6ea37c7788df804e22e44bece27f414f1b2a8",
+  "title": "Payload-seam matrix — 33 declared fields × 50 onboarded languages × 4 seam stages",
+  "at": "2026-12-24T01:07:15.185Z",
+  "commit": "6a49854bfda42b7df3826b319162bb9aa6dabe17",
   "measuredSources": {
-    "clean": false,
-    "dirty": [
-      "M src/ast/real-c-analyzer.ts",
-      " M src/ast/real-clojure-analyzer.ts",
-      " M src/ast/real-cpp-analyzer.ts",
-      " M src/ast/real-csharp-analyzer.ts",
-      " M src/ast/real-elixir-analyzer.ts",
-      " M src/ast/real-erlang-analyzer.ts",
-      " M src/ast/real-fsharp-analyzer.ts",
-      " M src/ast/real-zig-analyzer.ts"
-    ],
+    "clean": true,
+    "dirty": [],
     "rule": "emit is measured by reading the working tree, so a dirty measured source means this artifact describes a state that is not in any commit; a frame whose sources were dirty is a probe, not milestone evidence"
   },
   "method": "fields parsed from src/ast/types.ts; every needle verified against the live tree (fatal on mismatch, so the matrix cannot rot silently); emit measured per-language against src/ast/real-<lang>-analyzer.ts; store against parallel-indexer/schema-ddl; query against brain.sql/graph-engine/doc-engine/taint; tool against the MCP surface.",
@@ -24,11 +15,13 @@
     "symbolFields": 22,
     "relationshipFields": 11,
     "languages": [
+      "bash",
       "c",
       "clean",
       "clojure",
       "cpp",
       "csharp",
+      "css",
       "dart",
       "elixir",
       "erlang",
@@ -38,27 +31,42 @@
       "groovy",
       "haskell",
       "hcl",
+      "html",
       "java",
       "javascript",
+      "json",
+      "julia",
       "kotlin",
       "lua",
+      "make",
+      "markdown",
+      "matlab",
       "nim",
       "objc",
       "perl",
       "php",
+      "powershell",
+      "protobuf",
       "python",
+      "r",
       "ruby",
       "rust",
       "scala",
+      "scss",
+      "solidity",
+      "sql",
       "svelte",
       "swift",
+      "toml",
       "typescript",
       "vb",
+      "vba",
       "vue",
       "xml",
+      "yaml",
       "zig"
     ],
-    "emitCellCount": 1089
+    "emitCellCount": 1650
   },
   "undeclaredStoreBindings": [
     {
@@ -94,6 +102,7 @@
       "ownerName",
       "taintSources",
       "taintSinks",
+      "layer",
       "metadata",
       "source",
       "target",
@@ -107,37 +116,37 @@
       "line_number"
     ],
     "alivePartial": [
-      "scope (25/33)",
-      "visibility (32/33)",
-      "isStatic (9/33)",
-      "isAsync (3/33)",
-      "isAbstract (9/33)",
-      "parameters (21/33)",
-      "returnType (16/33)",
-      "decorators (10/33)",
-      "genericParameters (8/33)",
-      "qualified_calls (5/33)",
-      "apiContractPath (2/33)",
-      "ownerName (32/33)",
-      "taintSources (1/33)",
-      "taintSinks (1/33)",
-      "from (5/33)",
-      "to (2/33)",
-      "fromSymbol (4/33)",
-      "toSymbol (4/33)",
-      "relationshipType (20/33)",
-      "confidence (32/33)",
-      "line_number (32/33)"
+      "scope (42/50)",
+      "visibility (47/50)",
+      "isStatic (12/50)",
+      "isAsync (3/50)",
+      "isAbstract (10/50)",
+      "parameters (30/50)",
+      "returnType (21/50)",
+      "decorators (11/50)",
+      "genericParameters (9/50)",
+      "qualified_calls (5/50)",
+      "apiContractPath (2/50)",
+      "ownerName (44/50)",
+      "taintSources (1/50)",
+      "taintSinks (1/50)",
+      "layer (1/50)",
+      "from (16/50)",
+      "to (17/50)",
+      "fromSymbol (4/50)",
+      "toSymbol (4/50)",
+      "relationshipType (29/50)",
+      "confidence (49/50)",
+      "line_number (49/50)"
     ],
     "ruledDead": [
       "comments",
       "ownerKind",
-      "gravityScore",
-      "layer"
+      "gravityScore"
     ],
     "blocked": [],
-    "emitCellsAlive": 543,
-    "emitCellsDead": 513
+    "emitCellsAlive": 809,
+    "emitCellsDead": 791
   },
   "fields": [
     {
@@ -145,13 +154,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2180 (INSERT brain_symbol col 4)",
       "queryReader": "doc-engine.ts:171, graph-engine.ts:299",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -161,24 +172,39 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
@@ -194,13 +220,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2078 -> symbol_type",
       "queryReader": "graph-engine.ts:299, doc-engine.ts:171 (s.*)",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -210,30 +238,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive",
+      "toolOk": false,
+      "verdict": "alive (query-reachable; MCP surface does not name it)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -243,13 +286,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2085-2099 -> line_start/line_end/byte_start/byte_end",
       "queryReader": "doc-engine.ts:171,175 (ORDER BY s.line_start)",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -259,30 +304,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive",
+      "toolOk": false,
+      "verdict": "alive (query-reachable; MCP surface does not name it)",
       "lineBase": "1-based (R6) — line_start/line_end are 1-based; the M59 oracle checks them against the source text",
       "ruling": null,
       "note": null
@@ -292,62 +352,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "#837 FIXED: bound at INDEXER insertSymbol (scope_kind column) — the DDL + typed schema existed for years while the INSERT omitted them; bound 2026-09-14 by the M60.P1 enumeration, verified live (kotlin/dart scope rows non-null through the real pipeline, script/m14/tmp/scope837-verify.ts)",
       "queryReader": "brain.sql.ts typed schema (data now exists to read)",
-      "emitByLangCount": 25,
+      "emitByLangCount": 42,
       "emitByLang": {
-        "c": true,
-        "clean": false,
-        "clojure": true,
-        "cpp": true,
-        "csharp": true,
-        "dart": true,
-        "elixir": true,
-        "erlang": false,
-        "fsharp": true,
-        "go": false,
-        "graphql": true,
-        "groovy": true,
-        "haskell": true,
-        "hcl": true,
-        "java": true,
-        "javascript": true,
-        "kotlin": true,
-        "lua": true,
-        "nim": true,
-        "objc": false,
-        "perl": true,
-        "php": true,
-        "python": false,
-        "ruby": true,
-        "rust": false,
-        "scala": false,
-        "svelte": true,
-        "swift": true,
-        "typescript": true,
-        "vb": true,
-        "vue": true,
-        "xml": false,
-        "zig": true
-      },
-      "storeOk": true,
-      "queryOk": true,
-      "toolOk": false,
-      "verdict": "alive (partial: 25/33 languages emit)",
-      "lineBase": null,
-      "ruling": null,
-      "note": "Was BLOCKED (the only store-drop the enumeration found); the #837 binding landed the same day. The rot-check now REQUIRES the binding to exist — removing it re-fails the matrix."
-    },
-    {
-      "field": "visibility",
-      "iface": "UniversalSymbol",
-      "storeBinding": "src/ast/parallel-indexer.ts:2191",
-      "queryReader": "brain.sql.ts schema; doc-engine.ts:171 (s.*)",
-      "emitByLangCount": 32,
-      "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": false,
@@ -357,30 +370,111 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": false,
+        "markdown": true,
+        "matlab": false,
         "nim": true,
-        "objc": true,
+        "objc": false,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": false,
         "ruby": true,
-        "rust": true,
+        "rust": false,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": false,
         "vue": true,
-        "xml": true,
+        "xml": false,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 32/33 languages emit)",
+      "verdict": "alive (partial: 42/50 languages emit)",
+      "lineBase": null,
+      "ruling": null,
+      "note": "Was BLOCKED (the only store-drop the enumeration found); the #837 binding landed the same day. The rot-check now REQUIRES the binding to exist — removing it re-fails the matrix."
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "storeBinding": "src/ast/parallel-indexer.ts:2191",
+      "queryReader": "brain.sql.ts schema; doc-engine.ts:171 (s.*)",
+      "emitByLangCount": 47,
+      "emitByLang": {
+        "bash": true,
+        "c": true,
+        "clean": true,
+        "clojure": true,
+        "cpp": true,
+        "csharp": true,
+        "css": true,
+        "dart": true,
+        "elixir": true,
+        "erlang": false,
+        "fsharp": true,
+        "go": true,
+        "graphql": true,
+        "groovy": true,
+        "haskell": true,
+        "hcl": true,
+        "html": true,
+        "java": true,
+        "javascript": true,
+        "json": true,
+        "julia": false,
+        "kotlin": true,
+        "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
+        "nim": true,
+        "objc": true,
+        "perl": true,
+        "php": true,
+        "powershell": true,
+        "protobuf": false,
+        "python": true,
+        "r": true,
+        "ruby": true,
+        "rust": true,
+        "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
+        "svelte": true,
+        "swift": true,
+        "toml": true,
+        "typescript": true,
+        "vb": true,
+        "vba": true,
+        "vue": true,
+        "xml": true,
+        "yaml": true,
+        "zig": true
+      },
+      "storeOk": true,
+      "queryOk": true,
+      "toolOk": false,
+      "verdict": "alive (partial: 47/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -390,13 +484,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2206 -> is_static",
       "queryReader": "brain.sql.ts schema; carried by doc-engine.ts:171 SELECT s.*",
-      "emitByLangCount": 9,
+      "emitByLangCount": 12,
       "emitByLang": {
+        "bash": false,
         "c": true,
         "clean": false,
         "clojure": false,
-        "cpp": false,
+        "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": false,
         "erlang": false,
@@ -406,30 +502,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": true,
+        "powershell": true,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": true,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 9/33 languages emit)",
+      "verdict": "alive (partial: 12/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -441,11 +552,13 @@
       "queryReader": "brain.sql.ts schema; carried by doc-engine.ts:171 SELECT s.*",
       "emitByLangCount": 3,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -455,30 +568,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": true,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 3/33 languages emit)",
+      "verdict": "alive (partial: 3/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -488,13 +616,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2207 -> is_abstract",
       "queryReader": "brain.sql.ts schema; carried by doc-engine.ts:171 SELECT s.*",
-      "emitByLangCount": 9,
+      "emitByLangCount": 10,
       "emitByLang": {
+        "bash": false,
         "c": false,
-        "clean": false,
+        "clean": true,
         "clojure": false,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -504,30 +634,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": true,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": true,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 9/33 languages emit)",
+      "verdict": "alive (partial: 10/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -537,13 +682,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2192 -> parameters (json)",
       "queryReader": "doc-engine.ts:171 (s.*)",
-      "emitByLangCount": 21,
+      "emitByLangCount": 30,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": false,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -553,30 +700,45 @@
         "groovy": true,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": true,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": true,
+        "make": false,
+        "markdown": false,
+        "matlab": true,
         "nim": true,
         "objc": false,
         "perl": false,
-        "php": false,
-        "python": false,
+        "php": true,
+        "powershell": false,
+        "protobuf": true,
+        "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": false,
+        "solidity": false,
+        "sql": true,
         "svelte": false,
-        "swift": false,
+        "swift": true,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": true,
         "vue": true,
         "xml": false,
+        "yaml": false,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive (partial: 21/33 languages emit)",
+      "toolOk": false,
+      "verdict": "alive (partial: 30/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -586,13 +748,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2193 -> return_type",
       "queryReader": "doc-engine.ts:203 (`returns ${symbol.return_type}`)",
-      "emitByLangCount": 16,
+      "emitByLangCount": 21,
       "emitByLang": {
+        "bash": false,
         "c": true,
         "clean": false,
         "clojure": false,
         "cpp": true,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": true,
@@ -602,30 +766,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": true,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": true,
         "objc": false,
         "perl": false,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": false,
+        "sql": true,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": false,
+        "yaml": false,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 16/33 languages emit)",
+      "verdict": "alive (partial: 21/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -635,13 +814,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2200-2202 (annotations fallback when metadata absent)",
       "queryReader": "doc-engine.ts:171 (s.*) + graph-engine annotation joins",
-      "emitByLangCount": 10,
+      "emitByLangCount": 11,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": false,
         "erlang": false,
@@ -651,30 +832,45 @@
         "groovy": true,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": true,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": true,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": true,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": true,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 10/33 languages emit)",
+      "verdict": "alive (partial: 11/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -684,13 +880,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2208 -> generic_parameters (json)",
       "queryReader": "brain.sql.ts schema; carried by doc-engine.ts:171 SELECT s.*",
-      "emitByLangCount": 8,
+      "emitByLangCount": 9,
       "emitByLang": {
+        "bash": false,
         "c": false,
-        "clean": false,
+        "clean": true,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": true,
         "elixir": false,
         "erlang": false,
@@ -700,30 +898,45 @@
         "groovy": true,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": true,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": true,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 8/33 languages emit)",
+      "verdict": "alive (partial: 9/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -733,13 +946,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "NO binding — no comments column and no INSERT reference (the ruled doc channel is symbol.docstring, M35 pre-work, bound at 2220)",
       "queryReader": "doc-engine.ts:171,175 (s.* includes docstring; lexical LIKE match at 175)",
-      "emitByLangCount": 10,
+      "emitByLangCount": 13,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": true,
         "elixir": false,
         "erlang": false,
@@ -749,24 +964,39 @@
         "groovy": true,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": true,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": true,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": true,
         "python": true,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": true,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": true,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": false,
@@ -784,11 +1014,13 @@
       "queryReader": "brain.sql.ts:89 schema; carried by doc-engine.ts:171 SELECT s.*",
       "emitByLangCount": 5,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -798,30 +1030,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": true,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": true,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 5/33 languages emit)",
+      "verdict": "alive (partial: 5/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -833,11 +1080,13 @@
       "queryReader": "graph/doc query layers (verified 2 files)",
       "emitByLangCount": 2,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -847,30 +1096,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 2/33 languages emit)",
+      "verdict": "alive (partial: 2/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -880,13 +1144,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2097,2115 -> owner_symbol_id (resolved to a row id)",
       "queryReader": "graph-engine.ts:148 owner-cascade + schema FK",
-      "emitByLangCount": 32,
+      "emitByLangCount": 44,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -896,30 +1162,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": false,
+        "markdown": true,
+        "matlab": false,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": false,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 32/33 languages emit)",
+      "verdict": "alive (partial: 44/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -929,13 +1210,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "NO binding — derivable from the owner row's symbol_type via owner_symbol_id",
       "queryReader": "derivable via owner join (graph-engine.ts:148)",
-      "emitByLangCount": 29,
+      "emitByLangCount": 39,
       "emitByLang": {
+        "bash": false,
         "c": true,
         "clean": true,
         "clojure": false,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -945,24 +1228,39 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": false,
         "kotlin": true,
         "lua": true,
+        "make": false,
+        "markdown": true,
+        "matlab": false,
         "nim": true,
         "objc": false,
         "perl": true,
         "php": true,
+        "powershell": false,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": false,
         "scala": true,
+        "scss": false,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
-        "swift": false,
+        "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": false,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": false,
@@ -980,11 +1278,13 @@
       "queryReader": "taint.ts:94 (analyzeTaintFlows SELECT)",
       "emitByLangCount": 1,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -994,30 +1294,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": true,
-      "verdict": "alive (partial: 1/33 languages emit)",
+      "verdict": "alive (partial: 1/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": "Alive end-to-end for the languages that emit taints (typescript only) — per-language cells carry the real signal."
@@ -1029,11 +1344,13 @@
       "queryReader": "taint.ts:94",
       "emitByLangCount": 1,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -1043,30 +1360,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": true,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": true,
-      "verdict": "alive (partial: 1/33 languages emit)",
+      "verdict": "alive (partial: 1/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -1078,11 +1410,13 @@
       "queryReader": "doc-engine.ts:175,182 (ORDER BY s.gravity_score DESC)",
       "emitByLangCount": 0,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -1092,24 +1426,39 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
@@ -1125,13 +1474,15 @@
       "iface": "UniversalSymbol",
       "storeBinding": "src/ast/parallel-indexer.ts:2197 -> layer (file-level fallback)",
       "queryReader": "analysis layers (verified 2 query files)",
-      "emitByLangCount": 0,
+      "emitByLangCount": 1,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": false,
         "csharp": false,
+        "css": true,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -1141,30 +1492,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": false,
+        "r": false,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "ruled-dead (no producer; ruling recorded)",
+      "verdict": "alive (partial: 1/50 languages emit)",
       "lineBase": null,
       "ruling": "No analyzer emits a per-symbol layer; the store's file-level fallback (symbol.layer || fileLayer) is the de-facto contract, cited from the binding itself. Ruled-dead as an analyzer payload.",
       "note": null
@@ -1174,13 +1540,15 @@
       "iface": "UniversalSymbol+UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2198-2200 -> annotations (json), PLUS #612: the ONE metadata key the store phase itself reads gets a column of its own — `metadata.isDeclaration` is narrowed to `is_declaration` at the worker seam (pool-worker.ts, which for SYMBOLS used to drop the whole metadata object, exactly as it had for docstring/#35 and scope_kind/#837) and bound at the INSERT; name resolution orders by it so a definition wins over a declaration",
       "queryReader": "doc-engine.ts:171 (s.*) + tool surface annotations; is_declaration is read by the store-phase resolver (parallel-indexer.ts resolveTargetStmt)",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1190,24 +1558,39 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
@@ -1223,13 +1606,15 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2429 -> source_symbol_id/source_external",
       "queryReader": "graph-engine.ts:150+ JOINs",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1239,24 +1624,39 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
@@ -1272,13 +1672,15 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2430s (targetName -> target_symbol_id/target_external)",
       "queryReader": "graph-engine.ts:150+ JOINs",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1288,24 +1690,39 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
@@ -1321,46 +1738,63 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2061,2429 — READ as an input alias, never persisted under its own name",
       "queryReader": "graph-engine.ts:171,258 (edge objects built from symbol ids)",
-      "emitByLangCount": 5,
+      "emitByLangCount": 16,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
-        "cpp": false,
+        "cpp": true,
         "csharp": true,
-        "dart": false,
+        "css": true,
+        "dart": true,
         "elixir": false,
         "erlang": true,
         "fsharp": false,
         "go": false,
         "graphql": false,
-        "groovy": false,
+        "groovy": true,
         "haskell": false,
         "hcl": false,
-        "java": false,
+        "html": false,
+        "java": true,
         "javascript": false,
+        "json": false,
+        "julia": true,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": true,
         "perl": false,
         "php": true,
-        "python": false,
+        "powershell": false,
+        "protobuf": false,
+        "python": true,
+        "r": true,
         "ruby": false,
         "rust": false,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": true,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
         "vb": true,
-        "vue": false,
+        "vba": false,
+        "vue": true,
         "xml": false,
-        "zig": false
+        "yaml": false,
+        "zig": true
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 5/33 languages emit)",
+      "verdict": "alive (partial: 16/50 languages emit)",
       "lineBase": null,
       "ruling": "M60 plan §3 PoC: alias read by consumers, never produced. The graph layer rebuilds from/to from stored ids — the persisted shape is source/target. Ruled-dead.",
       "note": null
@@ -1370,46 +1804,63 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2062 + pool-worker.ts:370 — READ as an input alias",
       "queryReader": "graph-engine.ts:171,259",
-      "emitByLangCount": 2,
+      "emitByLangCount": 17,
       "emitByLang": {
+        "bash": false,
         "c": false,
-        "clean": false,
-        "clojure": false,
-        "cpp": false,
+        "clean": true,
+        "clojure": true,
+        "cpp": true,
         "csharp": false,
+        "css": true,
         "dart": false,
         "elixir": true,
         "erlang": false,
         "fsharp": false,
         "go": false,
         "graphql": false,
-        "groovy": false,
+        "groovy": true,
         "haskell": false,
         "hcl": false,
-        "java": false,
+        "html": false,
+        "java": true,
         "javascript": false,
+        "json": false,
+        "julia": true,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
-        "php": false,
-        "python": false,
+        "php": true,
+        "powershell": true,
+        "protobuf": false,
+        "python": true,
+        "r": false,
         "ruby": true,
-        "rust": false,
-        "scala": false,
+        "rust": true,
+        "scala": true,
+        "scss": true,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
-        "vb": false,
+        "vb": true,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": true,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 2/33 languages emit)",
+      "verdict": "alive (partial: 17/50 languages emit)",
       "lineBase": null,
       "ruling": "M60 plan §3 PoC: alias-read, never produced. Ruled-dead.",
       "note": null
@@ -1421,11 +1872,13 @@
       "queryReader": "graph-engine.ts:150+",
       "emitByLangCount": 4,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": true,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -1435,30 +1888,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": true,
+        "r": false,
         "ruby": true,
         "rust": true,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 4/33 languages emit)",
+      "verdict": "alive (partial: 4/50 languages emit)",
       "lineBase": null,
       "ruling": "Alias-read, never produced; same contract as `from`. Ruled-dead.",
       "note": null
@@ -1470,11 +1938,13 @@
       "queryReader": "graph-engine.ts:150+",
       "emitByLangCount": 4,
       "emitByLang": {
+        "bash": false,
         "c": false,
         "clean": false,
         "clojure": false,
         "cpp": true,
         "csharp": false,
+        "css": false,
         "dart": false,
         "elixir": false,
         "erlang": false,
@@ -1484,30 +1954,45 @@
         "groovy": false,
         "haskell": false,
         "hcl": false,
+        "html": false,
         "java": false,
         "javascript": false,
+        "json": false,
+        "julia": false,
         "kotlin": false,
         "lua": false,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": false,
         "objc": false,
         "perl": false,
         "php": false,
+        "powershell": false,
+        "protobuf": false,
         "python": true,
+        "r": false,
         "ruby": true,
         "rust": true,
         "scala": false,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": false,
+        "toml": false,
         "typescript": false,
         "vb": false,
+        "vba": false,
         "vue": false,
         "xml": false,
+        "yaml": false,
         "zig": false
       },
       "storeOk": true,
       "queryOk": true,
       "toolOk": false,
-      "verdict": "alive (partial: 4/33 languages emit)",
+      "verdict": "alive (partial: 4/50 languages emit)",
       "lineBase": null,
       "ruling": "Alias-read, never produced; same contract as `to`. Ruled-dead.",
       "note": null
@@ -1517,13 +2002,15 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2431 -> relationship_type",
       "queryReader": "graph-engine.ts:150,213",
-      "emitByLangCount": 33,
+      "emitByLangCount": 50,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1533,30 +2020,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive",
+      "toolOk": false,
+      "verdict": "alive (query-reachable; MCP surface does not name it)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -1566,46 +2068,63 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2431 (alias accepted)",
       "queryReader": "graph-engine.ts:258,266 (edge objects)",
-      "emitByLangCount": 20,
+      "emitByLangCount": 29,
       "emitByLang": {
+        "bash": false,
         "c": true,
-        "clean": false,
+        "clean": true,
         "clojure": false,
         "cpp": true,
         "csharp": true,
+        "css": false,
         "dart": true,
         "elixir": false,
         "erlang": false,
         "fsharp": true,
         "go": true,
-        "graphql": false,
+        "graphql": true,
         "groovy": true,
-        "haskell": false,
+        "haskell": true,
         "hcl": false,
+        "html": false,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": false,
         "kotlin": true,
         "lua": true,
+        "make": false,
+        "markdown": false,
+        "matlab": false,
         "nim": true,
         "objc": true,
-        "perl": false,
+        "perl": true,
         "php": true,
+        "powershell": false,
+        "protobuf": true,
         "python": true,
+        "r": false,
         "ruby": false,
         "rust": true,
         "scala": true,
+        "scss": false,
+        "solidity": false,
+        "sql": false,
         "svelte": false,
         "swift": true,
+        "toml": false,
         "typescript": true,
-        "vb": false,
-        "vue": false,
+        "vb": true,
+        "vba": false,
+        "vue": true,
         "xml": false,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive (partial: 20/33 languages emit)",
+      "toolOk": false,
+      "verdict": "alive (partial: 29/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -1615,13 +2134,15 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2567 -> confidence",
       "queryReader": "graph-engine.ts:150 (5 query files verified)",
-      "emitByLangCount": 32,
+      "emitByLangCount": 49,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1631,30 +2152,45 @@
         "groovy": true,
         "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": false,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": true,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive (partial: 32/33 languages emit)",
+      "toolOk": false,
+      "verdict": "alive (partial: 49/50 languages emit)",
       "lineBase": null,
       "ruling": null,
       "note": null
@@ -1664,13 +2200,15 @@
       "iface": "UniversalRelationship",
       "storeBinding": "src/ast/parallel-indexer.ts:2570-2573 -> line_number",
       "queryReader": "graph-engine.ts:150,213",
-      "emitByLangCount": 32,
+      "emitByLangCount": 49,
       "emitByLang": {
+        "bash": true,
         "c": true,
         "clean": true,
         "clojure": true,
         "cpp": true,
         "csharp": true,
+        "css": true,
         "dart": true,
         "elixir": true,
         "erlang": true,
@@ -1678,34 +2216,49 @@
         "go": true,
         "graphql": true,
         "groovy": true,
-        "haskell": false,
+        "haskell": true,
         "hcl": true,
+        "html": true,
         "java": true,
         "javascript": true,
+        "json": true,
+        "julia": true,
         "kotlin": true,
         "lua": true,
+        "make": true,
+        "markdown": true,
+        "matlab": true,
         "nim": true,
         "objc": true,
         "perl": true,
         "php": true,
+        "powershell": true,
+        "protobuf": true,
         "python": true,
+        "r": false,
         "ruby": true,
         "rust": true,
         "scala": true,
+        "scss": true,
+        "solidity": true,
+        "sql": true,
         "svelte": true,
         "swift": true,
+        "toml": true,
         "typescript": true,
         "vb": true,
+        "vba": true,
         "vue": true,
         "xml": true,
+        "yaml": true,
         "zig": true
       },
       "storeOk": true,
       "queryOk": true,
-      "toolOk": true,
-      "verdict": "alive (partial: 32/33 languages emit)",
+      "toolOk": false,
+      "verdict": "alive (partial: 49/50 languages emit)",
       "lineBase": "1-based (R6) — the call site, checkable against the source; NULL means the site is not attributable, never 0",
-      "ruling": "M59.O2 — call-site line or NULL, never a fabricated 0. Producers (32 of 33): c, clean, clojure, cpp, csharp, dart, elixir, erlang, fsharp, go, graphql, groovy, hcl, java, javascript, kotlin, lua, nim, objc, perl, php, python, ruby, rust, scala, svelte, swift, typescript, vb, vue, xml, zig. The remaining 1 carry NULL by ruling, which is the ruled ALIVE shape.",
+      "ruling": "M59.O2 — call-site line or NULL, never a fabricated 0. Producers (49 of 50): bash, c, clean, clojure, cpp, csharp, css, dart, elixir, erlang, fsharp, go, graphql, groovy, haskell, hcl, html, java, javascript, json, julia, kotlin, lua, make, markdown, matlab, nim, objc, perl, php, powershell, protobuf, python, ruby, rust, scala, scss, solidity, sql, svelte, swift, toml, typescript, vb, vba, vue, xml, yaml, zig. The remaining 1 carry NULL by ruling, which is the ruled ALIVE shape.",
       "note": null
     }
   ],
@@ -1713,6 +2266,12 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -1738,6 +2297,12 @@
       "field": "name",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -1797,6 +2362,12 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -1809,6 +2380,18 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -1816,6 +2399,24 @@
       "field": "name",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -1845,7 +2446,25 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -1869,6 +2488,24 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -1876,6 +2513,12 @@
       "field": "name",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -1893,6 +2536,12 @@
     {
       "field": "name",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -1900,6 +2549,12 @@
       "field": "name",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "name",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -1911,6 +2566,12 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -1936,6 +2597,12 @@
       "field": "kind",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -1995,6 +2662,12 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -2007,6 +2680,18 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -2014,6 +2699,24 @@
       "field": "kind",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -2043,7 +2746,25 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -2067,6 +2788,24 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -2074,6 +2813,12 @@
       "field": "kind",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -2091,6 +2836,12 @@
     {
       "field": "kind",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -2098,6 +2849,12 @@
       "field": "kind",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "kind",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -2109,6 +2866,12 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -2134,6 +2897,12 @@
       "field": "range",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -2193,6 +2962,12 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -2205,6 +2980,18 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -2212,6 +2999,24 @@
       "field": "range",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -2241,7 +3046,25 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -2265,6 +3088,24 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -2272,6 +3113,12 @@
       "field": "range",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -2289,6 +3136,12 @@
     {
       "field": "range",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -2296,6 +3149,12 @@
       "field": "range",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "range",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -2307,6 +3166,12 @@
     {
       "field": "scope",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -2314,7 +3179,7 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "clean",
-      "alive": false
+      "alive": true
     },
     {
       "field": "scope",
@@ -2332,6 +3197,12 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -2362,7 +3233,7 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "go",
-      "alive": false
+      "alive": true
     },
     {
       "field": "scope",
@@ -2391,6 +3262,12 @@
     {
       "field": "scope",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -2398,6 +3275,18 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "javascript",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
       "alive": true
     },
     {
@@ -2411,6 +3300,24 @@
       "iface": "UniversalSymbol",
       "lang": "lua",
       "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
+      "alive": false
     },
     {
       "field": "scope",
@@ -2439,7 +3346,25 @@
     {
       "field": "scope",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -2458,7 +3383,25 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "scala",
-      "alive": false
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
     },
     {
       "field": "scope",
@@ -2470,6 +3413,12 @@
       "field": "scope",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -2487,6 +3436,12 @@
     {
       "field": "scope",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -2495,6 +3450,12 @@
       "iface": "UniversalSymbol",
       "lang": "xml",
       "alive": false
+    },
+    {
+      "field": "scope",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
+      "alive": true
     },
     {
       "field": "scope",
@@ -2505,6 +3466,12 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -2530,6 +3497,12 @@
       "field": "visibility",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -2589,6 +3562,12 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -2601,6 +3580,18 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -2608,6 +3599,24 @@
       "field": "visibility",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -2637,7 +3646,25 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -2661,6 +3688,24 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -2668,6 +3713,12 @@
       "field": "visibility",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -2685,6 +3736,12 @@
     {
       "field": "visibility",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -2692,6 +3749,12 @@
       "field": "visibility",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "visibility",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -2703,6 +3766,12 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -2722,13 +3791,19 @@
       "field": "isStatic",
       "iface": "UniversalSymbol",
       "lang": "cpp",
-      "alive": false
+      "alive": true
     },
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "isStatic",
@@ -2787,6 +3862,12 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -2799,6 +3880,18 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -2806,6 +3899,24 @@
       "field": "isStatic",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -2835,7 +3946,25 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -2859,6 +3988,24 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -2866,6 +4013,12 @@
       "field": "isStatic",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -2883,6 +4036,12 @@
     {
       "field": "isStatic",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -2890,6 +4049,12 @@
       "field": "isStatic",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "isStatic",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -2901,6 +4066,12 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -2926,6 +4097,12 @@
       "field": "isAsync",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -2985,6 +4162,12 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": false
     },
@@ -2997,6 +4180,18 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3004,6 +4199,24 @@
       "field": "isAsync",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -3033,7 +4246,25 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -3057,6 +4288,24 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -3064,6 +4313,12 @@
       "field": "isAsync",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -3081,6 +4336,12 @@
     {
       "field": "isAsync",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -3088,6 +4349,12 @@
       "field": "isAsync",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "isAsync",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -3099,6 +4366,12 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -3106,7 +4379,7 @@
       "field": "isAbstract",
       "iface": "UniversalSymbol",
       "lang": "clean",
-      "alive": false
+      "alive": true
     },
     {
       "field": "isAbstract",
@@ -3125,6 +4398,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "isAbstract",
@@ -3183,6 +4462,12 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -3195,6 +4480,18 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3202,6 +4499,24 @@
       "field": "isAbstract",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -3231,7 +4546,25 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -3255,6 +4588,24 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -3262,6 +4613,12 @@
       "field": "isAbstract",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -3279,6 +4636,12 @@
     {
       "field": "isAbstract",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -3286,6 +4649,12 @@
       "field": "isAbstract",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "isAbstract",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -3297,6 +4666,12 @@
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -3323,6 +4698,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "parameters",
@@ -3381,6 +4762,12 @@
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -3393,6 +4780,18 @@
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3400,6 +4799,24 @@
       "field": "parameters",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -3424,13 +4841,31 @@
       "field": "parameters",
       "iface": "UniversalSymbol",
       "lang": "php",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "powershell",
       "alive": false
     },
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "python",
-      "alive": false
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "r",
+      "alive": true
     },
     {
       "field": "parameters",
@@ -3453,6 +4888,24 @@
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -3460,6 +4913,12 @@
       "field": "parameters",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -3477,6 +4936,12 @@
     {
       "field": "parameters",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -3484,6 +4949,12 @@
       "field": "parameters",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "parameters",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -3495,6 +4966,12 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -3520,6 +4997,12 @@
       "field": "returnType",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -3579,6 +5062,12 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -3591,6 +5080,18 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3598,6 +5099,24 @@
       "field": "returnType",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -3627,7 +5146,25 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -3651,6 +5188,24 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -3658,6 +5213,12 @@
       "field": "returnType",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -3675,6 +5236,12 @@
     {
       "field": "returnType",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -3682,6 +5249,12 @@
       "field": "returnType",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "returnType",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -3693,6 +5266,12 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -3719,6 +5298,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "decorators",
@@ -3777,6 +5362,12 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -3789,6 +5380,18 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3796,6 +5399,24 @@
       "field": "decorators",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -3825,8 +5446,26 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "decorators",
@@ -3849,6 +5488,24 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -3856,6 +5513,12 @@
       "field": "decorators",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -3873,6 +5536,12 @@
     {
       "field": "decorators",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -3880,6 +5549,12 @@
       "field": "decorators",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "decorators",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -3891,6 +5566,12 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -3898,7 +5579,7 @@
       "field": "genericParameters",
       "iface": "UniversalSymbol",
       "lang": "clean",
-      "alive": false
+      "alive": true
     },
     {
       "field": "genericParameters",
@@ -3916,6 +5597,12 @@
       "field": "genericParameters",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -3975,6 +5662,12 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -3987,6 +5680,18 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -3994,6 +5699,24 @@
       "field": "genericParameters",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -4023,7 +5746,25 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -4047,6 +5788,24 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -4054,6 +5813,12 @@
       "field": "genericParameters",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -4071,6 +5836,12 @@
     {
       "field": "genericParameters",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -4078,6 +5849,12 @@
       "field": "genericParameters",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "genericParameters",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -4089,6 +5866,12 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -4114,6 +5897,12 @@
       "field": "comments",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -4173,6 +5962,12 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -4185,6 +5980,18 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -4192,6 +5999,24 @@
       "field": "comments",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -4221,8 +6046,26 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "comments",
@@ -4245,6 +6088,24 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -4253,6 +6114,12 @@
       "iface": "UniversalSymbol",
       "lang": "swift",
       "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
+      "alive": true
     },
     {
       "field": "comments",
@@ -4269,6 +6136,12 @@
     {
       "field": "comments",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -4276,6 +6149,12 @@
       "field": "comments",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "comments",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -4287,6 +6166,12 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -4312,6 +6197,12 @@
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -4371,6 +6262,12 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -4383,6 +6280,18 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -4390,6 +6299,24 @@
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -4419,7 +6346,25 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -4443,6 +6388,24 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -4450,6 +6413,12 @@
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -4467,6 +6436,12 @@
     {
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -4474,6 +6449,12 @@
       "field": "qualified_calls",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "qualified_calls",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -4485,6 +6466,12 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -4510,6 +6497,12 @@
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -4569,6 +6562,12 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -4581,6 +6580,18 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -4588,6 +6599,24 @@
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -4617,7 +6646,25 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -4641,6 +6688,24 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -4648,6 +6713,12 @@
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -4665,6 +6736,12 @@
     {
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -4672,6 +6749,12 @@
       "field": "apiContractPath",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "apiContractPath",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -4683,6 +6766,12 @@
     {
       "field": "ownerName",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -4709,6 +6798,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "ownerName",
@@ -4767,6 +6862,12 @@
     {
       "field": "ownerName",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -4774,6 +6875,18 @@
       "field": "ownerName",
       "iface": "UniversalSymbol",
       "lang": "javascript",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
       "alive": true
     },
     {
@@ -4787,6 +6900,24 @@
       "iface": "UniversalSymbol",
       "lang": "lua",
       "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
+      "alive": false
     },
     {
       "field": "ownerName",
@@ -4815,7 +6946,25 @@
     {
       "field": "ownerName",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -4839,6 +6988,24 @@
     {
       "field": "ownerName",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -4846,6 +7013,12 @@
       "field": "ownerName",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -4863,6 +7036,12 @@
     {
       "field": "ownerName",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -4870,6 +7049,12 @@
       "field": "ownerName",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "ownerName",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -4881,6 +7066,12 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -4907,6 +7098,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "ownerKind",
@@ -4965,6 +7162,12 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -4977,6 +7180,18 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -4985,6 +7200,24 @@
       "iface": "UniversalSymbol",
       "lang": "lua",
       "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
+      "alive": false
     },
     {
       "field": "ownerKind",
@@ -5013,7 +7246,25 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -5037,6 +7288,24 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -5044,7 +7313,13 @@
       "field": "ownerKind",
       "iface": "UniversalSymbol",
       "lang": "swift",
-      "alive": false
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
+      "alive": true
     },
     {
       "field": "ownerKind",
@@ -5061,6 +7336,12 @@
     {
       "field": "ownerKind",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -5068,6 +7349,12 @@
       "field": "ownerKind",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "ownerKind",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -5079,6 +7366,12 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -5104,6 +7397,12 @@
       "field": "taintSources",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -5163,6 +7462,12 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": false
     },
@@ -5175,6 +7480,18 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -5182,6 +7499,24 @@
       "field": "taintSources",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -5211,7 +7546,25 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -5235,6 +7588,24 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -5242,6 +7613,12 @@
       "field": "taintSources",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -5259,6 +7636,12 @@
     {
       "field": "taintSources",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -5266,6 +7649,12 @@
       "field": "taintSources",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "taintSources",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -5277,6 +7666,12 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -5302,6 +7697,12 @@
       "field": "taintSinks",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -5361,6 +7762,12 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": false
     },
@@ -5373,6 +7780,18 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -5380,6 +7799,24 @@
       "field": "taintSinks",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -5409,7 +7846,25 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -5433,6 +7888,24 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -5440,6 +7913,12 @@
       "field": "taintSinks",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -5457,6 +7936,12 @@
     {
       "field": "taintSinks",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -5464,6 +7949,12 @@
       "field": "taintSinks",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "taintSinks",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -5475,6 +7966,12 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -5500,6 +7997,12 @@
       "field": "gravityScore",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": false
     },
     {
@@ -5559,6 +8062,12 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": false
     },
@@ -5571,6 +8080,18 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -5578,6 +8099,24 @@
       "field": "gravityScore",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -5607,7 +8146,25 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -5631,6 +8188,24 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -5638,6 +8213,12 @@
       "field": "gravityScore",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -5655,6 +8236,12 @@
     {
       "field": "gravityScore",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -5662,6 +8249,12 @@
       "field": "gravityScore",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "gravityScore",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -5673,6 +8266,12 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": false
     },
@@ -5699,6 +8298,12 @@
       "iface": "UniversalSymbol",
       "lang": "csharp",
       "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "css",
+      "alive": true
     },
     {
       "field": "layer",
@@ -5757,6 +8362,12 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": false
     },
@@ -5769,6 +8380,18 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": false
     },
@@ -5776,6 +8399,24 @@
       "field": "layer",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -5805,7 +8446,25 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": false
     },
     {
@@ -5829,6 +8488,24 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": false
     },
@@ -5836,6 +8513,12 @@
       "field": "layer",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -5853,6 +8536,12 @@
     {
       "field": "layer",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": false
     },
@@ -5860,6 +8549,12 @@
       "field": "layer",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "layer",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -5871,6 +8566,12 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "c",
       "alive": true
     },
@@ -5896,6 +8597,12 @@
       "field": "metadata",
       "iface": "UniversalSymbol",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "css",
       "alive": true
     },
     {
@@ -5955,6 +8662,12 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "java",
       "alive": true
     },
@@ -5967,6 +8680,18 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "kotlin",
       "alive": true
     },
@@ -5974,6 +8699,24 @@
       "field": "metadata",
       "iface": "UniversalSymbol",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -6003,7 +8746,25 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "r",
       "alive": true
     },
     {
@@ -6027,6 +8788,24 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "svelte",
       "alive": true
     },
@@ -6034,6 +8813,12 @@
       "field": "metadata",
       "iface": "UniversalSymbol",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -6051,6 +8836,12 @@
     {
       "field": "metadata",
       "iface": "UniversalSymbol",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
       "lang": "vue",
       "alive": true
     },
@@ -6058,6 +8849,12 @@
       "field": "metadata",
       "iface": "UniversalSymbol",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "metadata",
+      "iface": "UniversalSymbol",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -6069,6 +8866,12 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -6094,6 +8897,12 @@
       "field": "source",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": true
     },
     {
@@ -6153,6 +8962,12 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": true
     },
@@ -6165,6 +8980,18 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -6172,6 +8999,24 @@
       "field": "source",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -6201,7 +9046,25 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "r",
       "alive": true
     },
     {
@@ -6225,6 +9088,24 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": true
     },
@@ -6232,6 +9113,12 @@
       "field": "source",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -6249,6 +9136,12 @@
     {
       "field": "source",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": true
     },
@@ -6256,6 +9149,12 @@
       "field": "source",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "source",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -6267,6 +9166,12 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -6292,6 +9197,12 @@
       "field": "target",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": true
     },
     {
@@ -6351,6 +9262,12 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": true
     },
@@ -6363,6 +9280,18 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -6370,6 +9299,24 @@
       "field": "target",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -6399,7 +9346,25 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "r",
       "alive": true
     },
     {
@@ -6423,6 +9388,24 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": true
     },
@@ -6430,6 +9413,12 @@
       "field": "target",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -6447,6 +9436,12 @@
     {
       "field": "target",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": true
     },
@@ -6454,6 +9449,12 @@
       "field": "target",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "target",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -6465,6 +9466,12 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": false
     },
@@ -6484,7 +9491,7 @@
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "cpp",
-      "alive": false
+      "alive": true
     },
     {
       "field": "from",
@@ -6495,8 +9502,14 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
+      "lang": "css",
+      "alive": true
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
       "lang": "dart",
-      "alive": false
+      "alive": true
     },
     {
       "field": "from",
@@ -6532,7 +9545,7 @@
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "groovy",
-      "alive": false
+      "alive": true
     },
     {
       "field": "from",
@@ -6549,14 +9562,32 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
-      "lang": "java",
+      "lang": "html",
       "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "java",
+      "alive": true
     },
     {
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "javascript",
       "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
     },
     {
       "field": "from",
@@ -6568,6 +9599,24 @@
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -6597,8 +9646,26 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
-      "lang": "python",
+      "lang": "powershell",
       "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "r",
+      "alive": true
     },
     {
       "field": "from",
@@ -6621,6 +9688,24 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": false
     },
@@ -6628,6 +9713,12 @@
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -6645,19 +9736,37 @@
     {
       "field": "from",
       "iface": "UniversalRelationship",
-      "lang": "vue",
+      "lang": "vba",
       "alive": false
     },
     {
       "field": "from",
       "iface": "UniversalRelationship",
+      "lang": "vue",
+      "alive": true
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "from",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": false
     },
     {
       "field": "from",
       "iface": "UniversalRelationship",
       "lang": "zig",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "bash",
       "alive": false
     },
     {
@@ -6670,25 +9779,31 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "clean",
-      "alive": false
+      "alive": true
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "clojure",
-      "alive": false
+      "alive": true
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "cpp",
-      "alive": false
+      "alive": true
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "csharp",
       "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "css",
+      "alive": true
     },
     {
       "field": "to",
@@ -6730,7 +9845,7 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "groovy",
-      "alive": false
+      "alive": true
     },
     {
       "field": "to",
@@ -6747,14 +9862,32 @@
     {
       "field": "to",
       "iface": "UniversalRelationship",
-      "lang": "java",
+      "lang": "html",
       "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "java",
+      "alive": true
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "javascript",
       "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
     },
     {
       "field": "to",
@@ -6766,6 +9899,24 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -6790,12 +9941,30 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "php",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
       "alive": false
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "r",
       "alive": false
     },
     {
@@ -6808,12 +9977,30 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "rust",
-      "alive": false
+      "alive": true
     },
     {
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "scala",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
       "alive": false
     },
     {
@@ -6831,6 +10018,12 @@
     {
       "field": "to",
       "iface": "UniversalRelationship",
+      "lang": "toml",
+      "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
       "lang": "typescript",
       "alive": false
     },
@@ -6838,6 +10031,12 @@
       "field": "to",
       "iface": "UniversalRelationship",
       "lang": "vb",
+      "alive": true
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "vba",
       "alive": false
     },
     {
@@ -6851,6 +10050,12 @@
       "iface": "UniversalRelationship",
       "lang": "xml",
       "alive": false
+    },
+    {
+      "field": "to",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
+      "alive": true
     },
     {
       "field": "to",
@@ -6861,6 +10066,12 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": false
     },
@@ -6886,6 +10097,12 @@
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": false
     },
     {
@@ -6945,6 +10162,12 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": false
     },
@@ -6957,6 +10180,18 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": false
     },
@@ -6964,6 +10199,24 @@
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -6993,8 +10246,26 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "fromSymbol",
@@ -7017,6 +10288,24 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": false
     },
@@ -7024,6 +10313,12 @@
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -7041,6 +10336,12 @@
     {
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": false
     },
@@ -7048,6 +10349,12 @@
       "field": "fromSymbol",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "fromSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -7059,6 +10366,12 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": false
     },
@@ -7084,6 +10397,12 @@
       "field": "toSymbol",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": false
     },
     {
@@ -7143,6 +10462,12 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": false
     },
@@ -7155,6 +10480,18 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": false
     },
@@ -7162,6 +10499,24 @@
       "field": "toSymbol",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": false
     },
     {
@@ -7191,8 +10546,26 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "toSymbol",
@@ -7215,6 +10588,24 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": false
     },
@@ -7222,6 +10613,12 @@
       "field": "toSymbol",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": false
     },
     {
@@ -7239,6 +10636,12 @@
     {
       "field": "toSymbol",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": false
     },
@@ -7246,6 +10649,12 @@
       "field": "toSymbol",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": false
+    },
+    {
+      "field": "toSymbol",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": false
     },
     {
@@ -7257,6 +10666,12 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -7282,6 +10697,12 @@
       "field": "type",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": true
     },
     {
@@ -7341,6 +10762,12 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": true
     },
@@ -7353,6 +10780,18 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -7360,6 +10799,24 @@
       "field": "type",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -7389,7 +10846,25 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "r",
       "alive": true
     },
     {
@@ -7413,6 +10888,24 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": true
     },
@@ -7420,6 +10913,12 @@
       "field": "type",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -7437,6 +10936,12 @@
     {
       "field": "type",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": true
     },
@@ -7444,6 +10949,12 @@
       "field": "type",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "type",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -7455,6 +10966,12 @@
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -7462,7 +10979,7 @@
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "clean",
-      "alive": false
+      "alive": true
     },
     {
       "field": "relationshipType",
@@ -7481,6 +10998,12 @@
       "iface": "UniversalRelationship",
       "lang": "csharp",
       "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "css",
+      "alive": false
     },
     {
       "field": "relationshipType",
@@ -7516,7 +11039,7 @@
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "graphql",
-      "alive": false
+      "alive": true
     },
     {
       "field": "relationshipType",
@@ -7528,12 +11051,18 @@
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "haskell",
-      "alive": false
+      "alive": true
     },
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "hcl",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "html",
       "alive": false
     },
     {
@@ -7551,6 +11080,18 @@
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -7559,6 +11100,24 @@
       "iface": "UniversalRelationship",
       "lang": "lua",
       "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
+      "alive": false
     },
     {
       "field": "relationshipType",
@@ -7576,7 +11135,7 @@
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "perl",
-      "alive": false
+      "alive": true
     },
     {
       "field": "relationshipType",
@@ -7587,8 +11146,26 @@
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "relationshipType",
@@ -7611,6 +11188,24 @@
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": false
     },
@@ -7623,6 +11218,12 @@
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
+      "lang": "toml",
+      "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
       "lang": "typescript",
       "alive": true
     },
@@ -7630,19 +11231,31 @@
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "vb",
+      "alive": true
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "vba",
       "alive": false
     },
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "vue",
-      "alive": false
+      "alive": true
     },
     {
       "field": "relationshipType",
       "iface": "UniversalRelationship",
       "lang": "xml",
       "alive": false
+    },
+    {
+      "field": "relationshipType",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
+      "alive": true
     },
     {
       "field": "relationshipType",
@@ -7653,6 +11266,12 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -7678,6 +11297,12 @@
       "field": "confidence",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": true
     },
     {
@@ -7737,6 +11362,12 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "html",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "java",
       "alive": true
     },
@@ -7749,6 +11380,18 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -7756,6 +11399,24 @@
       "field": "confidence",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -7785,7 +11446,25 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "python",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "r",
       "alive": true
     },
     {
@@ -7809,6 +11488,24 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": true
     },
@@ -7816,6 +11513,12 @@
       "field": "confidence",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -7833,6 +11536,12 @@
     {
       "field": "confidence",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": true
     },
@@ -7840,6 +11549,12 @@
       "field": "confidence",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "confidence",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": true
     },
     {
@@ -7851,6 +11566,12 @@
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
+      "lang": "bash",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
       "lang": "c",
       "alive": true
     },
@@ -7876,6 +11597,12 @@
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "csharp",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "css",
       "alive": true
     },
     {
@@ -7924,12 +11651,18 @@
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "haskell",
-      "alive": false
+      "alive": true
     },
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "hcl",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "html",
       "alive": true
     },
     {
@@ -7947,6 +11680,18 @@
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
+      "lang": "json",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "julia",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
       "lang": "kotlin",
       "alive": true
     },
@@ -7954,6 +11699,24 @@
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "lua",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "make",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "markdown",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "matlab",
       "alive": true
     },
     {
@@ -7983,8 +11746,26 @@
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
+      "lang": "powershell",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "protobuf",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
       "lang": "python",
       "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "r",
+      "alive": false
     },
     {
       "field": "line_number",
@@ -8007,6 +11788,24 @@
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
+      "lang": "scss",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "solidity",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "sql",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
       "lang": "svelte",
       "alive": true
     },
@@ -8014,6 +11813,12 @@
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "swift",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "toml",
       "alive": true
     },
     {
@@ -8031,6 +11836,12 @@
     {
       "field": "line_number",
       "iface": "UniversalRelationship",
+      "lang": "vba",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
       "lang": "vue",
       "alive": true
     },
@@ -8038,6 +11849,12 @@
       "field": "line_number",
       "iface": "UniversalRelationship",
       "lang": "xml",
+      "alive": true
+    },
+    {
+      "field": "line_number",
+      "iface": "UniversalRelationship",
+      "lang": "yaml",
       "alive": true
     },
     {
