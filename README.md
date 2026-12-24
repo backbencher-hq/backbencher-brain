@@ -11,42 +11,45 @@
   <a href="https://glama.ai/mcp/servers/backbencher-hq/backbencher-brain"><img src="https://glama.ai/mcp/servers/backbencher-hq/backbencher-brain/badges/score.svg" alt="Glama MCP server"></a>
 </p>
 
-## The problem: grep cannot tell you what a symbol is
+`bb` is a local-first code-intelligence tool: it parses a repository with
+Tree-sitter, stores the facts it finds (symbols, call sites, relationships,
+cross-language bridges, embeddings) in one SQLite database per project, and
+answers questions from that index — through an MCP server for agents, a CLI
+for people and scripts, and an LSP server for editors.
 
-Ask an agent "what breaks if I change `priceWithTax`?" and it greps. Grep returns
-three lines: the declaration, the import, and the call. It cannot say which file
-*defines* the symbol, which file *calls* it, or what sits downstream, because
-those facts are not in the text. So the agent opens all three files and works it
-out by hand. On a real repository that hand-work is the cost: reconstructing a
-call graph that a parser could have stored once.
+It is not an editor and not a cloud service. It runs on your machine, reads
+your source, and returns indexed facts with an explicit statement of how far
+each answer can be trusted.
 
-## What bb does
+## What it is, and what problem it solves
 
-`bb` parses the repository with **Tree-sitter** (**50 language analyzers**), writes
-the result into one SQLite database per project, and answers from those stored
-facts instead of from text matching. A call is a stored edge with a call site, a
-relationship type and a confidence — not a line that happened to match. It is
-local-first and runtime-agnostic (Node and Bun), with no telemetry, no server and
-no account required.
+Most AI coding agents find symbols by searching text. Text search can tell you
+where a name appears; it cannot tell you what the name *is*, which declaration
+an occurrence refers to, what calls it, what it calls, or what breaks if it
+changes — that information lives in the parse tree, not in the text.
 
-Every answer declares how much to trust it: `fresh`, `stale` or `missing`, checked
-against the files on disk. When the index cannot resolve an edge it says so
-(`declaredAbsent`, with a reason and a count of the unbound edges) rather than
-returning an empty set that reads as "nothing depends on this."
+`bb` builds and keeps that structural view:
 
-## Who it is for
+- **Symbols** — names, types, parameters, return types, docstrings, source
+  boundaries, complexity, ownership and gravity, parsed from source with
+  Tree-sitter.
+- **Relationships** — a call is a stored edge with a call site, a relationship
+  type and a confidence, not a matching line. Fourteen relationship types are
+  emitted across 50 language analyzers.
+- **Evidence** — every edge carries an evidence tier (`structural`,
+  `import_based`, `usage_contextual`, `reference_qualified`, `inferred`), so
+  a caller can tell a resolved call from a name coincidence.
+- **Freshness** — every answer declares `fresh`, `stale` or `missing` against
+  the files currently on disk, and reads can refresh stale files within a
+  declared budget.
+- **Cross-language facts** — bridges derived from already-indexed evidence
+  (generated code, subprocess, FFI, HTTP contracts, import paths, includes)
+  are stored as ordinary edges with their own evidence class.
 
-**Agents.** `bb mcp` is an MCP server over stdio with **16 tools** — `bb_search`,
-`bb_graph`, `bb_impact`, `bb_ask`, `bb_edit`, `bb_index` and the rest. Your agent
-stops reading files to reconstruct structure. Works with any stdio MCP host:
-Claude Code, Claude Desktop, Cursor, VS Code, Zed, opencode.
-
-**IDE users.** The same index powers an LSP 3.18 server (`dist/lsp/server.js`,
-shipped in the npm package): hover with evidence tier and staleness,
-go-to-definition, references, document and workspace symbols, call hierarchy, and
-`bb/impact`. Integrations ship for the VS Code family (VS Code, Cursor,
-Antigravity), Zed, Helix and JetBrains via LSP4IJ. It is deliberately not a
-completion or diagnostics engine — navigation and evidence only.
+The intended result is simple: an agent or an editor asks "what breaks if I
+change this?" or "who calls this?" and gets an answer from the index, with the
+facts, their provenance and their limits, instead of opening files to work it
+out by hand.
 
 ## Before and after: "what breaks if I change this?"
 
@@ -68,7 +71,7 @@ TS
 bb index .
 ```
 
-**Before — grep.** Three lines, and the reader has to decide which are
+**Text search** returns three lines, and the reader has to decide which are
 definitions, which are imports and which are calls:
 
 ```console
@@ -78,52 +81,97 @@ $ grep -rn priceWithTax .
 ./cart.ts:3:  return xs.reduce((sum, n) => sum + priceWithTax(n), 0)
 ```
 
-**After — one call to the index.** The dependent, its call site, the relationship
-and the evidence tier, with the answer's own completeness and freshness declared:
+**bb** returns the call graph: the declaration, the callers, the call sites,
+and the evidence behind each edge.
 
 ```console
-$ bb tool bb_impact --args '{"symbol":"priceWithTax"}'
-{
-  "summary": {
-    "symbol": "priceWithTax",
-    "totalCountIfKnown": 1,
-    "directCount": 1,
-    "truncated": false,
-    "freshness": {
-      "fresh": 2,
-      "stale": 0,
-      "missing": 0,
-      "staleRatio": 0,
-      "mode": "complete",
-      "remediation": ""
-    }
-  },
-  "impact": [
-    {
-      "name": "cartTotal",
-      "file": "cart.ts",
-      "line": 3,
-      "relationshipType": "calls",
-      "confidence": 0.9,
-      "tier": "usage_contextual",
-      "isCrossLanguage": false,
-      "depth": 0,
-      "stale": false
-    }
-  ]
-}
+$ bb tool bb_graph --dir . --args '{"symbol":"priceWithTax"}'
+# callers: cart.ts -> cartTotal, call site line 3, tier structural, fresh
 ```
 
-(Rows are elided here for width, not flattened: the real response carries them at
-`data.impact[]`, and each row adds `id`, `rowId`, `callSite` and the per-edge
-provenance. The `summary` block is reproduced verbatim.)
+The same facts are what `bb_impact` walks when you ask what depends on a
+symbol, and what the editor hover shows when you hover over a name.
 
-Grep and `bb` are looking at the same two files. The difference is that `bb`
-already knows one line is a call site and one is a definition, it reports the
-freshness of both files, and it declares `truncated: false` so a reader can tell
-a complete answer from the first page of a budgeted one.
+## What it analyses
 
----
+One indexer feeds three front-ends (CLI, MCP, LSP). The facts it stores:
+
+| Layer | What it covers |
+| --- | --- |
+| **Languages** | 50 language analyzers; 53 detected language names (extensions, basenames, shebangs, content sniffing for `.h`/`.m`) |
+| **Grammars** | Vendored Tree-sitter WASM grammars, pinned by digest; the engine runs under Node and Bun |
+| **Structure** | Symbols with parameters, return types, visibility, docstrings, byte ranges, line ranges and qualified names |
+| **Relationships** | 14 emitted kinds: `calls`, `extends`, `implements`, `uses`, `imports`, `exports`, `contains`, `references`, `overrides`, `instantiates`, `decorates`, `renders`, `mixes_in`, `part_of` |
+| **Cross-language** | Bridges between languages from generated code, subprocess, FFI, HTTP contracts, import paths and includes |
+| **Indexing** | Parallel, incremental (`--changed`), resumable (`--resume`), file-scoped (`--file`), bounded post-pass for changed files, full rebuild (`--force`) |
+| **Search** | Lexical search over symbols/content (FTS5) and optional semantic search over embeddings; hybrid ranking in `bb_ask` |
+| **Analysis** | Callers/callees graph, impact, complexity, coupling, inventory, test-linkage, patterns (dead code, orphans), security leads, documentation generation, migration planning |
+| **Editing** | `bb_edit` — the only write surface: validated, atomic, rollback-capable, reindexes what it changes |
+| **Health** | Index consistency, freshness, embedding coverage, file/symbol/relationship counts — with declared bounds and a three-state verdict |
+| **IDE** | LSP 3.18 server: hover, definition, references, symbols, call hierarchy, `bb/impact`, graph panel for the VS Code family |
+
+### The relationship matrix
+
+Every language lane is scored over the full **14 emitted relationship values**.
+The matrix — which of the 14 kinds each of the 50 lanes implements, which are
+ruled inapplicable, and where the residual gaps are — is published at
+[`validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md`](validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md).
+It is generated from the analyzer sources and checked against the coverage
+arbiter, so it cannot drift silently. A cell is either implemented (E / E·U)
+or ruled (X / Z); a lane's residuals are named rather than averaged away.
+
+The 50 supported languages:
+
+Bash, C, C#, C++, Clean, Clojure, CSS, Dart, Elixir, Erlang, F#, Go, GraphQL,
+Groovy, Haskell, HCL, HTML, Java, JavaScript, JSON, Julia, Kotlin, Lua, Make,
+Markdown, MATLAB, Nim, Objective-C, Perl, PHP, PowerShell, Protobuf, Python, R,
+Ruby, Rust, Scala, SCSS, Solidity, SQL, Svelte, Swift, TOML, TypeScript, VB,
+VBA, Vue, XML, YAML, Zig.
+
+Each analyzer has one canonical page under
+[`docs/analyzers/`](docs/analyzers/README.md) — symbol contract, relationship
+ontology, supported and unsupported constructs, differential evidence,
+mutation evidence and declared limits.
+
+## What it does not do
+
+Honesty about the boundary is part of the product:
+
+- **Not a compiler or type checker.** Relationships are parse-tree facts plus
+  resolution heuristics; `binding_quality` and the evidence tier record how
+  much a given edge is trusted.
+- **No completion, diagnostics, rename or code actions** in the LSP server.
+  The editor surface is navigation and evidence only; the graph webview is
+  VS Code-family only.
+- **Security is a lead generator, not a scanner.** `bb_security` reports
+  same-symbol lexical source→sink candidates for manual validation; it does
+  not prove exploitability and does not do cross-symbol data-flow.
+- **`bb_search` is lexical by design** — it has no semantic mode. Semantic
+  ranking lives in `bb_ask` and is optional.
+- **Embeddings are remote-only.** There is no local embedding model; without
+  a configured provider, `bb_ask` answers from keyword search and says so.
+- **Some platforms/editors are blocked rather than claimed.** The verified
+  capability matrix is [`docs/m27/FORK-CAPABILITY-MATRIX.md`](docs/m27/FORK-CAPABILITY-MATRIX.md)
+  (VS Code family and Neovim verified; Zed/Helix/JetBrains config-level;
+  Cursor/Windsurf/macOS/Windows legs declared blocked with reasons).
+
+## Who it is for
+
+- **AI coding agents** — `bb mcp` is a stdio MCP server; the agent stops
+  reading files to reconstruct structure and asks the index instead. Works
+  with any stdio MCP host: Claude Code, Claude Desktop, Cursor, VS Code, Zed,
+  opencode.
+- **Developers in an editor** — the LSP server serves hover with evidence
+  tier and staleness, go-to-definition, references, document and workspace
+  symbols, call hierarchy and `bb/impact`, plus a graph/impact panel in the
+  VS Code family. Integrations ship for VS Code, Cursor, Antigravity, Zed,
+  Helix and JetBrains (LSP4IJ).
+- **People and scripts** — the CLI exposes the same tools and the index
+  lifecycle: index, search, stats, health, status, projects, doctor.
+- **Teams that care where their code goes** — everything is local: one
+  SQLite file per project, no account, no telemetry, no server. The only
+  network calls are the embedding provider you configure and the update check
+  in `bb upgrade`.
 
 ## Install
 
@@ -134,40 +182,38 @@ npm install -g @backbencher/brain
 bb --version
 ```
 
-The package is the primary and version-exact path — it is what `bb upgrade` reports as the install command.
-
 ### Installer scripts (alternative)
 
-On Linux, macOS and Windows the `install.sh` / `install.ps1` installers are also available. They **prefer
-npm** and only fall back to a checksum-verified GitHub release binary when npm is not available.
-
-**Linux and macOS**
+On Linux, macOS and Windows the `install.sh` / `install.ps1` installers are
+also available. They **prefer npm** and only fall back to a checksum-verified
+GitHub release binary when npm is not available.
 
 ```bash
+# Linux and macOS
 curl -fsSL https://backbencher.cc/install.sh | bash
 ```
 
-**Windows PowerShell**
-
 ```powershell
+# Windows PowerShell
 irm https://backbencher.cc/install.ps1 | iex
 ```
 
-When the scripts fall back to a release binary they install it to `~/.local/bin` (`%USERPROFILE%\.local\bin`
-on Windows); add that directory to your `PATH`.
+When the scripts fall back to a release binary they install it to
+`~/.local/bin` (`%USERPROFILE%\.local\bin` on Windows); add that directory to
+your `PATH`.
 
 ### Pin a release
 
 ```bash
-npm install -g @backbencher/brain@0.1.4
+npm install -g @backbencher/brain@0.2.5
 # or with the installer scripts:
-VERSION=0.1.0 curl -fsSL https://backbencher.cc/install.sh | bash
+VERSION=0.2.5 curl -fsSL https://backbencher.cc/install.sh | bash
 ```
 
 ### From source (contributors)
 
-The compiled `dist/` path runs under Node (better-sqlite3); the source path runs under Bun (`bun:sqlite`)
-and is what the analyzer gates use:
+The compiled `dist/` path runs under Node (better-sqlite3); the source path
+runs under Bun (`bun:sqlite`) and is what the analyzer gates use:
 
 ```bash
 git clone https://github.com/backbencher-hq/backbencher-brain.git
@@ -190,34 +236,13 @@ bun src/cli/index.ts --help
 | Network | none for indexing; only the embedding provider you configure and the `bb upgrade` check |
 | Disk | one SQLite database per project under `~/.bb` (see [Linux notes](#linux-notes) and [performance](docs/indexing/performance.md)) |
 
-`bb` is a foreground CLI and a stdio MCP server. There is no daemon, no systemd unit and no background
-service to install.
-
-How the pieces fit:
-
-```
-source ──▶ Tree-sitter AST index (SQLite, one db per project) ──▶ graph / search / evidence
-                                                                        │
-                                            bb CLI · MCP server · LSP server · library
-```
-
-The index stores symbols, relationships (including cross-language edges), complexity, framework and
-security-flow inputs, and optional embeddings. Embeddings are model-labeled per row, and `bb_ask`
-never compares across vector spaces: rows written by a different model are not searched until
-`bb index --force` re-embeds them, and the answer says so instead of returning a mixed index as if
-it were one space.
-
-- **Docs index:** [`docs/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/README.md)
-- **Indexing guide:** [`docs/indexing/README.md`](docs/indexing/README.md)
-- **Analyzers:** one canonical page per language — [`docs/analyzers/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/analyzers/README.md)
-- **Tools:** [`docs/tools/`](docs/tools/) (generated from the tool registry)
-
----
+`bb` is a foreground CLI and a stdio MCP server. There is no daemon, no
+systemd unit and no background service to install.
 
 ## Quick start
 
 ```bash
-# 1. Index a project (runs in parallel; safe to re-run — only changed files are parsed)
+# 1. Index a project (parallel; safe to re-run — only changed files are parsed)
 bb index ~/my-project
 
 # 2. Search the index
@@ -227,118 +252,109 @@ bb search "calculateTotal" --dir ~/my-project
 bb stats ~/my-project
 bb health ~/my-project
 
-# 4. Semantic retrieval is OPTIONAL and needs a provider.
-#    With no provider configured, no vectors are written and bb_ask answers from
-#    keyword search over the FTS index — a supported mode, clearly labelled.
-bb setup   # optional: configure an embedding provider
+# 4. Optional: configure an embedding provider for semantic ranking
+bb setup
 bb tool bb_ask --dir ~/my-project --args '{"query":"how does request authentication flow?"}'
 ```
 
-No embedding provider is required to use `bb`. Without one, `bb index` writes no vectors and
-`bb_ask` answers from the full-text index with lexical matches, reporting `similarity` as `null`
-and naming the route as `keyword-fallback`. `bb doctor` prints the mode it is in and how to add a
-provider. There is no local embedding model in the product: the built-in 50-dimension word-vector
-fallback was removed because it covered 0.17% of the index while presenting itself as semantic
-search, so a keyword answer is now declared as a keyword answer instead.
+No embedding provider is required to use `bb`. Without one, `bb index` writes
+no vectors and `bb_ask` answers from the full-text index with lexical matches,
+reporting `similarity` as `null` and naming the route as `keyword-fallback`.
+`bb doctor` prints the mode it is in and how to add a provider.
 
-`bb index` reports what it actually did — files parsed, skipped and unchanged, symbols and relationships,
-how long each phase took, and the final index health. The first run on a large repository takes minutes;
-later runs only parse changed files. `bb index --force` rebuilds from scratch, and `bb index --changed`
-does an incremental pass. The complete mode/flag matrix and every failure mode are in the
-[indexing guide](docs/indexing/README.md).
+`bb index` reports what it actually did — files parsed, skipped and unchanged,
+symbols and relationships, how long each phase took, and the final index
+health. The first run on a large repository takes minutes; later runs parse
+only changed files. `bb index --force` rebuilds from scratch, and
+`bb index --changed` runs the bounded incremental pass.
 
----
+## How it works
 
-## Linux notes
-
-Linux-specific operational details, because this is the platform most installs run on:
-
-- **Where data lives.** `~/.bb/projects/<sha1-of-realpath>/brain.db` (one database per indexed project),
-  with the WASM parser cache under `~/.bb/wasm`. `bb projects` lists every project with its database path,
-  size, counts and last index time; `bb projects --remove <id>` deletes one (`--force` skips the
-  confirmation).
-- **Read-only home, containers, CI.** `BB_DATA_DIR` relocates the whole data directory, which is the
-  supported way to run where `$HOME` is read-only or where you want the index next to the repo:
-
-  ```bash
-  BB_DATA_DIR=/abs/project/.bb-data bb index /abs/project
-  BB_DATA_DIR=/abs/project/.bb-data bb mcp --dir /abs/project
-  ```
-
-- **No root, no service.** Everything runs as your user. Config written by `bb setup` is `0600`; API keys
-  are never printed in full (`bb setup show` shows a truncated fingerprint). There is no daemon to start —
-  the MCP server runs over stdio for as long as the host keeps it open.
-- **WAL needs a writable filesystem.** The database uses SQLite WAL mode; it needs a filesystem where
-  `brain.db` and its `-wal`/`-shm` files can be created and renamed. Network filesystems with broken POSIX
-  locking are not a supported data directory.
-- **Headless and SSH.** Indexing and the CLI work without a display or TTY. Live progress is a redrawing
-  line on a TTY and rate-limited milestone lines in a pipe/log (with ETA), so `ssh host bb index … | tee`
-  stays readable.
-- **CPU and memory.** The parse pool uses `min(cpus - 1, 12)` workers; one run per project is enough.
-  `bb index --concurrency <n>` (1–64) or `BB_INDEX_CONCURRENCY` pins the worker count for a machine where
-  you want to leave headroom. Memory scales with the worker count and file size; very large files are
-  capped by the discovery rules described in [`docs/indexing/discovery-matrix.md`](docs/indexing/discovery-matrix.md).
-- **Updating and removing.**
-  - npm install: `npm install -g @backbencher/brain@latest`; `bb upgrade` tells you whether a newer release
-    exists and prints the exact command, but deliberately does not replace its own files;
-  - installer scripts: re-run the installer (or prefix `VERSION=…` to pin);
-  - remove the program with `npm rm -g backbencher-brain` (or delete the release binary); remove `~/.bb`
-    (or your `BB_DATA_DIR`) to delete every index and the embedding config.
-- **WSL.** Use the Linux installer inside the WSL distribution; the index lives on the Linux filesystem, so
-  index projects from inside the distro rather than across `/mnt/c` when you care about speed.
-
----
-
-## CLI
-
-```bash
-bb --help                 # every command
-bb <command> --help       # per-command options
-bb help <command>         # same, via the help command
+```
+source ──▶ Tree-sitter AST (WASM) ──▶ per-project SQLite index ──▶ answers
+                                        │
+              bb CLI · MCP server · LSP server · library
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `bb index [dir]` | Build/refresh the index (modes: full, `--changed`, `--resume`, `--post`, `--skip-post-processing`, `--file`, `--exclude`, `--concurrency`, `--force`) |
-| `bb search [query]` | Search the index: modes `symbols` (default), `content`, `symbol`, `file` |
-| `bb stats [dir]` | Counts only (files/symbols/relationships/embeddings) and the database path |
-| `bb status [dir]` | In-flight/last-run state and per-phase timings (discovery, parse, db flush) |
-| `bb health [dir]` | Index health and file freshness |
-| `bb projects` | Every indexed project: DB path, size, counts, last index (`--remove <id>`, `--force`) |
-| `bb setup` | Interactive embedding-provider setup (key validated before saving, written `0600`) |
-| `bb setup show` | Print effective embedding config (key as truncated fingerprint only, never the full key) |
-| `bb doctor [--dir] [--fix]` | Read-only diagnosis of embedding setup and index consistency (`--fix` repairs config permissions only) |
-| `bb upgrade` | Report whether a newer `bb` is published and print the install command |
-| `bb onboard [dir]` | Write the generated bb-tools section into `<dir>/AGENTS.md` |
-| `bb tool <name> --args '<json>'` | Run one public tool with JSON arguments (the MCP surface, scriptable) |
-| `bb mcp [--dir]` | Start the MCP server over stdio |
-| `bb version` | Print the version (same as `bb -v` / `bb --version`) |
-| `bb -v` / `bb version` | Print the version (same as `bb --version`) |
+### Parsing and analysis
 
-Global flags: `--verbose` (debug logs, per-file worker/WASM lines), `--quiet` (warnings/errors only).
-A mistyped command suggests the closest real one and points to `bb --help`. `bb <command> --help` is
-authoritative for that command's options; `bb help <command>` is the same. `bb docter` suggests `doctor`).
-The full manual ships with npm installs and is available as `man bb` after `npm install -g @backbencher/brain`.
+- **Tree-sitter WASM** grammars are vendored and pinned by digest.
+- **50 language analyzers** emit the 14 relationship kinds and the per-symbol
+  facts; the router accepts 53 language names and folds a few aliases
+  (`tsx`, `sass`, `terraform`) onto existing analyzers.
+- A **worker pool** (forked processes) parses files in parallel; the parent
+  owns SQLite. Concurrency defaults to `min(cpus − 1, 12)` and is capped at 64.
+- Discovery honours `.gitignore` and `.bbignore`, skips heavy directories, and
+  applies size tiers (full AST up to 1 MB, structural fallback up to 5 MB,
+  larger files skipped and declared).
 
-Example outputs are honest by construction: `bb status` shows the actual per-phase timings, `bb health`
-reports a *sample* for freshness (and says so), and a run that stored fewer files than it discovered
-reports the index as incomplete rather than exit 0 in silence.
+### Indexing
 
-### Help and manual
+A full index runs post-processing in phases: relationship resolution, cross-
+language bridging, enrichment (role, layer, criticality, frequency, framework
+and test signals, stamped `inferredAt`), gravity scoring, security leads,
+project health, integrity, embedding vector blobs, import lane, FTS5 content
+index and planner `ANALYZE`. A failed phase marks the index `partial` rather
+than silently claiming completeness.
 
-`bb <command> --help` shows that command's options. `bb help <command>` is the same.
-The full manual ships with npm installs and is available as `man bb` after `npm install -g @backbencher/brain`.
+Incremental runs (`--changed`, `--resume`, `--file`) use a **bounded pass**:
+an in-edge snapshot repairs edges that pointed into changed files, and
+resolution, enrichment and gravity are scoped to the touched symbols. A
+delete-only run purges the removed file's rows and re-resolves its edges.
 
-### Fingerprint-only and permissions-only claims (M32)
+### Evidence and freshness
 
-`bb setup show` prints the key as its last-4 fingerprint only, never the full key.
-`bb doctor --fix` mutates exactly one thing: file permissions of embedding config files to `0600`.
+- Every relationship has an **evidence tier**:
+  `structural`, `import_based`, `usage_contextual`, `reference_qualified`,
+  `inferred` — plus a declared `unknown` when a symbol has no rows. A row
+  whose binding is name-only or whose bridge mechanism is name resolution is
+  forced to `inferred`; a `structural` edge needs confidence at least `0.7`.
+- Every stored row also carries its **`metadata.bindingBasis`** (qualified,
+  same-file, bare name, suffix) and a generated `binding_quality` column, so
+  "which occurrence is this edge from" is auditable.
+- **Freshness** is a SHA-256 of the file contents (16 hex chars) with an
+  mtime+size fast path. Statuses are `fresh`, `stale`, `missing`, with the
+  reason recorded. Reads can auto-refresh stale files within a declared
+  budget (25 files, 2 MiB, 15 s) and say when they did — or why they declined.
+- **Declared bounds**: caps on rows, depth, edges, scans and wall-clock
+  budgets are reported (`truncated`, `truncationReason`, `nextOffset`,
+  `declaredAbsent`, `payloadBytes`) instead of being silently applied. A
+  metric the engine could not compute is reported as unavailable, not as 0.
 
-key as last-4 fingerprint only, never the full key
+### Embeddings and search
 
----
+- Embeddings come from an **OpenAI-compatible provider** you configure;
+  there is no local embedding model in the product (the old 50-dimension
+  word-vector fallback covered 0.17 % of an index while presenting itself as
+  semantic search, so it was removed and keyword answers are now labelled as
+  keyword answers).
+- Providers and precedence: `BB_EMBEDDING_BASE_URL` / `_API_KEY` / `_MODEL`
+  env vars, then `BB_CONFIG_FILE`, then `./bb.json`, then
+  `~/.bb/config.json` (written `0600` by `bb setup`).
 
-## MCP server and agent hosts
+  - `bb setup` validates the key before saving it and **prompts only once**,
+    remembering a skip (the `set` prompt never repeats once answered).
+  - `bb setup show` prints the effective configuration with the key as a
+    fingerprint (last-4 of the key; the key itself is never printed).
+
+The key rule: `bb setup show` prints the key as a
+last-4
+fingerprint only — never the full key.
+  - `bb doctor --fix` **mutates exactly one thing** — it repairs config file
+    permissions back to `0600`; it never rewrites your key.
+
+  See EMBEDDINGS.md for the provider list, precedence rules and `--force` behaviour.
+- Vectors are model-labelled and stored as float32 blobs; `bb_ask` never compares across vector spaces.
+  A model change leaves old vectors in their own space; run `bb index --force` after adding a model
+  to re-embed the whole project in the new space (`bb index` alone re-embeds only missing symbols).
+- `bb_ask` probes in order: index state, exact aggregates, exact-name match,
+  semantic vector search, lexical fallback. It reports which route answered
+  and why, and returns `similarity: null` when no similarity was computed.
+- Content search uses a persistent FTS5 trigram index
+  (`brain_symbol_content_fts`); if FTS5 is unavailable the search falls back
+  to SQL over name, qualified name, docstring and stored body.
+
+## The MCP server and agent hosts
 
 Start the server for a project:
 
@@ -359,7 +375,7 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
-VS Code workspace (`<project>/.vscode/mcp.json`):
+VS Code (`.vscode/mcp.json`):
 
 ```json
 {
@@ -367,232 +383,298 @@ VS Code workspace (`<project>/.vscode/mcp.json`):
     "bb-brain": {
       "type": "stdio",
       "command": "bb",
-      "cwd": "${workspaceFolder}",
-      "args": ["mcp", "--dir", "${workspaceFolder}"],
-      "env": { "BB_DATA_DIR": "${workspaceFolder}/.bb-data" }
+      "args": ["mcp", "--dir", "${workspaceFolder}"]
     }
   }
 }
 ```
 
-When the CLI is installed globally, `command` is just `bb`. From a source checkout, use the absolute path
-to `bin/bb` (Node) or `bun run src/mcp/server.ts` (Bun) — see the
-[MCP, CLI and Indexer Guide](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/MCP_CLI_INDEXER_GUIDE.md) for host setup for Claude Code, Cursor, Zed and
-opencode, plus the stdout-safety and stdio lifecycle rules.
-
-`bb onboard <project>` writes a generated “use the bb tools” section into that project's `AGENTS.md` so an
-agent host discovers the tools without being told. The section is generated from the registry (it cannot
-name a tool that does not exist) and is idempotent.
+`bb onboard <project>` writes a generated "use the bb tools" section into that
+project's `AGENTS.md` so an agent host discovers the tools without being told.
+The section is generated from the registry (it cannot name a tool that does
+not exist), and is idempotent. `bb onboard --check` reports drift and exits
+non-zero.
 
 ### The sixteen public tools
 
-`bb_search`, `bb_ask`, `bb_analyze`, `bb_patterns`, `bb_security`, `bb_doc`, `bb_visualize`, `bb_migrate`,
-`bb_edit`, `bb_health`, `bb_index`, `bb_graph`, `bb_impact`, `bb_cross_language`, `bb_annotate`,
-`bb_annotations`.
+| Tool | Answer it gives | Mutates |
+| --- | --- | --- |
+| `bb_search` | find a symbol, exact source, or a file — `symbols` / `content` / `symbol` / `file` | no |
+| `bb_ask` | question-answering with evidence: aggregates, exact name, semantic, lexical fallback | no |
+| `bb_graph` | callers/callees for a symbol, depth-bounded, with per-edge evidence tier | no |
+| `bb_impact` | what breaks if a symbol changes — reverse dependencies with a declared budget | no |
+| `bb_cross_language` | stored cross-language facts for a symbol (candidate vs evidenced) | no |
+| `bb_analyze` | typed modes: `dependencies`, `stats`, `complexity`, `test_mapping`, `test_gaps`, `test_impact`, `test_quality` | no |
+| `bb_patterns` | dead code, orphans, framework and anti-pattern findings | no |
+| `bb_security` | lexical source→sink leads (a lead generator, not a vulnerability scanner) | no |
+| `bb_doc` | cited documentation for a symbol/file/module/feature/api, markdown or json | no |
+| `bb_visualize` | dependency/architecture graph — text, json or self-contained html | no |
+| `bb_migrate` | a cross-language migration plan with ordering and unsupported mappings | no |
+| `bb_health` | is the index complete, fresh and healthy — three-state verdict | `refresh` / `force` only |
+| `bb_index` | reindex a file or directory | **yes** |
+| `bb_edit` | change source: write, update, insert, delete, refactor, batch — preview, validate, rollback, reindex | **yes** |
+| `bb_annotate` | write an agent-authored note on a symbol | **yes** |
+| `bb_annotations` | read notes back — all, or one symbol's | no |
 
-Read tools answer from the index and declare staleness; `bb_edit` is the only advertised mutation surface
-and confines itself to the project, validates ASTs, writes atomically and reindexes. Key
-[`docs/data/public-tools.json`](docs/data/public-tools.json) is the machine-readable contract (schemas,
-defaults, examples, returns, errors, limitations, performance, safety and evidence guidance); the generated
-human reference is [`docs/tools/`](docs/tools/). `bb --help` lists exactly these sixteen; the legacy tool
-names retired before the first public release are documented in
-[MCP_TOOL_MIGRATION.md](https://github.com/backbencher-hq/backbencher-brain/blob/main/archive/docs-pre-consolidation/MCP_TOOL_MIGRATION.md).
+Key [`docs/data/public-tools.json`](docs/data/public-tools.json) is the
+machine-readable contract (schemas, defaults, examples, returns, errors,
+limitations, performance, safety and evidence guidance); the generated human
+reference is [`docs/tools/`](docs/tools/). `bb --help` lists exactly these
+sixteen; legacy tool names retired before the first public release are
+documented in `MCP_TOOL_MIGRATION.md` in the archive.
 
----
+A closed form of the answer contract, shared by all read tools: a freshness
+envelope `{fresh, stale, missing, staleRatio, mode, remediation}` (remediation
+empty when fresh, otherwise naming the reindex command), a payload bound with
+`truncated`/`truncationReason`, and a `project` provenance stamp. Read
+handlers auto-refresh stale files within budget; they never silently hide a
+missing fact.
+
+## The CLI
+
+```bash
+bb --help                 # every command
+bb <command> --help       # per-command options
+bb help <command>         # same, via the help command
+```
+
+| Command | Purpose |
+| --- | --- |
+| `bb index [dir]` | Build/refresh the index (`--changed`, `--resume`, `--post`, `--skip-post-processing`, `--file`, `--exclude`, `--concurrency`, `--force`) |
+| `bb search [query]` | Search the index: modes `symbols` (default), `content`, `symbol`, `file` |
+| `bb stats [dir]` | Counts only (files/symbols/relationships/embeddings) and the database path |
+| `bb status [dir]` | In-flight/last-run state and per-phase timings |
+| `bb health [dir]` | Index health and file freshness |
+| `bb projects` | Every indexed project: DB path, size, counts, last index (`--remove <id>`, `--force`) |
+| `bb setup` | Interactive embedding-provider setup (key validated before saving, written `0600`) |
+| `bb setup show` | Print effective embedding config (key reduced to a last-4 fingerprint) |
+| `bb doctor [--dir] [--fix]` | Read-only diagnosis of embedding setup and index consistency (`--fix` mutates exactly one thing: config permissions to `0600`) |
+| `bb upgrade` | Report whether a newer `bb` is published and print the install command |
+| `bb onboard [dir]` | Write the generated bb-tools section into `<dir>/AGENTS.md` |
+| `bb tool <name> --args '<json>'` | Run one public tool with JSON arguments (the MCP surface, scriptable) |
+| `bb mcp [--dir]` | Start the MCP server over stdio |
+| `bb prune [--apply]` | Remove dead columns that a legacy index still carries (dry by default) |
+| `bb -v` / `bb version` | Print the version (same as `bb --version`) |
+
+### Help and manual
+
+Every command has its own help, the CLI suggests the closest command on a
+typo, and a manual page ships with the npm package:
+
+- `bb --help` lists every command; `bb <command> --help` shows that command's
+  options; `bb help <command>` does the same through the help command.
+- A mistyped command suggests the closest real one (`bb docter` suggests `doctor`).
+- Installed with npm (`npm install -g @backbencher/brain`), the full manual is
+  available as `man bb`. The same content is in
+  [`docs/MCP_CLI_INDEXER_GUIDE.md`](docs/MCP_CLI_INDEXER_GUIDE.md) and the shipped `man bb` page.
+
+Global flags: `--verbose` (debug logs) and `--quiet` (warnings/errors only). The
+full manual ships with npm installs and is available as `man bb` after
+`npm install -g @backbencher/brain`.
 
 ## Embedding providers (optional)
 
-`bb` indexes without any provider; embeddings power `bb_ask`'s semantic ranking and nothing else. `bb_search` is lexical by design — it has no semantic mode, and no documentation should claim one.
-When you want them:
+`bb` indexes without any provider; embeddings power `bb_ask`'s semantic ranking
+and nothing else. When you want them:
 
-- **`bb setup`** opens an interactive wizard: it validates the key against the provider, then writes
-  the config with mode `0600`. The wizard prompts only once per provider and can be re-run any time.
-- **`bb setup show`** prints the effective configuration and where each value came from, with the key
-reduced to its last-4
-fingerprint only — never the full key.
-- **`bb doctor`** is read-only diagnosis of the embedding setup and index consistency; `bb doctor --fix`
-  mutates exactly one thing: config file permissions back to `0600`.
+- **`bb setup`** opens an interactive wizard: it validates the key against the
+  provider, then writes the config with mode `0600`.
+- **`bb setup show`** prints the effective configuration and where each value
+  came from, with the key reduced to its last-4 fingerprint.
+- **`bb doctor`** is read-only diagnosis of the embedding setup and index
+  consistency; `bb doctor --fix` mutates exactly one thing: config file
+  permissions back to `0600`.
 
-Vectors are model-labeled and the ask path never compares across vector spaces: after adding a model,
-run `bb index --force` to re-embed, or those rows are reported as not searchable instead of being
-silently mixed. See EMBEDDINGS.md for the full provider list, precedence rules (env > `~/.bb/config.json`
-> `bb.json`) and the `--force` behaviour.
-
-## Language support
-
-**50 languages**, all in discovery, parsing, relationship extraction and the cross-language
-graph. Every one of the 14 relationship types is implemented or ruled inapplicable per lane,
-and each lane's residuals are published — see the
-[closure matrix](validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md):
-
-Bash, C, C#, C++, Clean, Clojure, CSS, Dart, Elixir, Erlang, F#, Go, GraphQL, Groovy, Haskell, HCL, HTML,
-Java, JavaScript, JSON, Julia, Kotlin, Lua, Make, Markdown, MATLAB, Nim, Objective-C, Perl, PHP, PowerShell,
-Protobuf, Python, R, Ruby, Rust, Scala, SCSS, Solidity, SQL, Svelte, Swift, TOML, TypeScript, VB, VBA,
-Vue, XML, YAML, Zig.
-
-Each **analyzer** has exactly one canonical documentation page —
-[`docs/analyzers/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/analyzers/README.md) indexes all fifty —
-covering its symbol contract, relationship ontology, supported/unsupported constructs, regex inventory,
-complexity envelope, differential ground truth, corpus validation, mutation evidence and declared
-limitations. That page is measured by `script/m14/verify-analyzer-docs.ts`; the implementation for
-`<name>` is `src/ast/real-<name>-analyzer.ts` (`make` lives in `real-makefile-analyzer.ts`).
-
-## Analyzer certification (second lanes)
-
-Beyond the fifty shipped analyzers, ten second-lane analyzers have been worked against a
-seven-criterion certification standard. **Seven are certified DONE (7 of 7): protobuf, lua,
-graphql, clojure, php, scala and erlang.** julia, solidity and objective-c are 6 of 7 — the
-criteria they do not meet are named in the table. The criteria:
-
-1. **Contract closes on a lead re-run** — `denominator.ts` exits 0: the resolution buckets sum and both arms agree.
-2. **Coverage printed, every excluded file reasoned** — both the RAW and net-of-external ratios on one line; every external row carries an `externalReason`, every `by_design` row a `bindingPolicy`.
-3. **UNEXPLAINED = 0, or every remaining row named** — each gap row has a name and a mechanism to a file.
-4. **Wrong-rate on ≥500 decided rows, with the falsification triad** — a measured wrong-rate plus the registry's three falsification arms (plant-target repoint, plant-text blank evidence, control-open clean re-read); an oracle's measurement strata alone are not the triad (LEDGER D11/D12/D21).
-5. **No regex added** — the fix adds no regex construct (`no-regex-gate.sh`), counting lane helpers (D23).
-6. **A mutant fails when the fix is reverted** — the falsifier is observed RED on revert, GREEN on restore.
-7. **Docs match the code** — `docs/analyzers/<lang>.md` carries the measured state, not an earlier claim.
-
-| analyzer | criteria met | audit |
-|---|---|---|
-| protobuf | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/protobuf/DONE-AUDIT.md) |
-| graphql | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/graphql/DONE-AUDIT.md) |
-| solidity | 6 of 7 — criterion 2 NOT MET (1,141 of 1,285 external rows unreasoned; 68 naming a project-declared target) | [DONE-AUDIT.md](validation/second-lanes/solidity/DONE-AUDIT.md) |
-| lua | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/lua/DONE-AUDIT.md) |
-| php | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/php/DONE-AUDIT.md) |
-| clojure | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/clojure/DONE-AUDIT.md) |
-| erlang | 7 of 7 | [DONE-AUDIT.md](validation/second-lanes/erlang/DONE-AUDIT.md) |
-| scala | 7 of 7 — criterion 4 MET (16,367 decided / 1,586 wrong / 9.690% + D12 triad PASS); 182 wrongly bound rows remain open defect 4 | [DONE-AUDIT.md](validation/second-lanes/scala/DONE-AUDIT.md) |
-| julia | 6 of 7 — criterion 3 NOT MET (7,855 unexplained); criterion 4 MET via D26 triad | [DONE-AUDIT.md](validation/second-lanes/julia/DONE-AUDIT.md) |
-| objective-c | 6 of 7 — criterion 4 NOT MET (clang header oracle covers one edge class, no per-row verdict, reads no store) | [DONE-AUDIT.md](validation/second-lanes/objective-c/DONE-AUDIT.md) |
-
-Where a contributor should start: most of the remaining shortfall is **not** analyzer work. The
-shared indexer passes carry six defects (plus 4b) proven across six documents, each with its own
-falsifier — see [PROPOSAL-indexer-plumbing.md](docs/second-lanes/PROPOSAL-indexer-plumbing.md) for
-the per-defect files and row counts and
-[APPLY-ALL-README.md](docs/second-lanes/APPLY-ALL-README.md) for the one consolidated patch
-(`docs/second-lanes/APPLY-ALL-indexer-plumbing.patch`, **not applied**). Defect 2 is one call and
-unlocks clojure's qualified calls; defect 4b moves ~5,475 erlang rows. The narrative history is
-[LEDGER.md](docs/second-lanes/LEDGER.md) §1.50–§1.76; the store-vs-corpus cross-check is
-[REGRESSION-AUDIT.md](validation/second-lanes/REGRESSION-AUDIT.md).
-
-**This table is an index, not the authority.** The **per-lane `DONE-AUDIT.md` is the
-authority**, not this README; where this table and an audit disagree, the audit wins. The full
-per-criterion grid is [`docs/second-lanes/DONE-AUDIT.md`](docs/second-lanes/DONE-AUDIT.md), with
-the short index in [`docs/second-lanes/INDEX.md`](docs/second-lanes/INDEX.md).
+See [EMBEDDINGS.md](EMBEDDINGS.md) for the provider list, precedence rules and
+the `--force` behaviour.
 
 ## Editor and IDE
 
-The same index powers an LSP 3.18 server — `dist/lsp/server.js --stdio`, shipped in the npm
-package — and four editor integrations under [`ide/`](https://github.com/backbencher-hq/backbencher-brain/tree/main/ide):
+The same index powers an **LSP 3.18 server** (`dist/lsp/server.js`, shipped in
+the npm package), over stdio, rooted at one workspace (`--dir`).
 
-- **VS Code family** (VS Code, Cursor, Antigravity): the `bb_lsp-vscode` extension (one VSIX)
-  provides hover with evidence tier and staleness, go-to-definition, references, document
-  symbols, workspace symbols and call hierarchy.
-- **Zed**, **Helix** and **JetBrains** (via LSP4IJ): manifests and configuration templates that
-  point the editor at the same server.
+**What the server implements:** `hover`, `definition`, `references`,
+`documentHighlight`, `documentSymbol`, `workspace/symbol`,
+`prepareCallHierarchy` + incoming/outgoing calls, and the private requests
+`bb/graph`, `bb/impact` and `bb/staleness`, plus a server→client `bb/absence`
+notice. Advertisement is gated on registration.
 
-They are complements to your editor's own language servers, by declared design: **no completion,
-no diagnostics, no rename** — navigation, graph and evidence only
-([honesty contract](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/IDE-HONESTY-CONTRACT.md)).
-The server serves **52 languages**, declared in one place —
-[`src/lsp/launch_languages.ts`](src/lsp/launch_languages.ts). A file outside that set receives a
-declared not-indexed answer, never a guess. Three of the 52 ride an existing analyzer rather than
-adding one: TSX is served by the TypeScript analyzer, Sass by the CSS analyzer, and Terraform by the
-HCL analyzer. `.m` is ambiguous between MATLAB and Objective-C and is resolved by content, not by
-extension.
+**What it deliberately does not implement:** completion, diagnostics, rename,
+code actions, and `documentSync`/`did*` handlers — freshness is a filesystem
+watch with a 300 ms debounce. It is single-root by design.
 
-Claim levels are per feature and per editor. The two that matter for reading this table are:
+**Hover** shows the signature and type with provenance, the doc comment, the
+usage count, the `evidence:` tier, connected and usages (the stored call-site
+line when confirmed; otherwise the declaration with an explicit "not the call
+site" caveat, and a count of omitted rows), containment, available actions
+(`Open in graph`, `Impact analysis`, `Call hierarchy`), cross-language facts
+from stored rows only (a name-only binding is labelled `[candidate: …]`), and
+an explicit `⚠ stale` line when the cited file changed.
 
-- **I1 (protocol-verified)** — the feature passes the reference LSP client harness
-  (`script/m24/lsp_harness.ts`) against a seeded fixture index, with positive and negative cases,
-  within the declared latency budget. This is the level every shipped language carries.
-- **I3/I4 (editor- and fork-verified)** — a recorded run in a pinned editor build. I3 is verified for
-  VS Code only (`validation/m26/results/X1.json`, 50/50); Neovim is blocked on a missing binary,
-  and JetBrains, Zed and Helix hold I2 wire-level verification. A level is never inherited: an
-  editor without a pinned run is not claimed. Per-editor status is in
-  [`ide/README.md`](ide/README.md) and [`docs/m27/FORK-CAPABILITY-MATRIX.md`](docs/m27/FORK-CAPABILITY-MATRIX.md).
+**Editors**, from [docs/m27/FORK-CAPABILITY-MATRIX.md](docs/m27/FORK-CAPABILITY-MATRIX.md):
 
-Per-request-ID claim levels are in
-[`docs/m24/TOOL-DOC.md`](docs/m24/TOOL-DOC.md).
+| Editor | How it is wired | Verified level |
+| --- | --- | --- |
+| VS Code, Cursor, Antigravity | Extension `bb_lsp-vscode` (LSP client, graph/hub/impact/status webviews, commands, status bar) | VS Code **I3**, Antigravity **I4** |
+| Neovim | `vim.lsp.start` config (`script/m27/nvim-adapter.md`) | **I3** (headless) |
+| Zed | `ide/zed/bb-lsp` extension | **I2** (config + wire capabilities; editor leg blocked) |
+| Helix | `ide/helix/languages.toml` stanza | **I2** |
+| JetBrains | LSP4IJ template `ide/lsp4ij/bb-lsp/template.json` | **I2** |
+| Cursor extension / Windsurf | — | **blocked** (recorded reasons) |
 
----
+The graph webview is part of the VS Code-family extension; other editors get
+the LSP surface (hover, definition, references, symbols, call hierarchy,
+staleness). MCP and LSP answers come from the same engines and evidence
+tiers; the documented union check proves identical answers on the shared
+fixture.
 
-## Embeddings (optional)
+Claim levels are per feature and per editor, and are never inherited:
 
-The `bb_ask` tool (and semantic search) uses embeddings. With no provider configured, no vectors are
-written and `bb_ask` answers from the full-text index (`brain_symbol_content_fts`, built over every
-indexed symbol) with lexical matches, reporting `similarity` as `null` rather than a number. This is
-the supported **keyword-only** mode, not a degraded install: `bb doctor` reports it as
-`KEYWORD-ONLY mode`, and `bb health` reports the embedding coverage actually present. There is no
-local embedding fallback — the built-in 50-dimension word-vector space was removed because it
-covered 0.17% of symbols while presenting itself as semantic search.
+- **I1 (protocol-verified)** — the feature passes the reference LSP client
+  harness against a seeded fixture index, with positive and negative cases,
+  within the declared latency budget; every shipped language carries this.
+- **I3/I4 (editor- and fork-verified)** — a recorded run in a pinned editor
+  build. I3 is verified for VS Code only (`validation/m26/results/X1.json`, 50/50);
+  Neovim is blocked on a missing binary, and JetBrains, Zed and Helix hold I2
+  wire-level verification. An editor without a pinned run is not claimed.
 
-`bb setup` starts from your API key: it detects the
-provider from the key, lists the embedding models that key can actually use, lets you pick one (or type a
-model id by hand), and validates the selection with one live `/embeddings` call before saving the config
-`0600`. NVIDIA NIM's free, rate-limited tier is the built-in path; OpenRouter currently lists no embedding
-models, so a custom endpoint plus a manual model id is its escape hatch. Skipping is remembered, and
-`bb setup` / `bb setup reset` change or remove the choice later. A model change is reconciled on the next
-`bb index`: stored symbols are re-embedded in place with the new model (no re-parse), and old vectors are
-replaced; `bb index --force` remains the full-rebuild path. Vectors from different models or dimensions are
-never compared. The full guide,
-precedence rules and every `BB_EMBEDDING_*` variable are in [EMBEDDINGS.md](EMBEDDINGS.md) and
-[`docs/indexing/embeddings.md`](docs/indexing/embeddings.md).
+Per-editor status is in [`ide/README.md`](ide/README.md) and
+[`docs/m27/FORK-CAPABILITY-MATRIX.md`](docs/m27/FORK-CAPABILITY-MATRIX.md).
 
-The only network calls the product makes are the embedding provider you configure and the update check in
-`bb upgrade`. Your source code is never uploaded, and there is no telemetry.
+## Language support
 
----
+**50 languages**, all in discovery, parsing, relationship extraction and the
+cross-language graph. Every one of the 14 relationship types is implemented
+or ruled inapplicable per lane, and each lane's residuals are published — see
+the [language × relationship matrix](validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md).
+
+Each **analyzer** has exactly one canonical documentation page —
+[`docs/analyzers/README.md`](docs/analyzers/README.md) indexes all fifty —
+covering its symbol contract, relationship ontology, supported and unsupported
+constructs, regex inventory, complexity envelope, differential ground truth,
+corpus validation, mutation evidence and declared limitations. The
+implementation for `<name>` is `src/ast/real-<name>-analyzer.ts` (`make` lives
+in `real-makefile-analyzer.ts`).
+
+## Data on disk
+
+Everything is a single SQLite database per project — no daemon, no cache
+server:
+
+```text
+<data-dir>/projects/<sha1-of-project-realpath>/brain.db
+<data-dir>/wasm/            # Tree-sitter WASM cache
+<data-dir>/config.json      # optional embedding provider (mode 0600)
+```
+
+The data directory is `~/.bb` by default, or `BB_DATA_DIR` when set (for
+read-only home directories, containers and CI). `bb projects` lists every
+indexed project with its database path, size and counts; `bb projects --remove
+<id>` deletes one; deleting the data directory deletes all indexes and the
+embedding config. The database uses SQLite WAL mode and needs a writable
+filesystem with working POSIX locking.
+
+The main tables are `brain_file`, `brain_symbol`, `brain_relationship`,
+`brain_import`, `brain_index_status`, `brain_project_health`,
+`brain_security_flow`, `brain_semantic_embedding`, `brain_annotation`,
+`brain_project_meta` and the `brain_analysis_*` run/finding/occurrence tables;
+content search lives in the FTS5 trigram table `brain_symbol_content_fts`.
+
+## Linux notes
+
+- **Where data lives.** `~/.bb/projects/<sha1-of-realpath>/brain.db`, with the
+  WASM parser cache under `~/.bb/wasm`.
+- **Read-only home, containers, CI.** `BB_DATA_DIR` relocates the whole data
+  directory:
+
+  ```bash
+  BB_DATA_DIR=/abs/project/.bb-data bb index /abs/project
+  BB_DATA_DIR=/abs/project/.bb-data bb mcp --dir /abs/project
+  ```
+
+- **No root, no service.** Everything runs as your user. Config written by
+  `bb setup` is `0600`; API keys are never printed in full.
+- **Headless and SSH.** Indexing and the CLI work without a display or TTY.
+- **CPU and memory.** The parse pool uses `min(cpus - 1, 12)` workers;
+  `bb index --concurrency <n>` (1–64) or `BB_INDEX_CONCURRENCY` pins the
+  worker count. Very large files are capped by the discovery rules in
+  [`docs/indexing/discovery-matrix.md`](docs/indexing/discovery-matrix.md).
+- **Updating and removing.** `npm install -g @backbencher/brain@latest`;
+  re-run installers to update; `npm rm -g backbencher-brain` (or delete the
+  release binary) to remove the program; delete `~/.bb` (or your
+  `BB_DATA_DIR`) to delete every index.
+- **WSL.** Use the Linux installer inside the distribution; keep the index on
+  the Linux filesystem rather than across `/mnt/c` when speed matters.
+
+## Verification
+
+The repository proves its claims with an executable gate corpus rather than
+prose. `npm run verify` is a tiered, read-only, parallel run over the gate
+registry (`script/verify/gates.json`, 383 gates):
+
+```bash
+npm run build
+npm test                  # engine + schema + registry + public surface + xl + orphans
+npm run docs:verify       # generated tool docs and documentation truth
+npm run verify:pr         # the fast PR/CI bar (35 gates)
+npm run verify            # deep product-truth tier (273 gates, read-only)
+npm run verify:release    # full release audit: + governance, closure, evidence
+npm run verify:corpus     # corpus-dependent gates (needs external checkouts)
+npm run evidence:update   # the single evidence writer
+```
+
+Every verification run snapshots `validation/` first and restores any file a
+gate wrote, so a run never dirties the tree; evidence is written only through
+`npm run evidence:update`. Freshness of evidence is a content fingerprint over
+a gate's declared inputs, not the commit it was written at, so unrelated
+commits do not invalidate records and a changed input does.
+
+Documentation numbers are enforced rather than remembered: the indexing pages
+are gated against `src/`, each tool reference is generated from the registry,
+each analyzer page is measured against its template, and
+`script/m14/verify-doc-truth-emissions.ts` fails when an analyzer page
+contradicts the relationships the analyzer emits.
 
 ## Documentation map
 
 | Document | Read it for |
 | --- | --- |
-| [`docs/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/README.md) | the documentation index (start here if not sure) |
+| [`docs/README.md`](docs/README.md) | the documentation index (start here if not sure) |
 | [`docs/indexing/README.md`](docs/indexing/README.md) | the flag matrix, what each indexing mode does, how to read a run's report |
 | [`docs/indexing/resume.md`](docs/indexing/resume.md) | interrupt/checkpoint/resume and the `skipped-unchanged` trap |
 | [`docs/indexing/performance.md`](docs/indexing/performance.md) | measured timings, why a big repo takes time, what is **not** measured |
 | [`docs/indexing/troubleshooting.md`](docs/indexing/troubleshooting.md) | worker-pool failures and other common errors |
 | [`docs/indexing/environment-variables.md`](docs/indexing/environment-variables.md) | every `BB_*` variable and whether it is a user knob |
-| [`docs/indexing/discovery-matrix.md`](docs/indexing/discovery-matrix.md) | exactly what is scanned (and what is not), case by case |
-| [`docs/ARCHITECTURE.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/ARCHITECTURE.md) | module layout, evidence and mutation contracts |
-| [`docs/GRAPH_ENGINE.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/GRAPH_ENGINE.md) | what each relationship edge means and how it is resolved |
+| [`docs/indexing/discovery-matrix.md`](docs/indexing/discovery-matrix.md) | exactly what is scanned (and what is not) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | module layout, evidence and mutation contracts |
+| [`docs/GRAPH_ENGINE.md`](docs/GRAPH_ENGINE.md) | what each relationship edge means and how it is resolved |
+| [`validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md`](validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md) | the 14 relationship types × 50 language lanes matrix |
 | [`docs/tools/`](docs/tools/) | the generated per-tool reference (schemas, examples, errors, limits) |
-| [`docs/analyzers/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/analyzers/README.md) | the 50 analyzer pages |
-| [`docs/MCP_CLI_INDEXER_GUIDE.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/MCP_CLI_INDEXER_GUIDE.md) | the end-to-end operational lifecycle (CLI/MCP parity, host setup, evidence semantics) |
+| [`docs/analyzers/README.md`](docs/analyzers/README.md) | the 50 analyzer pages |
+| [`docs/MCP_CLI_INDEXER_GUIDE.md`](docs/MCP_CLI_INDEXER_GUIDE.md) | the end-to-end operational lifecycle (CLI/MCP parity, host setup, evidence semantics) |
+| [`docs/m27/FORK-CAPABILITY-MATRIX.md`](docs/m27/FORK-CAPABILITY-MATRIX.md) | which editors are wired and at what verified level |
+| [`ide/README.md`](ide/README.md) | editor integration layout |
 | [`EMBEDDINGS.md`](EMBEDDINGS.md) | the shipped embedding setup guide |
 | [`CHANGELOG.md`](CHANGELOG.md) | release history and removed aliases |
 | `man bb` | the CLI manual, installed with the npm package |
 
 ---
 
-## Architecture and verification
+## Architecture and verification (contributors)
 
-`src/ast/` parses languages into the evidence substrate; `src/storage/` persists canonical `brain_*` tables
-in a per-project SQLite database; `src/intelligence/` contains the search, semantic, graph, analysis,
-pattern, security, documentation, visualization, migration, edit and health engines; `src/mcp/` and
-`src/cli/` are thin adapters over the same registry and handlers. Read-only tools never refresh implicitly.
-`bb_edit` is the only advertised mutation surface. See [ARCHITECTURE.md](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/ARCHITECTURE.md).
+`src/ast/` parses languages into the evidence substrate; `src/brain/` persists
+the canonical `brain_*` tables in a per-project SQLite database; `src/intelligence/`
+contains the search, semantic, graph, analysis, pattern, security,
+documentation, visualization, migration, edit and health engines; `src/mcp/`
+and `src/cli/` are thin adapters over the same registry and handlers. Read-only
+tools never refresh implicitly; `bb_edit` is the only advertised mutation
+surface. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-The engine and indexer suites run under both runtimes — Node (compiled `dist/`, better-sqlite3) and Bun
-(`src/`, `bun:sqlite`):
-
-```bash
-npm run build
-npx tsx script/verify-engine.ts       # parser surface
-npx tsx script/verify-index.ts        # indexer, store, resume, health
-npx tsx script/verify-embed.ts        # embeddings
-npx tsx script/verify-cli-surface.ts  # CLI surface
-npm test                              # engine + schema + tool registry + public surface
-npm run docs:verify                   # generated tool docs and documentation truth
-npm run verify                        # deep product-truth tier (read-only, parallel)
-npm run verify:pr                     # the fast PR/CI bar (35 gates)
-```
-
-Documentation numbers are enforced rather than remembered: the indexing pages are gated against `src/`,
-the per-tool references are generated from the registry, each analyzer page is measured against its
-template, and `script/m14/verify-doc-truth-emissions.ts` fails when an analyzer page contradicts the
-analyzer's emitted relationships.
+The engine and indexer suites run under both runtimes — Node (compiled
+`dist/`, better-sqlite3) and Bun (`src/`, `bun:sqlite`). The verification
+entry points are listed under [Verification](#verification) above; the gate
+registry is `script/verify/gates.json` and the runner is
+`script/verify/run.ts`.
 
 ---
 
