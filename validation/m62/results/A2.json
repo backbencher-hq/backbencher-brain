@@ -2,18 +2,18 @@
   "issue": "M62.A2",
   "code": "A2",
   "milestone": "M62",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 33,
-  "passed": 30,
-  "failed": 3,
+  "passed": 33,
+  "failed": 0,
   "realFailed": 0,
   "negativeCases": 8,
   "mutantsCaught": 8,
   "mutantsTotal": 8,
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "f65ada1c407306e9155bc298c838d184bcd8d956",
   "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-12-21T09:02:43.621Z",
+  "generatedAt": "2026-12-24T01:16:30.530Z",
   "schemaVersion": 1,
   "laws": [
     "P1 engine-derives-address",
@@ -431,12 +431,12 @@
     "5 of the 73 relationships the fixture index wrote had a dangling source symbol (the indexer's own warning) and are therefore absent from the source-side table; they are counted here rather than silently dropped.",
     "Rows whose source file is not in the fixture (none at this commit) would have no line-count bound for P8c and are excluded from the out-of-file count rather than assumed in range."
   ],
+  "inputFingerprint": "12093943bdaaf6f9a774a892eed623aa355a9dfc87197806ea3f0207cd86a81e",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 423,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:55.463Z",
-    "contentSha256": "6ddae89d62980828420578c6a3d7ccfa7e2b0597ff598ea5523cda6a38b17c33"
-  },
-  "inputFingerprint": "09d87ff22da69d3866de2fe3fc7a1593bf324ffc1f7f305ad9823f7e17edea5b",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 423
+    "sealedAt": "2026-12-24T01:16:30.530Z",
+    "contentSha256": "2d876996f970f08c70a953b29389ccc60098ae8c6494a2fb2e3d31112da4b176"
+  }
 }
