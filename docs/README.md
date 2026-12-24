@@ -89,7 +89,7 @@ the tool pages under [`docs/tools/`](./tools/) so readers can migrate off them.
 
 `npm run docs:verify` regenerates the artifact set and fails on drift. `man bb` ships with the package and
 points at these directories, so an installed user has the same reference. There are no hidden tools or aliases:
-the `0.3.0` release removed them, and `bb --help` lists exactly these sixteen.
+the pre-public `0.3.0` build removed them, and `bb --help` lists exactly these sixteen.
 
 Ownership and scope for future changes is tracked in the private ownership ledger; the public
 contract for each tool is its page under `docs/tools/`.
