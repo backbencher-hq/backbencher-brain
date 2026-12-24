@@ -5,6 +5,106 @@
 A verification-infrastructure release. The product surface is unchanged; what changed is how the
 repository proves its own claims — and it is now provable on a clean clone.
 
+### Analyzer lanes: Julia, Solidity, Vue, Svelte audited against the store
+
+Wave 4 closed the four new lanes against the M14 second-lane standard, each with its own
+falsification triad, mutant evidence and a page that matches what the analyzer emits:
+
+- **Julia** — the Base/Core extension leaf fix (a qualified call resolves its leaf, not the
+  qualified path), the runtime-vocabulary provenance regenerator, and a store oracle whose D12
+  triad passes (17,648 decided / 103 wrong / 0.58 %). Criterion 3 is recorded as NOT MET with the
+  7,855 unexplained rows named; the page says so rather than hiding it.
+- **Solidity** — the indexed arm is production (calls resolve 5,077, not 4,561), the declaration
+  surface counted both sides; criterion 5's "0 regex added" was corrected, and the six helper
+  regex literals were replaced with character scans so the census can see them.
+- **Vue** — the renders fabrication class fixed (PascalCase builtins were counted as component
+  renders), the 15-value three-way verdict published, the JSD53 project-specifier spelling
+  survives the SFC seam, two oracle defects repaired.
+- **Svelte** — `renders` fabricated 119 markup elements as components; the fix uses the
+  compiler's own node rule, with the evidence mutant and whole-population closure.
+- **Objective-C** — a self-contradiction in the analyzer, with the fix withdrawn for breaking
+  pinned digests (recorded as such).
+- The lane index in `docs/second-lanes/` now states the per-lane statuses as measured
+  (7 lanes 7/7; julia, solidity, objective-c 6/7 with the missing criterion named).
+
+### Line and address truth (M59/M62)
+
+- `line_number` is 1-based on every edge and every surface; the "one past the last newline"
+  clamp (W1) was fixed across the analyzers.
+- `bb_graph`/`bb_impact` now answer through the bounded `{ summary, data }` envelope and the
+  surfaces were re-pointed to it; the engine's counts publish as lower bounds when a site clip
+  fires, with `depthCapped`/`truncated` named.
+- An address is a stored call-site line or a declared substitute — `kind`, `line`, source and
+  the owning declaration; no surface shows a position it does not know.
+
+### Index truth and integrity (the campaign's index fixes)
+
+- A cross-file binding the analyzer proved external is refused; the authoritative pass no longer
+  overwrites a binding it did not make; a deleted file re-resolves its edges instead of leaving
+  the graph permanently degraded.
+- Scope fixes: `script/**/evidence/` is excluded (9,762 symbols), ignored files are purged like
+  deleted ones, external import claims, canonical test layer and `BB_LOG_LEVEL` honoured.
+- Enrichment: the context column had no writer (533,352 rows) and the no-op skip read the wrong
+  side; pattern matching now fires on name segments, not substrings (0.26 % → 0.80 %).
+- Health: the taint check read an archived store and reported an archive's emptiness as the
+  pass state; `analyze` publishes the tooling split (W16) and the health/stats divergences are
+  fixed; `is_documentation`/`is_config_file` and languages/frameworks columns get producers.
+- Bounded indexing (`--changed`/`--resume`/`--file`) is now truly bounded and cannot certify
+  cross-language bindings it did not verify.
+- Deletion now purges a removed file's embeddings with its symbols; a batch refused by the
+  provider counts as progress, not an outage; a run that dies in derived phases can no longer
+  certify `complete`.
+- The `tfidf-v1` pseudo-embedding was removed (its 55,864 rows counted as "semantic" in `bb_ask`
+  answers); the local 50-dim word-vector space was removed earlier in the cycle with every
+  fallback routed to keyword/FTS. The shipped docs now state keyword-only mode as the no-key
+  state.
+
+### Graph, cross-language, patterns
+
+- The transitive include chain resolves (P1/P2) — a translation unit reaches its includes
+  through the files that include them, with the mechanism vocabulary gated.
+- `unknown` is not a language: 473,811 edges marked "unknown" were 1,191 real ones and 472,620
+  fabricated; the endpoint languages are reconstructed from real stored facts.
+- Cross-language wiring is refused with evidence where the persister would clobber the one
+  writer (I4); a file's last line is not one past its last newline.
+- An imported-and-named declaration is no longer orphaned; orphan candidates whose file is a
+  known-partial parse are demoted so the ranking stops putting them on top.
+- The engine's byte-budget callback no longer overwrites the caller total (W20); a bound-cut
+  walk publishes its engine counts as floors.
+
+### Tools surface
+
+- `bb_analyze` keeps the seven modes that no sibling answers (`dependencies`, `stats`,
+  `complexity`, `test_mapping`, `test_gaps`, `test_impact`, `test_quality`); `callers`,
+  `callees`, `trace` and `impact` are retired and refuse by name, pointing at `bb_graph` /
+  `bb_impact` — the refusal is the current `retiredModeRefusal()` contract. `bb_analyze`'s
+  missing-mode message is derived from the live mode list.
+- `bb_health`'s answer now carries the bounded `{ summary, data }` payload and events section;
+  the `bb_patterns`/`bb_security` evidence wording is the live lead semantics (39 lead-tier /
+  0 scan / 14 unsupported of 53 analyzer specs).
+- The tool pages, docs index and generated data were reconciled to the 16-tool surface.
+
+### Documentation and repository hygiene
+
+- `README.md` rewritten for a new reader: what `bb` is and what it is for, the symbol/relationship
+  model, why it beats grep, what it analyses (50 languages, 14 relationship types,
+  cross-language, index, search, embeddings, MCP tools, CLI, IDE/LSP), the declared limits, and
+  the language × relationship matrix (`validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md`).
+- The documentation sweep corrected every stale fact that survived the two-layer model change
+  (local embedding fallback removed, 16 tools, 50 analyzers, 14 relationship kinds, eleven derived
+  phases), marked historical records as historical (skills moved to its own repository,
+  campaign-state superseded, bettercap triage frozen), archived 67 uncited campaign records under
+  `docs/archive/`, and trimmed the docs-inventory baseline. `docs:verify` and the doc inventory
+  are green.
+- Repository root cleaned of scratch: 1,986 unreferenced `script/m14/tmp` probes, 222
+  unreferenced `.artifacts` logs, ~2,300 unreferenced `validation/tools/*/work` files (~255 MB),
+  root scratch and 70 local-only scratch directories; 10 dead verifier scripts removed with the
+  orphan baseline trimmed; 11 unused package aliases removed; the verify chain pruned of
+  duplicate/evidence-only gates (deep tier keeps product truth; evidence/closure/governance and
+  corpus gates live in their own tiers).
+- `npm run verify` runs 273 gates in the deep tier and is green end to end (two consecutive
+  full runs at one commit); `verify:pr` 35/35; CI green on 0.2.5.
+
 ### `npm run verify` is a tiered, parallel orchestrator
 
 The 386-step `&&` shell chain is replaced by `script/verify/run.ts` over a structured gate registry
