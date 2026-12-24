@@ -9,26 +9,63 @@
     ".github/workflows/os-matrix.yml"
   ],
   "triggers": [
-    { "workflow": ".github/workflows/ci.yml", "events": ["push", "pull_request"] },
-    { "workflow": ".github/workflows/verify-deep.yml", "events": ["schedule", "workflow_dispatch"] },
-    { "workflow": ".github/workflows/verify-release.yml", "events": ["push", "workflow_dispatch"] }
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/verify-deep.yml",
+      "events": [
+        "schedule",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/verify-release.yml",
+      "events": [
+        "push",
+        "workflow_dispatch"
+      ]
+    }
   ],
   "jobs": [
     {
       "name": "pr",
       "workflow": ".github/workflows/ci.yml",
-      "runsOn": ["ubuntu-latest"],
-      "nodeVersion": ["20", "22"],
-      "commands": ["npm ci", "npm run typecheck", "npm run build", "npm test", "npm run verify:pr"],
+      "runsOn": [
+        "ubuntu-latest"
+      ],
+      "nodeVersion": [
+        "20",
+        "22"
+      ],
+      "commands": [
+        "npm ci",
+        "npm run typecheck",
+        "npm run build",
+        "npm test",
+        "npm run verify:pr"
+      ],
       "timeoutMinutes": 45,
       "needsFullHistory": true
     },
     {
       "name": "deep",
       "workflow": ".github/workflows/verify-deep.yml",
-      "runsOn": ["ubuntu-latest"],
-      "nodeVersion": ["22"],
-      "commands": ["npm ci", "npm run verify"],
+      "runsOn": [
+        "ubuntu-latest"
+      ],
+      "nodeVersion": [
+        "22"
+      ],
+      "commands": [
+        "oven-sh/setup-bun",
+        "npm ci",
+        "npm run verify"
+      ],
       "timeoutMinutes": 180,
       "needsFullHistory": true,
       "uploadsArtifact": "verify-report"
@@ -36,14 +73,24 @@
     {
       "name": "release",
       "workflow": ".github/workflows/verify-release.yml",
-      "runsOn": ["ubuntu-latest"],
-      "nodeVersion": ["22"],
-      "commands": ["npm ci", "npm run verify:release"],
+      "runsOn": [
+        "ubuntu-latest"
+      ],
+      "nodeVersion": [
+        "22"
+      ],
+      "commands": [
+        "oven-sh/setup-bun",
+        "npm ci",
+        "npm run verify:release"
+      ],
       "timeoutMinutes": 240,
       "needsFullHistory": true
     }
   ],
-  "requiredStatusChecks": ["pr"],
+  "requiredStatusChecks": [
+    "pr"
+  ],
   "forbiddenPatterns": [
     {
       "id": "secret-echo",
@@ -57,12 +104,27 @@
     }
   ],
   "concurrency": [
-    { "workflow": ".github/workflows/ci.yml", "required": true },
-    { "workflow": ".github/workflows/verify-deep.yml", "required": true }
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "required": true
+    },
+    {
+      "workflow": ".github/workflows/verify-deep.yml",
+      "required": true
+    }
   ],
   "permissions": [
-    { "workflow": ".github/workflows/ci.yml", "required": true },
-    { "workflow": ".github/workflows/verify-deep.yml", "required": true },
-    { "workflow": ".github/workflows/verify-release.yml", "required": true }
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "required": true
+    },
+    {
+      "workflow": ".github/workflows/verify-deep.yml",
+      "required": true
+    },
+    {
+      "workflow": ".github/workflows/verify-release.yml",
+      "required": true
+    }
   ]
 }
