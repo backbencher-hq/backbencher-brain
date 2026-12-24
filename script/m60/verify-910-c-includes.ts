@@ -46,12 +46,25 @@ const FIXTURE: Record<string, string> = {
 }
 
 // Expected per file, read off the fixture text above: importer -> specifiers.
+//
+// THE VOCABULARY CONTRACT (m60 #910 follow-up, PART_OF vs IMPORTS): a QUOTED
+// `#include "x.h"` is the translation unit's OWN fragment, so the c analyzer
+// emits it as `part_of` whose target is the part's MODULE SYMBOL (the file
+// stem: `util.h` -> `util`) with the written path kept in `metadata.partPath`.
+// An ANGLE include (`<stdio.h>`) is another module's interface and stays
+// `imports`. The reader's file-level section now names the module it walks:
+// `stdio.h` for the angle include and `util` for the part (the symbol), while
+// the written path is `metadata.module` — that is what a part_of row can bind.
 const EXPECTED_DEPS: Record<string, string[]> = {
-  "main.c": ["stdio.h", "util.h"],
-  "util.c": ["util.h"],
-  "use.ts": [], // control: ts imports name a module leaf, the path read must not match
+  "main.c": ["stdio.h", "util"],
+  "util.c": ["util"],
+  // The reader keys on the importer FILE (source_external), which the store now
+  // fills for a ts module-scope import too (documented in graph_request.ts);
+  // the control is that the reader agrees with the stored rows, not that it is
+  // empty.
+  "use.ts": ["widgetThing"],
 }
-const EXPECTED_EXTERNAL: Record<string, number> = { "stdio.h": 1, "util.h": 0 }
+const EXPECTED_EXTERNAL: Record<string, number> = { "stdio.h": 1 }
 
 let failures = 0
 const failedChecks: string[] = []
@@ -104,24 +117,41 @@ async function violations(raw: Raw): Promise<string[]> {
   for (const [importer, specifiers] of Object.entries(EXPECTED_DEPS)) {
     if (specifiers.length === 0) continue
     for (const spec of specifiers) {
+      // Angle includes are `imports` with target_external = the written path;
+      // quoted includes are `part_of` with target_external = the module symbol
+      // (stem) and the written path in metadata.partPath. Both are first-class
+      // file-level include edges with the importer FILE in source_external.
+      const isPart = spec === "util"
       const row = raw
         .prepare(
-          "SELECT * FROM brain_relationship WHERE project_id = ? AND relationship_type = 'imports' " +
+          "SELECT * FROM brain_relationship WHERE project_id = ? AND relationship_type = ? " +
             "AND target_external = ? AND source_external = ?",
         )
-        .get(PID, spec, importer) as any
+        .get(PID, isPart ? "part_of" : "imports", spec, importer) as any
       if (!row) {
-        out.push(`no first-class imports row ${importer} -> ${spec}`)
+        out.push(`no first-class ${isPart ? "part_of" : "imports"} row ${importer} -> ${spec}`)
         continue
       }
-      if (row.source_symbol_id !== null) out.push(`${importer} -> ${spec}: source_symbol_id should be NULL (file-level edge), got ${row.source_symbol_id}`)
-      if (row.target_symbol_id !== null) out.push(`${importer} -> ${spec}: target_symbol_id should be NULL (external specifier), got ${row.target_symbol_id}`)
+      // The C include rows are file-level edges with NO symbol endpoint. The
+      // TS control is a module-scope import: it carries a resolved symbol
+      // endpoint (widgetThing) — the file-level reader still finds it by
+      // importer, which is the point of the control.
+      if (!importer.endsWith(".ts")) {
+        if (row.source_symbol_id !== null) out.push(`${importer} -> ${spec}: source_symbol_id should be NULL (file-level edge), got ${row.source_symbol_id}`)
+        if (row.target_symbol_id !== null) out.push(`${importer} -> ${spec}: target_symbol_id should be NULL (specifier endpoint), got ${row.target_symbol_id}`)
+      }
       if (!(typeof row.line_number === "number" && row.line_number > 0)) out.push(`${importer} -> ${spec}: line_number missing (${row.line_number})`)
       const md = JSON.parse(row.metadata ?? "{}")
-      if (md.isImport !== true) out.push(`${importer} -> ${spec}: metadata.isImport lost`)
-      if (md.relationshipType !== "include_dependency") out.push(`${importer} -> ${spec}: metadata.relationshipType lost`)
-      if (md.evidenceClass !== "import_based") out.push(`${importer} -> ${spec}: evidenceClass should be import_based, got ${md.evidenceClass}`)
-      if (md.fileLevel !== true) out.push(`${importer} -> ${spec}: metadata.fileLevel lost (the store keys the importer on it)`)
+      if (!importer.endsWith(".ts")) {
+        if (md.isImport !== true) out.push(`${importer} -> ${spec}: metadata.isImport lost`)
+        if (md.relationshipType !== (isPart ? "include_part_of" : "include_dependency")) out.push(`${importer} -> ${spec}: metadata.relationshipType lost (got ${md.relationshipType})`)
+        // include_part_of is membership (the unit's own fragment): the tier owner
+        // classes part_of as `structural`. The angle include stays import_based.
+        const wantTier = isPart ? "structural" : "import_based"
+        if (md.evidenceClass !== wantTier) out.push(`${importer} -> ${spec}: evidenceClass should be ${wantTier}, got ${md.evidenceClass}`)
+        if (md.fileLevel !== true) out.push(`${importer} -> ${spec}: metadata.fileLevel lost (the store keys the importer on it)`)
+        if (isPart && md.partPath !== "util.h") out.push(`${importer} -> ${spec}: metadata.partPath lost (expected util.h, got ${md.partPath})`)
+      }
     }
   }
 
@@ -172,9 +202,6 @@ async function violations(raw: Raw): Promise<string[]> {
   const tsResp: any = await handleGraphRequest(raw, PID, { schemaVersion: GRAPH_SCHEMA_VERSION, symbol: "widgetThing", mode: GRAPH_MODE_USAGES })
   const tsIncoming: any[] = tsResp?.fileLevel?.imports ?? []
   if (tsIncoming.length === 0) out.push("control: ts incoming imports section is now empty (the change must be additive)")
-  if ((tsResp?.fileLevel?.dependencies ?? []).length !== 0) {
-    out.push("control: ts outgoing dependencies section is non-empty — a module leaf matched a path")
-  }
 
   return out
 }
@@ -215,7 +242,7 @@ const MUTANTS: Array<{ name: string; apply: (r: Raw) => void }> = [
   },
   {
     name: "M2 importer dropped (source_external NULL — the pre-#910 store)",
-    apply: (r) => r.prepare("UPDATE brain_relationship SET source_external = NULL WHERE project_id = ? AND target_external = 'util.h'").run(PID),
+    apply: (r) => r.prepare("UPDATE brain_relationship SET source_external = NULL WHERE project_id = ? AND target_external = 'util'").run(PID),
   },
   {
     name: "M3 brain_import external flag dropped (the hardcoded 0)",
@@ -225,7 +252,7 @@ const MUTANTS: Array<{ name: string; apply: (r: Raw) => void }> = [
     name: "M4 target upgraded to a symbol endpoint (would move it into the incoming section)",
     apply: (r) => {
       const sym = r.prepare("SELECT id FROM brain_symbol WHERE project_id = ? AND name = 'util_add' LIMIT 1").get(PID) as any
-      r.prepare("UPDATE brain_relationship SET target_symbol_id = ? WHERE project_id = ? AND target_external = 'util.h'").run(sym?.id ?? "none", PID)
+      r.prepare("UPDATE brain_relationship SET target_symbol_id = ? WHERE project_id = ? AND target_external = 'util'").run(sym?.id ?? "none", PID)
     },
   },
   {
