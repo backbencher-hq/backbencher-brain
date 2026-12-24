@@ -224,7 +224,7 @@ the census finds 131,402 across the bound referential population.
 ## 8. Re-derivation
 
 Store: `<corpus-root>/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db` — **open
-read-only**, per the campaign's DB rule. [resolution-ranking-2026-12-05.tsv](./measurements/resolution-ranking-2026-12-05.tsv) carries the machine-readable
+read-only**, per the campaign's DB rule. [resolution-ranking-2026-12-05.tsv](../../index-integrity/measurements/resolution-ranking-2026-12-05.tsv) carries the machine-readable
 per-lane columns behind §2 (one row per language: emitted / bound / external / unresolved / % /
 `contains` / referential / repairable / ambiguous / absent / weak-basis). Nothing in this page is a
 projection or an estimate; each figure is a `GROUP BY` over `brain_relationship`.

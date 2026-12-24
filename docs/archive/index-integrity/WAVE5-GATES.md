@@ -3,7 +3,7 @@
 Standing gate-hunter lane. Measured 2026-12-04 on branch `main` at HEAD `92ce6c5c0`
 (version `0.2.4`). Working tree: `<corpus-root>/mcp/backbencher-brain`.
 
-Read first, per the lane charter: [`DEFECT-LEDGER.md`](./DEFECT-LEDGER.md) (761 lines) and
+Read first, per the lane charter: [`DEFECT-LEDGER.md`](../../index-integrity/DEFECT-LEDGER.md) (761 lines) and
 [`WAVE4-TEST-GATES.md`](./WAVE4-TEST-GATES.md) (59 lines). Everything already recorded there is
 **not** re-reported here: G-T1, G-T2, S1, S2/S3, S5, the m59 16→22/24 item,
 `verify-health-honesty.ts`, and the known non-regressions (`verify-a2-bounded-post`,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gate": "doc-inventory",
-  "purpose": "Known pre-existing dangling doc references and the count that was current when they were recorded. script/verify-doc-inventory.ts FAILS on a dangling reference that is NOT in this list; an entry here is exempt only until it is fixed or removed. Edit this file deliberately, never regenerate it from a run — a gate that rewrites its own exemptions can never fail.",
+  "purpose": "Known pre-existing dangling doc references and the count that was current when they were recorded. script/verify-doc-inventory.ts FAILS on a dangling reference that is NOT in this list; an entry here is exempt only until it is fixed or removed. Edit this file deliberately, never regenerate it from a run \u2014 a gate that rewrites its own exemptions can never fail.",
   "recordedAt": "2026-12-09T00:10:07.953Z",
   "recorded": {
     "markdownFiles": 411,
@@ -241,17 +241,6 @@
       "kind": "reference",
       "citedBy": [
         "script/m56/verify-design.ts"
-      ]
-    },
-    {
-      "path": "docs/website/TOOLS.md",
-      "kind": "reference",
-      "citedBy": [
-        "script/m48/verify-d1-doc-truth.ts",
-        "script/m48/verify-h1-ghosts.ts",
-        "script/m48/verify-w1-website-tools.ts",
-        "script/m48/website-doc.ts",
-        "script/m61/claims.json"
       ]
     },
     {

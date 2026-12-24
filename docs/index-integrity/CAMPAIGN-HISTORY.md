@@ -3,9 +3,9 @@
 **What this is.** The campaign's **process record**: its state at each handoff, its operational rules,
 the instruments it built (the guard inventory, the lane queue, the corpus inventory, the reindex
 measurement), and the hazards it learned the hard way. This is not a defect ledger — per-defect states
-and numbers live in [`WAVES-1-3-LEDGER.md`](./WAVES-1-3-LEDGER.md),
-[`WAVES-4-5-LEDGER.md`](./WAVES-4-5-LEDGER.md) and
-[`RESOLUTION-AUDITS.md`](./RESOLUTION-AUDITS.md); the authoritative register is
+and numbers live in [`WAVES-1-3-LEDGER.md`](../archive/index-integrity/WAVES-1-3-LEDGER.md),
+[`WAVES-4-5-LEDGER.md`](../archive/index-integrity/WAVES-4-5-LEDGER.md) and
+[`RESOLUTION-AUDITS.md`](../archive/index-integrity/RESOLUTION-AUDITS.md); the authoritative register is
 [`DEFECT-LEDGER.md`](./DEFECT-LEDGER.md) and [`BOARD.md`](./BOARD.md).
 
 **Absorbed originals** (moved to `docs/archive/index-integrity/`, nothing destroyed):

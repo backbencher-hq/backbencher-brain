@@ -96,7 +96,7 @@ acceptance criterion. Some highlights:
 Captured **2026-12-02T03:29Z** against the unfixed index (project
 `1d3d5710…`, 9,830,608,896-byte `brain.db`, 8,213 files / 566,491 symbols /
 1,577,443 edges). `complete: true`, no section failures. Rendered for reading as
-[`measurements/before.md`](measurements/before.md).
+[`before.md`](before.md).
 
 It reproduces the ledger's figures, which is what makes it a trustworthy
 baseline rather than just a snapshot:
