@@ -306,15 +306,14 @@ an isolated copy of that index so other work cannot colour the number:
 
 Two qualifications the table cannot show:
 
-- **The local-vector p95 is the lexical fallback, not the vector path.** With local word
-  vectors only 1,931 of 310,423 symbols (0.6%) are comparable, so questions that fail the
-  0.50 floor take the lexical route. That route is bounded: on a giant corpus it probes at
-  most two content words and defers the whole-phrase needle until those come back empty
-  (one substring needle is a full 310k-row scan of ≈0.30 s); the cap is declared through
-  `truncated` and `termMatch.queryTerms`. Measured on the reference index, a fallback
-  answer is 0.86–1.33 s end to end; before the bound it was 3–8 s. With provider
-  embeddings configured, every measured question cleared the floor and used the vector
-  path.
+- **The keyword-fallback row goes through the lexical path, not the vector path.** There is
+  no local vector space (it was removed in wave 2), so a keyword answer is a full-text
+  search. That route is bounded: on a giant corpus it probes at most two content words and
+  defers the whole-phrase needle until those come back empty (one substring needle is a
+  full 310k-row scan of ≈0.30 s); the cap is declared through `truncated` and
+  `termMatch.queryTerms`. Measured on the reference index, a fallback answer is 0.86–1.33 s
+  end to end; before the bound it was 3–8 s. With provider embeddings configured, every
+  measured question cleared the 0.35 floor and used the vector path.
 - **Provider latency is the floor, not a constant.** Raw provider calls measured
   0.23–2.38 s on the same machine; the tool bounds its ask-time wait at **2 s by default**,
   which an explicit `BB_EMBEDDING_TIMEOUT_MS` **RAISES** up to a 60 s hard ceiling. When the
