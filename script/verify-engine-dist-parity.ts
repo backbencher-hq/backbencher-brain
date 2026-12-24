@@ -99,15 +99,35 @@ if (existsSync(distDir) && existsSync(bin)) {
   // so a fresh clone is not convicted. When a build DOES exist, it must not lie about the source it
   // claims to be. Rebuilding stays the release pipeline's job; this gate only refuses to certify a
   // stale one.
+  // The comparison is against the SOURCE CHANGE that dist must carry, not
+  // against the filesystem mtime of every tracked file: a gate selftest that
+  // momentarily rewrites and restores a src file in our own verify chain moves
+  // its mtime past the build while the content is byte-identical to HEAD
+  // (measured: handler.ts mtime at 05:50 after a restore, dist built 05:44 —
+  // a FALSE stale-product conviction with `git status` clean). For a CLEAN
+  // tracked file the last COMMIT that touched it is the change dist must
+  // carry; a DIRTY file's mtime is its pending change.
+  const dirtyOut = run("git", ["status", "--porcelain", "--", "src"]).out
+  const dirty = new Set<string>()
+  for (const line of dirtyOut.split("\n")) {
+    if (line.length < 4) continue
+    const rel = line.slice(3).trim()
+    if (rel.endsWith(" -> ")) continue
+    dirty.add(rel)
+  }
+  const lastSrcCommitSec = Number(run("git", ["log", "-1", "--format=%ct", "--", "src"]).out.trim() || "0")
   const newestSrc = run("git", ["ls-files", "src"]).out
     .split("\n")
     .filter(Boolean)
     .reduce((max, rel) => {
-      try {
-        return Math.max(max, statSync(path.join(ROOT, rel)).mtimeMs)
-      } catch {
-        return max
+      if (dirty.has(rel)) {
+        try {
+          return Math.max(max, statSync(path.join(ROOT, rel)).mtimeMs)
+        } catch {
+          return max
+        }
       }
+      return Math.max(max, lastSrcCommitSec * 1000)
     }, 0)
   const distMtime = statSync(distDir).mtimeMs
   check(
