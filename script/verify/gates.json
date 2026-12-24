@@ -4341,14 +4341,15 @@
       "id": "m60/verify-standing-rules",
       "command": "bun run script/m60/verify-standing-rules.ts",
       "category": "behavior",
-      "tier": "deep",
+      "tier": "release",
       "always": false,
       "inputs": [
         "script/lib/**",
         "script/m60/verify-standing-rules.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "notes": "M60 standing-rule register bookkeeping (R4/R7/R8/R10 compare analyzers against the census+register pair, which needs the external corpus to regenerate) \u2014 not clean-clone product truth; moved to the release tier by the verify redesign"
     },
     {
       "id": "m59/verify-language-surface",
