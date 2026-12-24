@@ -1,9 +1,17 @@
 # Changelog
 
-## 0.2.5 — the verification chain rebuilt: tiers, read-only verify, content-fingerprint freshness
+## 0.2.5 — analyzer lanes, address truth, and the verification chain rebuilt
 
-A verification-infrastructure release. The product surface is unchanged; what changed is how the
-repository proves its own claims — and it is now provable on a clean clone.
+The largest release since the public surface settled: four analyzer lanes taken to the
+second-lane standard, a campaign of index-integrity fixes, address/line truth (M59/M62), the
+seven-mode `bb_analyze` surface with the retired modes refusing by name, and a verification
+chain rebuilt from a 386-step shell string into a tiered, parallel, read-only orchestrator
+(273 gates, green end to end, twice at one commit).
+
+The product surface is unchanged in shape: 16 public tools, 50 language analyzers, 14
+relationship kinds. What changed is that the index now tells the truth about lines, languages,
+bindings and staleness; the analyzers are audited against the store; and the repository proves
+its claims on a clean clone.
 
 ### Analyzer lanes: Julia, Solidity, Vue, Svelte audited against the store
 
