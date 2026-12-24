@@ -919,9 +919,17 @@ export async function enrichRelationships(
       ) g ON g.g_tid = r.target_symbol_id AND g.g_rt = r.relationship_type
       LEFT JOIN brain_file sf ON sf.id = s.file_id`
 
-  if (scopeIds?.length) {
+  if (scopeIds !== undefined) {
     // Scoped: iterate id-chunks of the touched symbol set. Cost scales with
     // |scopeIds|, never with total relationship count.
+    //
+    // `undefined` = not scoped (the FULL pass). An EMPTY array is a SCOPED run
+    // with nothing to touch — a delete-only incremental pass whose touched
+    // symbols were all purged. `scopeIds?.length` treated those empty arrays
+    // as "no scope given" and fell through to FULL mode, rewriting the whole
+    // graph from a bounded run (measured: m40/verify-a2-bounded-post saw
+    // refreshed=19981 of 45980 = 43% after a one-file delete). Nothing to
+    // touch means zero rows, not every row.
     const CHUNK = 500
     for (let i = 0; i < scopeIds.length; i += CHUNK) {
       if (maxRows !== Infinity && processedSoFar() >= maxRows) {
