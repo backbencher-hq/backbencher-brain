@@ -1,13 +1,13 @@
 name: Verify (release)
 
-# Release-tier verification on tags and manual dispatch: the full orchestrator
-# release tier (deep + evidence + governance + closure). The npm publish and
-# GitHub release themselves are the owner's action, not this workflow.
+# Release-tier verification, MANUAL dispatch only: the full orchestrator
+# release tier (deep + evidence + governance + closure). It runs 1-2 h, and it is
+# the same run the owner performs locally (`npm run verify:release`) before
+# tagging, so a tag push must not re-run it — measured 2026-12-24: four tag
+# pushes each launched a 1-2 h job that was then cancelled, burning the runner.
+# The npm publish and GitHub release themselves are the owner's action too.
 # Contract: script/verify/ci-contract.json, enforced by verify-ci-config.ts.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 concurrency:

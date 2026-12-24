@@ -26,7 +26,6 @@
     {
       "workflow": ".github/workflows/verify-release.yml",
       "events": [
-        "push",
         "workflow_dispatch"
       ]
     }

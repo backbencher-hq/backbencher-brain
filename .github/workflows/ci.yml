@@ -6,7 +6,7 @@ name: CI
 # The PR job runs the orchestrator's `pr` tier (`npm run verify:pr`, the fast
 # runner-certified subset) with the unit tests, typecheck and build. The deep
 # product-truth tier lives in verify-deep.yml (nightly / manual); the release
-# tier lives in verify-release.yml (tags / manual).
+# tier lives in verify-release.yml (manual dispatch).
 on:
   push:
     branches: [main]
