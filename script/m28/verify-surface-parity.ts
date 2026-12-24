@@ -57,6 +57,7 @@ import os from "node:os"
 import path from "node:path"
 import { createToolHandlers } from "../../src/mcp/tool-handlers"
 import { combinedToolSource, toolModuleSourceOf } from "../lib/tool-sources.ts"
+import { CANONICAL_RELATIONSHIP_KINDS, canonicalKind } from "../../src/lsp/rich_hover"
 import { classifyTier, isDeclaredTier, EVIDENCE_TIERS, STRUCTURAL_FLOOR, UNCLAIMED_STORE_LABELS, evidenceClassOf } from "../../src/lsp/evidence_tier"
 import { tierForCrossLanguageEdge, factsFromRows, storedCrossLanguageRows } from "../../src/lsp/cross_language_hover"
 import { renderSignature, renderParameterList, parseParameters, carriesRawJson, UNKNOWN_PARAMETER_LIST } from "../../src/lsp/signature"
@@ -121,12 +122,16 @@ const ownerTier = (e: { relationshipType: string; confidence: number | null; evi
 /** The declaration the owner itself publishes about what it accepts, so the
  *  probe's shape corpus is derived from the owner rather than from a list typed
  *  here that could drift from it. */
+/** The KIND strings the probe asks bb_graph for must be REAL kind spellings:
+ *  GRPH-002 makes an unknown kind a REFUSAL (never an empty set), and the owner
+ *  validates against the canonical vocabulary in src/lsp/rich_hover.ts. So the
+ *  shape corpus is built from canonical kinds + the stored alias spellings the
+ *  owner accepts, and the odd spellings the tier owner is still asked to
+ *  classify are exercised through the OWNER directly (ownerTier) — not by
+ *  asking bb_graph for a kind it must refuse. */
 const OWNER_KINDS: readonly string[] = [
-  ...(codeOnly(sourceOf("src/lsp/evidence_tier.ts")).match(/"[a-z_]+"/g)?.map((s) => s.slice(1, -1)) ?? []),
-  "calls", "inherits", "implements", "overrides", "call", "extends", "override",
-  "contains", "exports", "instantiates", "import", "imports", "reference",
-  "references", "use", "uses", "usage", "references_qualified", "reference_qualified",
-  "CALLS", " Calls ", "widget_fact",
+  ...CANONICAL_RELATIONSHIP_KINDS,
+  "call", "inherits", "import", "use", "usage", "reference",
 ]
 const OWNER_CLASSES: Array<string | null> = [null, "structural", "import_based", "usage_contextual", "reference_qualified", "inferred", ...UNCLAIMED_STORE_LABELS, "nonsense-tier", ""]
 /** Confidence buckets bracketing the declared STRUCTURAL_FLOOR.
@@ -167,6 +172,11 @@ async function main(): Promise<void> {
   const handlers = createToolHandlers() as Record<string, (args: any, ctx: { projectId: string; projectPath: string }) => Promise<{ content: Array<{ type: string; text: string }>; isError?: boolean }>>
   const ctx = { projectId, projectPath: canonical }
   const callText = async (tool: string, args: any): Promise<string> => (await handlers[tool](args, ctx)).content?.[0]?.text ?? ""
+  // bb_graph/bb_impact answer with the bounded `{ summary, data }` envelope;
+  // the content lives under `data`. `unwrap` normalises both the envelope and
+  // any flat payload a future regression might ship, so the probes below read
+  // the contract, not a historic layout.
+  const unwrap = (payload: any): any => (payload && typeof payload === "object" && payload.data && typeof payload.data === "object" ? payload.data : payload)
   const callJson = async (tool: string, args: any): Promise<any> => {
     const text = await callText(tool, args)
     try {
@@ -205,7 +215,7 @@ async function main(): Promise<void> {
   }
 
   const graphOf = async (symbol: string, maxDepth = 3): Promise<any[]> => {
-    const g = await callJson("bb_graph", { symbol, maxDepth })
+    const g = unwrap(await callJson("bb_graph", { symbol, maxDepth }))
     return [...(g?.callers ?? []), ...(g?.callees ?? [])]
   }
   /** The shape corpus must be reachable, and bb_graph's DEFAULT per-symbol site
@@ -215,14 +225,16 @@ async function main(): Promise<void> {
    *  honest: a shape the surface never renders is not agreement, and a gate that
    *  treats it as agreement is the CL5 anti-pattern. */
   const graphOfEveryShape = async (symbol: string, kinds?: string[]): Promise<{ edges: any[]; truncated: boolean; filterNarrowed: boolean; edgeLimit: number | null; kindsUsed: string[] }> => {
-    const g = await callJson("bb_graph", { symbol, maxDepth: 3, edgeLimit: 5000, maxEdges: 5000, timeBudgetMs: 0, ...(kinds ? { relationshipTypes: kinds } : {}) })
+    const env = await callJson("bb_graph", { symbol, maxDepth: 3, edgeLimit: 5000, maxEdges: 5000, timeBudgetMs: 0, ...(kinds ? { relationshipTypes: kinds } : {}) })
+    const g = unwrap(env)
+    const summary = env?.summary ?? g?.summary
     return {
       edges: [...(g?.callers ?? []), ...(g?.callees ?? [])],
-      truncated: g?.summary?.truncated === true,
+      truncated: summary?.truncated === true,
       // The filter channel, separate from truncation (bb_graph review D5).
-      filterNarrowed: g?.summary?.filterNarrowed === true,
-      edgeLimit: g?.summary?.edgeLimit ?? null,
-      kindsUsed: g?.summary?.scope?.relationshipTypes ?? [],
+      filterNarrowed: summary?.filterNarrowed === true,
+      edgeLimit: summary?.edgeLimit ?? null,
+      kindsUsed: summary?.scope?.relationshipTypes ?? [],
     }
   }
   const hub = (raw.prepare(`
@@ -284,9 +296,16 @@ async function main(): Promise<void> {
   // every spelling x every class x every confidence: the fixture's own kinds plus the
   // declared relationship vocabulary plus the odd spellings. BB_U2_FULL_SHAPE_MATRIX=1
   // restores the exhaustive cross product for deep runs.
-  const SHAPE_KINDS = process.env.BB_U2_FULL_SHAPE_MATRIX === "1"
-    ? [...new Set([...indexKinds, ...OWNER_KINDS])]
-    : [...new Set([...indexKinds, "calls", "contains", "exports", "imports", "references", "inferred", "unknown", "CALLS", " Calls ", "widget_fact"])]
+  // The kinds the probe ASKS bb_graph for must be real kind spellings: an
+  // unknown kind is refused (GRPH-002), and a refused request is not an
+  // unreachable shape. The tier owner's tolerance for odd spellings is covered
+  // by ownerTier() below, not by asking a validated surface for a bad kind.
+  // Only CANONICAL kinds are seeded. The engine canonicalises the filter, so a
+  // row stored under an alias spelling (`call`, `use`, ...) is never returned
+  // for the canonical list — seeding it would manufacture "unreachable" shapes
+  // out of a normalisation, not out of a defect. The tier owner's alias
+  // tolerance is asserted directly through ownerTier() instead.
+  const SHAPE_KINDS = [...new Set([...indexKinds, ...OWNER_KINDS])].filter((k) => (CANONICAL_RELATIONSHIP_KINDS as readonly string[]).includes(k))
   const SEED_SYMBOLS = Math.max(24, Math.ceil((SHAPE_KINDS.length * SHAPE_CONFIDENCES.length * OWNER_CLASSES.length) / 60))
   const seedSymbolNames = Array.from({ length: SEED_SYMBOLS }, (_, i) => `u2SeedProbe${i}`)
   const seeded: Array<{ id: string; seedSymbol: string }> = []
@@ -348,6 +367,11 @@ async function main(): Promise<void> {
   const seedKinds = [...new Set([...indexKinds, ...OWNER_KINDS])]
   const seedPages: Array<{ n: string; edges: any[]; truncated: boolean; filterNarrowed: boolean; edgeLimit: number | null; kindsUsed: string[] }> = []
   if (seeded.length > 0) for (const n of seedSymbolNames) seedPages.push({ n, ...(await graphOfEveryShape(n, seedKinds)) })
+  if (process.env.BB_U2_DEBUG === "1") {
+    const rawText = await callText("bb_graph", { symbol: seedSymbolNames[0], maxDepth: 3, edgeLimit: 5000, maxEdges: 5000, timeBudgetMs: 0, relationshipTypes: seedKinds })
+    console.error("U2DEBUG seedKinds=" + JSON.stringify(seedKinds) + " rawText=" + rawText.slice(0, 400))
+    console.error("U2DEBUG pages=" + JSON.stringify(seedPages.slice(0, 2).map((p) => ({ n: p.n, edges: p.edges.length, truncated: p.truncated, kinds: p.kindsUsed }))))
+  }
   const seedEdges = seedPages.flatMap((p) => p.edges)
   const seedParity = shippedTierParity("U2 P2 (bb_graph over the seeded shape corpus)", seedEdges)
   const seedShapeCount = seeded.length
@@ -437,7 +461,7 @@ async function main(): Promise<void> {
   // asserts each TOOL result names the substitution wherever it names the target.
   const identityCode = codeOnly(sourceOf("src/lsp/identity.ts"))
   check("U2 §15.2: the owner declares the owning-declaration substitution vocabulary", /owning-declaration/.test(identityCode) && /memberName/.test(identityCode) && /ownerName/.test(identityCode), "src/lsp/identity.ts is the declared owner of the resolution record")
-  const impact = await callJson("bb_impact", { symbol: "count" })
+  const impact = unwrap(await callJson("bb_impact", { symbol: "count" }))
   check("U2 §15.2: bb_impact carries the component's resolution record (identity stated, never silent)", impact && typeof impact.resolution === "object" && typeof impact.resolution.through === "string", JSON.stringify(impact?.resolution ?? null))
   check("U2 §15.2: a resolution that substituted names BOTH the member and the owner", impact?.resolution?.through === "direct" || (typeof impact?.resolution?.memberName === "string" && typeof impact?.resolution?.ownerName === "string"), JSON.stringify(impact?.resolution ?? null))
   const impactBody = codeOnly(toolModuleSourceOf("bb_impact"))
@@ -516,7 +540,7 @@ async function main(): Promise<void> {
       const edges: any[] = []
       for (const name of seedSymbolNames) {
         const r = await h.bb_graph({ symbol: name, maxDepth: 3, edgeLimit: 5000, maxEdges: 5000, timeBudgetMs: 0, relationshipTypes: seedKinds }, ctx)
-        const d = JSON.parse(r.content[0].text)
+        const d = unwrap(JSON.parse(r.content[0].text))
         edges.push(...(d.callers ?? []), ...(d.callees ?? []))
       }
       if (edges.length === 0) return { unreachable: "the mutated handler shipped no edge to read" }
@@ -540,7 +564,10 @@ async function main(): Promise<void> {
   // M1 — the CL1 shape: the agent door keeps its own drifted inline copy.
   {
     const res = await loadMutant("src/mcp/tools/bb_graph/handler.ts", (src) => {
-      const anchor = "return textResult(JSON.stringify({\n      symbol,"
+      // The injected copy must be declared BEFORE `tierFor` is used (a mutant
+      // appended at the bottom tripped the TDZ, not the gate). Anchor on the
+      // tierFor declaration itself.
+      const anchor = "    const tierFor = (e: {"
       if (!src.includes(anchor)) return null
       const copy = `const tierForMutant = (e: { relationshipType: string; confidence: number; metadata?: { evidenceClass?: string } }): string => {\n      const STRUCTURAL = new Set(["calls", "inherits", "implements", "overrides"])\n      const IMPORT = new Set(["imports", "import"])\n      const stored = e.metadata?.evidenceClass\n      if (stored && ["structural", "import_based", "usage_contextual", "reference_qualified", "inferred"].includes(stored)) return stored\n      if (STRUCTURAL.has(e.relationshipType)) return e.confidence >= 0.7 ? "structural" : "inferred"\n      if (IMPORT.has(e.relationshipType)) return "import_based"\n      return "inferred"\n    }\n    `
       const mutated = src.replace(anchor, `${copy}${anchor}`).replace("tier: tierFor(e),", "tier: tierForMutant(e),")
@@ -651,7 +678,7 @@ async function main(): Promise<void> {
       notes.push(`seeded a member-through-owner shape: u2SeedMember (field) owned by ${ownerRow.name} (class)`)
     }
   }
-  const memberImpactDirect = memberShape ? await callJson("bb_impact", { symbol: memberShape.name }) : null
+  const memberImpactDirect = memberShape ? unwrap(await callJson("bb_impact", { symbol: memberShape.name })) : null
   check("U2 §15.2 probe reachable: the fixture holds a member that resolves through its owning declaration", memberImpactDirect?.resolution?.through === "owning-declaration", JSON.stringify(memberImpactDirect?.resolution ?? null))
   check("U2 §15.2: the substituted resolution names BOTH the member and the owner on the tool side", memberImpactDirect?.resolution?.memberName === memberShape?.name && typeof memberImpactDirect?.resolution?.ownerName === "string", JSON.stringify(memberImpactDirect?.resolution ?? null))
   {
@@ -669,7 +696,7 @@ async function main(): Promise<void> {
       let why = ""
       try {
         const mh: any = { ...createToolHandlers(), bb_impact: (res.mod as any).handler }
-        const d = JSON.parse((await mh.bb_impact({ symbol: memberShape!.name }, ctx)).content[0].text)
+        const d = unwrap(JSON.parse((await mh.bb_impact({ symbol: memberShape!.name }, ctx)).content[0].text))
         observed = JSON.stringify(d.resolution)
         if (d.resolution?.through === "owning-declaration" && (d.resolution?.memberName === undefined || d.resolution?.ownerName === undefined)) {
           mutant("U2 M4: bb_impact stopping short of naming the member/owner substitution is OBSERVED as a silent relabel", "observed", observed)
@@ -690,9 +717,9 @@ async function main(): Promise<void> {
   // resolved one.
   {
     const res = await loadMutant("src/mcp/tools/bb_graph/handler.ts", (src) => {
-      const anchor = "root: {\n        id: result.root?.id,\n        name: result.root?.name,"
+      const anchor = "const root = {\n        id: result.root?.id,\n        name: result.root?.name,"
       if (!src.includes(anchor)) return null
-      return src.replace(anchor, `root: {\n        id: result.root?.id,\n        name: (result.root?.file ?? "").split("/").pop()?.replace(/\\.[^.]+$/, "") ?? result.root?.name,`)
+      return src.replace(anchor, `const root = {\n        id: result.root?.id,\n        name: (result.root?.file ?? "").split("/").pop()?.replace(/\\.[^.]+$/, "") ?? result.root?.name,`)
     })
     if (!res.ok) {
       mutant("U2 M5: bb_graph naming a different symbol than it resolved is OBSERVED as a silent relabel", "unverifiable", res.why)
@@ -701,8 +728,8 @@ async function main(): Promise<void> {
       let why = ""
       try {
         const mh: any = { ...createToolHandlers(), bb_graph: (res.mod as any).handler }
-        const real = await callJson("bb_graph", { symbol: "count", maxDepth: 3 })
-        const d = JSON.parse((await mh.bb_graph({ symbol: "count", maxDepth: 3 }, ctx)).content[0].text)
+        const real = unwrap(await callJson("bb_graph", { symbol: "count", maxDepth: 3 }))
+        const d = unwrap(JSON.parse((await mh.bb_graph({ symbol: "count", maxDepth: 3 }, ctx)).content[0].text))
         if (real?.root?.name !== undefined && d.root?.name !== real?.root?.name) {
           // The stored id is NOT quoted: it embeds the fixture's per-run project
           // hash, and evidence must regenerate byte-identically (§8.2). What is
