@@ -133,7 +133,7 @@ bb index
 ```
 
 **Does:** discovers, parses every eligible file, stores symbols/imports, then
-runs all eight derived phases.
+runs all eleven derived phases.
 
 **Use when:** first index of a project, or after a large structural change.
 
@@ -271,7 +271,7 @@ not change is not parsed and the run reports `derived: skipped-unchanged`.
 bb index --post
 ```
 
-**Does:** parses nothing. Re-runs all eight derived phases over the existing
+**Does:** parses nothing. Re-runs all eleven derived phases over the existing
 index (`src/cli/index.ts:109-127`), printing a per-phase timing and outcome for
 each. Real output, in the exact column alignment the CLI prints
 (`p.name.padEnd(14)`):

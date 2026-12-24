@@ -7,7 +7,7 @@ WHAT THIS DOCUMENT IS — the hand-written guide to bb_impact: what "what breaks
 WHO IT IS FOR — anyone deciding whether a symbol is safe to change, and the gates
   that hold this page to the registry and the measured component.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_impact/descriptor.ts,
-  src/mcp/tools/bb_impact/handler.ts, src/mcp/components/impact/*,
+  src/mcp/tools/bb_impact/handler.ts, src/lsp/impact.ts,
   src/lsp/impact.ts, script/tool-docs/curation/bb_impact.ts.
 -->
 

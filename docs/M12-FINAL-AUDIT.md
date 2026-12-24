@@ -8,8 +8,10 @@ Milestone status: **complete** — GitHub milestone #12 is closed with 47 closed
 
 Release decision: **ready** for version `0.3.0`
 
-Advertised-language decision: **41 analyzers** — every wired analyzer passes the
-full per-analyzer audit; no analyzer is unverifiable or hidden.
+Advertised-language decision at M12 close: **41 analyzers** — every wired analyzer
+passes the full per-analyzer audit; no analyzer is unverifiable or hidden.
+(Historical: the fleet has since grown to 50 analyzers — see `docs/analyzers/README.md`
+and `docs/milestones.md`.)
 
 ## Issue And Dependency Audit
 

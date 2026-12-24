@@ -14,7 +14,7 @@ requires a registry change first.
 Backbencher's brain is one indexed knowledge base over your codebase. Two doors
 read and update it:
 
-- **CLI `bb`** — for humans in a terminal: `bb index`, `bb index status`,
+- **CLI `bb`** — for humans in a terminal: `bb index`, `bb stats`,
   `bb search`, `bb health`, and the generic gateway `bb tool <tool>`.
 - **MCP tools `bb_*`** — for AI agents over the Model Context Protocol: the
   same sixteen capabilities, machine-checkable schemas, structured JSON.
@@ -89,7 +89,7 @@ Exact aggregates, exact-name lookups, and scored semantic or lexical matches —
 Planned (roadmap, **not executable today**): `explain`, `feature`. Do not advertise these as available.
 ### `bb_health`
 
-Unified index, schema, freshness, embeddings, runtime, integrity, completeness and analysis-history report — status by default, one explicit refresh behaviour, and no `mode` parameter. For index size/counts use `bb index status` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity.
+Unified index, schema, freshness, embeddings, runtime, integrity, completeness and analysis-history report — status by default, one explicit refresh behaviour, and no `mode` parameter. For index size/counts use `bb stats` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity.
 
 - Category: `lifecycle` · Mutability: `read` · Requires an index: `no`
 - Modes: `status`, `refresh`

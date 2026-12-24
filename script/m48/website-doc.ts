@@ -30,7 +30,7 @@ requires a registry change first.
 Backbencher's brain is one indexed knowledge base over your codebase. Two doors
 read and update it:
 
-- **CLI \`bb\`** — for humans in a terminal: \`bb index\`, \`bb index status\`,
+- **CLI \`bb\`** — for humans in a terminal: \`bb index\`, \`bb stats\`,
   \`bb search\`, \`bb health\`, and the generic gateway \`bb tool <tool>\`.
 - **MCP tools \`bb_*\`** — for AI agents over the Model Context Protocol: the
   same sixteen capabilities, machine-checkable schemas, structured JSON.

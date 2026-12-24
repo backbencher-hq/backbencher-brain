@@ -328,8 +328,7 @@ disjoint and sequential, "not a same-input benchmark".
 | `BB_LOG_LEVEL` | `error` inside workers | Workers default to `error` and suppress everything below (`src/ast/pool-worker.ts:20-22`). `--verbose` sets `debug`; `--quiet` sets `warn` (`src/cli/index.ts:720-727`). An explicit value you export is inherited by workers rather than overridden. |
 | `BB_DATA_DIR` | `~/.bb` | Relocates the whole data directory (`src/util/bb-data-dir.ts:11-13`). Workers resolve their diagnostics log from it too (`src/ast/pool-worker.ts:27-28`). |
 
-**Concurrency has no env var.** Worker count is derived from `os.cpus().length`
-and the file count; there is no supported way to set it from the environment.
+**Concurrency has an env var** — `BB_INDEX_CONCURRENCY` (1–64), equivalent to `bb index --concurrency <n>`. Without it, worker count is derived from `os.cpus().length` and the file count.
 
 **Worker output echo has one**, and it is undocumented on purpose: `BB_WORKER_ECHO=1`
 relays raw worker stdout/stderr as `[worker]` / `[worker-out]`. It defaults to

@@ -52,7 +52,7 @@ tables.
 | `bb_security` | `src/intelligence/security/taint.ts` `analyzeTaintFlows` | `tool-handlers.ts` bb_security via `CrossLanguageSecurityAnalysis` (thin adapter) | — | keep; `CrossLanguageSecurityAnalysis` is a thin mapping over canonical `analyzeTaintFlows`, not duplicate logic |
 | `bb_security` (history) | `src/intelligence/analysis/run-history.ts` | `tool-handlers.ts` bb_security (history flag) | — | keep |
 | `bb_edit` | `src/intelligence/edit/edit-engine.ts` `executeEdit` | `tool-handlers.ts` bb_edit | — | keep |
-| `bb_docs` | `src/intelligence/documentation/doc-engine.ts` `generateDocumentation` | `tool-handlers.ts` bb_docs | — | keep |
+| `bb_doc` | `src/intelligence/documentation/doc-engine.ts` `generateDocumentation` | `tool-handlers.ts` bb_doc | — | keep |
 | `bb_visualize` | `src/intelligence/visualization/visualization-engine.ts` `visualizeProject` | `tool-handlers.ts` bb_visualize | `DependencyGraphVisualizer` (legacy) | keep; canonical since M9 |
 | `bb_migrate` | `src/intelligence/migration/migration-engine.ts` `generateMigrationPlans` | `tool-handlers.ts` bb_migrate | `CrossLanguageMigrationAssistant` (legacy) | keep; canonical since M9 |
 

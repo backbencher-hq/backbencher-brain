@@ -26,7 +26,7 @@ Make the tools documentation machine-verifiably true, keep the per-tool md files
 | G1 | #555 | Governance: doc-truth ledger, gates wiring, mutation-based gate self-test |
 | D1 | #556 | Per-tool docs: registry-freshness gate extended with example/schema validation |
 | D2 | #557 | Top-level BB_*.md docs: behavioral truth gate |
-| D3 | #558 | Tools-overview doc: how the ten tools connect to the system |
+| D3 | #558 | Tools-overview doc: how the sixteen tools connect to the system |
 | T1 | #559 | Observed-behavior corpus: run every tool mode live and snapshot truth |
 | X1 | #560 | Closure gate: full doc-truth audit at final HEAD |
 

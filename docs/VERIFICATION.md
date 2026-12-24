@@ -70,7 +70,7 @@ migration plans, health/integrity, and all edit modes.
 Mutation fixtures explicitly cover project-root containment, sibling-prefix
 escapes, symlink escapes, stale AST byte bounds, caller-protected deletion,
 atomic writes, syntax validation, rollback, identifier-aware rename, and dry-run
-non-mutation. MCP E2E exercises all ten advertised tools. Removed aliases are
+non-mutation. MCP E2E exercises all sixteen advertised tools. Removed aliases are
 checked to return the stable unknown-tool error rather than remaining callable.
 
 ## Budgets And Policy

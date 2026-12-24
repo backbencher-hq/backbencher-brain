@@ -26,7 +26,7 @@ three public surfaces and only those:
 - `bb_security` with `recordRun: true` / `history: true` persists and reads security lead scans;
 - `bb_patterns` with `recordRun: true` / `history: true` persists and reads pattern scans.
 
-`bb_analyze` does NOT read or write analysis history: none of its eleven modes
+`bb_analyze` does NOT read or write analysis history: none of its seven modes
 touches the run table, and it imports no history function. This page documents
 the shared service those three tools call.
 

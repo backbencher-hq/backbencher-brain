@@ -7,7 +7,7 @@ WHAT THIS DOCUMENT IS — the hand-written guide to bb_annotate: the provenance
 WHO IT IS FOR — agents and humans leaving notes on symbols, and the gates that
   hold this page to the registry and the handler.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_annotate/descriptor.ts,
-  src/mcp/tools/bb_annotate/handler.ts, src/brain/annotations/*,
+  src/mcp/tools/bb_annotate/handler.ts, src/brain/annotation-store.ts,
   script/tool-docs/curation/bb_annotate.ts.
 -->
 

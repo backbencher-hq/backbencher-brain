@@ -65,7 +65,6 @@ maxDepth=5  maxDepthReached=3  depthCapped=false  d1@0, d2@1, d3@2, d4@3
 (Two edges per hop above — `calls` **and** `references` — because the analyser
 stores both facts for one call site and they are distinct stored rows, not a
 duplicate. `relationshipTypes: ["calls"]` is the pure call graph.)
-```
 
 Reaching `maxDepth` with children still expandable is **not a truncation**: it
 withholds nothing inside the depth you asked for, so `truncated` stays `false`

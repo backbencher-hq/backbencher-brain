@@ -7,8 +7,8 @@ WHAT THIS DOCUMENT IS — the hand-written guide to bb_cross_language: exactly w
 WHO IT IS FOR — anyone reading polyglot interop facts, and the gates that hold this
   page to the registry and the stored-row contract.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_cross_language/descriptor.ts,
-  src/mcp/tools/bb_cross_language/handler.ts, src/lsp/cross_language.ts,
-  src/ast/cross-language.ts, and the tool's curation file.
+  src/mcp/tools/bb_cross_language/handler.ts, src/lsp/cross_language_hover.ts,
+  src/ast/cross-language-evidence.ts, and the tool's curation file.
 -->
 
 # Cross-language facts — stored rows, never inferences

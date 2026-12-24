@@ -1,6 +1,6 @@
 # Backbencher Brain: MCP, CLI, and Indexer Guide
 
-This document is the end-to-end operational reference for Backbencher Brain `0.3.0`.
+This document is the end-to-end operational reference for Backbencher Brain `bb` (current 0.2.5).
 It explains the shared index, how CLI and MCP use it, what happens during indexing,
 how hosts launch the server, and the complete sixteen-tool surface. Analyzer, WASM,
 Tree-sitter, and AST implementation internals are intentionally deferred to a later
@@ -165,9 +165,6 @@ separation is corrected.
 | `bb health [dir] --integrity` | Run the index integrity checks |
 | `bb mcp --dir <dir>` | Start MCP over stdio |
 | `bb tool <name> --args <json>` | Invoke a public tool through shared handlers |
-| `bb watch [dir]` | Keep an indexed project fresh in real time (foreground resident watcher; edits reindex in ~300 ms + bound; Ctrl+C stops). The MCP server auto-starts the same watcher for its project — the intent is recorded at index time, so you never re-activate it per session |
-| `bb watch [dir] --status` | Watch intent + live state: watching since, startup scan, pending/in-flight, last reindex, db + watch-state paths |
-| `bb watch [dir] --stop` | Clear the watch intent so future resident sessions do not auto-watch (a watcher running in another shell stops on its Ctrl+C) |
 | `bb --version` | Print package version |
 
 ### Which status command when
@@ -181,7 +178,6 @@ All five read commands are intentional; they answer different questions.
 | "Is the data trustworthy/current?" | `bb health` | Freshness envelope, embeddings coverage, integrity (opt-in) |
 | "Is my setup broken? Can it be auto-repaired?" | `bb doctor` | Permissions, config, first-run checks (`--fix` applies) |
 | "What exists on this machine? Reclaim space?" | `bb projects` | Registry of all indexed projects + `--remove` |
-| "Is the index being kept fresh right now?" | `bb watch --status` | Watch intent + resident-watcher live state |
 
 ### CLI and MCP parity
 
@@ -343,12 +339,14 @@ Semantic matches discover evidence candidates but do not independently prove cla
 
 ### `bb_analyze`
 
-Modes: `callers`, `callees`, `trace`, `dependencies`, `stats`, `complexity`, `impact`,
-`test_mapping`, `test_gaps`, `test_impact`, `test_quality`. Use `target` or `filePath`
-only where the selected mode permits it. Results are static indexed analysis.
+Modes: `dependencies`, `stats`, `complexity`, `test_mapping`, `test_gaps`,
+`test_impact`, `test_quality`. Use `target` or `filePath` only where the selected
+mode permits it. Results are static indexed analysis. The retired modes
+`callers`, `callees`, `trace` and `impact` now refuse and point to `bb_graph`
+and `bb_impact`, which answer those questions in more detail.
 
 ```json
-{"mode":"impact","target":"handleRequest"}
+{"mode":"dependencies","target":"handleRequest"}
 ```
 
 ### `bb_patterns`
@@ -403,7 +401,7 @@ estimates and dependency ordered, not translated source.
 
 ### `bb_edit`
 
-Modes: `write`, `update`, `insert`, `delete`, `refactor`. This is the only public source
+Modes: `write`, `update`, `insert`, `delete`, `refactor`, `batch`. This is the only public source
 mutation tool. Use `dryRun` first. It enforces project-root containment, AST bounds, caller
 protection, validation, atomic writes, rollback, formatting, and reindexing.
 
@@ -413,7 +411,7 @@ protection, validation, atomic writes, rollback, formatting, and reindexing.
 
 ### `bb_index`
 
-Modes: `auto`, `file`, `dir`. This is the agent-fresh reindex tool: after writing or
+Modes: `auto`, `file`, `dir`, `post`. This is the agent-fresh reindex tool: after writing or
 editing a file, call it to make that file (or an incremental directory set) visible in
 the index immediately instead of waiting for a full index run. A file reindex updates
 only that file's evidence; cross-file relationships refresh on the next incremental
@@ -438,11 +436,11 @@ Refreshes are serialized per project so concurrent callers cannot overlap a wipe
 ### `bb_graph`
 
 Per-symbol dependency graph: callers, callees, per-edge evidence tier and confidence.
-`maxDepth` defaults to 3 (max 10); truncated traversals are declared with a reason.
+`maxDepth` defaults to 5 (max 10); truncated traversals are declared with a reason.
 Read-only; same engine and tier rules as the editor graph panel.
 
 ```json
-{"symbol":"handleRequest","maxDepth":3}
+{"symbol":"handleRequest","maxDepth":5}
 ```
 
 ### `bb_impact`
@@ -504,8 +502,9 @@ source changed relative to indexed metadata; it does not automatically mean ever
 - **Project identity aliases:** lexical resolved paths and symlinks can create separate IDs.
 - **Runtime/storage differences:** Node and Bun adapters differ in WAL, readonly, and result-value
   semantics; the package root directly exports the Bun adapter.
-- **Version/reproducibility:** package declares Node `>=18` while building for Node 20, and no
-  committed dependency lockfile is visible.
+- **Version/reproducibility:** package declares Node `>=18` while building for Node 20; the
+  dependency lockfile is committed (`package-lock.json`), but installs from the npm package
+  resolve `better-sqlite3` at install time.
 - **Secret hygiene:** local `bb.json` is ignored but contains a credential-like embedding key;
   rotate it if real and do not package or commit it.
 - **Historical docs:** migration/registry/health/graph pages contain references to removed aliases

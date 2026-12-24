@@ -1,6 +1,6 @@
 # APPLY-ALL — the six indexer-plumbing defects, consolidated into one patch
 
-**Status: NOT APPLIED. Nothing under `src/` has been modified.**
+**Status: PARTIALLY APPLIED.** Defect 2 (`resolveDottedTargets` on the full index) has landed in `src/ast/parallel-indexer.ts`; the rest of the patch no longer applies cleanly (`git apply --check` fails) and must be re-derived against HEAD before use.
 **Artifact:** `docs/second-lanes/APPLY-ALL-indexer-plumbing.patch` · 3 files · 24 hunks · 25 edit points
 **Built against:** `c4d697d` (`parallel-indexer.ts`, `import-resolution.ts` and
 `strict-absent-contradiction-restore.ts` are byte-identical at `80a97aa`, so the context still holds)

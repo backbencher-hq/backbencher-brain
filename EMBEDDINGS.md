@@ -1,12 +1,15 @@
 # Semantic Embeddings — Setup Guide
 
-brain-core ships two embedding layers:
+`bb` has one embedding layer, and it is optional:
 
-1. **API embeddings** (best quality) — any OpenAI-compatible `/embeddings`
-   endpoint: Google Gemini, NVIDIA NIM, OpenAI, or a self-hosted vLLM /
-   llama.cpp server. Off by default — one config file or 3 env vars turns it on.
-2. **Local word vectors** (offline fallback) — always available, no API key.
-   Quality is keyword-level, not true semantics.
+1. **API embeddings** — any OpenAI-compatible `/embeddings` endpoint: Google
+   Gemini, NVIDIA NIM, OpenAI, or a self-hosted vLLM / llama.cpp server. Off by
+   default — one config file or 3 env vars turns it on.
+2. **No embeddings** (the default) — `bb` runs in **keyword-only mode**: no
+   vectors are stored, and `bb_ask` answers from the full-text index with
+   lexical matches (keyword-level matching — declared weaker than semantic
+   search), reporting `similarity: null` and the route it used. There is no
+   built-in local embedding model.
 
 ## Interactive setup: `bb setup` (recommended first run)
 
@@ -47,8 +50,7 @@ marker in the 0600 config), so `bb index` never re-prompts after you chose to
 skip. The skip message names the way back:
 
 ```
-Skipped — local word vectors are used for now. Add or change embeddings any time
-with `bb setup`; remove them with `bb setup reset`.
+Skipped — bb runs in KEYWORD-ONLY mode, which is fully supported. Without a key, bb_ask answers from the full-text index (brain_symbol_content_fts, built over every indexed symbol) with lexical matches and reports similarity as null. Add or change embeddings any time with `bb setup`; remove them with `bb setup reset`.
 ```
 
 `bb setup` re-runs the key-first flow and replaces the skip automatically.
@@ -80,7 +82,7 @@ saved; A 401/403/404 or malformed response is a hard error: the key is NOT saved
 what follows: indexing does not re-run key validation, so a 503 seen here is not
 proof that indexing will retry the same way. Concretely, at index time:
 
-- A **429** degrades only that batch, per-batch, to local word vectors, and
+- A **429** fails only that batch (no vectors are written for it), and
   further batches are held off by a backoff window in the engine (never a
   process-wide latch, so the run recovers by itself). A provider `Retry-After`
   is honoured exactly; without one the wait grows per consecutive 429 — 5s, 10s,
@@ -93,8 +95,8 @@ does not overwrite the vectors already stored: the pass keeps the existing rows,
 converts only what the provider accepted, and reports how many symbols remain.
 Rerun `bb index` to continue from there — each pass only sends symbols that still
 lack the configured model, so progress accumulates instead of restarting.
-- A **5xx, timeout, or unreachable provider** degrades that batch to local word
-  vectors. The next batch tries again — there is no wait, so a provider that is
+- A **5xx, timeout, or unreachable provider** fails that batch (no vectors are
+  written for it) and retrieval falls back to keyword search. The next batch tries again — there is no wait, so a provider that is
   down for a whole run costs one degraded batch per batch, not one at the end.
 - A **401 or 404** stops being retried for the rest of the process: further
   embedding requests fail immediately with the same classified error, and `bb
@@ -245,7 +247,7 @@ environment only.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `BB_EMBEDDING_DISABLED` | unset | `1`/`true`/`yes`/`on` turns remote embeddings off entirely. Indexing stores local word vectors and makes no embedding request. An unrecognised value is treated as OFF, so a typo cannot silently drop a provider you pay for. |
+| `BB_EMBEDDING_DISABLED` | unset | `1`/`true`/`yes`/`on` turns remote embeddings off entirely. Indexing stores no vectors and makes no embedding request; retrieval answers from keyword search. An unrecognised value is treated as OFF, so a typo cannot silently drop a provider you pay for. |
 | `BB_EMBEDDING_FALLBACK_BASE_URL` | unset | A second provider to try when the primary fails. Requires `BB_EMBEDDING_FALLBACK_MODEL`. |
 | `BB_EMBEDDING_FALLBACK_MODEL` | unset | Model for the fallback provider. |
 | `BB_EMBEDDING_FALLBACK_API_KEY` | unset | Key for the fallback provider. A loopback fallback needs none. |
@@ -255,7 +257,7 @@ environment only.
 | `BB_EMBEDDING_RETRY_BASE_MS` | `250` | First backoff step; doubles per attempt. Fallback provider only. |
 | `BB_EMBEDDING_RETRY_CAP_MS` | `4000` | Ceiling on one backoff wait. Fallback provider only. |
 | `BB_EMBEDDING_CACHE_MAX` | `128` | How many recent query vectors are cached in memory (LRU). Cached only when they came back non-empty; a config change keys the cache so a different model or endpoint can never serve a vector from another vector space. |
-| `BB_EMBEDDING_CALL_TIMEOUT_MS` | `60000` | Bound on one whole `embedMany` call inside the background drainer, above the client's own per-request bound. Exceeding it counts as a provider failure for that batch, which is what routes it to the local fallback instead of wedging the queue. |
+| `BB_EMBEDDING_CALL_TIMEOUT_MS` | `60000` | Bound on one whole `embedMany` call inside the background drainer, above the client's own per-request bound. Exceeding it counts as a provider failure for that batch (no vectors written for it) instead of wedging the queue. |
 | `BB_EMBEDDING_DIMENSION` | unset | Assertion, not a request parameter: the vector width you expect from the configured model. A response of a different width is refused rather than written, because vectors of two widths cannot share one `embedding_model` label. Unset it if the real width differs. |
 
 Two of these deserve the emphasis, because the defaults are not the only
@@ -271,16 +273,16 @@ sensible choice for everyone:
 
 ## The fallback chain, in order
 
-1. `BB_EMBEDDING_DISABLED` on → local word vectors only, no HTTP.
+1. `BB_EMBEDDING_DISABLED` on → no vectors at all, no HTTP; retrieval is
+   keyword search.
 2. The primary provider (env / config file / default, by the precedence above).
 3. The fallback provider, if `BB_EMBEDDING_FALLBACK_*` is configured. Reached
    only when the primary fails, and the only layer with a client-side retry loop.
-4. Local word vectors (`local-word-vectors-v3`, 50-dimensional) — always
-   available, offline, and the reason the chain has no dead end.
 
-The chain has no dead end by design: no configuration makes indexing fail to
-produce vectors. What a misconfiguration costs is quality (layer 4 instead of
-layer 2), which is why the diagnosis below is worth reading.
+The chain ends there. There is no built-in local embedding model: with no usable
+provider (or with embeddings disabled) nothing produces a vector, and `bb_ask`
+answers from the full-text index, reporting the route it took. Nothing is
+silently degraded — the answer names the fallback.
 
 ## When something is wrong: `bb doctor` and `bb setup show`
 
@@ -293,13 +295,10 @@ the same code, so the three surfaces cannot disagree.
 $ bb doctor
 bb doctor — diagnostics
 
-! Embeddings are switched off (BB_EMBEDDING_DISABLED), so indexing stores only local word vectors.
-  Fix: unset BB_EMBEDDING_DISABLED
-✗ env tier is incomplete: missing model.
-  Fix: bb setup
-embedding provider chain (embeddings disabled — local only):
-   1. embeddings disabled: none · none  [env:BB_EMBEDDING_DISABLED]
-  →2. local word vectors: offline · 50-dim  [built in]
+! embeddings are DISABLED (BB_EMBEDDING_DISABLED) — semantic search will not run at all
+  Fix: unset BB_EMBEDDING_DISABLED to enable semantic search
+embedding layers, in the order bb resolves them:
+  → 0. embeddings disabled — none @ none (key not-required, from env:BB_EMBEDDING_DISABLED)
 ```
 
 What each surface adds:
@@ -325,8 +324,8 @@ affect what indexing does next. `bb health` never probes.
 - `bb index` stores real embedding vectors (`brain_semantic_embedding`,
   `embedding_model` = your model, `vector_dimension` = the model's dimension)
 - Semantic search ranks by cosine similarity over those vectors
-- No key configured? The index falls back to local word vectors and semantic
-  search degrades to keyword-level matching — nothing breaks.
+- No key configured? Nothing breaks: `bb_ask` answers from the full-text index
+  with lexical matches and reports the route as keyword fallback.
 
 ## How indexing generates them (background queue)
 
@@ -354,28 +353,14 @@ M11 corpus benchmarks), set `BB_EMBEDDING_BATCH_LIMIT=0` in the harness scope.
 
 ## The no-key trade-off, in plain terms
 
-Without any embedding key, semantic search uses **local word vectors
-(`local-word-vectors-v3`, keyword-level matching)**. That label is what appears
-in the `embedding_model` column of `brain_semantic_embedding`, so it is the
-string to query when you want the offline vectors:
+Without any embedding key, `bb` runs in **keyword-only mode**: `bb_ask`
+answers from the full-text index (`brain_symbol_content_fts`) with lexical
+matches, reports `similarity: null`, and names the route. Nothing is silently
+degraded — the answer says it was keyword search.
 
-```sql
-SELECT embedding_model, vector_dimension, COUNT(*)
-FROM brain_semantic_embedding
-WHERE embedding_model = 'local-word-vectors-v3'
-GROUP BY 1, 2;
-```
-
-(The `-v3` suffix is load-bearing, not decoration: earlier versions of this
-model tokenized and combined words differently, so those vectors occupy a
-different space and are never compared with current ones. Bumping the version is
-how a model change is prevented from producing a confident nonsense score; an
-index built by an older version reports `no-matching-model-embeddings` until it
-is re-embedded with `bb index --force`.) That is a real, declared
-quality cost — not "the same, just offline". It is the honest default: nothing
-is silently degraded, and the notice above says so. Adding a real model later
-**requires `bb index --force <project>`** to re-embed the whole index; old
-vectors are never reused or mixed with new ones.
+Legacy-format rows labelled `local-word-vectors-v3` may still exist in an index
+written before that space was removed; they are never compared with a configured
+model's vectors. Adding a real model later **requires `bb index --force <project>`** to re-embed the whole index; old vectors are never reused or mixed with new ones.
 
 ## Vector-space mixing rule
 
@@ -385,8 +370,8 @@ produced it (`embedding_model`); the search only compares vectors with the
 same label, and the query vector's producing model
 (`SemanticEngine.getLastEmbeddingModel()`) is authoritative. Changing model or
 dimension therefore requires a forced reindex (`bb index --force`), and a rate
-limit or provider blip degrades one batch to the local fallback — never a
-silent cross-space comparison.
+limit or provider blip fails that batch (no vector written for it) and the
+answer falls back to keyword search — never a silent cross-space comparison.
 
 ## Tool evidence semantics
 
@@ -401,6 +386,6 @@ forced reindex because vectors from different spaces are never compared.
 ## Verification
 
 ```bash
-bun run script/verify-embed.ts                 # mock API + fallback
+bun run script/verify-embed.ts                 # mock API + provider chain
 bun run script/m16/verify-embedding-lifecycle.ts # durable vectors + cleanup ordering
 ```

@@ -33,6 +33,18 @@ The registry validates itself when imported. Validation rejects empty or duplica
 
 ## Runtime Attachment
 
+`createToolHandlers()` in `src/mcp/tool-handlers.ts` attaches the registry's
+descriptors to their handlers:
+
+1. the registry module validates the descriptors at import (`validateToolDescriptors`);
+2. `createToolHandlers()` builds one handler per descriptor, importing each
+   `src/mcp/tools/<name>/handler.ts` lazily;
+3. the MCP server (`src/mcp/server.ts`) lists and dispatches the same registry;
+4. the CLI's `bb tool <name> --args '<json>'` runs the same handler.
+
+The registry is the single list behind the MCP listing, the CLI gateway and
+the generated documentation.
+
 
 ## What is not a tool (dead names and modes)
 
@@ -71,7 +83,7 @@ The server does not maintain a second registry or a name-based conditional dispa
 
 `serializeToolMetadata()` returns registry metadata as JSON without importing handler code or MCP transport state. `TOOL_DESCRIPTORS` and the serializer are exported from the package root.
 
-This is the initial source for future generated documentation. The website beside the repo (`/mcp/website`) must not import `src/mcp/server.ts`; it can later consume a generated JSON artifact based on the serializer. M9.19 defines the final artifact and website integration contract.
+This is the source for the generated documentation: `docs/data/public-tools.json` is emitted from the registry, and per-tool pages live under `docs/tools/`.
 
 ## Version Source
 
@@ -79,27 +91,23 @@ This is the initial source for future generated documentation. The website besid
 
 ## Compatibility Boundary
 
-Version `0.3.0` exposes exactly sixteen descriptors. The compatibility aliases from
-`0.2.x` were removed after the migration window and are preserved only in the
-historical migration guide and changelog.
+The current public surface exposes exactly sixteen descriptors. Compatibility
+aliases were removed before the first public release (0.1.0); the historical
+migration guide is retained in the archive, and `aliases` is empty in the
+`0.3.0` public surface — the internal pre-public numbering this table was
+written against.
 
-## Internal Engine Extraction
+## Internal Engine Layout
 
-M9.03 establishes the first strict internal modules under `src/intelligence/`:
+The tool handlers are thin adapters over modules in `src/intelligence/`:
 
-| Module | Current responsibility | Public adapters |
-| --- | --- | --- |
-| `contracts.ts` | Shared source, search, graph, and statistics DTOs | `BrainTools` result types remain compatible |
-| `source-utils.ts` | Safe snippet and JSON-field helpers | Search and future documentation engines |
-| `search/symbol-search.ts` | Current-schema symbol search and freshness flags | `BrainTools.searchCode`, CLI, `bb_search` |
-| `analysis/project-stats.ts` | Typed current-schema project aggregates | `BrainTools.getStats` |
+| Module | Responsibility |
+| --- | --- |
+| `contracts.ts` | Shared source, search, graph, and statistics DTOs |
+| `search/symbol-search.ts` | Symbol search and freshness flags (`bb_search`) |
+| `analysis/project-stats.ts` | Project aggregates (`bb_analyze` `stats`) |
+| `graph/graph-engine.ts` | Traversal and impact (`bb_graph`, `bb_impact`) |
+| `testing/*` | Test intelligence (`bb_analyze` test modes) |
 
-These modules are strict and use the active `brain_*` schema. The adapters are deliberately lazy-loaded so the existing namespace remains available while extraction proceeds.
-
-The following areas are intentionally not moved as if they were established:
-
-- Graph traversal remains in `tools.ts` until M9.06 repairs its semantics.
-- Pattern orchestration remains until M9.08 consolidates detectors and orphan rules.
-- Semantic retrieval remains until M9.05 repairs model identity and fallback behavior.
-- Test Intelligence remains quarantined until M9.10 replaces its obsolete schema queries.
-- Patrol, flow explanation, test generation, and architecture prototypes remain quarantined until their dedicated issues establish them.
+Each tool's handler lives at `src/mcp/tools/<name>/handler.ts` with its
+descriptor beside it; the shared registry and adapter code live in `src/mcp/`.

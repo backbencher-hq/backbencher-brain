@@ -15,7 +15,7 @@ Related: [IDE-HONESTY-CONTRACT.md](./IDE-HONESTY-CONTRACT.md) for the behaviour 
 
 ## What the LSP is
 
-An LSP 3.18 server (`dist/lsp/server.js --stdio`, shipped in the npm package) over the same
+An LSP 3.18 server (`dist/lsp/server.js --dir <workspace>`, shipped in the npm package) over the same
 per-project SQLite index the CLI and MCP server read. It answers hover with evidence tier and
 staleness, go-to-definition, references, document and workspace symbols, call hierarchy, and the
 `bb/graph` and `bb/impact` requests the hub panels use. It complements a project's own language
@@ -52,7 +52,7 @@ change pass.
 | m26 W6 content security | **VERIFIED 24/24**, 3/3 mutants |
 | m44 U4 legend | **VERIFIED 28/28**, 4/4 mutants |
 | m44 U6 usages fallback | **VERIFIED 37/37**, 6/6 mutants |
-| m55 HOV-COVERAGE | **VERIFIED 40/40** |
+| m55 HOV-COVERAGE | **known-gap 39/40** (the 40th is the busy-shape p95 budget at machine load) |
 | m55 T3 relations | **VERIFIED 94/94**, 7/7 mutants |
 | m55 T6 type inference | **VERIFIED 123/123**, 8/8 mutants |
 | m65 vocabulary drift | **VERIFIED 22/22** |

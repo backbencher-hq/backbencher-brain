@@ -26,7 +26,7 @@ functions, and does **not** prove exploitability. Nothing it prints is a finding
 an exploit, or a risk verdict — every result is a lead to validate by hand.
 
 The Phase 0 tier registry below states exactly which languages can produce a lead
-(36 of 53), which are unsupported and therefore **not scanned at all** (17), and
+(39 of 53), which are unsupported and therefore **not scanned at all** (14), and
 which are measured scanners (0 — promotion is a Phase 2 gate). The measurement
 that forced this demotion, the engine that replaced the old token cross-product,
 and the exact answer contract are stated below rather than left to be discovered
@@ -180,8 +180,8 @@ registry. The counts below are its exact Phase 0 state and are reproducible
 | Tier | Count | What it means in an answer |
 | --- | --- | --- |
 | `scan` | **0** | Real rules + reachability + per-language fixtures + oracle passing. Vulnerability vocabulary allowed; a result may be called a finding. No language is promoted yet. |
-| `leads` | **36** | Lexical rules only, no reachability proof. The banner and tier line are mandatory; the result is a lead, never a finding. |
-| `unsupported` | **17** | No executable source/sink model. The answer must say "not scanned by bb_security" — never a clean zero. |
+| `leads` | **39** | Lexical rules only, no reachability proof. The banner and tier line are mandatory; the result is a lead, never a finding. |
+| `unsupported` | **14** | No executable source/sink model. The answer must say "not scanned by bb_security" — never a clean zero. |
 | **total** | **53** | Every language derived from the engine's supported-language table has one entry. |
 
 Reproduce (the tool prints this line verbatim):
@@ -195,14 +195,14 @@ Aliases resolve before lookup: `tsx` → `typescript`, and `jsx`/`mjs`/`cjs` →
 `javascript`. A language the registry does not contain resolves to `unsupported`
 with a declared reason — never to a silent default.
 
-### The 36 `leads` languages
+### The 39 `leads` languages
 
 bash, c, clean, clojure, cpp, csharp, dart, elixir, erlang, fsharp, go, groovy,
 haskell, java, javascript, julia, kotlin, lua, matlab, nim, objective-c, perl,
 php, powershell, python, r, ruby, rust, scala, solidity, swift, tsx, typescript,
 vb, vba, zig.
 
-The registry is the policy contract for all 36. What the pipeline stores is a
+The registry is the policy contract for all 39. What the pipeline stores is a
 separate, narrower fact: the engine persists a lead only for a language with a
 loaded spec (`specs/index.ts`), and the store records why it dropped anything it
 did not persist — `test_file`, `no_spec`, `unsupported_tier`, `malformed`. A
@@ -406,7 +406,7 @@ The Phase 1 engine is wired as the default path (see
 - Test files are skipped at persistence; a language without a loaded spec stores
   nothing and says why (`no_spec`), instead of returning a clean-looking zero.
 
-Still Phase 2: per-language vulnerable/clean/sanitized fixtures for all 36 code
+Still Phase 2: per-language vulnerable/clean/sanitized fixtures for all 39 code
 languages, and a CVE-fix oracle so precision/recall can be published per
 language. A language becomes `scan` — and only then may its results be called
 findings — after those gates pass; the registry, the matrix and every public

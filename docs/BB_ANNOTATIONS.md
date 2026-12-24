@@ -7,7 +7,7 @@ WHAT THIS DOCUMENT IS — the hand-written guide to bb_annotations: the three re
 WHO IT IS FOR — anyone reading notes back out of the store, and the gates that
   hold this page to the registry and the read-door evidence.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_annotations/descriptor.ts,
-  src/mcp/tools/bb_annotations/handler.ts, src/brain/annotations/*,
+  src/mcp/tools/bb_annotations/handler.ts, src/brain/annotation-store.ts,
   validation/tools/bb_annotations/verify-read-door.ts.
 -->
 

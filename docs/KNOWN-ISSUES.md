@@ -1,4 +1,4 @@
-# Known issues — 0.1.0
+# Known issues — 0.2.5
 
 <!-- Author: Muhammad Ishaq Khan -->
 <!-- Every entry states what is measured, what a user sees, and what would fix it.

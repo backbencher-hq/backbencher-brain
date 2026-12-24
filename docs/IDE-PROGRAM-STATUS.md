@@ -109,7 +109,7 @@ stays in the server; the client owns launch, consent, and the status surface:
 | Status surface: staleness markers, claim tiers, activation budget law | I1 | `validation/m25/results/E3.json` |
 | Marketplace listing truthfulness (drift-gated claims, per-editor install doc) | I1 | `validation/m25/results/D1.json` |
 | In-editor verification (pinned VS Code 1.85.0, shared assertion core) | I3 | `validation/m25/results/E5.json` |
-| Fork verification: Cursor 3.18.9 + Antigravity 1.107.0 verified; Windsurf blocked-with-reason | I4 | `validation/m25/results/F-CURSOR.json`, `F-ANTIGRAVITY.json`, `F-WINDSURF.json` |
+| Fork verification: Antigravity 1.107.0 verified (I4); Cursor and Windsurf blocked-with-reason (not installed on the measuring machine) | I4 | `validation/m25/results/F-CURSOR.json`, `F-ANTIGRAVITY.json`, `F-WINDSURF.json` |
 | Cross-platform honesty: Linux verified; macOS/Windows recorded blocked (no runner — recorded decision open) | §10 | `validation/m25/results/E7-linux.json`, `E7-darwin.json`, `E7-windows.json` |
 
 Honest gaps carried forward: macOS/Windows OS-matrix runners (or waiver) are

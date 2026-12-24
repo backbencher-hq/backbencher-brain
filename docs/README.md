@@ -138,12 +138,12 @@ shipped change stays explainable.
 
 | | count | meaning |
 | --- | ---: | --- |
-| **load-bearing** | 41 | a gate reads a page in it; do not move or delete without repointing the reference |
-| **historical** | 3 | cited by nothing; evidence only |
+| **load-bearing** | 40 | a gate reads a page in it; do not move or delete without repointing the reference |
+| **historical** | 4 | cited by nothing; evidence only |
 
-Load-bearing: `m15`, `m19`, `m20`, `m21`, `m22`, `m23`, `m24`, `m25`, `m26`, `m27`, `m28`, `m29`, `m30`, `m31`, `m32`, `m33`, `m34`, `m35`, `m36`, `m40`, `m41`, `m42`, `m43`, `m44`, `m45`, `m48`, `m50`, `m51`, `m52`, `m53`, `m54`, `m55`, `m56`, `m57`, `m59`, `m60`, `m61`, `m62`, `m63`, `m65-cpp`, `m72-security-rebuild`
+Load-bearing: `m15`, `m19`, `m20`, `m21`, `m22`, `m23`, `m24`, `m25`, `m26`, `m27`, `m28`, `m29`, `m30`, `m31`, `m32`, `m33`, `m34`, `m35`, `m40`, `m41`, `m42`, `m43`, `m44`, `m45`, `m48`, `m50`, `m51`, `m52`, `m53`, `m54`, `m55`, `m56`, `m57`, `m59`, `m60`, `m61`, `m62`, `m63`, `m65-cpp`, `m72-security-rebuild`
 
-Historical: `m16`, `m17`, `m18`
+Historical: `m16`, `m17`, `m18`, `m36`
 
 Both counts are derived, and the derivation is re-runnable:
 
@@ -154,7 +154,7 @@ for d in docs/m*/; do
 done | sort -rn     # 0 means historical; anything else means a gate depends on it
 ```
 
-Neither class is a promise about today's behaviour. `npm run verify` is; 32 of these directories also have a
+Neither class is a promise about today's behaviour. `npm run verify` is; 28 of these directories also have a
 gate wired directly into that chain.
 
 ### Historical documents at this level

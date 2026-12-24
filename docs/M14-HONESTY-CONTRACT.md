@@ -40,7 +40,7 @@ honestly carry:
 | 100% coverage / fully verified (unscoped) | Coverage of what, measured how? Either name the denominator or don't say it. |
 
 Using a banned term in an M14 artifact is itself a gate failure
-(`script/verify-honesty.ts` lints for these terms in `docs/`, `plans/`,
+(`script/m14/verify-honesty.ts` lints for these terms in `docs/`, `plans/`,
 `validation/m14/`, and evidence files).
 
 ---
@@ -65,7 +65,7 @@ result. Fixtures alone can never exceed L1.
 All node-type/syntax references in the analyzer are validated against the language's
 real grammar definition (`node-types.json` / `grammar.json`), parsed fresh at verify
 time — not against a hand-maintained list.
-Precondition: `script/audit-analyzer-grammar.ts` passes for the language with zero
+Precondition: `script/m14/audit-analyzer-grammar.ts` passes for the language with zero
 unknown node types and zero dead branches (branches whose predicate can never match
 per the grammar).
 
@@ -146,7 +146,7 @@ These are the mechanisms that make self-certification structurally impossible:
    gates: find the tautological check, the trivially-true fixture, the oracle that
    shares a bug with the analyzer. Red-team findings are filed as issues like any
    other.
-8. **The honesty gate.** `script/verify-honesty.ts` runs last in `npm run verify`:
+8. **The honesty gate.** `script/m14/verify-honesty.ts` runs last in `npm run verify`:
    evidence freshness, banned-term lint, mutation-proof presence, limitations
    populated, no hand-edited artifacts, corpus commits pinned. Release is blocked on
    any failure.

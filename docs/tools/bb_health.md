@@ -161,7 +161,7 @@ Counts, schema version and embedding rows are measured from the brain database; 
 
 ## Relationship to other tools
 
-For index size/counts use `bb index status` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity.
+For index size/counts use `bb stats` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity.
 
 ## Deep guides
 

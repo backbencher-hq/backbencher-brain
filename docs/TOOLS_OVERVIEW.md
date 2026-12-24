@@ -19,7 +19,7 @@ source files ──bb_index (CLI) / bb_index (MCP)──▶ brain DB (SQLite)
 1. **Indexing** builds the `brain DB` — a per-project SQLite database under the user data directory. Every tool with `requiresIndex: true` refuses to answer without it.
 2. **The brain DB** stores files, symbols, relationships, embeddings, analysis runs, findings and taint flows (see the table list below).
 3. **Surfaces**: the same handlers are exposed through MCP (`bb_*` tools) and the CLI (`bb` command). There are no other surfaces.
-4. **Write tools**: only `bb_edit` and `bb_index` mutate the index or source; every other tool is read-only. `bb_health` re-indexes only on its `refresh` mode.
+4. **Write tools**: `bb_edit`, `bb_index` and `bb_annotate` mutate the index or source (annotations are stored notes, not source); every other tool is read-only. `bb_health` re-indexes only on `refresh`/`force`, and `bb_patterns`/`bb_security` persist analysis runs only with `recordRun`.
 
 ### Where things live in the DB
 
@@ -149,7 +149,7 @@ Machine-readable: the overview gate parses this table and checks every row again
 | bb_ask | brain_symbol, brain_relationship, brain_semantic_embedding | — | bb_search |
 | bb_health | brain_index_status, brain_file, brain_project_health | brain_project_health (refresh) | bb_edit |
 | bb_patterns | brain_symbol, brain_relationship | brain_analysis_run, brain_analysis_finding, brain_analysis_occurrence (recordRun) | bb_security |
-| bb_security | brain_taint_flow (primary), brain_symbol, brain_file | brain_analysis_run, brain_analysis_finding, brain_analysis_occurrence (recordRun) | bb_patterns |
+| bb_security | brain_security_flow (primary), brain_symbol, brain_file | brain_analysis_run, brain_analysis_finding, brain_analysis_occurrence (recordRun) | bb_patterns |
 | bb_visualize | brain_symbol, brain_relationship | — | bb_analyze |
 | bb_migrate | brain_symbol, brain_relationship | — | bb_analyze |
 | bb_analyze | brain_symbol, brain_relationship, brain_file | — | bb_visualize |

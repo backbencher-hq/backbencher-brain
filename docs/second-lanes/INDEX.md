@@ -35,7 +35,7 @@ file can go stale and the audits are re-derived from a store.
 **Six defects all live in one shared file, `src/ast/parallel-indexer.ts`, and all six have proven patches:**
 
 - `docs/second-lanes/PROPOSAL-indexer-plumbing.md` — the narrative, one section per defect.
-- `docs/second-lanes/APPLY-ALL-indexer-plumbing.patch` — 24 hunks, applies cleanly (`git apply --check` → 0).
+- `docs/second-lanes/APPLY-ALL-indexer-plumbing.patch` — 24 hunks, built against `c4d697d`; it no longer applies cleanly because defect 2's `resolveDottedTargets` full-index call has since landed in `src/ast/parallel-indexer.ts` (see APPLY-ALL-README §1). Re-derive before applying.
 - `docs/second-lanes/APPLY-ALL-README.md` — per-defect rows recovered, the apply order, and the acceptance test.
 
 | defect | rows recoverable |

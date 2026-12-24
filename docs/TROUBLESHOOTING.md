@@ -4,7 +4,7 @@ Diagnose and fix the most common `bb` problems. For every symptom: **likely caus
 
 ## Indexing is slow / takes hours
 
-**Likely cause:** a full `bb index` runs parse **and** all heavy post-processing (relationship resolution, enrichment, gravity, taint, health) over the whole project every time. The measured profile on a real repo (`validation/m22/results/probe-index-ux.json`) shows **parse and DB-flush are co-dominant**; enrichment is secondary. Watch a small-mode: `bb index --incremental`/`--changed` processes only changed files and skips nothing; an unchanged project is a near-no-op.
+**Likely cause:** a full `bb index` runs parse **and** all heavy post-processing (relationship resolution, enrichment, gravity, taint, health) over the whole project every time. The measured profile on a real repo shows **parse and DB-flush are co-dominant**; enrichment is secondary. For a smaller pass: `bb index --changed` processes only changed files (and `--file <path>` limits to one file); an unchanged project is a near-no-op.
 
 **Confirm:** `bb status --dir <project>` shows the last-run per-phase breakdown (`parse`, `dbFlush`, `post-processing …`). `bb stats --dir <project>` shows the committed counts.
 

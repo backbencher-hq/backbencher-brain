@@ -52,4 +52,4 @@ export const curation: CuratedToolDocumentation = {
 }
 
 /** Cross-reference rendered into the `Relationship to other tools` section. */
-export const relation: string = "For index size/counts use `bb index status` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity."
+export const relation: string = "For index size/counts use `bb stats` (CLI) or the stats surface; this tool reports index health, freshness, completeness and integrity."

@@ -136,11 +136,11 @@ fraction of total wall time each phase consumed
 
 Practical consequences:
 
-- **More CPU cores will not rescue a slow index past the worker cap.** Worker
-  count is `max(2, min(cpus - 1, 12))` (`src/ast/parallel-indexer.ts:120`), and
-  the pool then sizes itself as `min(concurrency, ceil(files / 10))`
-  (`src/ast/parallel-indexer.ts:1243`, `:131`). On a 32-core machine you still
-  get 12 workers. On a 4-core machine you get 3.
+- **More CPU cores will not rescue a slow index past the worker cap.** The
+  plateau is `max(2, min(cpus - 1, 12))`, divided by the number of active
+  indexers in this process (`activeIndexerCount()`, `src/ast/parallel-indexer.ts:305-357`);
+  `BB_INDEX_CONCURRENCY` / `--concurrency` (1–64) overrides it. On a 32-core
+  machine one active indexer still gets 12 workers; on a 4-core machine, 3.
 - **12 workers is not automatically faster than 1.** The one controlled A/B in
   the repo (`validation/m19/results/S3-controls.json:1-60`, 100-file disjoint samples on
   intellij) found 12 workers *faster* on the throughput control (20,705ms vs

@@ -17,7 +17,7 @@ adapters so MCP, CLI, and library consumers share behavior.
    (`src/mcp/tool-handlers.ts` over `src/mcp/tools/<tool>/handler.ts`) route both
    MCP and `bb tool` CLI calls to the intelligence engines.
 5. `src/mcp/server.ts` advertises exactly the sixteen public tools and validates
-   arguments before dispatch. The `0.3.0` breaking release removed all hidden aliases.
+   arguments before dispatch. The public surface was rebuilt since 0.3.0 (the internal pre-public build); all hidden aliases were removed before the first public release, 0.1.0.
 
 ## Evidence
 

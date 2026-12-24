@@ -13,7 +13,7 @@ scripts named in the Verification section.
 
 # bb_analyze reference
 
-`bb_analyze` is one typed surface over three engines in `src/intelligence/`. It
+`bb_analyze` is one typed surface over the analysis and test-intelligence modules in `src/intelligence/`. It
 has **seven** modes, and every one of them is **bounded** and says so: what it
 returned, what exists, and whether the answer is the whole set.
 
@@ -104,10 +104,11 @@ The escaping itself was always right (`likeContains` neutralises `%`, `_` and
 `\` by value). The defect was never that the tool matched too much — it was
 that a match it invented was indistinguishable from a match you asked for.
 
-`mode:"impact"` reports the same thing, and now also names the symbol at all:
-`impact.root` is `{ name, symbolType, file, line, candidates, match }`. It used
-to have **no** `root` field, so a blast radius could be published against a
-symbol the answer never named.
+The retired `impact` mode used to report the same thing and name the symbol at
+all (`impact.root`). That question is now `bb_impact`'s, where `root` is
+`{ name, symbolType, file, line, candidates, match }`; it used to have **no**
+`root` field, so a blast radius could be published against a symbol the answer
+never named.
 
 ## `limit` — one parameter, one meaning
 
@@ -215,8 +216,9 @@ that are indexed and that `bb_graph direction:"callers"` answers for. On this re
 type aliases, 83% of namespaces), including `ASTEngine` with **390 caller
 edges**, answered `found: false, riskLevel: "low", directSymbols: 0`.
 
-`mode:"impact"` is also the one mode that will tell you this, which is why a
-"not found" from it must be read before it is believed.
+`bb_impact` (the home of the retired `impact` mode) is the surface that will now
+tell you this, which is why a "not found" from it must be read before it is
+believed.
 
 ## `stats` (`getProjectStats`)
 
