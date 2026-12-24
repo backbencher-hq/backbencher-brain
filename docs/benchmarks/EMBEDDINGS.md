@@ -6,6 +6,12 @@ this, its run is not comparable and is quarantined.
 
 **Verified on the reference workstation, 2026-11-25.** Every command below was run.
 
+> **READ WITH CARE — historical recipe.** It predates the removal of the local word-vector
+> space: arm **C0** (`local-word-vectors-v3`, 50-dim) no longer exists, and with
+> `BB_EMBEDDING_DISABLED=1` the product now indexes no vectors and answers from keyword search.
+> A benchmark run today can use C2 (local Ollama) or C1 (remote) only; C0 is not reproducible.
+> The rest of the page records the measurement setup as it was.
+
 ---
 
 ## 1 · The decision
