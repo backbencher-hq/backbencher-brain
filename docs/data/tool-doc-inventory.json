@@ -451,6 +451,71 @@
       "reason": "milestone/lane bookkeeping"
     },
     {
+      "path": "docs/archive/bb-bettercap-fix/FINAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/OPS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/STATUS-WAVE1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/VERIFICATION-CP1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/VERIFICATION-FINAL.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/cross-lang.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/edit-safety.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/embeddings-health.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/findings/RETRIEVAL-R1-engine-fileid.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/go-testintel.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/payload-honesty.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/retrieval.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/bb-bettercap-fix/verifier.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
       "path": "docs/archive/index-integrity/FIXED-REAUDIT.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
@@ -531,12 +596,117 @@
       "reason": "milestone/lane bookkeeping"
     },
     {
-      "path": "docs/archive/root-reports/ANALYZER-LAUNCH-REVIEW.md",
+      "path": "docs/archive/index-integrity/WAVES-1-3-LEDGER.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
     {
-      "path": "docs/bb-bettercap-fix/FINAL.md",
+      "path": "docs/archive/index-integrity/WAVES-4-5-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/LEAD-FINDINGS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/MASTER-REVIEW.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/REGISTER.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/VERIFICATION-PASS.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/crosslang.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/enrich.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/gates.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/schema.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/sem-embed.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-04/xl-honesty.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/review-2026-12-10/REVIEW-ADVERSARIAL-A.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/index-integrity/verify-2026-12-05/VERIFY-A.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m16/M16-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m17/M17-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m18/M18-MASTER-PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m57/issues/t1.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m57/issues/t2.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m57/issues/t3.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m57/receipts/791.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/m59/PLAN.md",
+      "cls": "internal-record",
+      "reason": "milestone/lane bookkeeping"
+    },
+    {
+      "path": "docs/archive/root-reports/ANALYZER-LAUNCH-REVIEW.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
@@ -546,42 +716,7 @@
       "reason": "milestone/lane bookkeeping"
     },
     {
-      "path": "docs/bb-bettercap-fix/OPS.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
       "path": "docs/bb-bettercap-fix/REVIEW.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/STATUS-WAVE1.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/VERIFICATION-CP1.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/VERIFICATION-FINAL.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/cross-lang.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/edit-safety.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/embeddings-health.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
@@ -622,31 +757,6 @@
     },
     {
       "path": "docs/bb-bettercap-fix/evidence/verifier/cp1/red-replay-summary.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/findings/RETRIEVAL-R1-engine-fileid.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/go-testintel.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/payload-honesty.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/retrieval.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/bb-bettercap-fix/verifier.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
@@ -806,77 +916,7 @@
       "reason": "milestone/lane bookkeeping"
     },
     {
-      "path": "docs/index-integrity/WAVES-1-3-LEDGER.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/WAVES-4-5-LEDGER.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
       "path": "docs/index-integrity/measurements/before.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/LEAD-FINDINGS.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/MASTER-REVIEW.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/REGISTER.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/VERIFICATION-PASS.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/crosslang.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/enrich.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/gates.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/schema.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/sem-embed.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-04/xl-honesty.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/review-2026-12-10/REVIEW-ADVERSARIAL-A.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/index-integrity/verify-2026-12-05/VERIFY-A.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
@@ -912,21 +952,6 @@
     },
     {
       "path": "docs/m15/M15-MASTER-PLAN.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m16/M16-MASTER-PLAN.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m17/M17-MASTER-PLAN.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m18/M18-MASTER-PLAN.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
@@ -1047,31 +1072,6 @@
     },
     {
       "path": "docs/m57/PLAN.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m57/issues/t1.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m57/issues/t2.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m57/issues/t3.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m57/receipts/791.md",
-      "cls": "internal-record",
-      "reason": "milestone/lane bookkeeping"
-    },
-    {
-      "path": "docs/m59/PLAN.md",
       "cls": "internal-record",
       "reason": "milestone/lane bookkeeping"
     },
