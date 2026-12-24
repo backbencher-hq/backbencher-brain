@@ -2157,7 +2157,8 @@
         "script/m15/verify-health-deep.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 1800,
+      "notes": "the index-health sweep measures ~800s warm; at 900s it times out on a loaded 8-core box (measured 901s under --jobs 6), so the bound is raised rather than the gate dropped"
     },
     {
       "id": "m15/verify-patterns-deep",
@@ -3881,7 +3882,9 @@
         "script/m24/verify-harness.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true,
+      "notes": "p95 latency-budget gate (contract \u00a73): a parallel run under CPU load misses the warm budgets mechanically (measured: hover 68-99ms vs 50ms budget with 3 copies running), so it runs in the SERIAL phase after the parallel readers"
     },
     {
       "id": "m24/verify-docs",
@@ -3979,7 +3982,9 @@
         "src/**",
         "docs/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true,
+      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase"
     },
     {
       "id": "m29/verify-precision-improvements",
@@ -4799,7 +4804,9 @@
         "script/m61/verify-reproducibility.ts",
         "src/**"
       ],
-      "timeoutSec": 900
+      "timeoutSec": 900,
+      "serial": true,
+      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase"
     },
     {
       "id": "m61/verify-lint",
