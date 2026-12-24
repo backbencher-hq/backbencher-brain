@@ -37,6 +37,37 @@
       "serial": true
     },
     {
+      "id": "m29/verify-precision-ledger",
+      "command": "npx tsx script/m29/verify-precision-ledger.ts",
+      "category": "evidence",
+      "tier": "pr",
+      "always": false,
+      "inputs": [
+        "script/lib/**",
+        "script/m29/verify-precision-ledger.ts",
+        "src/**",
+        "docs/**"
+      ],
+      "timeoutSec": 900,
+      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase evidence-sensitive: compares a stored record with a fresh re-run; must run BEFORE any gate writes evidence (parallel-phase writers made it read a mid-run record) \u2014 PRE gate",
+      "pre": true
+    },
+    {
+      "id": "m61/verify-reproducibility",
+      "command": "npx tsx script/m61/verify-reproducibility.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/lib/**",
+        "script/m61/verify-reproducibility.ts",
+        "src/**"
+      ],
+      "timeoutSec": 900,
+      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase evidence-sensitive: compares a stored record with a fresh re-run; must run BEFORE any gate writes evidence (parallel-phase writers made it read a mid-run record) \u2014 PRE gate",
+      "pre": true
+    },
+    {
       "id": "audit/parse-integrity-selftest",
       "command": "bun run audit:parse-integrity-selftest",
       "category": "m14-audit",
@@ -3971,22 +4002,6 @@
       "timeoutSec": 900
     },
     {
-      "id": "m29/verify-precision-ledger",
-      "command": "npx tsx script/m29/verify-precision-ledger.ts",
-      "category": "evidence",
-      "tier": "pr",
-      "always": false,
-      "inputs": [
-        "script/lib/**",
-        "script/m29/verify-precision-ledger.ts",
-        "src/**",
-        "docs/**"
-      ],
-      "timeoutSec": 900,
-      "serial": true,
-      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase"
-    },
-    {
       "id": "m29/verify-precision-improvements",
       "command": "bun run script/m29/verify-precision-improvements.ts",
       "category": "behavior",
@@ -4792,21 +4807,6 @@
         "src/**"
       ],
       "timeoutSec": 900
-    },
-    {
-      "id": "m61/verify-reproducibility",
-      "command": "npx tsx script/m61/verify-reproducibility.ts",
-      "category": "behavior",
-      "tier": "deep",
-      "always": false,
-      "inputs": [
-        "script/lib/**",
-        "script/m61/verify-reproducibility.ts",
-        "src/**"
-      ],
-      "timeoutSec": 900,
-      "serial": true,
-      "notes": "self-referential evidence gate: compares stored records against a FRESH re-run of the same records; in the parallel phase it raced the sibling that rewrites those records (measured: R4-verify stored=known-gap/fresh=verified in one pass). Runs in the SERIAL phase"
     },
     {
       "id": "m61/verify-lint",
