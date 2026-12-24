@@ -107,7 +107,7 @@ re-stamping exercise.
 
 ```
 npm run verify:pr       # CI + contributors, ~2 min: typecheck, build, test, verify:fast, changed-only content gates (check mode)
-npm run verify:deep     # local/nightly, all content gates, read-only, parallel; no closure/governance/corpus
+npm run verify          # deep tier: local/nightly, all content gates, read-only, parallel; no closure/governance/corpus
 npm run verify:release  # owner, on demand: deep + closure + governance + sync-ledger; refuses to start if the tree is dirty after writing
 npm run verify:corpus   # machines with the clones (BB_CORPUS_ROOT); m19, m20.C2, timing budgets
 npm run evidence:update # the only writer of evidence; explicit, per-lane or all
@@ -116,8 +116,8 @@ npm run evidence:update # the only writer of evidence; explicit, per-lane or all
 ## 5. Migration order and acceptance criteria
 
 1. Add the orchestrator and `--changed` + declared input sets. **Accept:** `verify:pr` runs in under 3 minutes on a clean clone with no corpora; `--changed` after a one-file source change runs only gates whose inputs include that file.
-2. Add check/update split for evidence; make `verify` read-only. **Accept:** a full `verify:deep` leaves `git status --porcelain validation` empty.
-3. Move freshness from `currentCommit` to `sourceFingerprint` for all records (backfill via `evidence:update` at one HEAD). **Accept:** committing an unrelated file after a green `verify:deep` keeps every record fresh; `--changed` runs zero gates for that commit.
+2. Add check/update split for evidence; make `verify` read-only. **Accept:** a full `npm run verify` leaves `git status --porcelain validation` empty.
+3. Move freshness from `currentCommit` to `sourceFingerprint` for all records (backfill via `evidence:update` at one HEAD). **Accept:** committing an unrelated file after a green `npm run verify` keeps every record fresh; `--changed` runs zero gates for that commit.
 4. Move closure/governance to `verify:release`, corpus gates to `verify:corpus`. **Accept:** `verify:release` still enforces ledger == evidence == one HEAD (the batch rule is kept where it belongs).
 5. Then, and only then, SampleApp sanitization (see §6).
 

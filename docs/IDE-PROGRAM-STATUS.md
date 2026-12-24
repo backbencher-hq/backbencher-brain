@@ -204,11 +204,12 @@ red bars are, in dependency order:
    the editor legs keep the evidence they measured, and a record stays valid while
    nothing it depends on changed. **The M53 receipt now reads R1 41/41 and X1 7/7.**
 
-**Nothing here is blocked on a known product defect.** All fourteen M55 records verify
-   at HEAD, and both M53 receipts do too. What is still open is named and measured, not
-   pending: M25's E6 fork legs are `blocked` because Cursor and Windsurf are not
-   installed on this machine (the searched paths are in the records), and the macOS and
-   Windows legs are CI-pending by design.
+**Nothing here is blocked on a known product defect.** Twelve of the current M55 records
+   verify at HEAD; the remaining ones are recorded known-gaps (HOV-COVERAGE 39/40,
+   EVID-TREE, address-agreement, V1) and two declared-blocked probes. Both M53 receipts
+   verify. What is still open is named and measured, not pending: M25's E6 fork legs are
+   `blocked` because Cursor and Windsurf are not installed on this machine (the searched
+   paths are in the records), and the macOS and Windows legs are CI-pending by design.
    
    Detail worth keeping, because each of these flipped from red to verified by FIXING
    the thing rather than by re-running it: T6 (type-inference warm p95 59.49ms) and

@@ -5,7 +5,7 @@
      behind them is published as a release asset. A claim points at a record; the record
      points at this document for its raw inputs. -->
 
-Every claim in this project is backed by a record. The records live in the repository
+Most product claims are backed by a record; the records live in the repository
 under `validation/**/results/` and are the files the gates read; the raw material that
 produced them (measurement dumps, verification logs, generated corpora) is large and
 does not belong in git, so it is published as one archive per release.
