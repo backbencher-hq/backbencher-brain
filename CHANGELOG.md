@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.2.8 — cross-language phase no longer stalls, and review rounds 2-3
+
+Two bodies of work: the cross-language phase was profiled to a set of quadratic
+and unbounded loops (a 7k-file index could sit for hours in it), and the second and
+third review passes closed the remaining import shapes and inherited-call gaps.
+
+### Cross-language (`crossLanguage`) phase — from hours to seconds
+
+The review (`reviews/xl-phase-latency-review.md`) measured the phase at **768 s** on a
+copy of this repository's 6,822-file store and identified one quadratic loop and
+several unbounded scans. Measured after the fixes: phase **16 s**, `applyCrossLanguageEvidence()`
+**21 s** (digest-identical output).
+
+- **`cross-language-bridges.ts`** — the `repByFile` representative scan built a
+  `Map<id, symbol_type>` once instead of calling `rows.find(...)` per row (the
+  O(symbols²) stall, 528 s alone on that store).
+- **`cross-language-evidence.ts`** — chain-neighbour resolution is cached per file
+  (one-hop neighbours computed once, 4,018 walks no longer re-resolve every import
+  per visit); a cap-hit BFS caches its capped closure instead of being re-walked;
+  the two clearing UPDATEs are skipped by an indexed existence probe when no row is
+  flagged (a clean re-run no longer scans 843k rows to prove 0 changed).
+- **`parallel-indexer.ts`** — the P0-2 nested-type guard is materialised once from
+  the distinct specifiers (82 on the reference store) instead of a correlated
+  leading-wildcard LIKE over 327k symbols per row; the original guard is kept for
+  callers without `prepare` (0-diff verified over all 82 specifiers).
+- **`js-import-provable-rebind.ts`, `js-same-file-preference.ts`** — row→file path
+  lookup uses a path index (set + distinct lengths) instead of scanning every known
+  file per row (237 s → 24 s measured; 0 diffs over 273,312 rows).
+- **`schema-ddl.ts`** — the missing `brain_file(project_id, relative_path)` index
+  (the column `sourceFileIdSql()` matches on) is added to the DDL and the
+  self-healing index list.
+- **HTTP-contract route linking** — `normalizeRoutePath` now collapses Flask
+  converters, Express `:id`, JS `${…}` and ASP.NET/Spring `{id}` to one placeholder;
+  absolute URLs, base+literal, template bases and axios-instance calls are client
+  patterns; routes recorded at module level are discovered; and the edge points at
+  the **handler symbol** (not the file's module symbol). New fixture gate
+  `validation/cross-language-fixtures/routes/verify.mts`: **12/12** client calls link
+  to their handler (was 0/12).
+
+### Review rounds 2 and 3 — remaining recall shapes and inherited calls
+
+- **Default-import calls** (`import h from './d'; h()`) resolve: the binding index
+  records the module's default-export symbol and the planner binds the bare call.
+- **Inherited and `super` calls across files** resolve: the owner channel walks the
+  ancestor chain (`superTypesById`); `this.m()` and `super.m()` land on the base
+  class (0/17 and 0/12 before).
+- **`bb_impact` unresolved incoming** now counts the leaf after a scope-qualified
+  NUL (`withLocal\0foo`) and target aliases recorded in `brain_import`, so the
+  unresolved count no longer under-reports.
+- **Named-object member** (`import { utils } from './utils'; utils.isFunction(x)`)
+  and the **axios default-const-object** (`const utils = {…}; export default utils`)
+  shapes resolve through the object's symbol ownership.
+- Acceptance gate `m14/verify-review-recall-and-gaps` covers the new shapes
+  (25/25 on the review fixture).
+
+### Verified
+
+`npm test` green; `tsc --noEmit` green; `verify-xl-admission` 10/10,
+`verify-rvb1-3-bridges` 13/13, `verify-resolution-fixes` 46/46,
+`verify-xl4-bounded-order` 7/7, `verify-xl7-boundary-vs-evidence` 7/7,
+`m14/verify-review-recall-and-gaps` 25/25, `m62/verify-consumers` VERIFIED 33/33,
+routes fixture 12/12; CI green.
+
 ## 0.2.7 — the review fixes: member-call recall, name-only refusal, unresolved-inbound declaration
 
 An external review ran the shipped product on an untuned project and reported three findings, all
