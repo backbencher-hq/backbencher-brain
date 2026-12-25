@@ -275,36 +275,62 @@ export function applyCrossLanguageEvidence(
     //
     // An UNRESOLVED row has no target, so it has no target FILE either: the
     // scope test for it is the SOURCE side only, and the join is a plain one.
-    rawDb.run(`
-      UPDATE brain_relationship
-         SET is_cross_language = 0, bridge_mechanism = NULL
-       WHERE id IN (
-         SELECT r.id FROM brain_relationship r
-           JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
-          WHERE r.project_id = '${projectId}'
-            AND (r.is_cross_language = 1 OR r.bridge_mechanism IS NOT NULL)
-            AND r.target_symbol_id IS NULL
-            ${useScope ? `AND EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = _ss.file_id)` : ""}
-       )
-    `)
+    //
+    // Both clearing passes scan the whole project through a symbol JOIN. When
+    // the project holds NO flagged row there is nothing to clear, so a cheap
+    // bounded existence probe skips them. This is the common case: a clean
+    // re-run used to spend 10-21 s proving that 0 rows needed clearing.
+    //
+    // The probe targets `is_cross_language` FIRST because that column has a
+    // covering index (`brain_rel_cross_lang_idx`); the `OR bridge_mechanism IS
+    // NOT NULL` form planned as a project scan (measured 6.8 s on this store).
+    // A store can hold a mechanism with the flag at 0 only if an older writer
+    // left it, so that case still falls back to the unindexed scan.
+    const anyFlagged =
+      rawDb
+        .prepare(
+          `SELECT 1 AS x FROM brain_relationship
+            WHERE is_cross_language = 1 AND project_id = ? LIMIT 1`,
+        )
+        .get(projectId) ??
+      rawDb
+        .prepare(
+          `SELECT 1 AS x FROM brain_relationship
+            WHERE bridge_mechanism IS NOT NULL AND project_id = ? LIMIT 1`,
+        )
+        .get(projectId)
+    if (anyFlagged) {
+      rawDb.run(`
+        UPDATE brain_relationship
+           SET is_cross_language = 0, bridge_mechanism = NULL
+         WHERE id IN (
+           SELECT r.id FROM brain_relationship r
+             JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+            WHERE r.project_id = '${projectId}'
+              AND (r.is_cross_language = 1 OR r.bridge_mechanism IS NOT NULL)
+              AND r.target_symbol_id IS NULL
+              ${useScope ? `AND EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = _ss.file_id)` : ""}
+         )
+      `)
 
-    // ── 1. Every row in scope that is currently flagged is re-derived. Clearing
-    // first is what makes the write a derivation rather than an upgrade: a row
-    // marked by the old name-collision stamp has to be able to disappear, and an
-    // UPGRADE-ONLY statement could never do that.
-    rawDb.run(`
-      UPDATE brain_relationship
-         SET is_cross_language = 0, bridge_mechanism = NULL
-       WHERE id IN (
-         SELECT r.id FROM brain_relationship r
-           JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
-           JOIN brain_symbol _ts ON _ts.id = r.target_symbol_id
-          WHERE r.project_id = '${projectId}'
-            AND (r.is_cross_language = 1 OR r.bridge_mechanism IS NOT NULL)
-            AND r.target_symbol_id IS NOT NULL
-            ${scopedRowClause()}
-       )
-    `)
+      // ── 1. Every row in scope that is currently flagged is re-derived. Clearing
+      // first is what makes the write a derivation rather than an upgrade: a row
+      // marked by the old name-collision stamp has to be able to disappear, and an
+      // UPGRADE-ONLY statement could never do that.
+      rawDb.run(`
+        UPDATE brain_relationship
+           SET is_cross_language = 0, bridge_mechanism = NULL
+         WHERE id IN (
+           SELECT r.id FROM brain_relationship r
+             JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+             JOIN brain_symbol _ts ON _ts.id = r.target_symbol_id
+            WHERE r.project_id = '${projectId}'
+              AND (r.is_cross_language = 1 OR r.bridge_mechanism IS NOT NULL)
+              AND r.target_symbol_id IS NOT NULL
+              ${scopedRowClause()}
+         )
+      `)
+    }
 
     // ── 2. MECHANISM: import-path.
     //
@@ -647,6 +673,28 @@ function markImportPathEdges(
   const INCLUDE_CHAIN_MAX_DEPTH = 8
   const INCLUDE_CHAIN_MAX_FILES = 400
   const chainCache = new Map<string, Set<string>>()
+  // One-hop neighbors of a file, resolved ONCE. Without this cache every BFS
+  // walk re-ran `resolveChainSpecifier` for every specifier of every file it
+  // visited — ~2.1M resolutions on this repository's 4,018 walked sources
+  // against 30,645 stored imports. The neighbor list depends only on the file
+  // and its own path, so caching it is result-identical and removes the work
+  // that made the chain arm the second-largest cost of this phase.
+  const chainNeighborsCache = new Map<string, string[]>()
+  const chainNeighborsOf = (fileId: string, relPath: string): string[] => {
+    const cached = chainNeighborsCache.get(fileId)
+    if (cached) return cached
+    const out: string[] = []
+    const dedup = new Set<string>()
+    for (const spec of importsOf(fileId)) {
+      for (const id of resolveChainSpecifier(spec, relPath)) {
+        if (dedup.has(id)) continue
+        dedup.add(id)
+        out.push(id)
+      }
+    }
+    chainNeighborsCache.set(fileId, out)
+    return out
+  }
   let chainDepthExhausted = 0
   const chainedTargets = (sourceFileId: string, sourceRelPath: string): Set<string> => {
     const cached = chainCache.get(sourceFileId)
@@ -666,14 +714,20 @@ function markImportPathEdges(
         }
         // Direct targets of THIS node are one hop; they were already handled by the
         // caller for depth 0, so only deeper hops are collected here.
-        for (const spec of importsOf(node.id)) {
-          for (const id of resolveChainSpecifier(spec, node.relPath)) {
-            if (seen.has(id)) continue
-            seen.add(id)
-            reached.add(id)
-            const relPath = relPathById.get(id)
-            if (relPath) next.push({ id, relPath, depth: node.depth + 1 })
-            if (seen.size > INCLUDE_CHAIN_MAX_FILES) return reached
+        for (const id of chainNeighborsOf(node.id, node.relPath)) {
+          if (seen.has(id)) continue
+          seen.add(id)
+          reached.add(id)
+          const relPath = relPathById.get(id)
+          if (relPath) next.push({ id, relPath, depth: node.depth + 1 })
+          if (seen.size > INCLUDE_CHAIN_MAX_FILES) {
+            // Cache the capped closure too. This used to `return reached` before
+            // the cache write, so a source file whose walk hit the 400-file cap
+            // was re-walked for every one of its candidate edges. The walk is
+            // deterministic per source, so caching the same partial set changes
+            // nothing about the result and removes the repeated work.
+            chainCache.set(sourceFileId, reached)
+            return reached
           }
         }
       }

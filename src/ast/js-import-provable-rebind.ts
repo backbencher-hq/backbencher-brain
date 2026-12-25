@@ -90,13 +90,52 @@ export function jsImportRowSourceFile(
   const m = ROW_ID_FILE.exec(rowId || "")
   if (m) return m[1]
   if (!rowId) return null
+  // Build the path index ONCE per `knownPaths` iterable instead of scanning
+  // every path for every row. The previous shape was O(rows x files): 159,449
+  // format-B rows x 6,822 paths on this repository's store, measured as a
+  // 237 s gap in the resolution phase.
+  //
+  // The original predicate is `rowId.endsWith(p) || rowId.includes(":" + p)`.
+  // That is: p is a suffix of rowId, OR p starts immediately after some colon.
+  // Both are answered by testing the path-set at those offsets for each path
+  // LENGTH present in the set — O(#path lengths × #colons), independent of the
+  // 6,822 file count. Longest match wins, as before.
+  const idx = knownPathIndex(knownPaths)
+  if (idx.set.size === 0) return null
   let best: string | null = null
-  for (const p of knownPaths) {
-    if (rowId.endsWith(p) || rowId.includes(":" + p)) {
-      if (best === null || p.length > best.length) best = p
+  const consider = (candidate: string) => {
+    if (idx.set.has(candidate) && (best === null || candidate.length > best.length)) best = candidate
+  }
+  for (const len of idx.lengths) {
+    if (rowId.length >= len) consider(rowId.slice(rowId.length - len))
+  }
+  for (let i = 0; i < rowId.length; i++) {
+    if (rowId.charCodeAt(i) !== 58 /* ':' */) continue
+    const start = i + 1
+    for (const len of idx.lengths) {
+      if (rowId.length - start >= len) consider(rowId.slice(start, start + len))
     }
   }
   return best
+}
+
+/** Memoised path set + distinct lengths keyed on the iterable identity. */
+const knownPathIndexCache = new WeakMap<object, { set: Set<string>; lengths: number[] }>()
+function knownPathIndex(knownPaths: Iterable<string>): { set: Set<string>; lengths: number[] } {
+  let hit: { set: Set<string>; lengths: number[] } | undefined
+  if (typeof knownPaths === "object" && knownPaths !== null) {
+    hit = knownPathIndexCache.get(knownPaths)
+    if (hit) return hit
+  }
+  const set = new Set<string>()
+  for (const p of knownPaths) {
+    const s = String(p)
+    if (s) set.add(s)
+  }
+  const lengths = Array.from(new Set(Array.from(set, (s) => s.length))).sort((a, b) => b - a)
+  const out = { set, lengths }
+  if (typeof knownPaths === "object" && knownPaths !== null) knownPathIndexCache.set(knownPaths, out)
+  return out
 }
 
 /** Relationship types whose target is a REFERENCE to a name the file must resolve. */

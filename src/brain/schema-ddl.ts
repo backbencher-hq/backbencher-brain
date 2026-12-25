@@ -411,6 +411,15 @@ CREATE INDEX IF NOT EXISTS brain_security_state_idx ON brain_security_flow(proje
 -- ================================================================
 
 CREATE INDEX IF NOT EXISTS brain_file_proj_path_idx ON brain_file(project_id, path);
+-- relative_path is the project-relative spelling of path, and it is what the
+-- shared sourceFileIdSql() helper matches on for EVERY file-level relationship row
+-- (source_symbol_id NULL, ~253k rows on the 7k-file reference store). Without this
+-- index the lookup falls back to brain_file_project_idx and scans every file in the
+-- project once per row: measured 10+ minutes on the _res_best apply UPDATE that
+-- rebinds unresolved relationships, and the equivalent cost in the cross-language
+-- candidate join. The path index does not help because the predicate names the other
+-- column.
+CREATE INDEX IF NOT EXISTS brain_file_proj_relpath_idx ON brain_file(project_id, relative_path);
 CREATE INDEX IF NOT EXISTS brain_file_proj_hash_idx ON brain_file(project_id, file_hash);
 CREATE INDEX IF NOT EXISTS brain_file_syntax_errors_idx ON brain_file(has_syntax_errors);
 
@@ -1135,6 +1144,7 @@ export function ensureHealthIndexes(raw: any): { recreated: number } {
     ["brain_rel_target_idx", "brain_relationship(target_symbol_id)"],
     ["brain_file_project_idx", "brain_file(project_id)"],
     ["brain_file_path_idx", "brain_file(path)"],
+    ["brain_file_proj_relpath_idx", "brain_file(project_id, relative_path)"],
   ]
   let recreated = 0
   for (const [name, cols] of coreIdx) {

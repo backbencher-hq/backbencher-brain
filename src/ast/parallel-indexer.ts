@@ -5577,6 +5577,89 @@ export function applyP02BindingGates(
   // lie. A later successful binding rewrites the basis, so nothing is lost that a re-bind needs.
   const tag = (reason: string) =>
     `metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'), '$.bindingPolicy', '${reason}')`
+  // ── NESTED-TYPE GUARD, MATERIALISED ONCE (performance). ──────────────────
+  //
+  // Two statements below carry a NOT EXISTS guard that asks whether a project
+  // symbol name appears as an INTERIOR segment of the row's imported specifier:
+  // `LIKE '%.' || pfx.name || '.%'`. Written as a correlated subquery it runs
+  // the leading-wildcard LIKE against EVERY symbol (327k) for EVERY candidate
+  // row (20,658 on this repository's store), and it also re-executes
+  // json_extract(metadata) per row — measured >10 minutes on the 7k-file
+  // reference store, the second stall of the cross-language/post-index path.
+  // The specifier set is small and fixed (82 distinct on this store), so the
+  // guard is computed ONCE in JS against the distinct specifiers and both
+  // statements test membership in the result. Semantics are identical: a
+  // NULL/missing specifier matches no row, and a specifier matching an interior
+  // symbol name is excluded exactly as before.
+  // (SQLite's LIKE is case-insensitive for ASCII, so compare lowercased.)
+  //
+  // A caller whose RawDb has no `prepare` (the test shim, or a bare `run(sql)`
+  // handle) keeps the ORIGINAL correlated guard: this optimisation must not
+  // change behaviour for such a caller, so the guard text is selected once.
+  const canPrecompute = typeof (rawDb as any).prepare === "function"
+  const blockedSpecs = new Set<string>()
+  if (canPrecompute) {
+    const rawDbAny = rawDb as any
+    const specRows = rawDbAny
+      .prepare(
+        `SELECT DISTINCT json_extract(metadata, '$.importedBinding.specifier') AS spec
+           FROM brain_relationship
+          WHERE project_id = ?
+            AND json_extract(metadata, '$.importedBinding') IS NOT NULL`,
+      )
+      .all(projectId) as Array<{ spec: string | null }>
+    const specs = specRows
+      .map((r) => r.spec)
+      .filter((s): s is string => typeof s === "string" && s !== "")
+    if (specs.length > 0) {
+      const symbolNames = rawDbAny
+        .prepare(
+          `SELECT DISTINCT name FROM brain_symbol
+            WHERE project_id = ? AND length(name) > 0`,
+        )
+        .all(projectId) as Array<{ name: string }>
+      // LIKE is case-insensitive for ASCII; lower both sides to match.
+      const lowerNames = symbolNames
+        .map((r) => String(r.name).toLowerCase())
+        .filter((n) => n.length > 0)
+      // A LIKE pattern is built from the symbol name, so `%` and `_` inside a
+      // name are wildcards; honour that so the materialised verdict is the same
+      // predicate the correlated form evaluated.
+      const likePattern = (name: string): RegExp =>
+        new RegExp("\\." + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "\\.", "i")
+      const patterns = lowerNames.map((n) => likePattern(n))
+      for (const s of specs) {
+        const low = s.toLowerCase()
+        // The guard checks for a segment-bounded interior match: ".<name>."
+        for (const re of patterns) {
+          if (re.test(low)) {
+            blockedSpecs.add(low)
+            break
+          }
+        }
+      }
+    }
+  }
+  rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _p02_blocked_spec (s TEXT PRIMARY KEY)`)
+  rawDb.run(`DELETE FROM _p02_blocked_spec`)
+  if (blockedSpecs.size > 0 && canPrecompute) {
+    const insBlocked = (rawDb as any).prepare(`INSERT OR IGNORE INTO _p02_blocked_spec (s) VALUES (?)`)
+    for (const s of blockedSpecs) insBlocked.run(s)
+  }
+  // The guard body used by both statements: the materialised membership test on
+  // a handle that can prepare queries, the original correlated guard otherwise.
+  const blockedGuardSql = canPrecompute
+    ? `NOT EXISTS (
+         SELECT 1 FROM _p02_blocked_spec b
+         WHERE b.s = lower(json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier'))
+       )`
+    : `NOT EXISTS (
+         SELECT 1 FROM brain_symbol pfx
+         WHERE pfx.project_id = '${projectId}'
+           AND length(pfx.name) > 0
+           AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier')
+               LIKE '%.' || pfx.name || '.%'
+       )`
   const statements = [
     // 0. A MARKER DESCRIBES A REFUSAL, SO IT MUST NOT SURVIVE A RE-BINDING.
     //
@@ -5788,13 +5871,7 @@ export function applyP02BindingGates(
        -- NOTE: the alias below is 'pfx', not 'outer'. OUTER is a reserved SQL word, and using it
        -- made the ENTIRE statement fail to prepare - the failure read as 'near WHERE', which is
        -- why it looked like a structural problem rather than a naming one.
-       AND NOT EXISTS (
-         SELECT 1 FROM brain_symbol pfx
-         WHERE pfx.project_id = '${projectId}'
-           AND length(pfx.name) > 0
-           AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier')
-               LIKE '%.' || pfx.name || '.%'
-       )`,
+       AND ${blockedGuardSql}`,
     // 3. An import of a bare module name must not cross a language boundary
     //    (L-2: a Go import of "os" cannot be satisfied by a YAML key). Same-
     //    language bare imports keep their pre-existing behavior — this gate is
@@ -6026,13 +6103,7 @@ export function applyP02BindingGates(
        -- this statement promotes the claim - which is exactly what the java fixture did. The two
        -- statements claim on DIFFERENT keys and each needs its own copy of the guard; a guard
        -- added to one of N sites is this campaign's most repeated defect.
-       AND NOT EXISTS (
-         SELECT 1 FROM brain_symbol pfx2
-         WHERE pfx2.project_id = '${projectId}'
-           AND length(pfx2.name) > 0
-           AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier')
-               LIKE '%.' || pfx2.name || '.%'
-       )`,
+       AND ${blockedGuardSql}`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
   //

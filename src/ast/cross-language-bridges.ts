@@ -46,6 +46,7 @@
 // behind. That is the same repair discipline the parent module applies to the flag.
 // ─────────────────────────────────────────────────────────────────────────────
 import * as Log from "../tool/brain-log"
+import { readFileSync } from "node:fs"
 import { isNonCodeLanguage } from "./analysis-exclusions"
 
 const log = Log.create({ service: "cross-language-bridges" })
@@ -227,6 +228,14 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
         )
         .all(projectId) as Array<{ id: string; file_id: string; symbol_type: string; line_start: number; name: string }>
       const PREFERRED = new Set(["function", "method", "class", "interface", "struct", "enum", "module", "variable"])
+      // Build the id→type lookup ONCE. The previous form ran `rows.find(...)`
+      // inside this loop, which is O(symbols²) and measured 528 s on this
+      // repository's 327k-symbol store — the single largest stall in the whole
+      // cross-language phase (and the phase's only long silence in an
+      // instrumented post-processing run). The query above is already ordered by
+      // file, so this map yields the identical representative in one pass.
+      const typeById = new Map<string, string>()
+      for (const r of rows) typeById.set(r.id, r.symbol_type)
       for (const row of rows) {
         const current = repByFile.get(row.file_id)
         if (current === undefined) {
@@ -237,7 +246,7 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
         // Prefer a callable/declarable symbol over a container when the container sorts
         // first (a `module` wrapper usually does).
         if (!PREFERRED.has(row.symbol_type)) continue
-        const currentType = rows.find((r) => r.id === current)?.symbol_type ?? ""
+        const currentType = typeById.get(current) ?? ""
         if (!PREFERRED.has(currentType)) {
           repByFile.set(row.file_id, row.id)
           repNameByFile.set(row.file_id, row.name)
@@ -273,8 +282,14 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
       targetFileId: string,
       confidence: number,
       evidence: Record<string, unknown>,
+      /** When the caller knows the EXACT handler symbol (an HTTP route's handler,
+       *  not just its file), use it instead of the file's representative symbol.
+       *  Measured defect: the http-contract link always landed on the file's
+       *  module symbol, so `bb_graph` callers of the actual handler returned
+       *  nothing — the handler id is already known at the route definition. */
+      targetSymbol?: { id: string; name: string },
     ): boolean => {
-      const targetSymbolId = repByFile.get(targetFileId)
+      const targetSymbolId = targetSymbol?.id ?? repByFile.get(targetFileId)
       if (!targetSymbolId || targetSymbolId === sourceSymbolId) return false
       const sourceFileId = (rawDb.prepare(`SELECT file_id FROM brain_symbol WHERE id = ?`).get(sourceSymbolId) as { file_id: string } | undefined)?.file_id
       if (!sourceFileId || sourceFileId === targetFileId) return false
@@ -298,8 +313,9 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
         sourceSymbolId,
         targetSymbolId,
         // RV-B-3: a NAME, matching every other writer of this column. The path is already
-        // recorded in `bridgeEvidence`, where a path is what is meant.
-        repNameByFile.get(targetFileId) ?? null,
+        // recorded in `bridgeEvidence`, where a path is what is meant. Prefer the exact
+        // handler symbol's name when the caller named one.
+        targetSymbol?.name ?? repNameByFile.get(targetFileId) ?? null,
         BRIDGE_REL_TYPE,
         confidence,
         typeof evidence.line === "number" ? evidence.line : null,
@@ -911,17 +927,20 @@ function deriveFfi(
 
   // The far side, per name, restricted to a language that can host a real definition.
   const byName = new Map<string, Array<{ id: string; fileId: string; language: string }>>()
+  const namesBySymbolStmt = rawDb.prepare(`SELECT name FROM brain_symbol WHERE id = ?`)
   for (const f of files) {
     if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
     const syms = rawDb
       .prepare(
-        `SELECT s.id, s.file_id, COALESCE(s.symbol_type, '') AS symbol_type
+        `SELECT s.id, s.file_id, s.name, COALESCE(s.symbol_type, '') AS symbol_type
            FROM brain_symbol s WHERE s.file_id = ?
             AND s.symbol_type IN ('function','method','variable','constant')`,
       )
-      .all(f.id) as Array<{ id: string; file_id: string; symbol_type: string }>
+      .all(f.id) as Array<{ id: string; file_id: string; name: string; symbol_type: string }>
     for (const s of syms) {
-      const name = (rawDb.prepare(`SELECT name FROM brain_symbol WHERE id = ?`).get(s.id) as { name: string } | undefined)?.name
+      // Read the name from the SAME row. This used to re-query `brain_symbol`
+      // per symbol (an N+1 over every native-language symbol).
+      const name = s.name ?? (namesBySymbolStmt.get(s.id) as { name: string } | undefined)?.name
       if (!name) continue
       if (!byName.has(name)) byName.set(name, [])
       byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase() })
@@ -983,11 +1002,17 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
 /** Requests ISSUED to a path. */
 const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
   { test: /fetch\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  // `fetch(BASE + '/api/a')` — a literal suffix after an identifier base.
+  { test: /fetch\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /axios\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  // An axios INSTANCE written as `<name>Api.get(...)` or `api.get(...)` — the
+  // instance carries a baseURL; the literal argument is still the route path.
+  { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
   { test: /(?:HttpClient|http)\s*\.\s*(?:GetAsync|PostAsync|GetStringAsync|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["csharp"] },
   { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin"] },
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
+  // Vue/React component-level instance call: `api.get('/x')` was covered above.
 ]
 
 /**
@@ -1010,7 +1035,7 @@ const ROUTE_PARAM_SEGMENT = "{}"
 const ROUTE_CATCH_ALL_SEGMENT = "{*}"
 
 /** True when the literal's brace groups are ALL framework route parameters. Anything
- *  else (`${x}`, `{{ }}`, a quoted expression) is an interpolation and is still refused. */
+ *  else (`{{ }}`, a quoted expression) is an interpolation and is still refused. */
 function isRouteParameterLiteral(raw: string, language: string): boolean {
   if (!ROUTE_PARAM_FAMILIES.has(family(language))) return false
   if (!raw.includes("{")) return false
@@ -1040,24 +1065,38 @@ function collapseRouteSegment(segment: string): string {
 /** Normalize a route literal for comparison. Returns null when the literal is not a path
  *  (a bare name, a template with an unresolved expression) — a non-path is not a route.
  *
- *  `language` gates the ONE exemption to the interpolation rejection: ASP.NET and Spring
- *  write route parameters as `{id}`, which is a different construct from a JavaScript
- *  `${…}` hole. Without the language argument the function behaves exactly as before. */
+ *  Handles the forms real servers and clients use:
+ *   · absolute URLs      `http://localhost:5000/api/a` → `/api/a`
+ *   · base + literal     `BASE + '/api/a'` arrives as the literal `/api/a`
+ *   · template base      `${BASE}/api/a` → `/api/a` (the leading base hole is not a segment)
+ *   · template holes      `/api/users/${id}` → `/api/users/{}`
+ *   · Express params      `/api/users/:id` → `/api/users/{}`
+ *   · Flask converters    `/api/users/<int:uid>` → `/api/users/{}`
+ *   · ASP.NET/Spring      `{id}`/`{id:int}` → `{}`; `{*path}` stays a catch-all
+ *   · query/hash and trailing slashes are dropped, as before. */
 export function normalizeRoutePath(raw: string, language = ""): string | null {
-  const params = isRouteParameterLiteral(raw, language)
   let p = raw.trim()
-  if (p === "" || !p.startsWith("/")) return null
-  // A template interpolation or a format placeholder makes the literal a pattern, not a
-  // path; two patterns that merely share a prefix are not the same contract. Route
-  // parameters are exempted above and collapsed below.
-  if (!params && /\$\{|\{\{|\}\}/.test(p)) return null
+  if (p === "") return null
+  // Absolute URL → path. The host is not part of the contract.
+  p = p.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/]+/, "")
+  if (p.startsWith("//")) p = p.replace(/^\/\/[^/]+/, "")
+  // A leading template BASE (`${BASE}/api/a`) is a base URL, not a path segment.
+  p = p.replace(/^\$\{[^}]*\}(?=\/)/, "")
+  // A leading identifier BASE in a concatenation arrives as its literal suffix already.
+  if (!p.startsWith("/")) return null
   p = p.split("?")[0]!.split("#")[0]!
   if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1)
   if (p.length <= 1) return null
-  if (!params) return p
-  const segments = p.slice(1).split("/")
-  const collapsed = "/" + segments.map(collapseRouteSegment).join("/")
-  return collapsed.length > 1 && collapsed !== "/" ? collapsed : null
+  // Collapse the parameter forms into the one placeholder. Order matters: template
+  // holes and Flask converters first, then Express `:name`, then brace groups.
+  p = p.replace(/\$\{[^}]*\}/g, ROUTE_PARAM_SEGMENT)
+  p = p.replace(/<[^<>]+>/g, (group) => (/^<\*{0,2}[A-Za-z_]/.test(group) ? ROUTE_CATCH_ALL_SEGMENT : ROUTE_PARAM_SEGMENT))
+  p = p.replace(/(^|\/):[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?\??/g, (_m, lead) => `${lead}${ROUTE_PARAM_SEGMENT}`)
+  // ASP.NET / Spring / Flask brace parameters. `{{` escapes are not params; leave them.
+  if (!/\{\{|\}\}/.test(p)) {
+    p = "/" + p.slice(1).split("/").map(collapseRouteSegment).join("/")
+  }
+  return p.length > 1 && p !== "/" ? p : null
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1474,8 +1513,15 @@ function routePatternMatches(pattern: string, actual: string): boolean {
 function deriveHttpContract(
   rawDb: RawDb,
   projectId: string,
-  files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
-  addBridge: (m: "http-contract", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  files: ReadonlyArray<{ id: string; relative_path: string; language: string; path?: string | null }>,
+  addBridge: (
+    m: "http-contract",
+    s: string,
+    t: string,
+    c: number,
+    e: Record<string, unknown>,
+    targetSymbol?: { id: string; name: string },
+  ) => boolean,
   /** The number of composed routes that normalized, and the number of route declarations
    *  whose composition was REFUSED, reported out of the detector so the phase can state
    *  what it examined rather than only what it matched. */
@@ -1505,6 +1551,9 @@ function deriveHttpContract(
                OR s.source_text LIKE '%router.%' OR s.source_text LIKE '%@app.route%'
                OR s.source_text LIKE '%Mapping(%' OR s.source_text LIKE '%fetch(%'
                OR s.source_text LIKE '%axios%' OR s.source_text LIKE '%requests.%'
+               OR s.source_text LIKE '%api.get(%' OR s.source_text LIKE '%api.post(%'
+               OR s.source_text LIKE '%client.get(%' OR s.source_text LIKE '%client.post(%'
+               OR s.source_text LIKE '%service.get(%' OR s.source_text LIKE '%service.post(%'
                OR s.source_text LIKE '%GetAsync%' OR s.source_text LIKE '%Uri.parse%'
                OR s.source_text LIKE '%HandleFunc%')`,
     )
@@ -1519,9 +1568,9 @@ function deriveHttpContract(
     }>
 
   /** Every path DEFINED in the project, by normalized path -> the definitions. */
-  const defs = new Map<string, Array<{ fileId: string; symbolId: string; language: string }>>()
+  const defs = new Map<string, Array<{ fileId: string; symbolId: string; symbolName: string; language: string }>>()
   /** Every path REQUESTED, by normalized path -> the request sites. */
-  const reqs = new Map<string, Array<{ fileId: string; symbolId: string; language: string; line: number }>>()
+  const reqs = new Map<string, Array<{ fileId: string; symbolId: string; symbolName: string; language: string; line: number }>>()
 
   const recordRefusal = (reason: string): void => {
     exit.refused++
@@ -1547,25 +1596,121 @@ function deriveHttpContract(
     return entry
   }
 
+  // Files that can DEFINE an HTTP route: server-side languages the definition table
+  // hosts. A route call at MODULE LEVEL (`app.get('/x', h)`) belongs to no symbol body,
+  // so it is only found by scanning the file's own text — the measured cause of the
+  // invisible module-level registrations.
+  const defineHosts = new Set(["javascript", "typescript", "tsx", "jsx", "python", "java", "kotlin", "scala", "dart", "go"])
+  const fileTextCache = new Map<string, string>()
+  const pathByFileIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  const fileTextOf = (f: { id: string; path?: string | null }): string => {
+    const cached = fileTextCache.get(f.id)
+    if (cached !== undefined) return cached
+    let text = ""
+    let abs = f.path ?? ""
+    if (!abs) {
+      try {
+        const row = pathByFileIdStmt.get(f.id) as { path?: string | null } | undefined
+        abs = row?.path ?? ""
+      } catch {
+        abs = ""
+      }
+    }
+    if (abs) {
+      try { text = readFileSync(abs, "utf8") } catch { text = "" }
+    }
+    fileTextCache.set(f.id, text)
+    return text
+  }
+  // Resolve a handler NAME to a symbol in the SAME file. A Flask view/Express handler is
+  // declared after/next to the registration, so it IS in the index; the route row used to
+  // target the file's module symbol instead, which is why `bb_graph` callers of the
+  // handler returned nothing.
+  const handlerStmt = rawDb.prepare(
+    `SELECT id, name FROM brain_symbol WHERE file_id = ? AND name = ? LIMIT 1`,
+  )
+  const moduleStmt = rawDb.prepare(
+    `SELECT id, name FROM brain_symbol WHERE file_id = ? AND symbol_type = 'module' LIMIT 1`,
+  )
+  const findHandler = (fileId: string, name: string): { id: string; name: string } | null => {
+    if (!name) return null
+    const row = handlerStmt.get(fileId, name) as { id: string; name: string } | undefined
+    return row ? { id: String(row.id), name: String(row.name) } : null
+  }
+  const moduleSymbolOf = (fileId: string): { id: string; name: string } | null => {
+    const row = moduleStmt.get(fileId) as { id: string; name: string } | undefined
+    return row ? { id: String(row.id), name: String(row.name) } : null
+  }
+  // A route registration INSIDE a function (`function registerRoutes(router) {
+  // router.get('/x', inline) }`) belongs to that enclosing function. Without this the
+  // inline handler has no name and the edge fell back to the module symbol, so a reader
+  // looking at `registerRoutes` (or a module-level test) could not see the route.
+  const enclosingFnStmt = rawDb.prepare(
+    `SELECT id, name FROM brain_symbol
+      WHERE file_id = ? AND symbol_type IN ('function', 'method')
+        AND line_start <= ? AND (line_end IS NULL OR line_end >= ?)
+      ORDER BY line_start DESC LIMIT 1`,
+  )
+  const enclosingFunctionOf = (
+    fileId: string,
+    text: string,
+    matchIndex: number,
+  ): { id: string; name: string } | null => {
+    let line = 1
+    for (let i = 0; i < matchIndex && i < text.length; i++) if (text.charCodeAt(i) === 10) line++
+    const row = enclosingFnStmt.get(fileId, line, line) as { id: string; name: string } | undefined
+    return row ? { id: String(row.id), name: String(row.name) } : null
+  }
+  /** The handler symbol for one route registration, by language/registration shape. */
+  const handlerForMatch = (
+    fileId: string,
+    text: string,
+    matchIndex: number,
+    matchText: string,
+    language: string,
+  ): { id: string; name: string } | null => {
+    const fam = family(language)
+    // Python / Flask: `@app.route('/x')` decorates the NEXT `def name(`.
+    if (fam === "python") {
+      const tail = text.slice(matchIndex)
+      const m = /\b(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(/.exec(tail)
+      if (m) return findHandler(fileId, m[1]!)
+      return null
+    }
+    // Express / Fastify: `app.get('/x', handlerName)` — take the identifier argument;
+    // an inline `function (req,res)` or arrow has no name → nearest/module symbol.
+    if (fam === "javascript" || fam === "typescript") {
+      const after = text.slice(matchIndex + matchText.length)
+      const m = /^\s*,\s*(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)?/.exec(after)
+      if (m && m[1]) {
+        const h = findHandler(fileId, m[1])
+        if (h) return h
+      }
+      const enclosing = enclosingFunctionOf(fileId, text, matchIndex)
+      if (enclosing) return enclosing
+      return moduleSymbolOf(fileId)
+    }
+    // Go `mux.HandleFunc('/x', h)` — handler identifier.
+    if (fam === "go") {
+      const after = text.slice(matchIndex + matchText.length)
+      const m = /^\s*,\s*([A-Za-z_]\w*)/.exec(after)
+      if (m) return findHandler(fileId, m[1]!)
+      return null
+    }
+    return null
+  }
+
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
     const famLang = family(language)
     const body = String(row.body ?? "")
 
     // ── The ASP.NET / attribute-route arm: COMPOSED class ∘ action. ─────────────
-    //
-    // This arm is bounded to the host languages that express attribute routing, so a
-    // `[HttpGet("…")]` appearing in a documentation block of another language cannot
-    // define a route — and to the symbol types that can BE an action, so the controller
-    // CLASS that OWNS the template is not also composed as one of its own actions.
     if ((language === "csharp" || famLang === "csharp") && ROUTE_ACTION_SYMBOL_TYPES.has(String(row.symbol_type ?? "").toLowerCase())) {
       const actionFacts = parseAttributeRouteFacts(body)
       if (actionFacts.any) {
         const owner = ownerOf(row.owner_symbol_id)
         const names: RouteTokenNames = {
-          // `[controller]` is the CLASS name minus the `Controller` suffix. A declaration
-          // with no indexed owner falls back to its own name, which is the honest answer
-          // for a top-level handler and is never used to invent a path.
           controller: controllerTokenName(owner?.name || row.name),
           action: row.name,
           area: owner?.facts.area ?? actionFacts.area ?? null,
@@ -1578,22 +1723,11 @@ function deriveHttpContract(
           }
           exit.composed++
           if (!defs.has(route.path)) defs.set(route.path, [])
-          defs.get(route.path)!.push({ fileId: row.file_id, symbolId: row.id, language })
+          defs.get(route.path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language })
         }
       }
     }
-
-    for (const def of ROUTE_DEFINITIONS) {
-      if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
-      const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
-      let m: RegExpExecArray | null
-      while ((m = re.exec(body))) {
-        const path = normalizeRoutePath(m[1] ?? "", language)
-        if (!path) continue
-        if (!defs.has(path)) defs.set(path, [])
-        defs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, language })
-      }
-    }
+    // Request sites still come from symbol bodies (a fetch call lives inside a function).
     for (const req of ROUTE_REQUESTS) {
       if (!req.hosts.includes(language) && !req.hosts.includes(famLang)) continue
       const re = new RegExp(req.test.source, req.test.flags.includes("g") ? req.test.flags : req.test.flags + "g")
@@ -1602,10 +1736,42 @@ function deriveHttpContract(
         const path = normalizeRoutePath(m[1] ?? "", language)
         if (!path) continue
         if (!reqs.has(path)) reqs.set(path, [])
-        reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, language, line: row.line_start })
+        reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language, line: row.line_start })
       }
     }
   }
+
+  // ── FILE-LEVEL route definitions (module-level registrations included). ─────
+  //
+  // The symbol-body scan above misses a route registered at module level: `app.get('/x', h)`
+  // belongs to no symbol body. Scan each server file's own text and attribute the route to
+  // its HANDLER symbol (the Flask view or Express handler), which is what `bb_graph` needs.
+  const defDedup = new Set<string>()
+  for (const f of files) {
+    const language = (langById.get(f.id) ?? "").toLowerCase()
+    const famLang = family(language)
+    if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
+    const text = fileTextOf(f)
+    if (!text) continue
+    for (const def of ROUTE_DEFINITIONS) {
+      if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
+      const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
+      let m: RegExpExecArray | null
+      while ((m = re.exec(text))) {
+        const path = normalizeRoutePath(m[1] ?? "", language)
+        if (!path) continue
+        const handler = handlerForMatch(f.id, text, m.index, m[0], language)
+        const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+        const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+        const key = `${f.id}|${path}|${symbolId}`
+        if (defDedup.has(key)) continue
+        defDedup.add(key)
+        if (!defs.has(path)) defs.set(path, [])
+        defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+      }
+    }
+  }
+
   if (stats) {
     stats.composed = exit.composed
     stats.refused = exit.refused
@@ -1626,7 +1792,10 @@ function deriveHttpContract(
   const patternDefs = [...defs.keys()].filter((p) => p.includes("{"))
 
   for (const [requestPath, callSites] of reqs) {
-    const pairing: Array<{ path: string; definitions: Array<{ fileId: string; symbolId: string; language: string }> }> = []
+    const pairing: Array<{
+      path: string
+      definitions: Array<{ fileId: string; symbolId: string; symbolName: string; language: string }>
+    }> = []
     const exact = defs.get(requestPath)
     if (exact && exact.length > 0) pairing.push({ path: requestPath, definitions: exact })
     else {
@@ -1640,13 +1809,24 @@ function deriveHttpContract(
         for (const def of definitions) {
           if (def.fileId === call.fileId) continue
           if (family(def.language) === family(call.language)) continue
-          addBridge("http-contract", call.symbolId, def.fileId, path.includes("{") ? 0.8 : 0.85, {
-            routePath: path,
-            requestPath,
-            requestedFrom: call.fileId,
-            definedAt: def.fileId,
-            line: call.line,
-          })
+          // Target the HANDLER symbol, not the file's module symbol: the route is
+          // what the handler serves, and a caller linking to `list_items` must be
+          // able to walk from that symbol (bb_graph callers of the handler).
+          addBridge(
+            "http-contract",
+            call.symbolId,
+            def.fileId,
+            path.includes("{") ? 0.8 : 0.85,
+            {
+              routePath: path,
+              requestPath,
+              requestedFrom: call.fileId,
+              definedAt: def.fileId,
+              handler: def.symbolName || undefined,
+              line: call.line,
+            },
+            def.symbolId && def.symbolId !== def.fileId ? { id: def.symbolId, name: def.symbolName } : undefined,
+          )
         }
       }
     }

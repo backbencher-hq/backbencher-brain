@@ -10,10 +10,10 @@
   "negativeCases": 8,
   "mutantsCaught": 8,
   "mutantsTotal": 8,
-  "currentCommit": "7c58be86e66397f209f0d9ec7b465e1df645b5e1",
+  "currentCommit": "3359cb43493b70943a5f17fa84721dd5a4e03bfb",
   "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-12-25T10:55:48.190Z",
+  "generatedAt": "2026-12-25T18:19:08.146Z",
   "schemaVersion": 1,
   "laws": [
     "P1 engine-derives-address",
@@ -431,12 +431,12 @@
     "5 of the 73 relationships the fixture index wrote had a dangling source symbol (the indexer's own warning) and are therefore absent from the source-side table; they are counted here rather than silently dropped.",
     "Rows whose source file is not in the fixture (none at this commit) would have no line-count bound for P8c and are excluded from the out-of-file count rather than assumed in range."
   ],
-  "inputFingerprint": "c7ae21b51437d7c6cccba18a10d19f730925606263b52ca635a59afd3491ca37",
+  "inputFingerprint": "3d6c603c02de6f3763442e0f1080deca40d0546c5efb8e797fdbe379988b03f6",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
   "inputFingerprintCovers": 424,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-25T10:55:48.191Z",
-    "contentSha256": "c134164c82cdd690232fbbbbb6e5dd52ee5255c9e17e714a4cf0ebecb3b3e085"
+    "sealedAt": "2026-12-25T18:19:08.146Z",
+    "contentSha256": "8008851fcd95545cdadbb62338389070e9b4685a51b07df43d4e164135e8f203"
   }
 }
