@@ -391,6 +391,24 @@ export interface ImpactResult {
     /** The unbound edges found, or `null` when the probe could not run. */
     unboundEdges: number | null
   } | null
+  /** UNRESOLVED INBOUND SITES, ALWAYS DECLARED — not only when the answer is empty.
+   *
+   *  The `absenceDeclaration` above explains an EMPTY set. But the owner's review found the worse
+   *  case: `bb_impact` on `foo` returns "2 callers" and says nothing about the unresolved sites
+   *  named `foo`. A count that omits the unresolved population is read as complete.
+   *
+   *  This block is measured on every answer: the stored relationship rows that name this root (by
+   *  its name, in the requested kinds) and could NOT be bound to it (`target_symbol_id IS NULL`),
+   *  plus the rows bound but stamped `bindingBasis: "name-only"` (name-coincidence candidates).
+   *  `null` when the probe could not run — "not measured", never zero. */
+  unresolvedIncoming: {
+    /** Unbound rows naming the root by its name (target_external = name). */
+    unboundByName: number | null
+    /** Bound rows naming the root whose basis is `name-only` (candidates, not proofs). */
+    nameOnlyCandidates: number | null
+    /** One-line statement of what the numbers mean. */
+    note: string
+  }
   /** L6: WHAT THE PER-EDGE `confidence` NUMBER DOES AND DOES NOT MEAN.
    *
    *  Every entry in `impact[]` publishes the stored row's `confidence`, and the
@@ -1250,6 +1268,10 @@ export async function computeImpact(
         relationshipType: edge.relationshipType,
         confidence: edge.confidence,
         evidenceClass: edge.metadata?.evidenceClass ?? null,
+        // The ONE classifier reads both of these; without them a `name-only` row rendered as
+        // its kind's tier (see evidence_tier.ts). Pass what the engine already parsed.
+        bindingBasis: edge.metadata?.bindingBasis ?? null,
+        bridgeMechanism: edge.bridgeMechanism ?? null,
       }),
       isCrossLanguage: edge.isCrossLanguage === true,
       bridgeMechanism: edge.bridgeMechanism ?? null,
@@ -1469,6 +1491,8 @@ export async function computeImpact(
         relationshipType: row.relationshipType,
         confidence: row.confidence,
         evidenceClass: row.evidenceClass,
+        bindingBasis: row.bindingBasis,
+        bridgeMechanism: row.bridgeMechanism,
       })
       entry.evidenceAtDepth = entry.depth
     }
@@ -1671,6 +1695,47 @@ export async function computeImpact(
       }
     }
   }
+  // ── UNRESOLVED INBOUND SITES, ALWAYS DECLARED (not only for an empty answer) ────────────────
+  //
+  // The owner's review: "Gaps still aren't declared. bb_impact on foo still returns '2 callers'
+  // with no mention of unresolved sites named foo." The absence block above answers WHY an empty
+  // set is empty; this answers how much the NON-empty set may be missing. Measured on every
+  // answer by the same indexed equality the absence probe uses, plus the name-only candidate
+  // count (rows pinned to this root by a name-coincidence basis and not by a proof).
+  let unresolvedIncoming: ImpactResult["unresolvedIncoming"] = {
+    unboundByName: null,
+    nameOnlyCandidates: null,
+    note: "the index could not be queried for unresolved inbound edges, so the counts here are UNKNOWN — they are not zero",
+  }
+  try {
+    const unboundRow = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_relationship
+          WHERE project_id = ? AND target_symbol_id IS NULL
+            AND target_external IS NOT NULL AND target_external = ?`,
+      )
+      .get(projectId, result.root.name) as { c?: number } | undefined
+    const onlyRow = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_relationship
+          WHERE project_id = ? AND target_symbol_id = ?
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingBasis') = 'name-only'`,
+      )
+      .get(projectId, result.root.id) as { c?: number } | undefined
+    const unboundByName = Number(unboundRow?.c ?? 0)
+    const nameOnlyCandidates = Number(onlyRow?.c ?? 0)
+    unresolvedIncoming = {
+      unboundByName,
+      nameOnlyCandidates,
+      note:
+        `the answer above counts BOUND dependents only. ${unboundByName} stored relationship row(s) name ` +
+        `"${result.root.name}" as their target and are UNBOUND (target_symbol_id IS NULL), and ` +
+        `${nameOnlyCandidates} further row(s) are bound to this symbol by NAME ONLY (a name-coincidence ` +
+        `candidate, not a proven dependency). A caller count without these is a floor, not a total.`,
+    }
+  } catch {
+    // Leave the declared-unknown form above.
+  }
   // ── L6: the confidence declaration ────────────────────────────────────────
   //
   // The numbers above are stored row weights. This measures, on the rows this
@@ -1863,6 +1928,7 @@ export async function computeImpact(
     },
     cascade,
     absenceDeclaration,
+    unresolvedIncoming,
     confidenceCalibration,
     countVerification: {
       ran: verify && !counts.skipped,
@@ -1907,6 +1973,7 @@ function storedRowEvidence(
       bridgeMechanism: string | null
       callSite: CallSiteAddress
       evidenceClass: string | null
+      bindingBasis: string | null
     }
   | null {
   try {
@@ -1927,10 +1994,12 @@ function storedRowEvidence(
       | undefined
     if (!row) return null
     let evidenceClass: string | null = null
+    let bindingBasis: string | null = null
     if (row.meta) {
       try {
-        const parsed = JSON.parse(row.meta) as { evidenceClass?: unknown }
+        const parsed = JSON.parse(row.meta) as { evidenceClass?: unknown; bindingBasis?: unknown }
         if (typeof parsed.evidenceClass === "string") evidenceClass = parsed.evidenceClass
+        if (typeof parsed.bindingBasis === "string") bindingBasis = parsed.bindingBasis
       } catch {
         evidenceClass = null
       }
@@ -1950,6 +2019,7 @@ function storedRowEvidence(
         callerDeclaration: { line: row.srcLine },
       }),
       evidenceClass,
+      bindingBasis,
     }
   } catch {
     return null

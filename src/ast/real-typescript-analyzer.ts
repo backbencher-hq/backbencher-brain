@@ -11421,12 +11421,24 @@ class TypeScriptAnalysisRunner {
       }
 
       // Create import relationships (leaf identity: source is the module leaf)
+      // THE BINDING KIND RIDES EACH ITEM, because the store's binding index cannot tell a
+      // namespace import from a named one without it: `import * as ns` is a whole-module
+      // binding whose receiver `ns` members resolve against the module's exports, while a
+      // named item binds one exported name. The item text distinguishes `* as ns`; the
+      // DEFAULT form (`import utils from './utils'`) is the bare identifier clause member.
+      const __clause = extractImportClause(node)
       for (const {
         item,
         node: itemNode,
         typeOnly: itemTypeOnlyFlag,
       } of items) {
         const itemName = item.split(" as ")[0].replace("* as ", "")
+        const __isNsItem = item.startsWith("* as ") || item === "*"
+        const __isDefaultItem =
+          !__isNsItem &&
+          item.includes(" as ") === false &&
+          __clause.defaultImport === item
+        const __itemKind = __isNsItem ? "namespace" : __isDefaultItem ? "default" : "named"
         // Statement-level `import type` erases everything it names, so it wins;
         // otherwise the INLINE `type` modifier on this specifier decides, and a
         // specifier with neither is a runtime dependency.
@@ -11498,8 +11510,10 @@ class TypeScriptAnalysisRunner {
             module: modulePath,
             ...(wholeModuleBinding ? { localBinding: true } : {}),
             ...externalClaim,
-            alias:
-              item.indexOf(" as ") !== -1 ? item.split(" as ")[1] : undefined,
+            declaredKind: __itemKind,
+            declaredName: __isNsItem ? "*" : itemName,
+            ...(item.indexOf(" as ") !== -1 ? { alias: item.split(" as ")[1] } : {}),
+            ...(__isNsItem ? { unresolved: true } : {}),
             isTypeOnly: itemTypeOnly,
           },
         })

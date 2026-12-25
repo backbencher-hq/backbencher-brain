@@ -162,6 +162,10 @@ export interface BindingResolution {
      * namespace binding and never this).
      */
     | "import-star"
+    /** A member reached through a DEFAULT-import binding (`import ns from './m'`; `ns.member`). */
+    | "import-default-member"
+    /** A member reached through a CommonJS `require` module-object binding (`const r = require('./m')`). */
+    | "import-require-member"
 }
 
 /** The trailing file component of a specifier, for the last-resort tail match. */
@@ -515,6 +519,58 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
       }
     }
 
+    // ── DEFAULT-IMPORT AND COMMONJS-REQUIRE MEMBER ACCESS ───────────────────────
+    //
+    // `import utils from './utils'` binds the module's DEFAULT export under `utils`; `utils.m()`
+    // is a member of that export object. `const req = require('./m')` binds the module object;
+    // `req.m()` is a member of its exports. Both are module-member references whose receiver is
+    // PROVEN by the file's own import clause — the same fact the namespace route uses, and the
+    // reason this route exists is measured: the analyzer marks every unknown-type receiver
+    // `withdrawn-unproven-receiver`, so `utils.isFunction(x)` and `ns.isFunction(x)` both stayed
+    // unresolved while the import proved the target module.
+    if (receiver) {
+      const defBindings = bindings.filter(
+        (b) => b.local === receiver && (b.kind === "default" || b.kind === "require"),
+      )
+      if (defBindings.length === 1) {
+        const modules = new Set(defBindings.map((b) => b.module))
+        if (modules.size === 1) {
+          const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
+          if (files && files.length === 1) {
+            const targetFile = files[0]!
+            const defKind = defBindings[0]!.kind
+            // (a) The default export is an OBJECT whose members the module declares by name
+            // (shorthand `export default { m }` or the module's own exported member). The symbol
+            // must be uniquely declared in the target module and on its export surface.
+            const symbolHits = index.symbolsByFile.get(targetFile)?.get(leaf)
+            if (
+              symbolHits &&
+              symbolHits.length === 1 &&
+              exportSurfaceAllows(index, targetFile, leaf)
+            ) {
+              out.push({
+                id: row.id,
+                symbolId: symbolHits[0]!,
+                fileId: targetFile,
+                via: defKind === "require" ? "import-require-member" : "import-default-member",
+              })
+              seen.add(row.id)
+              continue
+            }
+            // (b) The default export is a CLASS declaration: the member is owned by that class.
+            // Look up the class the default declaration names (a unique symbol in the module that
+            // carries the default export metadata's localName, or the sole class symbol).
+            const owner = defaultExportMemberOwner(index, targetFile, leaf)
+            if (owner) {
+              out.push({ id: row.id, symbolId: owner.symbolId, fileId: targetFile, via: "import-default-member" })
+              seen.add(row.id)
+              continue
+            }
+          }
+        }
+      }
+    }
+
     // ── NAMED / DEFAULT / ALIASED BINDING ────────────────────────────────────────
     const direct = bindings.filter((b) => b.local === leaf && b.kind !== "namespace")
     if (direct.length === 0) continue
@@ -588,6 +644,32 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
 function exportSurfaceAllows(index: BindingIndex, fileId: string, name: string): boolean {
   const surface = index.exportsByFile.get(fileId)
   return !!surface && surface.has(name)
+}
+
+/**
+ * The symbol that owns a member reached through a module's DEFAULT export when that default is a
+ * class (`export default class Foo { m() {} }`) or an object whose members are owned by a class.
+ *
+ * Returns the unique member `leaf` owned by the module's default-exported class, or null. This is
+ * deliberately narrow: only a single class-like symbol in the declaring module that is the
+ * default export (a class named by the default declaration) is considered, so an ordinary class
+ * that happens to share the module cannot satisfy it.
+ */
+function defaultExportMemberOwner(
+  index: BindingIndex & { defaultExportSymbols?: Map<string, string[]> },
+  fileId: string,
+  leaf: string,
+): { symbolId: string } | null {
+  const defaults = index.defaultExportSymbols?.get(fileId)
+  if (!defaults || defaults.length === 0) return null
+  // The member map is not in BindingIndex; callers that did not supply it get no result.
+  const m = (index as { memberSymbolsByOwner?: Map<string, Map<string, string[]>> }).memberSymbolsByOwner
+  if (!m) return null
+  const hits: string[] = []
+  for (const cls of defaults) {
+    for (const id of m.get(cls)?.get(leaf) ?? []) hits.push(id)
+  }
+  return hits.length === 1 ? { symbolId: hits[0]! } : null
 }
 
 /**
@@ -671,6 +753,11 @@ export function resolveImportBoundTargets(
   projectId: string,
   opts: {
     onlySourceFileIds?: string[]
+    /** Restrict the rows this call may WRITE to those whose source file has one of these
+     *  languages (case-insensitive). Omitted = every language, which is the historical
+     *  behaviour; the pipeline passes the JavaScript/TypeScript set so the pass cannot move
+     *  another lane's rows. */
+    languages?: readonly string[]
     /**
      * AN INDEX THE CALLER ALREADY BUILT, from `buildBindingIndex`.
      *
@@ -697,7 +784,7 @@ export function resolveImportBoundTargets(
   const bump = (k: string) => { byReason[k] = (byReason[k] ?? 0) + 1 }
   try {
     const files = db.prepare(
-      "SELECT id AS fileId, relative_path AS relativePath FROM brain_file WHERE project_id = ?",
+      "SELECT id AS fileId, relative_path AS relativePath, language FROM brain_file WHERE project_id = ?",
     ).all(projectId) as any[]
     const symbols = db.prepare(
       "SELECT id AS symbolId, file_id AS fileId, name AS name FROM brain_symbol WHERE project_id = ?",
@@ -759,9 +846,15 @@ export function resolveImportBoundTargets(
     const inScope = opts.onlySourceFileIds && opts.onlySourceFileIds.length > 0
       ? new Set(opts.onlySourceFileIds.map(String))
       : null
-    const rows = inScope
+    let rows = inScope
       ? allRows.filter((r: any) => r.sourceFileId && inScope.has(String(r.sourceFileId)))
       : allRows
+    if (opts.languages && opts.languages.length > 0) {
+      const allowed = new Set(opts.languages.map((l) => l.toLowerCase()))
+      const langByFile = new Map<string, string>()
+      for (const f of files) langByFile.set(String(f.fileId), String((f as any).language ?? "").toLowerCase())
+      rows = rows.filter((r: any) => r.sourceFileId && allowed.has(langByFile.get(String(r.sourceFileId)) ?? ""))
+    }
 
     // THE DECIDING INDEX. A caller-supplied one is used AS IS — this pass does not merge or
     // patch it, because a partial overlay would give two constructions that can drift, which is
@@ -931,12 +1024,17 @@ export function resolveImportBoundTargets(
           SET target_symbol_id = ?,
               is_cross_file = CASE WHEN ? <> (
                     SELECT file_id FROM brain_symbol WHERE id = ? LIMIT 1
-                  ) THEN 1 ELSE 0 END
+                  ) THEN 1 ELSE 0 END,
+              metadata = json_set(
+                json_remove(COALESCE(metadata, '{}'), '$.bindingPolicy', '$.reasonCode'),
+                '$.bindingBasis', ?,
+                '$.bindingEvidence', 'the rows own file imports the target module and the target is the name that clause binds (or the member of the module default/namespace it binds)')
         WHERE id = ? AND project_id = ?`,
     )
     const detach = db.prepare(
       `UPDATE brain_relationship
-          SET target_symbol_id = NULL, is_cross_file = 0
+          SET target_symbol_id = NULL, is_cross_file = 0,
+              metadata = json_remove(COALESCE(metadata, '{}'), '$.bindingBasis', '$.bindingEvidence')
         WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
     )
     const plannedIds = new Set(planned.map((p) => p.id))
@@ -961,7 +1059,7 @@ export function resolveImportBoundTargets(
       // count that lumps "re-set to the same value" into corrections overstates the fix.
       if (stood === p.symbolId) { out.agreed++; continue }
       try {
-        update.run(p.symbolId, p.fileId, p.symbolId, p.id, projectId)
+        update.run(p.symbolId, p.fileId, p.symbolId, p.via, p.id, projectId)
         if (stood) out.corrected++
         else out.attached++
       } catch { /* one bad row must not abandon the pass */ }

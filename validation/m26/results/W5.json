@@ -8,16 +8,16 @@
   "failed": 0,
   "mutantsCaught": 20,
   "mutantsTotal": 20,
-  "currentCommit": "8de9ce7a442955d97b2bb82718b083e43f5550b1",
+  "currentCommit": "fd0ba0888d1142faac70600a00bcbd5f7e5587bc",
   "verifierCommand": "npx tsx script/m26/verify-impact-mode.ts",
-  "sourceFingerprint": "d0cdf88c927e673a318eb95514bcf3f4d0e2fbeedef250231d888194bab1cfc1",
+  "sourceFingerprint": "aa6a48e3da0ad6f6a17360e6c62c27bcb15c04896b31e5e9bd657e4504c40db4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m26/verify-impact-mode.ts",
     "src/lsp/impact.ts"
   ],
   "evidenceFile": "W5.json",
-  "generatedAt": "2026-12-19T03:58:31.311Z",
+  "generatedAt": "2026-12-25T08:05:17.289Z",
   "differential": {
     "sampling": "all reverse-dependency edges of the fixture root (the fixture IS the sample, none skipped); L3 answers usage sites since M55.T3 (incoming, non-declaration) — no direction correction needed; containment delta verified separately",
     "l3TotalCount": 4,
@@ -30,12 +30,12 @@
     "Impact depth cap mirrors the engine (5); deeper chains exist but are declared out of budget.",
     "Latency measured headless (component + engine); in-editor regime is measured by the editor legs."
   ],
+  "inputFingerprint": "629661c69a5adc486c86fb0cfd558f2ad79e1804cf89687794f5abf134195369",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 12,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:38.233Z",
-    "contentSha256": "bf4db3e9f245752d3e687f0f4baf460e03f6763f7c87ff6780bf4a952afa2685"
-  },
-  "inputFingerprint": "7d5dd4076a2f71676a5e85be91a44cd5a6629ffe969913f9381c36216717aa0e",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 12
+    "sealedAt": "2026-12-25T08:05:17.290Z",
+    "contentSha256": "77e880a5c5d3a6a1793d0ab8e6d128f06e0cde7b1166244d8796b5ea3975c0b7"
+  }
 }

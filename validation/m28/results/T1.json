@@ -18,7 +18,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "ccc7957f562dd5640b03ce3af7afd7ab9737f8fc",
+  "currentCommit": "fd0ba0888d1142faac70600a00bcbd5f7e5587bc",
   "sourceFingerprint": "ca634c1361c417a3c8fbd31713ae8933f55ec3141cb27096ee7f9186737b6702",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -28,17 +28,17 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
   "evidenceFile": "T1.json",
-  "generatedAt": "2026-12-19T04:02:53.341Z",
+  "generatedAt": "2026-12-25T08:05:31.559Z",
   "claimLevel": "verified — three MCP read tools over the real indexer's fixture, reusing the IDE components",
   "limitations": [
     "Fixture is java+scala (the M26.A1 polyglot pair); cross-language absence asserted on Warehouse (scala-side symbol with no stored incoming rows)."
   ],
+  "inputFingerprint": "5b92076eadbd15cbbc755aafbe272cda9a37e50bcca8375fe55add6cf8c3b34c",
+  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
+  "inputFingerprintCovers": 12,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-23T00:24:38.315Z",
-    "contentSha256": "f1dd4ed662233bd72feefc861cf854bc964a1243d31e4625de868a104eff9b7b"
-  },
-  "inputFingerprint": "c5cecb6ec7fb41573da91912f907574b6da7e786dce37783e2d416d81e851a2e",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 12
+    "sealedAt": "2026-12-25T08:05:31.559Z",
+    "contentSha256": "ee5b7795ceaa3d43c5e8fb48beaa703efeb1c869b658971781729ee1a04d0437"
+  }
 }

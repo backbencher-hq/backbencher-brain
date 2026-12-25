@@ -1,0 +1,171 @@
+#!/usr/bin/env -S npx tsx
+/**
+ * ACCEPTANCE GATE for the three findings of the external review (2026-12-25):
+ *
+ *   1. RECALL — a call through an imported namespace / default-export object / CommonJS require is
+ *      NOT resolved (`utils.isFunction(x)` style: 1 of 161 in review).
+ *   2. WRONG EDGES — a call through an unknown receiver is bound by bare name to an unrelated
+ *      project class (`list.add`, `dict.get`, `.getName()`, `.toString()`).
+ *   3. GAPS UNDECLARED — `bb_impact` on `foo` returns "2 callers" and never mentions the
+ *      unresolved sites named `foo`.
+ *
+ * Each case is built as a real source tree, indexed through the real pipeline (`indexProjectParallel`),
+ * and read back from sqlite / computeImpact. Run:
+ *
+ *   npx tsx script/m14/verify-review-recall-and-gaps.ts
+ *
+ * Exit 0 = all checks hold.
+ */
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import Database from "better-sqlite3"
+
+let failed = 0
+let total = 0
+const check = (name: string, got: unknown, want: unknown) => {
+  total++
+  const ok = JSON.stringify(got) === JSON.stringify(want)
+  if (!ok) failed++
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  got ${JSON.stringify(got)} want ${JSON.stringify(want)}`}`)
+}
+
+const workdir = mkdtempSync(join(tmpdir(), "bb-review-"))
+const dataDir = join(workdir, "data")
+mkdirSync(dataDir, { recursive: true })
+process.env.BB_DATA_DIR = dataDir
+
+const { getProjectId } = await import("../../src/cli/index.ts")
+const { indexProjectParallel } = await import("../../src/ast/parallel-indexer.ts")
+const { BrainDatabase } = await import("../../src/brain/database.ts")
+const { computeImpact } = await import("../../src/lsp/impact.ts")
+
+async function indexTree(name: string, files: Record<string, string>) {
+  const projDir = join(workdir, name)
+  for (const [rel, content] of Object.entries(files)) {
+    const full = join(projDir, rel)
+    mkdirSync(join(full, ".."), { recursive: true })
+    writeFileSync(full, content)
+  }
+  const pid = (getProjectId as any)(projDir)
+  await (indexProjectParallel as any)(pid, projDir, { onProgress: () => {} })
+  const raw: any = await (BrainDatabase as any).getRawInstance(pid)
+  return { pid, raw }
+}
+
+// ── 1. RECALL: TypeScript namespace + default-export + aliased imports ─────────────────────────
+{
+  const { pid, raw } = await indexTree("ts-recall", {
+    "utils.ts": [
+      "export function isFunction(x: unknown): boolean { return typeof x === 'function' }",
+      "export default { isFunction }",
+      "",
+    ].join("\n"),
+    "main.ts": [
+      "import * as ns from './utils'",
+      "import utils from './utils'",
+      "import { isFunction as isFn } from './utils'",
+      "export function use(x: unknown) {",
+      "  const a = ns.isFunction(x)",
+      "  const b = utils.isFunction(x)",
+      "  const c = isFn(x)",
+      "  return a && b && c",
+      "}",
+      "",
+    ].join("\n"),
+  })
+  const calls = raw.prepare(
+    `SELECT r.target_external AS te, json_extract(r.metadata,'$.calleeExpression') AS callee,
+            ts.file_id AS tf, json_extract(r.metadata,'$.bindingBasis') AS basis
+       FROM brain_relationship r
+       JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls' ORDER BY r.line_number`,
+  ).all(pid) as any[]
+  const bound = calls.filter((c) => c.tf && String(c.tf).endsWith("utils.ts"))
+  check("1a. TS namespace member `ns.isFunction(x)` is RESOLVED to utils.ts", calls.find((c) => c.callee === "ns.isFunction")?.tf, `${pid}:utils.ts`)
+  check("1b. TS default-export member `utils.isFunction(x)` is RESOLVED to utils.ts", calls.find((c) => c.callee === "utils.isFunction")?.tf, `${pid}:utils.ts`)
+  check("1c. TS aliased named import `isFn(x)` is RESOLVED to utils.ts", calls.find((c) => c.callee === "isFn")?.tf, `${pid}:utils.ts`)
+  check("1d. all three calls bind to the import's module (3 of 3)", bound.length, 3)
+  raw.close?.()
+}
+
+// ── 2. RECALL: JavaScript namespace + default + require ────────────────────────────────────────
+{
+  const { pid, raw } = await indexTree("js-recall", {
+    "utils.js": "export function isFunction(x) { return typeof x === 'function' }\nexport default { isFunction }\n",
+    "legacy.js": "function isFunction(x) { return true }\nmodule.exports = { isFunction }\n",
+    "main.js": [
+      "import * as ns from './utils.js'",
+      "import utils from './utils.js'",
+      "const req = require('./legacy.js')",
+      "export function use(x) {",
+      "  const a = ns.isFunction(x)",
+      "  const b = utils.isFunction(x)",
+      "  const c = req.isFunction(x)",
+      "  return a && b && c",
+      "}",
+      "",
+    ].join("\n"),
+  })
+  const calls = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).all(pid) as any[]
+  check("2a. JS namespace member `ns.isFunction` is RESOLVED", calls.find((c) => c.callee === "ns.isFunction")?.tf, `${pid}:utils.js`)
+  check("2b. JS default-export member `utils.isFunction` is RESOLVED", calls.find((c) => c.callee === "utils.isFunction")?.tf, `${pid}:utils.js`)
+  check("2c. JS require-member `req.isFunction` is RESOLVED", calls.find((c) => c.callee === "req.isFunction")?.tf, `${pid}:legacy.js`)
+  raw.close?.()
+}
+
+// ── 3. WRONG EDGES: unknown receiver bound by name must be a name-only candidate, not resolved ──
+{
+  const { pid, raw } = await indexTree("py-wrong", {
+    "alpha.py": "class Alpha:\n    def add(self): return 1\n",
+    "use.py": "def f(x):\n    return x.add()\n",
+  })
+  const row = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.bindingBasis') AS basis,
+            json_extract(r.metadata,'$.nameOnlyCandidate') AS cand, r.confidence AS conf
+       FROM brain_relationship r
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).get(pid) as any
+  check("3a. Python `x.add()` through an unknown receiver is `name-only`", row?.basis, "name-only")
+  check("3b. and marked nameOnlyCandidate", Number(row?.cand), 1)
+  check("3c. and its confidence is floored at 0.5", Number(row?.conf), 0.5)
+  raw.close?.()
+}
+{
+  const { pid, raw } = await indexTree("java-wrong", {
+    "Alpha.java": "class Alpha { void add(String s) { } }\n",
+    "Use.java": "class Use {\n  void f(Alpha a) { a.copy().add(\"x\"); }\n}\n",
+  })
+  const row = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.bindingBasis') AS basis,
+            json_extract(r.metadata,'$.nameOnlyCandidate') AS cand
+       FROM brain_relationship r
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'
+        AND json_extract(r.metadata,'$.javaCallExpression') LIKE '%copy.add%'`,
+  ).get(pid) as any
+  check("3d. Java chained-receiver call `a.copy().add()` is `name-only`", row?.basis, "name-only")
+  check("3e. and marked nameOnlyCandidate", Number(row?.cand), 1)
+  raw.close?.()
+}
+
+// ── 4. GAPS DECLARED: bb_impact shows unresolved inbound sites next to bound callers ───────────
+{
+  const { pid, raw } = await indexTree("impact-gaps", {
+    "lib.js": "export function foo() { return 1 }\n",
+    "a.js": "import { foo } from './lib.js'\nexport function c1() { return foo() }\nexport function c2() { return foo() }\n",
+    "b.js": "export function u1(obj) { return obj.foo() }\nexport function u2(obj) { return obj.foo() }\n",
+  })
+  const r = await computeImpact(raw as any, pid, "foo")
+  check("4a. impact on foo still reports the 2 bound callers", r.shownCount, 2)
+  check("4b. and declares the unresolved inbound sites (unboundByName = 2)", r.unresolvedIncoming?.unboundByName, 2)
+  check("4c. with a note explaining the count is a floor", typeof r.unresolvedIncoming?.note === "string" && r.unresolvedIncoming!.note.includes("UNBOUND"), true)
+  raw.close?.()
+}
+
+console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks`)
+try { rmSync(workdir, { recursive: true, force: true }) } catch {}
+process.exit(failed === 0 ? 0 : 1)

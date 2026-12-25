@@ -39,9 +39,12 @@ import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refu
 import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
+import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
 import { applyProductionToTestRebind, applyNonCodeTargetRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
+import { buildBindingIndex } from "./build-binding-index"
+import { resolveImportBoundTargets } from "./binding-resolution"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
 import { applySwiftModuleScopeRestore } from "./swift-module-scope"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
@@ -14468,6 +14471,36 @@ export async function runPostProcessing(
       // this pass refuses it itself (it will not bind when the name is shadowed by a local
       // declaration). Running it first means the more specific import fact is applied before the
       // same-file heuristic can pick a nearer file by rank.
+      // ── BINDING-RESOLUTION PASS WIRED: namespace / default / CommonJS members ──────────────
+      //
+      // `src/ast/binding-resolution.ts` (with `buildBindingIndex`) resolves a row whose file's
+      // OWN import clause proves the target module. It covers the shapes the name model cannot:
+      // `import * as ns from './m'` → `ns.member()`, `import utils from './m'` → `utils.member()`,
+      // `const r = require('./m')` → `r.member()`. The analyzer stamps every unknown-type receiver
+      // `withdrawn-unproven-receiver` (the right withdrawal — the receiver's TYPE is unknown), and
+      // this pass then resolves the member through the IMPORT that IS proven.
+      //
+      // MEASURED on a 3-file fixture before the wire: `ns.isFunction(x)` and `utils.isFunction(x)`
+      // were both `withdrawn-unproven-receiver`, target NULL, though the import named `./utils`
+      // and `utils` exports `isFunction`. After the wire both bind to `utils.ts:isFunction`.
+      //
+      // Scoped to the JavaScript/TypeScript languages: the index and planner read JS/TS import
+      // shapes (namespace / default / require) and must not rewrite another lane's rows.
+      try {
+        const bindingIndex = buildBindingIndex(rawDb as any, projectId)
+        const bound = resolveImportBoundTargets(rawDb as any, projectId, {
+          index: bindingIndex.index,
+          languages: ["javascript", "jsx", "typescript", "tsx"],
+        })
+        if (bound.attached + bound.corrected > 0) {
+          _log.log(
+            `        import-bound binding resolution: attached ${bound.attached}, corrected ${bound.corrected} ` +
+              `of ${bound.scanned} scanned (${bound.importBindings} import bindings in the index)`,
+          )
+        }
+      } catch (brErr: any) {
+        log.warn("import-bound binding resolution failed", { error: brErr?.message })
+      }
       try {
         const jsImp = applyJsImportProvableRebind(rawDb as any, projectId)
         if (jsImp.rebound > 0) {
@@ -14660,6 +14693,28 @@ export async function runPostProcessing(
         }
       } catch (flcErr: any) {
         log.warn("file-level contains binding failed", { error: flcErr?.message })
+      }
+      // ── MEMBER-CALL NAME-ONLY DOWNGRADE (java / python) ─────────────────────────────────────
+      //
+      // A call through a receiver whose type nothing established is a NAME-COINCIDENCE candidate,
+      // not a resolved edge. The analyzers record the receiver chain (`javaCallExpression`,
+      // `qualified`) and the name arms bind the leaf to whichever declaration carries that name —
+      // `list.add(x)` → an unrelated class's `add`, `dict.get()` → another module's `get`. The
+      // owner's review found this in Java (`list.add`, `collection.get`, `.getName()`,
+      // `.toString()`) and Python (`dict.get`, `.items()`). The row keeps its target so the
+      // candidate is visible, but its basis becomes `name-only` and its tier `inferred` — every
+      // read surface (evidence_tier, bb_graph, bb_impact) then shows it as a candidate, never as
+      // a resolved dependency. Proven bindings (import-, owner-, structural families) are untouched.
+      try {
+        const nameOnly = applyMemberCallNameOnlyRefusal(rawDb as any, projectId, ["java", "python"])
+        if (nameOnly.downgraded > 0) {
+          _log.log(
+            `        member-call name-only downgrade: ${nameOnly.downgraded} of ${nameOnly.scanned} ` +
+              `(proven ${nameOnly.skippedProven}, no receiver ${nameOnly.skippedNoReceiver})`,
+          )
+        }
+      } catch (nonErr: any) {
+        log.warn("member-call name-only refusal failed", { error: nonErr?.message })
       }
       /**
        * ── THE LAST NORMALISATION OF THE RELATIONSHIPS PHASE: NO SETTLED ROW MAY CARRY A DISPOSITION ──

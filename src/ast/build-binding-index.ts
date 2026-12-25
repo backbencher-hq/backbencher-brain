@@ -324,12 +324,33 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
       if (declared.length === 0 && asIdx >= 0) declared = text.slice(0, asIdx).trim()
       if (declared.length === 0) declared = local
 
+      // A NAMESPACE BINDING'S SHAPE IS NOT ALWAYS IN `declaredKind`. The TypeScript lane emits
+      // `import * as ns from './m'` as a whole-module binding (`<leaf>\0<module>:*`,
+      // `metadata.localBinding=true`, `metadata.alias=<local ns>`) and carries NO `declaredKind`,
+      // so the old test read it as an ordinary named binding and the namespace-member route below
+      // could never fire for TypeScript. The whole-module spelling is the same fact the JavaScript
+      // lane records as `declaredKind: "namespace"`; read both.
+      const wholeModuleTarget =
+        typeof r.tgt === "string" && (r.tgt.includes("\u0000") || r.tgt.endsWith(":*"))
+      // A CommonJS module load (`const req = require('./m')`) binds the module object itself; the
+      // JS analyzer records `isRequire: true` with the local name in `importedBindings` and no
+      // `declaredKind`. Classify it by that fact so the member route knows the receiver names the
+      // whole module, not one exported symbol.
+      const isRequireBinding = md.isRequire === true && md.isDynamicImport !== true && local !== ""
       const isNamespace =
-        declaredKind === "namespace" || declared === "*" || md.unresolved === true && declared === "*"
+        declaredKind === "namespace" ||
+        declared === "*" ||
+        (md.unresolved === true && declared === "*") ||
+        (md.localBinding === true && wholeModuleTarget && typeof md.alias === "string" && md.alias.length > 0)
       if (isNamespace) {
         // The module namespace binds the local name and nothing else; members arrive through the
         // row's `calleeExpression` receiver, which the resolver already reads.
         list.push({ module: spec, local, declared: "*", kind: "namespace" })
+        stats.importBindings++
+        continue
+      }
+      if (isRequireBinding) {
+        list.push({ module: spec, local, declared: "*", kind: "require" })
         stats.importBindings++
         continue
       }
