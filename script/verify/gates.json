@@ -1584,6 +1584,18 @@
       "timeoutSec": 900
     },
     {
+      "id": "m14/verify-review-recall-and-gaps",
+      "command": "bun run script/m14/verify-review-recall-and-gaps.ts",
+      "category": "behavior",
+      "tier": "deep",
+      "always": false,
+      "inputs": [
+        "script/m14/verify-review-recall-and-gaps.ts",
+        "src/**"
+      ],
+      "timeoutSec": 900
+    },
+    {
       "id": "audit/population",
       "command": "bun run audit:population",
       "category": "m14-audit",

@@ -295,7 +295,7 @@ In descending order of effect:
   (`validation/m57/results/T3-latency-idle.json:53-58`).
 - **No cold full-index time exists for this repository.** Its index has been
   measured for *counts* (2,681 files / ~168k symbols;
-  `docs/m57/issues/t1.md:13`) and for *read-tool latency*, but no `bb index`
+  `docs/archive/m57/issues/t1.md:13`) and for *read-tool latency*, but no `bb index`
   wall clock is recorded anywhere. Don't infer one from the symbol count.
 - **Declared budgets are not measurements.** `docs/M10-BENCHMARKS.md:52-53`
   declares `index cold <= 8s` and `warm single-file reindex <= 1.5s` for a

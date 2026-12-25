@@ -90,7 +90,7 @@ The page size bounds both the payload and the work budget, and the candidate sca
 
 Read-only. Every index open is byte-read-only: the tool does not create a database, run migrations, heal indexes or promote embeddings, and it never writes source or rebuilds embeddings behind the caller's back.
 
-When embeddings are configured, the natural-language question itself is sent to that embedding provider to compute the query vector; with local word vectors the whole call stays offline.
+When embeddings are configured, the natural-language question itself is sent to that embedding provider to compute the query vector; with no provider configured the whole call stays offline.
 
 ## Evidence Semantics
 
