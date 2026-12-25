@@ -1,0 +1,18 @@
+{
+  "fixtureId": "c/include-form-split-1005",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Both written forms of `#include` in one translation unit: an ANGLE include (`<stdio.h>`, `<stdlib.h>`, `<sys/types.h>`) is another module's interface and stays an `imports` row with `isSystem: true`; a QUOTED include (`\"src/ast/engine.h\"`, `\"assert.h\"`, `\"util.h\"`) is the translation unit's own fragment and is emitted as `part_of` whose target is the module SYMBOL (the file stem: `engine`, `assert`, `util`) with the written path kept in `metadata.partPath` and the tier `structural`. This pins the form split the analyzer publishes, measured through the production analyzer after the C lane's include contract: the angle rows keep the written path as target, the quoted rows name the stem. AUTHORED AFTER THE RUN (rows measured from the production analyzer), which is why the flag is false.",
+  "expectSymbols": [
+    { "name": "main", "kind": "function" }
+  ],
+  "expectRelationships": [
+    { "type": "imports", "target": "stdio.h", "meta.isSystem": true },
+    { "type": "imports", "target": "stdlib.h", "meta.isSystem": true },
+    { "type": "imports", "target": "sys/types.h", "meta.isSystem": true },
+    { "type": "part_of", "target": "engine", "meta.partPath": "src/ast/engine.h" },
+    { "type": "part_of", "target": "assert", "meta.partPath": "assert.h" },
+    { "type": "part_of", "target": "util", "meta.partPath": "util.h" }
+  ],
+  "forbidRelationships": []
+}
