@@ -186,3 +186,114 @@ them is finished work.
 | `script/m14/kind-audit.mjs` | the fleet-wide 14-kind census, reading `__byKind` exactly as the gate does |
 | `script/m14/fsharp-vocab-probe.ts` | the refuter's own input, with a candidate-free negative control |
 | `validation/m14/fixtures/fsharp/absent-kind-probe.mts` | the three absent kinds, by execution, 3 controls |
+
+
+---
+
+# APPENDIX — the 2026-12-03 wave-4 round (branch `analyzer/FSHARP-wave4`)
+
+The sections below are the round's own reading, kept because the analyzer page cites §5 and §7 for
+the named-cause pricing and the remaining work. Where this appendix disagrees with §1–§4 above, the
+2026-12-04 state page is the current one.
+
+## 5. The residual, by NAMED cause — priced, with a run falsifier
+
+The analyzer emits a cause on 123,508 edges. Its 8,916 distinct specifiers are qualified call paths
+(`Assert.That`, `Seq.map`, `Path.Combine`); the declaration keys its rulings on **2,221 distinct
+BASE segments** (`Array` 7,627 rows, `Seq` 6,688, `List` 6,573, `Option` 3,803, `String` 3,155 …).
+Matching the two by base:
+
+| class | rows | ruled? | falsifier |
+|---|---:|---|---|
+| **cause claimed, base NOT in the declaration** | **54,480** over 2,057 bases | **NO** | `python3 validation/m14/instruments/fsharp/residual-census.py <dump>` and compare the base set to `causeRulings` |
+| cause claimed, base IS in the declaration | 69,027 over 164 bases | count printed, **population string mismatched** (see §6) | same run — the gate's clause 3 reports 248 problems over 248 causes |
+
+The declaration's own 177 rulings total **2,235 edges**. The analyzer emits **123,507** cause rows.
+So **2,235 of 123,507 (1.8%) of the lane's own declared causes carry a ruling**, and 54,480 cause
+rows name a base with **no ruling at all**.
+
+**FULL-LIST FALSIFIER for the whole table** (the run that would have FAILED had the ruling been
+wrong):
+
+```
+BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 \
+  npx tsx script/m14/incoming-gate.ts fsharp fs,fsi,fsx 0 --dump > <dump>
+python3 validation/m14/instruments/fsharp/residual-census.py <dump>
+```
+
+This run FAILS the table if any base counted above changes its bucket, or if the residual total
+does not reconcile to `563,132`.
+
+---
+
+## 6. WHAT THE DUMP'S CLAIM COLUMNS ACTUALLY CARRY — measured, and the overclaim I retracted
+
+**FIRST, THE CORRECTION.** I briefly wrote here that the dump's claim-KIND column was empty for the
+whole file. **That was false and it was mine, not the dump's.** A malformed column index (`$6` where
+the kind is `$5`) read the SPECIFIER column and I generalised from it. Re-measured per column:
+
+| column | distinct values | top |
+|---|---:|---|
+| claim-kind (5) | **5** | `-` 515,198 · `cause` 159,200 · `binding` 26,711 · `importPath` 22,496 · `namespace` 50 |
+| claim-spec (6) | **1** | `-` 723,655 |
+| bindReason (7) | **1** | `-` 723,655 |
+| reasonCode (8) | **1** | `-` 723,655 |
+
+So the **kind** column is populated and honest. The three columns beside it are empty for a
+STRUCTURAL reason rather than a lost one: an F# cause claim is
+`{ kind: "cause"; base: string | null; conflict: boolean }` (`script/m14/incoming-rule.ts:196`) and
+carries no `specifier`; `incoming-gate.ts:2229` reads exactly that field name. Nothing is truncated —
+the dump has 723,655 complete newline-terminated rows and 0 non-DUMP lines.
+
+**THE REMAINING FACT, and it is a gap rather than a defect:** a reader of the dump cannot see the
+cause's BASE in the column BUILT FOR IT. It is recoverable — the base is
+`target.slice(0, target.lastIndexOf("."))`, and **all 123,507 `causeDeclared` rows carry a dotted
+target (0 without one)** — which is why §5's ranking is derivable at all. But that derivation lives
+in this file, not in the instrument.
+
+**The one-line fix + its control, NOT DONE this round** (priced in §7):
+
+```ts
+// incoming-gate.ts:2229 — fall through to `base` when the claim has no `specifier`
+const spec = e.claim?.specifier ?? e.claim?.base
+```
+
+```
+# control: after the fix, causeDeclared rows must NOT print '-' in column 6
+awk -F'\t' '$1=="DUMP" && $3=="causeDeclared" && $6=="-"' <dump> | wc -l   # must be 0
+# and the columns must still separate: binding rows keep their own spelling, not a base
+```
+
+---
+
+## 7. What remains, and its price
+
+| open item | price | why it is open |
+|---|---:|---|
+| `causeRulings` population is `index=no` while production builds an index for `.fs` | **whole `--index` arm** | ruling measured over a population the lane does not ship; the `--index` arm is running and the declaration must be re-pinned to whichever the lead chooses as the lane's population |
+| 54,480 cause rows over 2,057 unreviewed bases | **2,057 ruling entries**, or a class ruling that names them | "external" is a claim about the PROJECT; each base needs either a declaration or a priced external class |
+| 538,652 non-cause residual rows (ambiguous/unresolved with no cause at all) | **NOT PRICED** | these carry no `baseBeyondRunScope`; splitting them needs the per-file ambiguity classes, which this round did not measure |
+| dump claim column empty for `base`-shaped claims | **1 line + a control** | §6 |
+
+**NOT CLAIMED:** that the 2,235 ruling count is current. It matches the frozen
+`script/m14/instruments/fsharp/incoming-declaration.json` (dated `generated: 2026-10-22`); it does
+NOT match this run's base counts (125 of 164 covered bases differ, e.g. `ASCII` ruling 1 vs 126
+emitted, `Array` ruling 281 vs 7,627 emitted). **The declaration is stale against HEAD and must not
+be quoted as a current count.**
+
+---
+
+## 8. The commands, verbatim
+
+```
+GB=<corpus-root>/mcp/backbencher-brain/.agents/worktrees/fsharp
+cd $GB && export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+
+npx tsx script/m14/run-fixtures.ts --lang fsharp
+BB_MUTANT_ONLY="fsharp/" npx tsx script/m14/mutate-analyzer.ts
+npx tsc --noEmit -p tsconfig.json
+python3 validation/m14/instruments/fsharp/residual-census.py --self-test
+python3 validation/m14/instruments/fsharp/residual-census.py validation/m14/measurements/fsharp-residual-dump-2026-12-02.ndjson
+bash validation/m14/instruments/fsharp/residual-dump.sh      # per repo, resumable
+npx tsx script/m14/incoming-gate.ts fsharp fs,fsi,fsx 0 --index --dump   # production population
+```
