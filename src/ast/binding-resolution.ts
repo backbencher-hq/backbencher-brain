@@ -115,6 +115,8 @@ export interface BindingIndex {
   memberOwner?: Map<string, string | null>
   /** Symbols of a member kind with NO owner — an object-literal method (`export default { m(){} }`). */
   objectLiteralMembers?: Set<string>
+  /** fileId -> the symbol(s) declared as the module's DEFAULT export. */
+  defaultExportSymbols?: Map<string, string[]>
   /**
    * PUBLISHED name -> DECLARED LOCAL name, per file, for a LOCAL export alias.
    *
@@ -567,6 +569,35 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             const owner = defaultExportMemberOwner(index, targetFile, leaf)
             if (owner) {
               out.push({ id: row.id, symbolId: owner.symbolId, fileId: targetFile, via: "import-default-member" })
+              seen.add(row.id)
+              continue
+            }
+          }
+        }
+      }
+    }
+
+    // ── DEFAULT-IMPORT BINDING: the local name IS the module's default export ────
+    //
+    // `import h from './d'; h()` — the import clause binds the local `h` to the module's DEFAULT
+    // export, whose declaration may have ANY name (`export default function helper(){}`). The
+    // named-binding route looks for a declaration named `h`, finds none, and leaves the call
+    // unresolved. The module's default export symbol is the answer.
+    {
+      const defImport = bindings.filter((b) => b.local === leaf && b.kind === "default")
+      if (defImport.length === 1) {
+        const modules = new Set(defImport.map((b) => b.module))
+        if (modules.size === 1) {
+          const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
+          if (files && files.length === 1) {
+            const defaults = index.defaultExportSymbols?.get(files[0]) ?? []
+            if (defaults.length === 1) {
+              out.push({
+                id: row.id,
+                symbolId: defaults[0]!,
+                fileId: files[0]!,
+                via: "import-binding",
+              })
               seen.add(row.id)
               continue
             }

@@ -379,10 +379,18 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   const exportsByFile = new Map<string, Set<string>>()
   // [TRAP 10] published name -> declared LOCAL name, per file (`export { X as Y }`).
   const localAliasesByFile = new Map<string, Map<string, string>>()
+  // DEFAULT EXPORT SYMBOL per file: the declaration a default import binds.
+  // `import h from './d'; h()` names the module's DEFAULT export. The export row carries
+  // `isDefault: true` and (for a named default declaration) its declared symbol id; the
+  // import row carries only the local alias `h`. Without this map the default-import call
+  // had no name to look up and stayed unresolved.
+  const defaultExportSymbols = new Map<string, string[]>()
   for (const r of rawDb
     .prepare(
       `SELECT r.source_symbol_id AS sid, r.source_external AS src, r.target_external AS tgt,
-              json_extract(r.metadata, '$.localName') AS local_name
+              json_extract(r.metadata, '$.localName') AS local_name,
+              json_extract(r.metadata, '$.isDefault') AS is_default,
+              r.target_symbol_id AS tsid
          FROM brain_relationship r
         WHERE r.project_id = ? AND r.relationship_type = 'exports'`,
     )
@@ -395,6 +403,10 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     if (!fid) continue
     const set = exportsByFile.get(fid) ?? (exportsByFile.set(fid, new Set()), exportsByFile.get(fid)!)
     set.add(name)
+    if (Number(r.is_default) === 1 && r.tsid) {
+      const arr = defaultExportSymbols.get(fid) ?? (defaultExportSymbols.set(fid, []), defaultExportSymbols.get(fid)!)
+      arr.push(String(r.tsid))
+    }
     // [TRAP 10] A LOCAL EXPORT ALIAS PUBLISHES A NAME THE FILE DOES NOT DECLARE.
     // `export { var_builder as var }` puts `var` on the surface while the declaration is
     // `var_builder`, so a consumer importing `var` is decidable to `var_builder` — and without
@@ -430,6 +442,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     memberSymbols,
     objectLiteralMembers,
     memberOwner,
+    defaultExportSymbols,
     localAliasesByFile,
     importsByFile,
     exportsByFile,

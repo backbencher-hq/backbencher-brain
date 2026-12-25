@@ -202,6 +202,46 @@ async function indexTree(name: string, files: Record<string, string>) {
   raw.close?.()
 }
 
+// ── 6. ROUND 2: default-import call, inherited this/super, unresolved alias counter ─────────────
+{
+  const { pid, raw } = await indexTree("default-call", {
+    "d.ts": "export default function helper() { return 1 }\nexport const other = 2\n",
+    "main.ts": "import h from './d'\nexport function use() { return h() }\n",
+  })
+  const call = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).get(pid) as any
+  check("6a. default-import call `h()` resolves to the default export symbol", call?.tf, `${pid}:d.ts`)
+  raw.close?.()
+}
+{
+  const { pid, raw } = await indexTree("inherit-calls", {
+    "Base.ts": "export class Base { greet() { return 'hi' } }\n",
+    "Child.ts": "import { Base } from './Base'\nexport class Child extends Base {\n  hello() { return this.greet() }\n  over() { return super.greet() }\n}\n",
+  })
+  const calls = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf, json_extract(r.metadata,'$.bindingBasis') AS basis
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).all(pid) as any[]
+  check("6b. inherited `this.m()` across files resolves to the base declaration", calls.find((c) => c.callee === "this.greet")?.tf, `${pid}:Base.ts`)
+  check("6c. `super.m()` resolves to the base declaration", calls.find((c) => c.callee === "super.greet")?.tf, `${pid}:Base.ts`)
+  raw.close?.()
+}
+{
+  const { pid, raw } = await indexTree("alias-counter", {
+    "foo.ts": "export function foo() { return 1 }\n",
+    "use.ts": "import { foo as h } from './foo'\nexport function callIt() { return h() }\nexport function withLocal() { const foo = () => 1; return foo() }\n",
+  })
+  // h() resolves via import-alias; the shadowed local call stays unresolved under a scope-qualified
+  // name (`withLocal\0foo`), and the counter must see it by the leaf after the NUL.
+  const r = await computeImpact(raw as any, pid, "foo")
+  check("6d. unresolved counter sees the scope-qualified `withLocal\\0foo` miss", (r.unresolvedIncoming?.unboundByName ?? 0) >= 1, true)
+  raw.close?.()
+}
+
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks`)
 try { rmSync(workdir, { recursive: true, force: true }) } catch {}
 process.exit(failed === 0 ? 0 : 1)

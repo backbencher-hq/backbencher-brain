@@ -1708,13 +1708,28 @@ export async function computeImpact(
     note: "the index could not be queried for unresolved inbound edges, so the counts here are UNKNOWN — they are not zero",
   }
   try {
+    // THE NAME A FAILED REFERENCE IS STORED UNDER IS NOT ALWAYS THE SYMBOL'S NAME.
+    //   - a scope-qualified binding spelling: `<enclosing-symbol>\0<leaf>` (BINDING_SEP), so the
+    //     leaf after the NUL is the symbol's name;
+    //   - a local import alias: `import { foo as h } from './m'; h()` stores the row as `h`, and
+    //     the import table records `imported_name = foo` with `imported_as = h`.
+    // Matching only `target_external = '<name>'` under-reports exactly the cases the analyzer
+    // fails on (the owner's review). All three spellings are counted here.
     const unboundRow = db
       .prepare(
         `SELECT COUNT(*) AS c FROM brain_relationship
           WHERE project_id = ? AND target_symbol_id IS NULL
-            AND target_external IS NOT NULL AND target_external = ?`,
+            AND target_external IS NOT NULL
+            AND (
+              target_external = ?
+              OR instr(target_external, char(0) || ?) > 0
+              OR target_external IN (
+                    SELECT imported_as FROM brain_import
+                     WHERE project_id = ? AND imported_as IS NOT NULL AND imported_as <> ''
+                       AND imported_name = ?)
+            )`,
       )
-      .get(projectId, result.root.name) as { c?: number } | undefined
+      .get(projectId, result.root.name, result.root.name, projectId, result.root.name) as { c?: number } | undefined
     const onlyRow = db
       .prepare(
         `SELECT COUNT(*) AS c FROM brain_relationship
@@ -1729,9 +1744,10 @@ export async function computeImpact(
       nameOnlyCandidates,
       note:
         `the answer above counts BOUND dependents only. ${unboundByName} stored relationship row(s) name ` +
-        `"${result.root.name}" as their target and are UNBOUND (target_symbol_id IS NULL), and ` +
-        `${nameOnlyCandidates} further row(s) are bound to this symbol by NAME ONLY (a name-coincidence ` +
-        `candidate, not a proven dependency). A caller count without these is a floor, not a total.`,
+        `"${result.root.name}" (or the local alias / scope-qualified spelling of it) and are UNBOUND ` +
+        `(target_symbol_id IS NULL), and ${nameOnlyCandidates} further row(s) are bound to this symbol ` +
+        `by NAME ONLY (a name-coincidence candidate, not a proven dependency). A caller count without ` +
+        `these is a floor, not a total.`,
     }
   } catch {
     // Leave the declared-unknown form above.

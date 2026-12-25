@@ -199,6 +199,8 @@ export type MemberOwnerResolutionResult = {
    * name collision elsewhere in the project cannot make the answer ambiguous.
    */
   thisReceiverResolved?: number
+  /** `super.m()` rows resolved against the parent class / its ancestors. */
+  superReceiverResolved?: number
   /** `this.` rows this channel saw but declined (property chains, absent or ambiguous member). */
   thisReceiverDeclined?: number
 }
@@ -856,6 +858,12 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // the target, and if the owner declares no such member or more than one, this channel declines
     // exactly as the name channel does.
     try {
+      // `this.m()` AND `super.m()` — THE INHERITED CALLS. Before this, a method declared on an
+      // ancestor (often in another file: `class Child extends Base` with `hello(){return
+      // this.greet()}` where `greet` lives on `Base`) was declined because the owner's OWN member
+      // map lacks the name; the review measured `this.m` across files 0 of 17 and `super.m` 0 of 12.
+      // The ancestor chain is available from `superTypesById` (brain_symbol.super_types / heritage
+      // edges), so both anchors resolve through it exactly as the owner-name channel already does.
       const thisCandidates = rawDb
         .prepare(
           `SELECT r.id, r.target_external, r.metadata, s.owner_symbol_id AS source_owner_id
@@ -867,11 +875,24 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
               AND r.target_external IS NOT NULL AND r.target_external != ''
               AND s.owner_symbol_id IS NOT NULL AND s.owner_symbol_id != ''
               AND r.metadata IS NOT NULL
-              AND r.metadata LIKE '%"calleeExpression":"this.%'`,
+              AND (r.metadata LIKE '%"calleeExpression":"this.%'
+                   OR r.metadata LIKE '%"calleeExpression":"super.%')`,
         )
         .all(projectId) as Array<{ id: string; target_external: string; source_owner_id: string; metadata: string }>
       let thisResolved = 0
       let thisDeclined = 0
+      let superResolved = 0
+      const inheritedOwnerOf = (ownerId: string, member: string): string | null => {
+        const chain = ancestorsOf(ownerId)
+        if (chain.length === 0) return null
+        const inherited = new Map<string, { id: string; kind: string }>()
+        for (const ancId of chain) {
+          const byName2 = membersByOwner.get(ancId)
+          for (const m of byName2?.get(member) ?? []) inherited.set(m.id, m)
+        }
+        if (inherited.size !== 1) return null
+        return [...inherited.values()][0]!.id
+      }
       for (const row of thisCandidates) {
         // A property CHAIN (`this.rows.get`) is not a same-class call: its receiver is a FIELD
         // whose type this channel cannot know, so binding it by the last segment would be a guess.
@@ -885,23 +906,67 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           const md = JSON.parse(String(row.metadata ?? "{}"))
           if (md && typeof md.calleeExpression === "string") callee = md.calleeExpression
         } catch { /* unparseable metadata: this channel declines rather than guessing */ }
-        if (!callee.startsWith("this.")) { thisDeclined++; continue }
-        const segments = callee.slice("this.".length).split(".")
-        if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
-        const ownerId = String(row.source_owner_id ?? "")
-        if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
-        // Look the member up by the CALLED name on the owner's own member map (owners declare
-        // their members; `membersByOwner` is keyed by owner id, then member name).
-        const owned = membersByOwner.get(ownerId)
-        if (!owned) { thisDeclined++; continue }
-        const decls = [...(owned.get(String(row.target_external)) ?? [])]
-        if (decls.length !== 1) { thisDeclined++; continue }   // absent, or ambiguous: decline
-        bind({ id: row.id, target_symbol_id: null }, decls[0]!.id)
-        thisResolved++
+        if (callee.startsWith("this.")) {
+          const segments = callee.slice("this.".length).split(".")
+          if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
+          const ownerId = String(row.source_owner_id ?? "")
+          if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
+          // (1) the owner's OWN member map; (2) absent there, the ancestor chain (inherited).
+          const owned = membersByOwner.get(ownerId)
+          const decls = [...(owned?.get(String(row.target_external)) ?? [])]
+          if (decls.length === 1) {
+            bind({ id: row.id, target_symbol_id: null }, decls[0]!.id)
+            thisResolved++
+            continue
+          }
+          if (decls.length === 0) {
+            const inherited = inheritedOwnerOf(ownerId, String(row.target_external))
+            if (inherited) {
+              bind({ id: row.id, target_symbol_id: null }, inherited)
+              thisResolved++
+              continue
+            }
+          }
+          thisDeclined++
+          continue
+        }
+        if (callee.startsWith("super.")) {
+          // `super.m()` resolves against the PARENT of the enclosing class — the receiver is the
+          // base class, not the class that writes the call. Parent from `superTypesById` (or the
+          // heritage edges); then the parent's own members, then its ancestors.
+          const segments = callee.slice("super.".length).split(".")
+          if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
+          const ownerId = String(row.source_owner_id ?? "")
+          if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
+          let parentId: string | null = null
+          for (const pname of superTypesById.get(ownerId) ?? []) {
+            parentId = parentByName(pname)
+            if (parentId) break
+          }
+          if (!parentId) { thisDeclined++; continue }
+          const parentMembers = [...(membersByOwner.get(parentId)?.get(String(row.target_external)) ?? [])]
+          if (parentMembers.length === 1) {
+            bind({ id: row.id, target_symbol_id: null }, parentMembers[0]!.id)
+            superResolved++
+            continue
+          }
+          if (parentMembers.length === 0) {
+            const inherited = inheritedOwnerOf(parentId, String(row.target_external))
+            if (inherited) {
+              bind({ id: row.id, target_symbol_id: null }, inherited)
+              superResolved++
+              continue
+            }
+          }
+          thisDeclined++
+          continue
+        }
+        thisDeclined++
       }
       out.thisReceiverResolved = thisResolved
       out.thisReceiverDeclined = thisDeclined
-      out.resolved += thisResolved
+      out.superReceiverResolved = superResolved
+      out.resolved += thisResolved + superResolved
     } catch {
       // A store without `owner_symbol_id` on calls simply yields nothing here; the name channel
       // above already did what it could.
