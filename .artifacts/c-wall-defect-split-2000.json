@@ -1,0 +1,71 @@
+{
+  "dump": "tmp/c-lane3/gate-2000-WALLS.txt",
+  "dumpRows": 6001,
+  "walls": 6001,
+  "byKind": {
+    "imports": {
+      "walls": 224,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 0,
+      "none": 0
+    },
+    "part_of": {
+      "walls": 381,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 0,
+      "none": 0
+    },
+    "references": {
+      "walls": 1869,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 1869,
+      "none": 0
+    },
+    "calls": {
+      "walls": 2649,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 2649,
+      "none": 0
+    },
+    "uses": {
+      "walls": 809,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 809,
+      "none": 0
+    },
+    "extends": {
+      "walls": 63,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 63,
+      "none": 0
+    },
+    "implements": {
+      "walls": 1,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 1,
+      "none": 0
+    },
+    "overrides": {
+      "walls": 4,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 4,
+      "none": 0
+    },
+    "BOUND": {
+      "walls": 1,
+      "defect": 0,
+      "ambInFile": 0,
+      "cross": 1,
+      "none": 0
+    }
+  },
+  "defectSamples": []
+}

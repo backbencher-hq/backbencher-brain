@@ -361,6 +361,11 @@ import { ASTEngine } from "./engine"
 // D10: the declared floor for "certain enough to be structural", shared with the
 // derivation in `evidence_tier.ts` rather than re-typed here.
 import { STRUCTURAL_FLOOR } from "../lsp/evidence_tier"
+// THE SHARED FILE CLAIM (JOB #1/#2, this wave). `#include` names a FILE, and the arbiter's
+// declaration key space has no entry for a file — so 41,396 of 41,796 `imports` rows read
+// unresolved while naming a header that is really there. The claim is the channel built for
+// exactly this, and it must be CONFIRMED ON DISK before it is stated (see the call site).
+import { fileClaimForTarget, FILE_CLAIM_MAX_BYTES } from "./file-claim"
 
 // Pre-allocated lookup arrays — avoids per-node allocation overhead
 //
@@ -1759,7 +1764,33 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
    */
   private localTypeNames: Map<string, Set<string>> = new Map()
 
-  analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
+  analyze(
+    rootNode: Node,
+    content: string,
+    filePath: string,
+    /**
+     * JOB #1 (this wave): THE ENGINE'S FOURTH ARGUMENT, WHICH THIS ANALYZER DID NOT DECLARE.
+     *
+     * `src/ast/engine.ts:2116` calls `analyze(rootNode, content, filePath, context)` — four
+     * arguments — and this signature stopped at three, so `context` (and with it `projectRoot`)
+     * never arrived. That is the PERL-MR14→MR15 shape verbatim, one lane over: a channel wired
+     * at the caller and not declared at the callee, which fails SILENTLY and in the direction
+     * that looks like a corpus property.
+     *
+     * What it cost is measurable and was measured: a C `#include` names a FILE, the arbiter
+     * resolves edge targets against DECLARATIONS, and 41,396 of 41,796 `imports` rows therefore
+     * read unresolved (`incoming-declaration.json`, whole population) — including every row whose
+     * header is really in the project. The `importProjectFile` channel is the arbiter's answer for
+     * a file-shaped target, and it needs the project root to confirm the file exists. The cpp lane
+     * adopted the same channel for the same construct.
+     *
+     * An EMPTY/ABSENT context means no claim is stated at all (the fixture runner passes three
+     * arguments and stays exactly as it was): an unrooted path would be a claim about a project
+     * the analyzer invented, and a claim is REFUTED when it misses — so stating none is the only
+     * safe default.
+     */
+    context?: ASTEngine.AnalyzeContext,
+  ): ASTEngine.ParseResult {
     // 1. ISOLATED STATE (Thread-Safe)
     // HC5 (deepest review): the CGD19 per-ERROR-span memo is instance state
     // keyed by span startIndex — WITHOUT this clear, a reused instance
@@ -1790,6 +1821,21 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
     const relationships: ASTEngine.UniversalRelationship[] = []
     const imports: ASTEngine.ImportInfo[] = []
     const errors: ASTEngine.ParseError[] = []
+
+    // ── JOB #1: THE FILE CLAIM'S TWO INPUTS, READ FROM THE CALLER RATHER THAN DISCOVERED ────────
+    //
+    // A file claim is a statement about a FILE LIST the caller supplied, so only the caller knows
+    // which list that is. Empty means the caller named no project (the fixture runner), and then no
+    // claim is stated — never a claim about a root this analyzer guessed.
+    const claimProjectRoot =
+      typeof (context as any)?.projectRoot === "string" ? String((context as any).projectRoot) : ""
+    // THE EXTENSIONS THE CLAIM MAY NAME: THE ARBITER'S LIST, NOT THE LANGUAGE'S. `fileClaimForTarget`
+    // refuses a candidate whose extension the run's key space does not hold, and this lane's admitted
+    // population is exactly `.c`/`.h` (the gate's own extension argument, `c c,h`). The cpp lane
+    // learned the same clause from the other side: its first list omitted `.h` and measured 1,524
+    // `importProjectFile` REFUTATIONS, because every quoted include of a C header named a file that
+    // run did not admit. A miss REFUTES, so the extension set has to be the population's.
+    const INCLUDE_CLAIM_EXTS = ["c", "h"]
     const scopeManager = new CScopeManager()
     const emittedUseRelationships = new Set<string>()
     // #963: one `exports` edge per (name, marker) pair, for the same per-pair reason
@@ -2982,8 +3028,70 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
             // `Service`, and the path stays in metadata (`partPath`) so the file identity is not
             // lost: the path is evidence, the stem is the target.
             const isQuotedPart = !isSystemInclude
+            // ── JOB #1: THE FILE CLAIM. CONFIRMED ON DISK, NEVER ASSERTED. ────────────────────────
+            //
+            // `importProjectFile` is the ONE channel the arbiter has for a target that names a FILE
+            // rather than a declaration, and it is a claim the project CONFIRMS against its own
+            // admitted file list — a miss REFUTES, and a refuted claim FAILS the lane's clause 4
+            // rather than merely failing to help. So the claim is built by `fileClaimForTarget`,
+            // whose contract is exactly that: it returns a project-relative path ONLY when the file
+            // exists, sits inside the project, carries an admitted extension and is under the
+            // population's size cap. It cannot invent a file, so a claim it returns cannot refute.
+            //
+            // CANDIDATE ARITHMETIC (the honest part, and the reason a claim is not always stated).
+            // A QUOTED include is looked up beside the INCLUDING file first ([6.10.2]'s own search
+            // rule for the `"` form), and the helper tries that directory then the project root. C
+            // projects routinely keep a third root (`include/`, `src/`) that a per-file analyzer
+            // cannot derive — the cpp lane measured that refuting a claim for such an include is
+            // 1,524 false statements — so those candidates are added here from the file's OWN
+            // ancestors. Every candidate is still STATTED, so a widened list cannot fabricate one.
+            //
+            // AN ANGLE INCLUDE GETS NO CLAIM UNLESS IT LANDS EXACTLY. `#include <stdio.h>` names a
+            // header the project does not ship, and there is no `-I` root this file can know; a
+            // claim about it would be a statement the very next run refutes. The `sourcePathClaim`
+            // marker that would have excused it is NOT used here: the cpp lane shipped it and
+            // WITHDREW it after the whole population refuted 1,524 of them. A wall that is real is
+            // PRICED as a wall, never excused by a marker that can be refuted.
+            const includeClaim: string | null = (() => {
+              if (claimProjectRoot.length === 0) return null
+              // The ancestors of the including file's directory, nearest first, as extra include
+              // roots. `parts.slice(0, i)` for i from depth down to 0 emits `.`, `..`, `../..`, …
+              // which covers a project that keeps `include/` beside its sources.
+              const rel = String(filePath ?? "").split("\\").join("/")
+              const parts = rel.split("/").slice(0, -1)
+              const extra: string[] = []
+              for (let i = parts.length; i >= 0; i--) {
+                extra.push([...parts.slice(0, i), includePath].filter(Boolean).join("/"))
+              }
+              return fileClaimForTarget({
+                projectRoot: claimProjectRoot,
+                filePath,
+                written: includePath,
+                admittedExtensions: INCLUDE_CLAIM_EXTS,
+                extraCandidates: extra,
+                // THE POPULATION'S OWN CAP, so a claim cannot name a file the run REFUSES for size.
+                maxFileSizeBytes: FILE_CLAIM_MAX_BYTES,
+              })
+            })()
             relationships.push({
               source: scopeManager.getRelationshipSource(),
+              // ── THE TARGET: THE PATH, AND WHY IT IS NOT REDUCED TO A STEM ─────────────────────
+              //
+              // Reducing an ANGLE include to its stem was measured as a FIX and REJECTED by the
+              // measurement: at 2,000 files, 14 of 1,300 `imports` rows (1.08 %) have a stem that
+              // names a PUBLISHED SYMBOL while no file answers it — `#include <string.h>` -> `string`
+              // bound to a Cython symbol, `<unistd.h>` -> `un`, `<setjmp.h>` -> `set`, and
+              // `<sys/timeb.h>` -> `timeb`. Across the population that is roughly 450 bindings to a
+              // declaration the directive never named: the `part_of -> snappy_version` shape the
+              // whole-population gate already convicted once, multiplied by the language's whole
+              // system-header vocabulary. A stem is safe on a QUOTED include (the file is the unit's
+              // own fragment, and `part_of`'s contract names the module symbol); it is NOT safe on the
+              // angle form, whose stem is a system header's name and collides with ordinary C
+              // identifiers. So the path STAYS here, exactly as the cpp lane keeps it.
+              //
+              // A PATH CANNOT BIND, AND THAT IS THE POINT: it is an honest unresolved target, not a
+              // wrong resolution. What the path cannot do — identify the FILE — `importProjectFile`
+              // does, and that is a claim the project itself verifies (see above).
               target: isQuotedPart ? cPartSymbol(includePath) : includePath,
               type: isQuotedPart ? ASTEngine.RelationshipType.PartOf : ASTEngine.RelationshipType.Imports,
               confidence: 1.0,
@@ -2998,10 +3106,18 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
                 isImport: true,
                 module: includePath,
                 fileLevel: true,
+                // THE CLAIM, WHEN THE FILE WAS CONFIRMED. Absent means "no claim", which is the
+                // safe default: a claim that misses is REFUTED and costs the lane a clause.
+                ...(includeClaim !== null ? { importProjectFile: includeClaim } : {}),
                 // MANDATORY ON EVERY part_of ROW (the vocabulary contract): this unit is the
                 // LIBRARY — it carries the directive naming its own part.
                 ...(isQuotedPart
-                  ? { partRole: "library", partPath: includePath, partSymbol: cPartSymbol(includePath), isQuotedInclude: true }
+                  ? {
+                      partRole: "library",
+                      partPath: includeClaim ?? includePath,
+                      partSymbol: cPartSymbol(includePath),
+                      isQuotedInclude: true,
+                    }
                   : {}),
               },
             })

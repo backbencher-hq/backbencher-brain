@@ -1,0 +1,328 @@
+DUMP	imports	unresolved	Cocoa/Cocoa.h	<corpus-root>/bb_tests/repositories/Clyde/NSTextView+JSDExtensions.h:36	-	-	-	-
+DUMP	imports	unresolved	Rinternals.h	<corpus-root>/bb_tests/repositories/Matrix/inst/include/Matrix/stubs.c:1	-	-	-	-
+DUMP	imports	unresolved	R_ext/Error.h	<corpus-root>/bb_tests/repositories/Matrix/inst/include/Matrix/stubs.c:2	-	-	-	-
+DUMP	imports	unresolved	R_ext/Rdynload.h	<corpus-root>/bb_tests/repositories/Matrix/inst/include/Matrix/stubs.c:3	-	-	-	-
+DUMP	imports	unresolved	R_ext/Visibility.h	<corpus-root>/bb_tests/repositories/Matrix/inst/include/Matrix/stubs.c:4	-	-	-	-
+DUMP	imports	unresolved	assert.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/AMD/Include/amd_internal.h:226	-	-	-	-
+DUMP	imports	unresolved	sys/stat.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/CHOLMOD/SuiteSparse_metis/GKlib/ms_stat.h:20	-	-	-	-
+DUMP	imports	unresolved	omp.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/CHOLMOD/SuiteSparse_metis/libmetis/metislib.h:28	-	-	-	-
+DUMP	imports	unresolved	R_ext/Print.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/CXSparse/Source/cs_print.c:5	-	-	-	-
+DUMP	imports	unresolved	stdio.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:31	-	-	-	-
+DUMP	imports	unresolved	errno.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:32	-	-	-	-
+DUMP	imports	unresolved	string.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:33	-	-	-	-
+DUMP	imports	unresolved	stdlib.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:34	-	-	-	-
+DUMP	imports	unresolved	stdbool.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:35	-	-	-	-
+DUMP	imports	unresolved	stdint.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:36	-	-	-	-
+DUMP	imports	unresolved	inttypes.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:37	-	-	-	-
+DUMP	imports	unresolved	stddef.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:38	-	-	-	-
+DUMP	imports	unresolved	limits.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:39	-	-	-	-
+DUMP	imports	unresolved	math.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:40	-	-	-	-
+DUMP	imports	unresolved	stdarg.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:41	-	-	-	-
+DUMP	imports	unresolved	ctype.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:42	-	-	-	-
+DUMP	imports	unresolved	omp.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:94	-	-	-	-
+DUMP	imports	unresolved	malloc.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:241	-	-	-	-
+DUMP	imports	unresolved	Rconfig.h	<corpus-root>/bb_tests/repositories/Matrix/src/SuiteSparse/SuiteSparse_config/SuiteSparse_config.h:710	-	-	-	-
+DUMP	imports	unresolved	Rinternals.h	<corpus-root>/bb_tests/repositories/Matrix/src/coerce.h:4	-	-	-	-
+DUMP	imports	unresolved	Rinternals.h	<corpus-root>/bb_tests/repositories/Matrix/src/factor.h:4	-	-	-	-
+DUMP	imports	unresolved	Foundation/Foundation.h	<corpus-root>/bb_tests/repositories/afnetworking/AFNetworking/AFURLRequestSerialization.h:22	-	-	-	-
+DUMP	imports	unresolved	TargetConditionals.h	<corpus-root>/bb_tests/repositories/afnetworking/AFNetworking/AFURLRequestSerialization.h:23	-	-	-	-
+DUMP	imports	unresolved	UIKit/UIKit.h	<corpus-root>/bb_tests/repositories/afnetworking/AFNetworking/AFURLRequestSerialization.h:26	-	-	-	-
+DUMP	imports	unresolved	WatchKit/WatchKit.h	<corpus-root>/bb_tests/repositories/afnetworking/AFNetworking/AFURLRequestSerialization.h:28	-	-	-	-
+DUMP	imports	unresolved	Cocoa/Cocoa.h	<corpus-root>/bb_tests/repositories/afnetworking/Example/macOS Example/AppDelegate.h:23	-	-	-	-
+DUMP	imports	unresolved	Foundation/Foundation.h	<corpus-root>/bb_tests/repositories/afnetworking/UIKit+AFNetworking/UIButton+AFNetworking.h:22	-	-	-	-
+DUMP	imports	unresolved	TargetConditionals.h	<corpus-root>/bb_tests/repositories/afnetworking/UIKit+AFNetworking/UIButton+AFNetworking.h:24	-	-	-	-
+DUMP	imports	unresolved	UIKit/UIKit.h	<corpus-root>/bb_tests/repositories/afnetworking/UIKit+AFNetworking/UIButton+AFNetworking.h:28	-	-	-	-
+DUMP	imports	unresolved	stdio.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/CMain/10168/c-app/main.c:1	-	-	-	-
+DUMP	imports	unresolved	HsFFI.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/CMain/10168/c-app/main.c:2	-	-	-	-
+DUMP	imports	unresolved	limits.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/Regression/T5309/memoized-tcm/dynamicCharacterOperations.h:4	-	-	-	-
+DUMP	imports	unresolved	stdint.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/Regression/T5309/memoized-tcm/dynamicCharacterOperations.h:5	-	-	-	-
+DUMP	imports	unresolved	stdlib.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/Regression/T5309/memoized-tcm/dynamicCharacterOperations.h:6	-	-	-	-
+DUMP	imports	unresolved	stdint.h	<corpus-root>/bb_tests/repositories/cabal/cabal-testsuite/PackageTests/Regression/T5309/memoized-tcm/dynamicCharacterOperations.h:7	-	-	-	-
+DUMP	imports	unresolved	floatingpoint.h	<corpus-root>/bb_tests/repositories/cython/Cython/Utility/Embed.c:12	-	-	-	-
+DUMP	imports	unresolved	locale.h	<corpus-root>/bb_tests/repositories/cython/Cython/Utility/Embed.c:90	-	-	-	-
+DUMP	imports	unresolved	string.h	<corpus-root>/bb_tests/repositories/cython/Cython/Utility/Optimize.c:503	-	-	-	-
+DUMP	imports	unresolved	Python.h	<corpus-root>/bb_tests/repositories/cython/tests/run/cpp_exceptions_helper.h:1	-	-	-	-
+DUMP	imports	unresolved	ios	<corpus-root>/bb_tests/repositories/cython/tests/run/cpp_exceptions_helper.h:2	-	-	-	-
+DUMP	imports	unresolved	new	<corpus-root>/bb_tests/repositories/cython/tests/run/cpp_exceptions_helper.h:3	-	-	-	-
+DUMP	imports	unresolved	stdexcept	<corpus-root>/bb_tests/repositories/cython/tests/run/cpp_exceptions_helper.h:4	-	-	-	-
+DUMP	imports	unresolved	stdexcept	<corpus-root>/bb_tests/repositories/cython/tests/run/cpp_smart_ptr_helper.h:1	-	-	-	-
+DUMP	imports	unresolved	flutter/dart_project.h	<corpus-root>/bb_tests/repositories/dart-http/pkgs/flutter_http_example/windows/runner/flutter_window.h:4	-	-	-	-
+DUMP	imports	unresolved	flutter/flutter_view_controller.h	<corpus-root>/bb_tests/repositories/dart-http/pkgs/flutter_http_example/windows/runner/flutter_window.h:5	-	-	-	-
+DUMP	imports	unresolved	memory	<corpus-root>/bb_tests/repositories/dart-http/pkgs/flutter_http_example/windows/runner/flutter_window.h:7	-	-	-	-
+DUMP	imports	unresolved	errno.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:12	-	-	-	-
+DUMP	imports	unresolved	lib/fdio/unsafe.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:13	-	-	-	-
+DUMP	imports	unresolved	sys/socket.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:14	-	-	-	-
+DUMP	imports	unresolved	unistd.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:15	-	-	-	-
+DUMP	imports	unresolved	zircon/status.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:16	-	-	-	-
+DUMP	imports	unresolved	zircon/syscalls.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:17	-	-	-	-
+DUMP	imports	unresolved	zircon/syscalls/object.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:18	-	-	-	-
+DUMP	imports	unresolved	zircon/syscalls/port.h	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/eventhandler_fuchsia.h:19	-	-	-	-
+DUMP	imports	unresolved	memory	<corpus-root>/bb_tests/repositories/dart-sdk/runtime/bin/file_win.h:8	-	-	-	-
+DUMP	BOUND	REACHED	60	-	-	-	-	-
+DUMP TRUNCATED at the 60-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  owner channel (production rule, modelled): 883 row(s) carried metadata.owner · resolved 879 · declined 4 (direct 787 · sameKindDuplicate 92 · ownerAmbiguous 4)
+  owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 4 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 1992 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — c
+corpus root: <corpus-root>/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 2000 parsed of 2000 sampled (corpus has 20143 .c,h files across 49 repos; stride sample)
+population: admitted extensions = .c, .h (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .c, .h — SAME as this run) (2 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 20143 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 3313 tracked-but-absent/unreadable + 11 over the 1 MB cap (largest 52.8 MB) — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 119589 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 7 file(s) hold NO CONTENT AT ALL (0 bytes or whitespace). The run missed nothing, the population is COMPLETE, and these are NOT a defect.
+empty results: 12 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? <corpus-root>/bb_tests/repositories/flutter-packages/packages/go_router/example/ios/Runner/Runner-Bridging-Header.h
+    ????? <corpus-root>/bb_tests/repositories/flutter-packages/packages/path_provider/path_provider_foundation/example/ios/Runner/Runner-Bridging-Header.h
+    ????? <corpus-root>/bb_tests/repositories/flutter-packages/packages/pointer_interceptor/pointer_interceptor/example/ios/Runner/Runner-Bridging-Header.h
+    ????? <corpus-root>/bb_tests/repositories/flutter-packages/packages/rfw/example/local/ios/Runner/Runner-Bridging-Header.h
+    ????? <corpus-root>/bb_tests/repositories/flutter-packages/packages/video_player/video_player_avfoundation/example/ios/Runner/Runner-Bridging-Header.h
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+SAMPLE, NOT POPULATION: 2000 of 20143 files. A stride sample truncates each project's symbol table too, so its project-scoped RESOLVED share is biased UP — a name whose collision lives in an unsampled file of the same repository reads unique here. Run with maxFiles 0 for a number about the corpus.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         58033    25112     0         2263       363        25810       4848    0       0        0        0       0         0        0
+uses          26455    13415     0         5646       4285       7393        0       0       0        1        0       0         0        0
+contains      48842    48842     19685     0          0          0           0       0       0        0        0       0         0        0
+imports       3862     9         0         9          5          3844        0       0       0        0        0       0         0        0
+references    98719    36287     0         22618      13921      39333       481     0       0        0        0       0         0        0
+exports       1412     1183      0         0          0          229         0       0       0        0        0       0         0        0
+extends       443      160       0         126        17         157         0       0       0        0        0       0         0        0
+implements    15       8         0         1          1          6           0       0       0        0        0       0         0        0
+overrides     220      192       0         9          6          19          0       0       0        0        0       0         0        0
+instantiates  15       15        0         0          0          0           0       0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       1755     108       0         63         36         1583        0       0       1        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         239771   125331    19685     30735      18634      78374       5329    0       1        1        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 239771 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 5329 verified: 5329 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         relationshipType                                    17834     1710     21628    0         0        0
+calls         line+qualified                                      6055      440      4075     0         0        0
+calls         isFunctionPointer+relationshipType                  71        24       99       0         0        0
+calls         externalEvidence+isExternal+relationshipType        25        77       0        141       0        0
+calls         languageNamespace+languageNamespacePolicy+line+qualified  248       12       0        571       0        0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           879       0        8        0         0        0
+                ^ add these to the rows above or the type will not
+uses          accessedFrom+reasonCode+relationshipType            5751      5606     7328     0         0        0
+uses          nodeType+relationshipType                           1965      30       51       0         0        0
+uses          nodeType+reasonCode+relationshipType                5698      10       14       0         0        0
+uses          isBareRead+localBinding+reasonCode                  0         0        0        0         1        0
+imports       fileLevel+isImport+isSystem+isSystemInclude+module+relationshipType  0         0        34       0         0        0
+imports       fileLevel+isImport+isIncludeDependency+isSystem+isSystemInclude+module+relationshipType+specifier  9         0        17       0         0        0
+imports       fileLevel+isImport+isObjCImport+isSystem+module+relationshipType  0         0        9        0         0        0
+references    reasonCode+relationshipType+typePosition            24950     21073    24595    0         0        0
+references    nodeType+reasonCode+relationshipType                11323     1534     14643    0         0        0
+references    isObjCImport+reasonCode                             0         0        60       0         0        0
+references    isImport+isUsingDeclaration+reasonCode+relationshipType  1         0        27       0         0        0
+references    languageNamespace+languageNamespacePolicy+reasonCode+relationshipType+typePosition  6         9        0        241       0        0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           7         2        8        0         0        0
+                ^ add these to the rows above or the type will not
+exports       exportMacro+exportMarkerKind+markerSource+relationshipType  1098      0        195      0         0        0
+exports       exportMacro+reasonCode+relationshipType             0         0        34       0         0        0
+extends       nodeType                                            146       125      106      0         0        0
+extends       objcSpecific                                        12        1        36       0         0        0
+extends       isProtocolInheritance+objcSpecific                  0         0        9        0         0        0
+extends       macroDecoratedHead+nodeType                         2         0        6        0         0        0
+implements    isProtocol+objcSpecific                             6         1        6        0         0        0
+overrides     isOverride+reasonCode                               0         0        19       0         0        0
+overrides     isVirtualOverride+overriddenOwner+reasonCode        52        9        0        0         0        0
+part_of       fileLevel+isImport+isQuotedInclude+module+partPath+partRole+partSymbol+relationshipType  72        49       1095     0         0        0
+part_of       fileLevel+isIncludeDependency+isQuotedInclude+module+partFile+partPath+partRole+partSymbol+relationshipType+specifier  34        14       430      0         0        0
+part_of       fileLevel+isFileInclusion+isObjCImport+partPath+partRole  2         0        34       0         0        0
+part_of       fileLevel+isFileInclusion+isObjCImport+isSystem+partPath+partRole  0         0        24       0         0        0
+part_of       fileLevel+importProjectFile+isIncludeDependency+isQuotedInclude+module+partFile+partPath+partRole+partSymbol+relationshipType+specifier  0         0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         58033    18191     11119      24123       0
+uses          26455    8422      12182      5850        0
+contains      48842    48842     0          0           0
+imports       3862     0         10         59          0
+references    98719    17058     43251      38134       0
+exports       1412     1174      11         227         0
+extends       443      135       184        124         0
+implements    15       5         4          6           0
+overrides     220      45        156        19          0
+instantiates  15       14        1          0           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       1755     113       225        1416        1
+-----------------------------------------------------------------
+TOTAL         239771   93999     67143      69958       1
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         58033    0         21147            12170                    24716            0
+  uses          26455    0         12367            8237                     5851             0
+  contains      48842    48462     380              0                        0                0
+  imports       3862     0         4                6                        59               0
+  references    98719    0         30681            29868                    38170            0
+  exports       1412     85        1098             2                        227              0
+  extends       443      0         109              210                      124              0
+  implements    15       0         7                2                        6                0
+  overrides     220      0         201              0                        19               0
+  instantiates  15       0         15               0                        0                0
+  part_of       1755     0         29               309                      1417             0
+  TOTAL         239771   48547     66038            50804                    70589            0
+  INTENT CLOSURE: ** 1 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: imports 3793. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 100 of this lane's 30735 ambiguous edge(s) carry a claim — 21 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 79 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 79 · n/a 0
+    namespace        VERIFIED 21 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
+  ^ 79 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 8 of this lane's 125331 resolved edge(s) carry a claim the
+tie-break settled — 2 VERIFIED · 0 NOT verified · 0 REFUTED · 6 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 6 · OWN-FILE-SILENT 0 · n/a 0
+    namespace        VERIFIED 2 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  AMD_debug_init                             3 declarations  [constant|function]
+    amb  AMD_valid                                  2 declarations  [constant]
+    amb  AMD_DEBUG1                                 2 declarations  [macro]
+    amb  AMD_preprocess                             3 declarations  [constant|function]
+    unres  R_GetCCallable
+    unres  fn
+    unres  Rf_error
+    unres  Rf_warning
+    ^ amb: showing 4 of 25 collected + **1343 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **25580 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  name                                       4 declarations  [method|property]
+    amb  function                                   2 declarations  [method]
+    amb  offset_                                    2 declarations  [property]
+    amb  data                                       5 declarations  [method|property]
+    unres  stype
+    unres  p
+    unres  i
+    unres  nz
+    ^ amb: showing 4 of 25 collected + **5092 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **7137 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  new                                        3 declarations  [property]
+    amb  exception                                  2 declarations  [property|struct]
+    amb  version                                    22 declarations  [property]
+    amb  format                                     6 declarations  [function|type]
+    unres  Cocoa/Cocoa.h
+    unres  Rinternals.h
+    unres  R_ext/Error.h
+    unres  R_ext/Rdynload.h
+    ^ amb: showing 4 of 6 collected · unres: showing 4 of 25 collected + **3160 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Int                                        2 declarations  [constant]
+    amb  Real                                       2 declarations  [constant]
+    amb  function                                   2 declarations  [method]
+    amb  Value                                      3 declarations  [type]
+    unres  Cocoa/Cocoa.h
+    unres  attribute_hidden
+    unres  aat
+    unres  CHM_CM
+    ^ amb: showing 4 of 25 collected + **22352 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **39230 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    unres  GHOSTTY_API
+    unres  ASMJIT_API
+    unres  PROTOC_EXPORT
+    unres  PROTOBUF_EXPORT
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 9 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  UIImage                                    2 declarations  [extension|variable]
+    amb  IDispatch                                  22 declarations  [variable]
+    amb  IUnknown                                   111 declarations  [property|variable]
+    amb  integral_constant                          2 declarations  [variable]
+    unres  NSObject
+    unres  NSSecureCoding
+    unres  NSCopying
+    unres  Win32Window
+    ^ amb: showing 4 of 4 collected · unres: showing 4 of 25 collected + **69 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  SDWebImageDownloaderOperation              2 declarations  [class|interface]
+    unres  NSApplicationDelegate
+    unres  FlutterImplicitEngineDelegate
+    unres  FVPVideoEventListener
+    unres  UIApplicationDelegate
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 6 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    amb  operator=                                  4 declarations  [method]
+    unres  NSOperation.initWithResult:maxHeight:maxWidth:desiredImageQuality:fullMetadata:savedPathBlock:
+    unres  UIImage.initWithData:scale:options:
+    unres  UIImage.initWithAnimatedCoder:scale:
+    unres  UIImage.preloadAllFrames
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 19 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  part_of
+    amb  thread                                     4 declarations  [method]
+    amb  isolate                                    5 declarations  [method]
+    amb  error                                      2 declarations  [function]
+    amb  debug                                      2 declarations  [property]
+    unres  Cocoa
+    unres  cholmod
+    unres  cholmod-utils
+    unres  amd
+    ^ amb: showing 4 of 12 collected · unres: showing 4 of 25 collected + **1528 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+EXTERNAL CLAIMS THE POPULATION REFUTES (counted AGAINST the lane — the owner these name IS published):
+  part_of        snappy_version
+
+DUMP TRUNCATED — 3793 eligible row(s) were NOT dumped (the 60-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 109109 ambiguous/unresolved + 1 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): zero rulings over a 109109-edge residual — the residual is 109109 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/c/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled  ||  CLAUSE 4 (extFAIL / bindFAIL / causeFAIL = 0) FAILS — extFAIL 1 · bindFAIL 0 · causeFAIL 0  --  30735 ambiguous + 78374 unresolved of 239771 edges, resolved against the file's OWN PROJECT (production's scope), and 1 external claim(s) REFUTED by the project
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           109109 ambiguous/unresolved + 1 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)
+           causeFAIL 0 · no cause is emitted by the analyzer; classification is clause 3's question, not this one
+  clause 3 FAIL — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE
+           1 problem(s): zero rulings over a 109109-edge residual — the residual is 109109 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/c/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled
+  clause 4 FAIL — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 1 · bindFAIL 0 · causeFAIL 0
+  clause 6 ok   — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
+           14 syntactic kind(s): 13 produced (11 with a NON-ZERO count, 2 measured ZERO), 1 declared not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 326-node vocabulary (a node list can refute an inexpressibility claim, never prove one))
+  (the same edges under the pooled corpus key space: 67143 ambiguous + 69958 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
