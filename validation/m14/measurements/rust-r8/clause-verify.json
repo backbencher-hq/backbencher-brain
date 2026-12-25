@@ -1,0 +1,34 @@
+{
+  "instrument": "script/m14/rust-clause-verify.ts",
+  "declaration": "validation/m14/instruments/rust/incoming-declaration.json",
+  "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
+  "clause3": {
+    "target_ambDecl_plus_unresolved": 140489,
+    "ambDecl": 110152,
+    "unresolved": 30337,
+    "bindOK": 9899,
+    "declaredRuled": 140489,
+    "sumIncludingKinds": 140489,
+    "sumExcludingKinds": 0,
+    "kindsAreCauses": true,
+    "overPrice": 0,
+    "ok": true,
+    "vacuous": false,
+    "detail": "15 declared ruling(s) cover 140489 of the 140489-edge residual over this run's population",
+    "failures": []
+  },
+  "clause6": {
+    "ok": true,
+    "produced": 14,
+    "refuted": 0,
+    "declaredInexpressible": 0,
+    "unruled": [],
+    "detail": "14 syntactic kind(s): 14 produced (13 with a NON-ZERO count, 1 measured ZERO), 0 declared not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 327-node vocabulary (a node list can refute an inexpressibility claim, never prove one))",
+    "failures": []
+  },
+  "bindOKNotFolded": {
+    "note": "bindOK is a VERIFIED OUTCOME inside the closure, never a cause. If it were folded into a cause, the over-price would equal it.",
+    "bindOK": 9899,
+    "overPriceEqualsBindOK": false
+  }
+}

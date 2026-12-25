@@ -1404,3 +1404,101 @@ really changes the answer (C4), a synthetic `impl` that really does not (C5), th
 classifier live in both directions (C6), a population arm that refuses to call 0 input rows clean
 (C4 of the withdrawal probe), and correctness controls that distinguish a same-class binding from a
 different-class one.
+
+## Clause 6 answered for all 14 kinds, and clause 3 verified exact (round 8, 2026-12-05)
+
+`causeRulings.__byKind` now answers clause 6 for every kind. The block was ABSENT (0 keys) and is now
+complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rather than typed.
+
+**The two blocks in this declaration carry DIFFERENT quantities and that is the point.** `causeRulings`
+is keyed by CAUSE and its counts are the RESIDUAL (sums to 140,489). `__byKind` is keyed by KIND and
+its counts are the EDGE TOTALS (sums to 327,761). `clause6Check` compares a kind's count against the
+measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
+refused — and a population written into the cause block would over-price clause 3 by 187,272.
+
+| kind | count | verdict | grammar refuter | witness nodes |
+| --- | ---: | --- | --- | --- |
+| calls | 180,486 | produced | REFUTED | `call_expression`, `macro_invocation` |
+| uses | 27,717 | produced | REFUTED | 18, incl. `reference_expression`, `reference_type` |
+| contains | 22,503 | produced | REFUTED | 21, incl. `block`, `declaration_list` |
+| imports | 13,495 | produced | UNREFUTED | — |
+| references | 39,278 | produced | REFUTED | 10, incl. `identifier`, `type_identifier` |
+| exports | 6,183 | produced | UNREFUTED | — |
+| extends | 30 | produced | UNREFUTED | — |
+| implements | 1,901 | produced | UNREFUTED | — |
+| overrides | 2,910 | produced | REFUTED | `visibility_modifier`, `function_modifiers` |
+| instantiates | 6,149 | produced | UNREFUTED | — |
+| decorates | 15,930 | produced | REFUTED | `attribute`, `attribute_item`, `inner_attribute_item` |
+| renders | **0** | produced | UNREFUTED | — |
+| mixes_in | 11,176 | produced | REFUTED | `trait`, `trait_bounds`, `trait_bound` |
+| part_of | 3 | produced | REFUTED | `source_file` |
+
+### The four usual zero-edge suspects, decided on evidence
+
+Three of the four are **not zero at all**, which is why this lane does not report a gap on any of them:
+
+- `mixes_in` **11,176** — `#[derive(...)]`, one row per derive ARGUMENT. The census counts **11,176
+  derive args over 32 distinct traits**: exact agreement between construct and emission.
+- `decorates` **15,930** — the third-largest kind. This is the opposite of java's R154 gap. The
+  census's 16,195 outer attribute sites feed it, split 5,950 `builtin_directive` / 10,245
+  `applied_callable_candidate`.
+- `part_of` **3** — the census's 3 string-literal `include!` sites, exactly. `mod x;` stays excluded
+  (fleet ruling L-2026-10-21-06).
+- `renders` **0** — **corpus absence, not language absence.** The emitter exists
+  (`real-rust-analyzer.ts:6091-6160`) and two fixtures pin it at exact counts
+  (`rust/renders-component-tag` = 1, `rust/renders-component-order` = 2). The census reports
+  `render_macro_invocations: 0` over 2,532 files and 0 of 9 manifests naming leptos/yew/dioxus/maud/
+  askama. `view! { <Button/> }` parses as a real `macro_invocation` whose token tree carries the tag
+  identifiers — rust CAN say it. So the verdict is `produced`, measured zero, never `notExpressible`.
+
+### A refuter blind spot, stated rather than relied on
+
+`imports`, `exports`, `extends`, `implements` and `instantiates` are **UNREFUTED** — and all five are
+produced with non-zero counts. But the refuter is blind to them: rust spells an import
+`use_declaration` and an implementation `impl_item`, and neither contains the candidate spellings
+`import`/`export`/`implements`/`new`. **A `notExpressible` claim on any of the five would have passed
+the gate's refuter unchecked.** None is claimed; the honest reading is that UNREFUTED is not
+permission, and the `KIND_CANDIDATES` table is shared machinery a lane may not widen.
+
+### Clause 3, verified exact — rust does NOT have the c/cpp over-price
+
+| quantity | value |
+| --- | ---: |
+| `Σ closure.ambDecl` | 110,152 |
+| `Σ closure.unresolved` | 30,337 |
+| **`ambDecl + unresolved`** (gate's target, `:4208`) | **140,489** |
+| declared cause counts over the matching population | **140,489** |
+| **over-price** | **0** |
+
+R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,899** — had any of
+it been folded into a cause the over-price would be 9,899, not 0. `bindOK` stays in the closure as a
+verified OUTCOME; it is never a cause.
+
+### Before and after
+
+| clause | before | after (two identical runs) |
+| --- | --- | --- |
+| 1 | FAIL — 140,489 | FAIL — 140,489 (unchanged, correctly) |
+| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **15 rulings cover 140,489 of 140,489** |
+| 6 | **ABSENT** | **ok — 14 of 14: 13 non-zero, 1 measured zero, 0 not-expressible** |
+
+Clause 1 still FAILS and this lane does not claim otherwise. Clauses 3 and 6 are the honesty clauses:
+they require the residual be *priced* and no kind be *silent*, not that it be zero.
+
+### A guard I wrote and removed
+
+The generator refuses on any of: a kind count ≠ the arm's edge count; the kind sum ≠ the fleet total;
+the cause sum ≠ the fleet residual; **the cause sum = the kind sum**. I also wrote a refusal for
+"kind counts do not exceed the residual" (clause 3's R116 invariant) and then **removed it**: a kind's
+residual is a subset of its edges, so the sum of residuals never exceeds the sum of edges and the
+closure assertions already force the edge sum to the fleet total — the guard could fire only if every
+edge were unresolved. It was a guard that cannot fail, the html defect clause 6's own comments record.
+The derivation is stated in its place.
+
+Artefacts: `validation/m14/results/rust-round8-clause6.md` (the full page),
+`validation/m14/measurements/rust-r8/run1.log` + `run2.log` (whole population, `degraded:0` and
+`failed:0` on both, identical TABLE 1), `bykind-refuter.json`, `clause-verify.json`,
+`extended-census.json`. Instruments: `rust-bykind-refuter.ts` (lifts the gate's own
+`KIND_CANDIDATES` at run time), `rust-clause-verify.ts` (runs the gate's own `clause3Check` /
+`clause6Check` off the gate's transpiled source), `rust-declaration.ts` (writes `__byKind` and refuses
+on any non-closure).
