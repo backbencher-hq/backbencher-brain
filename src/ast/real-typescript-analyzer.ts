@@ -11588,7 +11588,15 @@ class TypeScriptAnalysisRunner {
               metadata: {
                 module: modulePath,
                 isReExport: true,
-                ...(aliasNode ? { alias: aliasNode.text } : {}),
+                // THE CLAUSE'S BOTH NAMES, the fields the barrel resolution reads
+                // (`buildBindingIndex` files reexportsByFile from `exportedAs`/`declaredName`).
+                // The JavaScript twin emits them; TypeScript did not, so a TS barrel's
+                // `export { x } from './m'` was unfiled and `import * as ns` through the barrel
+                // could not be resolved. `declaredName` is what the next module declares,
+                // `exportedAs` what this file publishes.
+                declaredName: itemName,
+                exportedAs: aliasNode ? aliasNode.text : itemName,
+                alias: aliasNode ? aliasNode.text : undefined,
                 ...(typeOnlyReExport ? { isTypeOnly: true } : {}),
               },
             })
@@ -11613,6 +11621,12 @@ class TypeScriptAnalysisRunner {
             module: modulePath,
             isReExport: true,
             localBinding: true,
+            // `starForm` IS THE DISCRIMINATOR between a bare `export * from` redistribution
+            // (which may be followed for a name this file does not publish) and an
+            // `export * as ns from` namespace binding (which may not). The JavaScript twin
+            // emits it; TypeScript did not, so `buildBindingIndex` filed no starsByFile entry
+            // for a TS barrel and `import * as ns` through it could not be resolved.
+            starForm: namespaceExport ? "namespace" : "all",
             ...(aliasNode && aliasNode.type === "identifier"
               ? { alias: aliasNode.text }
               : {}),

@@ -111,6 +111,10 @@ export interface BindingIndex {
    * modelled.
    */
   memberSymbols?: Set<string>
+  /** member symbol id -> owner symbol id (null when it has none: an object-literal method). */
+  memberOwner?: Map<string, string | null>
+  /** Symbols of a member kind with NO owner — an object-literal method (`export default { m(){} }`). */
+  objectLiteralMembers?: Set<string>
   /**
    * PUBLISHED name -> DECLARED LOCAL name, per file, for a LOCAL export alias.
    *
@@ -546,7 +550,7 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             if (
               symbolHits &&
               symbolHits.length === 1 &&
-              exportSurfaceAllows(index, targetFile, leaf)
+              (exportSurfaceAllows(index, targetFile, leaf) || defaultObjectMemberAllows(index, targetFile, symbolHits[0]!))
             ) {
               out.push({
                 id: row.id,
@@ -644,6 +648,25 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
 function exportSurfaceAllows(index: BindingIndex, fileId: string, name: string): boolean {
   const surface = index.exportsByFile.get(fileId)
   return !!surface && surface.has(name)
+}
+
+/**
+ * A member of an INLINE DEFAULT-EXPORT OBJECT LITERAL: `export default { alpha() {} }`.
+ *
+ * The analyzer emits the object-literal methods as member symbols of the declaring file with NO
+ * owner, and the module's export surface records only the default binding — not the members of
+ * the object. `obj.alpha()` through a default import is therefore proven exactly when the file
+ * has a DEFAULT export AND `alpha` is a unique member-kind declaration in that file (a top-level
+ * function is `function` kind and a class method carries its class as owner, so neither can be
+ * mistaken for the object-literal member).
+ */
+function defaultObjectMemberAllows(index: BindingIndex, fileId: string, memberId: string): boolean {
+  // NO SURFACE CHECK: the TypeScript analyzer does not emit an `exports` edge for an anonymous
+  // default (`export default { alpha(){} }`) — the module's default binding is recorded on the
+  // IMPORT side, which is what put us in this branch (the file's own clause says `default`).
+  // The member must be an OBJECT-LITERAL member: a member kind with NO owner. A class method
+  // carries its class as owner and is reached through the owner route, never here.
+  return index.objectLiteralMembers?.has(memberId) ?? false
 }
 
 /**

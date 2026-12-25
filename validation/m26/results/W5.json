@@ -8,7 +8,7 @@
   "failed": 0,
   "mutantsCaught": 20,
   "mutantsTotal": 20,
-  "currentCommit": "fd0ba0888d1142faac70600a00bcbd5f7e5587bc",
+  "currentCommit": "a8f1bc8a61817df1f199bd946f8a88858bfad1ff",
   "verifierCommand": "npx tsx script/m26/verify-impact-mode.ts",
   "sourceFingerprint": "aa6a48e3da0ad6f6a17360e6c62c27bcb15c04896b31e5e9bd657e4504c40db4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
@@ -17,7 +17,7 @@
     "src/lsp/impact.ts"
   ],
   "evidenceFile": "W5.json",
-  "generatedAt": "2026-12-25T08:05:17.289Z",
+  "generatedAt": "2026-12-25T08:33:47.044Z",
   "differential": {
     "sampling": "all reverse-dependency edges of the fixture root (the fixture IS the sample, none skipped); L3 answers usage sites since M55.T3 (incoming, non-declaration) — no direction correction needed; containment delta verified separately",
     "l3TotalCount": 4,
@@ -35,7 +35,7 @@
   "inputFingerprintCovers": 12,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-25T08:05:17.290Z",
-    "contentSha256": "77e880a5c5d3a6a1793d0ab8e6d128f06e0cde7b1166244d8796b5ea3975c0b7"
+    "sealedAt": "2026-12-25T08:33:47.044Z",
+    "contentSha256": "df9271026bc1f5abb4494c00369def987252d0b28b62feff48f6de028e41d2bb"
   }
 }

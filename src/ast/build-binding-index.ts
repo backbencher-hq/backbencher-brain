@@ -191,8 +191,12 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // cannot tell from `symbolsByFile` alone whether a declaration is a lexical binding or a class
   // member, and GATE 1 must not refuse a bare reference on the strength of a member.
   const memberSymbols = new Set<string>()
+  // OBJECT-LITERAL METHODS: symbols of a member kind with NO owner. `export default { alpha(){} }`
+  // declares `alpha` as a member of the module, not of a class, and the store records it with
+  // `owner_symbol_id` NULL — so `memberSymbols` (which keys on an owner) does not carry it.
+  const objectLiteralMembers = new Set<string>()
   for (const r of rawDb
-    .prepare(`SELECT id, file_id, name, owner_symbol_id FROM brain_symbol WHERE project_id = ?`)
+    .prepare(`SELECT id, file_id, name, owner_symbol_id, symbol_type FROM brain_symbol WHERE project_id = ?`)
     .all(projectId) as any[]) {
     const sid = String(r.id)
     const fid = String(r.file_id)
@@ -200,6 +204,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     if (name.length === 0) continue
     symbolFile.set(sid, fid)
     if (r.owner_symbol_id) memberSymbols.add(sid)
+    else if (["method", "property"].includes(String(r.symbol_type ?? ""))) objectLiteralMembers.add(sid)
     let byName = symbolsByFile.get(fid)
     if (!byName) symbolsByFile.set(fid, (byName = new Map()))
     const list = byName.get(name)
@@ -405,12 +410,26 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     }
   }
 
+  // member id -> owner id (null when the member has no owner, i.e. an object-literal method).
+  // `defaultObjectMemberAllows` uses this to keep a DEFAULT-EXPORT OBJECT's members apart from a
+  // default-exported CLASS's methods: `export default { alpha(){} }` has no owner, while
+  // `export default class Foo { alpha(){} }` owns `alpha`.
+  const memberOwner = new Map<string, string | null>()
+  for (const r of rawDb
+    .prepare(`SELECT id, owner_symbol_id FROM brain_symbol WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    const sid = String(r.id)
+    if (memberSymbols.has(sid)) memberOwner.set(sid, r.owner_symbol_id ? String(r.owner_symbol_id) : null)
+  }
+
   const index: BindingIndex = {
     filePath,
     fileIdByPath,
     symbolsByFile,
     symbolFile,
     memberSymbols,
+    objectLiteralMembers,
+    memberOwner,
     localAliasesByFile,
     importsByFile,
     exportsByFile,

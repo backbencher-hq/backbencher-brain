@@ -152,6 +152,42 @@ async function indexTree(name: string, files: Record<string, string>) {
   raw.close?.()
 }
 
+// ── 5. ADDITIONAL RECALL SHAPES (barrel re-export, star, default object literal) ───────────────
+{
+  const { pid, raw } = await indexTree("barrel-shapes", {
+    "leaf.ts": "export function leafFn() { return 1 }\n",
+    "barrel.ts": "export { leafFn } from './leaf'\n",
+    "star.ts": "export * from './leaf'\n",
+    "main.ts": [
+      "import * as b from './barrel'",
+      "import * as s from './star'",
+      "export function use() { return b.leafFn() + s.leafFn() }",
+      "",
+    ].join("\n"),
+  })
+  const calls = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf, json_extract(r.metadata,'$.bindingBasis') AS basis
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).all(pid) as any[]
+  check("5a. namespace member through a re-exporting barrel resolves", calls.find((c) => c.callee === "b.leafFn")?.tf, `${pid}:leaf.ts`)
+  check("5b. namespace member through a star barrel resolves", calls.find((c) => c.callee === "s.leafFn")?.tf, `${pid}:leaf.ts`)
+  raw.close?.()
+}
+{
+  const { pid, raw } = await indexTree("default-object", {
+    "obj.ts": "export default { alpha() { return 1 }, beta() { return 2 } }\n",
+    "main.ts": "import obj from './obj'\nexport function use() { return obj.alpha() }\n",
+  })
+  const call = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).get(pid) as any
+  check("5c. default-export inline object member `obj.alpha()` resolves", call?.tf, `${pid}:obj.ts`)
+  raw.close?.()
+}
+
 // ── 4. GAPS DECLARED: bb_impact shows unresolved inbound sites next to bound callers ───────────
 {
   const { pid, raw } = await indexTree("impact-gaps", {
