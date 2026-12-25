@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.2.6 — the three analyzer lanes merged, and the Windows installer fixed
+
+The three analyzer branches that were still open after 0.2.5 are now on main, each merged with
+its conflicts resolved and its evidence kept honest:
+
+- **C (`analyzer/C-final`)** — the include edge names a FILE: a quoted `#include "x.h"` is now a
+  `part_of` row whose target is the module symbol, emitted through the file-claim channel that
+  stats the candidate on disk (`fileClaimForTarget`, `FILE_CLAIM_MAX_BYTES`). The analyzer now
+  declares the fourth `analyze()` context parameter, so `projectRoot` arrives and
+  `importProjectFile` is reachable. Measured on the whole population: 990 rows stated rather than
+  silent, `extFAIL` still 0. Eight `script/m14/c-*.ts` instruments landed with it. The separate
+  C lane findings it carried (`c-wall-defect-split`, R130/R131) are in
+  `docs/analyzers/FINAL-ROUND-FOUR-LANES.md`.
+- **Rust (`analyzer/RUST-final`)** — round 8: `causeRulings.__byKind` answers clause 6 for all 14
+  kinds (blank before), the four zero-edge suspects decided on evidence, and the clause-3 guard
+  that could not fail was removed. `script/m14/rust-clause-verify.ts` checks the declaration
+  without a whole-population run, and `validation/m14/results/rust-round8-clause6.md` records the
+  round. `docs/analyzers/rust.md` carries the clause-6 section.
+- **F# (`analyzer/FSHARP-wave4`)** — the 26-of-26 whole-population retraction: the `711,698`
+  residual headline was refuted with its arithmetic and replaced by **563,132** under the gate's
+  own definition; the residual-census/dump instruments and the `FSHARP-STATE.md` round sections
+  landed. The 2026-12-04 state page remains the current page; the wave-4 sections are an appendix
+  to it. The 104 MB residual dump stays out of the repository (regenerable by
+  `validation/m14/instruments/fsharp/residual-dump.sh`, now gitignored).
+
+### CI
+
+- **`Verify (release)` runs on manual dispatch only.** It was triggered by every tag push and
+  takes 1–2 h (the release tier), duplicating the local `npm run verify:release` run the owner
+  performs before tagging; four tag pushes each launched and cancelled it. The workflow stays
+  available; it no longer fires on a tag.
+
+### Windows install: `irm https://backbencher.cc/install.ps1 | iex` fixed
+
+A Windows user whose npm worked in `cmd` got `npm is not on PATH; using a GitHub release binary
+instead` from PowerShell, then `no prebuilt windows-x64 binary at .../bb-windows-x64.exe` and a red
+stack trace — a message that should have been "npm is required". Both installers now:
+
+- look for npm beyond PATH (nvm-windows, nvm, fnm, Volta, Scoop, the Node MSI and per-user
+  locations; `BB_NPM` overrides the search), so an npm that is installed is found from PowerShell;
+- ask the GitHub release API whether this tag actually publishes a binary for this OS/arch before
+  claiming a fallback, so the misleading release-binary message never fires;
+- when no npm exists and no release binary is published, fail with the real situation and the
+  exact command to run (`npm install -g @backbencher/brain@latest`, or `BB_NPM=...`).
+
+Measured from a Linux host in PowerShell 7 (the same script): npm off PATH → npm is found and the
+install proceeds; npm genuinely absent → the clear message above, not a 404.
+
+### Also in this release
+
+- `Verify (release)` workflow and the CI contract updated (`ci-contract.json` triggers).
+- The branch list is back to `main` only.
+- The `package.json`/`package-lock.json`, `docs/data/m10-baseline.json` and
+  `docs/data/public-tools.json` versions are 0.2.6.
+
 ## 0.2.5 — analyzer lanes, address truth, and the verification chain rebuilt
 
 The largest release since the public surface settled: four analyzer lanes taken to the
