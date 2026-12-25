@@ -385,6 +385,11 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // import row carries only the local alias `h`. Without this map the default-import call
   // had no name to look up and stayed unresolved.
   const defaultExportSymbols = new Map<string, string[]>()
+  // DEFAULT EXPORT BY LOCAL NAME: `const utils = {...}; export default utils` — the default export
+  // edge names the local binding (`metadata.localName`) and may carry NO target symbol, so the
+  // declaration is found by that name in the exporting file. Members reached through the default
+  // import are then the members of that object/class symbol.
+  const defaultExportNames = new Map<string, string[]>()
   for (const r of rawDb
     .prepare(
       `SELECT r.source_symbol_id AS sid, r.source_external AS src, r.target_external AS tgt,
@@ -406,6 +411,21 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     if (Number(r.is_default) === 1 && r.tsid) {
       const arr = defaultExportSymbols.get(fid) ?? (defaultExportSymbols.set(fid, []), defaultExportSymbols.get(fid)!)
       arr.push(String(r.tsid))
+    }
+    if (Number(r.is_default) === 1) {
+      const ln = r.local_name === null || r.local_name === undefined ? "" : String(r.local_name).trim()
+      // also allow defaultExportLocalName metadata (the default export expression form)
+      let local = ln
+      if (local.length === 0) {
+        const dfl = rawDb
+          .prepare(`SELECT json_extract(metadata, '$.defaultExportLocalName') AS n FROM brain_relationship WHERE project_id = ? AND relationship_type = 'exports' AND json_extract(metadata, '$.isDefault') = 1 AND source_external = ? LIMIT 1`)
+          .get(projectId, String(r.src ?? ""))
+        if (dfl) local = String((dfl as any).n ?? "").trim()
+      }
+      if (local.length > 0) {
+        const arr = defaultExportNames.get(fid) ?? (defaultExportNames.set(fid, []), defaultExportNames.get(fid)!)
+        arr.push(local)
+      }
     }
     // [TRAP 10] A LOCAL EXPORT ALIAS PUBLISHES A NAME THE FILE DOES NOT DECLARE.
     // `export { var_builder as var }` puts `var` on the surface while the declaration is
@@ -443,6 +463,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     objectLiteralMembers,
     memberOwner,
     defaultExportSymbols,
+    defaultExportNames,
     localAliasesByFile,
     importsByFile,
     exportsByFile,

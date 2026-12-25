@@ -242,6 +242,35 @@ async function indexTree(name: string, files: Record<string, string>) {
   raw.close?.()
 }
 
+{
+  const { pid, raw } = await indexTree("named-object", {
+    "utils.js": "export const utils = { isFunction(x) { return typeof x === 'function' } }\n",
+    "main.js": "import { utils } from './utils.js'\nexport function use(x) { return utils.isFunction(x) }\n",
+  })
+  const call = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).get(pid) as any
+  check("6e. named import of an object: `utils.isFunction()` resolves", call?.tf, `${pid}:utils.js`)
+  raw.close?.()
+}
+
+{
+  const { pid, raw } = await indexTree("axios-shape", {
+    "utils.js": "const utils = {\n  isFunction(x) { return typeof x === 'function' },\n  isString(x) { return typeof x === 'string' }\n}\nexport default utils\n",
+    "main.js": "import utils from './utils.js'\nexport function use(x) { return utils.isFunction(x) && utils.isString(x) }\n",
+  })
+  const calls = raw.prepare(
+    `SELECT json_extract(r.metadata,'$.calleeExpression') AS callee, ts.file_id AS tf
+       FROM brain_relationship r JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'`,
+  ).all(pid) as any[]
+  check("6f. axios shape: default import of a named const object resolves `utils.isFunction()`", calls.find((c) => c.callee === "utils.isFunction")?.tf, `${pid}:utils.js`)
+  check("6g. axios shape: second member `utils.isString()` resolves too", calls.find((c) => c.callee === "utils.isString")?.tf, `${pid}:utils.js`)
+  raw.close?.()
+}
+
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks`)
 try { rmSync(workdir, { recursive: true, force: true }) } catch {}
 process.exit(failed === 0 ? 0 : 1)

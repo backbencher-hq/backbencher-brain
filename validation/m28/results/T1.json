@@ -18,7 +18,7 @@
       "caught": true
     }
   ],
-  "currentCommit": "ee8afdbc84e7ad2d0ca2643c3752276db486f262",
+  "currentCommit": "385cfecc51332a20b330bda47f1083148097ab77",
   "sourceFingerprint": "ca634c1361c417a3c8fbd31713ae8933f55ec3141cb27096ee7f9186737b6702",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -28,7 +28,7 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
   "evidenceFile": "T1.json",
-  "generatedAt": "2026-12-25T12:39:57.085Z",
+  "generatedAt": "2026-12-25T12:43:37.100Z",
   "claimLevel": "verified — three MCP read tools over the real indexer's fixture, reusing the IDE components",
   "limitations": [
     "Fixture is java+scala (the M26.A1 polyglot pair); cross-language absence asserted on Warehouse (scala-side symbol with no stored incoming rows)."
@@ -38,7 +38,7 @@
   "inputFingerprintCovers": 12,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-25T12:39:57.085Z",
-    "contentSha256": "4f06e3fdfab1145ca3650b5f0f1d937711e609f7dcf76238aa34d8f84899b0c8"
+    "sealedAt": "2026-12-25T12:43:37.100Z",
+    "contentSha256": "64d0cd0eda8b245848d424c3b0b495337a618afe04be4f40227bd867e229f5a0"
   }
 }

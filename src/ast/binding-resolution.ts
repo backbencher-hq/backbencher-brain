@@ -117,6 +117,8 @@ export interface BindingIndex {
   objectLiteralMembers?: Set<string>
   /** fileId -> the symbol(s) declared as the module's DEFAULT export. */
   defaultExportSymbols?: Map<string, string[]>
+  /** fileId -> the LOCAL name a default export names (`const utils = {}; export default utils`). */
+  defaultExportNames?: Map<string, string[]>
   /**
    * PUBLISHED name -> DECLARED LOCAL name, per file, for a LOCAL export alias.
    *
@@ -563,7 +565,24 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
               seen.add(row.id)
               continue
             }
-            // (b) The default export is a CLASS declaration: the member is owned by that class.
+            // (b) THE DEFAULT EXPORT NAMES A LOCAL OBJECT/CLASS: `const utils = {...}; export default
+            // utils` (the axios shape). Resolve the local name's symbol in the module; `leaf` is its
+            // own member (owner === that symbol) — the member map is what distinguishes it from a
+            // same-named unrelated declaration.
+            const defLocalNames = index.defaultExportNames?.get(targetFile) ?? []
+            if (defLocalNames.length === 1) {
+              const localSyms = index.symbolsByFile.get(targetFile)?.get(defLocalNames[0]!) ?? []
+              if (localSyms.length === 1) {
+                const decls = index.symbolsByFile.get(targetFile)?.get(leaf) ?? []
+                const members = decls.filter((id) => index.memberOwner?.get(id) === localSyms[0])
+                if (members.length === 1) {
+                  out.push({ id: row.id, symbolId: members[0]!, fileId: targetFile, via: "import-default-member" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+            }
+            // (c) The default export is a CLASS declaration: the member is owned by that class.
             // Look up the class the default declaration names (a unique symbol in the module that
             // carries the default export metadata's localName, or the sole class symbol).
             const owner = defaultExportMemberOwner(index, targetFile, leaf)
@@ -600,6 +619,38 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
               })
               seen.add(row.id)
               continue
+            }
+          }
+        }
+      }
+    }
+
+    // ── NAMED-OBJECT MEMBER: `import { utils } from './m'; utils.f()` ─────────────
+    //
+    // A named import can bind a module-level OBJECT (`export const utils = { isFunction(){} }`).
+    // `utils.isFunction(x)` is a member of that object, whose methods carry the object's symbol as
+    // their owner. The plain named-binding route only looks for a declaration spelled `isFunction`
+    // in the target module (the member IS there, but it must be the member OF the imported object);
+    // the receiver filter below joins it to the object's owner symbol.
+    if (receiver) {
+      const namedRecv = bindings.filter((b) => b.local === receiver && b.kind === "named")
+      if (namedRecv.length === 1) {
+        const mods = new Set(namedRecv.map((b) => b.module))
+        if (mods.size === 1) {
+          const fs2 = bindingCandidateFiles(index, row.sourceFileId, [...mods][0])
+          if (fs2 && fs2.length === 1) {
+            const tf2 = fs2[0]!
+            const ownerName = namedRecv[0]!.declared && namedRecv[0]!.declared !== "*" ? namedRecv[0]!.declared : receiver
+            const ownerSyms = index.symbolsByFile.get(tf2)?.get(ownerName) ?? []
+            if (ownerSyms.length === 1) {
+              const owners = index.memberOwner
+              const decls = index.symbolsByFile.get(tf2)?.get(leaf) ?? []
+              const members = decls.filter((id) => owners?.get(id) === ownerSyms[0])
+              if (members.length === 1) {
+                out.push({ id: row.id, symbolId: members[0]!, fileId: tf2, via: "import-binding" })
+                seen.add(row.id)
+                continue
+              }
             }
           }
         }
