@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.2.7 — the review fixes: member-call recall, name-only refusal, unresolved-inbound declaration
+
+An external review ran the shipped product on an untuned project and reported three findings, all
+fixed and gated in this release. The acceptance gate is
+`script/m14/verify-review-recall-and-gaps.ts` (18/18 PASS, now in the deep verify tier); the evidence
+page is `validation/review-2026-12-25/RECALL-NAME-ONLY-GAPS-FIX.md`.
+
+### Recall — namespace / default / CommonJS member calls resolve
+
+- **The defect.** A call through an imported namespace or default-export object (`utils.isFunction(x)`)
+  stayed unresolved: the analyzers mark an unknown-type receiver `withdrawn-unproven-receiver` (correct),
+  and the module-member planner that *does* have the proof was never wired into the pipeline. TypeScript
+  import edges also carried no `declaredKind`, so a namespace binding could not be told from a named one.
+- **The fix.** `src/ast/binding-resolution.ts` gains the `import-default-member` and
+  `import-require-member` routes beside `import-namespace`; `build-binding-index.ts` classifies
+  namespace bindings from the whole-module target and CommonJS `require` bindings; the TypeScript
+  analyzer emits `declaredKind` (`namespace` / `named`) and the barrel shapes — `declaredName` /
+  `exportedAs`, `export *` star form, and default inline-object members — through the same
+  `reexportsByFile` / `starsByFile` / `objectLiteralMembers` model the JavaScript twin already used.
+- Measured on the review fixture: 1 of 161 TypeScript namespace/default calls resolved before; the
+  review gate now requires them all to land on the declarer, and the two-hop / star-barrel shapes
+  as well.
+
+### Wrong edges — an unknown receiver is no longer bound by bare name
+
+- **The defect.** `list.add(x)`, `collection.get(i)`, `o.getName()`, `dict.get()`, `.items()` are
+  members of a receiver whose type nothing established; the bare-name arms bound them to whatever
+  project declaration carried that name, and the store then asserted a resolved-looking edge
+  (`name-only binding reported as resolved`).
+- **The fix.** `src/ast/member-call-name-only-refusal.ts` applies one rule: a Python/Java `calls` row
+  whose callee carries a receiver and whose basis is a bare-name arm is downgraded to a name-only
+  candidate (`bindingBasis: "name-only"`), never a resolved edge. Proven bases (owner / qualified /
+  import-proven) are untouched.
+- Both fixes are wired into the pipelines (`parallel-indexer.ts` binding resolution for the JS/TS
+  languages; the name-only downgrade pass), which is why the fix shows in the built `bin/bb` too.
+
+### `bb_impact` declares unresolved inbound sites on every answer
+
+- `unresolvedIncoming: { unboundByName, nameOnlyCandidates, note }` is now part of every `bb_impact`
+  answer. The counts above count BOUND dependents only; `unboundByName` is the number of stored rows
+  that name this root by name and could not be bound, `nameOnlyCandidates` those bound by name only.
+  Both are declared unknown (`null`), never zero, when the probe could not run — so "2 callers" with
+  three unresolved sites named the same symbol reads as a floor, not a total. The generated
+  `docs/tools/bb_impact.md` page documents the field.
+
+### Gates and documentation
+
+- `m14/verify-review-recall-and-gaps` registered in the deep verify tier (it was an undeclared
+  orphan); the C include-form fixture gained the expectation file the merged C lane had left out
+  (`audit/fixtures`); the `m62` consumers record was regenerated after the impact change; the
+  dangling `docs/m57/issues/t1.md` reference points at its archived copy; the bb_ask generator no
+  longer claims a "local word vectors" mode.
+
+### Verified
+
+`npm test` green; `tsc --noEmit` green; the pr tier 35/35 at the release commit; CI, OS matrix and
+lane-protection green; `audit/fixtures` all 50 languages 0 failures; `m62/verify-consumers` VERIFIED
+33/33.
+
 ## 0.2.6 — the three analyzer lanes merged, and the Windows installer fixed
 
 The three analyzer branches that were still open after 0.2.5 are now on main, each merged with

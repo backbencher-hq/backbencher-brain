@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "milestone": "M10",
   "issue": 116,
-  "packageVersion": "0.2.6",
+  "packageVersion": "0.2.7",
   "runtimeMcp": {
     "toolNames": [
       "bb_search",
