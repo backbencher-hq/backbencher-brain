@@ -15,7 +15,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "bb": "./bin/bb"
+    "bb": "bin/bb"
   },
   "man": [
     "./docs/man/bb.1"
@@ -128,7 +128,7 @@
     "verify:health-deep": "bun run script/m64/verify-sample-coverage.ts && bun run script/m64/verify-refresh-integrity.ts && bun run script/m64/verify-coverage-and-partial.ts && bun run script/m64/verify-freshness-reasons.ts && bun run script/m64/verify-actionability.ts && bun run script/m64/verify-unindexed.ts && bun run script/m64/verify-paths.ts && bun run script/m64/verify-embed-scan.ts && bun run script/m64/verify-wire.ts && bun run script/m64/verify-health-deep.ts && bun run script/m64/verify-evidence.ts",
     "verify:tools": "bun run script/verify-tools.ts",
     "verify:language-matrix": "bun run script/verify-language-tool-matrix.ts",
-    "verify:dist": "node_modules/.bin/tsx script/verify-dist-integrity.ts",
+    "verify:dist": "tsx script/verify-dist-integrity.ts",
     "audit:js-store-census": "bun validation/m14/fixtures/javascript/store-resolution-census.mts --repo=$PWD/.corpus/preact --files=250",
     "test:xl": "npx tsx script/xl/verify-xl-admission.ts && npx tsx script/xl/verify-sc26.mts && npx tsx script/xl/verify-sc27.mts && npx tsx script/xl/verify-sc25.mts && npx tsx script/xl/verify-l2-containment.mts && npx tsx script/xl/verify-sc1-snippets.mts && npx tsx script/xl/verify-sem4-keyless.ts && npx tsx script/xl/verify-xl-fixes.ts && npx tsx script/xl/verify-l3-cross-file.mts && npx tsx script/xl/verify-rva1-unreadable.ts && npx tsx script/xl/verify-rva2-a3.ts && npx tsx script/xl/verify-l4-duplicate-containment.mts && npx tsx script/xl/verify-en3-en4.mts && npx tsx script/xl/verify-sc16-visibility.ts && npx tsx script/xl/verify-sem2-all-sites.ts && npx tsx script/xl/verify-xl4-bounded-order.mts && npx tsx script/xl/verify-xl7-boundary-vs-evidence.mts && npx tsx script/xl/verify-en2-en3-consumers.mts && npx tsx script/xl/verify-sc25-phase.mts && npx tsx script/xl/verify-en4-keys.mts && npx tsx script/xl/verify-rvb1-3-bridges.mts && npx tsx script/xl/verify-resolution-fixes.mts && npx tsx script/xl/verify-embedding-coverage.mts && npx tsx script/xl/verify-embedding-dedupe.mts && npx tsx script/xl/verify-gravity-saturation.mts && npx tsx script/xl/verify-wipe-fails-loud.mts && npx tsx script/xl/verify-sc11-prune.mts && npx tsx script/xl/verify-import-resolution-honest.mts",
     "test:orphans-wired": "npx tsx script/verify-cli-index-flags.ts && npx tsx script/verify-index-discovery-matrix.ts && npx tsx script/verify-index-file-scope.ts && npx tsx script/verify-package-install.ts && npx tsx script/verify-sqlite-tuning.ts",
