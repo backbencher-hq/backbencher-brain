@@ -1002,6 +1002,64 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   { test: /(?:mux|router|r)\s*\.\s*(?:HandleFunc|Handle|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["go"] },
 ]
 
+/**
+ * URL LITERALS IN CLIENT REQUESTS THE FIXED TABLE CANNOT NAME.
+ *
+ * Pure string scan (this lane adds no regex literal): find each `.<verb>(` call on an arbitrary
+ * receiver and take the first quoted/template literal in its arguments. A leading `${BASE}` base
+ * is kept so `normalizeRoutePath` can drop it; a literal that is not a path is refused there.
+ * A `superagent`/`http`/`request`/`axios` receiver is included by name; any other receiver is
+ * accepted only when its argument carries a `://` absolute URL or a template hole, so an unrelated
+ * `.get("name")` (a Map read, a getter) is never turned into a route request.
+ */
+function clientRequestLiterals(body: string): string[] {
+  const out: string[] = []
+  const verbs = [".get(", ".post(", ".put(", ".patch(", ".delete("]
+  for (const verb of verbs) {
+    let at = body.indexOf(verb)
+    while (at >= 0) {
+      const argStart = at + verb.length
+      // The receiver word before the dot (walk back over identifier characters).
+      let rs = at
+      while (rs > 0) {
+        const c = body[rs - 1]!
+        const isId = (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "$"
+        if (!isId) break
+        rs--
+      }
+      const receiver = body.slice(rs, at).toLowerCase()
+      // Take up to 200 chars of the argument list.
+      const arg = body.slice(argStart, Math.min(body.length, argStart + 200))
+      let literal: string | null = null
+      const q = arg[0] === " " || arg[0] === "\t" || arg[0] === "\n" ? arg.trimStart()[0] : arg[0]
+      if (q === '"' || q === "'" || q === "`") {
+        const end = arg.indexOf(q, arg.indexOf(q) + 1)
+        if (end > 0) literal = arg.slice(arg.indexOf(q) + 1, end)
+      } else {
+        // `BASE + '/api/x'` or `` `${BASE}/api/x` ``: the first literal inside the args.
+        // String scan (no regex literal in this lane): the earliest of the three quote chars.
+        let quoteAt = -1
+        for (const cand of ['"', "'", "`"]) {
+          const at2 = arg.indexOf(cand)
+          if (at2 >= 0 && (quoteAt < 0 || at2 < quoteAt)) quoteAt = at2
+        }
+        if (quoteAt >= 0) {
+          const quote = arg[quoteAt]!
+          const end = arg.indexOf(quote, quoteAt + 1)
+          if (end > quoteAt) literal = arg.slice(quoteAt + 1, end)
+        }
+      }
+      if (literal !== null) {
+        const knownReceiver = receiver === "superagent" || receiver === "request" || receiver === "http" || receiver === "axios" || receiver === "views"
+        const looksLikeUrl = literal.includes("://") || literal.includes("${")
+        if (knownReceiver || looksLikeUrl) out.push(literal)
+      }
+      at = body.indexOf(verb, at + verb.length)
+    }
+  }
+  return out
+}
+
 /** Requests ISSUED to a path. */
 const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
   { test: /fetch\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
@@ -1543,11 +1601,12 @@ function deriveHttpContract(
     .prepare(
       `SELECT s.id, s.file_id, s.owner_symbol_id AS owner_symbol_id, s.name AS name,
               COALESCE(s.symbol_type, '') AS symbol_type,
+              s.api_contract_path AS api_contract_path,
               substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
               COALESCE(s.line_start, 0) AS line_start
          FROM brain_symbol s
         WHERE s.project_id = ?
-          AND (s.source_text LIKE '%[HttpGet%' OR s.source_text LIKE '%[HttpPost%'
+          AND (s.api_contract_path IS NOT NULL OR s.source_text LIKE '%[HttpGet%' OR s.source_text LIKE '%[HttpPost%'
                OR s.source_text LIKE '%[HttpPut%' OR s.source_text LIKE '%[HttpPatch%'
                OR s.source_text LIKE '%[HttpDelete%' OR s.source_text LIKE '%[Route(%'
                OR s.source_text LIKE '%app.get(%' OR s.source_text LIKE '%app.post(%'
@@ -1566,6 +1625,7 @@ function deriveHttpContract(
       owner_symbol_id: string | null
       name: string
       symbol_type: string
+      api_contract_path: string | null
       body: string
       line_start: number
     }>
@@ -1730,6 +1790,31 @@ function deriveHttpContract(
         }
       }
     }
+    // ── NESTJS / DECORATOR-CONTRACT ROUTES (TS-B2-003) ────────────────────────────────────────
+    //
+    // NestJS `@Controller('users')` + `@Get(':id')` is composed by the TS analyzer into
+    // `brain_symbol.api_contract_path` (`/users/:id`), exactly like ASP.NET's attribute route is
+    // composed into a path. The bridge table had no arm for it, so a NestJS route was NEVER a
+    // definition: measured on a two-file fixture (Nest controller + Python `requests.get`), the
+    // symbol carried `api_contract_path = /users/:id`, the Python request normalized to
+    // `/users/7`, and no definition existed to pair with it.
+    //
+    // `api_contract_path` is ALSO stamped on client fetch/axios symbols (`fetch('/api/a')`), so
+    // the path alone cannot distinguish a DEFINITION from a REQUEST. The decorator marker is what
+    // does: a Nest handler's file carries `@Controller(` (the composition root). Requiring it
+    // keeps a client function out of `defs`, where it would shadow the real server definition
+    // (measured: the same-file-family guard then refused the client's own pattern definition).
+    if ((family(language) === "typescript" || family(language) === "javascript") && row.api_contract_path) {
+      const sourceText = fileTextOf({ id: row.file_id })
+      if (sourceText.includes("@Controller(") || sourceText.includes("@Controller (")) {
+        const path = normalizeRoutePath(String(row.api_contract_path), language)
+        if (path) {
+          exit.composed++
+          if (!defs.has(path)) defs.set(path, [])
+          defs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language })
+        }
+      }
+    }
     // Request sites still come from symbol bodies (a fetch call lives inside a function).
     for (const req of ROUTE_REQUESTS) {
       if (!req.hosts.includes(language) && !req.hosts.includes(famLang)) continue
@@ -1737,6 +1822,23 @@ function deriveHttpContract(
       let m: RegExpExecArray | null
       while ((m = re.exec(body))) {
         const path = normalizeRoutePath(m[1] ?? "", language)
+        if (!path) continue
+        if (!reqs.has(path)) reqs.set(path, [])
+        reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language, line: row.line_start })
+      }
+    }
+    // ── REQUEST SPELLINGS THE REGEX TABLE CANNOT EXPRESS, READ WITH STRING HELPERS ──────────
+    //
+    // `superagent.get('/api/x')` and base-URL client calls (`api.get(BASE + '/api/x')`,
+    // ``api.get(`${BASE}/api/x`)``) were not in the table: the fixed receiver words (fetch,
+    // axios, api, client, service) left `request.get`, `http.get` and `sessions.get` unmatched.
+    // Measured on a Python-server + TS-client fixture: a Nest route declared `/users/:id` and the
+    // client's `requests.get` found it, while an axios-like `usersApi.get(BASE + '/api/tasks')`
+    // found nothing. These are read as plain strings (no new regex literal in this lane) and the
+    // extracted literal still goes through `normalizeRoutePath`, so a non-path is refused.
+    if (reqs.size >= 0) {
+      for (const literal of clientRequestLiterals(body)) {
+        const path = normalizeRoutePath(literal, language)
         if (!path) continue
         if (!reqs.has(path)) reqs.set(path, [])
         reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language, line: row.line_start })
@@ -1754,6 +1856,44 @@ function deriveHttpContract(
     const language = (langById.get(f.id) ?? "").toLowerCase()
     const famLang = family(language)
     if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
+    // ── NEXT.JS APP ROUTER ROUTE FILES (TS-B2-004) ────────────────────────────────────────────
+    //
+    // `app/api/users/route.ts` exporting `GET` IS the route `/api/users`. The bridge table has no
+    // arm for filename-based routing, so a Next.js route never became a definition and a client
+    // calling `/api/users` linked to nothing. The handler is the exported verb symbol, which the
+    // analyzer already places in the file; the route path is the directory path under `app/`, with
+    // `[param]` segments normalized to the shared `{}` placeholder and route groups `(group)`
+    // dropped (they are not URL segments). A file that exports none of the verbs produces nothing.
+    if (family(language) === "typescript" || family(language) === "javascript") {
+      const lastSeg = f.relative_path.slice(f.relative_path.lastIndexOf("/") + 1)
+      const isRouteFile = lastSeg === "route.ts" || lastSeg === "route.tsx" || lastSeg === "route.js" || lastSeg === "route.jsx" || lastSeg === "route.mts" || lastSeg === "route.mjs"
+      const appIdx = f.relative_path.indexOf("app/")
+      if (isRouteFile && (appIdx === 0 || f.relative_path.includes("/app/"))) {
+        const dir = f.relative_path.slice(0, f.relative_path.lastIndexOf("/"))
+        const afterApp = appIdx >= 0 ? dir.slice(appIdx + (appIdx === 0 ? 0 : 1) + 3) : ""
+        const segs = afterApp
+          .split("/")
+          .filter((s) => s.length > 0 && !(s.startsWith("(") && s.endsWith(")")))
+          .map((s) => (s.startsWith("[") && s.endsWith("]") ? "{}" : s))
+        const routePath = segs.length > 0 && segs[0] !== "." ? "/" + segs.join("/") : null
+        if (routePath) {
+          const verbs = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+          const handlerStmt = rawDb.prepare(
+            `SELECT id, name FROM brain_symbol WHERE file_id = ? AND name = ? AND symbol_type IN ('function','method') LIMIT 1`,
+          )
+          for (const verb of verbs) {
+            const handler = handlerStmt.get(f.id, verb) as { id: string; name: string } | undefined
+            if (!handler) continue
+            const key = `${f.id}|${routePath}|${handler.id}`
+            if (defDedup.has(key)) continue
+            defDedup.add(key)
+            exit.composed++
+            if (!defs.has(routePath)) defs.set(routePath, [])
+            defs.get(routePath)!.push({ fileId: f.id, symbolId: handler.id, symbolName: handler.name, language })
+          }
+        }
+      }
+    }
     const text = fileTextOf(f)
     if (!text) continue
     for (const def of ROUTE_DEFINITIONS) {
