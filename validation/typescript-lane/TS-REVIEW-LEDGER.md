@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVE 12 + ROUND 2 IN PROGRESS** (41 rows: 35 FIXED, 3 WONTFIX, 2 OPEN, 1 BLOCKED)
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 40 FIXED, 3 WONTFIX, 2 OPEN, 1 BLOCKED)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -63,7 +63,10 @@ Review branch: `typescript-review-2026-12-26`. Review evidence pages:
 | TS-R-041 | P3 | xl/ffi | FFI `.node` boundary in a TS file produced no `ffi` bridge: the declaration population requires a callable/constant symbol with a body carrying `napi`/`.node`, but `require('./native.node')` binds a bare constant with no body and the native side has no same-named definition | TS-B2-008; `scratch/.tmp-fx4` | OPEN | needs a native counterpart fixture before changing the detector |
 | TS-R-042 | P3 | xl/generated | generated-code convention covers `.pb.ts`/`.g.ts` but `.g.ts` is excluded from indexing by analysis-exclusions NOISE_FILE_PATTERNS, so a `.g.ts` source sibling can never be in `files` | TS-B2-009 | WONTFIX (declared boundary) | exclusion is intentional; `.pb.ts` with a `.proto` sibling is the testable shape, unexercised here |
 | TS-R-043 | P2 | cross-language | base-URL client calls (`tasksApi.get(BASE + '/tasks/run')`) were not extracted — clientRequestLiterals only accepted absolute/template URLs or a fixed receiver list | TS-B2-004b; `cross-language-bridges.ts` clientRequestLiterals | FIXED | commit 787e5e9cb accepts a leading-slash path for api/client/service receivers; string scan, no regex |
-| TS-R-044 | P2 | analyzer | GET/SET accessor body calls fall through to the enclosing class (or (file) for object literal) because the actor lookup only matches Method kind, while the accessor symbol is Property kind | probe r2-accessor-actor.ts | IN PROGRESS (ts-review-a) | positional accessor Property symbol lookup added in resolveRelationshipSymbol |
+| TS-R-044 | P2 | analyzer | Class GET/SET accessor body calls were attributed to the class (actor lookup only matched Method kind; the accessor symbol is Property kind) | probe r2-accessor-actor.ts; fixture accessor-body-actor | FIXED | commit 950d7ed06 sources class accessor bodies from the accessor symbol (positional, get/set pair aware) |
+| TS-R-045 | P2 | analyzer | Object-literal accessor bodies stay attributed to `(file)` while the JS twin attributes the same body to the accessor symbol; the pre-authored `object-literal-accessor-pair` fixture explicitly pins `(file)` "verified both ways" | TS-A2-005; fixture `object-literal-accessor-pair`; probe `r2-accessor-actor.ts` vs `r2-js-twin.ts` | OPEN | needs an owner ruling on the fixture contract before changing the attribution |
+| TS-R-046 | P1 | analyzer | Statement-level function overload groups emitted one symbol / one export row / one contains row per signature | probe `r2-overloads.ts`; fixture `function-overload-group-dedupe` | FIXED | commit d8df5af97 groups statement-level overloads into one declaration (keeps the implementation or last signature for .d.ts; ambient wrappers included) |
+| TS-R-047 | P1 | analyzer | `#private` method bodies attributed to enclosing class (stripped `#` lookup missed) and `this.#private()` carried typescriptUnresolvedReceiver although the class declares it | TS-A2-001/002; fixture `private-method-actor` | FIXED | commit d341b9265 (declared `#` spelling tried first; classMemberNames admits private method names) |
 
 ## Review areas
 
@@ -123,3 +126,11 @@ npx tsx script/verify/run.ts --tier pr
   no new regex added by the review waves or the in-progress round-2 edits.
 - Round-2 teammates: ts-review-a (task-3, analyzer + fixtures), ts-review-b (task-4, store +
   cross-language), each with disjoint write scopes and their own evidence files round-2/A.md, B.md.
+- Round 2 closed: TS-R-031..044 fixed (differential precision, ambient exports, lib vocabulary,
+  tsconfig path-alias pass + wiring, NestJS/Next.js route linking + base-URL client calls, barrel
+  default import, i13 path-alias reachability, `#private` actor/member, overload group dedupe,
+  destructured require bindings, class accessor actor). Open: TS-R-045 (object-literal accessor
+  attribution — owner ruling on a pre-authored fixture contract) and TS-R-041 (FFI `.node` needs a
+  native counterpart fixture). TS-R-003 remains BLOCKED on the 5.8 GB store.
+- Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
+  `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.
