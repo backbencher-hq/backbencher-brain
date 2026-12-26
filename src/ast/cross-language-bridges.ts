@@ -1133,63 +1133,6 @@ function collapseRouteSegment(segment: string): string {
  *   · ASP.NET/Spring      `{id}`/`{id:int}` → `{}`; `{*path}` stays a catch-all
  *   · query/hash and trailing slashes are dropped, as before. */
 /**
- * JAVA-R-B-002 (review 2026-12-26): SPRING COMPOSED ROUTES.
- *
- * `@RequestMapping("/api")` on the CONTROLLER CLASS is only half a route; the method's
- * `@GetMapping("/users/{id}")` is the other half, and Spring concatenates them. The
- * single-annotation regex can only see the half that carries the path, and the class-level
- * annotation was itself emitted as a route `/api`. This reads the enclosing class's
- * `@RequestMapping` template for a match and returns the composed path.
- *
- * Returns null when the match IS the class-level annotation (the caller must not emit it as a
- * route) and `{path, classLevel}` otherwise. A match whose tail reaches a `class` keyword
- * before any `{` is the class annotation.
- */
-function javaSpringRouteAt(
-  text: string,
-  matchIndex: number,
-  matchText: string,
-  rawPath: string,
-): { path: string | null; classLevel: boolean } {
-  // Class-level? Look at what follows the annotation: the next brace-bound token starting
-  // the declaration. `class`/`interface`/`enum`/`record` before the next `{` means the class.
-  let tail = text.slice(matchIndex + matchText.length)
-  const brace = tail.indexOf("{")
-  const head = brace >= 0 ? tail.slice(0, brace) : tail
-  if (/\b(?:class|interface|enum|record)\b/.test(head)) {
-    return { path: null, classLevel: true }
-  }
-  // Enclosing class prefix: the nearest preceding class-level @RequestMapping template.
-  let prefix = ""
-  let scan = matchIndex
-  while (scan > 0) {
-    const idx = text.lastIndexOf("@RequestMapping", scan)
-    if (idx < 0) break
-    const at = text.indexOf("(", idx)
-    const end = at >= 0 ? text.indexOf(")", at) : -1
-    if (at >= 0 && end > at) {
-      const body = text.slice(at + 1, end)
-      const lit = /["']([^"'\n]{1,160})["']/.exec(body) ?? /\.*?(\/["'][^"']+["'])|value\s*=\s*["']([^"'\n]{1,160})["']/.exec(body)
-      const after = text.slice(end + 1)
-      const afterBrace = after.indexOf("{")
-      const afterHead = afterBrace >= 0 ? after.slice(0, afterBrace) : after
-      if (/\b(?:class|interface|enum|record)\b/.test(afterHead)) {
-        // a class-level template — but only if that class body still contains the match
-        const closeIdx = text.indexOf("}", afterBrace) // coarse; the class spans beyond
-        void closeIdx
-        const litPath = lit?.[1] ?? lit?.[2] ?? ""
-        if (litPath.startsWith("/")) prefix = litPath.slice(0, -1) || ""
-      }
-    }
-    scan = idx - 1
-  }
-  if (rawPath.startsWith("/")) {
-    return { path: prefix.length > 0 ? `${prefix}${rawPath}` : rawPath, classLevel: false }
-  }
-  return { path: rawPath, classLevel: false }
-}
-
-/**
  * JAVA-R-B-002 (review 2026-12-26): SPRING COMPOSED ROUTES IN FILE TEXT.
  *
  * Spring concatenates the class-level @RequestMapping("/api") with the method-level
