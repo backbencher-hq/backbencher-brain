@@ -5887,6 +5887,48 @@ currentPackage,
     }
     if (ot === "field_access") {
       const parts = objectNode.text.split(".")
+      // JAVA-R-A-019 (review 2026-12-26): `super.field.m()` and `Outer.this.field.m()` —
+      // a field reached through a QUALIFIED receiver. The field's declared type is written in
+      // an enclosing class (super's parent or the named outer type) and the IM field/read is
+      // known from the pre-pass. Emit the field's type as the owner with `field` evidence.
+      // Only when the field is DECLARED in an in-file ancestor/outer type (the same rule the
+      // inherited-field refusal uses: an inherited field this file cannot see is NO owner).
+      const isSuperField = parts.length === 2 && parts[0] === "super"
+      const isOuterThisField = parts.length === 3 && parts[1] === "this"
+      if (isSuperField || isOuterThisField) {
+        const fieldName = parts[parts.length - 1]!
+        const ownerTypeName = isSuperField ? null : parts[0]!
+        const candidates: JavaTypeScope[] = []
+        for (const scope of index.typeScopes) {
+          if (!(scope.start <= pos && pos <= scope.end)) continue
+          candidates.push(scope)
+        }
+        candidates.sort((a, b) => a.start - b.start)
+        let hitType: string | null = null
+        if (isSuperField) {
+          // walk up the enclosing type's own parents; the first parent declaring the field wins
+          const enclosingScope = this.javaEnclosingTypeScope(index, pos)
+          const walk = (parent: string, depth: number): boolean => {
+            if (depth > 8) return false
+            const ps = index.typeScopesByName.get(parent)
+            const hit = ps?.members.get(fieldName)
+            if (hit) { hitType = hit.type; return true }
+            for (const up of ps?.parents ?? []) if (walk(up, depth + 1)) return true
+            return false
+          }
+          for (const parent of enclosingScope?.parents ?? []) if (walk(parent, 0)) break
+        } else {
+          // the named outer type must be an enclosing type in this file; its field's type wins
+          const outer = candidates.find((sc) => sc.name === ownerTypeName)
+          const hit = outer?.members.get(fieldName)
+          if (hit) hitType = hit.type
+        }
+        if (hitType && hitType.indexOf(".") === -1) {
+          const emitted = emit(hitType, "field")
+          if (emitted) return emitted
+        }
+        return null
+      }
       if (parts.length === 2 && index.typeKindsByName.get(parts[0]) === "enum_declaration") {
         // The call target must be a member of the enum TYPE; the constant's own type is
         // the enum, which is what `emit`'s chain check verifies for the enum.
