@@ -1,24 +1,60 @@
 # Python analyzer review — issue ledger (2026-12-26)
 
+Branch: `python-review-2026-12-26` (own worktree `.agents/worktrees/python-review-2026-12-26`).
 Scope: `src/ast/real-python-analyzer.ts`, `src/ast/python-receiver-root-refusal.ts`, the Python paths
-of store-side resolution (`src/ast/member-owner-resolution.ts`, `import-resolution.ts`,
-`parallel-indexer.ts`, `member-call-name-only-refusal.ts`), Python cross-language bridges
-(`src/ast/cross-language-*.ts` route/handler arms), Python fixtures, and `docs/analyzers/python.md`
-claims.
+of store-side resolution (`member-owner-resolution.ts`, `import-resolution.ts`, `parallel-indexer.ts`,
+`member-call-name-only-refusal.ts`, `super-self-binding-refusal.ts`), Python cross-language bridges,
+Python fixtures, `script/m14/oracles/python-truth.ts`, `docs/analyzers/python.md`.
 
 Legend: `OPEN` = not fixed; `FIXED` = fixed and re-verified; `WONTFIX` = ruled with a reason;
 `DUPLICATE` = same issue as another row.
+Sev: `P0` wrong edge/contract break · `P1` real recall or honesty defect · `P2` coverage gap/missing
+feature · `P3` hygiene/doc truth.
 
-Review passes (read-only, parallel):
-- Pass A — symbol extraction, scopes, bindings (validation/python-lane/review-2026-12-26/PASS-A.md)
-- Pass B — relationship emission, resolution claims, cross-language
-  (validation/python-lane/review-2026-12-26/PASS-B.md)
-- Pass C — store-side pipeline, fixtures/differentials/mutants, docs, grammar/perf
-  (validation/python-lane/review-2026-12-26/PASS-C.md)
-- Pass D — independent oracle differential (script/m14/oracles/python-truth-diff.ts) over the
-  fixture corpus and a held-out Python corpus, plus fixture-gap analysis
-  (validation/python-lane/review-2026-12-26/PASS-D.md)
+Baseline (2026-12-26, HEAD `96cae558a`+):
+- `bun run script/m14/run-fixtures.ts --lang python` → 80 pass / 0 fail.
+- `npx tsc --noEmit` → clean.
+- `script/m14/oracles/python-truth-diff.ts` on `requests/src` → 0 missing / 0 unexplained;
+  45 refuted `overrides` guesses (0.5 first-parent tier).
+- Same on `sqlalchemy/lib` (258 files) → 0 missing / 0 unexplained; 3,972 refuted guesses;
+  **22 multiplicity disagreements** on `overrides` + 2 on `extends` (see PY-R-002).
+- `bash script/m14/python-verify-all.sh` → 11 pass / 3 fail (all 3 fail only because the committed
+  verdict artefact names the `<corpus-root>` placeholder, not this machine).
 
-| ID | Area | Issue description | Issue (details, file:line, evidence) | Status | Fix/verification |
-|---|---|---|---|---|---|
-| PY-R-001 | review | (review in progress — findings added as passes land) | — | OPEN | — |
+Review passes:
+- PASS-A (`validation/python-lane/review-2026-12-26/PASS-A.md`) — py-core, 27 findings, all probe-verified.
+- PASS-B — py-store, in progress (store-side + cross-language).
+- PASS-C / PASS-D — covered by lead: differentials (requests, sqlalchemy, fixtures corpus), fresh-store
+  end-to-end probes, pipeline wiring audit.
+
+| ID | Sev | Area | Issue description | Issue (details, file:line, evidence) | Status | Fix/verification |
+|---|---|---|---|---|---|---|
+| PY-R-001 | P0 | store wiring | `applyPythonReceiverRootRefusal` is defined and tested but never invoked by the production pipeline; the wrong `r1-qualified-name` Python bindings it repairs stay in every fresh store | `grep -rn "applyPythonReceiverRootRefusal" src/` returned only its definition; `parallel-indexer.ts` never imported it; only `script/m14/python-receiver-root-refusal*.ts` called it manually. Doc `PYTHON-RECEIVER-ROOT-FIX.md` §8 lists manual `--apply` steps. | FIXED `a40eafdf6` | Imported and wired in the post-resolution guard block of `parallel-indexer.ts`, right after `applyR1ScopingRefusal` (where its `r1-qualified-name` population exists), fail-closed root derivation via `deriveProjectRoot`. typecheck clean, fixtures 80/80, fresh-store index runs. |
+| PY-R-002 | P1 | analyzer overrides | `@overload` declaration chains emit one identical `overrides` edge per stub (3× on 2-stub+impl; 2× on property getter+setter); multiplicity disagrees with the independent oracle 22× on sqlalchemy lib | Probe `.tmp-pyprobe/probe2.ts` on `sqlalchemy/sql/sqltypes.py`: `Numeric.__init__->__init__` 3 edges (lines 613/622/630, all `mro-base-declares-method` 0.95); oracle truth=1. Same for `Float.__init__`, `Enum.__init__`, `UUID.__init__`; property chains emit 2 (`Sub.value` L8+L12). `collectPhantomDefs` keeps `@overload` chains whole (needed for symbols), but `extractOverrideRelationships` iterates every method symbol without collapsing the chain to its implementation. TS lane dedupes overloads (`real-typescript-analyzer.ts:4451`); Python does not. | OPEN | — |
+| PY-R-003 | P2 | analyzer extends | Qualified same-leaf base emits `extends Comparator -> Comparator` with `meta.qualified`; store resolution ignores `meta.qualified` and the reflexive guard withdraws the resulting self-edge, leaving it unresolved instead of the external base | Probe `.tmp-pyprobe/probe4.ts` on sqlalchemy `hstore.py` lines 134-135: `extends Comparator -> Comparator` with `qualified: sqltypes.Indexable.Comparator` / `sqltypes.Concatenable.Comparator`. Fresh store (`.tmp-pyprobe/corpus/d.py`): row bound to local `Comparator`, then withdrawn by `refused-reflexive-edge`. | OPEN | — |
+| PY-R-004 | P2 | store guards | `super-self-binding-refusal.ts` `RECEIVER_EVIDENCE` covers kotlin+java only; Python records `ownerEvidence: "super"` on calls to base methods and has no same-owner refusal row | Probe `.tmp-pyprobe/probe5.ts`: `super().foo()` emits `owner: Base`, `ownerEvidence: super`. Analyzer already resolves super owner at emit time; guard is a safety net. | OPEN | — |
+| PY-R-005 | P3 | tooling | Bun's default tempdir is read-only in this sandbox; probes must write under the worktree | `bun run /tmp/.../probe.ts` → `ReadOnlyFileSystem`; worktree path works. | WONTFIX (env) | — |
+| PY-R-006 | P3 | docs | `script/m14/python-verify-all.sh` labels step 1 "fixtures (78 files)" while `run-fixtures.ts` reports `pass: 80` | 78 `.py` fixture files + 78 expectation files exist; the runner counts 80 cases (difference likely 2 non-.py cases). The label is stale by 2. | OPEN | — |
+| PY-R-007 | P0 | store resolver | A qualified external base (`class Sub(external.Comparator)`) is bound at store time to a LOCAL class with the same leaf name via `r2-bare-name-same-file`, ignoring `metadata.qualified` | Fresh-store proof `.tmp-pyprobe/corpus/c.py`: `extends\|Sub\|Comparator` bound to local `c.py Comparator`, `bindingBasis=r2-bare-name-same-file`, `is_cross_file=0`, while `metadata.qualified = "external.Comparator"` names an imported module. Same for `Inner(Outer.Comparator)` (correct here only by accident). | OPEN | — |
+| PY-R-008 | P0 | analyzer calls/instantiates | A call whose callee is an ATTRIBUTE is classified `instantiates` when the leaf matches an in-file class name — no receiver check (`obj.Widget()`, `json.Encoder()`). | PASS-A PY-A-001; reproduces in `.tmp-pyprobe/py001.py` probe (pre-fix: `instantiates f -> Widget q=obj.Widget`). | FIXED `351b54914` | `processOneCall` now requires a BARE callee (`!fullCallee.includes(".")`) for `instantiates`; dotted callees fall to `calls`. Paired oracle edit (`isBareCallee`) at all 3 `instantiates` sites in `script/m14/oracles/python-truth.ts`. Re-probe: `calls f -> Widget` + `instantiates f -> Widget` only for bare `Widget()`; differential 0/0; fixtures 80/80. |
+| PY-R-009 | P0 | analyzer uses | `uses` emits a false member READ for attribute WRITE targets: `self.a, self.b = 1, 2`, `del self.d`, `for self.e in xs`, `with x as self.w`, walrus. | PASS-A PY-A-002; reproduced `.tmp-pyprobe/py002.py` (pre-fix 7 leaked uses). | FIXED `351b54914` | `isNonReadMemberTarget` helper added; `extractMemberUses` gate extended; paired oracle `uses` gate edit. Re-probe keeps only real reads (`self.a.b` receiver, `self.x` subscript receiver, `self.y.z += 1` read-modify-write, `self.read_ok`); differential 0/0; fixtures 80/80. |
+| PY-R-010 | P1 | analyzer overrides | In-file ENUM base excluded from `declaredClasses` (`SymbolKind.Class` only), so `class Sub(MyEnum): def brand_new()` published a 0.5 first-parent-guess override against a fully-read base. | PASS-A PY-A-008; reproduced `.tmp-pyprobe/py008.py` (pre-fix `overrides Sub.brand_new -> brand_new 0.5`). | FIXED `1d9641472` | `declaredClasses` now takes `Class` + `Enum` symbols; probe emits no guess; fixtures 80/80. |
+| PY-R-011 | P0 | analyzer uses/traversal | Member-read traversal emits intermediate receivers (`self.svc` in `self.svc.inner`, `self.svc` in `self.svc.ping()`), contradicting the method's own comment ("only the deepest read leaf is emitted"). | PASS-A PY-A-003; probe `.tmp-pyprobe/py003.py` emitted `uses svc` on both lines 3 and 4. | WONTFIX (contract conflict) | Fixtures `payload-and-complexity`, `dispatch-reason-codes`, `member-owner-channel`, `import-evidence-is-an-external-claim` PIN the intermediate receiver as a `uses` read (expect `uses add -> orders` for `self.orders.append(...)`). The code comment says otherwise. Changing the code broke 4 fixtures; reverted. The contract needs an owner decision: fix the comment or the fixtures. Oracle shares the same rule. |
+| PY-R-012 | P0 | analyzer calls | Class-body-level calls are attributed to the CLASS as source (`calls C -> make`). | PASS-A PY-A-004. | WONTFIX (pinned) | `class-body-comprehension-call.expectation.json` deliberately pins class-body call source = the class (family contract, measured from wagtail). Not a defect; PASS-A finding was against a different reading. |
+| PY-R-013 | P0 | analyzer scopes | `self` inside a NESTED FUNCTION is bound to the enclosing class (`def inner(self): self.other()` → `owner:"C"`). | PASS-A PY-A-005; `memberOwnerInfo` 5037-5052 gives implicit self precedence without checking a shadowing local binding. | OPEN | — |
+| PY-R-014 | P0 | analyzer symbols | A class declared inside a function/method is published as a top-level class symbol (contradicts the nested-def contract); fixture `nested-class-containment` normalises it in `expectSymbols`. | PASS-A PY-A-006. | OPEN | — |
+| PY-R-015 | P0 | analyzer imports | A function-local import is published with source = the MODULE name (`imports t6 -> os:*` from inside `def f()`). | PASS-A PY-A-007; `extractImport` pushes `ctx.moduleName` unconditionally. | OPEN | — |
+| PY-R-016 | P1 | analyzer overrides | `baseDeclares` helper defined at 4269 is never called; the companion-index tier it advertises is dead in the MRO path. | PASS-A PY-A-009. | OPEN | — |
+| PY-R-017 | P1 | analyzer decorators | `decoratorName` payload (symbol.decorators) disagrees with `decorates` edge target: `"wraps"` vs `"functools.wraps"`, `"route"` vs `"app.route"`. | PASS-A PY-A-010. | OPEN | — |
+| PY-R-018 | P1 | analyzer calls | Call inside a decorator argument (`@app.route(helper())`) is dropped entirely. | PASS-A PY-A-011; `processCall` returns for any `decorator` ancestor. | OPEN | — |
+| PY-R-019 | P1 | analyzer calls | Call written in a default argument (`def outer(x=make())`) is sourced to the function rather than the enclosing scope. | PASS-A PY-A-012. | OPEN | — |
+| PY-R-020 | P1 | validator/spec | `script/m14/spec/python-completeness.json` still records `renders`/`mixes_in`/`part_of` as `grammar-absence` while the live declaration records all three `produced`. | PASS-A PY-A-027. | OPEN | — |
+| PY-R-021 | P2 | analyzer enum | `IntEnum`/`StrEnum`/`Flag`/`IntFlag` bases are misclassified (kind `class`, members `property`) — only exact `Enum` sets `isEnum`. | PASS-A PY-A-015. | OPEN | — |
+| PY-R-022 | P2 | analyzer uses | Module-level and class-body member reads emit nothing (`extractMemberUses` requires `inFn`). | PASS-A PY-A-016. | OPEN | — |
+| PY-R-023 | P2 | analyzer references | Exception handler types (`except MyError as e:`) emit no `references`. | PASS-A PY-A-017. | OPEN | — |
+| PY-R-024 | P2 | analyzer calls | Complex callee expressions (`(lambda: 1)()`) emit zero relationships. | PASS-A PY-A-018. | OPEN | — |
+| PY-R-025 | P1 | analyzer perf | `shadowedAt` O(E×F) scan over `ctx.functionScopes` for every claim edge (125→294 ms as F 1k→4k); nine full-tree pre-passes + wrapper churn. | PASS-A PY-A-013/014. | OPEN | — |
+| PY-R-026 | P3 | doc truth | `docs/analyzers/python.md` stale claims: `constant assignments` enum rule (line 91), `_comprehension_helper` (313), comment attachments (96), dead line anchors (107/115), companion tier "never populated" (113). | PASS-A PY-A-020..024. | OPEN | — |
+| PY-R-027 | P2 | store resolver | Oracle differential on sqlalchemy reports 3,972 `overrides` refuted guesses at 0.5 (`first-parent-guess`): the tier guesses an override against an unread external base for almost every method; accuracy measured 2% historically. Family contract keeps the tier. | `python-truth-diff.ts` sqlalchemy run; comment at analyzer 4400-4465. | OPEN (contract) | — |
+| PY-R-028 | P2 | analyzer super | `self.__class__()` emits `calls go -> __class__` when the class declares `def __class__`, contradicting the documented "refused entirely" rule. | PASS-A PY-A-019. | OPEN | — |
+| PY-R-029 | P3 | fixtures | Gap: no fixture pins write-target exclusion (`del self.x`, `for self.x in`, tuple LHS), attribute-callee instantiation, nested-class call-source, or enum kind for non-`Enum` bases. | PASS-A PY-A-026. | OPEN | — |
