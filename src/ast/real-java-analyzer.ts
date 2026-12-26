@@ -5476,6 +5476,16 @@ currentPackage,
     return null
   }
 
+  /** The synthetic `anonymous_<Super>` owner name for an extracted anonymous-class scope.
+   *  JAVA-R-A-002 (review 2026-12-26). The walk publishes the anonymous type as
+   *  `anonymous_<typeName>` (Walk: object_creation_expression / enum constant body), so the
+   *  owner string the store's member map holds under is that name. */
+  private javaAnonymousOwnerName(scope: JavaTypeScope): string | null {
+    const sup = scope.parents && scope.parents.length > 0 ? scope.parents[0] : ""
+    if (!sup) return null
+    return `anonymous_${sup}`
+  }
+
   /** The innermost TYPE scope containing `pos` that has a NAME. An anonymous class body
    *  deliberately has none: it is not a project declaration, so it can never be an owner. */
   private javaEnclosingTypeScope(index: JavaReceiverTypeIndex, pos: number): JavaTypeScope | null {
@@ -5749,6 +5759,24 @@ currentPackage,
     }
     if (!objectNode) {
       // 1) IMPLICIT `this`.
+      // JAVA-R-A-002 (review 2026-12-26): inside an ANONYMOUS class body, an unqualified call
+      // names the anonymous type's own member when that body declares (or inherits) it —
+      // JLS 15.12.1: `this` is the innermost enclosing class, which is the anonymous one.
+      // `javaEnclosingTypeScope` skips unnamed scopes, so the check is made here. The anon
+      // type has no published declaration name, so its owner is the synthetic
+      // `anonymous_<Super>` the walk publishes (the symbol the row's source already uses).
+      let anonScope: JavaTypeScope | null = null
+      for (const scope of index.typeScopes) {
+        if (!(scope.start <= pos && pos <= scope.end)) continue
+        if (scope.name !== undefined) continue
+        if (!anonScope || scope.start >= anonScope.start) anonScope = scope
+      }
+      if (anonScope && (anonScope.methodNames?.has(targetName) === true || anonScope.memberNames?.has(targetName) === true)) {
+        // The member belongs to the anonymous type, which is not a published project
+        // declaration (so no owner can resolve). Claiming the ENCLOSING named type instead
+        // would be a wrong owner — return no owner so the row keeps its name binding.
+        return null
+      }
       if (!enclosing?.name) return null
       if (index.staticImportLeaves.has(targetName) || index.hasStaticOnDemand) return null
       return emit(enclosing.name, "this")
