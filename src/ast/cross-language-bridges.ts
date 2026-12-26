@@ -1020,7 +1020,12 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
   { test: /(?:HttpClient|http)\s*\.\s*(?:GetAsync|PostAsync|GetStringAsync|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["csharp"] },
-  { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin"] },
+  { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin", "scala"] },
+  // JAVA-R-B-011 (review 2026-12-26): the idiomatic JVM clients — Java 11 HttpClient
+  // (`client.send(...)` with a URI), Spring `RestTemplate`/`WebClient`, OkHttp, and the
+  // JAX-RS `target("/x")` builder. Only the request LITERAL is taken; it must still be
+  // matched on the other side by a route definition.
+  { test: /(?:RestTemplate|restTemplate|WebClient|webClient|OkHttpClient|HttpClient)\s*\.\s*(?:getForObject|getForEntity|postForObject|postForEntity|put|delete|exchange|get|post|target|uri|send)\s*\(\s*(?:[^,)]{0,80},\s*)?["']([^"'\n]{1,160})["']/i, hosts: ["java", "kotlin", "scala"] },
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
   // Vue/React component-level instance call: `api.get('/x')` was covered above.
 ]
@@ -1921,6 +1926,10 @@ function deriveHttpContract(
     if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
     const text = fileTextOf(f)
     if (!text) continue
+    // JAVA-R-B-018 (review 2026-12-26): the JVM Spring family was handled by the composed
+    // pass above; letting the single-annotation regex run again would duplicate the same
+    // route with the class/module target and defeat the handler identity.
+    if (famLang === "java" || famLang === "kotlin" || famLang === "scala") continue
     for (const def of ROUTE_DEFINITIONS) {
       if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
       const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
