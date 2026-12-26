@@ -51,6 +51,7 @@ import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib
 import { applyI13ScopingRefusal } from "../src/ast/typescript-i13-scoping-refusal"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
 import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
+import { applyTypeScriptPathAliasResolution } from "../src/ast/typescript-path-alias-resolution"
 
 const dbPath = process.argv[2]
 const apply = process.argv.includes("--apply")
@@ -170,6 +171,13 @@ total += report("typescript i13 scoping", applyI13ScopingRefusal(db as any, pid)
 // external — a false claim about project code. It reads source text, and takes the corpus root from
 // the store itself (`deriveProjectRootFromStore`), so it needs no caller-supplied path.
 total += report("typescript alias rebind", applyTypeScriptAliasRebind(db as any, pid))
+// THE TYPESCRIPT PATH-ALIAS ARM (TS-B2-002). A tsconfig `paths` alias (`@/lib/f` -> `src/lib/f`)
+// is project code, but the analyzer's locality test knows only relative/absolute/workspace
+// packages, so it stamped isExternalTarget on the import and on every call bound to the alias.
+// The pass resolves the project's own `path_aliases` table to a real file and binds the export
+// the alias names, clearing the false external claim. Runs BEFORE the lib arm (it BINDS, like the
+// alias arm above). Idempotent: rerun acts 0.
+total += report("typescript path-alias resolution", applyTypeScriptPathAliasResolution(db as any, pid))
 // THE TYPESCRIPT DECLARATION ARM (typescript lane, 2026-12-14). Wired into the indexer at
 // commit 946d46748, and listed here for the reason this script exists: a `--post` on a large store
 // hangs or dies (ledger §37, three for three), so a guard that is only reachable from `--post` is a
