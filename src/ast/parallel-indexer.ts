@@ -4836,6 +4836,28 @@ export function applyR1ScopingRefusal(
         // A BARE NAME WITH NO IMPORT IS EXACTLY THE DECOY THIS GUARD EXISTS FOR. Keep refusing.
         continue
       }
+      // REVIEW 2026-12-26 (PY-B-003): a PYTHON RELATIVE IMPORT follows PEP 328, not a
+      // filesystem path: ONE leading dot is the current package, each further dot climbs
+      // one package, and dots in the module part are separators. Treating `.util` as a
+      // path segment produced `pkg/sub/.util`, so a legitimate `from . import util`
+      // failed the reach test — the guard's evidence was false for the ordinary Python
+      // relative shape. Resolve it with the N-1 rule (`pythonSpecifierToPath` in
+      // import-resolution.ts states the same rule) before the path branch.
+      if (String(r.slang ?? "") === "python" && spec.startsWith(".") && !spec.startsWith("/")) {
+        let dots = 0
+        while (dots < spec.length && spec[dots] === ".") dots++
+        const rest = spec.slice(dots)
+        const up = dots - 1
+        const segs = srcDir ? srcDir.split("/").filter(Boolean) : []
+        for (let i = 0; i < up; i++) segs.pop()
+        const restParts = rest ? rest.split(".").filter(Boolean) : []
+        const pyBase = [...segs, ...restParts].join("/")
+        if (pyBase) {
+          const pyKey = moduleKey(pyBase)
+          if (pyKey === tgt || tgt.startsWith(pyKey + "/")) { reachable = true; break }
+        }
+        continue
+      }
       if (spec.startsWith(".") || spec.startsWith("/")) {
         // resolve against the importer's own directory
         const parts = (srcDir ? srcDir.split("/") : []).concat(spec.split("/"))
