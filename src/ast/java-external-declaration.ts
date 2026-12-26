@@ -416,7 +416,10 @@ export function applyJavaExternalDeclaration(
            AND (r.source_symbol_id IS NULL
                 OR NOT EXISTS (SELECT 1 FROM brain_symbol _s WHERE _s.id = r.source_symbol_id))
            AND instr(r.id, ':rel:file:') > 0
-           AND r.id LIKE '%.java:%'
+           -- JAVA-R-B-017 (review 2026-12-26): SQLite LIKE is case-insensitive, so upper-case
+           -- extension rows were selected too. The suffix test is exact-case now.
+           AND instr(lower(r.id), '.java:') > 0
+           AND substr(r.id, length(r.id) - length(':file:') - 4, 5) = '.java'
            AND r.target_symbol_id IS NULL
            AND COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') = ''
            AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
