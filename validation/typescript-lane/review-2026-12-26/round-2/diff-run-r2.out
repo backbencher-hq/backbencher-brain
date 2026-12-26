@@ -1,0 +1,33 @@
+  [cold-pool] vue-core:typescript: 30/30 fresh (rot 1, corpus 484)
+[vue-core] typescript: files=30 tree-truth=1411 file-level-label-target-covered=1358 (96.2%) MISSING=53 | analyzer-edges=1196 unexplained=47 (3.9%) heuristic=0 hash=c3c40e5566eccc91 | unexplained-by-label: references=34,uses=13
+  [cold-pool] element-plus:typescript: 30/30 fresh (rot 1, corpus 990)
+[element-plus] typescript: files=30 tree-truth=713 file-level-label-target-covered=697 (97.8%) MISSING=16 | analyzer-edges=698 unexplained=45 (6.4%) heuristic=0 hash=7253a40d48a3c178 | unexplained-by-label: uses=23,references=22
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+  [typescript] 53 MISSING / undefined truth — samples:
+    references App -> mixin   (packages/runtime-core/src/apiCreateApp.ts)
+    references App -> component   (packages/runtime-core/src/apiCreateApp.ts)
+    references App -> directive   (packages/runtime-core/src/apiCreateApp.ts)
+    references App -> filter   (packages/runtime-core/src/apiCreateApp.ts)
+    references app -> rootComponent   (packages/runtime-core/src/apiCreateApp.ts)
+    references app -> context   (packages/runtime-core/src/apiCreateApp.ts)
+    references use -> app   (packages/runtime-core/src/apiCreateApp.ts)
+    references withDirectives -> modifiers   (packages/runtime-core/src/directives.ts)
+    references AssetURLTagConfig -> name   (packages/compiler-sfc/src/template/transformAssetUrl.ts)
+    uses transformAssetUrl -> name   (packages/compiler-sfc/src/template/transformAssetUrl.ts)
+    uses resolveOrRegisterImport -> existingIndex   (packages/compiler-sfc/src/template/transformAssetUrl.ts)
+    uses resolveOrRegisterImport -> exp   (packages/compiler-sfc/src/template/transformAssetUrl.ts)
+  [element-plus:typescript] 16 MISSING / undefined truth — samples:
+    uses setup -> label   (packages/components/slider/src/marker.ts)
+    uses setup -> style   (packages/components/slider/src/marker.ts)
+    references useKeydown -> el$   (packages/components/tree/src/model/useKeydown.ts)
+    references buildProps -> fromPairs   (packages/utils/vue/props/runtime.ts)
+    references buildProps -> Object   (packages/utils/vue/props/runtime.ts)
+    uses buildProp -> allowValuesText   (packages/utils/vue/props/runtime.ts)
+    uses createDocumentHandler -> popperRef   (packages/directives/click-outside/index.ts)
+    uses ClickOutside -> bindingFn   (packages/directives/click-outside/index.ts)
+    uses TrapChild -> childKls   (packages/components/focus-trap/__tests__/focus-trap.test.ts)
+    uses TrapChild -> AXIOM   (packages/components/focus-trap/__tests__/focus-trap.test.ts)
+    uses FormProps -> FormMetaProps   (packages/components/form/src/form.ts)
+    references DialogProps -> DialogContentProps   (packages/components/dialog/src/dialog.ts)
+probe run (--lang typescript): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 30-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
