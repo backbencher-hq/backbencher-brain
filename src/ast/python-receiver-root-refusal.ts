@@ -1429,6 +1429,32 @@ export function applyPythonQualifiedBaseRefusal(
   return out
 }
 
+/**
+ * PY-B-013: why `deriveRoot` returned null, for an operator-facing log line.
+ *
+ * The receiver-root and qualified-base guards fail CLOSED when the corpus root cannot be
+ * derived — they withdraw nothing rather than guess — but a silent zero is indistinguishable
+ * from "this project had no rows to examine". This names the cause so the caller can log it
+ * instead of leaving the guard's inaction unexplained.
+ */
+export function describeRootFailure(rawDb: any, projectId: string): string | null {
+  let row: any
+  try {
+    row = rawDb
+      .prepare(`SELECT path, relative_path FROM brain_file WHERE project_id = ? ORDER BY relative_path LIMIT 1`)
+      .get(projectId)
+  } catch {
+    return "brain_file could not be read"
+  }
+  if (!row) return "the project has no brain_file rows"
+  if (!row.path) return `brain_file ${String(row.relative_path ?? "?")} records no absolute path`
+  if (!row.relative_path) return "brain_file row records no relative_path"
+  if (!String(row.path).endsWith(String(row.relative_path))) {
+    return `brain_file.path (${String(row.path)}) does not end in relative_path (${String(row.relative_path)})`
+  }
+  return null
+}
+
 /** Reconstruct the corpus root from the store's own recorded absolute paths. */
 export function deriveRoot(rawDb: any, projectId: string): string | null {
   let row: any

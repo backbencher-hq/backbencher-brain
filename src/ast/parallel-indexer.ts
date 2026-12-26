@@ -32,7 +32,7 @@ import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
-import { applyPythonReceiverRootRefusal, applyPythonQualifiedBaseRefusal } from "./python-receiver-root-refusal"
+import { applyPythonReceiverRootRefusal, applyPythonQualifiedBaseRefusal, describeRootFailure } from "./python-receiver-root-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
@@ -13492,11 +13492,22 @@ export async function runPostProcessing(
       try {
         const pyRoot = deriveProjectRoot(rawDb as any, projectId)
         const pyRecv = applyPythonReceiverRootRefusal(rawDb as any, projectId, pyRoot ? { corpusRoot: pyRoot } : {})
-        if (pyRecv.withdrawn > 0) {
+        if (!pyRoot) {
+          // PY-B-013: fail-closed must not be silent. The guard withdraws nothing without a root;
+          // name WHY so a zero cannot be read as "the project had no wrong rows".
+          log.warn("python receiver-root refusal skipped: corpus root could not be derived", {
+            reason: describeRootFailure(rawDb as any, projectId),
+          })
+        } else if (pyRecv.withdrawn > 0) {
           _log.log(
             `        python receiver-root: withdrew ${pyRecv.withdrawn} of ${pyRecv.scanned} ` +
               `(type-mismatch ${pyRecv.withdrawnTypeMismatch}, no-class-owner ${pyRecv.withdrawnNoClassOwner}, ` +
-              `unknown-receiver ${pyRecv.withdrawnUnknownReceiver}; kept ${pyRecv.kept})`,
+              `unknown-receiver ${pyRecv.withdrawnUnknownReceiver}, ambiguous-receiver ${pyRecv.withdrawnAmbiguousReceiver}; kept ${pyRecv.kept})`,
+          )
+        } else if (pyRecv.scanned > 0) {
+          _log.log(
+            `        python receiver-root: examined ${pyRecv.scanned}, withdrew 0 ` +
+              `(kept ${pyRecv.kept}, skipped ${pyRecv.skippedNotApplicable})`,
           )
         }
       } catch (pyRecvErr: any) {
@@ -13512,7 +13523,11 @@ export async function runPostProcessing(
       try {
         const pyQualRoot = deriveProjectRoot(rawDb as any, projectId)
         const pyQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyQualRoot ? { corpusRoot: pyQualRoot } : {})
-        if (pyQual.withdrawn > 0) {
+        if (!pyQualRoot) {
+          log.warn("python qualified-base refusal skipped: corpus root could not be derived", {
+            reason: describeRootFailure(rawDb as any, projectId),
+          })
+        } else if (pyQual.withdrawn > 0) {
           _log.log(
             `        python qualified-base: withdrew ${pyQual.withdrawn} of ${pyQual.scanned} ` +
               `(kept ${pyQual.kept}, unresolved ${pyQual.skippedUnresolved})`,
