@@ -57,6 +57,26 @@
 /** Marker written into `metadata.bindingPolicy` when this pass binds a row. */
 export const JS_IMPORT_PROVABLE_POLICY = "rebound-js-import-provable"
 
+/**
+ * Does the row's `metadata.calleeExpression` carry a RECEIVER (`o.get(...)`)?
+ *
+ * The JS analyzer reduces a member callee to its LEAF in `target_external`, so the dotted-target
+ * test above cannot see a member call. The receiver is recorded on `metadata.calleeExpression`
+ * (the analyzer writes `calleeExpression: fullCallee` at emission). A member access is not a
+ * lexical lookup and no import of the leaf can decide it (JA-B02, 2026-12-26).
+ */
+function calleeCarriesReceiver(rawMetadata: unknown): boolean {
+  if (!rawMetadata) return false
+  let parsed: any
+  try {
+    parsed = typeof rawMetadata === "string" ? JSON.parse(rawMetadata) : rawMetadata
+  } catch {
+    return false
+  }
+  const callee = typeof parsed?.calleeExpression === "string" ? parsed.calleeExpression : ""
+  return callee.includes(".") || (typeof parsed?.receiverImportBinding === "string" && parsed.receiverImportBinding.length > 0)
+}
+
 export type JsImportProvableRebindResult = {
   /** Rows examined: unbound reference rows whose source file can be determined. */
   scanned: number
@@ -224,7 +244,8 @@ export function applyJsImportProvableRebind(
   // unresolved row worse.
   const rows = rawDb
     .prepare(
-      `SELECT r.id AS id, r.relationship_type AS t, r.target_external AS te
+      `SELECT r.id AS id, r.relationship_type AS t, r.target_external AS te,
+              r.metadata AS md
          FROM brain_relationship r
         WHERE r.project_id = ?
           AND r.relationship_type IN ${REFERENCE_TYPES}
@@ -257,9 +278,13 @@ export function applyJsImportProvableRebind(
     out.scanned++
 
     // A bare lexical name only. A dotted spelling is a member call: `b` in `a.b()` is
-    // not looked up in this file's scope, so no import of `b` can decide it.
+    // not looked up in this file's scope, so no import of `b` can decide it. The analyzer
+    // writes only the LEAF into `target_external` (`o.get('x')` -> `get`), so the dotted
+    // test on the target cannot fire; the receiver is on `metadata.calleeExpression` and a
+    // row that carries one is NOT a bare reference (JA-B02, 2026-12-26).
     const name = String(r.te ?? "")
     if (!name || name.includes(".") || name.includes(":")) continue
+    if (calleeCarriesReceiver(r.md)) continue
 
     const hits = resolvedByName.get(srcFileId + "\u0000" + name)
     if (!hits || hits.length === 0) {

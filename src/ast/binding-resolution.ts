@@ -658,6 +658,14 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     }
 
     // ── NAMED / DEFAULT / ALIASED BINDING ────────────────────────────────────────
+    // A MEMBER ACCESS (`o.get(...)`) IS NOT A BARE REFERENCE. The routes above already
+    // handled the receivers that ARE import bindings (namespace / default / require / named
+    // object). Reaching here with a `receiver` means the receiver is NOT a proven import
+    // binding, so the bare spelling `leaf` must not be joined to an imported bare name: the
+    // analyzer writes only the LEAF into `target_external` (`o.get()` -> `get`), and without
+    // this guard `o.get('x')` binds to an imported `import { get }` function — a wrong edge
+    // measured on a two-file fixture (JA-B02, 2026-12-26).
+    if (receiver) continue
     const direct = bindings.filter((b) => b.local === leaf && b.kind !== "namespace")
     if (direct.length === 0) continue
     const modules = new Set(direct.map((b) => b.module))
