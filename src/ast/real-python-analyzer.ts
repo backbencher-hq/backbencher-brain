@@ -8474,15 +8474,31 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // question is asked of the scopes that CONTAIN the line (ranges nest, so an enclosing
     // function's binding is visible from a nested def). A file-wide set was measured wrong by
     // this lane's own fixture: one `def f(os)` stripped every OTHER function's `os.*` claim.
+    //
+    // PY-R-025 (perf): the per-edge question is answered against a NAME-INDEXED range table
+    // built ONCE — name -> the [start,end] line ranges of the scopes that bind it — instead of
+    // scanning all `ctx.functionScopes` for every claim edge. The old loop was O(edges x scopes)
+    // and measured 125 -> 294 ms as the function count went 1k -> 4k on a fixed 1,000-edge file
+    // (`ef1000/ef2000/ef4000`); the index makes the per-edge cost the number of ranges that bind
+    // THAT name (usually 0 or 1) plus a lookup of a name the claim already carries (`ctx.
+    // moduleImportBindings` / `shadowedAt` callers have it). Semantics are unchanged: same
+    // containment test, same name, same ranges — a pure data-structure swap.
+    const shadowRangesByName = new Map<string, Array<{ start: number; end: number }>>()
+    for (const scope of ctx.functionScopes) {
+      for (const n of scope.bound) {
+        const list = shadowRangesByName.get(n)
+        if (list) list.push({ start: scope.startLine, end: scope.endLine })
+        else shadowRangesByName.set(n, [{ start: scope.startLine, end: scope.endLine }])
+      }
+    }
     const shadowedAt = (line: number, name: string): boolean => {
+      const ranges = shadowRangesByName.get(name)
+      if (!ranges || ranges.length === 0) return false
       if (line > 0) {
-        for (const scope of ctx.functionScopes) {
-          if (line >= scope.startLine && line <= scope.endLine && scope.bound.has(name)) return true
-        }
+        for (const r of ranges) if (line >= r.start && line <= r.end) return true
         return false
       }
-      for (const scope of ctx.functionScopes) if (scope.bound.has(name)) return true
-      return false
+      return true
     }
     for (const r of ctx.relationships) {
       const label = String(r.type ?? "")
