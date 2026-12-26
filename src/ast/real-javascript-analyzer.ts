@@ -2297,7 +2297,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // it is a fact the analyzer already has in hand. For a default import
           // the declared name is the literal `default`, which is what lets the
           // resolver find the module's default export by its isDefault flag.
-          const items: Array<{ text: string; node: Node; declared: string; kind: "default" | "named" | "namespace" }> = []
+          const items: Array<{ text: string; node: Node; declared: string; kind: "default" | "named" | "namespace"; itemText: string }> = []
           const clause = this.findChildByType(node, "import_clause")
           // J4 (review wave): isDefault follows the clause shape — a direct
           // identifier child IS the default import. The old items-count
@@ -2309,7 +2309,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               if (!c) continue
               if (c.type === "identifier") {
                 // default import: the local binding is `c`, the module declares `default`
-                items.push({ text: c.text, node: c, declared: "default", kind: "default" })
+                items.push({ text: c.text, node: c, declared: "default", kind: "default", itemText: c.text })
                 hasDefaultImport = true
               } else if (c.type === "named_imports") {
                 for (let j = 0; j < c.namedChildCount; j++) {
@@ -2320,7 +2320,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     const alias = spec.childForFieldName("alias")
                     const item = alias ?? n
                     if (item) {
-                      items.push({ text: item.text, node: item, declared: (n?.text ?? item.text), kind: "named" })
+                      const declaredName = n?.text ?? item.text
+                      // THE AGGREGATE `imports[]` ITEM CARRIES BOTH SPELLINGS, `declared as local`.
+                      // `text` stays the LOCAL binding (the relationship target, importedBindings
+                      // and the binding-claim evidence all read it), while the aggregate item list
+                      // is parsed by the store's projection (pool-worker) with the TypeScript
+                      // convention: `"util as u"` -> imported_name "util", imported_as "u". A bare
+                      // local name there lost the declared name and left the alias NULL (JA-026).
+                      items.push({
+                        text: item.text, node: item, declared: declaredName, kind: "named",
+                        itemText: alias && declaredName !== item.text ? `${declaredName} as ${item.text}` : declaredName,
+                      })
                     }
                     }
                 }
@@ -2332,14 +2342,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // A namespace has no single declared name to point at — the whole
                 // module is the target — so `declared` stays "*" and the resolver
                 // declines it, exactly as before.
-                items.push({ text: "*", node: nsName ?? c, declared: "*", kind: "namespace" })
+                items.push({ text: "*", node: nsName ?? c, declared: "*", kind: "namespace", itemText: "*" })
               }
             }
           }
           if (srcPath) {
             imports.push({
               module: srcPath,
-              items: items.map((i) => i.text),
+              // THE AGGREGATE PAYLOAD uses the `declared as local` spelling (local for an
+              // unaliased or default item, `*` for a namespace) — the store's projection parses
+              // that shape and recovers BOTH brain_import names from it. (JA-026)
+              items: items.map((i) => i.itemText),
               isDefault: hasDefaultImport,
               range: this.nodeToRange(node),
               metadata: { type: "import" },
@@ -3387,8 +3400,27 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * block-scoped const read before its declaration is a TS2448 error, not a runtime accident.
      */
     const fieldOwnerAt = (node: Node): string | null => classMemberOwnerAt(node)
+    /**
+     * IS THE `this` AT THIS SITE A STATIC ONE? A static method / static block / static field
+     * initializer has `this === Class`; an instance method / instance field arrow has `this ===
+     * instance`. The two live in DIFFERENT slots (`C.svc` vs `C.prototype.svc`), and the ordinary
+     * class semantics keep them apart, so a field type recorded in one slot must not type a
+     * receiver in the other. An arrow inherits the staticness of the method/field that encloses
+     * it (arrows do not rebind `this`). (JA-024 / JA-A17, 2026-12-26)
+     */
+    const isStaticSiteAt = (node: Node): boolean => {
+      for (let p: Node | null = node; p; p = p.parent) {
+        if (p.type === "class_static_block") return true
+        if (p.type === "field_definition") return this.hasToken(p, "static")
+        if (p.type === "method_definition") return this.hasToken(p, "static")
+        if (p.type === "class_declaration" || p.type === "class") return false
+        if (p.type === "function_declaration" || p.type === "function_expression" ||
+            p.type === "generator_function_declaration" || p.type === "generator_function") return false
+      }
+      return false
+    }
     const recordField = (node: Node, field: string, type: string, evidence: ReceiverEvidence): void => {
-      record(fieldTypes, fieldKey(fieldOwnerAt(node), field), type, evidence)
+      record(fieldTypes, fieldKey(fieldOwnerAt(node), field, isStaticSiteAt(node)), type, evidence)
     }
     const stack: Node[] = [root]
     while (stack.length) {
@@ -3500,8 +3532,15 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     /** `(owner, field)` — the class is IN the key. A field written in class A is not visible in B.
      *  A HOISTED `function`, not a `const`: the three write arms call `recordField` during the walk,
      *  and a block-scoped const is in its TDZ until its declaration is reached. Measured — the const
-     *  form compiled clean and threw `Cannot access 'fieldKey' before initialization` at runtime. */
-    function fieldKey(owner: string | null, field: string): string { return `${owner ?? "(module)"} ${field}` }
+     *  form compiled clean and threw `Cannot access 'fieldKey' before initialization` at runtime.
+     *
+     *  THE STATICNESS IS PART OF THE SLOT KEY (JA-024 / JA-A17, 2026-12-26): `C.svc` (static) and
+     *  `C.prototype.svc` (instance) are DIFFERENT members, so a static field initialised with `new
+     *  Svc()` must not type an instance `this.svc` (and vice versa). An arrow function inherits
+     *  `this` from its enclosing method/field, so the flag is read through arrows (isStaticSiteAt). */
+    function fieldKey(owner: string | null, field: string, isStatic: boolean): string {
+      return `${owner ?? "(module)"}${isStatic ? ":static" : ""} ${field}`
+    }
     /**
      * THE FIELD'S TYPE AS THE RECEIVER'S OWN CLASS SEES IT: the class's own declaration first, then
      * the inherited one up the `extends` chain.
@@ -3514,12 +3553,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * over-withdrawal the old file-level key was criticised for, one level down. The chain is
      * cycle-guarded; a class that appears twice contributes its own arm once.
      */
-    const fieldAt = (owner: string | null, field: string): ReceiverType | null | undefined => {
+    const fieldAt = (owner: string | null, field: string, isStatic: boolean): ReceiverType | null | undefined => {
       let cls = owner
       const seen = new Set<string>()
       while (cls !== null && !seen.has(cls)) {
         seen.add(cls)
-        const own = fieldTypes.get(fieldKey(cls, field))
+        const own = fieldTypes.get(fieldKey(cls, field, isStatic))
         if (own !== undefined) return own
         cls = baseNameOf(cls)
       }
@@ -3540,7 +3579,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         const t = jsdocParamTypeAt(node.startPosition.row + 1, name)
         return t ? { type: t, evidence: "jsdoc" as ReceiverEvidence } : undefined
       },
-      field: (field: string, at: Node) => fieldAt(fieldOwnerAt(at), field),
+      field: (field: string, at: Node) => fieldAt(fieldOwnerAt(at), field, isStaticSiteAt(at)),
     }
   }
 
@@ -3569,10 +3608,22 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         const owner = p.parent
         if (!owner || owner.type !== "class_body") return null
       }
-      // ONLY a class DECLARATION: it is the shape that publishes a class-like symbol for the
-      // owner channel to bind inside. A class expression's class is not a symbol this family
-      // publishes (JD4), so naming it here would hand the store an owner it cannot verify.
+      // A class DECLARATION names itself. A class EXPRESSION's `this.m()` stays UNOWNED and
+      // WITHDRAWN: its binding is a `constant`/`variable` symbol, NOT in the store's class-like
+      // population (`CLASS_LIKE`), so an emitted `owner: <binding>` cannot be verified by the
+      // owner pass — and WORSE, if a real class of the same name exists elsewhere in the project
+      // the owner channel binds the call INSIDE THAT RIVAL CLASS. Measured end-to-end
+      // (`.tmp-probe/ce-collide.mts`): `a.js` `const K = class { init(){ this.render() } render(){} }`
+      // plus `b.js` `class K { render(){} }` bound `a.js:init`'s `this.render` to
+      // `b.js:K.render` (WRONG EDGE) as soon as `owner: "K"` was emitted. A wrong binding is worse
+      // than none, so the binding-owner emission is REFUSED until the store can verify a
+      // class-expression binding identity. (JA-003 / JA-A02 — reverted to safe withdrawal.)
       if (p.type === "class_declaration") return p.childForFieldName("name")?.text ?? null
+      // STOP at a class expression (named or anonymous): descending past it is the DEFECT that
+      // was live before this guard — `class Outer { run(){} make(){ return class { go(){ this.run() }
+      // } } }` gave the inner class's `this` the OUTER class as owner (probe). null is the honest
+      // answer; the inner class is not the outer one.
+      if (p.type === "class") return null
       if (p.type === "function_declaration" || p.type === "function_expression" ||
           p.type === "generator_function_declaration" || p.type === "generator_function") return null
       p = p.parent
