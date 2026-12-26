@@ -21,8 +21,9 @@
 // Relationship types covered: calls, uses, imports, exports, extends, instantiates, renders
 // (JSX component usage — canonical vocabulary, 2026-10-18), decorates (the decorator edge,
 // same vocabulary landing; it REPLACED the per-decorator `references` row),
-// overrides, contains, references (now `instanceof` only). `implements` is RULED OUT — JavaScript
-// has no implements clause (six instruments; docs §"What was RULED").
+// overrides, contains, references (now `instanceof` only). `implements` has no CLAUSE in the
+// language (ruled on the grammar), but IS emitted from JSDoc `@implements` and the Flow
+// `implements_clause` — the two ways JS code states conformance (2026-11-13).
 // EXTERNAL CLAIMS are published, never merged into resolution: the closed CITED platform
 // vocabulary (`js-builtin-prototypes.ts`) proves a bare host global, a member whose receiver
 // chain root is one, and a host base/`instanceof` type (`metadata.isExternalTarget` +
@@ -934,13 +935,18 @@ const FILE_LEVEL_SOURCE = "(file)"
  * in parallel-indexer) plus `metadata.ownerEvidence`.
  *
  * JavaScript has no type syntax, so an owner may only be recorded from a form that genuinely
- * states the type. The evidence vocabulary is the four forms the arbiter's model knows:
+ * states the type. The evidence vocabulary (seven forms; the four original plus three added
+ * 2026-12):
  *
  *   new         `const c = new Widget()`                    — the initialiser
  *   assignment  `this.x = new Widget()`, `x = new W()`, and a class field `x = new W()`
  *   this        `this.m()` — the enclosing class DECLARATION is the receiver type (positional)
  *   jsdoc       `/** @type {Widget} *\/ const c = ...`, a `@param {Widget} c` in scope, or a
  *               constructor parameter assignment `this.c = c` where `c` carries `@param {Widget}`
+ *   class-static `Service.create()` — a program-scope class declaration used as a receiver
+ *   this-alias  `const self = this` (directly in a method/static block, or in an arrow/class-field
+ *               arrow that preserves `this`) — the alias has the enclosing class's instance type
+ *   cast        `/** @type {Widget} *\/ (x)` — a JSDoc cast states the type explicitly
  *
  * A wrong owner is worse than none: the store WITHDRAWS the name binding for an owner-carrying
  * row and then declines when the owner does not identify exactly one class-like symbol, so every
