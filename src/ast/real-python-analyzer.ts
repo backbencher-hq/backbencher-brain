@@ -3680,7 +3680,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const receiverName = dotIdx > 0 && fullCallee.indexOf(".", dotIdx + 1) === -1
       ? fullCallee.slice(0, dotIdx)
       : undefined
-    const ownerInfo = this.memberOwnerInfo(receiverName, ctx.currentClass, ctx, this.nodeLine(calleeLeaf) ?? 0)
+    const ownerInfo = this.memberOwnerInfo(receiverName, ctx.currentClass, ctx, this.nodeLine(calleeLeaf) ?? 0, calleeLeaf)
     // DATACLASS FIELD RECEIVER (`self.body.send()`): one more dot than the one-dot owner rule
     // allows, and the field's declared type is the owner of the MEMBER CALL. Only when the
     // one-dot rule abstained — a proven receiver keeps its own evidence.
@@ -3880,7 +3880,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // strategies rather than binding the member to the wrong class. `ownerEvidence`
             // prices which class of syntax set the key. See `memberOwnerOf` /
             // `collectReceiverTypeHints`.
-            const ownerInfo = this.memberOwnerInfo(recvName, cls, ctx, this.nodeLine(leaf) ?? 0)
+            const ownerInfo = this.memberOwnerInfo(recvName, cls, ctx, this.nodeLine(leaf) ?? 0, leaf)
             // The read's receiver may itself be an ATTRIBUTE (`self.body.send` as a bare read of
             // `send`, or `self.body.label`): resolve it through the same dataclass-field rule so
             // calls and reads never answer "whose member is this" differently (memberOwnerInfo's
@@ -5131,11 +5131,56 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     enclosingClass: string | undefined,
     ctx: PythonContext,
     line: number,
+    atNode?: Node,
   ): { owner: string; evidence: "self" | "annotation" | "assignment" | "annotation-element" | "field" } | undefined {
+    // A `self`/`cls` bound by a NESTED function's own parameter list is that function's local,
+    // not the enclosing class's implicit receiver. `class C: def m(self): def inner(self):
+    // self.other()` binds `inner`'s `self` to `inner`'s argument; labelling the call with the
+    // enclosing class would let the store bind `other` to a method of `C` the receiver is not
+    // an instance of. The rule is python's own: the implicit receiver convention belongs to the
+    // function that declares the parameter, and a nested def is not a method of the class.
+    // (A nested def that does NOT declare `self` closes over the enclosing method's parameter,
+    // so the class owner stays — the check is on the innermost function's own bindings.)
+    if (atNode && enclosingClass && this.implicitReceiverShadowsClass(atNode, receiverName)) return undefined
     const implicit = this.memberOwnerOf(receiverName, enclosingClass)
     if (implicit !== undefined) return { owner: implicit, evidence: "self" }
     if (!receiverName || !ctx.receiverTypeOwner) return undefined
     return ctx.receiverTypeOwner(receiverName, line)
+  }
+
+  /**
+   * Does the nearest enclosing FUNCTION ABOVE THIS NODE bind `self`/`cls` as its OWN parameter
+   * while itself nested inside another function (i.e. it is a local def, not a method of the
+   * enclosing class)?
+   *
+   * `atNode` is the receiver's leaf node. Walking UP to the first `class_definition` (or the
+   * module) counts the function definitions in between: a method sits one function below its
+   * class (count 1, no shadow — the implicit receiver convention applies), while a def nested
+   * in that method sits two (count >= 2). Only the innermost function's own parameter binding
+   * decides: a nested def that mentions `self` without declaring it is closing over the outer
+   * method's `self`, which really is the class instance, so the class owner stays.
+   */
+  private implicitReceiverShadowsClass(atNode: Node, receiverName: string | undefined): boolean {
+    if (receiverName !== "self" && receiverName !== "cls") return false
+    let functions = 0
+    let innermost: Node | null = null
+    for (let p: Node | null = atNode.parent; p; p = p.parent) {
+      if (p.type === "lambda" || p.type === "function_definition") {
+        if (!innermost) innermost = p
+        functions++
+        continue
+      }
+      if (p.type === "class_definition") break
+      if (p.type === "module") return false
+    }
+    if (functions < 2 || !innermost) return false
+    const params = innermost.type === "lambda"
+      ? innermost.childForFieldName("parameters")
+      : this.findChildByType(innermost, "parameters")
+    if (!params) return false
+    const bound = new Set<string>()
+    this.addParameterNames(params, bound)
+    return bound.has(receiverName)
   }
 
   /**

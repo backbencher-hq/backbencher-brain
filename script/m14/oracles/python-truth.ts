@@ -1417,6 +1417,52 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     }
     return walk(encl)
   }
+  /** The names a `parameters` node binds (identifier / typed / default / splat forms). */
+  const parameterBoundNames = (params: any): Set<string> => {
+    const out = new Set<string>()
+    const addParam = (p: any): void => {
+      if (!p) return
+      if (p.type === "identifier") { out.add(p.text); return }
+      if (p.type === "default_parameter" || p.type === "typed_default_parameter") {
+        const nm = p.childForFieldName("name")
+        if (nm?.text) out.add(nm.text)
+        return
+      }
+      if (p.type === "typed_parameter") {
+        const first = p.namedChild(0)
+        if (first?.type === "identifier") out.add(first.text)
+        else if (first) for (let i = 0; i < first.namedChildCount; i++) { const c = first.namedChild(i); if (c?.type === "identifier") out.add(c.text) }
+        return
+      }
+      for (let i = 0; i < p.namedChildCount; i++) { const c = p.namedChild(i); if (c?.type === "identifier") out.add(c.text) }
+    }
+    for (let i = 0; i < params.namedChildCount; i++) addParam(params.namedChild(i))
+    return out
+  }
+  /**
+   * Does the INNERMOST enclosing function of this node bind `self`/`cls` as its OWN parameter
+   * while itself nested inside another function? Mirrors the analyzer's
+   * `implicitReceiverShadowsClass`: a def nested in a method is not a method of the class, so its
+   * own `self` parameter is a local, not the class's implicit receiver. A nested def that does
+   * not declare `self` closes over the outer method's parameter and keeps the class receiver.
+   */
+  const nestedDefDeclaresReceiver = (node: any, name: string): boolean => {
+    if (name !== "self" && name !== "cls") return false
+    let functions = 0
+    let innermost: any = null
+    for (let p = node.parent; p; p = p.parent) {
+      if (p.type === "lambda" || p.type === "function_definition") {
+        if (!innermost) innermost = p
+        functions++
+        continue
+      }
+      if (p.type === "class_definition") break
+      if (p.type === "module") return false
+    }
+    if (functions < 2 || !innermost) return false
+    const params = innermost.childForFieldName("parameters")
+    return !!params && parameterBoundNames(params).has(name)
+  }
   const explicitDunderIsACall = (fn: any, leaf: string, ownerClass: string | null, line: number): boolean => {
     if (fn?.type !== "attribute") return false
     const recv = fn.namedChild(0)
@@ -1427,6 +1473,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       return recv.namedChild(0)?.text === "super" ? dunderBaseDeclaring(ownerClass, line, leaf) !== undefined : false
     }
     if (recv?.type === "identifier" && (recv.text === "self" || recv.text === "cls") && ownerClass) {
+      if (nestedDefDeclaresReceiver(fn, recv.text)) return false
       const encl = classes.findLast((x) => x.name === ownerClass && x.line <= line)
       if (encl?.methods.has(leaf)) return true
       return dunderBaseDeclaring(ownerClass, line, leaf) !== undefined
