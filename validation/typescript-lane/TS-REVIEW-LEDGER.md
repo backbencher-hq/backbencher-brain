@@ -95,3 +95,20 @@ npx tsx script/verify/run.ts --tier pr
 - `bun run script/m14/run-fixtures.ts` → all 50 language suites pass (typescript 130/0).
 - `npx tsc --noEmit` → clean.
 - Review evidence: `review-2026-12-26/lane-A-core.md`, `lane-B-store-xlang.md`, `scratch/*.ts`.
+
+## Round 2 (goal round) — state
+
+- Lead differential: TS-R-031 (module-level `(file)` fallback vs the oracle contract) and TS-R-032
+  (`declare global { namespace JSX }` exports) opened and handed to ts-review-a (task-3).
+  Evidence: `review-2026-12-26/round-2/diff-samples.json`, `diff-baseline-96cae.json`, `diff-run.out`.
+- End-to-end index of a tiny TS project (isolated BB_DATA_DIR, real CLI) verified the wired store
+  passes: alias call bound `import-alias`, `super.dispose` bound to the parent method (not
+  withdrawn), `uses x` with owner C/this, overrides/extends present. Evidence:
+  `review-2026-12-26/round-2/e2e/E2E-VERIFIED.md`.
+- PR verify tier (`npx tsx script/verify/run.ts --tier pr`): all gates pass except a transient
+  `m29/verify-wave-protocol` failure under parallel load; re-run alone → VERIFIED (36/36 passed,
+  7/7 mutants).
+- Regex policy: TS analyzer still 0 regex patterns (`bun run script/m14/ts-no-regex-count.ts`);
+  no new regex added by the review waves or the in-progress round-2 edits.
+- Round-2 teammates: ts-review-a (task-3, analyzer + fixtures), ts-review-b (task-4, store +
+  cross-language), each with disjoint write scopes and their own evidence files round-2/A.md, B.md.
