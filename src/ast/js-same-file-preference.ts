@@ -78,6 +78,24 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Marker written into `metadata.bindingPolicy` when this pass rebinds a row. */
+
+/**
+ * Does the row's `metadata.calleeExpression` carry a RECEIVER (a member call)?
+ * Same guard as `js-import-provable-rebind.ts` — the target leaf alone cannot tell
+ * `o.get()` from a bare `get()`; the receiver is recorded on `metadata.calleeExpression`.
+ */
+function calleeCarriesReceiver(rawMetadata: unknown): boolean {
+  if (!rawMetadata) return false
+  let parsed: any
+  try {
+    parsed = typeof rawMetadata === "string" ? JSON.parse(rawMetadata) : rawMetadata
+  } catch {
+    return false
+  }
+  const callee = typeof parsed?.calleeExpression === "string" ? parsed.calleeExpression : ""
+  return callee.includes(".") || (typeof parsed?.receiverImportBinding === "string" && parsed.receiverImportBinding.length > 0)
+}
+
 export const JS_SAME_FILE_POLICY = "rebound-js-same-file-declaration"
 
 export type JsSameFilePreferenceResult = {
@@ -277,6 +295,7 @@ export function applyJsSameFilePreference(
       `SELECT r.id AS id, r.relationship_type AS t, r.target_external AS te,
               r.target_symbol_id AS tid, r.is_cross_file AS xf,
               tf.relative_path AS trp,
+              r.metadata AS md,
               COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') AS pol
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
@@ -320,8 +339,13 @@ export function applyJsSameFilePreference(
     // The name the row refers to. For a member call (`a.b()`) the target spelling
     // is the leaf and the same-file preference does NOT apply: `b` is not looked
     // up in this file's lexical scope. Only a BARE spelling can be a lexical name.
+    // The analyzer writes only the LEAF into `target_external` (`o.get()` -> `get`),
+    // so the dotted test on the target cannot see a member call; the receiver is in
+    // `metadata.calleeExpression` and a row carrying one is NOT a bare reference
+    // (JA-B02 family, 2026-12-26).
     const spelling = String(r.te ?? "")
     if (!spelling || spelling.includes(".")) continue
+    if (calleeCarriesReceiver(r.md)) continue
     const name = spelling
 
     const localDecls = declsByFileAndName.get(srcPath + "\u0000" + name)
