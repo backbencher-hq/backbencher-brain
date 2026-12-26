@@ -148,6 +148,52 @@ export function applyI13ScopingRefusal(
   const result: RefusalResult = { scanned: rows.length, withdrawn: 0, rows: [] }
   if (!root) return result
 
+  // ── TSCONFIG PATH ALIASES ARE REACHABILITY (TS-B2-006) ──────────────────────────────
+  //
+  // `specifierTargets` resolves RELATIVE specifiers only. A tsconfig `paths` alias (`@/lib/f`
+  // -> `src/lib/f`) therefore matched no project file, so a call bound through the alias was
+  // judged "no import reaches" and WITHDRAWN — a correct binding refuted by a blind spot.
+  // MEASURED on a synthetic store: `import { helper } from '@/lib/f'` + a call to `helper`
+  // bound to `src/lib/f.ts` was withdrawn `i13-no-reaching-import`; with the if alias resolved,
+  // the same row is kept. The rules are read from the project's own `path_aliases` (the same
+  // table the import resolver writes), never guessed. No regex is added here.
+  const aliasRules: Array<{ pattern: string; targets: string[] }> = []
+  try {
+    const row = rawDb
+      .prepare(`SELECT value FROM brain_project_meta WHERE project_id = ? AND key = 'path_aliases'`)
+      .get(projectId) as { value?: string } | undefined
+    if (row?.value) {
+      const parsed = JSON.parse(row.value)
+      if (Array.isArray(parsed)) aliasRules.push(...parsed)
+    }
+  } catch {
+    /* an unreadable alias table is not evidence; the alias arm simply does not exist */
+  }
+  /** Project-relative paths a non-relative specifier can name through a declared alias. */
+  const aliasTargets = (spec: string): string[] => {
+    if (aliasRules.length === 0 || spec.startsWith(".") || spec.startsWith("/")) return []
+    const out: string[] = []
+    for (const rule of aliasRules) {
+      const star = rule.pattern.indexOf("*")
+      let base: string | null = null
+      if (star < 0) {
+        if (spec !== rule.pattern) continue
+        base = rule.targets[0] ?? null
+      } else {
+        const prefix = rule.pattern.slice(0, star)
+        const suffix = rule.pattern.slice(star + 1)
+        if (!spec.startsWith(prefix)) continue
+        if (suffix && !spec.endsWith(suffix)) continue
+        const captured = spec.slice(prefix.length, suffix ? spec.length - suffix.length : undefined)
+        base = rule.targets[0] ? rule.targets[0].replace("*", captured) : null
+      }
+      if (!base) continue
+      for (const ext of [".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs", ".cjs", ""]) out.push(base + ext)
+      for (const idx of ["/index.ts", "/index.tsx", "/index.d.ts", "/index.js"]) out.push(base + idx)
+    }
+    return out
+  }
+
   // ── caches over the project's own edge and name tables ──────────────────────────────
   const importsOf = new Map<string, string[]>()
   const aliasOf = new Map<string, string[]>()
@@ -274,7 +320,11 @@ export function applyI13ScopingRefusal(
         const curId = fileByRel.get(cur)
         if (!curId) continue
         for (const spec of importsOf.get(curId) ?? []) {
-          for (const t of specifierTargets(cur, spec)) {
+          // A relative specifier resolves the usual way; a tsconfig alias resolves through the
+          // project's own declared `path_aliases` (TS-B2-006). Aliases are only consulted for a
+          // file that does not already resolve, so the relative answer is unchanged.
+          const reached = [...specifierTargets(cur, spec), ...aliasTargets(spec)]
+          for (const t of reached) {
             // BOTH SPELLINGS UP FRONT. `isTarget` accepts a file when its path OR its stem
             // matches, so the cached set stores both — otherwise reachesFile has to ITERATE the
             // whole closure to apply the stem half, which is exactly the per-row cost the cache
