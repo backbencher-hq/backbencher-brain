@@ -4601,6 +4601,19 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (nm && nm.type === "identifier") {
               foundNamed = true
               exports.push({ name: nm.text, isDefault, range: this.nodeToRange(nm) })
+            } else if (nm && (nm.type === "object_pattern" || nm.type === "array_pattern")) {
+              // DESTRUCTURED EXPORT: `export const { a, b: c } = src` / `export const [d, e] = x`
+              // binds NAMED exports (`a`, `c`, `d`, `e`) exactly like the flat form above — the
+              // symbol walk already publishes them (`collectPatternPairs`); only the export
+              // surface dropped them, because the branch accepted identifiers alone. Resolve each
+              // bound name from the declarator's own LHS at the declaration's kind (const → the
+              // declarator is an identifier-shaped binding, so the range is the pair's name node).
+              // (JA-A11, 2026-12-26)
+              for (const pair of this.collectPatternPairs(nm)) {
+                if (!pair.name) continue
+                foundNamed = true
+                exports.push({ name: pair.name, isDefault, range: this.nodeToRange(pair.node) })
+              }
             }
           }
         }
