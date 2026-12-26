@@ -7089,6 +7089,7 @@ class TypeScriptAnalysisRunner {
     node: Node,
     exports: ASTEngine.ExportInfo[],
     symbols: ASTEngine.UniversalSymbol[],
+    insideAmbient: boolean = false,
   ): void {
     if (node.type === "export_statement") {
       // Check for default export
@@ -7313,18 +7314,24 @@ class TypeScriptAnalysisRunner {
       // function f(){} }` exports f from N, NOT from the module — the module-level export is N
       // (only if written `export namespace N`). Descending into the namespace's body emitted
       // module-level `exports (file)->f` for an inner export, a wrong edge the fixture
-      // `namespace-member-export-boundary` does not forbid. An `ambient_declaration` (`declare
-      // global {}`) is likewise not a module export surface.
-      if (
+      // `namespace-member-export-boundary` does not forbid.
+      //
+      // AN AMBIENT WRAPPER IS NOT THAT BOUNDARY (TS-R-032, round 2). `declare global { namespace
+      // JSX { export interface Element {} } }` and `declare module "x" { export interface Foo {} }`
+      // are global/module AUGMENTATIONS: the declarations merge into a namespace every importing
+      // module already carries, so the TS differential oracle derives their names as exports
+      // (`deriveTypeScriptExportTruth` walks every `export_statement`), and the wave-8 blanket
+      // skip of `ambient_declaration` turned jsx.d.ts's five global JSX members into new MISSING
+      // rows. The boundary stays for a REAL namespace body; it is lifted only under an ambient
+      // wrapper.
+      const ambientHere = child.type === "ambient_declaration"
+      const namespaceBoundary =
         child.type === "internal_module" ||
         child.type === "module_declaration" ||
         child.type === "namespace_declaration" ||
-        child.type === "module" ||
-        child.type === "ambient_declaration"
-      ) {
-        continue
-      }
-      this.extractExports(child, exports, symbols)
+        child.type === "module"
+      if (namespaceBoundary && !insideAmbient) continue
+      this.extractExports(child, exports, symbols, insideAmbient || ambientHere)
     }
   }
 
