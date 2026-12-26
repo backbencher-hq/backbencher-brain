@@ -82,7 +82,7 @@ export function applyJavaSuperSelfBindingRefusal(
   const withdrawn = rawDb
     .prepare(
       `UPDATE brain_relationship
-          SET target_symbol_id = NULL,
+          SET target_symbol_id = NULL, is_cross_language = 0, bridge_mechanism = NULL,
               is_cross_file = 0,
               metadata = json_set(
                 COALESCE(metadata, '{}'),

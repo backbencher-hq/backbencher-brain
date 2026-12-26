@@ -311,7 +311,7 @@ export function applyJavaStaticCrossFileReceiverRebind(
   )
   const refuse = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-cross-file-receiver-overloads',
               '$.reasonCode', 'the-bound-file-declares-no-type-named-after-the-receiver-and-the-imported-type-declares-several-overloads-so-a-class-name-picks-none',

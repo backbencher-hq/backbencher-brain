@@ -154,7 +154,7 @@ export function applyJavaStaticImportPrecedenceGuard(
   // audit trail the evidence documents read.
   const unbind = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-import-precedence',
               '$.reasonCode', 'the-source-file-statically-imports-this-name-from-a-different-class-so-the-bound-declaration-cannot-be-what-the-line-means',
@@ -244,7 +244,7 @@ export function applyJavaOverrideSelfEdgeRefusal(
 
   const unbind = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', '${OVERRIDE_SELF_EDGE_POLICY}',
               '$.reasonCode', 'an-override-edge-must-name-the-overridden-member-in-an-ancestor-and-this-row-named-its-own-declaration',
@@ -486,7 +486,7 @@ export function applyJavaCrossReactorRefusal(
 
   const unbind = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-cross-build-reactor',
               '$.reasonCode', 'the-source-compiled-in-a-different-build-reactor-which-also-declares-this-name-so-the-remote-copy-cannot-be-what-the-line-means',

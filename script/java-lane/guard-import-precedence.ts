@@ -22,7 +22,7 @@ function mkdb(): any {
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
-      target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, metadata TEXT);
+      target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const P = "p"
   const files: [string, string][] = [
@@ -72,7 +72,7 @@ function mkdb(): any {
   // These are TYPE declarations: guard 3 and guard 4 both look for class-like symbol kinds.
   for (const [id, f, n] of syms) db.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type) VALUES (?,?,?,?,?)").run(id, P, f, n, "class")
   const rel = (id: string, src: string, tgt: string, type: string, md: string) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)").run(id, P, src, tgt, type, 1, 0, md)
+    db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)").run(id, P, src, tgt, type, 1, 0, md)
   // ARM 1 — contradiction: imports lenientFormat from Strings, bound to Platform. MUST WITHDRAW.
   rel("r_contradiction", "s_lenient_platform", "s_lenient_platform", "calls",
       JSON.stringify({ importedFrom: "com.google.common.base.Strings.lenientFormat" }))
@@ -110,7 +110,7 @@ function mkdb(): any {
     .run("s_child_go", P, "f_child", "go", "method", "s_child")
   db.prepare("UPDATE brain_symbol SET super_types = ? WHERE id = ?").run('["Base"]', "s_child")
   const unboundOv = (id: string, dt: string) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+    db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
       .run(id, P, "s_child_go", null, "overrides", 1, 0,
            JSON.stringify({ declaringType: dt, bindingPolicy: "refused-override-self-edge" }))
   unboundOv("r_rebind_ok", "Base")
@@ -175,7 +175,7 @@ async function main() {
   single.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT);
-    CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT, target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, metadata TEXT);
+    CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT, target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const S1=(i:string,p:string,lang:string)=>single.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(i,"p",p,lang)
   const S2=(i:string,f:string,n:string)=>single.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type) VALUES (?,?,?,?,?)").run(i,"p",f,n,"class")
@@ -185,7 +185,7 @@ async function main() {
   S2("s1a","f1a","Main")   // the REAL target, in app/
   S2("s1b","f1b","Main")   // a same-FQN declaration in android/ -> local twin, so a path-prefix
                            // rule finds evidence and wrongly withdraws the row below
-  single.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)").run("r1","p","s1b","s1a","calls",1,1,"{}")
+  single.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)").run("r1","p","s1b","s1a","calls",1,1,"{}")
   const gSingle = mod.applyJavaCrossReactorRefusal(single, "p")
   if (gSingle.withdrawn !== 0) bad.push(`ARM 8c: a single-reactor project withdrew ${gSingle.withdrawn} rows (must be inert)`)
 
