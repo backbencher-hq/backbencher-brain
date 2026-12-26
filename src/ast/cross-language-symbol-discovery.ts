@@ -1662,15 +1662,50 @@ export namespace CrossLanguageSymbolDiscovery {
 
       // ============ JAVA PATTERNS ============
 
-      // Spring Boot patterns
-      if (patternStr.includes("@RestController|@RequestMapping|@\\(Get|Post|Put|Delete|Patch\\)Mapping")) {
-        const method = match[1] ? match[1].replace("Mapping", "").toUpperCase() : "GET"
-        const path = match[2] || match[3] || "/"
+      // Spring Boot patterns (JAVA-R-B-015, review 2026-12-26): the dispatch used
+      // `.includes()` on the pattern SOURCE with a literal that no real pattern contains
+      // (`@RestController|@RequestMapping|@\(Get|Post|...\)Mapping`), so every Java
+      // endpoint match returned null. The tests below name the actual markers each family
+      // carries in its source.
+      const isSpringSource =
+        patternStr.includes("@RequestMapping") ||
+        patternStr.includes("@RestController") ||
+        patternStr.includes("Mapping\\s*\\(")
+      if (isSpringSource) {
+        // Group layouts differ per Spring pattern:
+        //   composed  @RestController...@RequestMapping(base)...@(Get|Post..)Mapping(path) -> [1]=base [2]=verb [3]=path
+        //   direct    @(Get|Post|..)Mapping(path)                    -> [1]=verb [2]=path
+        //   value=    @(Get|Post|..)Mapping(value=path)              -> [1]=verb [2]=path
+        //   reqMethod @RequestMapping(value=path, method=GET)        -> [1]=path [2]=verb
+        //   class     @Controller...@RequestMapping(path)            -> [1]=path
+        const hasComposed = patternStr.includes("@RestController") && patternStr.includes("@RequestMapping") && patternStr.includes("Mapping\\s*\\(")
+        const hasValueMethod = patternStr.includes("value\\s*=") && patternStr.includes("RequestMethod")
+        const hasRequestMappingWithBase = patternStr.includes("@RequestMapping")
+        let path = "/"
+        let method = "GET"
+        if (hasComposed) {
+          const base = String(match[1] ?? "").replace(/\/$/, "")
+          const verb = String(match[2] ?? "GET")
+          const sub = String(match[3] ?? "").replace(/^\//, "")
+          path = (base + "/" + sub).replace(/\/+/g, "/")
+          method = verb.toUpperCase()
+        } else if (hasValueMethod) {
+          path = String(match[1] ?? "/")
+          method = String(match[2] ?? "GET").toUpperCase()
+        } else if (hasRequestMappingWithBase && !patternStr.includes("@(Get|Post|Put|Delete|Patch)")) {
+          path = String(match[1] ?? match[2] ?? "/")
+        } else {
+          method = String(match[1] ?? "GET").replace("Mapping", "").toUpperCase()
+          path = String(match[2] ?? "/")
+        }
+        if (!path.startsWith("/")) path = "/" + path
         return { path, method, framework: "Spring Boot" }
       }
 
-      // JAX-RS patterns
-      if (patternStr.includes("@Path|@\\(GET|POST|PUT|DELETE|PATCH\\)")) {
+      // JAX-RS patterns: the source carries `@Path` and/or a bare verb annotation list.
+      const isJaxRsSource = patternStr.includes("@Path") ||
+        (patternStr.includes("@(") && (patternStr.includes("GET") || patternStr.includes("POST") || patternStr.includes("PUT")))
+      if (isJaxRsSource) {
         const method = match[2] || match[1] || "GET"
         const path = match[1] || match[2] || "/"
         return { path, method: method.toUpperCase(), framework: "JAX-RS" }
