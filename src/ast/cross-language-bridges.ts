@@ -1786,6 +1786,45 @@ function deriveHttpContract(
     if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
     const text = fileTextOf(f)
     if (!text) continue
+    // REVIEW 2026-12-26 (PY-B-006): Python blueprint / APIRouter PREFIX composition.
+    // `bp = Blueprint("x", __name__, url_prefix="/api")` or `router = APIRouter(prefix="/v1")`
+    // contribute a prefix to every `@bp.route("/users")` / `@router.get("/items")` in the
+    // file, exactly as ASP.NET's class-level `[Route]` composes onto the action's template.
+    // Without this the definition registered `/users` while clients request `/api/users`,
+    // so neither side ever paired. The generic ROUTE_DEFINITIONS pass below would add the
+    // UNPREFIXED route for the same decorator, so Python files are handled entirely here.
+    if (famLang === "python") {
+      const prefixes = new Map<string, string>()
+      const pRe = /(?:^|\n)\s*(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s*=\s*(?:Blueprint|APIRouter)\s*\([^\n]*?(?:url_prefix|prefix)\s*=\s*["'`]([^"'`\n]{0,120})["'`]/g
+      let pm: RegExpExecArray | null
+      while ((pm = pRe.exec(text))) {
+        if (pm[1]) prefixes.set(pm[1], pm[2] ?? "")
+      }
+      const PY_ROUTE_RECEIVERS = new Set(["app", "bp", "router", "blueprint"])
+      const dRe = /@\s*([A-Za-z_]\w*)\.(?:get|post|put|patch|delete|route)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/g
+      let dm: RegExpExecArray | null
+      while ((dm = dRe.exec(text))) {
+        const recv = dm[1] ?? ""
+        // Only a receiver this rule knows — the four names the generic table accepted, or
+        // one that declares a url_prefix/prefix above. An arbitrary `@x.route(...)` is not
+        // provably a web route.
+        if (!prefixes.has(recv) && !PY_ROUTE_RECEIVERS.has(recv)) continue
+        const rawPath = dm[2] ?? ""
+        const prefix = prefixes.get(recv) ?? ""
+        const fullRaw = prefix ? `${prefix.replace(/\/+$/, "")}/${rawPath.replace(/^\/+/, "")}` : rawPath
+        const path = normalizeRoutePath(fullRaw, language)
+        if (!path) continue
+        const handler = handlerForMatch(f.id, text, dm.index, dm[0], language)
+        const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+        const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+        const key = `${f.id}|${path}|${symbolId}`
+        if (defDedup.has(key)) continue
+        defDedup.add(key)
+        if (!defs.has(path)) defs.set(path, [])
+        defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+      }
+      continue
+    }
     for (const def of ROUTE_DEFINITIONS) {
       if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
       const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
