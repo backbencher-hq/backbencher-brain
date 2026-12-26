@@ -35,7 +35,7 @@
 // is worse than none.
 // The emission table, confidence tiers and every count live in docs/analyzers/javascript.md.
 // Where its scripts and validations live: script/m14/spec/javascript-completeness.json
-// (ontology ledger), validation/m14/fixtures/javascript/** (83 fixtures + expectations,
+// (ontology ledger), validation/m14/fixtures/javascript/** (110 fixtures + expectations,
 // run by script/m14/run-fixtures.ts --lang javascript), validation/m14/verification/
 // JAVASCRIPT-STATE.md, JAVASCRIPT-RESIDUAL.md and JAVASCRIPT-RESOLUTION-CLASSIFICATION.md,
 // and the gates
