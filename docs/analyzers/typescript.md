@@ -336,8 +336,8 @@ measurement and is cited as such.
   nameable root / W1 file binds but no stated type / W2 project declares / W3 declares nowhere) and
   its falsifier are in the D7 ledger page.
 - **Compile-backed verification**: 16 `verify-typescript-*.mts` gates pass (52 sites / 25 runtime
-  scenarios on container writes alone, `tsc` 5.9.3), plus the four alias-gate typechecks; 123
-  TypeScript fixtures pass / 0 fail; the TSX probe covers 3 fixtures with controls fired
+  scenarios on container writes alone, `tsc` 5.9.3), plus the four alias-gate typechecks; 130
+  TypeScript fixtures pass / 0 fail (2026-12-26); the TSX probe covers 3 fixtures with controls fired
   (`tsx-renders` 12/12, `decorator-emission` 7/7, `renders-imported-binding` 3/3).
 
 ## Known limitations of the edges this analyzer emits
