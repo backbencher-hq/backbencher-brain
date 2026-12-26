@@ -16174,6 +16174,34 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
     }
+
+    // ── JAVA GUARDS ON THE BOUNDED PATH (JAVA-R-B-005, review 2026-12-26) ────────────────
+    //
+    // The full pass runs nine `applyJava*` arms; the `--changed` arm ran NONE, so an
+    // incremental refresh left stale Java bindings and refusals untouched until a full
+    // re-post. The arms are idempotent and project-scoped (they select by
+    // `target_symbol_id IS NOT NULL` and policy), so they are safe to run here; the
+    // java-existence probe keeps a non-Java project from paying for them. Order is the full
+    // pass's own order (`:13785-14098`).
+    try {
+      const hasJava = rawDb
+        .prepare(`SELECT 1 AS x FROM brain_file WHERE project_id = ? AND language = 'java' LIMIT 1`)
+        .get(projectId)
+      if (hasJava) {
+        applyJavaSuperSelfBindingRefusal(rawDb as any, projectId)
+        applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
+        applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
+        applyJavaCrossReactorRefusal(rawDb as any, projectId)
+        applyJavaOverrideDeclaringTypeRebind(rawDb as any, projectId)
+        applyJavaStaticReceiverRebind(rawDb as any, projectId)
+        applyJavaUntypedReceiverRefusal(rawDb as any, projectId)
+        applyJavaStaticCrossFileReceiverRebind(rawDb as any, projectId)
+        applyJavaFieldVsMethodRebind(rawDb as any, projectId)
+        applyJavaExternalDeclaration(rawDb as any, projectId)
+      }
+    } catch (e: any) {
+      log.warn("bounded java guard passes failed", { error: e?.message })
+    }
     // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
     // this file records: a resolver wired to one index path is a correct answer nobody reaches.
     // Here it is LAST in the relation phase, after the gates above and after the bounded
