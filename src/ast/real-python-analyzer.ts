@@ -2270,7 +2270,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         baseClasses.push(baseLeaf)
         const baseWritten = this.baseClassWritten(arg)
         if (baseWritten) baseClassesWritten.push(baseWritten)
-        if (baseLeaf === "Enum") isEnum = true
+        // REVIEW 2026-12-26 (PY-R-021 / PASS-A PY-A-015): the ENUM bases python's own
+        // `enum` module declares — `IntEnum`, `StrEnum`, `Flag`, `IntFlag` (and the
+        // legacy `Enum` subclasses aliases `Bytes[]`? no) — are enums too. The lane
+        // recognised only the exact leaf `Enum`, so `class Code(IntEnum)` published a
+        // plain `class` whose members were `property` symbols instead of an `enum` with
+        // `enum_member` children. The set is the module's own base classes, not a
+        // spelling guess: every one of these is `enum`'s documented `Enum` subclass.
+        if (
+          baseLeaf === "Enum" ||
+          baseLeaf === "IntEnum" ||
+          baseLeaf === "StrEnum" ||
+          baseLeaf === "Flag" ||
+          baseLeaf === "IntFlag" ||
+          baseLeaf === "ReprEnum"
+        ) {
+          isEnum = true
+        }
         // Name-collision suppression (#299): `class _X(_X):` (the real
         // IpythonMagic.py PGO shadowing idiom) rebinds the name — the inner
         // class is NOT the outer one, so a same-name extends edge is a
