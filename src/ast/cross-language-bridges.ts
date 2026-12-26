@@ -1050,9 +1050,21 @@ function clientRequestLiterals(body: string): string[] {
         }
       }
       if (literal !== null) {
-        const knownReceiver = receiver === "superagent" || receiver === "request" || receiver === "http" || receiver === "axios" || receiver === "views"
+        const knownReceiver =
+          receiver === "superagent" ||
+          receiver === "request" ||
+          receiver === "http" ||
+          receiver === "axios" ||
+          receiver === "views" ||
+          receiver.endsWith("api") ||
+          receiver.endsWith("client") ||
+          receiver.endsWith("service")
         const looksLikeUrl = literal.includes("://") || literal.includes("${")
-        if (knownReceiver || looksLikeUrl) out.push(literal)
+        // A base-URL client call (`tasksApi.get(BASE + '/tasks/run')`) extracts the literal
+        // `/tasks/run` with a receiver ending in `api`/`client`/`service`; accept a leading-slash
+        // path for those receivers too, not only absolute/template URLs.
+        const clientPath = literal.startsWith("/") && (receiver.endsWith("api") || receiver.endsWith("client") || receiver.endsWith("service"))
+        if (knownReceiver || looksLikeUrl || clientPath) out.push(literal)
       }
       at = body.indexOf(verb, at + verb.length)
     }
