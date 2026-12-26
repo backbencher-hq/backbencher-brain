@@ -939,13 +939,28 @@ export function resolveImportBoundTargets(
     const allRows = db.prepare(
       `SELECT r.id AS id, r.relationship_type AS type, r.target_external AS target_external,
               r.target_symbol_id AS currentTarget, r.metadata AS md,
-              COALESCE(sf.id, sfx.id) AS sourceFileId, ss.parameters AS sourceParams
+              COALESCE(sf.id, sfx.id, sfx2.id) AS sourceFileId, ss.parameters AS sourceParams
          FROM brain_relationship r
          LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          LEFT JOIN brain_file sf ON sf.id = ss.file_id
          LEFT JOIN brain_file sfx ON sfx.id = (
                SELECT id FROM brain_file WHERE relative_path = r.source_external LIMIT 1
              )
+         -- FILE-LEVEL ROW ANCHOR: a row whose source is a FILE (not a symbol) carries its own
+         -- file in the id — \`:rel:file:<path>:<name>:<type>:<line>\` — and its \`source_external\`
+         -- holds the module name (JS: \`main\`, not \`main.js\`), so neither \`sf\` nor \`sfx\` answers.
+         -- Without this join EVERY module-level JS call row (source_symbol_id NULL) reached
+         -- \`planBindingResolutions\` with \`sourceFileId = null\` and was skipped before any
+         -- import route could run — so \`Def()\` (default import) and \`u()\` (aliased named import)
+         -- at top level stayed unresolved while the same call inside a function resolved.
+         LEFT JOIN brain_file sfx2 ON sfx2.id = CASE
+               WHEN instr(r.id, ':rel:file:') > 0 THEN (
+                 SELECT id FROM brain_file
+                  WHERE relative_path =
+                    substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:'),
+                           instr(substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:')), ':') - 1)
+                  LIMIT 1)
+               END
         WHERE r.project_id = ?
           AND r.target_external IS NOT NULL
           AND instr(r.target_external, ':') = 0
