@@ -342,7 +342,7 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
 
     // ── MECHANISM 3: ffi ──────────────────────────────────────────────────────
     try {
-      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge)
+      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge, idByPath, repByFile)
     } catch (err: any) {
       unavailableReasons.ffi = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -888,6 +888,8 @@ function deriveFfi(
   projectId: string,
   files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
   addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  idByPath: Map<string, string>,
+  repByFile: Map<string, string>,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
@@ -926,7 +928,9 @@ function deriveFfi(
       break
     }
   }
-  if (declarations.length === 0) return 0
+  // NO EARLY RETURN FOR AN EMPTY source_text POPULATION: the NAPI/`.node` arm below joins on the
+  // require path (the TS constant that holds it stores no source_text body), so it must run even
+  // when no source_text declaration was found.
 
   // The far side, per name, restricted to a language that can host a real definition.
   const byName = new Map<string, Array<{ id: string; fileId: string; language: string }>>()
@@ -965,10 +969,82 @@ function deriveFfi(
       targetSymbolId: target.id,
     })
   }
+  // ── NAPI / `.node` BINARY ARM (TS-R-041) ────────────────────────────────────────────────
+  //
+  // `const addon = require('./addon.node')` is stored as a file-level `imports` row whose
+  // metadata.module ends in `.node`; the TS constant symbol stores NO source_text body
+  // (SNIPPET_KINDS excludes constant/variable), so the source_text population above can never
+  // see it. A `.node` binary is not an indexed language, so the sound join is the REQUIRE PATH:
+  // the specifier's stem names the native addon, and a native-language source file
+  // (c/cpp/rust/...) with that stem beside the requiring file is the counterpart. Only a UNIQUE
+  // same-stem native file is accepted — ambiguity is refused rather than guessed.
+  let nodeAddonExamined = 0
+  try {
+    const nodeRows = rawDb
+      .prepare(
+        `SELECT r.source_external AS sourceExternal, r.metadata AS metadata
+           FROM brain_relationship r
+          WHERE r.project_id = ?
+            AND r.relationship_type = 'imports'
+            AND r.metadata IS NOT NULL
+            AND r.metadata LIKE '%.node%'`,
+      )
+      .all(projectId) as Array<{ sourceExternal: string | null; metadata: string }>
+    // Native-lang files by stem, and by stem beside the requiring directory.
+    const nativeByStem = new Map<string, Array<{ id: string; dir: string }>>()
+    for (const f of files) {
+      if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
+      const base = f.relative_path.slice(f.relative_path.lastIndexOf("/") + 1)
+      const dot = base.lastIndexOf(".")
+      const stem = (dot > 0 ? base.slice(0, dot) : base).toLowerCase()
+      const dir = f.relative_path.includes("/") ? f.relative_path.slice(0, f.relative_path.lastIndexOf("/")) : ""
+      if (!nativeByStem.has(stem)) nativeByStem.set(stem, [])
+      nativeByStem.get(stem)!.push({ id: f.id, dir })
+    }
+    if (nativeByStem.size > 0) {
+      const seen = new Set<string>()
+      for (const row of nodeRows) {
+        let module = ""
+        try {
+          const md = JSON.parse(String(row.metadata ?? "{}"))
+          if (md && typeof md === "object" && typeof (md as any).module === "string") module = (md as any).module
+        } catch { continue }
+        if (!module.endsWith(".node")) continue
+        const sourcePath = String(row.sourceExternal ?? "")
+        if (!sourcePath) continue
+        const sourceFileId = idByPath.get(sourcePath)
+        if (!sourceFileId) continue
+        const sourceRep = repByFile.get(sourceFileId)
+        if (!sourceRep) continue
+        const base = module.slice(module.lastIndexOf("/") + 1)
+        const stem = (base.endsWith(".node") ? base.slice(0, base.length - ".node".length) : base).toLowerCase()
+        if (!stem) continue
+        nodeAddonExamined++
+        const sourceDir = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : ""
+        const cands = nativeByStem.get(stem) ?? []
+        const sameDir = cands.filter((c) => c.dir === sourceDir)
+        const pool = sameDir.length > 0 ? sameDir : cands
+        if (pool.length !== 1) continue // absent or ambiguous: declined, not guessed
+        const target = pool[0]!
+        const key = `${sourceRep}|${target.id}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        addBridge("ffi", sourceRep, target.id, 0.8, {
+          nodeAddonBinary: module,
+          resolvedBy: sameDir.length > 0 ? "same-directory-stem" : "unique-stem",
+          nativeLanguage: langById.get(target.id) ?? "",
+        })
+      }
+    }
+  } catch {
+    // A store without the imports metadata declines cleanly; the source_text population above
+    // still reports its own examined count.
+  }
+
   // The EXAMINED population: declared foreign boundaries found in the project. A non-zero
   // examined beside a zero output means the declarations exist and every one of them names
   // a far-side symbol that is absent or ambiguous — not "this project declares no FFI".
-  return declarations.length
+  return declarations.length + nodeAddonExamined
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

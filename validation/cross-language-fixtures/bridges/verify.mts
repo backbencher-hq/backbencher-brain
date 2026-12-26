@@ -217,6 +217,11 @@ const main = async (): Promise<void> => {
       JSON.stringify(rowsOf("ffi").map((r) => [r.sourceFile, r.targetFile])),
     )
     check(
+      "ffi links a NAPI `.node` require to the native source whose stem matches the specifier (TS-R-041)",
+      hasPair("ffi", "native/addon.ts", "native/addon.c"),
+      JSON.stringify(rowsOf("ffi").map((r) => [r.sourceFile, r.targetFile])),
+    )
+    check(
       "http-contract links the caller to the file DEFINING the route it requests",
       rowsOf("http-contract").some((r) => r.targetFile === "api/Endpoints.cs" && r.sourceFile === "api/client.py"),
       JSON.stringify(rowsOf("http-contract").map((r) => [r.sourceFile, r.targetFile, r.meta?.bridgeEvidence?.routePath])),
