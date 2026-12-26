@@ -343,18 +343,33 @@ export namespace CrossLanguageRelationshipMapper {
         /aiohttp\.client\.(get|post|put|delete|patch)\s*\(\s*['"`]([^'"`]+)['"`]/g,
       ]
 
-      // Apply patterns
-      for (const pattern of requestsPatterns) {
-        const matches = result.symbols.flatMap(
-          (symbol) => symbol.qualified_calls?.filter((call) => pattern.test(call)) || [],
-        )
+      // REVIEW 2026-12-26 (PY-B-009): the Python analyzer never publishes
+      // `symbol.qualified_calls`, so filtering it here always yielded an empty list. Read
+      // the real call sites from the file content when no qualified_calls are present
+      // (the same raw-content channel the endpoint discovery uses), keeping the
+      // qualified_calls route for any caller that does populate it.
+      const content = result.rawContent ?? ""
+      const sources: string[] = []
+      for (const symbol of result.symbols) {
+        for (const call of symbol.qualified_calls ?? []) sources.push(call)
+      }
+      if (sources.length === 0 && content.length > 0) {
+        // split into candidate statements matching a python HTTP client call
+        const lineRe = /(?:requests|httpx|aiohttp\s*\.\s*client)\.\s*(?:get|post|put|patch|delete)\s*\([^\n]{0,200}/g
+        let lm: RegExpExecArray | null
+        while ((lm = lineRe.exec(content))) sources.push(lm[0])
+      }
 
-        for (const match of matches) {
-          const url = this.extractURLFromCall(match)
+      for (const pattern of requestsPatterns) {
+        for (const source of sources) {
+          pattern.lastIndex = 0
+          const match = pattern.exec(source)
+          if (!match) continue
+          const url = match[2] ?? ""
           const targetEndpoint = this.findMatchingEndpoint(url)
 
           if (targetEndpoint) {
-            relationships.push(this.createAPICallRelationship(filePath, "python", targetEndpoint, match))
+            relationships.push(this.createAPICallRelationship(filePath, "python", targetEndpoint, match[0]))
           }
         }
       }
