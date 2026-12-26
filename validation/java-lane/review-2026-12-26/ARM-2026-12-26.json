@@ -1,0 +1,79 @@
+{
+  "arm": "BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+  "date": "2026-12-26",
+  "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+  "totals": {
+    "edges": 1541409,
+    "resolved": 663130,
+    "collRes": 108446,
+    "ambiguous": 166185,
+    "ambKind": 90135,
+    "unresolved": 143817,
+    "extOK": 565377,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 2900,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+  },
+  "byKind": {
+    "calls": {
+      "edges": 356653,
+      "resolved": 143179
+    },
+    "uses": {
+      "edges": 98888,
+      "resolved": 73240
+    },
+    "contains": {
+      "edges": 160970,
+      "resolved": 160970
+    },
+    "imports": {
+      "edges": 209100,
+      "resolved": 90709
+    },
+    "references": {
+      "edges": 554563,
+      "resolved": 134877
+    },
+    "exports": {
+      "edges": 10762,
+      "resolved": 10745
+    },
+    "extends": {
+      "edges": 6863,
+      "resolved": 2350
+    },
+    "implements": {
+      "edges": 5260,
+      "resolved": 3913
+    },
+    "overrides": {
+      "edges": 34088,
+      "resolved": 34088
+    },
+    "instantiates": {
+      "edges": 41811,
+      "resolved": 7413
+    },
+    "decorates": {
+      "edges": 62451,
+      "resolved": 1646
+    },
+    "renders": {
+      "edges": 0,
+      "resolved": 0
+    },
+    "mixes_in": {
+      "edges": 0,
+      "resolved": 0
+    },
+    "part_of": {
+      "edges": 0,
+      "resolved": 0
+    }
+  },
+  "note": "post-fix arm: A-001..A-011, B-001..B-014/B-017..B-019 fixes plus Java decorates emission (62,451 edges). residual 166185+143817=310002. Split: validation/java-lane/review-2026-12-26/arm-decorates.split.json"
+}
