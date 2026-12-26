@@ -1,6 +1,30 @@
 // Cross-Language Symbol Discovery Engine
 // Discovers and correlates symbols across ALL 26 languages
 // NO STONE LEFT UNTURNED - Every API, service, model, config is traced!
+//
+// ── REACHABILITY (measured 2026-12-26, JA-B07) ───────────────────────────────
+//
+// This engine is reachable ONLY from `CrossLanguageIntelligence.analyzePolyglotProject`
+// (in-memory), which takes a `Map<path, ParseResult>` of the files it scans. **Nothing on the
+// `bb index` path calls it**: `grep -rn "analyzePolyglotProject(" src script` finds zero
+// callers outside `cross-language-intelligence.ts`, and the DB entry
+// `analyzePolyglotProjectFromDB` reconstructs symbols/relationships and calls NEITHER this
+// scanner NOR the relationship mapper (`cross-language-intelligence.ts:430-704` has no
+// `discoverCrossLanguageSymbols` reference). So the Express/Fastify/NestJS/Koa/Hapi/Next
+// endpoint regexes BELOW never fire during an index.
+//
+// WHY IT IS NOT WIRED (the decision is refused-by-evidence, not pending): the post-processing
+// phase receives only a projectId and a DB handle — the parse results (`rawContent`, `ast`,
+// `symbols`) are streamed through `storeResults`' batches and dropped, so a post hook would
+// have to re-read every file from disk; and the only persistence path
+// (`CrossLanguageIntelligencePersister.persistToDatabase`) would CLOBBER the evidence pass's
+// `is_cross_language`/`bridge_mechanism` columns — measured on a store copy at
+// `validation/m14/results/archive/cross-language-wiring.json` (persister UPDATEd all 18
+// evidenced pairs, dropped `xlDerived`/`evidenceClass`, rewrote confidence, and errored on
+// 215,526 symbols). The stored-route answer for http contracts is `cross-language-bridges.ts`
+// `deriveHttpContract` (what the indexer runs). Wiring this scanner would need a new pipeline
+// phase AND a writer that does not touch the evidence columns; neither exists, so this stays
+// an analysis-only API.
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"

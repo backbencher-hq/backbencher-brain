@@ -935,7 +935,7 @@ const FILE_LEVEL_SOURCE = "(file)"
  * in parallel-indexer) plus `metadata.ownerEvidence`.
  *
  * JavaScript has no type syntax, so an owner may only be recorded from a form that genuinely
- * states the type. The evidence vocabulary (seven forms; the four original plus three added
+ * states the type. The evidence vocabulary (eight forms; the four original plus four added
  * 2026-12):
  *
  *   new         `const c = new Widget()`                    — the initialiser
@@ -947,6 +947,8 @@ const FILE_LEVEL_SOURCE = "(file)"
  *   this-alias  `const self = this` (directly in a method/static block, or in an arrow/class-field
  *               arrow that preserves `this`) — the alias has the enclosing class's instance type
  *   cast        `/** @type {Widget} *\/ (x)` — a JSDoc cast states the type explicitly
+ *   factory-return `const a = makeThing()` where the SAME-FILE program-scope factory's body is
+ *               ONE `return new Widget()` — the returned type is stated by the syntax (JA-029)
  *
  * A wrong owner is worse than none: the store WITHDRAWS the name binding for an owner-carrying
  * row and then declines when the owner does not identify exactly one class-like symbol, so every
@@ -1199,7 +1201,7 @@ type BindingModel = {
    */
   multiScopeNames: Set<string>
 }
-type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast"
+type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast" | "factory-return"
 
 export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   /**
@@ -3425,6 +3427,201 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const recordField = (node: Node, field: string, type: string, evidence: ReceiverEvidence): void => {
       record(fieldTypes, fieldKey(fieldOwnerAt(node), field, isStaticSiteAt(node)), type, evidence)
     }
+    /**
+     * CALL-RESULT RECEIVER TYPING — the SAME-FILE FACTORY that returns `new X()` (JA-029,
+     * 2026-12-26).
+     *
+     * A call result is otherwise untyped: `const a = makeThing(); a.go()` recorded no owner and
+     * the store withdrew it. But when `makeThing` is declared IN THIS FILE and its body is ONE
+     * `return new X()` (or `return new ns.X()`), the returned type is stated by the syntax, not
+     * guessed from a name. The rule is deliberately narrow — the map is built from what THIS FILE
+     * says alone, and every refusal costs recall, never a wrong edge:
+     *
+     *   · a `function_declaration`, a `const`-bound `function_expression`/`arrow_function`/
+     *     `generator_function`, or an OBJECT-LITERAL method (`maker.create()`) — the three
+     *     forms the task names. A class method is NOT included: `new C().build()` is already
+     *     typed at the receiver, and a static/instance method's return is not a standalone factory
+     *     name.
+     *   · the body must have EXACTLY ONE `return` statement, and that return's argument must be
+     *     a direct `new_expression` (constructor leaf only, never a call/member chain). Two
+     *     returns (even two identical ones), a return of a local/call, an implicit `undefined`
+     *     arrow expression body with no `new`, or `return new X().build()` are all REFUSED:
+     *     "unique evidence or nothing".
+     *   · the call must be the WHOLE value of the declarator — `const a = makeThing()` — never
+     *     `makeThing().go()`, `await makeThing()`, a callback, or a member call (`const a =
+     *     factory.makeThing()` is not the direct factory form the map keys on).
+     *   · the factory name must be UNIQUE in the file (a second declaration of the same name in
+     *     another scope would make the map a guess). Only same-file declarations seed the map:
+     *     a name this file does not declare returns undefined and the receiver stays withdrawn.
+     */
+    const factoryReturnType = new Map<string, string>()
+    {
+      const factorySites = new Map<string, Array<{ body: Node | null; singleNew: string | null }>>()
+      const recordFactory = (name: string, body: Node | null): void => {
+        if (!name || !body) return
+        // EXACTLY ONE `return` statement in the body — any second `return` (or a nested
+        // function's return, which is not the factory's own) makes the return type non-unique.
+        const returns: Node[] = []
+        const st: Node[] = [body]
+        while (st.length > 0) {
+          const n = st.pop()!
+          if (n.type === "function_declaration" || n.type === "function_expression" ||
+              n.type === "arrow_function" || n.type === "method_definition" ||
+              n.type === "generator_function_declaration" || n.type === "generator_function") {
+            // a NESTED function's own `return` is not the factory's — do not descend into it
+            // (the body root itself was pushed as `body`, so skip only STRICT descendants).
+            if (n !== body) continue
+          }
+          if (n.type === "return_statement") returns.push(n)
+          for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
+        }
+        let singleNew: string | null = null
+        // A `new` whose constructor is `this.Something` is DYNAMIC (the constructor is a property
+        // of the receiver, not a name the file states), so the constructor-leaf reader would
+        // publish a property name that a class need not declare at all — refused here, the same
+        // way the call-site `new` arm refuses non-named constructors.
+        const staticNewLeaf = (arg: Node | null | undefined): string | null => {
+          if (!arg || arg.type !== "new_expression") return null
+          const ctor = arg.childForFieldName("constructor") ?? arg.namedChild(0)
+          if (ctor?.type === "member_expression") {
+            const rootObj = ctor.childForFieldName("object")
+            if (rootObj?.type === "this" || rootObj?.type === "super") return null
+          }
+          return newCtorLeaf(arg)
+        }
+        if (returns.length === 1) {
+          singleNew = staticNewLeaf(returns[0]!.namedChild(0))
+        } else if (returns.length === 0) {
+          // CONCISE ARROW `const makeArrow = () => new Thing()` — the arrow's BODY FIELD IS the
+          // constructed expression (the block form is a `statement_block`, which never yields a
+          // `new_expression` here); `returns` is empty because there is no `return` keyword.
+          singleNew = staticNewLeaf(body.type === "new_expression" ? body : null)
+        }
+        const prev = factorySites.get(name)
+        if (prev) prev.push({ body, singleNew })
+        else factorySites.set(name, [{ body, singleNew }])
+      }
+      // the body of a function-valued expression: the `statement_block` itself, or the
+      // expression itself for a concise arrow `() => new X()`.
+      const bodyOf = (fn: Node): Node | null => {
+        const body = fn.childForFieldName("body")
+        return body ?? null
+      }
+      // A factory is eligible only when it is declared at PROGRAM scope — a same-name local
+      // declaration inside another function, or a name that an `import`/`require` also binds,
+      // would make the name-keyed map a guess for a call site that resolves to the other binding.
+      // Walk up through the transparent export wrapper, then require `program`.
+      const atProgramScope = (n: Node): boolean => {
+        let p: Node | null = n
+        while (p && p.parent) {
+          const parentType = p.parent.type
+          if (parentType === "program") return true
+          // only transparent wrappers: an export statement, a declarator/declaration, or the
+          // object literal a method/pair belongs to. Any function/block/class boundary means this
+          // factory is NOT at program scope.
+          if (parentType === "export_statement" || parentType === "lexical_declaration" ||
+              parentType === "variable_declaration" || parentType === "variable_declarator" ||
+              parentType === "object" || parentType === "parenthesized_expression") {
+            p = p.parent
+            continue
+          }
+          return false
+        }
+        return false
+      }
+      const scan = (n: Node): void => {
+        if (n.type === "function_declaration" || n.type === "generator_function_declaration") {
+          // `function makeThing() {}` (and `async function` — an async factory returns a Promise,
+          // NOT the Thing, so it is refused: the returned value is not the new expression).
+          const nm = n.childForFieldName("name")?.text
+          if (nm && !this.hasToken(n, "async") && atProgramScope(n)) {
+            recordFactory(nm, n.childForFieldName("body"))
+          }
+        } else if (n.type === "variable_declarator") {
+          const nm = n.childForFieldName("name")
+          const value = n.childForFieldName("value")
+          if (nm && nm.type === "identifier" && value && atProgramScope(n) &&
+              (value.type === "arrow_function" || value.type === "function_expression" ||
+               value.type === "generator_function")) {
+            // an async / generator factory returns a Promise/iterator, not the constructed value
+            if (!this.hasToken(value, "async") && value.type !== "generator_function") {
+              recordFactory(nm.text, bodyOf(value))
+            }
+          }
+        } else if (n.type === "pair") {
+          // OBJECT-LITERAL method or function property: `const maker = { create() { return new
+          // Thing() } }` / `{ create: () => new Thing() }`, when the literal is bound at program
+          // scope (`const maker = {...}`). Keyed by the key name; `maker.create()` is resolved via
+          // the property key, which is what the task asks for.
+          const key = n.childForFieldName("key")
+          const value = n.childForFieldName("value")
+          const obj = n.parent
+          if (key && (key.type === "property_identifier" || key.type === "identifier") &&
+              value && (value.type === "function_expression" || value.type === "arrow_function" ||
+                        value.type === "method_definition") &&
+              obj?.type === "object" && atProgramScope(obj)) {
+            if (!this.hasToken(value, "async")) recordFactory(key.text, bodyOf(value))
+          }
+        } else if (n.type === "method_definition" && n.parent?.type === "object") {
+          // object-literal shorthand method: `{ create() { return new Thing() } }`
+          const nm = publishedMemberName(n)
+          const obj = n.parent
+          if (nm && !this.hasToken(n, "async") && obj?.type === "object" && atProgramScope(obj)) {
+            recordFactory(nm, n.childForFieldName("body"))
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) scan(c) }
+      }
+      scan(root)
+      for (const [name, sites] of factorySites) {
+        // UNIQUE declaration and a unique `new X` across every declaration of that name: a name
+        // declared twice (two functions, or a function and an object method) is ambiguous, so it
+        // is refused rather than picking one.
+        if (sites.length !== 1) continue
+        const single = sites[0]!.singleNew
+        if (single !== null && single.length > 0) factoryReturnType.set(name, single)
+      }
+    }
+    /**
+     * THE RECEIVER TYPE A CALL-RESULT DECLARATOR STATES — `const a = factory()` where the
+     * factory's same-file body is one `return new X()`. `null` for every other shape, so the
+     * declarator falls through to the JSDoc arm (or stays untyped).
+     */
+    const factoryCallLeaf = (value: Node | null | undefined): string | null => {
+      if (!value || value.type !== "call_expression") return null
+      const fn = value.childForFieldName("function")
+      if (!fn) return null
+      if (fn.type === "identifier") {
+        // BARE CALL: only a PROGRAM-scope factory name can be keyed by the bare spelling — a
+        // local/parameter or an imported binding that happens to share the name resolves to a
+        // DIFFERENT declaration, so the module-scope map must not answer for it. The binding
+        // model is the proof: the name must resolve to the program scope (where the factory is
+        // declared) at this call site.
+        if (this.bindingModel && this.resolveBindingScope(this.bindingModel, fn.startIndex, fn.text)?.kind !== "program") {
+          return null
+        }
+        return factoryReturnType.get(fn.text) ?? null
+      }
+      if (fn.type === "member_expression") {
+        // `maker.create()` — the object literal must be the file's own program-scope binding and
+        // the call must be a DIRECT member call on that literal's name (`maker.create`), not a
+        // deeper chain (`a.b.create`) or a computed key. The map is keyed by the method name, so
+        // an `impl.create()` on an unrelated object would otherwise borrow the type; the receiver
+        // object's name must therefore be a program-scope binding declared in this file.
+        const obj = fn.childForFieldName("object")
+        const prop = fn.childForFieldName("property")
+        if (!obj || obj.type !== "identifier" || !prop) return null
+        if (this.bindingModel && this.resolveBindingScope(this.bindingModel, obj.startIndex, obj.text)?.kind !== "program") {
+          return null
+        }
+        // the object name must be a same-file binding of an object literal (the factory's holder)
+        if (!this.bindingModel || !this.bindingModel.scopes.some((sc) => sc.published && sc.names.has(obj.text))) {
+          return null
+        }
+        return factoryReturnType.get(prop.text) ?? null
+      }
+      return null
+    }
     const stack: Node[] = [root]
     while (stack.length) {
       const n = stack.pop()!
@@ -3435,8 +3632,15 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const ctor = newCtorLeaf(value)
           if (ctor !== null) recordLocal(nameNode, ctor, "new")
           else {
+            // JA-029: a direct call to a SAME-FILE factory whose body returns `new X()`. The
+            // JSDoc `@type` still wins when it states a type (that is the author's explicit
+            // statement); the factory rule only fills the gap where nothing was stated.
             const docType = jsdocTypeOf(n)
             if (docType !== null) recordLocal(nameNode, docType, "jsdoc")
+            else {
+              const factory = factoryCallLeaf(value)
+              if (factory !== null) recordLocal(nameNode, factory, "factory-return")
+            }
           }
         }
       } else if (n.type === "field_definition") {

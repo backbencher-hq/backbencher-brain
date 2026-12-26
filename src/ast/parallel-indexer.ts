@@ -14558,6 +14558,29 @@ export async function runPostProcessing(
       //
       // Scoped to the JavaScript/TypeScript languages: the index and planner read JS/TS import
       // shapes (namespace / default / require) and must not rewrite another lane's rows.
+      //
+      // ── THIS ORDER IS LOAD-BEARING: owner channel FIRST, binding-resolution SECOND (JA-B03) ──
+      //
+      // The owner channel runs inside `resolveRelationships` above (`claimOwnerCarryingTargets`
+      // at its two sites), BEFORE this block. Its FIRST statement is a set-based withdrawal of
+      // every row carrying `javascriptUnresolvedReceiver`/`typescriptUnresolvedReceiver`/
+      // `phpMemberReference` — and that withdrawal has NO `target_symbol_id` test, so it NULLs
+      // even a row that a previous pass had bound. Measured on a two-file fixture
+      // (`main.js` with `import * as ns from './lib.js'; ns.get(); ns.put()` + `f(obj){obj.get()}`),
+      // with the store reset and the two passes run in reverse:
+      //     binding-resolution FIRST → attached 3 (g, h, i → lib.js)
+      //     owner claim SECOND     → withdrew 3: h and i (namespace members) went back to NULL
+      //     final state: only `g` (bare `get()`) stayed bound
+      // In the shipped order the owner claim withdraws the unproven-receiver rows, and this block
+      // then rebinds the ones the IMPORT proves (`ns.get` → `lib.js:get`, `ns.put` → `lib.js:put`,
+      // basis `import-namespace`), while a member call whose receiver is NOT an import binding is
+      // refused by the planner's `if (receiver) continue` guard (binding-resolution.ts) and stays
+      // `withdrawn-unproven-receiver` — measured: `obj.get()` stays NULL, `ns.get()` resolves.
+      // A `--post` re-run on the same store is idempotent: the owner withdrawal NULLs h/i and this
+      // block re-attaches both (verified by a full `index --post` + read-back).
+      // DO NOT "fix" this by moving this block before the owner claim: that measured to LOSE the
+      // namespace-member bindings. (JA-B02, the member-call misbinding this ordering used to
+      // expose, was fixed in the planner by the receiver guard, not by reordering.)
       try {
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
