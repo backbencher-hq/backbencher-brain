@@ -1400,3 +1400,39 @@ A 300-file slice run correctly FAILS clause 3 — *"zero rulings over a 13,748-e
 … was measured over this run's population"*. That is the clause working, not a regression: the six
 causes are measured over `12394/12394` and cannot be claimed for a different population. A reader who
 re-runs this lane on a subset and sees clause 3 fail should read the population string, not the verdict.
+
+## Review round 2026-12-26 — fixes and corrected claims
+
+The full issue ledger (ids, evidence, states, fix commits) is
+`validation/javascript-lane/review-2026-12-26/JAVASCRIPT-LEDGER.md`; the two review-pass reports are
+`PASS-A-core.md` and `PASS-B-store-xl.md` in the same directory. What changed in behavior:
+
+- **ES5 constructor-function owners resolve.** `function Animal(){}` + `Animal.prototype.m = function(){}`
+  members are owned by `Animal` in the store now (the owner is derived from the analyzer's own
+  `contains` edge, because the symbol's `owner_symbol_id` is NULL when the function body span does not
+  cover the later prototype assignment); `this.m()` and `a.m()` in a `new Animal()` context bind
+  (`member-owner-resolution.ts`).
+- **File-level (module-scope) JS calls reach import binding.** `binding-resolution.ts` recovers the
+  source file from the row-id `:rel:file:<path>:` anchor when `source_symbol_id` is NULL and
+  `source_external` is the module NAME rather than a path — so top-level `Def()` (default import) and
+  aliased named-import calls resolve; a named default export (`export default function make(){}`) now
+  binds its same-file symbol through `metadata.localName` (`build-binding-index.ts`).
+- **Namespace chains resolve one level deeper.** `ns.obj.run()` resolves through the exported `obj`
+  and its member (`import-namespace-chain`).
+- **Receiver typing:** object-literal `this` no longer inherits the enclosing class (wrong owner before);
+  a lexically bound host-global name (`document` parameter, `const self = this`) is not classified as a
+  host global; JSDoc `@param {Type} name` types a direct identifier receiver; a class-expression
+  receiver uses its binding; class-expression fields key under the binding; `const self = this` works in
+  arrow functions and class-field arrows; `super` receiver rows remain withdrawn and are resolved by the
+  store's `super.` channel.
+- **Emission:** identifier reads inside JSX expressions (`title={label}`, `{value}`) are emitted again;
+  side-effect-only imports emit one file-level `imports` row; `export * as ns` emits an `exports` row;
+  destructured exports (`export const {a, b: c} = …`) emit their named rows; dynamic `import()` is
+  `isDefault: false`; aliased named imports keep the DECLARED name in the aggregate `imports[]` list;
+  a member call's leaf is never bound to an imported bare name (`calleeExpression` receiver guard in
+  both `binding-resolution` and the JS rebind passes).
+- **Cross-language routes:** middleware chains take the LAST handler; `router.route(p).get(h)`, Fastify
+  `route({url, handler})` and `app.use('/api', router)` prefixes link too; the request vocabulary adds
+  `got`, `ofetch`, `$fetch`, `superagent`, `request`, `window.location` (routes gate 22/22).
+- **Router-receiver & note:** `enclosingThisClass` stops at object-literal methods; a class expression
+  stops the walk at the class node (no outer-class owner leak).
