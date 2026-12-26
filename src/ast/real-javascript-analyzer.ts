@@ -3495,6 +3495,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   private enclosingThisClass(n: Node): string | null {
     let p: Node | null = n.parent
     while (p) {
+      // A method of an OBJECT LITERAL has `this` = the object, NOT the class that encloses the
+      // literal. The old walk stepped past that method_definition straight to the enclosing
+      // class_declaration, so `const api = { run() { this.value() } }` inside a class gave the
+      // CALL an owner of the class (measured: `calls run -> value owner:"C" ownerEvidence:"this"`),
+      // which made the store bind the object's member to the class's same-named member. Only a
+      // method whose parent is the class BODY inherits the class's `this`; any other
+      // method_definition (object literal) is dynamic `this` and ends the walk with null.
+      // (JA-A01, 2026-12-26)
+      if (p.type === "method_definition") {
+        const owner = p.parent
+        if (!owner || owner.type !== "class_body") return null
+      }
       // ONLY a class DECLARATION: it is the shape that publishes a class-like symbol for the
       // owner channel to bind inside. A class expression's class is not a symbol this family
       // publishes (JD4), so naming it here would hand the store an owner it cannot verify.
