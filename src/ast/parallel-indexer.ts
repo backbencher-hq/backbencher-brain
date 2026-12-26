@@ -7327,6 +7327,18 @@ const insertFile = rawDb.prepare(`
                      ? s.parameters.length
                      : undefined
                if (typeof sArity === "number" && !nameToSymbol.has(`${q}/${sArity}`)) nameToSymbol.set(`${q}/${sArity}`, s)
+               // JAVA-R-A-018 (review 2026-12-26): a Java method-sourced edge spells its
+               // source `Owner.method(paramType,...)` (the analyzer's `localOwnerPrefix` for
+               // endpoint/config/mapped_column edges). The leaf reduction turns that into
+               // `method(...)` which no symbol name carries, so the row persisted with
+               // source_symbol_id NULL. Register the SAME spelling as an alias, built from
+               // the analyzer's own signature rule (`param.type || "unknown"`, comma-joined).
+               // Inert for any lane that does not emit a signature-qualified source.
+               if ((sKind === "function" || sKind === "method") && Array.isArray(s.parameters)) {
+                 const sig = s.parameters.map((p: any) => String(p?.type ?? "unknown")).join(",")
+                 const sigKey = `${q}(${sig})`
+                 if (!nameToSymbol.has(sigKey)) nameToSymbol.set(sigKey, s)
+               }
              }
              const k = s.type || s.kind || "unknown"
              if (CONTAINER_TYPES_LOOKUP.has(k)) {
@@ -8422,7 +8434,13 @@ const insertFile = rawDb.prepare(`
                  if (/^[a-z][a-z0-9_.]*$/.test(name) && name.includes(".")) continue
                  if (sourceSymbol.type === "package" || sourceSymbol.kind === "package") continue
                }
-               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${sourceSymbol.startLine || 0}`
+               // JAVA-R-A-018 (review 2026-12-26): the analyzer's symbols can carry
+               // `range.startLine` without a top-level `startLine`; the id was built from
+               // `startLine || 0`, so a method-sourced edge resolved to a symbol id that
+               // did not exist (`getX:0`) and fell back to the enclosing class. Use the same
+               // accessor the symbol store uses (`startLine ?? range?.startLine ?? 0`).
+               const _srcLine = sourceSymbol.startLine ?? sourceSymbol.range?.startLine ?? 0
+               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${_srcLine}`
              } else {
                // Phase 4: No dummy symbols. Use source_external for relationships
                // where the source symbol isn't in the same file (top-level calls,
