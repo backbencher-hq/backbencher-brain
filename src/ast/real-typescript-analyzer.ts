@@ -2109,6 +2109,84 @@ function requireBindsDefault(call: Node): boolean {
 }
 
 /**
+ * The DESTRUCTURED names a `require("m")` call binds (TS-B2-007, round 2).
+ *
+ * `const { helper } = require("./lib")` binds `helper` to the module's `helper`, and
+ * `const { helper: h } = require("./lib")` binds the LOCAL name `h` to the module's `helper`.
+ * The require edge is a whole-module dependency (`<leaf>\0<m>:*`, localBinding), so the publisher
+ * had no item list to read: `metadata.importedBindings` came out `[]` and no store pass could bind
+ * the calls. This reads the declarator's object_pattern directly:
+ *   shorthand `{ helper }`      -> item "helper", local "helper"
+ *   pair `{ helper: h }`        -> item "helper", local "h"
+ *   pair with nested pattern    -> item name, local = the bound identifier(s) (recursively)
+ * Anything that is not an object_pattern returns an empty list (a plain `const lib = require(m)`
+ * is the whole-module default binding, not a named one).
+ */
+function requireDestructuredBindings(call: Node): { item: string; local: string }[] {
+  let vp: Node | null = call.parent
+  while (
+    vp &&
+    vp.type !== "variable_declarator" &&
+    vp.type !== "lexical_declaration" &&
+    vp.type !== "variable_declaration" &&
+    vp.type !== "export_statement" &&
+    vp.type !== "expression_statement" &&
+    vp.type !== "program"
+  ) {
+    vp = vp.parent
+  }
+  if (!vp || vp.type !== "variable_declarator") return []
+  const nameNode = vp.childForFieldName("name")
+  if (!nameNode || nameNode.type !== "object_pattern") return []
+  const out: { item: string; local: string }[] = []
+  const boundNames = (pat: Node | null): string[] => {
+    if (!pat) return []
+    const t = pat.type
+    if (
+      t === "identifier" ||
+      t === "shorthand_property_identifier_pattern" ||
+      t === "shorthand_property_identifier"
+    )
+      return [pat.text]
+    if (t === "pair_pattern") return boundNames(pat.childForFieldName("value") ?? pat.namedChild(1))
+    if (t === "assignment_pattern" || t === "object_assignment_pattern")
+      return boundNames(pat.childForFieldName("left") ?? pat.namedChild(0))
+    if (t === "rest_pattern" || t === "object_pattern" || t === "array_pattern")
+      return pat.namedChildren.flatMap((c) => boundNames(c))
+    return []
+  }
+  for (let i = 0; i < nameNode.namedChildCount; i++) {
+    const child = nameNode.namedChild(i)
+    if (!child) continue
+    const t = child.type
+    if (t === "shorthand_property_identifier_pattern" || t === "shorthand_property_identifier") {
+      if (child.text.length > 0) out.push({ item: child.text, local: child.text })
+      continue
+    }
+    if (t === "pair_pattern") {
+      const key = child.childForFieldName("key") ?? child.namedChild(0)
+      const value = child.childForFieldName("value") ?? child.namedChild(1)
+      const item = key ? key.text : ""
+      if (item.length === 0) continue
+      for (const local of boundNames(value)) out.push({ item, local })
+      continue
+    }
+    if (t === "object_assignment_pattern" || t === "assignment_pattern") {
+      const left = child.childForFieldName("left") ?? child.namedChild(0)
+      const localName = left ? (left.type === "identifier" ? left.text : "") : ""
+      if (localName.length > 0) out.push({ item: localName, local: localName })
+      continue
+    }
+    if (t === "rest_pattern") {
+      // `const { a, ...rest } = require("m")` — `rest` is a namespace-like binding; the item it
+      // stands for is not named, so it carries no item to join.
+      continue
+    }
+  }
+  return out
+}
+
+/**
  * The module path an `import_statement` names, for BOTH shapes the grammar uses.
  *
  * `import { a } from "./m"` puts the path in a `source` FIELD of the statement,
@@ -6224,6 +6302,14 @@ class TypeScriptAnalysisRunner {
           : null
       if (md.localBinding === true) {
         if (alias) localNames.push(alias)
+        // TS-B2-007: `const { helper: h } = require("m")` binds `h` (item `helper`) — the
+        // whole-module edge has no item list, so the destructured names travel beside it.
+        if (Array.isArray(md.destructured)) {
+          for (const d of md.destructured as Array<{ item?: unknown; local?: unknown }>) {
+            if (typeof d?.local === "string" && d.local.length > 0 && d.local !== "*")
+              localNames.push(d.local)
+          }
+        }
       } else {
         const spelled = target.includes("\u0000")
           ? target.slice(target.indexOf("\u0000") + 1)
@@ -12079,6 +12165,15 @@ class TypeScriptAnalysisRunner {
               ...(isDynamicImport
                 ? { isDynamic: true }
                 : { isRequire: true, isDefault: requireBindsDefault(node) }),
+              // TS-B2-007: a destructured require (`const { helper: h } = require("m")`) names the
+              // module's members; the whole-module edge spelling otherwise hides them and the
+              // publisher has no item list to read, so `importedBindings` came out `[]`.
+              ...(isRequireCall
+                ? (() => {
+                    const destructured = requireDestructuredBindings(node)
+                    return destructured.length > 0 ? { destructured } : {}
+                  })()
+                : {}),
             },
           })
         }
