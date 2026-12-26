@@ -13415,6 +13415,31 @@ export async function runPostProcessing(
       // `instantiates` IS DELIBERATELY NOT REFUSED: a factory type may construct an instance of
       // itself, and there are 1,299 of them fleet-wide. Refusing those would delete real structure.
       // Same discipline the override guard applies when it declines Scala's self-type `extends`.
+      // ── PYTHON: A QUALIFIED BASE MUST NOT BIND TO A LOCAL NAMESAKE (PY-R-007) ──────────────
+      //
+      // `class Sub(external.Comparator)` writes `metadata.qualified = "external.Comparator"`, but
+      // `target_external` is only the LEAF, so the same-file name arm binds it to a local
+      // `Comparator` the base never named. `class Comparator(sqltypes.Indexable.Comparator)`
+      // inside the SAME class binds to itself and would otherwise be withdrawn by the reflexive
+      // guard below as a self-edge, naming the wrong reason (impossibility) instead of the true
+      // one (external base); running BEFORE the reflexive refusal lets this guard withdraw it with
+      // `qualified-root-names-an-external-module`.
+      try {
+        const pyQualRoot = deriveProjectRoot(rawDb as any, projectId)
+        const pyQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyQualRoot ? { corpusRoot: pyQualRoot } : {})
+        if (!pyQualRoot) {
+          log.warn("python qualified-base refusal skipped: corpus root could not be derived", {
+            reason: describeRootFailure(rawDb as any, projectId),
+          })
+        } else if (pyQual.withdrawn > 0) {
+          _log.log(
+            `        python qualified-base: withdrew ${pyQual.withdrawn} of ${pyQual.scanned} ` +
+              `(kept ${pyQual.kept}, unresolved ${pyQual.skippedUnresolved})`,
+          )
+        }
+      } catch (pyQualErr: any) {
+        log.warn("python qualified-base refusal failed", { error: pyQualErr?.message })
+      }
       try {
         const refl = applyReflexiveEdgeRefusal(rawDb as any, projectId)
         if (refl.withdrawn > 0) {
@@ -13512,29 +13537,6 @@ export async function runPostProcessing(
         }
       } catch (pyRecvErr: any) {
         log.warn("python receiver-root refusal failed", { error: pyRecvErr?.message })
-      }
-      // ── PYTHON: A QUALIFIED BASE MUST NOT BIND TO A LOCAL NAMESAKE (PY-R-007) ──────────────
-      //
-      // `class Sub(external.Comparator)` writes `metadata.qualified = "external.Comparator"`, but
-      // `target_external` is only the LEAF, so the same-file name arm binds it to a local
-      // `Comparator` the base never named. Runs beside the receiver-root refusal for the same
-      // reason: both read `metadata.qualified` and both must run after resolution wrote the row
-      // and before any later pass can rebind on the cleared target.
-      try {
-        const pyQualRoot = deriveProjectRoot(rawDb as any, projectId)
-        const pyQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyQualRoot ? { corpusRoot: pyQualRoot } : {})
-        if (!pyQualRoot) {
-          log.warn("python qualified-base refusal skipped: corpus root could not be derived", {
-            reason: describeRootFailure(rawDb as any, projectId),
-          })
-        } else if (pyQual.withdrawn > 0) {
-          _log.log(
-            `        python qualified-base: withdrew ${pyQual.withdrawn} of ${pyQual.scanned} ` +
-              `(kept ${pyQual.kept}, unresolved ${pyQual.skippedUnresolved})`,
-          )
-        }
-      } catch (pyQualErr: any) {
-        log.warn("python qualified-base refusal failed", { error: pyQualErr?.message })
       }
       // ── DART: REPAIR THE ROWS THE r1 PREMISE WITHDREW ──────────────────────────────────────────
       //
