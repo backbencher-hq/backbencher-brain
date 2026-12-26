@@ -10440,6 +10440,51 @@ class TypeScriptAnalysisRunner {
       // (template substitutions are owned by the template walk above —
       // letting both walks emit produced Uses+References for one read).
       if (n.type === "identifier" && currentSymbol) {
+        // A DECLARATION'S OWN NAME is not a usage, and that holds at module level too (the
+        // file-level actor fallback would otherwise emit `references (file)->E` from `enum E`
+        // and `references (file)->f` from `function f`, which the second-pass probe measured).
+        {
+          const declParent = n.parent
+          const declNameField = declParent?.childForFieldName("name")
+          const declarationNodes = new Set([
+            "variable_declarator",
+            "function_declaration",
+            "class_declaration",
+            "method_definition",
+            "enum_declaration",
+            "enum_assignment",
+            "interface_declaration",
+            "type_alias_declaration",
+            "namespace_declaration",
+            "module_declaration",
+            "internal_module",
+            "import_statement",
+            "import_specifier",
+            "export_specifier",
+            "property_signature",
+            "public_field_definition",
+            "formal_parameters",
+            "required_parameter",
+            "optional_parameter",
+            "function_signature",
+            "method_signature",
+            "abstract_method_signature",
+            "type_parameter",
+          ])
+          if (
+            declParent &&
+            declarationNodes.has(declParent.type) &&
+            declNameField &&
+            declNameField.id === n.id
+          ) {
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const child = n.namedChild(i)
+              if (child)
+                processNode(child, currentSymbol, locals, refShadowed)
+            }
+            return
+          }
+        }
         let inTemplate = false
         for (let tp = n.parent; tp; tp = tp.parent) {
           if (tp.type === "template_substitution") {
@@ -10552,35 +10597,57 @@ class TypeScriptAnalysisRunner {
         (n.type === "type_identifier" || n.type === "generic_type") &&
         currentSymbol
       ) {
-        const typeName =
-          n.type === "generic_type" ? n.namedChild(0)?.text : n.text
+        // A TYPE DECLARATION'S OWN NAME (`interface A`, `type B`, `class C`) is a binding, not a
+        // type usage. With the file-level actor fallback this emitted `uses (file)->A` and
+        // `uses (file)->B` (second-pass probe R009-ifaceOnly / R009-typeAliasOnly).
+        const declParent = n.parent
+        const declNameField = declParent?.childForFieldName("name")
+        const ownTypeDeclarationName =
+          !!declParent &&
+          !!declNameField &&
+          declNameField.id === n.id &&
+          [
+            "interface_declaration",
+            "type_alias_declaration",
+            "class_declaration",
+            "abstract_class_declaration",
+            "enum_declaration",
+            "namespace_declaration",
+            "module_declaration",
+            "internal_module",
+            "type_parameter",
+          ].includes(declParent.type)
+        if (!ownTypeDeclarationName) {
+          const typeName =
+            n.type === "generic_type" ? n.namedChild(0)?.text : n.text
 
-        if (
-          typeName &&
-          !!symbolNames[typeName] &&
-          typeName !== currentSymbol.name
-        ) {
-          const key = `${currentSymbol.name}:${typeName}:type`
-          if (!!!processed[key]) {
-            processed[key] = true
+          if (
+            typeName &&
+            !!symbolNames[typeName] &&
+            typeName !== currentSymbol.name
+          ) {
+            const key = `${currentSymbol.name}:${typeName}:type`
+            if (!!!processed[key]) {
+              processed[key] = true
 
-            relationships.push({
-              source: currentSymbol.name,
-              target: typeName,
-              type: ASTEngine.RelationshipType.Uses,
-              confidence: 0.9,
-              // A `generic_type` starts at its base name, but the USED name here
-              // is that base too — take the base node so a multi-line type
-              // argument list cannot pull the line onto a bracket (scala
-              // mechanism 2).
-              ...this.lineField(
-                n.type === "generic_type" ? (n.namedChild(0) ?? n) : n,
-              ),
-              metadata: {
-                isTypeReference: true,
-                line: n.startPosition.row + 1,
-              },
-            })
+              relationships.push({
+                source: currentSymbol.name,
+                target: typeName,
+                type: ASTEngine.RelationshipType.Uses,
+                confidence: 0.9,
+                // A `generic_type` starts at its base name, but the USED name here
+                // is that base too — take the base node so a multi-line type
+                // argument list cannot pull the line onto a bracket (scala
+                // mechanism 2).
+                ...this.lineField(
+                  n.type === "generic_type" ? (n.namedChild(0) ?? n) : n,
+                ),
+                metadata: {
+                  isTypeReference: true,
+                  line: n.startPosition.row + 1,
+                },
+              })
+            }
           }
         }
       }
