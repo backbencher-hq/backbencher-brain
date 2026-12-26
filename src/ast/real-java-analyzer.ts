@@ -1540,7 +1540,12 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
 
           const methodTypeParameters = this.getJavaGenericParameters(node)
           const unboundedMethodTypeParameters = this.hasOnlyUnboundedJavaTypeParameters(node)
-          const isAnnotatedOverride = annotations.indexOf("@Override") !== -1
+          // JAVA-R-A-008 (review 2026-12-26): a fully-qualified `@java.lang.Override` is the
+          // same explicit override declaration; the exact-string test missed it because
+          // `getJavaAnnotations` stores the written text (`@java.lang.Override`).
+          const isAnnotatedOverride = annotations.some(
+            (a) => a === "@Override" || a === "@java.lang.Override" || a.endsWith(".Override"),
+          )
           // JLS 8.4.8: @Override is a compile-time CHECK, not a requirement —
           // an un-annotated instance method whose signature matches an
           // accessible ancestor method still overrides it. Annotation-heavy
@@ -2570,10 +2575,29 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
         stack.push({ node, parentContext: newContext, isExit: true })
       }
 
+      // JAVA-R-A-005 (review 2026-12-26): an anonymous `new Foo(args) { ... }` pushes the
+      // anonymous scope at the object_creation node. Its ARGUMENT LIST is evaluated in the
+      // ENCLOSING declaration (JLS 15.9.5), so children other than the class body keep the
+      // PREVIOUS context; only the class body gets the anonymous scope.
+      let anonBodyChild: Node | null = null
+      if (
+        type === "object_creation_expression" &&
+        newContext !== parentContext &&
+        newContext &&
+        newContext.name.startsWith("anonymous_")
+      ) {
+        anonBodyChild = this.findChildByType(node, "class_body")
+      }
       for (let i = node.namedChildCount - 1; i >= 0; i--) {
         const child = node.namedChild(i)
         if (child) {
-          stack.push({ node: child, parentContext: newContext })
+          // identity compare by span: wrapper Nodes are not guaranteed to be ===
+          const isAnonBody =
+            anonBodyChild !== null &&
+            child.startIndex === anonBodyChild.startIndex &&
+            child.endIndex === anonBodyChild.endIndex
+          const childContext = anonBodyChild && !isAnonBody ? parentContext : newContext
+          stack.push({ node: child, parentContext: childContext })
         }
       }
     }
@@ -3190,6 +3214,9 @@ currentPackage,
     }
     for (let taskIdx = 0; taskIdx < tasks.length; taskIdx++) { const task = tasks[taskIdx]
       let targetFqn: string | null = null
+      // JAVA-R-A-007: the JDK declaring type for an implicit superclass override
+      // (java.lang.Record / java.lang.Enum / java.lang.Object).
+      let implicitDeclaringTypeForRow: string | null = null
       // Confidence reflects EVIDENCE TIER, and it is consumed downstream
       // (patterns.ts filters relationships at >= 0.7): pass 1 is an exact
       // in-file signature match, pass 2 uses project-level companion
@@ -3322,8 +3349,22 @@ currentPackage,
       if (!targetFqn) {
         const ownerSymbol = symbolMap.get(task.ownerFqn)
         const memberSymbol = symbolMap.get(task.fqn)
-        if (ownerSymbol?.metadata?.nodeType === "class_declaration" &&
-            ownerSymbol.metadata.javaHasExplicitSuperclass === false &&
+        // JAVA-R-A-007 (review 2026-12-26): a RECORD implicitly extends java.lang.Record
+        // (JLS 8.10) whose abstract equals/hashCode/toString the record's explicit methods
+        // override; an ENUM implicitly extends java.lang.Enum (JLS 8.9), whose toString is
+        // the overridable one (equals/hashCode are final there). The guard used to accept
+        // only `class_declaration`, so neither construct got its implicit override edge.
+        const implicitOwnerKind = ownerSymbol?.metadata?.nodeType
+        const implicitDeclaringType =
+          implicitOwnerKind === "record_declaration" ? "java.lang.Record"
+          : implicitOwnerKind === "enum_declaration" ? "java.lang.Enum"
+          : "java.lang.Object"
+        const implicitEligible =
+          implicitOwnerKind === "class_declaration" ||
+          implicitOwnerKind === "record_declaration" ||
+          (implicitOwnerKind === "enum_declaration" && task.methodName === "toString")
+        if (implicitEligible &&
+            ownerSymbol?.metadata?.javaHasExplicitSuperclass === false &&
             memberSymbol?.visibility === "public" && !memberSymbol.isStatic) {
           const isToString =
             task.methodName === "toString" && task.signature === "()" &&
@@ -3336,7 +3377,8 @@ currentPackage,
               (task.signature === "(Object)" && !singleTypeImports.has("Object") && !symbolMap.has("Object"))) &&
             task.returnType === "boolean"
           if (isToString || isHashCode || isEquals) {
-            targetFqn = `java.lang.Object.${task.methodName}${task.signature}`
+            targetFqn = `${implicitDeclaringType}.${task.methodName}${task.signature}`
+            implicitDeclaringTypeForRow = implicitDeclaringType
             confidence = 1.0
             reasonCode = "implicit-java-lang-object"
           }
@@ -3401,7 +3443,7 @@ currentPackage,
         // localEdgeLabel intentionally discards package segments for graph
         // source/target compatibility; the metadata owner must not.
         const declaringType = reasonCode === "implicit-java-lang-object"
-          ? "java.lang.Object"
+          ? (implicitDeclaringTypeForRow ?? "java.lang.Object")
           : localQualified.lastIndexOf(".") > 0
             ? localQualified.slice(0, localQualified.lastIndexOf("."))
             : ""
@@ -5617,6 +5659,14 @@ currentPackage,
     const targetNode = callNode.childForFieldName("name") ?? callNode.childForFieldName("field")
     const targetName = targetNode ? targetNode.text : ""
     if (fieldLocal) {
+      // JAVA-R-A-004 (review 2026-12-26): a DOTTED owner (`Outer.Helper`, `java.util.List`)
+      // is not a simple declaration name, and the owner channel's candidate map is keyed by
+      // simple names (`member-owner-resolution.ts` `byName`). Such an owner can never resolve
+      // — the channel declines and production holds the row NULL, whereas the bare-name path
+      // (no owner) could still bind it. Drop the owner so the row keeps its name resolution.
+      // The pinned fixture contract (receiver-owner-type) requires the WRITTEN SIMPLE NAME
+      // for `List`/`Object` receivers, so bare library owners are deliberately kept.
+      if (fieldLocal.type.indexOf(".") !== -1) return null
       // The `initializer` class is subject to the same guards as the new identity classes:
       // a `var` whose inferred type is a library type must not attach an owner (it would
       // withdraw the name binding and decline).
@@ -5648,9 +5698,20 @@ currentPackage,
       return emit(enclosing.name, "this")
     }
     // 3) `super.m()`.
+    // JAVA-R-A-001 (review 2026-12-26): `super` denotes the IMMEDIATELY ENCLOSING class's
+    // superclass. Inside an anonymous class body that is the anonymous type's own superclass
+    // (`new Base() { ... super.go() }` -> Base), NOT the enclosing named class's parent. The
+    // anonymous scope has no name, so `javaEnclosingTypeScope` never selected it; the innermost
+    // type scope that carries parents is read here instead.
     if (ot === "super") {
-      if (!enclosing?.name) return null
-      for (const parent of enclosing.parents ?? []) {
+      let innermost: JavaTypeScope | null = null
+      for (const scope of index.typeScopes) {
+        if (!(scope.start <= pos && pos <= scope.end)) continue
+        if (!innermost || scope.start >= innermost.start) innermost = scope
+      }
+      const superScope = innermost?.parents && innermost.parents.length > 0 ? innermost : enclosing
+      if (!superScope) return null
+      for (const parent of superScope.parents ?? []) {
         const hit = emit(parent, "super")
         if (hit) return hit
       }
@@ -5742,8 +5803,15 @@ currentPackage,
       const parts = objectNode.text.split(".")
       if (parts.length === 2 && parts[0] === "this") {
         const name = parts[1]
+        // JAVA-R-A-003 (review 2026-12-26): the innermost enclosing type's field wins (JLS
+        // 6.5.6.1 — a field declared in the inner class shadows the outer one). The loop used
+        // to take the FIRST covering scope in index order, which is the outermost class.
+        const covering: JavaTypeScope[] = []
         for (const scope of index.typeScopes) {
-          if (!(scope.start <= pos && pos <= scope.end)) continue
+          if (scope.start <= pos && pos <= scope.end) covering.push(scope)
+        }
+        covering.sort((a, b) => b.start - a.start)
+        for (const scope of covering) {
           const hit = scope.members.get(name)
           if (hit) return { type: hit.type, evidence: "field" }
         }
