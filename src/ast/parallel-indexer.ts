@@ -18,6 +18,7 @@ import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-rest
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
 import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
+import { applyTypeScriptPathAliasResolution } from "./typescript-path-alias-resolution"
 import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
@@ -14656,6 +14657,22 @@ export async function runPostProcessing(
       } catch (tsNsErr: any) {
         log.warn("typescript namespace owner failed", { error: tsNsErr?.message })
       }
+      // TYPESCRIPT TSCONFIG PATH-ALIAS RESOLUTION (TS-B2-002). A `tsconfig.json` `paths` alias
+      // (`@/lib/f` -> `src/lib/f`) is project code, but the analyzer's locality test marks it
+      // external; this pass resolves the project's own path_aliases table to a real file and binds
+      // the export the alias names (clearing the false external claim). RUNS BEFORE the lib arm:
+      // it BINDS, while the lib arm only relabels unresolved rows external.
+      try {
+        const tsPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (tsPathAlias.bound > 0 || tsPathAlias.importRowsCleared > 0) {
+          _log.log(
+            `        typescript path-alias resolution: bound ${tsPathAlias.bound}, cleared ${tsPathAlias.importRowsCleared} ` +
+              `of ${tsPathAlias.scanned} scanned (ambiguous ${tsPathAlias.ambiguous}, not exported ${tsPathAlias.notExported})`,
+          )
+        }
+      } catch (tsPathErr: any) {
+        log.warn("typescript path-alias resolution failed", { error: tsPathErr?.message })
+      }
       try {
         const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (tsLib.declared > 0) {
@@ -16247,6 +16264,11 @@ export async function runBoundedPostProcessing(
         const bNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
         if (bNs.bound > 0) _log.log(`  bounded: typescript namespace owner bound ${bNs.bound} of ${bNs.scanned}`)
       } catch (e: any) { log.warn("bounded typescript namespace owner failed", { error: e?.message }) }
+      try {
+        const bPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (bPathAlias.bound > 0 || bPathAlias.importRowsCleared > 0)
+          _log.log(`  bounded: typescript path-alias bound ${bPathAlias.bound}, cleared ${bPathAlias.importRowsCleared}`)
+      } catch (e: any) { log.warn("bounded typescript path-alias resolution failed", { error: e?.message }) }
       try {
         const bLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (bLib.declared > 0) _log.log(`  bounded: typescript lib externals declared ${bLib.declared} of ${bLib.scanned}`)
