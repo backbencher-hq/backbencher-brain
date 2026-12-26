@@ -4494,6 +4494,23 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         // branch and is being corrected, so both instruments stop sharing the premise).
         foundNamed = true
         exports.push({ name: child.text, isDefault, range: this.nodeToRange(child) })
+      } else if (child.type === "namespace_export") {
+        // `export * as ns from "./m"` binds ONE public name in this module — the namespace alias
+        // `ns` — and redistributes nothing else. The imports[] payload recorded it, but the
+        // module's export SURFACE (the exports[] list / `exports` edges) had no row for it, so
+        // `import { ns } from "./this"` had no surface entry to resolve against. Record the
+        // alias as a named export (never the default binding; the namespace is a NAMED export).
+        // (JA-A10, 2026-12-26)
+        const aliasNode = child.childForFieldName("name") ?? child.namedChild(0)
+        if (aliasNode) {
+          foundNamed = true
+          exports.push({
+            name: String(aliasNode.text ?? ""),
+            isDefault: false,
+            range: this.nodeToRange(aliasNode),
+            metadata: { viaNamespaceExport: true, namespaceExport: true },
+          })
+        }
       } else if (child.type === "export_clause") {
         for (let j = 0; j < child.namedChildCount; j++) {
           const spec = child.namedChild(j)
