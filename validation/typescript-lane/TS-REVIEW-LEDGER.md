@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVE 12 COMPLETE** (29 of 30 rows FIXED/ruled; TS-R-003 needs the 5.8 GB store to re-measure)
+Status: **REVIEW ROUND 2026-12-26 — WAVE 12 COMPLETE** (27 FIXED, 2 WONTFIX, 1 BLOCKED — TS-R-003 needs the 5.8 GB store to re-measure)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -84,7 +84,7 @@ npx tsx script/verify/run.ts --tier pr
 
 ## Final state after review waves 1–12
 
-- 30 ledger rows: 27 FIXED, 4 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
+- 30 ledger rows: 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
 - Fixes span the analyzer (`real-typescript-analyzer.ts`), store wiring/passes
   (`parallel-indexer.ts` full + bounded paths, `apply-guards.ts`, `super-self-binding-refusal.ts`,
   `typescript-namespace-owner-resolution.ts`, `typescript-i13-scoping-refusal.ts`), cross-language
