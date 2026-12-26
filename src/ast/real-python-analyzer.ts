@@ -3767,7 +3767,12 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // class in the OBSERVED hierarchy declares the member — the `super()` proof names that class
     // itself, and for an implicit `self`/`cls` receiver the enclosing declaration (or one of its
     // in-file ancestors) must carry the method. `self.__class__()` is the refusal that shows the
-    // guard is not decoration: `__class__` is interpreter-provided and declared nowhere.
+    // guard is not decoration: `__class__` is interpreter-provided and declared by nothing in the
+    // ordinary case, so a class that does not declare it gets NO edge. If a class DOES declare
+    // `def __class__`, that is a method the lane publishes as a symbol, so the explicit call is a
+    // real call on a real method and keeps its edge (PY-R-028: the earlier "refused entirely"
+    // wording described the no-declaration case only; the code checks the observed hierarchy,
+    // which is the right rule).
     if (isDunderTarget) {
       const proven = superInfo !== undefined ||
         (ownerInfo !== undefined && ownerInfo.evidence === "self" &&
