@@ -20,20 +20,20 @@
   "types": {
     "calls": {
       "edges": 356653,
-      "resolved": 140943,
+      "resolved": 143179,
       "external": 47842,
-      "ambiguous": 76579,
-      "otherUnresolved": 91289,
+      "ambiguous": 76757,
+      "otherUnresolved": 88875,
       "unclassed": 0,
-      "_ambKind": 11869,
+      "_ambKind": 12171,
       "_collRes": 0,
       "closure": {
         "edges": 356653,
-        "resolved": 140943,
+        "resolved": 143179,
         "collRes": 0,
-        "ambDecl": 76579,
-        "ambKind": 11869,
-        "unresolved": 90984,
+        "ambDecl": 76757,
+        "ambKind": 12171,
+        "unresolved": 88570,
         "extOK": 47842,
         "extUnk": 0,
         "extFAIL": 0,
@@ -47,22 +47,22 @@
       "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "uses": {
-      "edges": 99344,
-      "resolved": 73203,
-      "external": 10439,
-      "ambiguous": 11699,
-      "otherUnresolved": 4003,
+      "edges": 98888,
+      "resolved": 73240,
+      "external": 10331,
+      "ambiguous": 11733,
+      "otherUnresolved": 3584,
       "unclassed": 0,
-      "_ambKind": 5984,
+      "_ambKind": 6042,
       "_collRes": 0,
       "closure": {
-        "edges": 99344,
-        "resolved": 73203,
+        "edges": 98888,
+        "resolved": 73240,
         "collRes": 0,
-        "ambDecl": 11699,
-        "ambKind": 5984,
-        "unresolved": 4003,
-        "extOK": 10439,
+        "ambDecl": 11733,
+        "ambKind": 6042,
+        "unresolved": 3584,
+        "extOK": 10331,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 0,
@@ -243,8 +243,8 @@
       "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "overrides": {
-      "edges": 34067,
-      "resolved": 34067,
+      "edges": 34088,
+      "resolved": 34088,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -252,8 +252,8 @@
       "_ambKind": 0,
       "_collRes": 0,
       "closure": {
-        "edges": 34067,
-        "resolved": 34067,
+        "edges": 34088,
+        "resolved": 34088,
         "collRes": 0,
         "ambDecl": 0,
         "ambKind": 0,
@@ -299,25 +299,25 @@
       "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "decorates": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
+      "edges": 62451,
+      "resolved": 1646,
+      "external": 57561,
+      "ambiguous": 2977,
+      "otherUnresolved": 267,
       "unclassed": 0,
-      "_ambKind": 0,
+      "_ambKind": 6,
       "_collRes": 0,
       "closure": {
-        "edges": 0,
-        "resolved": 0,
+        "edges": 62451,
+        "resolved": 1646,
         "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
+        "ambDecl": 2977,
+        "ambKind": 6,
+        "unresolved": 121,
+        "extOK": 57561,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 0,
+        "bindOK": 146,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -696,17 +696,17 @@
         }
       },
       "decorates": {
-        "count": 0,
+        "count": 62451,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
         "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
-          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 0 over this population"
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 62451 over this population"
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED ZERO AND THIS IS A DEFECT, NOT A RULING. Java's served grammar carries the annotation family as real nodes (`annotation`, `marker_annotation`, `annotation_argument_list`, `annotation_type_declaration`, `annotated_type`) and `@Foo` is the canonical decorator syntax of the JVM ecosystem, so 'this language cannot say it' is false and would be refuted. The syntax IS present in the corpus: the lane's own `script/m14/java-emission-census.ts` counts annotation USE sites published as `references` with `isAnnotation:true` and an `annotatedKind`, which is the same structure under a different label. So the edge exists as data and the KIND is not emitted: this analyzer publishes annotations as `references`, and `decorates` \u2014 the kind whose contract is 'this annotation is applied to that declaration' \u2014 is never produced. THE GRAMMAR REFUTER FIRED on this kind: the served grammar (322 node type ids, 320 distinct names, sha256 637aac4415fb\u2026) carries 18 candidate node(s) \u2014 _annotation, annotation, annotation_argument_list, annotation_argument_list_repeat1, annotation_type_body, annotation_type_body_repeat1 \u2014 so a notExpressible verdict WOULD BE REFUTED BY THE GATE. A reader must not read `produced` here as 'fine': it is the honest state 'the construct exists, the analyzer does not emit the kind', and it is reported to the Lead as a GAP rather than ruled away. Closing it is an emission change (or a Lead ruling that annotation USE is a `references` fact and the kind is retired for java), which is a decision this lane may not make unilaterally.",
+          "reason": "EMITTED as of 2026-12-26 (review). The analyzer now emits a `decorates` edge from the DECORATED declaration to the decorator name for every annotation applied to a named declaration (class, interface, enum, record, annotation type, method, constructor, compact constructor, field, constant, enum constant, annotation-type element, module). Source = decorated declaration, target = decorator name without the `@` sigil, confidence 1.0, line = the annotation name node, metadata relationshipType=annotation_application, isDecorator, decoratorName, decoratedDeclarationKind. The `references` edge (isAnnotation/annotatedKind) is kept: references is the type MENTION, decorates is the APPLICATION. A TYPE-USE or parameter annotation has no decorated declaration of its own and emits only the references edge. Fixture: validation/m14/fixtures/java/annotation-decorates.expectation.json. Whole-population count on the arm validation/m14/measurements/arm-decorates (2026-12-26): 62451 edges (resolved 1646, external 57561, ambiguous 2977, unresolved 267).",
           "refuterResult": "WOULD_BE_REFUTED",
           "grammarCandidateNodes": [
             "_annotation",
@@ -723,8 +723,8 @@
             "module_directive"
           ],
           "falsifier": {
-            "run": "npx tsx script/m14/java-grammar-vocab.ts --json  # plus the emission census",
-            "wouldFail": "the served java grammar carrying no annotation node (which would make a notExpressible claim survivable) or a decorates row appearing in TABLE 1 with a non-zero count (which would mean it is emitted after all). MEASURED: 18 candidate node(s), 0 edges."
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+            "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 62451 over this population"
           }
         }
       },
@@ -811,14 +811,6 @@
       }
     }
   },
-  "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with the project index answering names \u2014 a target declared in another project, or a dependency's member, is genuinely out of its reach.",
-    "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
-    "collRes IS A SUBSET OF resolved (a tie-break pick among colliding declarations), printed beside it and NEVER added.",
-    "`otherUnresolved` = `unresolved` + `bindOK` (+ the ext?/bind? terms). bindOK is a VERIFIED outcome \u2014 a target spelled `<callable>\\u0000<binding>` \u2014 and is NOT part of clause 3's residual. java's bindOK on the priced arm is in `types.*.closure.bindOK`.",
-    "THE CAUSES ARE WRITTEN BY A SEPARATE GENERATOR (`script/m14/java-causes.ts`), from the same arm's dump, because they must sum to the gate's own residual exactly and a hand-written block could not be checked. `java-declaration.ts` writes this map EMPTY on purpose: a stale price left in place is worse than no price, and the cause generator refuses to write one that does not close.",
-    "THE FOUR EXTENDED TYPES (decorates, renders, mixes_in, part_of) hold 0 edges each and their verdicts live in `causeRulings.__byKind`, with each verdict's reason, its grammar-refuter result and its run falsifier."
-  ],
   "methodologyNotes": {
     "_what_this_field_is": "These are NOT causes and price NO edges. R1 and R2 were the lane's earlier `causeRulings`: one restated the TABLE 1 `unresolved` column and the other the `amb(decl)` column, so together they summed to the residual they claimed to decompose. They are kept because their reasoning and their falsifiers are real work; they are moved because a sum of the residual cannot price it. R3 priced no edge at all \u2014 it is a clause-6 vocabulary claim.",
     "R1_qualified_and_foreign_targets": {
@@ -860,5 +852,13 @@
     "bindOK_accounting": "`closure.otherUnresolved` = `bindOK` + `unresolved`. bindOK is a VERIFIED outcome and is NOT part of the residual. The residual priced here is the gate's own `amb(decl) + unresolved`.",
     "threeTermControl": "own=Y AND plain=Y AND owner=N \u2014 the control that must read zero; the two-term version reports the owner-declined rows as defects, which is R134 in mirror image.",
     "populations": "this declaration carries ONE population's answers. `types` is regenerated from this arm by script/m14/java-declaration.ts; `causeRulings` is regenerated by this file from the SAME arm. No field here is a leftover of an earlier population."
-  }
+  },
+  "resolution_caveats": [
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with the project index answering names \u2014 a target declared in another project, or a dependency's member, is genuinely out of its reach.",
+    "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
+    "collRes IS A SUBSET OF resolved (a tie-break pick among colliding declarations), printed beside it and NEVER added.",
+    "`otherUnresolved` = `unresolved` + `bindOK` (+ the ext?/bind? terms). bindOK is a VERIFIED outcome \u2014 a target spelled `<callable>\\u0000<binding>` \u2014 and is NOT part of clause 3's residual. java's bindOK on the priced arm is in `types.*.closure.bindOK`.",
+    "THE CAUSES ARE WRITTEN BY A SEPARATE GENERATOR (`script/m14/java-causes.ts`), from the same arm's dump, because they must sum to the gate's own residual exactly and a hand-written block could not be checked. `java-declaration.ts` writes this map EMPTY on purpose: a stale price left in place is worse than no price, and the cause generator refuses to write one that does not close.",
+    "THE FOUR EXTENDED TYPES (decorates, renders, mixes_in, part_of) hold 0 edges each and their verdicts live in `causeRulings.__byKind`, with each verdict's reason, its grammar-refuter result and its run falsifier."
+  ]
 }
