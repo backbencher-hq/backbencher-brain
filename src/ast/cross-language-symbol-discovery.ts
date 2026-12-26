@@ -2102,7 +2102,10 @@ export namespace CrossLanguageSymbolDiscovery {
       for (const symbol of result.symbols) {
         if (symbol.kind === ASTEngine.SymbolKind.Class) {
           if (
-            symbol.decorators?.includes("dataclass") ||
+            // REVIEW 2026-12-26 (PY-R-017 consumer): the analyzer's decorator payload is
+            // now the WRITTEN chain (`dataclasses.dataclass`, `pydantic.dataclasses.dataclass`),
+            // so an exact "dataclass" compare missed the imported spelling. Match the leaf.
+            symbol.decorators?.some((d) => d === "dataclass" || d.endsWith(".dataclass")) ||
             symbol.metadata?.hasSQLAlchemyDecorators ||
             symbol.metadata?.isPydanticModel
           ) {
