@@ -150,3 +150,28 @@ Verification at this HEAD:
 - `cross-language-bridges.ts` route tables (ROUTE_DEFINITIONS / ROUTE_REQUESTS) are regex tables by
   design (the file already matched routes with RegExp before this review); the additions kept that design
   and are bounded to JS/TS hosts. They are not analyzer resolution code.
+
+## Round 2 final state
+
+Total commits on branch `javascript-review-2026-12-26` since base 96cae558a: 45.
+Task board: task-1 (js-probe-a) and task-2 (js-store-review) both COMPLETE.
+Final checks: JS fixtures 110/0, vue 66/0, svelte 58/0, routes 22/22, `tsc --noEmit` 0,
+analyzer regex count 0.
+
+Round-2 extra fixes landed after the earlier summary:
+- **JA-003 (partial)** outer-class owner leak: `enclosingThisClass` stops at a class expression.
+- **JA-A13** destructured `require` declarator publishes no symbols (imports are never symbols).
+- **JA-A06** ruled WONTFIX: verified end-to-end the store's `super.` channel resolves `super.greet()`.
+- **JA-005/JA-B10** dead `premerge-js-analyzer.ts` deleted.
+- **JA-A17** static/instance field slots separated.
+- **JA-026** aggregate imports[] carries `declared as local`.
+- **JA-B11** ruled not a defect; **JA-B12/JA-008/JA-006** comment accuracy.
+- Regex policy: analyzer 0 regex literals; helper slash-trim converted to string ops.
+
+### Remaining OPEN (by decision, not oversight)
+- **JA-003/JA-A02** class-expression `this`: needs a store-side binding-identity channel; emitting `owner:<binding>` measured a WRONG EDGE to a rival same-named class (reverted deliberately).
+- **JA-004** JSX member-tag renders (`<Foo.Bar/>`): family-level decision (TypeScript fixture records the same measured gap).
+- **JA-A12** Object.create prototype inheritance: no corpus shape (1 lodash file is `Object.create(null)`); needs oracle decision.
+- **JA-029** call-result receiver typing: feature (factory returns are not inferred; the row stays withdrawn, not wrong).
+- **JA-B03** owner channel vs `resolveImportBoundTargets` run order: cross-lane ordering decision.
+- **JA-B07** cross-language endpoint scanner wiring (dead import removed only).
