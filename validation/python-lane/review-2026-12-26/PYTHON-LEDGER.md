@@ -49,7 +49,7 @@ Review passes:
 | PY-R-018 | P1 | analyzer calls | Call inside a decorator argument (`@app.route(helper())`) is dropped entirely. | PASS-A PY-A-011; `processCall` returns for any `decorator` ancestor. | OPEN | — |
 | PY-R-019 | P1 | analyzer calls | Call written in a default argument (`def outer(x=make())`) is sourced to the function rather than the enclosing scope. | PASS-A PY-A-012. | OPEN | — |
 | PY-R-020 | P1 | validator/spec | `script/m14/spec/python-completeness.json` still records `renders`/`mixes_in`/`part_of` as `grammar-absence` while the live declaration records all three `produced`. | PASS-A PY-A-027. | OPEN | — |
-| PY-R-021 | P2 | analyzer enum | `IntEnum`/`StrEnum`/`Flag`/`IntFlag` bases are misclassified (kind `class`, members `property`) — only exact `Enum` sets `isEnum`. | PASS-A PY-A-015. | OPEN | — |
+| PY-R-021 | P2 | analyzer enum | `IntEnum`/`StrEnum`/`Flag`/`IntFlag` bases are misclassified (kind `class`, members `property`) — only exact `Enum` sets `isEnum`. | PASS-A PY-A-015. | FIXED (this commit) | Base set extended to Enum/IntEnum/StrEnum/Flag/IntFlag/ReprEnum; probe shows enum/enum_member kinds for all four; fixtures 80/80. |
 | PY-R-022 | P2 | analyzer uses | Module-level and class-body member reads emit nothing (`extractMemberUses` requires `inFn`). | PASS-A PY-A-016. | OPEN | — |
 | PY-R-023 | P2 | analyzer references | Exception handler types (`except MyError as e:`) emit no `references`. | PASS-A PY-A-017. | OPEN | — |
 | PY-R-024 | P2 | analyzer calls | Complex callee expressions (`(lambda: 1)()`) emit zero relationships. | PASS-A PY-A-018. | OPEN | — |
