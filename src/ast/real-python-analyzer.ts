@@ -2850,6 +2850,16 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   private extractImport(node: Node, ctx: PythonContext) {
+    // THE IMPORT AUTHOR IS THE SCOPE THAT WRITES IT. A module-level import is the module's
+    // dependency (`ctx.moduleName`), but an import written inside `def f()` binds a LOCAL name
+    // (`ctx.functionLocals` holds it, and the module-scope claim channels already refuse it) —
+    // publishing it with the module as source would say the FILE imports a module it only
+    // imports at call time. The family's import edges are file-level for top-level imports;
+    // this lane's `calls`/`references` attribute work to the enclosing function, and a
+    // function-local import is work too. Nested defs keep the outermost function's source, the
+    // same rule the main walk applies to calls (`ctx.currentFunction` is not re-set for a
+    // nested def). Paired with the oracle's `walkImports` (first enclosing def wins).
+    const importSource = ctx.currentFunction || ctx.moduleName
     if (node.type === "import_statement") {
       // `import os, sys` / `import numpy as np` — namespace imports.
       for (let i = 0; i < node.namedChildCount; i++) {
@@ -2874,7 +2884,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           metadata: { pythonSpecific: true, isAliased: name.type === "aliased_import" },
         })
         this.noteFramework(ctx, moduleName)
-        this.pushRel(ctx, ctx.moduleName, `${moduleName}:*`, ASTEngine.RelationshipType.Imports, 1.0, {
+        this.pushRel(ctx, importSource, `${moduleName}:*`, ASTEngine.RelationshipType.Imports, 1.0, {
           pythonSpecific: true,
           // Same claim as the from-import site: a stdlib module is outside the project by the
           // language's own manifest, so the edge carries it instead of reading as a failure.
@@ -3064,7 +3074,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // else keeps its current spelling untouched, which is what makes the external half provably
         // unmoved.
           const pyBareLocalItem = item.name !== "" && item.name !== "*" && (moduleName.startsWith(".") || moduleName.startsWith("/"))
-          this.pushRel(ctx, ctx.moduleName, pyBareLocalItem ? item.name : `${moduleName}:${item.name === "*" ? "*" : item.name}`, ASTEngine.RelationshipType.Imports, 1.0, {
+          this.pushRel(ctx, importSource, pyBareLocalItem ? item.name : `${moduleName}:${item.name === "*" ? "*" : item.name}`, ASTEngine.RelationshipType.Imports, 1.0, {
             pythonSpecific: true,
             // CLAUSE 1'S SECOND ARM FOR THE ONE IMPORT CLASS A FILE CAN PROVE: a standard-library
             // module is not this project's, and saying so is a claim the project verifies rather

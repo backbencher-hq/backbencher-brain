@@ -846,7 +846,28 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
   // module is `.` and the analyzer publishes `x` with `metadata.module: "."`, so the oracle
   // derives `x` too. The leading dot is part of the SOURCE, not of the target spelling.
   {
-    const walkImports = (n: any): void => {
+    // THE AUTHOR SCOPE, mirrored from the analyzer (PY-R-015): a module-level import belongs to
+    // the module, a function-local import belongs to the enclosing FUNCTION (nested defs keep the
+    // outermost function's source, the same rule calls use), and a class body clears the function
+    // scope exactly as the analyzer's class_definition walk does.
+    const walkImports = (n: any, fnSource: string | null = null): void => {
+      const importSource = fnSource ?? moduleName ?? ""
+      if (n.type === "function_definition") {
+        const nm = n.childForFieldName("name")?.text ?? ""
+        const next = fnSource ?? (nm || null)
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) walkImports(c, next)
+        }
+        return
+      }
+      if (n.type === "class_definition") {
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) walkImports(c, null)
+        }
+        return
+      }
       if (n.type === "future_import_statement") {
         // `from __future__ import annotations` IS NOT AN `import_from_statement` in this
         // grammar: tree-sitter-python gives it its own node type and hard-codes the module,
@@ -866,11 +887,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const nm = c.childForFieldName("name") || c.namedChild(0)
             if (nm) { itemName = nm.text; itemNode = nm }
           }
-          if (itemName && itemNode) add("imports", moduleName ?? "", `__future__:${itemName}`, itemNode.startPosition.row + 1)
+          if (itemName && itemNode) add("imports", importSource, `__future__:${itemName}`, itemNode.startPosition.row + 1)
         }
         for (let i = 0; i < n.namedChildCount; i++) {
           const c = n.namedChild(i)
-          if (c) walkImports(c)
+          if (c) walkImports(c, fnSource)
         }
         return
       }
@@ -883,7 +904,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const modNode = name.childForFieldName("name") || name.namedChild(0)
             if (modNode) mod = modNode.text
           }
-          add("imports", moduleName ?? "", `${mod}:*`, name.startPosition.row + 1)
+          add("imports", importSource, `${mod}:*`, name.startPosition.row + 1)
         }
       } else if (n.type === "import_from_statement") {
         let mod = ""
@@ -917,11 +938,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               const nm = c.childForFieldName("name") || c.namedChild(0)
               if (nm) { itemName = nm.text; itemNode = nm }
             }
-            if (itemName && itemNode) add("imports", moduleName ?? "", `__future__:${itemName}`, itemNode.startPosition.row + 1)
+            if (itemName && itemNode) add("imports", importSource, `__future__:${itemName}`, itemNode.startPosition.row + 1)
           }
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
-            if (c) walkImports(c)
+            if (c) walkImports(c, fnSource)
           }
           return
         }
@@ -957,17 +978,17 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               // `module:item`: whether an absolute module is local is a project-index question
               // and the analyzer cannot decide it from the file either.
               const target = mod.startsWith(".") && itemName !== "*" ? itemName : `${mod}:${itemName}`
-              add("imports", moduleName ?? "", target, itemNode.startPosition.row + 1)
+              add("imports", importSource, target, itemNode.startPosition.row + 1)
             }
           }
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
-        if (c) walkImports(c)
+        if (c) walkImports(c, fnSource)
       }
     }
-    walkImports(rootNode)
+    walkImports(rootNode, null)
   }
 
   // `exports` — the smallest relation, and the one whose whole content is a
