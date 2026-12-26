@@ -1009,6 +1009,14 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // instance carries a baseURL; the literal argument is still the route path.
   { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
+  // REVIEW 2026-12-26 (PY-B-005): the Python client shapes around the single literal
+  // call. `requests.get(BASE + "/api/a")` (base + literal, the JS arm already supports
+  // its equivalent), and the session/httpx/aiohttp instance forms
+  // (`session.get("/x")`, `httpx.post("/x")`, `client.patch("/x")`) — the literal
+  // must start with `/` so a dict/session map lookup is not read as a route.
+  { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
   { test: /(?:HttpClient|http)\s*\.\s*(?:GetAsync|PostAsync|GetStringAsync|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["csharp"] },
   { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin"] },
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
