@@ -2171,7 +2171,10 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // J4 (review wave): `const { a } = require("m")` binds names
                 // (not default); only a bare-identifier binding is the
                 // default export. The old hardcoded true flagged everything.
-                let requireIsDefault = true
+                // A DYNAMIC `import()` resolves to the module's NAMESPACE object, never its default
+                // export — so the flag is false for it. The old guard only ran for `require`, so
+                // `const m = await import('./x.js')` carried `isDefault: true` (JA-A14, 2026-12-26).
+                let requireIsDefault = !isDynamic
                 if (!isDynamic) {
                   let vp: Node | null = node.parent
                   while (vp && vp.type !== "variable_declarator" && vp.type !== "lexical_declaration" &&
