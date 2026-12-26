@@ -42,17 +42,47 @@
 // silent disarm waiting to happen: change one and the other finds nothing, with no error.
 import { OVERRIDE_SELF_EDGE_POLICY } from "./override-self-edge-refusal"
 
+/** The source-root markers a JVM project uses, as segment SEQUENCES. Used only when a path has
+ *  no `com` segment (B-001): an `org.`/`io.`/`net.` project has no `com` and the guard used to
+ *  report every row undecidable. The segment after the marker is the package root. */
+const JAVA_SOURCE_ROOT_SEQUENCES: readonly (readonly string[])[] = [
+  ["src", "main", "java"],
+  ["src", "test", "java"],
+  ["src", "it", "java"],
+  ["src", "java"],
+]
+
+function lastSegmentSequence(parts: readonly string[], seq: readonly string[]): number {
+  for (let i = parts.length - seq.length; i >= 0; i--) {
+    let hit = true
+    for (let j = 0; j < seq.length; j++) {
+      if (parts[i + j] !== seq[j]) { hit = false; break }
+    }
+    if (hit) return i
+  }
+  return -1
+}
+
 /** Package + type name from a java relative path, or null when the path has no package root.
  *  Takes the `com` segment from the path TAIL, so Guava's `guava-gwt/src-super/.../base/super/
  *  .../Platform.java` layout — which has the package repeated around a `super/` segment — maps to
  *  `com.google.common.base.Platform` instead of a nonsense name. A naive "everything after
- *  `com/`" rule here produced a 65%-wrong report on the first run of the verifier. */
+ *  `com/`" rule here produced a 65%-wrong report on the first run of the verifier.
+ *
+ *  B-001 (review 2026-12-26): when the path has NO `com` segment the root is read from the
+ *  standard source-root marker instead (`.../src/main/java/org/example/Foo.java` →
+ *  `org.example.Foo`). Before this, an `org.`/`io.`/`net.` project was undecidable for every row
+ *  and every `com.*` guard was silently inert. */
 export function javaFileFqn(relativePath: string): string | null {
   const stem = relativePath.endsWith(".java") ? relativePath.slice(0, -5) : relativePath
   const parts = stem.split("/")
   const i = parts.lastIndexOf("com")
-  if (i < 0) return null
-  return parts.slice(i).join(".")
+  if (i >= 0) return parts.slice(i).join(".")
+  for (const seq of JAVA_SOURCE_ROOT_SEQUENCES) {
+    const at = lastSegmentSequence(parts, seq)
+    if (at >= 0 && at + seq.length < parts.length) return parts.slice(at + seq.length).join(".")
+  }
+  return null
 }
 
 /** Is `container` the class that declares the target file? Nested types are accepted in both
@@ -95,28 +125,41 @@ export function applyJavaStaticImportPrecedenceGuard(
   // The source side comes from the ROW ID, not from `source_symbol_id` (see the header): every row
   // here is member-level so the column is usually present, but the pass must not depend on it, and
   // the target file is what the comparison actually needs.
+  // JAVA-R-B-006 (review 2026-12-26): the population is JAVA rows only. `importedFrom` is also
+  // written by the XML analyzer, and a row from another language cannot be a java static-import
+  // contradiction. The source file's language is read through brain_file; a row whose source
+  // symbol is absent keeps its old behaviour only when no file row contradicts it — so the join
+  // is LEFT and an absent file is treated as java (the guard is java's own entry point).
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id,
               json_extract(r.metadata, '$.importedFrom') AS importedFrom,
-              tf.relative_path AS targetPath
+              tf.relative_path AS targetPath,
+              r.target_symbol_id AS targetSymbolId
          FROM brain_relationship r
          JOIN brain_symbol ts ON ts.id = r.target_symbol_id
          JOIN brain_file tf ON tf.id = ts.file_id
+         LEFT JOIN brain_symbol sf_sym ON sf_sym.id = r.source_symbol_id
+         LEFT JOIN brain_file sf ON sf.id = sf_sym.file_id
         WHERE r.project_id = ?
+          AND (sf.language IS NULL OR sf.language = 'java')
           AND json_extract(r.metadata, '$.importedFrom') IS NOT NULL
           AND r.target_symbol_id IS NOT NULL`,
     )
-    .all(projectId) as { id: string; importedFrom: string; targetPath: string }[]
+    .all(projectId) as { id: string; importedFrom: string; targetPath: string; targetSymbolId: string }[]
 
+  // JAVA-R-B-007 (review 2026-12-26): the refused-target evidence was written as the LITERAL
+  // strings `$refusedTarget` / `$refusedTargetFile` (SQL placeholders quoted inside json_set and
+  // never bound). The values are now bound from the row itself, so a withdrawn row keeps the
+  // audit trail the evidence documents read.
   const unbind = rawDb.prepare(
     `UPDATE brain_relationship
         SET target_symbol_id = NULL, is_cross_file = 0,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-import-precedence',
               '$.reasonCode', 'the-source-file-statically-imports-this-name-from-a-different-class-so-the-bound-declaration-cannot-be-what-the-line-means',
-              '$.refusedTarget', '$refusedTarget',
-              '$.refusedTargetFile', '$refusedTargetFile')
+              '$.refusedTarget', ?,
+              '$.refusedTargetFile', ?)
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
   )
 
@@ -132,7 +175,7 @@ export function applyJavaStaticImportPrecedenceGuard(
     if (containerDeclaresTarget(container, targetFqn)) { out.agreed++; continue }
 
     // CONTRADICTION: the source imports this name from `container`; the row points elsewhere.
-    const info = unbind.run(r.id, projectId)
+    const info = unbind.run(String(r.targetSymbolId), String(r.targetPath ?? ""), r.id, projectId)
     if (Number(info?.changes ?? 0) > 0) out.withdrawn++
     void targetFqn
   }
@@ -182,14 +225,20 @@ export function applyJavaOverrideSelfEdgeRefusal(
   projectId: string,
 ): JavaOverrideSelfEdgeResult {
   const out: JavaOverrideSelfEdgeResult = { withdrawn: 0, scanned: 0, crossSymbol: 0 }
+  // JAVA-R-B-008 (review 2026-12-26): the population is JAVA rows only. The portable guard
+  // (`applyOverrideSelfEdgeRefusal`, wired beside this one) owns kotlin/scala; this function used
+  // to withdraw their self-edges under a `java-` marker, which mislabelled the evidence.
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id,
               CASE WHEN r.source_symbol_id = r.target_symbol_id THEN 1 ELSE 0 END AS selfEdge
          FROM brain_relationship r
+         JOIN brain_symbol s ON s.id = r.source_symbol_id
+         JOIN brain_file f ON f.id = s.file_id
         WHERE r.project_id = ?
           AND r.relationship_type = 'overrides'
-          AND r.target_symbol_id IS NOT NULL`,
+          AND r.target_symbol_id IS NOT NULL
+          AND f.language = 'java'`,
     )
     .all(projectId) as { id: string; selfEdge: number }[]
 
@@ -619,6 +668,7 @@ export function applyJavaOverrideDeclaringTypeRebind(
       `SELECT r.id AS id,
               s.name AS memberName,
               o.name AS ownerName,
+              r.source_symbol_id AS sourceSymbolId,
               json_extract(r.metadata, '$.declaringType') AS declaringType
          FROM brain_relationship r
          JOIN brain_symbol s ON s.id = r.source_symbol_id
@@ -630,7 +680,7 @@ export function applyJavaOverrideDeclaringTypeRebind(
           AND f.language = 'java'
           AND json_extract(r.metadata, '$.bindingPolicy') = '${OVERRIDE_SELF_EDGE_POLICY}'`,
     )
-    .all(projectId) as { id: string; memberName: string; ownerName: string | null; declaringType: string | null }[]
+    .all(projectId) as { id: string; memberName: string; ownerName: string | null; sourceSymbolId: string; declaringType: string | null }[]
 
   const bind = rawDb.prepare(
     `UPDATE brain_relationship
@@ -663,8 +713,11 @@ export function applyJavaOverrideDeclaringTypeRebind(
     // P4 — a proven ancestor.
     if (!ancestorsOf(ownerName).has(declaringType)) { out.refusedNotAncestor++; continue }
     const candidateId = cands[0].id
-    // P5 — a no-op is not a fix.
-    if (cands[0].ownerId !== null && cands[0].ownerId === candidateId) {
+    // P5 — a no-op is not a fix. `ownerId` is the OWNER symbol id and `candidateId` the MEMBER
+    // symbol id, so the old `candidate.ownerId === candidateId` test was never true and the guard
+    // was dead (JAVA-R-B-008). A row whose source IS the candidate would be bound back to a
+    // self-edge; that is the no-op this condition exists to refuse.
+    if (candidateId === String(r.sourceSymbolId ?? "")) {
       out.alreadyCorrect++
       continue
     }
