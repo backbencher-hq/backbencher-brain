@@ -1,0 +1,87 @@
+# Java analyzer review ledger — 2026-12-26
+
+**Lane:** Java (`src/ast/real-java-analyzer.ts`, `src/ast/java-*.ts`, Java cross-language layer,
+Java fixtures/docs/scripts/validation).
+**Branch:** `java-review-2026-12-26` (worktree `.agents/worktrees/java-review-2026-12-26`;
+commit only Java-lane work).
+**Phase:** REVIEW complete (two parallel lanes, 37 findings) → FIX phase in progress.
+
+Status legend: `OPEN` (found, not fixed) · `FIXED` (fixed and verified) · `PROPOSED` (shared-file
+defect, fix written in the ledger only — shared file is Lead-owned) · `REJECTED` · `DUPLICATE`.
+
+Severity: `P0` wrong edge / contract break · `P1` real recall or honesty defect ·
+`P2` coverage gap / missing feature · `P3` hygiene / doc truth.
+
+Review-lane reports:
+- `validation/java-lane/review-2026-12-26/lane-A-core.md` — core analyzer, fixtures, docs (A-001..A-018)
+- `validation/java-lane/review-2026-12-26/lane-B-store-xlang.md` — store passes, xlang, wiring (B-001..B-019)
+
+## Ledger
+
+| ID | Sev | Area | Issue | Evidence | State | Fix commit |
+|---|---|---|---|---|---|---|
+| JAVA-R-A-001 | P0 | receiver typing | `super.m()` inside an **anonymous class body** attaches the enclosing named class's parent as `metadata.owner`, not the anonymous type's superclass | `javaEnclosingTypeScope` skips unnamed anon scopes (`real-java-analyzer.ts:5377-5386`); `super` branch uses `enclosing.parents` (`:5651-5658`); probe `AnonSuperWrong.java` → `owner:"OuterSuper"`, expected `"Base"` | FIXED | f5c57ed59 — anonymous `super` resolves against the anonymous type's own superclass; probe `super.go()` now `owner:"Base"` |
+| JAVA-R-A-002 | P1 | receiver typing | Implicit-`this` call inside an anonymous body gets the enclosing named type as owner even when the anon body declares the member itself | probe `Anon.java`: `calls run->helper owner:"A"`, expected owner covering `anonymous_Runnable` | OPEN | — |
+| JAVA-R-A-003 | P1 | receiver typing | `this.field` resolved against the **outermost** enclosing type scope first (inner shadowing lost) | `:5741-5751` iterates `index.typeScopes` in build order; probe `ThisField.java` → `owner:"Foo"`, expected `"Bar"` | FIXED | f5c57ed59 — innermost `this.field` wins; probe `ThisField` now `owner:"Bar"` |
+| JAVA-R-A-004 | P1 | receiver typing / withdrawal | field/param/local/return owners bypass `javaTypeEligible`/`javaOwnerResolvable`; dotted/library owners reach the store, get withdrawn, and the owner channel declines | `:5619-5627` returns `fieldLocal` immediately when `evidence !== "initializer"`; probe `Qualified.java`/`Misc.java` | FIXED | f5c57ed59 — dotted owners (`Outer.Helper`) dropped before the owner channel (they could never resolve); probe `Qualified` emits no dotted owner |
+| JAVA-R-A-005 | P1 | receiver typing | Calls inside the **argument list of an anonymous `new`** are sourced at `anonymous_<Type>` | anon scope pushed at `:2105-2120` before children walked at `:2573-2578`; probe `AnonArg.java` | FIXED | f5c57ed59 — anonymous `new` argument list attributed to the enclosing method; probe `AnonArg` now source `m` |
+| JAVA-R-A-006 | P2 | receiver typing | Pattern-variable bindings (`instanceof Box b`, `case B b`) untyped | pre-pass has no `instanceof_expression`/pattern arm; probe `PatternVar.java` | FIXED | d96016eeb — pattern variables (`instanceof Box b`, `case B b`) recorded in receiver index; probe `PatternVar` now `owner:"Box"` / `"B"` |
+| JAVA-R-A-007 | P2 | overrides | Records/enums get no implicit `java.lang.Object` override edge (guard requires `nodeType === "class_declaration"`) | `:3325-3326`; probe `Record.java` → 0 overrides | FIXED | f5c57ed59 — records/enums get implicit overrides with JLS declaring type (`java.lang.Record`/`java.lang.Enum`); probe `Record` now 1 override |
+| JAVA-R-A-008 | P2 | overrides / annotations | Fully-qualified `@java.lang.Override` not recognized as explicit (`indexOf("@Override")` exact match) | `:1543`; probe `Over.java` | FIXED | f5c57ed59 — fully-qualified `@java.lang.Override` recognized as explicit |
+| JAVA-R-A-009 | P2 | uses | Package-qualified `field_access` emits `uses` to package segments (`util`, `lang`) and type segments (`Const`, `List`) | `collectFieldAccessUses` `:4399-4454`; probe `UsesQual.java` | FIXED | 90e8ffa48 — platform-rooted chain intermediates (`java.util`, `lang`) dropped from `uses`; pure-field-chain fixture kept |
+| JAVA-R-A-010 | P2 | uses | `Outer.this` emits `uses -> this` | `:4399-4454` (field_access arm); probe `More.java` | FIXED | 90e8ffa48 — `Outer.this` no longer emits `uses -> this` |
+| JAVA-R-A-011 | P2 | scopes | Two same-named locals in sibling blocks overwrite each other in the method-scope map (recall loss) | `addJavaDeclaredMembers` `:5255-5261`; probe `ShadowLocal.java` | FIXED | df2f60878 — sibling-block same-named locals both kept (`memberList`); probe `ShadowLocal` now both owners |
+| JAVA-R-A-012 | P3 | docs truth | Docs still advertise the removed PascalCase `method_invocation` → `instantiates` heuristic | `docs/analyzers/java.md:118` vs `:1933-1939` | FIXED | df2f60878 — docs: PascalCase instantiates heuristic removed from table |
+| JAVA-R-A-013 | P3 | docs truth | Docs `SymbolKind` list missing `Module` and `Namespace` | `java.md:92` vs `:6692,6717` | FIXED | df2f60878 — docs: SymbolKind list includes Module/Namespace |
+| JAVA-R-A-014 | P3 | docs truth | Docs state `RelationshipType.Imports` serializes to `"brain_import"`; it is `"imports"` | `java.md:110-111` vs `src/ast/types.ts:126` | FIXED | df2f60878 — docs: `imports` serialises to `imports`, not `brain_import` |
+| JAVA-R-A-015 | P3 | hygiene | Dead private helper `javaInnermostScope` has no caller | `:5323-5331` | FIXED | df2f60878 — dead `javaInnermostScope` removed |
+| JAVA-R-A-016 | P2 | fixtures | No fixture covers `this::`/`super::`, `synchronized`, `finally`, `yield`, text blocks, anonymous `this`/`super` owner | fixture survey; bugs A-001..A-005 unpinned | OPEN | — |
+| JAVA-R-A-017 | P2 | fixtures | No fixture pins pattern-variable receiver typing, `this.field` nested shadowing, anon argument attribution | fixture survey | OPEN | — |
+| JAVA-R-A-018 | P3 | symbols | `exports` route/config/column sources use `Owner.method(sig)` (unresolvable source) | `localOwnerPrefix` `:1366/1488/1520`; probe `ReqMap.java` | OPEN | — |
+| JAVA-R-B-001 | P1 | import-guard | `javaFileFqn` hardcodes `com` segment; non-`com` package roots make guards inert | `java-import-guard.ts:53`; fixed with source-root fallback + same in both static-receiver modules | FIXED | e09235db3 |
+| JAVA-R-B-002 | P1 | xlang-bridge | Composed Spring routes never link; class-level `@RequestMapping` not composed; class/module becomes handler | `cross-language-bridges.ts:995,1664-1696`; probe `xl-probe.ts` | FIXED | 1c315791d — Spring class @RequestMapping + method mapping composed; handler method targeted (probe: `loadUser -> getUser`, `loadHealth -> health`) |
+| JAVA-R-B-003 | P1 | xlang-evidence | JVM interop (java↔kotlin/scala/groovy) bindings get no `bridge_mechanism`; P02 gate refuses them | `cross-language-evidence.ts:910-999`, `parallel-indexer.ts:5940`; probe `xl-evidence-probe.ts` | FIXED | bf7d54613 — JVM dotted import resolves to the source file (unique-only); evidence probe now `xl:1, bm:import-path` |
+| JAVA-R-B-004 | P1 | store-wiring | `script/apply-guards.ts` applies none of the `applyJava*` passes | `script/apply-guards.ts:143-244` | FIXED | 1317f75d7 — all nine applyJava* passes wired into script/apply-guards.ts in phase order |
+| JAVA-R-B-005 | P1 | store-wiring | Bounded `--changed` arm never invokes any `applyJava*` pass | all 9 calls in full block `parallel-indexer.ts:13785-14098`; bounded `:16040-16160` | FIXED | 0a5495e74 — bounded --changed path runs the nine applyJava* passes when the project has Java files |
+| JAVA-R-B-006 | P2 | import-guard | `applyJavaStaticImportPrecedenceGuard` not language-scoped (picks up XML `importedFrom` rows) | `java-import-guard.ts:98-109`; fixed with `sf.language` join | FIXED | e09235db3 |
+| JAVA-R-B-007 | P2 | import-guard | `refusedTarget`/`refusedTargetFile` written as literal `$refusedTarget` placeholders | `java-import-guard.ts:118-119,135`; fixed to bind row values | FIXED | e09235db3 |
+| JAVA-R-B-008 | P2 | import-guard | `applyJavaOverrideSelfEdgeRefusal` not language-filtered; rebind P5 no-op check dead | `java-import-guard.ts:185-194,667`; fixed (java filter + source==candidate check) | FIXED | e09235db3 |
+| JAVA-R-B-009 | P2 | xlang-bridge | JNI/JVM FFI not derivable (no Java FFI entry, no JNI tokens, no `java` in NATIVE_LANGS) | `cross-language-bridges.ts:849-940` | FIXED | ffe22069b — JNI/Java `native` + `System.loadLibrary` FFI declaration detected (ffi examined 0 -> 1 in probe) |
+| JAVA-R-B-010 | P2 | xlang-bridge | Protobuf generated-code table has no Java entry (`X.java` never linked to `.proto`) | `cross-language-bridges.ts:444-462,485-505,507-514`; probe `xl-probe.ts` | FIXED | bf7d54613 — protoc Java banner recognized; `.proto` -> generated `X.java` marker fixed |
+| JAVA-R-B-011 | P2 | xlang-routes | Java client-side request detection narrow (only lowercase `http.`/`client.`); `scala` missing | `cross-language-bridges.ts:1013` | FIXED | dd1cac190 — JVM HttpClients (RestTemplate/WebClient/OkHttp/HttpClient) added to route requests; scala added |
+| JAVA-R-B-012 | P2 | static-receiver | Hardcoded `android/` reactor split contradicts structural reactor model | `java-static-receiver-rebind.ts:48`, `java-static-cross-file-receiver.ts:76`; fixed to `javaReactorRoots` with legacy fallback | FIXED | e09235db3 |
+| JAVA-R-B-013 | P2 | static-receiver | Static-receiver rebinds update `target_symbol_id` without updating `is_cross_file` | both rebinds; fixed with derived CASE | FIXED | e09235db3 |
+| JAVA-R-B-014 | P2 | perf | `applyJavaExternalDeclaration` builds all-language key space + unused `projectPackages` per run | `java-external-declaration.ts:314-336` | FIXED | d68a66c19 — external-declaration key space scoped to Java symbols; unused package sweep dropped |
+| JAVA-R-B-015 | P2 | xlang-discovery | Java endpoint/model discovery only reachable from unwired `CrossLanguageIntelligence` | `cross-language-symbol-discovery.ts:116,224,2120`; `cross-language-intelligence.ts:854-862` | OPEN | — |
+| JAVA-R-B-016 | P3 | import-guard | Static-receiver / field-vs-method rebinds record no `bindingPolicy` | probe `store-probe.ts` | OPEN | — |
+| JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | OPEN | — |
+| JAVA-R-B-018 | P3 | xlang-bridge | `deriveHttpContract` inner `defs` duplicates Java route definitions across symbol/file-text arms (class vs module target) | `cross-language-bridges.ts:1698-1773` | FIXED | dd1cac190 — JVM Spring routes handled once by the composed pass (no duplicate class/module target) |
+| JAVA-R-B-019 | P3 | store-wiring | Java guards leave `is_cross_language` / `bridge_mechanism` on withdrawal (full pass heals; direct/apply-guards does not) | e.g. `java-import-guard.ts:85-91,198-203,440-445` | OPEN | — |
+
+## Verified state (baseline, 2026-12-26)
+
+- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":113,"fail":0}}`.
+- Whole-population indexed arm (`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories BB_DUMP_LIMIT=3000000
+  npx tsx script/m14/incoming-gate.ts java java 0 --index --dump`):
+  **1,479,393 edges · resolved 659,190 · ambiguous 162,996 · unresolved 146,529 · extOK 507,924 ·
+  bindOK 2,754 · total residual 309,525** — reproduces the 2026-12-05 certified baseline exactly.
+- Per-file sample (1000 files): 136,285 edges · 37,422 resolved · 2,905 ambiguous · 56,925 unresolved ·
+  38,965 extOK.
+- Performance (300 files, graphql-java): 15.8 ms/file, 55,401 edges, 6,020 symbols, mean payload 42 B,
+  user CPU 15.3 s; slowest file 496 ms.
+- Store e2e smoke (`java-store-e2e-smoke.ts`): PASS (4/4 import channel rows, 2/2 file-level
+  dependencies, 3 overloaded/cross-file declarations).
+- No-regex gate (`java-verify-no-regex.ts`): 0 regex usages in lane code (6 carried over from shared
+  `firing-check-v2.mjs`, reported not fixed).
+- `npx tsc --noEmit -p tsconfig.json`: PASS (exit 0).
+- Java guard gates after fixes: `guard-import-precedence.ts` GREEN; `guard-static-receiver.ts` GREEN;
+  `guard-c5-cross-file-receiver.ts` GREEN.
+
+## Fix log
+
+- `e09235db3` — store-side fixes: B-001 (package-root fallback in `javaFileFqn` + both
+  static-receiver modules), B-006/B-008 language scoping + dead P5 check, B-007 bound refused-target
+  metadata, B-012 structural reactors, B-013 `is_cross_file` on static rebinds. Verified: the three
+  Java guard gates GREEN, `tsc --noEmit` exit 0, focused probe confirmed org/acme + kotlin-survival.
+
+_Review phase closed; core-analyzer fixes in progress._

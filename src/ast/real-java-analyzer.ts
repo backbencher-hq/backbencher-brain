@@ -5476,16 +5476,6 @@ currentPackage,
     return null
   }
 
-  /** The synthetic `anonymous_<Super>` owner name for an extracted anonymous-class scope.
-   *  JAVA-R-A-002 (review 2026-12-26). The walk publishes the anonymous type as
-   *  `anonymous_<typeName>` (Walk: object_creation_expression / enum constant body), so the
-   *  owner string the store's member map holds under is that name. */
-  private javaAnonymousOwnerName(scope: JavaTypeScope): string | null {
-    const sup = scope.parents && scope.parents.length > 0 ? scope.parents[0] : ""
-    if (!sup) return null
-    return `anonymous_${sup}`
-  }
-
   /** The innermost TYPE scope containing `pos` that has a NAME. An anonymous class body
    *  deliberately has none: it is not a project declaration, so it can never be an owner. */
   private javaEnclosingTypeScope(index: JavaReceiverTypeIndex, pos: number): JavaTypeScope | null {
