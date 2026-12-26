@@ -778,7 +778,13 @@ function classMemberOwnerAt(n: Node): string | null {
     if (!sawBody) continue
     return p.type === "class_declaration"
       ? (p.childForFieldName("name")?.text ?? null)
-      : (containerOwnerName(p) ?? null)
+      // A class EXPRESSION's owner is its BINDING (`const K = class {...}`), the same identity
+      // `containerOwnerName` gives its members — but `containerOwnerName(p)` started at p.parent
+      // looking for a class, and a class node never sees itself, so it returned undefined and
+      // every class-expression field was filed under `(module)`. Read the binding off the class
+      // node itself (`bindingNameAbove` walks up from the class to its declarator/assignment).
+      // (JA-A03, 2026-12-26)
+      : (containerOwnerName(p) ?? bindingNameAbove(p) ?? null)
   }
   return null
 }
