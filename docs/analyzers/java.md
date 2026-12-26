@@ -904,14 +904,36 @@ put to the gate's real `clause6Check`:
 | `part_of` | notExpressible | **REFUTED** | 15 |
 | `mixes_in` | notExpressible | unrefuted | 0 |
 
-**`decorates` — `produced`, measured zero, ANALYZER GAP.** The grammar carries `annotation`,
-`marker_annotation`, `annotation_argument_list`, `annotation_type_declaration`, and `@Annotation` is
-the canonical decorator syntax in the JVM ecosystem. A Java annotation is a type mention with
-constant arguments (JLS 9.7.1) rather than an applied callable, which is what the 2026-10-23 section
-argues — but that argument is about the ONTOLOGY of one reading, not about whether the grammar can
-express the kind, and the gate asks the grammar question. The kind's contract (`src/ast/types.ts`)
-says only that the edge points at **what the annotation was applied to**; the grammar exposes that
-directly from an annotated declaration. Recorded as a gap, not a language limit.
+**`decorates` — EMITTED as of 2026-12-26 (was `produced`, measured zero, ANALYZER GAP).** The
+grammar carries `annotation`, `marker_annotation`, `annotation_argument_list`,
+`annotation_type_declaration`, and `@Annotation` is the canonical decorator syntax in the JVM
+ecosystem. A Java annotation is a type mention with constant arguments (JLS 9.7.1) rather than an
+applied callable, which is what the 2026-10-23 section argues — but that argument is about the
+ONTOLOGY of one reading, not about whether the grammar can express the kind, and the gate asks the
+grammar question. The kind's contract (`src/ast/types.ts`) says only that the edge points at **what
+the annotation was applied to**; the grammar exposes that directly from an annotated declaration.
+Recorded as a gap, not a language limit.
+
+**2026-12-26 — the gap is CLOSED.** The annotation branch of the walk now emits a `decorates` edge
+beside its `references` edge: source = the DECORATED declaration (class, interface, enum, record,
+annotation type, method, constructor, compact constructor, field, constant, enum constant,
+annotation-type element, module), target = the decorator name as written (no `@` sigil),
+confidence 1.0, line = the annotation's name node, metadata `relationshipType:
+"annotation_application"`, `isDecorator`, `decoratorName`, `decoratedDeclarationKind`. The
+`references` edge (`isAnnotation`/`annotatedKind`) is kept — `references` is the type MENTION,
+`decorates` is the APPLICATION. The direction is the family contract in `src/ast/types.ts` (Kotlin,
+Scala, Swift and C# all emit source = decorated declaration → target = decorator). A TYPE-USE
+annotation (`List<@Nullable String>`) and a parameter annotation have no decorated declaration of
+their own, so they emit the `references` edge only. A decorated parameter or type-use therefore does
+NOT produce a `decorates` edge; this is pinned by
+`validation/m14/fixtures/java/annotation-decorates.expectation.json`. The JDK closed-vocabulary claim
+(`JAVA_LANG_TYPES`) and the imported-name seam (`metadata.importedFrom`) now include `decorates`, so
+an annotation applied from `java.lang` (e.g. `@Override`, `@Deprecated`) is claimed rather than left
+in the GAP.
+
+The clause-6 declaration's `causeRulings.__byKind.decorates` still states the old measured zero; on
+the next whole-population arm it must be regenerated with the non-zero count (the `kind-audit`
+`produced` count moves 13 → 14 and the `notExpressible` count stays 1 for `mixes_in`).
 
 **`renders` — `produced`, measured zero, ANALYZER GAP.** The 2026-10-23 section justified this with
 "0 of 143 named types". Against the served vocabulary the refuter finds `template_expression`,
