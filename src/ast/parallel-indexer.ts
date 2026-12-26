@@ -17,6 +17,7 @@ import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
 import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
+import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
 import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
@@ -14643,6 +14644,18 @@ export async function runPostProcessing(
       } catch (tsAliasErr: any) {
         log.warn("typescript alias rebind failed", { error: tsAliasErr?.message })
       }
+      // TYPESCRIPT NAMESPACE-QUALIFIED OWNER (TS-R-028): the analyzer stamps
+      // ownerEvidence:"namespace" on `N.f()` / `N.x`; the shared owner channel's CLASS_LIKE excludes
+      // namespace, so this TS-scoped pass binds it (single member of that namespace, callable for
+      // a call, ambiguity declines). Runs after the alias arm and before the lib arm.
+      try {
+        const tsNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (tsNs.bound > 0) {
+          _log.log(`        typescript namespace owner: bound ${tsNs.bound} of ${tsNs.scanned} scanned`)
+        }
+      } catch (tsNsErr: any) {
+        log.warn("typescript namespace owner failed", { error: tsNsErr?.message })
+      }
       try {
         const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (tsLib.declared > 0) {
@@ -16230,6 +16243,10 @@ export async function runBoundedPostProcessing(
         const bAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
         if (bAlias.rebound > 0) _log.log(`  bounded: typescript alias rebind rebound ${bAlias.rebound} of ${bAlias.scanned}`)
       } catch (e: any) { log.warn("bounded typescript alias rebind failed", { error: e?.message }) }
+      try {
+        const bNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (bNs.bound > 0) _log.log(`  bounded: typescript namespace owner bound ${bNs.bound} of ${bNs.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript namespace owner failed", { error: e?.message }) }
       try {
         const bLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (bLib.declared > 0) _log.log(`  bounded: typescript lib externals declared ${bLib.declared} of ${bLib.scanned}`)

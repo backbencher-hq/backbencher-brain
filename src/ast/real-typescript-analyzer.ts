@@ -3309,6 +3309,9 @@ type ReceiverFacts = {
   /** C8 CLASS-STATIC RECEIVERS — class name -> member names declared in its body, so `Cls.staticM()`
    *  names an owner only when the class actually declares that member. */
   classMemberNames: Map<string, Set<string>>
+  /** NAMESPACE RECEIVERS (TS-R-028) — namespace name -> member names declared in its body, so
+   *  `N.f()` names the namespace member `f` only when the namespace declares it. */
+  namespaceMemberNames: Map<string, Set<string>>
 }
 
 /**
@@ -7666,6 +7669,7 @@ class TypeScriptAnalysisRunner {
     const returnTypes = new Map<number, Map<string, string | null>>()
     const enumMembers = new Map<string, Set<string>>()
     const classMemberNames = new Map<string, Set<string>>()
+    const namespaceMemberNames = new Map<string, Set<string>>()
     const conflictedLocals = new Set<string>()
     const conflictedFields = new Set<string>()
     /** THE PER-SCOPE CONFLICT SET — a name ambiguous WITHIN one scope. Sibling scopes do not
@@ -7997,6 +8001,42 @@ class TypeScriptAnalysisRunner {
               members.add(nm.text)
           }
           enumMembers.set(nameNode.text, members)
+        }
+      } else if (
+        n.type === "internal_module" ||
+        n.type === "module" ||
+        n.type === "module_declaration" ||
+        n.type === "namespace_declaration"
+      ) {
+        // NAMESPACE MEMBER SET (TS-R-028): a namespace's exported members are a receiver's owner
+        // candidates for `N.f()`. Only the namespace's own body is scanned; nested namespaces are
+        // their own entries.
+        const nameNode = n.childForFieldName("name") ?? n.namedChild(0)
+        const body = n.childForFieldName("body")
+        if (nameNode && body) {
+          const members = namespaceMemberNames.get(nameNode.text) ?? new Set<string>()
+          for (let i = 0; i < body.namedChildCount; i++) {
+            const m = body.namedChild(i)
+            if (!m) continue
+            // An exported statement may wrap the declaration (`export function f`).
+            const decl =
+              m.type === "export_statement"
+                ? (m.childForFieldName("declaration") ?? m.namedChild(m.namedChildCount - 1))
+                : m
+            if (!decl) continue
+            const nm = decl.childForFieldName?.("name") ?? decl.namedChild?.(0)
+            if (nm && (nm.type === "identifier" || nm.type === "property_identifier"))
+              members.add(nm.text)
+            else if (decl.type === "variable_declaration" || decl.type === "lexical_declaration") {
+              for (let j = 0; j < decl.namedChildCount; j++) {
+                const d = decl.namedChild(j)
+                if (!d || d.type !== "variable_declarator") continue
+                const vn = d.childForFieldName("name")
+                if (vn && vn.type === "identifier") members.add(vn.text)
+              }
+            }
+          }
+          namespaceMemberNames.set(nameNode.text, members)
         }
       } else if (
         n.type === "required_parameter" ||
@@ -9230,6 +9270,7 @@ class TypeScriptAnalysisRunner {
       returnTypes,
       enumMembers,
       classMemberNames,
+      namespaceMemberNames,
     }
   }
 
@@ -9724,6 +9765,34 @@ class TypeScriptAnalysisRunner {
           members.has(prop.text)
         ) {
           return { type: object.text, evidence: "class-static" }
+        }
+      }
+      // TS-R-028 NAMESPACE RECEIVERS — `N.f()` / `N.x`: the receiver root names a NAMESPACE
+      // declared in this file, and the namespace's own body declares that member. Same proof
+      // shape as the class-static branch above; the owner is the namespace name.
+      const nsMembers =
+        facts.namespaceMemberNames?.get(object.text) ??
+        (() => {
+          // Fall back to the symbol index when the facts carried no namespace map (a caller
+          // that built facts before the namespace walk). A single namespace of that name in
+          // this file whose declaration body names the member is the proof.
+          const bucket = this._symbolIndex?.get(object.text) ?? []
+          for (const s of bucket) {
+            if (s.kind !== ASTEngine.SymbolKind.Namespace) continue
+            return undefined
+          }
+          return undefined
+        })()
+      if (nsMembers) {
+        const prop =
+          callee.childForFieldName("property") ??
+          callee.namedChild(callee.namedChildCount - 1)
+        if (
+          prop &&
+          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          nsMembers.has(prop.text)
+        ) {
+          return { type: object.text, evidence: "namespace" }
         }
       }
       return undefined
