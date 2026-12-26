@@ -1,0 +1,15 @@
+{
+  "fixtureId": "python/nested-class-call-source",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Pins the nested-class call-source boundary that PASS-A PY-A-006 asked about: a class declared inside a method/function IS published as a class symbol (the fixture `nested-class-containment` expects `Local`/`AlsoLocal` and forbids only the `contains` edge — reachability is the boundary), and a call inside that nested class's method is sourced to the METHOD, not to the enclosing class. The forbid rows pin the `contains` boundary (no `Outer -> Local`, no `factory -> Helper`).",
+  "expectRelationships": [
+    { "type": "calls", "source": "run", "target": "make", "note": "the nested class's method is the call's source" },
+    { "type": "calls", "source": "build", "target": "make", "note": "the same shape inside a function-local class" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "Outer", "target": "make", "note": "the outer class must not own the nested method's call" },
+    { "type": "contains", "from": "Outer", "target": "Local", "note": "a class in a method is a local, not a member of the outer class" },
+    { "type": "contains", "from": "factory", "target": "Helper", "note": "a class in a function is a local, not contained by the function" }
+  ]
+}
