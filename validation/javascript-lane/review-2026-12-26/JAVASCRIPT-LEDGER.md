@@ -84,3 +84,28 @@ The `js-probe-a` report is in `PASS-A-core.md`. Mapping to the ledger and fix co
 | JA-A15 = JA-022 | P3 | header says implements RULED OUT while JSDoc/Flow emit rows | OPEN (doc update) | — |
 | JA-A16 = JA-023 | P3 | ReceiverEvidence doc says four forms, seven emitted | OPEN (doc update; JS doc table updated for ownerEvidence list) | — |
 | JA-A17 = JA-024 | P3 | field typing ignores staticness (static svc used by instance this.svc) | OPEN | — |
+
+## Final verification (after all fixes)
+
+- `bun run script/m14/run-fixtures.ts --lang javascript` → 110 pass / 0 fail
+- `run-fixtures --lang vue,svelte` (both delegate to the JS analyzer) → vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 13/13 (was 12/12; added the middleware-chain case)
+- `script/m14/verify-js-binding-resolution.ts` → 44/47 (3 pre-existing failures: B6/B7/B16, same on base 96cae558a)
+- `script/m14/verify-js-source-attribution.ts` → 12/12 PASS; `verify-js-census.ts` → PASS
+- `script/m14/verify-analyzer-gates.ts` → 58 PASS / 17 KNOWN-RED / 1 REGRESSION (`verify-typescript-field-mutations`, verified failing on base commit 96cae558a — pre-existing, TypeScript lane, not caused by this review)
+- `npx tsc --noEmit` → 0
+
+## Fix summary (this branch)
+
+FIXED: JA-001/JA-B01 (wired file-level same-file rebind), JA-002 (named class-expression heritage
+binding), JA-B02 (member-call vs imported bare-name misbinding), JA-B05 handler half
+(middleware chain last handler), JA-A01/JA-010 (object-literal `this` wrong owner), JA-A04/JA-012
+(bound host-global name misclassified), JA-A05/JA-013 (JSDoc `@param` direct receiver), JA-A03/JA-011
+(class-expression field owner), JA-A07/JA-014 (arrow `this`-alias), JA-A08/JA-015 (JSX expression
+reads), JA-A09/JA-016 (side-effect import row), JA-A10/JA-017 (`export * as ns` exports row),
+JA-A11/JA-018 (destructured exports), JA-A14/JA-021 (dynamic import isDefault), JA-B08/JA-B09 (docs
+truth). OPEN by scope/decision: JA-B03 (owner/binding run order), JA-B06 (client route vocabulary),
+JA-B07 (unreached cross-language scanners), JA-003/JA-A02 (class-expression `this` + store
+class-like filter), JA-004 (JSX member-tag renders — family-level decision), JA-005/JA-B10 (dead
+premerge analyzer), JA-007 (baseNameOf perf), JA-A06/JA-A12/JA-A15/JA-A16/JA-A17/JA-A13/JA-B04/JA-B08
+remaining items as recorded above.
