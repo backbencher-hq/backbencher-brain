@@ -3465,25 +3465,37 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * identifier (`extends Lib.Base`) or there is none. Used ONLY to walk an inherited FIELD
      * (`this.svc` written in the parent is `this.svc` on the child), never to resolve a class.
      */
-    const baseNameOf = (cls: string | null): string | null => {
-      if (cls === null) return null
+    // ONE TREE WALK, NOT ONE PER FIELD LOOKUP. `fieldAt` asks `baseNameOf` for every inherited
+    // field read; each call used to walk the whole file tree (measured cost: O(classes × nodes)
+    // per file on a class-heavy source). The class → base map is built lazily once and reused.
+    // (JA-007 perf, 2026-12-26)
+    let classBaseByName: Map<string, string> | null = null
+    const buildClassBaseMap = (): Map<string, string> => {
+      const out = new Map<string, string>()
       const st: Node[] = [root]
       while (st.length > 0) {
         const n = st.pop()!
         if (n.type === "class_declaration" || n.type === "class") {
           const nm = n.type === "class_declaration" ? n.childForFieldName("name")?.text ?? null : containerOwnerName(n) ?? null
-          if (nm === cls) {
+          if (nm && !out.has(nm)) {
             const h = this.findChildByType(n, "class_heritage")
             const b = h ? (this.findChildByType(h, "identifier") ?? this.findChildByType(h, "member_expression")) : null
-            if (!b) return null
-            // a qualified base keeps its LAST segment (`extends Lib.Base` -> `Base`): the same
-            // spelling the `extends` edge publishes, so the walk follows the edge the graph has.
-            return b.type === "identifier" ? b.text : (b.childForFieldName("property")?.text ?? b.text)
+            if (b) {
+              // a qualified base keeps its LAST segment (`extends Lib.Base` -> `Base`): the same
+              // spelling the `extends` edge publishes, so the walk follows the edge the graph has.
+              const baseName = b.type === "identifier" ? b.text : (b.childForFieldName("property")?.text ?? b.text)
+              if (baseName) out.set(nm, baseName)
+            }
           }
         }
         for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
       }
-      return null
+      return out
+    }
+    const baseNameOf = (cls: string | null): string | null => {
+      if (cls === null) return null
+      if (classBaseByName === null) classBaseByName = buildClassBaseMap()
+      return classBaseByName.get(cls) ?? null
     }
     /** `(owner, field)` — the class is IN the key. A field written in class A is not visible in B.
      *  A HOISTED `function`, not a `const`: the three write arms call `recordField` during the walk,
