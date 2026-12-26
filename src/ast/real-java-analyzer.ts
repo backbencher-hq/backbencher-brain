@@ -5188,6 +5188,53 @@ currentPackage,
         const scopeNode = block ?? (n.parent ?? n)
         this.addJavaDeclaredMembers(n, "local", methodScope, scopeNode, index)
       }
+      // JAVA-R-A-006 (review 2026-12-26): PATTERN VARIABLES bind a name to a type the file
+      // writes — `instanceof Box b` and `case B b ->`. The pre-pass recorded params/locals/
+      // catch/for/resource/lambda/var only, so a call on the variable had no owner. Flow
+      // scoping is approximated by the enclosing block / switch rule (a superset), and the
+      // range test + newest-first scan below keep a nearer local winning.
+      if (methodScope && t === "instanceof_expression") {
+        const rightType = n.childForFieldName("right") || this.findChildByType(n, "type_identifier")
+        const patName = n.childForFieldName("name")
+        const patType = this.javaDeclaredTypeBaseName(rightType)
+        if (patName && patType) {
+          let scopeNode: Node = n
+          let climb: Node | null = n.parent
+          let guard = 0
+          while (climb && guard++ < 32) {
+            if (climb.type === "block" || climb.type === "if_statement" || climb.type === "switch_rule" || climb.type === "switch_block") { scopeNode = climb; break }
+            climb = climb.parent
+          }
+          const binding: JavaDeclaredMember & { name: string } = {
+            type: patType, evidence: "local", declStart: n.startIndex,
+            scopeStart: scopeNode.startIndex, scopeEnd: scopeNode.endIndex, name: patName.text,
+          }
+          const list = methodScope.memberList ?? (methodScope.memberList = [])
+          list.push(binding)
+          if (!methodScope.members.has(patName.text)) methodScope.members.set(patName.text, binding)
+        }
+      }
+      if (methodScope && t === "type_pattern") {
+        const typeNode = this.findChildByType(n, "type_identifier") || this.findChildByType(n, "generic_type") || this.findChildByType(n, "scoped_type_identifier")
+        const patName = this.findChildByType(n, "identifier")
+        const patType = this.javaDeclaredTypeBaseName(typeNode)
+        if (patName && patType && typeNode !== patName) {
+          let scopeNode: Node = n
+          let climb: Node | null = n.parent
+          let guard = 0
+          while (climb && guard++ < 32) {
+            if (climb.type === "switch_rule" || climb.type === "switch_block") { scopeNode = climb; break }
+            climb = climb.parent
+          }
+          const binding: JavaDeclaredMember & { name: string } = {
+            type: patType, evidence: "local", declStart: n.startIndex,
+            scopeStart: scopeNode.startIndex, scopeEnd: scopeNode.endIndex, name: patName.text,
+          }
+          const list = methodScope.memberList ?? (methodScope.memberList = [])
+          list.push(binding)
+          if (!methodScope.members.has(patName.text)) methodScope.members.set(patName.text, binding)
+        }
+      }
       if (methodScope && t === "catch_formal_parameter") {
         // JLS 14.20: the caught variable is DECLARED with a type (a union type is
         // multi-typed and is refused by javaDeclaredTypeBaseName, which is correct —
