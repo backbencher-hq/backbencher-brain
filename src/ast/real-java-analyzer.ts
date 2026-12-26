@@ -2493,6 +2493,48 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
               },
             })
           }
+          // JAVA DECORATES — the clause-6 kind the lane's own declaration records as a REAL
+          // GAP, not a ruling (`validation/m14/instruments/java/incoming-declaration.json`,
+          // `causeRulings.__byKind.decorates.expressibility`: "MEASURED ZERO AND THIS IS A
+          // DEFECT, NOT A RULING"). The reference edge above stays: `references` is the type
+          // MENTION, `decorates` is the APPLICATION, and the family's decorates contract is
+          // source = the DECORATED declaration, target = the decorator name
+          // (`src/ast/types.ts` Decorates; Kotlin/Scala/Swift/C# emit the same direction).
+          //
+          // ONLY ANNOTATIONS THAT DECORATE A NAMED DECLARATION. A type-use annotation
+          // (`List<@Nullable String>`) or a parameter annotation has no decorated declaration
+          // of its own in Java; the reference edge above attributes it to the carrying
+          // declaration, and a `decorates` edge there would claim the annotation is applied to
+          // that method/type rather than to a TYPE OCCURRENCE. So the edge is emitted only
+          // when the annotation's OWN annotated declaration node is one of the named
+          // declaration kinds (class/interface/enum/record/annotation-type/method/ctor/field/
+          // enum-constant/compact-ctor/annotation-type-element/module).
+          const annotDecl = this.javaAnnotatedDeclarationNode(node)
+          const NAMED_DECLARED = new Set([
+            "class_declaration", "interface_declaration", "enum_declaration", "record_declaration",
+            "annotation_type_declaration", "method_declaration", "constructor_declaration",
+            "compact_constructor_declaration", "field_declaration", "constant_declaration",
+            "enum_constant", "annotation_type_element_declaration", "module_declaration",
+          ])
+          if (annotDecl && NAMED_DECLARED.has(annotDecl.type)) {
+            for (let annotationIdx = 0; annotationIdx < annotationSources.length; annotationIdx++) {
+              const annotationSource = annotationSources[annotationIdx]
+              relationships.push({
+                source: annotationSource.name,
+                target: annotationNameNode.text,
+                type: ASTEngine.RelationshipType.Decorates,
+                confidence: 1.0,
+                line_number: annotationNameNode.startPosition.row + 1,
+                metadata: {
+                  relationshipType: "annotation_application",
+                  isDecorator: true,
+                  decoratorName: annotationNameNode.text,
+                  decoratedDeclarationKind: annotDecl.type,
+                  evidenceClass: "structural",
+                },
+              })
+            }
+          }
         }
       }
 
@@ -4165,7 +4207,7 @@ currentPackage,
       md.module = path
     }
     // 2) THE CLAIM on the use edges — the target must BE the bound name, in a TYPE position.
-    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements"])
+    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements", "decorates"])
     for (const r of relationships) {
       const label = String(r.type ?? "")
       if (!TYPE_LABELS.has(label)) continue
@@ -4305,7 +4347,7 @@ currentPackage,
     // marker uses (a local declaration wins over an import).
     const declared = new Set<string>()
     for (const s of symbols) if (s && s.name) declared.add(s.name)
-    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements"])
+    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements", "decorates"])
     const MEMBER_LABELS = new Set(["calls", "uses"])
     for (const r of relationships) {
       const label = String(r.type ?? "")
@@ -6560,7 +6602,10 @@ currentPackage,
       // verified against the carried list — it does NOT select a declaration, so it cannot move
       // `arbitraryTwin` or `resolved`; measured whole-repo before/after confirms both.
       // references, extends, implements and instantiates only: the heritage/construction surface.
-      const CLAIMED_KINDS = new Set(["references", "extends", "implements", "instantiates"])
+      // JAVA DECORATES: the annotation APPLICATION is the same platform name the `references`
+      // edge beside it already claims; include the kind so a JDK annotation decorates row
+      // resolves through the same closed-vocabulary claim instead of landing in the GAP.
+      const CLAIMED_KINDS = new Set(["references", "extends", "implements", "instantiates", "decorates"])
       if (JAVA_LANG_TYPES.has(target) && !importedFromJvm.has(target)
           && CLAIMED_KINDS.has(String(r?.type ?? ""))) {
         md.languageNamespace = [target]
