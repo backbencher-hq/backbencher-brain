@@ -311,13 +311,17 @@ export function applyJavaExternalDeclaration(
   // ── the project's own key space, for the refutation guard ────────────────────────────────
   // Every spelling a project declaration can be referenced by: simple name, qualified name and the
   // leaf of a qualified name. A target on any of these is never claimed anything.
+  // JAVA-R-B-014 (review 2026-12-26): the key space is JAVA declarations only. It used to
+  // scan every symbol in every language on every post pass — a Python/TS-heavy store paid a
+  // full-table scan for a claim that only concerns Java-source rows. A non-Java symbol is
+  // not something a Java target could name in this store.
   const projectNames = new Set<string>()
   for (const r of rawDb
     .prepare(
       `SELECT s.name AS name, s.qualified_name AS qn
          FROM brain_symbol s
          JOIN brain_file f ON f.id = s.file_id
-        WHERE f.project_id = ?`,
+        WHERE f.project_id = ? AND f.language = 'java'`,
     )
     .all(projectId) as any[]) {
     const n = String(r.name ?? "")
@@ -330,10 +334,12 @@ export function applyJavaExternalDeclaration(
   }
 
   // ── the project's own package space ─────────────────────────────────────────────────────
+  // JAVA-R-B-014: `projectPackages` was computed and never read (the precise `declaredPackages`
+  // / `projectTypeQualifiedNames` sets below are the test). Kept out of the per-run work.
   const filePaths: string[] = (rawDb
     .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
     .all(projectId) as any[]).map((r) => String(r.p ?? ""))
-  const projectPackages = javaProjectPackageSpace(filePaths)
+  void javaProjectPackageSpace(filePaths)
 
   // ── the PRECISE declaration sets, for `isJavaProjectDeclared` ───────────────────────────
   // `declaredPackages` is the package of every project symbol's qualified name — the packages this
