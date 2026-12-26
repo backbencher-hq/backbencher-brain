@@ -10444,7 +10444,7 @@ class TypeScriptAnalysisRunner {
       // Check identifiers that reference other symbols
       // (template substitutions are owned by the template walk above —
       // letting both walks emit produced Uses+References for one read).
-      if (n.type === "identifier" && currentSymbol) {
+      if ((n.type === "identifier" || n.type === "shorthand_property_identifier") && currentSymbol) {
         // A DECLARATION'S OWN NAME is not a usage, and that holds at module level too (the
         // file-level actor fallback would otherwise emit `references (file)->E` from `enum E`
         // and `references (file)->f` from `function f`, which the second-pass probe measured).
