@@ -197,8 +197,14 @@ export function applyI13ScopingRefusal(
     collect(/declare\s+(?:const|var|function|class|namespace)\s+([A-Za-z_$][\w$]*)/g, src, ambient)
     collect(GLOBAL_ASSIGN, src, globals)
   }
-  // indexed source files
-  for (const r of rawDb.prepare(`SELECT path p FROM brain_file WHERE project_id = ? AND path IS NOT NULL`).all(projectId) as any[]) {
+  // indexed source files — ONLY the TypeScript family: this pass judges TS rows, and an ambient
+  // declaration in another language's file is not a name a TS module can see. Filtering by
+  // language turns "read every indexed file" into "read the TS files" (TS-R-021 perf).
+  for (const r of rawDb.prepare(
+    `SELECT path p FROM brain_file
+      WHERE project_id = ? AND path IS NOT NULL
+        AND lower(COALESCE(language, '')) IN ('typescript','tsx','mts','cts')`,
+  ).all(projectId) as any[]) {
     const src = readSrc(String(r.p)); if (src) scanAmbient(src)
   }
   // plus declaration files the indexer excludes
