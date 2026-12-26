@@ -156,6 +156,8 @@ export interface BindingResolution {
   via:
     | "import-binding"
     | "import-namespace"
+    /** A multi-segment namespace chain: `ns.obj.run()` — middle export, then its member. */
+    | "import-namespace-chain"
     | "import-alias"
     | "import-local-alias"
     | "own-file-declaration"
@@ -481,6 +483,28 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
         if (modules.size === 1) {
           const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
           if (files && files.length === 1) {
+            // A MULTI-SEGMENT NAMESPACE CHAIN: `ns.obj.run()` — the receiver is the namespace
+            // `ns`, the MIDDLE segment `obj` is an exported binding of the module, and the leaf
+            // `run` is a member OF THAT OBJECT. The direct route below looks for a module-level
+            // symbol named `run` and misses; resolve `obj` in the module and then its member.
+            // Unique evidence only: exactly one symbol for the middle segment and exactly one
+            // member of that owner named `leaf`. (JS namespace chain, 2026-12-26)
+            const chainParts = String(row.calleeExpression ?? "").split(".")
+            if (chainParts.length >= 3 && chainParts[0] === receiver) {
+              const middle = chainParts[chainParts.length - 2]!
+              const midHits = index.symbolsByFile.get(files[0])?.get(middle) ?? []
+              const midSurface = midHits.filter((id) => exportSurfaceAllows(index, files[0], middle))
+              const midSyms = midHits.length > 0 && midSurface.length === 0 ? midHits : midSurface
+              if (midSyms.length === 1) {
+                const memDecls = index.symbolsByFile.get(files[0])?.get(leaf) ?? []
+                const owned = memDecls.filter((id) => index.memberOwner?.get(id) === midSyms[0])
+                if (owned.length === 1) {
+                  out.push({ id: row.id, symbolId: owned[0]!, fileId: files[0], via: "import-namespace-chain" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+            }
             const hits = index.symbolsByFile.get(files[0])?.get(leaf)
             if (hits && hits.length === 1 && exportSurfaceAllows(index, files[0], leaf)) {
               out.push({ id: row.id, symbolId: hits[0], fileId: files[0], via: "import-namespace" })
