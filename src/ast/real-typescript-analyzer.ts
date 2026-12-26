@@ -7944,7 +7944,12 @@ class TypeScriptAnalysisRunner {
         if (
           nameNode &&
           (nameNode.type === "property_identifier" ||
-            nameNode.type === "identifier")
+            nameNode.type === "identifier" ||
+            // A `#private` METHOD is a declared member too (TS-A2-002, round 2): its symbol keeps
+            // the `#` spelling, so `this.#other()` must find it in this set or the `this` receiver
+            // is refused and the row carries `typescriptUnresolvedReceiver` although the class
+            // declares `#other` one line away.
+            nameNode.type === "private_property_identifier")
         ) {
           const owner = this.enclosingTypeName(n)
           if (owner) {
@@ -12170,7 +12175,16 @@ class TypeScriptAnalysisRunner {
     if (node.type === "method_definition") {
       const raw = node.childForFieldName("name")?.text
       if (!raw) return current
-      const name = stripPrivatePrefix(raw)
+      // A PRIVATE METHOD KEEPS ITS DECLARED `#` SPELLING (TS-A2-001, round 2). The body of
+      // `class A { #step() { target() } }` was attributed to `A` because this reader stripped
+      // the `#` to look for a public method named `step`, matched nothing, and fell back to the
+      // enclosing class — while the SYMBOL is stored as `#step` (M49 W15 #813). A private
+      // method's body is that method's, exactly as the JavaScript twin already attributes
+      // `calls:#step->target` (probe r2-js-private.ts). The stripped spelling is kept as a
+      // second candidate because older stores spelled private members without `#`; only when
+      // neither matches does the enclosing scope win.
+      const name = raw
+      const strippedName = stripPrivatePrefix(raw)
       // R1: ONE owner rule for every member kind, the twin's
       // `containerOwnerName` — the same helper that named the SYMBOL now names
       // the EDGE's source, so the two can never disagree. That disagreement was
@@ -12182,22 +12196,20 @@ class TypeScriptAnalysisRunner {
       // MODULE leaf (`x -> helper`). The hand-rolled walk also had to
       // re-implement the function-boundary rule that W1 needed, in two places.
       const owner = containerOwnerName(node)
-      return (
-        byPos(
-          name,
-          ASTEngine.SymbolKind.Method,
-          node.startPosition.row,
-          node.startPosition.column,
-          owner,
-        ) ||
-        firstMatchIn(
-          name,
-          (s) =>
-            s.kind === ASTEngine.SymbolKind.Method &&
-            (!owner || s.ownerName === owner),
-        ) ||
-        current
-      )
+      const row = node.startPosition.row
+      const col = node.startPosition.column
+      for (const candidate of strippedName === name ? [name] : [name, strippedName]) {
+        const found =
+          byPos(candidate, ASTEngine.SymbolKind.Method, row, col, owner) ||
+          firstMatchIn(
+            candidate,
+            (s) =>
+              s.kind === ASTEngine.SymbolKind.Method &&
+              (!owner || s.ownerName === owner),
+          )
+        if (found) return found
+      }
+      return current
     }
 
     // JS-TWIN PARITY (2026-11-17): a NAMED function expression is its own actor.
