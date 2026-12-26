@@ -89,7 +89,7 @@
 | Field | Supported? | How extracted (AST node/field) |
 | --- | --- | --- |
 | name | ✅ | `class_declaration` / `interface_declaration` / `enum_declaration` / `record_declaration` / `annotation_type_declaration` / `method_declaration` / `constructor_declaration` / `field_declaration` → `variable_declarator` → `identifier` field |
-| kind | ✅ | `mapTypeToSymbolKind`: class/record/annotation → `Class`; interface → `Interface`; enum → `Enum`; `enum_constant` → `EnumMember`; methods → `Method`; constructors → `Constructor`; fields → `Property`, or `Constant` when `static final`. The nine `SymbolKind` values this analyzer constructs, re-measured 2026-10-02: `Class`, `Constant`, `Constructor`, `Enum`, `EnumMember`, `Interface`, `Method`, `Property`, `Type` |
+| kind | ✅ | `mapTypeToSymbolKind`: class/record/annotation → `Class`; interface → `Interface`; enum → `Enum`; `enum_constant` → `EnumMember`; methods → `Method`; constructors → `Constructor`; fields → `Property`, or `Constant` when `static final`. The `SymbolKind` values this analyzer constructs, re-measured 2026-10-02: `Class`, `Constant`, `Constructor`, `Enum`, `EnumMember`, `Interface`, `Method`, `Property`, `Type`, plus `Module` (JPMS module declaration) and `Namespace` (exported package) |
 | qualified/container name | ✅ | FQN built from `package_declaration` (scoped_identifier) + enclosing scopes (`buildFqn`) |
 | ownerName / ownerKind | ✅ | Parent scope name/kind captured during the single-pass walk |
 | range (start/end line + column) | ✅ | `symbolRange` / `declarationLineNode` use the declaration name (not the annotation) for ordinary symbols; AST node range is retained for expression sites. Historic M11 annotation-start text is superseded by M59. |
@@ -108,14 +108,15 @@ Emitted kinds, re-derived 2026-10-02 from every `ASTEngine.RelationshipType.*` r
 `src/ast/real-java-analyzer.ts`: **Calls, Contains, Exports, Implementation, Inheritance,
 Instantiates, Overrides, References, Uses** — nine kinds. (`RelationshipType.Inheritance`
 serialises to `"extends"`, `Implementation` to `"implements"`, and `Imports` to
-`"brain_import"`.)
+`"imports"` — `src/ast/types.ts:126`; the old `"brain_import"` spelling was the name of a table,
+not a relationship type.)
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
 | calls | ✅ | `method_invocation` → `buildJavaCallExpression` (object.name); source = enclosing method | 0.7 (non-builtin only, `isJavaBuiltin` filters JDK/stdlib), 0.8, 1.0 |
 | extends | ✅ | `superclass` field → `extractJavaTypeBaseName` strips `generic_type` type args → clean symbol name (`RelationshipType.Inheritance`) | 1.0 |
 | implements | ✅ | `super_interfaces`/`extends_interfaces` → `interface_type_list` → per-interface, type args stripped (`RelationshipType.Implementation`) | 1.0 |
-| instantiates | ✅ | `object_creation_expression` → `type_identifier`; plus PascalCase `method_invocation` heuristics | 0.95 (typed), 0.6 (heuristic) |
+| instantiates | ✅ | `object_creation_expression` → `type_identifier` (the PascalCase `method_invocation` heuristic was deliberately removed in M14.1: 4.2% of instantiation edges in the grails-core sample were fabrications) | 0.95 (typed) |
 | uses | ✅ | field accesses resolved to the enclosing METHOD (M49 W15 #814: `this`/`super` receivers used to resolve to the enclosing type, the JAD2 exception, which the family-wide ruling removed — a class-level read falls back to the type); Spring DB mappings (entity table, mapped column, `@Value` config keys) | 0.6 field access, 1.0 framework-derived, 1.0/0.6 conditional on `tableNameIsDeclared` / `columnNameIsDeclared` |
 | exports | ✅ | public top-level symbols; Spring MVC endpoints (`Exports` with route, httpMethod) | 1.0 |
 | overrides | ✅ | Walks in-file ancestors and compares parameter signatures after substituting declared class type arguments. For an explicit `@Override` with an external parent, the companion index suggests a declaring type from method names, or the analyzer guesses the first unresolved parent. | `exact-in-file` 1.0, `generic-substitution` 0.9, `companion-index` 0.65, `first-parent-guess` 0.5. Unbounded method type-variable alpha-equivalence and equal normalized generic return types are supported since November 2026; bounded method constraints, full return covariance, and erasure across files remain unproven. |

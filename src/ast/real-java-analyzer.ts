@@ -537,6 +537,11 @@ type JavaTypeScope = {
   start: number
   end: number
   members: Map<string, JavaDeclaredMember>
+  /** JAVA-R-A-011 (review 2026-12-26): every declaration of a name in this scope, in
+   *  source order. Two same-named locals in sibling blocks overwrote each other in
+   *  `members` (single slot), so a use in the first block failed `declStart < pos` and
+   *  lost its owner. The resolver scans this list and applies the range test to each. */
+  memberList?: Array<JavaDeclaredMember & { name: string }>
   /** The type's own declared name. Absent for an anonymous class body — an anonymous
    *  class is not a project declaration, so it can never be a resolvable owner. */
   name?: string
@@ -5306,13 +5311,16 @@ currentPackage,
         memberEvidence = "initializer"
       }
       if (!memberType) continue
-      scope.members.set(nameNode.text, {
+      const binding: JavaDeclaredMember = {
         type: memberType, evidence: memberEvidence,
         declStart: declarator.startIndex,
         scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
         scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
         ...(arrayElement !== null ? { isArray: true } : {}),
-      })
+      }
+      scope.members.set(nameNode.text, binding)
+      if (!scope.memberList) scope.memberList = []
+      scope.memberList.push({ ...binding, name: nameNode.text })
     }
   }
 
@@ -5371,19 +5379,6 @@ currentPackage,
     return base
   }
 
-  /** The innermost scope of `scopes` whose range contains `pos` (innermost = the one
-   *  that starts latest; equal starts keep the first seen, which is deterministic
-   *  over one tree). */
-  private javaInnermostScope(scopes: JavaTypeScope[], pos: number): JavaTypeScope | null {
-    let best: JavaTypeScope | null = null
-    for (const scope of scopes) {
-      if (scope.start <= pos && pos <= scope.end) {
-        if (!best || scope.start >= best.start) best = scope
-      }
-    }
-    return best
-  }
-
   /** The base names a type declaration writes in its heritage clauses (JLS 8.1.4/8.1.5,
    *  9.1.3, 8.10.3): superclass first, then the interface list. Used ONLY by the depth
    *  campaign's `super` receiver class — ancestry is otherwise never inferred. */
@@ -5411,6 +5406,14 @@ currentPackage,
     }
     coveringMethods.sort((a, b) => b.start - a.start)
     for (const methodScope of coveringMethods) {
+      if (methodScope.memberList) {
+        // scan newest declaration first so an innermost shadowing local wins
+        for (let i = methodScope.memberList.length - 1; i >= 0; i--) {
+          const hit = methodScope.memberList[i]
+          if (hit.name === name && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
+        }
+        continue
+      }
       const hit = methodScope.members.get(name)
       if (hit && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
     }
