@@ -147,15 +147,15 @@ Round 2:
 | row | before | after |
 | --- | ---: | ---: |
 | edges | 1,479,393 | 1,541,409 |
-| resolved | 659,190 | 663,130 |
-| ambiguous | 162,996 | 166,185 |
+| resolved | 659,190 | 663,144 |
+| ambiguous | 162,996 | 166,171 |
 | unresolved | 146,529 | 143,817 |
 | extOK | 507,924 | 565,377 |
-| residual (amb+unres) | 309,525 | 310,002 |
+| residual (amb+unres) | 309,525 | 309,988 |
 | decorates | 0 | **62,451** (resolved 1,646, external 57,561, ambiguous 2,977, unresolved 267) |
 
-Per-kind resolved: `calls` 140,943 → 143,179 · `uses` 73,203 → 73,240 · `overrides` 34,067 → 34,088 ·
-`decorates` 0 → 1,646. `contains`/`imports`/`references`/`exports`/`extends`/`implements`/`instantiates`
+Per-kind resolved: `calls` 140,943 → 143,193 · `uses` 73,203 → 73,240 · `overrides` 34,067 → 34,088 ·
+`decorates` 0 → 1,646 (final arm: 663,144 resolved / 309,988 residual). `contains`/`imports`/`references`/`exports`/`extends`/`implements`/`instantiates`
 unchanged. Residual rose by 477 because the new `decorates` kind adds its own 2,977 ambiguous +
 267 unresolved (the pre-existing residual fell by ~2,867 after the A-011 regression fix).
 Pre-fix baseline is reproduced by `arm-index.txt`; post-fix by `arm-decorates.txt` (187 MB, not tracked).
