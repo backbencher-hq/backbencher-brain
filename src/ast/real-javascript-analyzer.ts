@@ -2414,6 +2414,30 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 },
               })
             }
+            // SIDE-EFFECT-ONLY IMPORT (`import "./polyfill.js"` / `import "react"`): the clause
+            // binds nothing, so `items` is empty and the loop above emits NO relationship row —
+            // the module dependency (a real `imports` edge: this file loads that module for its
+            // effects) was in `imports[]` and in nothing else. Emit ONE file-level row at the
+            // same `<module>:*` spelling a namespace import uses (there is no member name), with
+            // the same 0.6 unresolved confidence — it is a module dependency, not a symbol.
+            // (JA-A09, 2026-12-26)
+            if (items.length === 0) {
+              relationships.push({
+                source: moduleName,
+                target: `${srcPath}:*`,
+                type: ASTEngine.RelationshipType.Imports,
+                confidence: 0.6,
+                ...this.lineField(node),
+                metadata: {
+                  module: srcPath,
+                  declaredName: "*",
+                  declaredKind: "sideEffect",
+                  importedBindings: [],
+                  unresolved: true,
+                  sideEffect: true,
+                },
+              })
+            }
           }
           break
         }
