@@ -3767,7 +3767,10 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // the wall's 1,255 unresolved `calls` in a 400-file draw carried NO reason at all
                     // (both dump reason columns `-`), and a row that says nothing about why it failed
                     // cannot be dispositioned by anyone.
-                    const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) ? stripped.text : ""
+                    const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) &&
+                      !this.bindingModel?.allNames.has(String(stripped.text))
+                      ? stripped.text
+                      : ""
                     // ── A DECIDED ROW MUST NOT CARRY THE UNDECIDED MARKER (fixed 2026-12-15) ────────
                     //
                     // THIS BRANCH USED TO RETURN `javascriptUnresolvedReceiver: true` UNCONDITIONALLY,
@@ -5213,7 +5216,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       // are claimed externally by `memberChainClaim` (`js-builtin-prototypes.ts`), and
                       // withdrawing them here would delete a correct external claim to fix a gap that
                       // is already decided — measured 204 rows, kept.
-                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)))
+                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text)))
                         ? {}
                         : { javascriptUnresolvedReceiver: true }),
                       // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
@@ -5222,7 +5225,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       // columns, i.e. the read half of the member wall was entirely undescribed.
                       bindReason: recvOwner
                         ? "owner-member"
-                        : (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text))
+                        : (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text))
                             ? "host-global-receiver"
                             : "receiver-type-unknown"),
                     },
