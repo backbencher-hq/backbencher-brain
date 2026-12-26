@@ -3955,7 +3955,7 @@ class TypeScriptAnalysisRunner {
     // runs for a class carrying a name (`class C {}` or a named expression); an anonymous
     // `const A = class extends Base {}` keeps its members (owned by the binding) but loses its
     // heritage edge, while the JS twin emits `extends A -> Base`. The binding name is the source.
-    this.extractAnonymousClassExpressionHeritage(rootNode, relationships)
+    this.extractAnonymousClassExpressionHeritage(rootNode, relationships, symbols)
     // `part_of` (R2 — the grammar is patched by the lane): the triple-slash reference directive.
     // The SERVED build lexes it as a comment, so this pass emits NOTHING until the patched build
     // (b75fa34c…/8586372d… — see script/m14/ts-partof-grammar-proof.ts) is the wired grammar. It is
@@ -12696,6 +12696,7 @@ class TypeScriptAnalysisRunner {
   private extractAnonymousClassExpressionHeritage(
     rootNode: Node,
     relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[] = [],
   ): void {
     const emitted = new Set<string>()
     const visit = (node: Node): void => {
@@ -12756,6 +12757,49 @@ class TypeScriptAnalysisRunner {
                 ...(heritage.implementsLines[i] ? { line_number: heritage.implementsLines[i] } : {}),
                 metadata: {},
               })
+            }
+            // TS-R-030: the anonymous class's members that implement an in-file interface member get
+            // an `overrides` row, like the named-expression form. The member set is the anonymous
+            // class body's own method names; the base set is the interface's declared methods.
+            const body = node.childForFieldName("body")
+            const classMethodNames = new Set<string>()
+            if (body) {
+              for (let k = 0; k < body.namedChildCount; k++) {
+                const m = body.namedChild(k)
+                if (!m || m.type !== "method_definition") continue
+                const nm = m.childForFieldName("name")
+                if (nm) classMethodNames.add(nm.text)
+              }
+            }
+            for (const iface of heritage.implements) {
+              const ifaceSym = symbols.find(
+                (sym) =>
+                  sym.kind === ASTEngine.SymbolKind.Interface && sym.name === iface,
+              )
+              if (!ifaceSym) continue
+              const ifaceMethods = new Set<string>()
+              for (const sym of symbols) {
+                if (
+                  sym.ownerName === iface &&
+                  (sym.kind === ASTEngine.SymbolKind.Method ||
+                    sym.kind === ASTEngine.SymbolKind.Property)
+                ) {
+                  ifaceMethods.add(sym.name)
+                }
+              }
+              for (const name of classMethodNames) {
+                if (!ifaceMethods.has(name)) continue
+                const key = `overrides|${cls}|${name}|${iface}`
+                if (emitted.has(key)) continue
+                emitted.add(key)
+                relationships.push({
+                  source: `${cls}.${name}`,
+                  target: `${iface}.${name}`,
+                  type: ASTEngine.RelationshipType.Overrides,
+                  confidence: 0.95,
+                  metadata: { implementedInterface: iface },
+                })
+              }
             }
           }
         }
