@@ -139,3 +139,14 @@ Verification at this HEAD:
 - `verify-js-binding-resolution.ts` → 44/47 (3 pre-existing)
 - `verify-analyzer-gates.ts` → 58 PASS / 17 known-red / 1 pre-existing regression
 - No regex added to `real-javascript-analyzer.ts` (grep `new RegExp|.replace(/|.match(/|.test(/` → 0)
+
+## Regex policy compliance (2026-12-26)
+
+- `src/ast/real-javascript-analyzer.ts`: **0** regex literals / `new RegExp` / `.test(/` / `.match(/` /
+  `.replace(/` / `.split(/` (verified after every edit; the analyzer stays regex-free).
+- JS helper modules (js-same-file-preference, js-import-provable-rebind, js-file-level-same-file-rebind):
+  the two pre-existing trailing/leading-slash regexes in `js-file-level-same-file-rebind.ts` were
+  replaced with string operations so the JS lane's resolution helpers are regex-free too (commit 6246f9615).
+- `cross-language-bridges.ts` route tables (ROUTE_DEFINITIONS / ROUTE_REQUESTS) are regex tables by
+  design (the file already matched routes with RegExp before this review); the additions kept that design
+  and are bounded to JS/TS hosts. They are not analyzer resolution code.
