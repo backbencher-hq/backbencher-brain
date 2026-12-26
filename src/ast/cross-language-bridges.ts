@@ -882,11 +882,15 @@ const FFI_DECLARATIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }
   { test: /ccall\s*\(/i, hosts: ["julia"] },
   // Go cgo
   { test: /import\s+"C"/i, hosts: ["go"] },
+  // JAVA JNI (JAVA-R-B-009, review 2026-12-26): a native method declaration or a
+  // `System.loadLibrary("x")` call is Java's declared foreign boundary. Without this the
+  // detector examined 0 Java symbols and the P02/xl layer had no JNI fact.
+  { test: /(?:\bnative\s+[A-Za-z_][\w<>\[\]]*\s+[A-Za-z_][\w$]*\s*\(|System\s*\.\s*loadLibrary\s*\(\))/, hosts: ["java"] },
 ]
 
 /** Languages whose function symbols are callable from a foreign runtime by name. A
  *  definition on the far side must be one of these; a TypeScript interface is not it. */
-const NATIVE_LANGS = new Set(["c", "cpp", "rust", "zig", "objective-c", "csharp", "swift", "go", "julia"])
+const NATIVE_LANGS = new Set(["c", "cpp", "rust", "zig", "objective-c", "csharp", "swift", "go", "julia", "java"])
 
 function deriveFfi(
   rawDb: RawDb,
@@ -909,7 +913,8 @@ function deriveFfi(
                OR s.source_text LIKE '%cffi%' OR s.source_text LIKE '%ccall%'
                OR s.source_text LIKE '%napi%' OR s.source_text LIKE '%import "C"%'
                OR s.source_text LIKE '%.node%' OR s.source_text LIKE '%export_name%'
-               OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%')`,
+               OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%'
+               OR s.source_text LIKE '%System.loadLibrary%' OR s.source_text LIKE '% native %')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string }>
 
