@@ -219,7 +219,10 @@ than papered over.
    gone, its arm log absent).
 3. **The owner/source channel completed.** Uses-side `metadata.owner`/`ownerEvidence` (0 → 366/5,955
    on a 1,500-file stride; fixture `uses-owner-channel`); module-level sources are the `(file)`
-   sentinel + `metadata.fileLevel`/`scopeName` (400 NOT-AN-IDENTIFIER endpoints → 0, 0 empty);
+   sentinel + `metadata.fileLevel`/`scopeName` (400 NOT-AN-IDENTIFIER endpoints → 0, 0 empty).
+   A module-level CALL / IMPORT / EXPORT is the only `(file)` fallback: a module-level value READ
+   (`const x = f`) has no actor and publishes no `uses`/`references` row — the differential oracle
+   models the same boundary (fixture `module-level-reads-no-actor`);
    named-function-expression actors (395 rows on gql-graphql-mesh/400); the claim-pass order ruled by
    measurement (binding claims first: `bindingVerified` delta between indexed/unindexed arms 0,
    10,019-row displacement removed).
