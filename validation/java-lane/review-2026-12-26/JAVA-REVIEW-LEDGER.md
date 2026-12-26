@@ -53,6 +53,13 @@ Review-lane reports:
 | JAVA-R-B-013 | P2 | static-receiver | Static-receiver rebinds update `target_symbol_id` without updating `is_cross_file` | both rebinds; fixed with derived CASE | FIXED | e09235db3 |
 | JAVA-R-B-014 | P2 | perf | `applyJavaExternalDeclaration` builds all-language key space + unused `projectPackages` per run | `java-external-declaration.ts:314-336` | FIXED | d68a66c19 — external-declaration key space scoped to Java symbols; unused package sweep dropped |
 | JAVA-R-B-015 | P2 | xlang-discovery | Java endpoint/model discovery only reachable from unwired `CrossLanguageIntelligence` | `cross-language-symbol-discovery.ts:116,224,2120`; `cross-language-intelligence.ts:854-862` | OPEN — **not safe to wire; 0 endpoints anyway** | — (probe 2026-12-26) |
+| JAVA-R-B-016 | P3 | import-guard | Static-receiver / field-vs-method rebinds record no `bindingPolicy` | probe `store-probe.ts` | REJECTED | — REJECTED (not a defect): a `bindingPolicy` on a BOUND row is contradiction by the store invariant — `clearPolicyOnBoundRows` (`binding-state-invariant.ts:117-138`) strips `bindingPolicy`/`reasonCode` from every row with `target_symbol_id IS NOT NULL`, and the full pass runs it after the Java rebinds (`parallel-indexer.ts:13959` vs `:14828`). Recording a policy on a rebind would be cleared on the same post pass, and a REBOUND row is bound by definition. The field-vs-method pass is also idempotent by construction (its population requires a PROPERTY target, which a rebound row no longer has). The static-receiver/ cross-file rebinds may write the bound- policy for audit before the normaliser clears it; no wrong edge and no re-processing hazard was shown. |
+| JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | FIXED |  — exact-case `.java` suffix test replaces case-insensitive LIKE |
+| JAVA-R-B-018 | P3 | xlang-bridge | `deriveHttpContract` inner `defs` duplicates Java route definitions across symbol/file-text arms (class vs module target) | `cross-language-bridges.ts:1698-1773` | FIXED | dd1cac190 — JVM Spring routes handled once by the composed pass (no duplicate class/module target) |
+| JAVA-R-B-019 | P3 | store-wiring | Java guards leave `is_cross_language` / `bridge_mechanism` on withdrawal (full pass heals; direct/apply-guards does not) | e.g. `java-import-guard.ts:85-91,198-203,440-445` | FIXED | 9df64e26c — withdrawal UPDATEs clear is_cross_language/bridge_mechanism; gates carry the columns |
+
+| JAVA-R-A-019 | P2 | receiver typing | `super.field.m()` and `Outer.this.field.m()` had no owner (field reached through a qualified receiver) | pre-pass knew the field type but the `field_access` receiver arm only handled enum constants | FIXED | 87390f67b — `super.field` walks the enclosing type's ancestors; `Outer.this.field` reads the named outer type's field; both emit the field's declared type with `field` evidence; fixture `receiver-super-outer-field` |
+| JAVA-R-B-020 | P2 | xlang-routes | JAX-RS composed routes (`@Path` class + method `@Path`/verb) never linked through derived bridges | `deriveSpringRoutesInText` was Spring-only; JAX-RS class prefix was not composed | FIXED | 4b804f2f4 — `deriveJaxRsRoutesInText` composes class `@Path` + method `@Path`/verb, attributes the handler, refuses subresource locators; probe `/root/users/{}` → `getUser`, `/root` → `create` |
 
 **B-015 evidence (probe `probe-discovery*.ts`, 2026-12-26).** Wiring the discovery half would
 deliver **nothing**, and cannot be done without touching the shared persister:
@@ -74,10 +81,6 @@ the discovery function is inert for Java and the facts it would carry already re
 the analyzer's own evidence. Leaving OPEN with this blocker (owner decision: fix `extractEndpointInfo`'s
 `.includes` dispatch and the model predicates on the shared cross-language file, or delete the dead
 Java arms).
-| JAVA-R-B-016 | P3 | import-guard | Static-receiver / field-vs-method rebinds record no `bindingPolicy` | probe `store-probe.ts` | REJECTED | — | REJECTED (not a defect): a `bindingPolicy` on a BOUND row is contradiction by the store invariant — `clearPolicyOnBoundRows` (`binding-state-invariant.ts:117-138`) strips `bindingPolicy`/`reasonCode` from every row with `target_symbol_id IS NOT NULL`, and the full pass runs it after the Java rebinds (`parallel-indexer.ts:13959` vs `:14828`). Recording a policy on a rebind would be cleared on the same post pass, and a REBOUND row is bound by definition. The field-vs-method pass is also idempotent by construction (its population requires a PROPERTY target, which a rebound row no longer has). The static-receiver/ cross-file rebinds may write the bound- policy for audit before the normaliser clears it; no wrong edge and no re-processing hazard was shown. |
-| JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | FIXED |  — exact-case `.java` suffix test replaces case-insensitive LIKE |
-| JAVA-R-B-018 | P3 | xlang-bridge | `deriveHttpContract` inner `defs` duplicates Java route definitions across symbol/file-text arms (class vs module target) | `cross-language-bridges.ts:1698-1773` | FIXED | dd1cac190 — JVM Spring routes handled once by the composed pass (no duplicate class/module target) |
-| JAVA-R-B-019 | P3 | store-wiring | Java guards leave `is_cross_language` / `bridge_mechanism` on withdrawal (full pass heals; direct/apply-guards does not) | e.g. `java-import-guard.ts:85-91,198-203,440-445` | FIXED | 9df64e26c — withdrawal UPDATEs clear is_cross_language/bridge_mechanism; gates carry the columns |
 
 ## Verified state (baseline, 2026-12-26)
 
@@ -111,7 +114,7 @@ Java arms).
   metadata, B-012 structural reactors, B-013 `is_cross_file` on static rebinds. Verified: the three
   Java guard gates GREEN, `tsc --noEmit` exit 0, focused probe confirmed org/acme + kotlin-survival.
 
-_Review and fix phases complete (round 2, 2026-12-26). 35 findings FIXED, 1 REJECTED (B-016), 1 OPEN-BLOCKED (B-015)._
+_Review and fix phases complete (rounds 2-3, 2026-12-26). 37 findings FIXED, 1 REJECTED (B-016), 1 OPEN-BLOCKED (B-015), plus 2 extension findings closed (A-019, B-020)._
 
 ## What remains OPEN / BLOCKED
 
