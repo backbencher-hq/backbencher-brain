@@ -4407,16 +4407,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // and the pass repopulates it on re-analysis, so the Python rule ran with no
     // companion at all and every cross-file base stayed a guess.
     const overrideCompanion = ctx.overrideCompanion
-    const baseDeclares = (base: string, method: string): boolean => {
-      // Same kind requirement as the MRO walk above, and for the same reason: a class
-      // variable is not a method, so it cannot be overridden.
-      const inFile = byName.get(method)?.some(
-        (bm) => bm.ownerName === base && bm.kind === ASTEngine.SymbolKind.Method,
-      ) ?? false
-      if (inFile) return true
-      const companion = overrideCompanion?.get(base)
-      return !!companion && companion.has(method)
-    }
+    // (The companion tier is read inline where the MRO walk asks `declaring` — see the
+    // `overrideCompanion?.get(b)?.has(s.name)` clause there and the `firstUnread` check below.
+    // A second `baseDeclares` predicate used to sit here and was never called; deleted rather
+    // than left reading as if it still decided anything (PY-R-016).)
     // REVIEW 2026-12-26 (PY-R-002): ONE override edge per (owner class, method name).
     // A declaration chain — `@overload` stubs plus their implementation, or a property
     // getter/setter pair — publishes one symbol per declaration (kept on purpose, they
