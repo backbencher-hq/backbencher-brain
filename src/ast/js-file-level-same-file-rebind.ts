@@ -42,8 +42,9 @@
  * THE THREE GUARDS
  *
  * 1. SCOPE IS FILE-LEVEL JAVASCRIPT ONLY: the source file comes from the row id, is a real project
- *    file, and is `.js/.jsx/.mjs/.cjs`. The run is language-scoped so it does not touch another
- *    lane's rows.
+ *    file, and its `brain_file.language` is `javascript` or `jsx` (the store classifies `.js`,
+ *    `.jsx`, `.mjs` and `.cjs` as `javascript`). The run is language-scoped so it does not touch
+ *    another lane's rows.
  * 2. EXACTLY ONE SAME-FILE DECLARATION, not import-bound, bare spelling. Ambiguous or unreachable
  *    rows are LEFT ALONE and counted.
  * 3. THE REBIND IS A RE-DERIVATION, never a snapshot playback: the target is the declaration the
