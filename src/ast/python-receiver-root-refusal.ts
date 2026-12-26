@@ -1151,6 +1151,261 @@ export function applyPythonReceiverRootRefusal(
   return out
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// PY-R-007 — A QUALIFIED BASE MUST NOT BIND TO A LOCAL NAMESAKE
+//
+// `class Sub(external.Comparator)` (and `class Inner(Outer.Comparator)`,
+// `class HSTORE(sqltypes.Indexable.Comparator)`) puts the written chain in
+// `metadata.qualified`, but the row's `target_external` is only the LEAF
+// (`Comparator`). The same-file name strategy (`r2-bare-name-same-file`) then
+// binds the row to whichever local `Comparator` the source file happens to
+// declare — a decoy, because the qualified root (`external`) names a different
+// module (or a different local class) entirely.
+//
+// The rule: for a Python `extends`/`implements` row that is BOUND, carries a
+// DOTTED `metadata.qualified` whose last segment is the target's name, and was
+// bound by a NAME arm (never by a proven basis), resolve the qualified root in
+// the source file and walk the intermediate segments:
+//
+//   root is an imported module with NO project file      -> WITHDRAW (external base)
+//   root is a project module and target is in its files   -> KEEP
+//   root is a project module, target bound in source file -> WITHDRAW
+//   root is a class (local or imported)                   -> walk members and
+//       compare the final class with the target/its owner -> KEEP or WITHDRAW
+//   root cannot be resolved (value/local, dynamic)        -> SKIP (counted, never guessed)
+//
+// This is the same `resolveName`/member-walk the receiver-root guard above uses,
+// so the two rules cannot disagree about what a qualified root names. It runs
+// on any bound row — full post and bounded refresh alike — because the wrong
+// binding is written by resolution, whichever path wrote it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const PYTHON_QUALIFIED_BASE_POLICY = "withdrawn-python-qualified-base"
+
+const QUALIFIED_BASE_NAME_ARMS = new Set([
+  "r2-bare-name-same-file",
+  "r2-bare-name",
+  "r1-qualified-name",
+  "i13-ranked",
+  "r3-suffix-global",
+  "r3-suffix-own",
+  "declaring-type-unique-ancestor",
+  "r2-bare-name-project",
+])
+
+export interface PythonQualifiedBaseRefusalResult {
+  /** Bound Python extends/implements rows carrying a dotted metadata.qualified. */
+  scanned: number
+  kept: number
+  withdrawn: number
+  /** Root could not be resolved; row left bound and counted rather than guessed at. */
+  skippedUnresolved: number
+}
+
+/** A class named `name` declared by `cls` or inherited from it. */
+function memberClass(ctx: Ctx, cls: ClassSym, name: string): ClassSym | null {
+  for (const c of [cls, ...ancestors(ctx, cls).values()]) {
+    for (const s of ctx.members.get(c.id)?.get(name) ?? []) {
+      const cc = ctx.classById.get(String(s.id))
+      if (cc) return cc
+    }
+  }
+  return null
+}
+
+type QualifiedBaseVerdict =
+  | { verdict: "keep"; reason: string }
+  | { verdict: "mismatch"; reason: string }
+  | { verdict: "unknown"; reason: string }
+
+function resolveQualifiedBase(
+  ctx: Ctx,
+  sourceRel: string,
+  line: number,
+  qualified: string,
+  targetName: string,
+  targetId: string,
+  targetOwnerId: string,
+  targetFileRel: string,
+): QualifiedBaseVerdict {
+  const segs = qualified.split(".").map((x) => x.trim()).filter((x) => x.length > 0)
+  if (segs.length < 2) return { verdict: "unknown", reason: "qualified-has-no-dot" }
+  const root = segs[0]!
+  const leaf = segs[segs.length - 1]!
+  const mid = segs.slice(1, segs.length - 1)
+  if (leaf !== targetName) return { verdict: "unknown", reason: "qualified-leaf-differs-from-target" }
+
+  const rootType = resolveName(ctx, sourceRel, line, root, null)
+  if (!rootType) return { verdict: "unknown", reason: "root-not-bound-in-source-file" }
+
+  const leafMatches = (finalCls: ClassSym): QualifiedBaseVerdict => {
+    if (finalCls.id === targetId || finalCls.id === targetOwnerId) {
+      return { verdict: "keep", reason: "qualified-chain-reaches-target" }
+    }
+    const targetCls = ctx.classById.get(targetId) ?? (targetOwnerId ? ctx.classById.get(targetOwnerId) : undefined)
+    if (targetCls && classCompatible(ctx, finalCls, targetCls)) {
+      return { verdict: "keep", reason: "qualified-chain-reaches-ancestor-of-target" }
+    }
+    return { verdict: "mismatch", reason: "qualified-chain-names-a-different-class" }
+  }
+
+  if (rootType.kind === "class") {
+    let cur: ClassSym | null = rootType.cls
+    for (const seg of mid) {
+      cur = memberClass(ctx, cur, seg)
+      if (!cur) return { verdict: "mismatch", reason: "qualified-chain-member-not-declared" }
+    }
+    // The final segment must name a member class of the walked class (`Outer.Comparator`).
+    const finalCls = cur ? memberClass(ctx, cur, leaf) : null
+    if (!finalCls) return { verdict: "mismatch", reason: "qualified-chain-leaf-not-declared" }
+    return leafMatches(finalCls)
+  }
+
+  if (rootType.kind === "module") {
+    const files = rootType.files
+    if (files.size === 0) {
+      return { verdict: "mismatch", reason: "qualified-root-names-an-external-module" }
+    }
+    if (files.has(targetFileRel)) {
+      return { verdict: "keep", reason: "qualified-root-module-owns-the-target-file" }
+    }
+    // A project module root while the target is the SOURCE file's own namesake: the
+    // base is a different module's class, so the local binding is the decoy.
+    if (targetFileRel === sourceRel) {
+      return { verdict: "mismatch", reason: "qualified-root-names-a-project-module-not-the-source-file" }
+    }
+    if (mid.length > 0) {
+      // `pkg.Outer.Comparator` where the import names `pkg`: look the first middle
+      // segment up as a class in the module's files, then walk the rest.
+      let cur: ClassSym | null = null
+      for (const f of files) {
+        for (const s of ctx.symbolsByFile.get(f)?.get(mid[0]!) ?? []) {
+          const c = ctx.classById.get(String(s.id))
+          if (c) { cur = c; break }
+        }
+        if (cur) break
+      }
+      if (!cur) return { verdict: "unknown", reason: "qualified-module-middle-not-resolved" }
+      for (const seg of mid.slice(1)) {
+        cur = memberClass(ctx, cur, seg)
+        if (!cur) return { verdict: "mismatch", reason: "qualified-chain-member-not-declared" }
+      }
+      const finalCls = memberClass(ctx, cur, leaf)
+      if (!finalCls) return { verdict: "mismatch", reason: "qualified-chain-leaf-not-declared" }
+      return leafMatches(finalCls)
+    }
+    return { verdict: "unknown", reason: "module-root-target-elsewhere" }
+  }
+
+  return { verdict: "unknown", reason: "root-is-not-a-class-or-module" }
+}
+
+/**
+ * Withdraw Python `extends`/`implements` rows bound to a local namesake when
+ * `metadata.qualified` names a different declaration (PY-R-007).
+ *
+ * Idempotent: a withdrawn row loses `bindingBasis` and `target_symbol_id`, so a
+ * second run selects none of it. Safe to call after resolution on every index
+ * and on the bounded refresh path.
+ */
+export function applyPythonQualifiedBaseRefusal(
+  rawDb: any,
+  projectId: string,
+  options: { apply?: boolean; corpusRoot?: string } = {},
+): PythonQualifiedBaseRefusalResult {
+  const out: PythonQualifiedBaseRefusalResult = {
+    scanned: 0,
+    kept: 0,
+    withdrawn: 0,
+    skippedUnresolved: 0,
+  }
+  const apply = options.apply !== false
+  const root = options.corpusRoot ?? deriveRoot(rawDb, projectId)
+  if (!root) return out
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.line_number AS line, r.metadata AS md,
+              ss.id AS ssid, ss.file_id AS sfid, ss.owner_symbol_id AS sowner,
+              ts.id AS tsid, ts.name AS tname, ts.file_id AS tfid,
+              ts.owner_symbol_id AS towner
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = ss.file_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+        WHERE r.project_id = ?
+          AND r.relationship_type IN ('extends','implements')
+          AND r.target_symbol_id IS NOT NULL
+          AND COALESCE(sf.language, '') = 'python'
+          AND json_extract(COALESCE(r.metadata, '{}'), '$.qualified') IS NOT NULL`,
+    )
+    .all(projectId) as any[]
+
+  const ctx = buildCtx(rawDb, projectId, root)
+  loadImports(ctx)
+
+  const withdraw = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL, is_cross_file = 0,
+            metadata = json_set(
+              json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'),
+              '$.bindingPolicy', ?,
+              '$.withdrawalReasonCode', ?,
+              '$.withdrawnTargetSymbolId', ?)
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
+  )
+
+  for (const r of rows) {
+    let md: Record<string, any> = {}
+    try {
+      md = JSON.parse(String(r.md ?? "{}"))
+    } catch {
+      continue
+    }
+    const qualified = String(md?.qualified ?? "")
+    if (!qualified.includes(".")) continue
+    const basis = typeof md?.bindingBasis === "string" ? md.bindingBasis : ""
+    if (!QUALIFIED_BASE_NAME_ARMS.has(basis)) continue
+    out.scanned++
+
+    const sfRel = ctx.fileRelById.get(String(r.sfid))
+    const tfRel = ctx.fileRelById.get(String(r.tfid))
+    if (!sfRel || !tfRel) {
+      out.skippedUnresolved++
+      continue
+    }
+    const verdict = resolveQualifiedBase(
+      ctx,
+      sfRel,
+      Number(r.line ?? 0),
+      qualified,
+      String(r.tname ?? ""),
+      String(r.tsid),
+      String(r.towner ?? ""),
+      tfRel,
+    )
+    if (verdict.verdict === "keep") {
+      out.kept++
+      continue
+    }
+    if (verdict.verdict === "unknown") {
+      out.skippedUnresolved++
+      continue
+    }
+    out.withdrawn++
+    if (apply) {
+      withdraw.run(
+        PYTHON_QUALIFIED_BASE_POLICY,
+        verdict.reason,
+        String(r.tsid),
+        String(r.id),
+        projectId,
+      )
+    }
+  }
+  return out
+}
+
 /** Reconstruct the corpus root from the store's own recorded absolute paths. */
 export function deriveRoot(rawDb: any, projectId: string): string | null {
   let row: any

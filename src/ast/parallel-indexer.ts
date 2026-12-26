@@ -32,7 +32,7 @@ import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
-import { applyPythonReceiverRootRefusal } from "./python-receiver-root-refusal"
+import { applyPythonReceiverRootRefusal, applyPythonQualifiedBaseRefusal } from "./python-receiver-root-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
@@ -13502,6 +13502,25 @@ export async function runPostProcessing(
       } catch (pyRecvErr: any) {
         log.warn("python receiver-root refusal failed", { error: pyRecvErr?.message })
       }
+      // ── PYTHON: A QUALIFIED BASE MUST NOT BIND TO A LOCAL NAMESAKE (PY-R-007) ──────────────
+      //
+      // `class Sub(external.Comparator)` writes `metadata.qualified = "external.Comparator"`, but
+      // `target_external` is only the LEAF, so the same-file name arm binds it to a local
+      // `Comparator` the base never named. Runs beside the receiver-root refusal for the same
+      // reason: both read `metadata.qualified` and both must run after resolution wrote the row
+      // and before any later pass can rebind on the cleared target.
+      try {
+        const pyQualRoot = deriveProjectRoot(rawDb as any, projectId)
+        const pyQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyQualRoot ? { corpusRoot: pyQualRoot } : {})
+        if (pyQual.withdrawn > 0) {
+          _log.log(
+            `        python qualified-base: withdrew ${pyQual.withdrawn} of ${pyQual.scanned} ` +
+              `(kept ${pyQual.kept}, unresolved ${pyQual.skippedUnresolved})`,
+          )
+        }
+      } catch (pyQualErr: any) {
+        log.warn("python qualified-base refusal failed", { error: pyQualErr?.message })
+      }
       // ── DART: REPAIR THE ROWS THE r1 PREMISE WITHDREW ──────────────────────────────────────────
       //
       // MUST RUN IMMEDIATELY AFTER `applyR1ScopingRefusal` and BEFORE `applyJsSameFilePreference`.
@@ -16195,6 +16214,18 @@ export async function runBoundedPostProcessing(
   if (touchedFileIds.length > 0) {
     try {
       applyP02PackageScopedBinding(rawDb as any, projectId)
+      // PY-R-007 on the bounded path: a refreshed file's qualified base rows are resolved by the
+      // scoped name arms and re-bound to a local namesake exactly as on a full pass. Runs before
+      // the P02 gates so the gate sees the withdrawn row rather than a binding it would accept.
+      try {
+        const bQualRoot = deriveProjectRoot(rawDb as any, projectId)
+        const bQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, bQualRoot ? { corpusRoot: bQualRoot } : {})
+        if (bQual.withdrawn > 0) {
+          _log.log(`  bounded: python qualified-base withdrew ${bQual.withdrawn} of ${bQual.scanned}`)
+        }
+      } catch (bQualErr: any) {
+        log.warn("bounded python qualified-base refusal failed", { error: bQualErr?.message })
+      }
       const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
       if (boundedGateStats.unbound > 0) {
         _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
