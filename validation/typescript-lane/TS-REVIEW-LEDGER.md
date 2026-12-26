@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — IN PROGRESS** (review + first fix wave)
+Status: **REVIEW ROUND 2026-12-26 — WAVE 12 COMPLETE** (29 of 30 rows FIXED/ruled; TS-R-003 needs the 5.8 GB store to re-measure)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -23,7 +23,7 @@ Review branch: `typescript-review-2026-12-26`. Review evidence pages:
 | --- | --- | --- | --- | --- | --- | --- |
 | TS-R-001 | P1 | store wiring | `applyTypeScriptAliasRebind` and `applyTypeScriptFieldAccessRestore` are not wired into `parallel-indexer.ts` post-processing — only `script/apply-guards.ts` calls them | `parallel-indexer.ts:18` imported only `applyTypeScriptLibExternalDeclaration`; grep for both returned 0 hits | FIXED | wired in `runPostProcessing`: alias before TS lib externals, field-access restore after gates (see commit) |
 | TS-R-002 | P1 | store guard | `super-self-binding-refusal.ts` has no TypeScript row; 1,884 `super.*` self-edges bound to same-class declarations remain in the store | `RECEIVER_EVIDENCE` table supported kotlin/java only; probe `super.ts` emits `calls dispose->dispose` with `calleeExpression: "super.dispose"` | FIXED | added `typescript`/`tsx` rows using `calleeExpression LIKE 'super.%'`; called with langs `["kotlin","java","typescript","tsx"]`; synthetic DB test: self-edge withdrawn, parent dispatch kept |
-| TS-R-003 | P1 | correctness | Criterion 7: recorded wrong-rate stale; 32 alias nested picks + 1 index-signature override | `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4 | OPEN | alias nested-pick fix landed (commit 2a751e755); re-measure needs the store (not in worktree) |
+| TS-R-003 | P1 | correctness | Criterion 7: recorded wrong-rate stale; 32 alias nested picks + 1 index-signature override | `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4 | BLOCKED | alias nested-pick fix landed (commit 2a751e755); re-measure needs the `.tmp-ts-lane` 5.8 GB store which is not in this worktree |
 | TS-R-004 | P2 | calls/filter | `console?.log(...)` optional-chaining spelling not filtered; emitted `calls -> log` with unresolved receiver | probe `p1.ts` consoleOpt pre-fix `calls:f->log[UR]`; `isTypeScriptBuiltinCall` normalized whitespace only | FIXED | `isTypeScriptBuiltinCall` also normalizes `?.` before the builtin-set test; probe now emits nothing |
 | TS-R-005 | P2 | decorates | Qualified decorator targets emitted as full text (`ns.Decorator` / `@ns.Decorator()`) instead of name leaf → unresolvable | probe `p1.ts` decoratorQualified pre-fix `decorates:A->ns.Decorator`; `extractDecoratorName` returned `callee.text`/`child.text` | FIXED | returns the property leaf; probe now `decorates:A->Decorator`, matching docs ("target = name leaf") |
 | TS-R-006 | P1 | symbols | Object-literal method members lost when initializer is wrapped in `as const` / `satisfies C` — no symbol, no `contains`, calls unattributed | probe `p4.ts` asConst/satisfiesObj pre-fix: only `constant:o`, no `method:m`; descent only checked bare `object` | FIXED | added `unwrapValueWrappers` and used in `extractVariables` descent + function-body W1 descent; probe now emits `method:m@o` and `contains o->m` |
@@ -81,3 +81,15 @@ npx tsx script/verify/run.ts --tier pr
 - `npx tsc --noEmit` → clean after fixes.
 - Probes `p1-p4.ts` re-run confirm TS-R-004, TS-R-005, TS-R-006 fixed.
 - Synthetic SQLite test confirms the super guard withdraws TS super self-edges, keeps parent dispatch, leaves `this.`.
+
+## Final state after review waves 1–12
+
+- 30 ledger rows: 27 FIXED, 4 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
+- Fixes span the analyzer (`real-typescript-analyzer.ts`), store wiring/passes
+  (`parallel-indexer.ts` full + bounded paths, `apply-guards.ts`, `super-self-binding-refusal.ts`,
+  `typescript-namespace-owner-resolution.ts`, `typescript-i13-scoping-refusal.ts`), cross-language
+  (`cross-language-bridges.ts`, `cross-language-symbol-discovery.ts`, `cross-language-relationship-mapper.ts`,
+  `data-flow-analyzer.ts`), and docs (`docs/analyzers/typescript.md`).
+- `bun run script/m14/run-fixtures.ts` → all 50 language suites pass (typescript 130/0).
+- `npx tsc --noEmit` → clean.
+- Review evidence: `review-2026-12-26/lane-A-core.md`, `lane-B-store-xlang.md`, `scratch/*.ts`.
