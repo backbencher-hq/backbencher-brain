@@ -613,6 +613,33 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // the early-out only skips when there are no owned members at all. (JA-003 / JA-A02, 2026-12-26)
     if (membersByOwner.size === 0) return out
 
+    // ---- MEMBER-OWNING OWNERS BY NAME (object literals, class expressions, ES5 constructors) ----
+    //
+    // `byName` above holds only CLASS_LIKE symbols, so a `metadata.owner` naming a non-class-like
+    // owner that DOES declare the member (e.g. `export const api = { save(){} }` -> `api.save()`
+    // carrying owner "api") was `ownerNotInPopulation`. The store already holds the exact owner on
+    // the member rows (`owner_symbol_id = api`), so add any owner that owns members to the SAME
+    // byName map, with the unique-name guard intact: an owner name carried by more than one
+    // symbol still declines as ambiguous. Evidence from the member join, not a guess.
+    // (JA-030, 2026-12-26)
+    try {
+      const ownerIdsWithMembers = [...membersByOwner.keys()]
+      if (ownerIdsWithMembers.length > 0) {
+        const ph = ownerIdsWithMembers.map(() => "?").join(", ")
+        for (const row of rawDb
+          .prepare(`SELECT id, name FROM brain_symbol WHERE project_id = ? AND id IN (${ph})`)
+          .all(projectId, ...ownerIdsWithMembers) as any[]) {
+          const id = String(row?.id ?? "")
+          const name = String(row?.name ?? "")
+          if (!id || !name || classLikeIds.has(id)) continue
+          const list = byName.get(name) ?? (byName.set(name, []), byName.get(name)!)
+          if (!list.includes(id)) list.push(id)
+        }
+      }
+    } catch {
+      // A store without member owner ids simply has no extra owners to add.
+    }
+
     /**
      * A parent NAME from `super_types` resolved to a symbol id, or null. A qualified spelling is
      * tried whole first and then by its last segment, because an analyzer's heritage payload may

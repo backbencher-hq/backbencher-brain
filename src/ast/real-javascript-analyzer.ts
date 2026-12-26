@@ -1201,7 +1201,7 @@ type BindingModel = {
    */
   multiScopeNames: Set<string>
 }
-type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast" | "factory-return"
+type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast" | "factory-return" | "object-literal"
 
 export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   /**
@@ -3640,6 +3640,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             else {
               const factory = factoryCallLeaf(value)
               if (factory !== null) recordLocal(nameNode, factory, "factory-return")
+              // JA-030: an identifier bound to an OBJECT LITERAL types as that literal — its
+              // members are published with ownerName = the binding, so `api.save()` can carry
+              // metadata.owner = api and the store's owner channel resolves it (the store's
+              // byName also admits a symbol that owns members). Only the literal's own
+              // binding is named; `x = someCall().obj` states nothing and stays untyped.
+              else if (value && value.type === "object") recordLocal(nameNode, nameNode.text, "object-literal")
             }
           }
         }
@@ -3826,7 +3832,15 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       // (JA-A01, 2026-12-26)
       if (p.type === "method_definition") {
         const owner = p.parent
-        if (!owner || owner.type !== "class_body") return null
+        if (!owner) return null
+        if (owner.type === "object") {
+          // `this` inside an OBJECT-LITERAL method is the object itself — its binding, when the
+          // literal has one. The store's owner channel now admits a member-owning owner by name
+          // with the same unique-name guard, so `api.save()`/`this.fetchUser()` resolve and a
+          // duplicate name still declines. (JA-030, 2026-12-26)
+          return bindingNameAbove(owner) ?? null
+        }
+        if (owner.type !== "class_body") return null
       }
       // A class DECLARATION names itself. A class EXPRESSION's `this.m()` stays UNOWNED and
       // WITHDRAWN: its binding is a `constant`/`variable` symbol, NOT in the store's class-like
