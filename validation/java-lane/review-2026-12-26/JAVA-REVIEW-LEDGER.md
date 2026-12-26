@@ -54,17 +54,23 @@ Review-lane reports:
 | JAVA-R-B-014 | P2 | perf | `applyJavaExternalDeclaration` builds all-language key space + unused `projectPackages` per run | `java-external-declaration.ts:314-336` | FIXED | d68a66c19 — external-declaration key space scoped to Java symbols; unused package sweep dropped |
 | JAVA-R-B-015 | P2 | xlang-discovery | Java endpoint/model discovery only reachable from unwired `CrossLanguageIntelligence` | `cross-language-symbol-discovery.ts:116,224,2120`; `cross-language-intelligence.ts:854-862` | OPEN | — |
 | JAVA-R-B-016 | P3 | import-guard | Static-receiver / field-vs-method rebinds record no `bindingPolicy` | probe `store-probe.ts` | OPEN | — |
-| JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | OPEN | — |
+| JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | FIXED |  — exact-case `.java` suffix test replaces case-insensitive LIKE |
 | JAVA-R-B-018 | P3 | xlang-bridge | `deriveHttpContract` inner `defs` duplicates Java route definitions across symbol/file-text arms (class vs module target) | `cross-language-bridges.ts:1698-1773` | FIXED | dd1cac190 — JVM Spring routes handled once by the composed pass (no duplicate class/module target) |
-| JAVA-R-B-019 | P3 | store-wiring | Java guards leave `is_cross_language` / `bridge_mechanism` on withdrawal (full pass heals; direct/apply-guards does not) | e.g. `java-import-guard.ts:85-91,198-203,440-445` | OPEN | — |
+| JAVA-R-B-019 | P3 | store-wiring | Java guards leave `is_cross_language` / `bridge_mechanism` on withdrawal (full pass heals; direct/apply-guards does not) | e.g. `java-import-guard.ts:85-91,198-203,440-445` | FIXED | 9df64e26c — withdrawal UPDATEs clear is_cross_language/bridge_mechanism; gates carry the columns |
 
 ## Verified state (baseline, 2026-12-26)
 
-- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":113,"fail":0}}`.
-- Whole-population indexed arm (`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories BB_DUMP_LIMIT=3000000
-  npx tsx script/m14/incoming-gate.ts java java 0 --index --dump`):
+- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":113,"fail":0}}` (all fixes).
+- Whole-population indexed arm BEFORE fixes (`arm-index.txt`):
   **1,479,393 edges · resolved 659,190 · ambiguous 162,996 · unresolved 146,529 · extOK 507,924 ·
   bindOK 2,754 · total residual 309,525** — reproduces the 2026-12-05 certified baseline exactly.
+- Whole-population indexed arm AFTER fixes (`arm-index-after2.txt`):
+  **1,478,958 edges · resolved 661,484 (+2,294) · ambiguous 163,208 · unresolved 143,696 ·
+  extOK 507,816 · total residual 306,904 (−2,621)**. Per-kind: `calls` resolved 140,943 → 143,179,
+  `uses` 73,203 → 73,240, `overrides` 34,067 → 34,088 (record/enum implicit overrides and
+  qualified `@Override`), `references`/`instantiates`/`extends`/`implements`/`imports`/`exports`
+  unchanged. The 435-row edge-count delta is the `uses` filter: platform-chain intermediate
+  segments (`java.util`, `lang`) no longer emitted (A-009) and `Outer.this` dropped (A-010).
 - Per-file sample (1000 files): 136,285 edges · 37,422 resolved · 2,905 ambiguous · 56,925 unresolved ·
   38,965 extOK.
 - Performance (300 files, graphql-java): 15.8 ms/file, 55,401 edges, 6,020 symbols, mean payload 42 B,
@@ -84,4 +90,39 @@ Review-lane reports:
   metadata, B-012 structural reactors, B-013 `is_cross_file` on static rebinds. Verified: the three
   Java guard gates GREEN, `tsc --noEmit` exit 0, focused probe confirmed org/acme + kotlin-survival.
 
-_Review phase closed; core-analyzer fixes in progress._
+_Review and fix phases complete. All P0/P1 findings fixed; 4 P2/P3 remain OPEN and are named below._
+
+## What remains OPEN (not fixed in this review)
+
+| ID | Why | Owner decision needed |
+|---|---|---|
+| JAVA-R-A-016 | fixtures | add a Java fixture for anonymous `this`/`super` owner (A-001/A-002), `this::`/`super::`, `synchronized`, `finally`, text blocks |
+| JAVA-R-A-017 | fixtures | add a fixture pinning pattern-variable receiver typing (A-006) and `this.field` shadowing (A-003) |
+| JAVA-R-A-018 | symbols | `exports` route/config/column sources use `Owner.method(sig)` (`localOwnerPrefix`, :1366/1488/1520) — unresolvable source; changing it may break `fq-api-endpoint`/`fq-jpa-entity` fixtures |
+| JAVA-R-B-015 | xlang-discovery | Java endpoint/model discovery lives only in the unwired `CrossLanguageIntelligence`; wiring that module is a shared-pipeline decision |
+| JAVA-R-B-016 | import-guard | static-receiver / field-vs-method rebinds record no `bindingPolicy` (P3; deliberately left so a later pass can still see the row) |
+
+## Final fix log
+
+- `e09235db3` store: B-001, B-006, B-007, B-008, B-012, B-013
+- `f5c57ed59` core: A-001, A-003, A-004, A-005, A-007, A-008
+- `90e8ffa48` core: A-009 (narrowed), A-010
+- `1317f75d7` apply-guards: B-004
+- `bf7d54613` xlang: B-003, B-010
+- `0a5495e74` indexer: B-005
+- `d68a66c19` store: B-014
+- `ffe22069b` xlang: B-009
+- `df2f60878` core/docs: A-011, A-012, A-013, A-014, A-015
+- `d96016eeb` core: A-006
+- `1c315791d` xlang: B-002
+- `dd1cac190` xlang: B-011, B-018
+- `b1c520384` core: A-002
+- `1d875890e` core: unused helper
+- `dcbf8f884` core: A-011 param fallback
+- `9df64e26c` store: B-019
+- `f925e8617` store: B-017
+
+All verification commands after the final fix: fixtures 113/113 pass; `tsc --noEmit` exit 0;
+`guard-import-precedence` / `guard-static-receiver` / `guard-c5-cross-file-receiver` GREEN;
+`java-store-e2e-smoke` PASS; `java-verify-no-regex` 0 lane regex; whole-population indexed arm
+resolved +2,294, residual −2,621.
