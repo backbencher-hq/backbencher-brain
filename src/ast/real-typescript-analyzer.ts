@@ -12423,32 +12423,28 @@ class TypeScriptAnalysisRunner {
         }
       }
       if (isAccessor && owner) {
-        // CLASS accessors only. An object-literal accessor's body is pinned by the pre-existing
-        // fixture `object-literal-accessor-pair` to source at the module sentinel `(file)`
-        // (`calls (file)->compute`), so that attribution is left untouched here; the JS twin
-        // attributes the same body to the accessor symbol and the divergence is recorded as an
-        // open finding rather than flipped under a pre-authored fixture.
-        const ownerIsClass = !!firstMatchIn(
-          owner,
-          (s) => s.kind === ASTEngine.SymbolKind.Class,
-        )
-        if (ownerIsClass) {
-          // The get/set pair collapses to ONE Property symbol at the LAST declaration's position
-          // (the class path keeps the last declaration of each name), so the GETTER's position
-          // does not match the stored symbol when a setter follows it. Match on the accessor's
-          // name+owner instead: there is at most one accessor symbol per name in a class, and the
-          // owner filter keeps a same-named accessor in another class out.
-          const accessorSymbol =
-            byPos(name, ASTEngine.SymbolKind.Property, row, col, owner) ||
-            firstMatchIn(
-              name,
-              (s) =>
-                s.kind === ASTEngine.SymbolKind.Property &&
-                s.metadata?.isAccessor === true &&
-                s.ownerName === owner,
-            )
-          if (accessorSymbol) return accessorSymbol
-        }
+        // CLASS AND OBJECT-LITERAL ACCESSORS (TS-R-045). The TS differential oracle derives
+        // `references size -> compute` for `const o = { get size() { return compute() } }` and the
+        // JS twin attributes the same body to the accessor symbol; the pre-existing
+        // `object-literal-accessor-pair` fixture pinned `(file)` only as the observed PRE-FIX
+        // behaviour (its rationale: "pre-fix that call is attributed to the owner `o` ... verified
+        // both ways"), not as a contract to keep. The actor is the accessor Property symbol.
+        //
+        // The get/set pair collapses to ONE Property symbol at the LAST declaration's position,
+        // so the GETTER's position does not match the stored symbol when a setter follows it.
+        // Match on the accessor's name+owner instead: there is at most one accessor symbol per
+        // name under one owner, and the owner filter keeps a same-named accessor under another
+        // owner out.
+        const accessorSymbol =
+          byPos(name, ASTEngine.SymbolKind.Property, row, col, owner) ||
+          firstMatchIn(
+            name,
+            (s) =>
+              s.kind === ASTEngine.SymbolKind.Property &&
+              s.metadata?.isAccessor === true &&
+              s.ownerName === owner,
+          )
+        if (accessorSymbol) return accessorSymbol
       }
       return current
     }
