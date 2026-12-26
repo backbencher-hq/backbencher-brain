@@ -264,6 +264,15 @@ export function resolveThroughReexports(
   // A local declaration ends the chain, and is only an answer when it is the ONLY one: a
   // module that declares the name twice cannot say which one it re-exports.
   if (local) return local.length === 1 ? [{ symbolId: local[0], fileId }] : []
+  // THE DEFAULT BINDING (TS-B2-005): `export { default } from './lib'` asks the target for its
+  // DEFAULT export, which the analyzer records as `defaultExportSymbols` under the DECLARED name
+  // (`helper`, not `default`), so the plain name lookup above can never find it. A module with
+  // exactly one default symbol is the answer; zero or several decline rather than guess.
+  if (name === "default") {
+    const defaults = index.defaultExportSymbols?.get(fileId) ?? []
+    if (defaults.length === 1) return [{ symbolId: defaults[0]!, fileId }]
+    if (defaults.length > 1) return []
+  }
   const hits = new Map<string, ChainHit>()
   for (const clause of index.reexportsByFile.get(fileId)?.get(name) ?? []) {
     const files = bindingCandidateFiles(index, fileId, clause.module)
@@ -619,6 +628,26 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
               })
               seen.add(row.id)
               continue
+            }
+            // ── DEFAULT THROUGH A BARREL (TS-B2-005) ─────────────────────────────
+            // `import h from './barrel'; h()` where `barrel` does `export { default } from './lib'`
+            // (or `export { default as h } from './lib'`). The barrel declares no default symbol,
+            // so `defaultExportSymbols` is empty and the import stayed unresolved. The re-export
+            // clause names the module the default comes from — the same chain the named route
+            // follows, under the synthetic name `default`. `export *` never re-exports `default`
+            // (the resolver refuses it by rule), and ambiguity declines.
+            if (defaults.length === 0) {
+              const chain = resolveThroughReexports(index, files[0]!, "default")
+              if (chain.length === 1) {
+                out.push({
+                  id: row.id,
+                  symbolId: chain[0]!.symbolId,
+                  fileId: chain[0]!.fileId,
+                  via: "import-reexport",
+                })
+                seen.add(row.id)
+                continue
+              }
             }
           }
         }
