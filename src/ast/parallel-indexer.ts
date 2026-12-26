@@ -32,6 +32,7 @@ import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
+import { applyPythonReceiverRootRefusal } from "./python-receiver-root-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
@@ -13453,6 +13454,31 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // ── PYTHON: THE RECEIVER-ROOT REFUSAL, WIRED WHERE ITS POPULATION EXISTS ───────────────────
+      //
+      // `applyPythonReceiverRootRefusal` was written, falsified (`python-receiver-root-refusal-falsify.ts`,
+      // 89 wrong rows withdrawn / 0 right rows lost on the flask store) and then NEVER CALLED from the
+      // pipeline: `scripts/m14/python-receiver-root-refusal.ts --apply` was the only caller, so every
+      // fresh `bb index` still carried the wrong `r1-qualified-name` bindings it exists to withdraw.
+      //
+      // MUST RUN AFTER `resolveRelationships` writes the `r1-qualified-name` rows (this block) and
+      // BEFORE any consumer re-binds on the cleared targets. Its root comes from the store's own
+      // `brain_file` paths (same derivation as `deriveRoot` in the module), so a post-processing
+      // caller needs nothing but a handle and a project id; when the root cannot be derived it
+      // returns zero and withdraws NOTHING (fail-closed), like the bash guard beside it.
+      try {
+        const pyRoot = deriveProjectRoot(rawDb as any, projectId)
+        const pyRecv = applyPythonReceiverRootRefusal(rawDb as any, projectId, pyRoot ? { corpusRoot: pyRoot } : {})
+        if (pyRecv.withdrawn > 0) {
+          _log.log(
+            `        python receiver-root: withdrew ${pyRecv.withdrawn} of ${pyRecv.scanned} ` +
+              `(type-mismatch ${pyRecv.withdrawnTypeMismatch}, no-class-owner ${pyRecv.withdrawnNoClassOwner}, ` +
+              `unknown-receiver ${pyRecv.withdrawnUnknownReceiver}; kept ${pyRecv.kept})`,
+          )
+        }
+      } catch (pyRecvErr: any) {
+        log.warn("python receiver-root refusal failed", { error: pyRecvErr?.message })
       }
       // ── DART: REPAIR THE ROWS THE r1 PREMISE WITHDREW ──────────────────────────────────────────
       //
