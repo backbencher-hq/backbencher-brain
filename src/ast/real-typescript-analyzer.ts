@@ -3815,7 +3815,12 @@ class TypeScriptAnalysisRunner {
     // PHASE 1: Inject phantom symbols for better resolution
     // PHANTOM INJECTION REMOVED (Phase 3): fake this/constructor/globals polluted indexes.
 
-    // PHASE 2: Extract all symbols with proper scoping
+    // PHASE 2: Extract all symbols with proper scoping. Statement-level FUNCTION OVERLOAD GROUPS
+    // are pre-scanned first so only the implementation (or the last signature, in a .d.ts) is
+    // extracted — the same last-wins rule the class member path already applies (TS-A2-003).
+    this._overloadSignaturesToSkip = new Set(
+      [...this.collectStatementOverloadGroups(rootNode).keys()],
+    )
     this.extractSymbols(rootNode, symbols)
 
     // PHASE 2.5 (M49 dup-key ruling, Option A — #746): object-literal
@@ -3880,6 +3885,7 @@ class TypeScriptAnalysisRunner {
     // the per-file signals were available to the payload rules)
     this._pendingReExportImports = []
     this.extractExports(rootNode, exports, symbols)
+    this._overloadSignaturesToSkip = null
     imports.push(...this._pendingReExportImports)
     this._pendingReExportImports = []
 
@@ -4311,6 +4317,10 @@ class TypeScriptAnalysisRunner {
   ): boolean {
     const nameNode = node.childForFieldName("name")
     if (!nameNode) return false
+    // A SUPERSEDED OVERLOAD SIGNATURE declares no symbol of its own (TS-A2-003): the group's
+    // implementation (or its last signature) carries the declaration. Skipping the symbol here also
+    // prevents the duplicate `exports (file)->name` row the exports pass would emit per signature.
+    if (this._overloadSignaturesToSkip?.has(node.startIndex)) return false
     const name = nameNode.text
     const modifiers = extractModifiersFromNode(node)
     // An ambient declaration carries NO `declare` child of its own: the grammar
@@ -7171,6 +7181,15 @@ class TypeScriptAnalysisRunner {
           //   `export abstract class A {}`      -> abstract_class_declaration
           //   `export function f(): T;`         -> function_signature (the ambient/signature form)
           // A `declare module "x"` child carries a STRING name — that names no exported symbol.
+          // A SUPERSEDED OVERLOAD SIGNATURE is not a separate export (TS-A2-003): the group exports
+          // ONE name, so `export function parse(a: string): number; export function parse(a: any) {…}`
+          // must not emit two `exports (file)->parse` rows (the later duplicate renders in the store
+          // as a duplicate edge with a different line). `foundNamed` is still set: the group IS a
+          // named export, so the `export default` fallback below must not add a synthetic `default`.
+          if (this._overloadSignaturesToSkip?.has(child.startIndex)) {
+            foundNamed = true
+            continue
+          }
           const nameNode =
             child.childForFieldName("name") ?? child.namedChild(0)
           if (nameNode && nameNode.type !== "string") {
@@ -7505,6 +7524,90 @@ class TypeScriptAnalysisRunner {
    * `analyze`; see the short-circuit in `inDecoratorPosition` for the measurement.
    */
   private hasAnyDecoratorNode = false
+
+  /** Statement-level function OVERLOAD GROUPS to skip (TS-A2-003, round 2). A bodyless declaration
+   *  (`function parse(a: string): T;`) followed by the implementation is one declaration with N
+   *  signatures; the class path already keeps ONLY the implementation (`extractClass`'s
+   *  `lastDeclarationOfMethod`), so `class A { m():void; m(){} }` has one symbol. The statement-level
+   *  path had no equivalent: `function parse(a: string): number; function parse(a: any) {…}` emitted
+   *  TWO `parse` symbols, TWO `exports (file)->parse` rows and TWO `contains` rows for one declaration.
+   *  Keyed by the signature node's startIndex. */
+  private _overloadSignaturesToSkip: Set<number> | null = null
+
+  /** Every statement-level overload group: name -> the node that KEEPS the declaration. A body-bearing
+   *  declaration wins over its signatures; among signature-only declarations the last one is kept
+   *  (the implementation, when present). A signature-only group with NO implementation keeps its LAST
+   *  signature (a `.d.ts` overload set, where every member is a declaration of the same function).
+   *  Only siblings in the SAME statement block are grouped: separate namespaces/functions may each
+   *  declare their own `parse`. */
+  private collectStatementOverloadGroups(rootNode: Node): Map<number, Node> {
+    const keep = new Map<number, Node>()
+    const bodyOf = (node: Node): Node | null => {
+      const d = declOf(node)
+      return d ? d.childForFieldName("body") : null
+    }
+    const declOf = (node: Node): Node | null => {
+      const isFn = (x: Node | null): boolean => {
+        if (!x) return false
+        const t = String(x.type)
+        return (
+          t === "function_declaration" ||
+          t === "generator_function_declaration" ||
+          t === "function_signature"
+        )
+      }
+      if (isFn(node)) return node
+      // `export function …` / `export default function …`
+      if (node.type === "export_statement") {
+        const d = node.childForFieldName("declaration")
+        if (d && isFn(d)) return d
+      }
+      // `declare function …;` is an ambient_declaration wrapping a function_signature, so the
+      // signatures of one `.d.ts` overload set live under SEPARATE ambient wrappers and must
+      // still group (probe r2-tree7.ts).
+      if (node.type === "ambient_declaration") {
+        const d = node.namedChild(0)
+        if (d && isFn(d)) return d
+      }
+      return null
+    }
+    const visit = (n: Node): void => {
+      // Group the direct children of a statement block / program.
+      if (n.type === "statement_block" || n.type === "program") {
+        const groups = new Map<string, Node[]>()
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const child = n.namedChild(i)
+          if (!child) continue
+          const d = declOf(child)
+          if (!d) continue
+          const name = d.childForFieldName("name")?.text
+          if (!name) continue
+          const list = groups.get(name) ?? []
+          list.push(child)
+          groups.set(name, list)
+        }
+        for (const list of groups.values()) {
+          if (list.length < 2) continue
+          const withBody = list.filter((c) => bodyOf(c))
+          // A second same-named declaration WITH a body is a re-declaration, not an overload group —
+          // only an overload group has signatures before at most one body.
+          if (withBody.length > 1) continue
+          const keepNode = withBody.length === 1 ? withBody[0] : list[list.length - 1]
+          for (const node of list) {
+            if (node === keepNode) continue
+            const d = declOf(node)
+            if (d) keep.set(d.startIndex, node)
+          }
+        }
+      }
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) visit(c)
+      }
+    }
+    visit(rootNode)
+    return keep
+  }
 
   /**
    * Is `node` a DECORATOR boundary? Used as the terminating condition of

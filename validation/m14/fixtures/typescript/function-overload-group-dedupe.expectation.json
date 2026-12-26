@@ -1,0 +1,21 @@
+{
+  "fixtureId": "typescript/function-overload-group-dedupe",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-A2-003). Read off the run after the fix. The expectRelationshipCount pins are the ones that fail pre-fix (3 rows each); expectSymbols alone would pass on >=1 match and is not the load-bearing assertion.",
+  "rationale": "A statement-level function OVERLOAD GROUP is ONE declaration, exactly as a class method overload group is (extractClass keeps the last declaration; the statement-level path had no equivalent). Pre-fix `export function parse` with two signatures and an implementation emitted three `parse` symbols and three `exports (file)->parse` rows; a namespace overload emitted three `contains` rows; and every superseded signature is a declaration that does not exist. The group keeps the implementation when one exists (its body carries the call edges) and the last signature when none does (a .d.ts overload set). Grouping is per statement block so two namespaces may each declare their own `parse`.",
+  "expectSymbols": [
+    { "name": "parse", "kind": "function" },
+    { "name": "overloaded", "kind": "function" },
+    { "name": "ambientOnly", "kind": "function" },
+    { "name": "helper", "kind": "function" }
+  ],
+  "expectRelationshipCount": [
+    { "type": "exports", "from": "(file)", "target": "parse", "equals": 1, "note": "THE PIN. Pre-fix 3 rows, one per signature." },
+    { "type": "exports", "from": "(file)", "target": "overloaded", "equals": 1, "note": "THE PIN for the default-overload form. Pre-fix 2 rows." }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "from": "parse", "target": "helper", "note": "the KEPT declaration is the implementation, so its body's call edge is sourced from `parse`" }
+  ],
+  "forbidRelationships": []
+}
