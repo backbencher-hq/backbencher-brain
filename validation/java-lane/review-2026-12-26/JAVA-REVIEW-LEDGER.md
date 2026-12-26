@@ -111,39 +111,58 @@ Java arms).
   metadata, B-012 structural reactors, B-013 `is_cross_file` on static rebinds. Verified: the three
   Java guard gates GREEN, `tsc --noEmit` exit 0, focused probe confirmed org/acme + kotlin-survival.
 
-_Review and fix phases complete. All P0/P1 findings fixed; 4 P2/P3 remain OPEN and are named below._
+_Review and fix phases complete (round 2, 2026-12-26). 35 findings FIXED, 1 REJECTED (B-016), 1 OPEN-BLOCKED (B-015)._
 
-## What remains OPEN (not fixed in this review)
+## What remains OPEN / BLOCKED
 
-| ID | Why | Owner decision needed |
-|---|---|---|
-| JAVA-R-A-016 | fixtures | add a Java fixture for anonymous `this`/`super` owner (A-001/A-002), `this::`/`super::`, `synchronized`, `finally`, text blocks |
-| JAVA-R-A-017 | fixtures | add a fixture pinning pattern-variable receiver typing (A-006) and `this.field` shadowing (A-003) |
-| JAVA-R-A-018 | symbols | `exports` route/config/column sources use `Owner.method(sig)` (`localOwnerPrefix`, :1366/1488/1520) — unresolvable source; changing it may break `fq-api-endpoint`/`fq-jpa-entity` fixtures |
-| JAVA-R-B-015 | xlang-discovery | Java endpoint/model discovery lives only in the unwired `CrossLanguageIntelligence`; BLOCKED: the Java arms of `extractEndpointInfo` never match (`.includes` dispatch on `pattern.source`), `discoverJavaModels`'s decorator/`isRecord` predicates never match the analyzer's fully-qualified decorators, and the facts already reach the store via the analyzer's own `exports`/`api_contract_path`/`mapped_table` rows and the derived `http-contract` bridges |
-| JAVA-R-B-016 | import-guard | static-receiver / field-vs-method rebinds record no `bindingPolicy` (P3; deliberately left so a later pass can still see the row) |
+| ID | State | Why | Owner decision needed |
+|---|---|---|---|
+| JAVA-R-B-015 | OPEN — **BLOCKED** | Java endpoint/model discovery in `cross-language-symbol-discovery.ts` is inert AND its facts already reach the store: `extractEndpointInfo`'s `.includes(pattern.source)` dispatch never matches Java patterns; `discoverJavaModels`'s decorator/`isRecord` predicates never match the analyzer's fully-qualified decorators; the analyzer already writes `exports` (`isApiEndpoint`/`route`/`httpMethod`), `api_contract_path`, `mapped_table`/`mapped_column`, and the derived `http-contract` bridges. Wiring would replace real evidence with synthetic symbols. | fix the `.includes` dispatch + model predicates on the shared cross-language file, or delete the dead Java arms |
 
-## Final fix log
+B-016 is **REJECTED** (not a defect): a `bindingPolicy` on a bound row contradicts the store invariant
+(`clearPolicyOnBoundRows` strips it from every bound row on the full path); the field-vs-method rebind
+is idempotent by construction (its population requires a PROPERTY target). The bounded `--changed`
+path never calls the normaliser, so a bound- tag written there WOULD persist and violate the invariant
+— which is why the fixer reverted its staged tag.
 
-- `e09235db3` store: B-001, B-006, B-007, B-008, B-012, B-013
-- `f5c57ed59` core: A-001, A-003, A-004, A-005, A-007, A-008
-- `90e8ffa48` core: A-009 (narrowed), A-010
-- `1317f75d7` apply-guards: B-004
-- `bf7d54613` xlang: B-003, B-010
-- `0a5495e74` indexer: B-005
-- `d68a66c19` store: B-014
-- `ffe22069b` xlang: B-009
-- `df2f60878` core/docs: A-011, A-012, A-013, A-014, A-015
-- `d96016eeb` core: A-006
-- `1c315791d` xlang: B-002
-- `dd1cac190` xlang: B-011, B-018
-- `b1c520384` core: A-002
-- `1d875890e` core: unused helper
-- `dcbf8f884` core: A-011 param fallback
-- `9df64e26c` store: B-019
-- `f925e8617` store: B-017
+## Final fix log (round 2, after the 2026-12-26 review)
 
-All verification commands after the final fix: fixtures 113/113 pass; `tsc --noEmit` exit 0;
-`guard-import-precedence` / `guard-static-receiver` / `guard-c5-cross-file-receiver` GREEN;
-`java-store-e2e-smoke` PASS; `java-verify-no-regex` 0 lane regex; whole-population indexed arm
-resolved +2,294, residual −2,621.
+Round 1 (see above): `e09235db3` … `f925e8617`.
+
+Round 2:
+- `4ad3b5d02` fixtures: 8 new fixtures pinning A-001/A-002/A-003/A-005/A-006/A-007/A-008/A-009/A-010/A-011 (suite 113 → 121)
+- `02c75fe0a` A-018: `Owner.method(sig)` method sources resolve to the method symbol (alias registered + `startLine ?? range.startLine`)
+- `c359bfd89` **decorates**: Java annotations now emit `decorates` (clause-6 gap closed); fixture `annotation-decorates` (suite → 122)
+- `d3d6c8b20` clause-6 declaration regenerated from the decorates arm (62,451 edges; `produced` 13 → 14)
+- `572896f93` cause rulings regenerated from the same arm (7 causes = 310,002 residual); docs updated
+- `d4af42b75` post-fix arm evidence saved (`ARM-2026-12-26.json`, `arm-decorates.split.json`)
+- `815a97e28` B-016 rejected with the invariant reason
+- `f3240288c` B-010 real-output gap: protoc banner read from the file head (banners precede `package`, outside symbol ranges); B-015 blocker + probe schema fixes
+
+## Final measurements (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-26)
+
+| row | before | after |
+| --- | ---: | ---: |
+| edges | 1,479,393 | 1,541,409 |
+| resolved | 659,190 | 663,130 |
+| ambiguous | 162,996 | 166,185 |
+| unresolved | 146,529 | 143,817 |
+| extOK | 507,924 | 565,377 |
+| residual (amb+unres) | 309,525 | 310,002 |
+| decorates | 0 | **62,451** (resolved 1,646, external 57,561, ambiguous 2,977, unresolved 267) |
+
+Per-kind resolved: `calls` 140,943 → 143,179 · `uses` 73,203 → 73,240 · `overrides` 34,067 → 34,088 ·
+`decorates` 0 → 1,646. `contains`/`imports`/`references`/`exports`/`extends`/`implements`/`instantiates`
+unchanged. Residual rose by 477 because the new `decorates` kind adds its own 2,977 ambiguous +
+267 unresolved (the pre-existing residual fell by ~2,867 after the A-011 regression fix).
+Pre-fix baseline is reproduced by `arm-index.txt`; post-fix by `arm-decorates.txt` (187 MB, not tracked).
+
+## Final verification (all after the last edit)
+
+- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":122,"fail":0}}`
+- `npx tsc --noEmit -p tsconfig.json` → exit 0
+- `guard-import-precedence`, `guard-static-receiver`, `guard-c5-cross-file-receiver` → GREEN
+- `java-store-e2e-smoke.ts` → `JAVA_SQLITE_E2E_PASS`
+- `java-verify-no-regex.ts` → 0 regex in lane code; `verify-regex-policy.ts` → PASS (0 new)
+- xl probes: composed Spring route → `getUser`, direct → `health`, protobuf `User -> User` (generated-code 1), JNI ffi 1, JVM dotted import `{xl:1, bm:"import-path"}`
+- `kind-audit.mjs` → java `prod=14, notExp=1 (mixes_in), silent=0`
