@@ -702,6 +702,8 @@ const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
 
 const SCRIPT_EXTS = /\.(sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
+/** `python -m module` invocation inside a spawn argument list (PY-B-008). */
+const PYTHON_M_FLAG = /["'`]?-m["'`]?\s*,\s*["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+|["'`]?-m["'`]?\s+["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+/
 
 /** Bounded end of the argument list being scanned: a spawn call's arguments do not
  *  usefully span more than this many characters, and an unbounded scan would treat the
@@ -798,6 +800,29 @@ function deriveSubprocess(
           // legitimately want either.
           declaredAtLine: row.line_start,
         })
+      }
+      // REVIEW 2026-12-26 (PY-B-010 / PY-B-008): `python -m pkg.tool` names a MODULE, not a
+      // script literal, so the SCRIPT_EXTS loop above can never see it. Resolve the module
+      // path (dot -> slash) against the project's indexed `.py` files: `pkg.tool` ->
+      // `pkg/tool.py` or `pkg/tool/__init__.py`, uniquely. Only when the call arguments
+      // contain the `-m` flag followed by a dotted module name.
+      if (PYTHON_M_FLAG.test(argText)) {
+        const modMatch = /-m["'`]?\s*[,]?\s*["'`]?([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)["'`]?/.exec(argText)
+        const mod = modMatch?.[1]
+        if (mod && !seen.has(mod)) {
+          seen.add(mod)
+          const rel = mod.replace(/\./g, "/")
+          const cand = [`${rel}.py`, `${rel}/__init__.py`].map((c) => idByPath.get(c)).find((id) => id && id !== row.file_id)
+          if (cand && codeFileIds.has(cand)) {
+            const atLine = row.line_start + countNewlines(body.slice(0, call.index))
+            addBridge("subprocess", row.id, cand, 0.85, {
+              invokedLiteral: mod,
+              resolvedBy: `python module -m ${mod}`,
+              line: atLine,
+              declaredAtLine: row.line_start,
+            })
+          }
+        }
       }
     }
   }
