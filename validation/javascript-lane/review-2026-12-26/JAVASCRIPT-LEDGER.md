@@ -83,7 +83,7 @@ The `js-probe-a` report is in `PASS-A-core.md`. Mapping to the ledger and fix co
 | JA-A09 = JA-016 | P2 | side-effect-only imports emit no imports row | FIXED — one file-level imports row (module:*, sideEffect:true) when items empty | e560f2ef9 |
 | JA-A10 = JA-017 | P2 | `export * as ns from` no exports row | FIXED — namespace_export handled in collectExportStatement | c4dd976c4 |
 | JA-A11 = JA-018 | P2 | destructured exports (`export const {a, b: c}`) dropped | FIXED — variable_declaration export branch reads collectPatternPairs | fd2e5f74d |
-| JA-A12 = JA-019 | P2 | Object.create prototype inheritance no extends edge | OPEN — design (ES5 prototype inheritance is not `class` heritage; fixture has no such shape) | — |
+| JA-A12 = JA-019 | P2 | Object.create prototype inheritance no extends edge | `Dog.prototype = Object.create(Animal.prototype)` emits no extends edge. MEASURED on the corpora: svelte 0 files, lodash 1 file (and that one is `Hash.prototype = Object.create(null)` — null prototype, not the shape). Emitting a new `extends` label from a prototype assignment needs the differential oracle (script/m14/differential.ts, master-owned) to derive the same truth and a new emitted-edge class with no fixture; no natural corpus evidence, so it is a design decision left OPEN rather than an unmeasured rule | probe `.tmp-probe/jspa/task1.mts` confirms current behaviour | OPEN (design decision; measured 0 real occurrences) | — |
 | JA-A13 = JA-020 | P3 | require destructuring publishes symbols despite contract | OPEN | — |
 | JA-A14 = JA-021 | P3 | dynamic import() sets isDefault true | FIXED — requireIsDefault = !isDynamic | e8843b3a6 |
 | JA-A15 = JA-022 | P3 | header says implements RULED OUT while JSDoc/Flow emit rows | FIXED (header updated) | 88204c5d3 |
@@ -114,3 +114,28 @@ JA-B07 (unreached cross-language scanners), JA-003/JA-A02 (class-expression `thi
 class-like filter), JA-004 (JSX member-tag renders — family-level decision), JA-005/JA-B10 (dead
 premerge analyzer), JA-007 (baseNameOf perf), JA-A06/JA-A12/JA-A15/JA-A16/JA-A17/JA-A13/JA-B04/JA-B08
 remaining items as recorded above.
+
+## Round 2 summary (2026-12-26, distributed: js-probe-a + js-store-review)
+
+FIXED this round:
+- **JA-009** ES5 function-typed owners resolve via the analyzer's `contains` edge (owner_symbol_id NULL on prototype members was the root cause); two-file same-name collision still NULL — commit 4bca500a5.
+- **JA-027** file-level JS rows recover sourceFileId from the `:rel:file:` anchor; named default export (localName, no tsid) binds its same-file symbol — commit affe3300f.
+- **JA-028** multi-segment namespace chain `ns.obj.run()` resolves (`import-namespace-chain`) — commit 2681aa21d.
+- **JA-025** same-file preference + file-level rebind skip member calls (calleeExpression carries a receiver) — 71f7291a8, 0d6ddcd83.
+- **JA-026** aggregate `imports[]` item carries `declared as local` (`"util as u"`), so brain_import gets imported_name=util, imported_as=u — e5b2f52fd.
+- **JA-A17** static vs instance field slots separated (isStaticSiteAt) — e5b2f52fd.
+- **JA-003** outer-class owner leak fixed (walk stops at class expression); full class-expression `this` stays OPEN — emitting `owner:<binding>` measured a WRONG EDGE to a same-named rival class in another file, so it is refused until a store-side binding-identity channel exists — e5b2f52fd.
+- **JA-B05** middleware-chain last handler + router.route chain + Fastify object form + mounted prefix; **JA-B06** got/ofetch/$fetch/superagent/request/window.location — routes gate 22/22 — 494fd9817, 4bca500a5.
+- **JA-B07** unused CrossLanguageIntelligence import removed from shared.ts (scanner wiring still OPEN).
+- **JA-B11** ruled not-a-defect (cache hits within a pass).
+- **JA-B12 / JA-008 / JA-006** comment accuracy fixed.
+- **JA-029** recorded: call-result receivers (`const m = makeThing(); m.go()`) never typed — recall gap.
+
+Verification at this HEAD:
+- `bun run script/m14/run-fixtures.ts --lang javascript` → 110 pass / 0 fail
+- `run-fixtures --lang vue,svelte` → vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 22/22
+- `npx tsc --noEmit` → 0
+- `verify-js-binding-resolution.ts` → 44/47 (3 pre-existing)
+- `verify-analyzer-gates.ts` → 58 PASS / 17 known-red / 1 pre-existing regression
+- No regex added to `real-javascript-analyzer.ts` (grep `new RegExp|.replace(/|.match(/|.test(/` → 0)
