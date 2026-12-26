@@ -1044,6 +1044,33 @@ function unwrapReceiverWrapper(node: Node | null | undefined): Node | null {
   return current
 }
 
+/**
+ * Strip the type-only VALUE wrappers from an expression to reach the value it holds.
+ *
+ * Unlike a receiver wrapper (where a cast states a type we must not discard), here we are asking
+ * "does this initializer carry members?" — and `const o = { m() {} } as const` or
+ * `const o = { m() {} } satisfies C` binds `o` to the object literal exactly as the bare literal
+ * does. Without unwrapping, the walk saw only `as_expression`/`satisfies_expression` and the
+ * object's methods were never extracted (no symbol, no calls attribution, no contains).
+ */
+function unwrapValueWrappers(node: Node | null | undefined): Node | null {
+  let current = node ?? null
+  while (
+    current &&
+    ["parenthesized_expression", "non_null_expression", "as_expression", "satisfies_expression"].includes(
+      current.type,
+    )
+  ) {
+    const inner =
+      current.type === "as_expression" || current.type === "satisfies_expression"
+        ? (current.namedChild(0) ?? null)
+        : (current.namedChild(0) ?? null)
+    if (!inner || inner === current) break
+    current = inner
+  }
+  return current
+}
+
 /** The CONTENT of a quoted-string node's own text, when that text is ONE complete
  *  quoted literal. Replaces `/^(['"])([^\\\r\n]*)\1$/` + `slice(1, -1)`.
  *
@@ -1165,7 +1192,14 @@ function bindingNameAbove(value: Node): string | undefined {
       q.type === "class_body" ||
       q.type === "return_statement" ||
       q.type === "expression_statement" ||
-      q.type === "export_statement"
+      q.type === "export_statement" ||
+      // A value wrapper does not change what the object IS: `const o = { m(){} } as const`
+      // and `const o = { m(){} } satisfies C` bind `o` to the literal, so the literal's members
+      // are `o`'s members. Without these the walk stopped at the wrapper and cleared the owner.
+      q.type === "as_expression" ||
+      q.type === "satisfies_expression" ||
+      q.type === "parenthesized_expression" ||
+      q.type === "non_null_expression"
     ) {
       q = q.parent
       continue
@@ -1781,13 +1815,21 @@ function extractDecoratorName(decoratorNode: Node): string | null {
           // Get the property name for qualified decorators
           const property = callee.childForFieldName("property")
           if (property) {
-            return callee.text // Return full qualified name
+            return property.text
           }
+          return callee.text
         }
       }
     }
 
     if (child.type === "member_expression") {
+      // The decorator's NAME leaf (docs/analyzers/typescript.md: `@module.Decorator` → `Decorator`).
+      // Returning the full qualified text made the edge target `ns.Decorator`, a spelling no
+      // declaration carries, so the store could never bind it and the row fell to GAP.
+      const property = child.childForFieldName("property")
+      if (property) {
+        return property.text
+      }
       return child.text
     }
   }
@@ -4177,7 +4219,7 @@ class TypeScriptAnalysisRunner {
                 const d = node.namedChild(i)
                 if (!d) continue
                 if (d.type !== "variable_declarator") continue
-                const v = d.childForFieldName("value")
+                const v = unwrapValueWrappers(d.childForFieldName("value"))
                 if (v && v.type === "object") return true
               }
               return false
@@ -5095,7 +5137,8 @@ class TypeScriptAnalysisRunner {
       // to the enclosing function instead. The oracle derives nothing for the
       // shape, so no differential could have flagged it; the twin was the only
       // available reference.
-      if (valueNode?.type === "object" || valueNode?.type === "class") {
+      const unwrappedValue = unwrapValueWrappers(valueNode)
+      if (unwrappedValue?.type === "object" || unwrappedValue?.type === "class") {
         return false
       }
     }
@@ -13204,6 +13247,11 @@ class TypeScriptAnalysisRunner {
     // console.* accessed via optional chaining (console?.log) or spaces
     const trimmed = stripWhitespace(fullCallee || "")
     if (TS_CONSOLE_BUILTINS.has(trimmed)) return true
+    // The optional-chaining spelling keeps `?.`: `console?.log` is the same builtin call as
+    // `console.log` (the chain is a null guard on the console object, not a different callable).
+    // Without this normalization the probe emitted `calls:f->log` with an unresolved receiver for
+    // every `console?.log(...)` site.
+    if (trimmed.includes("?.") && TS_CONSOLE_BUILTINS.has(trimmed.split("?.").join("."))) return true
     // Leaf Object universal methods are always filtered (toString, valueOf,
     // hasOwnProperty, isPrototypeOf, toLocaleString, ...)
     if (TS_OBJECT_LEAF_METHODS.has(targetName)) return true

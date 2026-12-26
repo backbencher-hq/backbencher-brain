@@ -78,6 +78,19 @@ const RECEIVER_EVIDENCE: Record<string, { superPredicate: string; evidenceKey: s
     superPredicate: `json_extract(r.metadata, '$.javaCallExpression') LIKE 'super.%'`,
     evidenceKey: "javaCallExpression",
   },
+  // TYPESCRIPT (TS-R-002). `super.m()` is a distinct `super` receiver (not an identifier), so the
+  // analyzer withheld an owner and stamped `typescriptUnresolvedReceiver`, but it DID record the
+  // callee expression — `calleeExpression` = "super.dispose". That spelling is the evidence the
+  // guard needs, exactly like java's. A row bound by the name/owner channel to the calling class's
+  // OWN member cannot be `super.` (super denotes the parent), so it is withdrawn.
+  typescript: {
+    superPredicate: `json_extract(r.metadata, '$.calleeExpression') LIKE 'super.%'`,
+    evidenceKey: "calleeExpression",
+  },
+  tsx: {
+    superPredicate: `json_extract(r.metadata, '$.calleeExpression') LIKE 'super.%'`,
+    evidenceKey: "calleeExpression",
+  },
 }
 
 /**

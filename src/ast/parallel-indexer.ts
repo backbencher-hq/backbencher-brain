@@ -16,6 +16,8 @@ import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
+import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
+import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
@@ -13819,7 +13821,7 @@ export async function runPostProcessing(
       // `this.` is NOT refused: java measured 136 of 160 same-owner `this` bindings as CORRECT, and
       // kotlin records `this` as its own receiver kind precisely so it can be left alone.
       try {
-        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java"])
+        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
         if (sSuper.scanned > 0) {
           _log.log(
             `        super self-binding: withdrew ${sSuper.withdrawn} of ${sSuper.scanned} scanned, ` +
@@ -14620,6 +14622,27 @@ export async function runPostProcessing(
        *     shadowed by a LOCAL declaration. File-scope costs 1,018 rows and that cost is the price
        *     of the claim being true.
        */
+      // TYPESCRIPT ALIAS REBIND, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // It existed and was gated only in `script/apply-guards.ts` — a standalone script `bb index`
+      // never invokes — so a normal index stored `import { basename as pathBasename } from './path'`
+      // callers unresolved. The row's own import clause proves the binding; the pass reads it from
+      // the source text (root derived from `brain_file.path - relative_path`, fail-closed).
+      //
+      // RUNS BEFORE the lib declaration arm, deliberately (the order `apply-guards.ts` already
+      // carries): this pass BINDS, while the lib arm only relabels rows no resolver could bind. If
+      // the lib arm ran first it would claim these rows external — a false claim about project code.
+      try {
+        const tsAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (tsAlias.rebound > 0) {
+          _log.log(
+            `        typescript alias rebind: rebound ${tsAlias.rebound} of ${tsAlias.scanned} scanned ` +
+              `(nested picks avoided ${tsAlias.nestedPickAvoided}, kept nested-only ${tsAlias.keptNestedOnly})`,
+          )
+        }
+      } catch (tsAliasErr: any) {
+        log.warn("typescript alias rebind failed", { error: tsAliasErr?.message })
+      }
       try {
         const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (tsLib.declared > 0) {
@@ -14630,6 +14653,25 @@ export async function runPostProcessing(
         }
       } catch (tsLibErr: any) {
         log.warn("typescript lib external declaration failed", { error: tsLibErr?.message })
+      }
+      // TYPESCRIPT FIELD-ACCESS RESTORE, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // `applyP02BindingGates` statement 1a refused `isFieldAccess` rows; its own fix narrowed
+      // that to cross-file only, but rows already withdrawn keep `bindingPolicy=refused-field-access`
+      // with a NULL target and the fixed statement's outer predicate (`target_symbol_id IS NOT NULL`)
+      // cannot reach them. This pass re-derives the same-file binding when the name has EXACTLY ONE
+      // declaration in the calling file (the only provable field-access case). It runs AFTER the
+      // gates — the gate is what wrote the policy — and it only ever RESTORES, never invents.
+      try {
+        const tsFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (tsFar.restored > 0) {
+          _log.log(
+            `        typescript field-access restore: restored ${tsFar.restored} of ${tsFar.scanned} scanned ` +
+              `(ambiguous ${tsFar.keptAmbiguous}, no declaration ${tsFar.keptNoDeclaration})`,
+          )
+        }
+      } catch (tsFarErr: any) {
+        log.warn("typescript field-access restore failed", { error: tsFarErr?.message })
       }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //

@@ -912,9 +912,12 @@ function deriveFfi(
   const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string }> = []
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
+    const famLang = family(language)
     const body = String(row.body ?? "")
     for (const decl of FFI_DECLARATIONS) {
-      if (!decl.hosts.includes(language)) continue
+      // Family fallback, matching the route arms: a NAPI/`.node` FFI boundary in a `.tsx`
+      // (or `.mts`/`.cts`) file is the same JavaScript/TypeScript FFI surface as a `.ts` one.
+      if (!decl.hosts.includes(language) && !decl.hosts.includes(famLang)) continue
       if (!decl.test.test(body)) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
