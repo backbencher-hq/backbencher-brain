@@ -43,6 +43,7 @@ import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
 import { applyProductionToTestRebind, applyNonCodeTargetRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
+import { applyJsFileLevelSameFileRebind } from "./js-file-level-same-file-rebind"
 import { buildBindingIndex } from "./build-binding-index"
 import { resolveImportBoundTargets } from "./binding-resolution"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
@@ -14587,6 +14588,26 @@ export async function runPostProcessing(
         }
       } catch (jsErr: any) {
         log.warn("js same-file preference failed", { error: jsErr?.message })
+      }
+      // JS FILE-LEVEL SAME-FILE REBIND. `applyJsSameFilePreference` joins on
+      // `source_symbol_id` (only symbol-scoped rows), so the whole FILE-LEVEL population
+      // (`source_symbol_id IS NULL`) was structurally invisible to it — measured on the React
+      // store as 19,336 of 20,023 wrong bindings (12,704 provably fixable by the same-file
+      // proof). This pass closes exactly that half, with the same proof and guards: the row id
+      // anchors the source file, the file declares the name exactly once, the name is not
+      // import-bound there, the spelling is a bare identifier, and a reachable current target
+      // is left alone. Runs AFTER `applyJsSameFilePreference` so it only sees what that pass
+      // (and the name/r1 passes) left behind; it never re-points a symbol-scoped row.
+      try {
+        const jsFileLevel = applyJsFileLevelSameFileRebind(rawDb as any, projectId)
+        if (jsFileLevel.rebound > 0) {
+          _log.log(
+            `        js file-level same-file rebind: rebound ${jsFileLevel.rebound} of ${jsFileLevel.scanned} scanned ` +
+              `(ambiguous ${jsFileLevel.ambiguous}, import-bound ${jsFileLevel.importBound})`,
+          )
+        }
+      } catch (jsFlErr: any) {
+        log.warn("js file-level same-file rebind failed", { error: jsFlErr?.message })
       }
       // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
