@@ -1142,6 +1142,58 @@ function collapseRouteSegment(segment: string): string {
  * skipped, and the handler name is the identifier that starts the method declaration
  * following the annotation.
  */
+/**
+ * JAVA-R-B-002 extension (review 2026-12-26): JAX-RS composed routes.
+ *
+ * A class `@Path("/root")` composes with a method `@Path("/sub")` and a verb annotation
+ * (`@GET`/`@POST`/...) into `/root/sub`. A method carrying a verb but no `@Path` uses the
+ * class path alone. `@Path` without a verb is a SUBRESOURCE LOCATOR, not a route (JAX-RS
+ * semantics — the analyzer refuses it too). Nothing is inferred: a literal is required, and
+ * a method whose annotations/blocks the parse cannot read is skipped.
+ */
+export function deriveJaxRsRoutesInText(text: string): Array<{ path: string; handlerName: string | null }> {
+  const out: Array<{ path: string; handlerName: string | null }> = []
+  const classRe = /(@Path\s*\([^)]*\)\s*)?(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*(?:public\s+|protected\s+|private\s+|abstract\s+|final\s+|static\s+)*(?:class|interface|enum|record)\s+([A-Za-z_]\w*)[^{]*\{/g
+  const classes: Array<{ start: number; end: number; prefix: string }> = []
+  let cd: RegExpExecArray | null
+  while ((cd = classRe.exec(text))) {
+    const braceIndex = cd.index + cd[0].length - 1
+    let depth = 1
+    let i = braceIndex + 1
+    while (i < text.length && depth > 0) {
+      const ch = text[i]
+      if (ch === "{") depth++
+      else if (ch === "}") depth--
+      i++
+    }
+    const cm = /@Path\s*\(([^)]*)\)/.exec(cd[0])
+    const lit = cm ? /["']([^"'\n]{1,160})["']/.exec(cm[1] ?? "") : null
+    const prefix = lit ? lit[1]!.replace(/\/$/, "") : ""
+    classes.push({ start: braceIndex, end: i, prefix: prefix.startsWith("/") || prefix === "" ? prefix : "/" + prefix })
+  }
+  // Every METHOD declaration in the file with the annotations immediately preceding it. A
+  // method declaration inside a class body starts at the first non-annotation token; this
+  // scan reads the class bodies at brace depth 1 and takes the annotation block above each
+  // `name(` header.
+  const memberRe = /((?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*)(?:public|protected|private|static|final|abstract|synchronized|native|default|\s)*[A-Za-z_][\w$.<>\[\],? ]*?\s+([A-Za-z_]\w*)\s*\([^;{]*\)\s*(?:throws\s+[\w.,\s]+)?\{/g
+  let mm: RegExpExecArray | null
+  while ((mm = memberRe.exec(text))) {
+    const anns = mm[1] ?? ""
+    // only inside a class body
+    let cls: { start: number; end: number; prefix: string } | null = null
+    for (const c of classes) if (mm.index > c.start && mm.index < c.end && (!cls || c.start >= cls.start)) cls = c
+    if (!cls) continue
+    const verb = /@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b/.exec(anns)
+    if (!verb) continue // @Path alone = subresource locator, not a route
+    const pathIn = /@Path\s*\(\s*(?:value\s*=\s*)?["']([^"'\n]{0,160})["']/.exec(anns)
+    let p = pathIn ? pathIn[1]! : ""
+    if (p !== "" && !p.startsWith("/")) p = "/" + p
+    if (cls.prefix) p = cls.prefix + p
+    out.push({ path: p, handlerName: mm[2] ?? null })
+  }
+  return out
+}
+
 export function deriveSpringRoutesInText(text: string): Array<{ path: string; handlerName: string | null }> {
   const out: Array<{ path: string; handlerName: string | null }> = []
   const mapRe = /@(RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)\s*\(([^)]*)\)/g
@@ -1892,7 +1944,13 @@ function deriveHttpContract(
     if (famLang !== "java" && famLang !== "kotlin" && famLang !== "scala") continue
     const text = fileTextOf(f)
     if (!text) continue
-    for (const sr of deriveSpringRoutesInText(text)) {
+    // Spring AND JAX-RS composed routes: both compose a class-level prefix with a
+    // method-level path/verb. A Spring controller and a JAX-RS resource can sit in the same
+    // file; each derivation only yields routes whose annotations are present.
+    const springRoutes = deriveSpringRoutesInText(text)
+    const jaxRoutes = deriveJaxRsRoutesInText(text)
+    const jarSp = language === "java" ? jaxRoutes : jaxRoutes
+    for (const sr of [...springRoutes, ...jarSp]) {
       const path = normalizeRoutePath(sr.path, language)
       if (!path) continue
       let handler: { id: string; name: string } | null = null
