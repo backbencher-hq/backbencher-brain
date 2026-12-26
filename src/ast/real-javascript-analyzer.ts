@@ -5287,7 +5287,20 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // must NOT surface as bare identifier reads — the jsx-usage
           // fixture forbids uses App->div/span). An identifier whose parent
           // is a JSX element node is a tag name, never a symbol read.
-          const isJsxName = p7?.type.startsWith("jsx_") ?? false
+          //
+          // BUT A READ INSIDE A JSX EXPRESSION IS AN ORDINARY IDENTIFIER READ:
+          // `<div title={label}>{value}` has `jsx_expression` between the tag and the
+          // identifier, so the old `startsWith("jsx_")` test dropped EVERY bare read that
+          // appeared in an attribute or child expression. The exclusion now applies only
+          // when the identifier's DIRECT parent is a tag/attribute NAME position —
+          // `jsx_opening_element` / `jsx_self_closing_element` / `jsx_closing_element`
+          // (component or intrinsic tag name) and `jsx_attribute` (attribute name), which
+          // are the positions the renders walk and the intrinsic rule own. `{label}`'s
+          // parent is `jsx_expression`, which is NOT excluded and now emits its read.
+          // (JA-A08, 2026-12-26)
+          const isJsxName = p7?.type === "jsx_opening_element" || p7?.type === "jsx_self_closing_element" ||
+            p7?.type === "jsx_closing_element" || p7?.type === "jsx_attribute" ||
+            p7?.type === "jsx_member_expression" || p7?.type === "jsx_namespace_name"
           const isLabel = p7?.type === "labeled_statement"
           const isShorthandProp = p7?.type === "shorthand_property_identifier"
           // M49 W1 (#768 binding-site wave): a BINDING site is a DEFINITION,
