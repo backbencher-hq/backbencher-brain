@@ -59,6 +59,24 @@ import { loadWorkspacePackages } from "./workspace-packages"
 
 export const JS_FILE_LEVEL_SAME_FILE_BASIS = "js-same-file-file-level-rebind"
 
+
+/**
+ * Does the row's `metadata.calleeExpression` carry a RECEIVER (a member call)?
+ * The analyzer reduces a member callee to its LEAF in `target_external`, so the dotted-target
+ * test cannot see a member call; the receiver is recorded on `metadata.calleeExpression`.
+ */
+function calleeCarriesReceiver(rawMetadata: unknown): boolean {
+  if (!rawMetadata) return false
+  let parsed: any
+  try {
+    parsed = typeof rawMetadata === "string" ? JSON.parse(rawMetadata) : rawMetadata
+  } catch {
+    return false
+  }
+  const callee = typeof parsed?.calleeExpression === "string" ? parsed.calleeExpression : ""
+  return callee.includes(".") || (typeof parsed?.receiverImportBinding === "string" && parsed.receiverImportBinding.length > 0)
+}
+
 export interface JsFileLevelSameFileResult {
   /** File-level bound javascript rows examined (target in another file or unknown file). */
   scanned: number
@@ -313,6 +331,7 @@ export function applyJsFileLevelSameFileRebind(
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS t, r.target_symbol_id AS tid,
               r.target_external AS te, r.is_cross_file AS xf,
+              r.metadata AS md,
               tf.relative_path AS trp
          FROM brain_relationship r
          LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
@@ -328,6 +347,7 @@ export function applyJsFileLevelSameFileRebind(
     tid: string
     te: string | null
     xf: number | null
+    md: string | null
     trp: string | null
   }>
 
@@ -354,8 +374,12 @@ export function applyJsFileLevelSameFileRebind(
     if (name.includes(":")) name = name.slice(name.lastIndexOf(":") + 1)
     if (!name) { out.noName++; continue }
 
-    // member access is not a lexical lookup.
+    // member access is not a lexical lookup. The analyzer writes only the LEAF into
+    // `target_external`, so a member call `o.go()` looks like a bare `go`; the receiver
+    // lives on `metadata.calleeExpression` — a row that carries one is NOT a bare reference
+    // (JA-025 family, 2026-12-26).
     if (String(r.te ?? "").includes(".")) { out.memberAccess++; continue }
+    if (calleeCarriesReceiver(r.md)) { out.memberAccess++; continue }
 
     // already bound to its own file? nothing to correct.
     if (r.trp && String(r.trp) === parsed.path) { out.alreadySameFile++; continue }
