@@ -607,7 +607,11 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     } catch {
       // A store without the `contains` edges simply has no function-typed owners to add.
     }
-    if (byName.size === 0 || membersByOwner.size === 0) return out
+    // The identity-anchored `this.` channel (below) does not need any CLASS_LIKE symbol: a class
+    // EXPRESSION's binding (`const K = class { init(){ this.render() } }`) is a `constant` whose
+    // members carry owner_symbol_id = K, and the channel resolves by IDENTITY, not by name. So
+    // the early-out only skips when there are no owned members at all. (JA-003 / JA-A02, 2026-12-26)
+    if (membersByOwner.size === 0) return out
 
     /**
      * A parent NAME from `super_types` resolved to a symbol id, or null. A qualified spelling is
@@ -994,7 +998,11 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           // `Animal.prototype.speak = function(){ this.walk() }` is the `Animal` function symbol.
           const ownerId = String(row.source_owner_id ?? "") ||
             derivedOwnerByMember.get(String(row.source_symbol_id ?? "")) || ""
-          if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
+          // IDENTITY, NOT NAME: the owner here is the source symbol's OWN owner_symbol_id (or the
+          // derived `contains` owner). A class-expression binding (a constant/variable symbol,
+          // outside CLASS_LIKE) is still a real container when it owns members — and there is no
+          // name lookup here, so no rival class can capture the call. (JA-003 / JA-A02, 2026-12-26)
+          if (!ownerId || (!classLikeIds.has(ownerId) && !membersByOwner.has(ownerId))) { thisDeclined++; continue }
           // (1) the owner's OWN member map; (2) absent there, the ancestor chain (inherited).
           const owned = membersByOwner.get(ownerId)
           const decls = [...(owned?.get(String(row.target_external)) ?? [])]
