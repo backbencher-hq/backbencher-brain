@@ -4440,7 +4440,19 @@ currentPackage,
 
       if (node.type === "field_access") {
         const parts = node.text.split(".")
-        if (parts.length >= 2) {
+        // JAVA-R-A-010 (review 2026-12-26): `Outer.this` (JLS 15.8.4) is a QUALIFIED this,
+        // not a member read; the keyword must never be a relationship target.
+        const qualifiedThis = parts.length >= 2 && parts[parts.length - 1] === "this"
+        // JAVA-R-A-009 (review 2026-12-26, narrowed): a chain rooted at a RESERVED PLATFORM
+        // package root (`java.util.List`, `javax.sql...`) has PACKAGE segments as intermediates
+        // — segments no declaration can carry. The pure-field-chain fixture pins all-segments
+        // fidelity for ordinary chains (`config.server.host`), so only platform-rooted chains
+        // drop their intermediate segments; the member leaf is still emitted.
+        const PLATFORM_ROOT = parts.length >= 2 && (parts[0] === "java" || parts[0] === "javax" || parts[0] === "jdk" || parts[0] === "sun" || parts[0] === "com" && parts[1] === "sun")
+        const intermediateOfPlatformChain = PLATFORM_ROOT &&
+          node.parent?.type === "field_access" &&
+          node.parent.childForFieldName("object")?.startIndex === node.startIndex
+        if (parts.length >= 2 && !qualifiedThis && !intermediateOfPlatformChain) {
           const first = parts[0]
           const readOwner = method ?? owner
           // M49 W15 #814 (owner rule: converge on METHOD source). JAD2 sourced
