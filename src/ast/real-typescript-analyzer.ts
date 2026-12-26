@@ -7305,9 +7305,23 @@ class TypeScriptAnalysisRunner {
     // Recurse
     for (let i = 0; i < node.namedChildCount; i++) {
       const child = node.namedChild(i)
-      if (child) {
-        this.extractExports(child, exports, symbols)
+      if (!child) continue
+      // A NAMESPACE/MODULE IS A CLOSED EXPORT BOUNDARY (TS-A-011). `namespace N { export
+      // function f(){} }` exports f from N, NOT from the module — the module-level export is N
+      // (only if written `export namespace N`). Descending into the namespace's body emitted
+      // module-level `exports (file)->f` for an inner export, a wrong edge the fixture
+      // `namespace-member-export-boundary` does not forbid. An `ambient_declaration` (`declare
+      // global {}`) is likewise not a module export surface.
+      if (
+        child.type === "internal_module" ||
+        child.type === "module_declaration" ||
+        child.type === "namespace_declaration" ||
+        child.type === "module" ||
+        child.type === "ambient_declaration"
+      ) {
+        continue
       }
+      this.extractExports(child, exports, symbols)
     }
   }
 
@@ -10480,13 +10494,54 @@ class TypeScriptAnalysisRunner {
           // optional parameter node's own identifier is the binding, never a reference. Without
           // this check `declare function f(a: Foo): void` emitted `references (file)->a`.
           const declPatternField = declParent?.childForFieldName("pattern")
+          // A DESTRUCTURING PATTERN BINDING NAME IS A BINDING (TS-A-014): `const [a, b] = arr`
+          // and `const { a: b } = obj` put the bound identifiers inside array_pattern/object_pattern/
+          // pair_pattern/rest_pattern/assignment_pattern nodes rather than directly under the
+          // declarator, so the name-field test above never sees them. Climb through the pattern
+          // wrappers and treat the identifier as a binding when the climb enters a declarator (or
+          // parameter) through that declaration's own NAME/PATTERN field.
+          let insideDeclarationName = false
+          {
+            const patternWrappers = new Set([
+              "array_pattern",
+              "object_pattern",
+              "pair_pattern",
+              "rest_pattern",
+              "assignment_pattern",
+              "object_assignment_pattern",
+              "shorthand_property_identifier_pattern",
+              "required_parameter",
+              "optional_parameter",
+              "formal_parameters",
+            ])
+            let child: Node | null = n
+            let q: Node | null = n.parent
+            let guard = 0
+            while (q && guard++ < 40) {
+              if (patternWrappers.has(q.type)) {
+                child = q
+                q = q.parent
+                continue
+              }
+              const nameOfQ = q.childForFieldName("name")
+              const patternOfQ = q.childForFieldName("pattern")
+              if (
+                (nameOfQ && child && nameOfQ.startIndex <= child.startIndex && child.endIndex <= nameOfQ.endIndex) ||
+                (patternOfQ && child && patternOfQ.startIndex <= child.startIndex && child.endIndex <= patternOfQ.endIndex)
+              ) {
+                insideDeclarationName = true
+              }
+              break
+            }
+          }
           if (
-            declParent &&
-            declarationNodes.has(declParent.type) &&
-            ((declNameField && declNameField.id === n.id) ||
-              (declPatternField &&
-                declPatternField.type === "identifier" &&
-                declPatternField.id === n.id))
+            insideDeclarationName ||
+            (declParent &&
+              declarationNodes.has(declParent.type) &&
+              ((declNameField && declNameField.id === n.id) ||
+                (declPatternField &&
+                  declPatternField.type === "identifier" &&
+                  declPatternField.id === n.id)))
           ) {
             for (let i = 0; i < n.namedChildCount; i++) {
               const child = n.namedChild(i)
@@ -10629,10 +10684,40 @@ class TypeScriptAnalysisRunner {
             "type_parameter",
           ].includes(declParent.type)
         if (!ownTypeDeclarationName) {
+          // TS-A-013: a type mention OWNED BY A DECLARATION (interface member type, type-alias
+          // RHS, variable annotation) is published by `extractDeclaredTypeRefs` under that owner
+          // (`references X->T(declared_type/type_alias)` + `uses X->T`). The file-level actor
+          // fallback must not ALSO publish `uses (file)->T` for the same mention. A function-level
+          // symbol keeps its own `uses X->T` row (the fixtures pin that surface).
+          let declarationOwnedByAnother = false
+          if (currentSymbol.name === FILE_LEVEL_SOURCE) {
+            for (let a = n.parent; a; a = a.parent) {
+              if (
+                a.type === "interface_declaration" ||
+                a.type === "type_alias_declaration" ||
+                a.type === "variable_declarator" ||
+                a.type === "class_declaration" ||
+                a.type === "class" ||
+                a.type === "abstract_class_declaration" ||
+                a.type === "public_field_definition" ||
+                a.type === "property_signature" ||
+                a.type === "function_declaration" ||
+                a.type === "function_signature" ||
+                a.type === "method_definition" ||
+                a.type === "method_signature" ||
+                a.type === "enum_declaration"
+              ) {
+                declarationOwnedByAnother = true
+                break
+              }
+              if (a.type === "program") break
+            }
+          }
           const typeName =
             n.type === "generic_type" ? n.namedChild(0)?.text : n.text
 
           if (
+            !declarationOwnedByAnother &&
             typeName &&
             !!symbolNames[typeName] &&
             typeName !== currentSymbol.name
