@@ -7121,7 +7121,10 @@ class TypeScriptAnalysisRunner {
                 namesFromThisStatement.push(exportName)
                 exports.push({
                   name: exportName,
-                  isDefault: false,
+                  // `export { x as default }` IS the default export form; recording isDefault:false
+                  // made every reader treat it as a named export of a binding literally called
+                  // `default` (probe p2.ts exportAliasDefault).
+                  isDefault: exportName === "default",
                   range: this.nodeRange(specifier),
                 })
               }
@@ -10150,6 +10153,18 @@ class TypeScriptAnalysisRunner {
     const symbolNames: Record<string, boolean> = {}
     for (const s of symbols) symbolNames[s.name] = true
     const processed: Record<string, boolean> = {}
+    // A read with no enclosing declaration is sourced to the FILE-LEVEL sentinel — the same actor
+    // the calls/imports/exports passes already use (`metadata.fileLevel` is set by the terminal
+    // tag pass on every `(file)` row). Without this, module-level reads were silently dropped
+    // (`const x = f`, `const e = E.A`, `const b = props.a` produced nothing), while the JS twin
+    // attributes the same reads to its module actor.
+    const fileLevelActor: ASTEngine.UniversalSymbol = {
+      name: FILE_LEVEL_SOURCE,
+      scope: undefined,
+      kind: "module" as any,
+      range: { startLine: 0, startColumn: 0, endLine: 0, endColumn: 0 },
+      metadata: {} as any,
+    }
 
     // M14 #419 T6 / M37 TSD2: function-local bindings shadow same-named
     // symbols. The binding names are collected per enclosing function (a
@@ -10233,6 +10248,10 @@ class TypeScriptAnalysisRunner {
       // decorator reference. Same rule as the call pass: decorator position is
       // metadata, not a usage by the enclosing scope.
       if (this.inDecoratorPosition(n)) return
+      // Module-level reads are attributed to the file-level sentinel (the calls pass's
+      // `callSource` fallback, one pass over). Every `(file)` row gets `fileLevel`/`scopeName` from
+      // the terminal tag pass, so the store records the project-relative path as its source.
+      if (!currentSymbol) currentSymbol = fileLevelActor
 
       // TSD2: fresh locals set per function/method scope. resolveRelationship
       // Symbol rebinds ONLY on function-like nodes, so a symbol change here
