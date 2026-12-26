@@ -3643,6 +3643,19 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
           }
         }
+      } else if (n.type === "assignment_pattern" || n.type === "object_assignment_pattern") {
+        // DEFAULT-PARAMETER `new` VALUE: `function make(svc = new Service()) { svc.run() }` states
+        // the parameter's type exactly as `const svc = new Service()` does, but the walk above only
+        // recorded variable_declarator / assignment_expression / field_definition. The LEFT of an
+        // assignment_pattern is the bound name; record it in the parameter's scope. A DESTRUCTURED
+        // default (`{ svc = new Service() }`) arrives as `object_assignment_pattern` whose left is a
+        // shorthand_property_identifier_pattern. (JA-031, 2026-12-26)
+        const left = n.childForFieldName("left") ?? n.namedChild(0)
+        const right = n.childForFieldName("right") ?? n.namedChild(1)
+        const ctor = newCtorLeaf(right)
+        if (left && (left.type === "identifier" || left.type === "shorthand_property_identifier_pattern") && ctor !== null) {
+          recordLocal(left, ctor, "new")
+        }
       } else if (n.type === "field_definition") {
         // CLASS FIELD INITIALISED WITH `new` — `class C { svc = new Service() }` states the
         // type of `this.svc` exactly as the constructor assignment does.

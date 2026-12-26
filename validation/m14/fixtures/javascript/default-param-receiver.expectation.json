@@ -1,0 +1,47 @@
+{
+  "fixtureId": "javascript/default-param-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS default-parameter receiver typing (JA-031, 2026-12-26). `function make(svc = new Service()) { svc.run() }` is the same type statement as `const svc = new Service()`: the LEFT of an assignment_pattern (and of an object_assignment_pattern in a destructured default `{ svc = new Service() }`) is typed with metadata.owner = Service and ownerEvidence = 'new'. Negative: a default that is a CALL to a factory (not a direct `new`) states nothing and the call stays withdrawn.",
+  "expectSymbols": [
+    { "name": "Service", "kind": "class" },
+    { "name": "make", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "make",
+      "target": "run",
+      "meta.owner": "Service",
+      "meta.ownerEvidence": "new",
+      "meta.bindReason": "owner-member",
+      "note": "default parameter `svc = new Service()` types svc.run()"
+    },
+    {
+      "type": "calls",
+      "from": "makeDestructured",
+      "target": "run",
+      "meta.owner": "Service",
+      "meta.ownerEvidence": "new",
+      "meta.bindReason": "owner-member",
+      "note": "destructured default `{ svc = new Service() }`"
+    },
+    {
+      "type": "calls",
+      "from": "makeIndirect",
+      "target": "run",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: a call-valued default states no type"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "makeIndirect",
+      "target": "run",
+      "meta.owner": "Service",
+      "note": "NEGATIVE: the indirect default must NOT carry an owner"
+    }
+  ]
+}
