@@ -9433,6 +9433,24 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
   ).get(projectId) as any)?.c || 0
 
   if (unresolved === 0) {
+    // PY-B-015: this early return is every `bb index --post` on a converged store, and the
+    // OWNER CHANNEL lives below it — so a stale or wrong receiver-owned binding was never
+    // re-examined on the repair-only path, while the bounded refresh re-examines it
+    // (`resolveMemberTargetsByOwner({ reconcile: true })`, run below). The owner channel is a
+    // reconcile pass, not a NULL-only name arm: it writes only targets that actually changed and
+    // is idempotent, so running it here is the repair-only counterpart of the bounded call.
+    try {
+      const ownerReconcile = resolveMemberTargetsByOwner(rawDb as any, projectId, { reconcile: true })
+      if ((ownerReconcile.reconciledChanges ?? 0) > 0) {
+        log.info("member owner reconcile changed receiver-owned rows on a converged store", {
+          changed: ownerReconcile.reconciledChanges,
+          scanned: ownerReconcile.scanned,
+          resolved: ownerReconcile.resolved,
+        })
+      }
+    } catch (ownerErr: any) {
+      log.warn("member owner reconcile failed", { error: ownerErr?.message })
+    }
     // `null`, not a zero: a pass that did not run must not report the best
     // possible measurement, and the gate throws on an absent one.
     log.debug("no unresolved relationships to resolve")
