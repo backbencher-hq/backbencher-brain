@@ -2013,8 +2013,19 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       // python evaluates a default once, at `def` time, so `install` itself never calls
       // `expand_dpkg_options` — and that is a question about the lane's convention rather than
       // a missing relationship, so it is mirrored rather than silently changed.
+      // THE PARAMETER LIST IS CODE TOO, AND A DEFAULT ARGUMENT RUNS IN THE ENCLOSING SCOPE.
+      // PY-R-019, paired with the analyzer: `def outer(x=make())` calls `make` when the `def`
+      // statement executes, before `outer` exists; a method's default runs while the class body
+      // runs. So the call source is the scope that ENCLOSES the definition (`scope` when the
+      // def is a module-level or class-body declaration; for a nested def, the enclosing
+      // function that `fnOwner` already holds). The annotations stay on the function's own
+      // source, since a return annotation is an expression evaluated in the def's own namespace.
       const params = n.childForFieldName("parameters")
-      if (params) walkBody(params, inner, ownerClass, inner)
+      if (params) {
+        const isNestedDef = fnOwner !== null
+        const defaultScope = isNestedDef ? inner : (scope ?? moduleName ?? "")
+        walkBody(params, defaultScope, ownerClass, inner)
+      }
       // ...AND SO IS THE RETURN ANNOTATION. `-> t.Annotated[..., ParamDesc(["lazy_type"])]` is a
       // call written in the signature, in a subscript inside a type. Same omission as the two
       // above and the same fix: `type` is a child of `function_definition` and not of its body.

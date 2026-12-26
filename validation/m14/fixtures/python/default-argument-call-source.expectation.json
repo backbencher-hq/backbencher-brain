@@ -1,0 +1,14 @@
+{
+  "fixtureId": "python/default-argument-call-source",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A call written in a default argument was sourced to the FUNCTION being defined (`calls outer -> make` for `def outer(x=make())`), though python evaluates the default when the `def` statement executes — in the scope enclosing the definition. `outer` does not exist yet at that moment, and a method's default runs while the class body runs. The analyzer now takes the enclosing scope for a parameter-expression call (module for a top-level def, the class for a method); a nested def's default stays on the enclosing function, which is the analyzer's own source for nested defs. Paired oracle edit: `walkScopes` passes the enclosing scope to the parameter-list walk.",
+  "expectRelationships": [
+    { "type": "calls", "source": "default_argument_call_source", "target": "make", "line_number": 9, "note": "a module-level def's default runs at module scope" },
+    { "type": "calls", "source": "C", "target": "make", "line_number": 14, "note": "a method's default runs while the class body runs" },
+    { "type": "calls", "source": "nested_default", "target": "make", "line_number": 18, "note": "a nested def's default keeps the enclosing function as source (nested defs are not a scope)" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "outer", "target": "make", "note": "the pre-fix defect: the default must not be sourced to the function it defines" }
+  ]
+}

@@ -3496,8 +3496,49 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
+  /**
+   * If `node` sits inside a function's PARAMETER LIST (a default value, a default-expression or
+   * an annotation), the enclosing `function_definition`; else undefined.
+   *
+   * A default argument is evaluated when the `def` statement executes — in the scope that
+   * ENCLOSES the definition, not in the function's own body. `def outer(x=make())` calls `make`
+   * before `outer` exists, and a method's default runs while the class body runs. The call
+   * source therefore has to be the enclosing scope (PY-R-019).
+   */
+  private enclosingParameterFunction(node: Node): Node | undefined {
+    let p: Node | null = node.parent
+    while (p) {
+      if (p.type === "parameters") {
+        const f = p.parent
+        if (f && f.type === "function_definition") return f
+        return undefined
+      }
+      if (p.type === "function_definition" || p.type === "class_definition" || p.type === "module") return undefined
+      p = p.parent
+    }
+    return undefined
+  }
+
+  /** Is this function definition nested inside another function/lambda (a local def, not a
+   *  module-level or class-body declaration)? */
+  private functionIsNested(fn: Node): boolean {
+    for (let p: Node | null = fn.parent; p; p = p.parent) {
+      if (p.type === "function_definition" || p.type === "lambda") return true
+      if (p.type === "class_definition" || p.type === "module") return false
+    }
+    return false
+  }
+
   private processCall(node: Node, ctx: PythonContext) {
-    const caller = ctx.currentFunction || ctx.currentClass || ctx.moduleName
+    let caller = ctx.currentFunction || ctx.currentClass || ctx.moduleName
+    // PY-R-019: a call written in a default argument (or any parameter expression) runs when the
+    // `def` executes, in the scope ENCLOSING the definition — module for a top-level def, the
+    // class body for a method. A nested def's default is left on the enclosing function, which
+    // is what `currentFunction` already holds (nested defs are not a scope on this lane).
+    const paramFn = this.enclosingParameterFunction(node)
+    if (paramFn && !this.functionIsNested(paramFn)) {
+      caller = ctx.currentClass || ctx.moduleName
+    }
     // A call with NO enclosing scope belongs to the MODULE, and the module scope is named
     // after the file. The old guard compared that name to the LITERAL string `"module"` to
     // avoid a synthetic placeholder — and `module.py` is one of the most common filenames in
