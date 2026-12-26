@@ -119,6 +119,13 @@ export interface PythonReceiverRootRefusalResult {
   keptSameFile: number
   /** Rows left bound because receiver class and target owner match/are related. */
   keptTypeMatch: number
+  /**
+   * Rows withdrawn because the receiver root's class name is declared in more than one file,
+   * so no single declaration is the identity the binding needs (`findClass` declines instead of
+   * picking `cands[0]`). Subset of `withdrawnUnknownReceiver`, reported on its own so the
+   * ambiguity refusal is visible rather than folded into "type unknown".
+   */
+  withdrawnAmbiguousReceiver: number
 }
 
 interface ClassSym {
@@ -163,6 +170,8 @@ interface Ctx {
   members: Map<string, Map<string, any[]>>
   /** file relative path -> brain_file.id */
   fileIdByRel: Map<string, string>
+  /** Count of class lookups that declined because the name is declared in more than one file. */
+  ambiguousClassLookups: number
   /** brain_file.id -> relative path */
   fileRelById: Map<string, string>
   paths: Set<string>
@@ -209,6 +218,7 @@ function buildCtx(rawDb: any, projectId: string, root: string): Ctx {
     members: new Map(),
     fileIdByRel: new Map(),
     fileRelById: new Map(),
+    ambiguousClassLookups: 0,
     paths: new Set(),
     imports: new Map(),
     symbolsByFile: new Map(),
@@ -380,6 +390,16 @@ function findClass(ctx: Ctx, name: string, preferFile?: string): ClassSym | null
   if (preferFile) {
     const same = cands.find((c) => c.fileRel === preferFile)
     if (same) return same
+  }
+  // A bare class name declared in TWO OR MORE files is not an identity. The first
+  // version returned `cands[0]`, so a `self` receiver whose class was named twice
+  // (or an unimported annotation naming a twin) compared an arbitrary declaration
+  // against the target's owner — a wrong reason to keep or withdraw. Same refusal
+  // stance as the member-owner-resolution owner channel: an ambiguous spelling
+  // declines (`ownerAmbiguous`-style counter) instead of picking one.
+  if (cands.length > 1) {
+    ctx.ambiguousClassLookups++
+    return null
   }
   return cands[0] ?? null
 }
@@ -969,6 +989,7 @@ export function applyPythonReceiverRootRefusal(
     keptModuleRoot: 0,
     keptSameFile: 0,
     keptTypeMatch: 0,
+    withdrawnAmbiguousReceiver: 0,
   }
   const apply = options.apply !== false
   const root = options.corpusRoot ?? deriveRoot(rawDb, projectId)
@@ -1041,6 +1062,7 @@ export function applyPythonReceiverRootRefusal(
     }
 
     const enclosingClass = findEnclosingClass(ctx, sfRel, line)
+    const ambiguousBefore = ctx.ambiguousClassLookups
     const rootType = resolveName(ctx, sfRel, line, rootName, enclosingClass)
 
     // A root that is an imported MODULE whose files contain the target file is a module
@@ -1090,6 +1112,7 @@ export function applyPythonReceiverRootRefusal(
 
     if (!walked || !cur || cur.kind !== "class") {
       out.withdrawnUnknownReceiver++
+      if (ctx.ambiguousClassLookups > ambiguousBefore) out.withdrawnAmbiguousReceiver++
       out.withdrawn++
       if (apply) {
         withdraw.run(
