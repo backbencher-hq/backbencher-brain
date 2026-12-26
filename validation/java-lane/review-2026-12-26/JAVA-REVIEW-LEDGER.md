@@ -142,12 +142,21 @@ Round 2:
 - `815a97e28` B-016 rejected with the invariant reason
 - `f3240288c` B-010 real-output gap: protoc banner read from the file head (banners precede `package`, outside symbol ranges); B-015 blocker + probe schema fixes
 
+Round 3 (extensions, after the ledger's first closing):
+- `4b804f2f4` JAX-RS composed routes (`@Path` class + method `@Path`/verb → handler) — B-020
+- `ac549565a` drop unused `javaSpringRouteAt` helper
+- `87390f67b` `super.field` / `Outer.this.field` receivers get the field's declared type — A-019
+- `fa2bd23c7` fixture `receiver-super-outer-field`
+- `159750a31` B-015 first half: `extractEndpointInfo` Java dispatch reads the real Spring group layouts (probe: `GET /api/users/{id}`)
+- `edb0c4b4a` B-015 second half: `isJavaDataModel` reads analyzer annotation/record shapes (probe: JPA `OrderEntity`)
+- `0648f4f08` final arm saved (663,144 resolved / 309,988 residual)
+
 ## Final measurements (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-26)
 
 | row | before | after |
 | --- | ---: | ---: |
 | edges | 1,479,393 | 1,541,409 |
-| resolved | 659,190 | 663,144 |
+| resolved | 659,190 | 663,144 (+3,954) |
 | ambiguous | 162,996 | 166,171 |
 | unresolved | 146,529 | 143,817 |
 | extOK | 507,924 | 565,377 |
@@ -162,10 +171,11 @@ Pre-fix baseline is reproduced by `arm-index.txt`; post-fix by `arm-decorates.tx
 
 ## Final verification (all after the last edit)
 
-- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":122,"fail":0}}`
+- `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":123,"fail":0}}`
 - `npx tsc --noEmit -p tsconfig.json` → exit 0
 - `guard-import-precedence`, `guard-static-receiver`, `guard-c5-cross-file-receiver` → GREEN
 - `java-store-e2e-smoke.ts` → `JAVA_SQLITE_E2E_PASS`
 - `java-verify-no-regex.ts` → 0 regex in lane code; `verify-regex-policy.ts` → PASS (0 new)
 - xl probes: composed Spring route → `getUser`, direct → `health`, protobuf `User -> User` (generated-code 1), JNI ffi 1, JVM dotted import `{xl:1, bm:"import-path"}`
-- `kind-audit.mjs` → java `prod=14, notExp=1 (mixes_in), silent=0`
+- `kind-audit.mjs` → java `prod=13, notExp=1 (mixes_in), silent=0`; `decorates` is now a non-zero produced kind (62,451 edges), `renders`/`part_of` remain produced-measured-zero
+- `validation/cross-language-fixtures/routes/verify.mts` → routes 12/12
