@@ -493,8 +493,13 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             if (chainParts.length >= 3 && chainParts[0] === receiver) {
               const middle = chainParts[chainParts.length - 2]!
               const midHits = index.symbolsByFile.get(files[0])?.get(middle) ?? []
-              const midSurface = midHits.filter((id) => exportSurfaceAllows(index, files[0], middle))
-              const midSyms = midHits.length > 0 && midSurface.length === 0 ? midHits : midSurface
+              const surfaceRecorded = index.exportsByFile.has(files[0])
+              // A recorded surface is authoritative: the middle name must BE in it. A missing
+              // surface (unknown, not "empty") is the only case that may use the bare declaration
+              // (the surface-unknown precedent elsewhere in this file).
+              const midSyms = surfaceRecorded
+                ? midHits.filter((id) => exportSurfaceAllows(index, files[0], middle))
+                : midHits
               if (midSyms.length === 1) {
                 const memDecls = index.symbolsByFile.get(files[0])?.get(leaf) ?? []
                 const owned = memDecls.filter((id) => index.memberOwner?.get(id) === midSyms[0])
