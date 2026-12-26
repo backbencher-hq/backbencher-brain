@@ -1,0 +1,150 @@
+  [cold-pool] vue-core:typescript: 30/30 fresh (rot 1, corpus 484)
+  [UNEXPLAINED] packages/compiler-core/__tests__/parse.spec.ts L23 references->TextNode@0.95 {}
+  [UNEXPLAINED] packages/compiler-core/__tests__/parse.spec.ts L117 references->ElementNode@0.95 {}
+  [UNEXPLAINED] packages/compiler-core/__tests__/parse.spec.ts L185 references->InterpolationNode@0.95 {}
+  [UNEXPLAINED] packages/compiler-core/__tests__/parse.spec.ts L338 references->CommentNode@0.95 {}
+  [UNEXPLAINED] packages/compiler-core/__tests__/parse.spec.ts L1300 references->DirectiveNode@0.95 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L337 references->msg@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L338 references->fn1@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L342 references->fn2@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L613 references->toggle@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L726 references->target@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L726 references->disabled@0.8 {}
+  [UNEXPLAINED] packages/runtime-core/__tests__/hydration.spec.ts L1013 references->isSuspenseResolvedInChild@0.8 {}
+  [MISSING] packages/compiler-core/__tests__/parse.spec.ts references->key
+  [MISSING] packages/compiler-core/__tests__/parse.spec.ts uses->code
+  [MISSING] packages/compiler-core/__tests__/parse.spec.ts uses->rawText
+  [MISSING] packages/compiler-core/__tests__/parse.spec.ts uses->rawText
+  [MISSING] packages/runtime-core/__tests__/hydration.spec.ts references->Function
+  [MISSING] packages/runtime-core/__tests__/hydration.spec.ts references->runtimeDom
+[vue-core] typescript: files=30 tree-truth=2016 file-level-label-target-covered=1908 (94.6%) MISSING=108 | analyzer-edges=1641 unexplained=116 (7.1%) heuristic=0 hash=8c62a1e668bed11f | unexplained-by-label: references=97,uses=19
+    MISSING packages/compiler-core/__tests__/parse.spec.ts :: references patterns -> key
+    MISSING packages/compiler-core/__tests__/parse.spec.ts :: uses ast -> code
+    MISSING packages/compiler-core/__tests__/parse.spec.ts :: uses astWithComments -> rawText
+    MISSING packages/compiler-core/__tests__/parse.spec.ts :: uses astWithoutComments -> rawText
+    UNEXPLAINED packages/compiler-core/__tests__/parse.spec.ts :: references text -> TextNode (line 23)
+    UNEXPLAINED packages/compiler-core/__tests__/parse.spec.ts :: references text2 -> ElementNode (line 117)
+    UNEXPLAINED packages/compiler-core/__tests__/parse.spec.ts :: references interpolation -> InterpolationNode (line 185)
+    UNEXPLAINED packages/compiler-core/__tests__/parse.spec.ts :: references comment -> CommentNode (line 338)
+    UNEXPLAINED packages/compiler-core/__tests__/parse.spec.ts :: references directive -> DirectiveNode (line 1300)
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references compileToFunction -> Function
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references compileToFunction -> runtimeDom
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references constructor -> observer
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references constructor -> observerCallback
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> ref
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> onMounted
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> nextTick
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> withDirectives
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> h
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> renderSlot
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> vShow
+    MISSING packages/runtime-core/__tests__/hydration.spec.ts :: references render -> renderSlot
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references Comp -> msg (line 337)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references Comp -> fn1 (line 338)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references Comp -> fn2 (line 342)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> toggle (line 613)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> target (line 726)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> disabled (line 726)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> isSuspenseResolvedInChild (line 1013)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> isSuspenseResolved (line 1013)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> mountedCalls (line 1062)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> asyncDeps (line 1065)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references Comp -> spy (line 1142)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references render -> AsyncComp (line 1157)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: uses render -> toggle (line 1315)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> AsyncWrapper (line 1404)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> SiblingComp (line 1407)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> AsyncWrapperWrapper (line 1473)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references render -> show (line 1529)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> fn (line 1581)
+    UNEXPLAINED packages/runtime-core/__tests__/hydration.spec.ts :: references setup -> count (line 1582)
+    … +184 more diff sample(s)
+  [cold-pool] element-plus:typescript: 30/30 fresh (rot 1, corpus 990)
+  [UNEXPLAINED] packages/components/timeline/src/timeline.ts L24 uses->timelineProps@0.9 {}
+  [UNEXPLAINED] packages/components/timeline/src/timeline.ts L53 uses->Timeline@0.9 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L106 references->afterEnter@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L107 references->beforeLeave@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L108 references->afterLeave@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L191 references->hide@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L257 references->open@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L304 references->onModalClick@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L307 references->onOpenAutoFocus@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L308 references->onCloseAutoFocus@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L309 references->onCloseRequested@0.8 {}
+  [UNEXPLAINED] packages/components/dialog/src/use-dialog.ts L310 references->onFocusoutPrevented@0.8 {}
+  [MISSING] packages/components/timeline/src/timeline.ts references->flattedChildren
+  [MISSING] packages/components/dialog/src/use-dialog.ts uses->varPrefix
+  [MISSING] packages/components/dialog/src/use-dialog.ts uses->varPrefix
+  [MISSING] packages/components/tree-v2/src/types.ts references->key
+  [MISSING] packages/components/anchor/src/constants.ts references->href
+  [MISSING] packages/components/message-box/src/messageBox.ts uses->callback
+[element-plus] typescript: files=30 tree-truth=874 file-level-label-target-covered=851 (97.4%) MISSING=23 | analyzer-edges=799 unexplained=28 (3.5%) heuristic=0 hash=7b877922881cce01 | unexplained-by-label: references=20,uses=8
+    MISSING packages/components/timeline/src/timeline.ts :: references setup -> flattedChildren
+    UNEXPLAINED packages/components/timeline/src/timeline.ts :: uses TimelineProps -> timelineProps (line 24)
+    UNEXPLAINED packages/components/timeline/src/timeline.ts :: uses TimelineInstance -> Timeline (line 53)
+    MISSING packages/components/dialog/src/use-dialog.ts :: uses useDialog -> varPrefix
+    MISSING packages/components/dialog/src/use-dialog.ts :: uses style -> varPrefix
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> afterEnter (line 106)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> beforeLeave (line 107)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> afterLeave (line 108)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references handleClose -> hide (line 191)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> open (line 257)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> onModalClick (line 304)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> onOpenAutoFocus (line 307)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> onCloseAutoFocus (line 308)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> onCloseRequested (line 309)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> onFocusoutPrevented (line 310)
+    UNEXPLAINED packages/components/dialog/src/use-dialog.ts :: references useDialog -> bringToFront (line 311)
+    UNEXPLAINED packages/components/date-picker-panel/src/props/panel-year-range.ts :: uses PanelYearRangeProps -> panelYearRangeProps (line 16)
+    MISSING packages/components/tree-v2/src/types.ts :: references TreeOptionProps -> key
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeData -> TreeNodeData (line 11)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeOptionProps -> TreeNode (line 23)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeProps -> TreeData (line 29)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeProps -> TreeOptionProps (line 32)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeProps -> TreeKey (line 35)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeProps -> FilterMethod (line 48)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreePropsPublic -> treeProps (line 72)
+    UNEXPLAINED packages/components/tree-v2/src/types.ts :: references TreeContext -> TreeProps (line 103)
+    MISSING packages/components/anchor/src/constants.ts :: references AnchorContext -> href
+    UNEXPLAINED packages/components/anchor/src/constants.ts :: references AnchorContext -> AnchorLinkState (line 13)
+    UNEXPLAINED packages/components/anchor/src/constants.ts :: uses anchorKey -> AnchorContext (line 18)
+    MISSING packages/components/message-box/src/messageBox.ts :: uses showMessage -> callback
+    MISSING packages/components/message-box/src/messageBox.ts :: uses MessageBox -> callback
+    UNEXPLAINED packages/components/message-box/src/messageBox.ts :: uses MESSAGE_BOX_DEFAULT_OPTS -> MESSAGE_BOX_VARIANTS (line 196)
+    UNEXPLAINED packages/components/slider/src/composables/use-stops.ts :: uses useStops -> useStops position (line 50)
+    UNEXPLAINED packages/components/avatar/src/constants.ts :: uses avatarGroupContextKey -> AvatarGroupContext (line 9)
+    MISSING packages/utils/vue/validator.ts :: references isValidDatePickType -> datePickTypes
+    UNEXPLAINED packages/components/empty/src/empty.ts :: uses EmptyPropsPublic -> emptyProps (line 47)
+    MISSING packages/utils/raf.ts :: references rAF -> setTimeout
+    MISSING packages/components/select/src/useSelect.ts :: references useSelect -> ValidateComponentsMap
+    MISSING packages/components/select/src/useSelect.ts :: references useSelect -> get
+    MISSING packages/components/select/src/useSelect.ts :: references getOption -> get
+    … +11 more diff sample(s)
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+  [typescript] 108 MISSING / undefined truth — samples:
+    references patterns -> key   (packages/compiler-core/__tests__/parse.spec.ts)
+    uses ast -> code   (packages/compiler-core/__tests__/parse.spec.ts)
+    uses astWithComments -> rawText   (packages/compiler-core/__tests__/parse.spec.ts)
+    references compileToFunction -> Function   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references compileToFunction -> runtimeDom   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references constructor -> observer   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references constructor -> observerCallback   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> ref   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> onMounted   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> nextTick   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> withDirectives   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> h   (packages/runtime-core/__tests__/hydration.spec.ts)
+  [element-plus:typescript] 23 MISSING / undefined truth — samples:
+    references setup -> flattedChildren   (packages/components/timeline/src/timeline.ts)
+    uses useDialog -> varPrefix   (packages/components/dialog/src/use-dialog.ts)
+    references TreeOptionProps -> key   (packages/components/tree-v2/src/types.ts)
+    references AnchorContext -> href   (packages/components/anchor/src/constants.ts)
+    uses showMessage -> callback   (packages/components/message-box/src/messageBox.ts)
+    references isValidDatePickType -> datePickTypes   (packages/utils/vue/validator.ts)
+    references rAF -> setTimeout   (packages/utils/raf.ts)
+    references useSelect -> ValidateComponentsMap   (packages/components/select/src/useSelect.ts)
+    references useSelect -> get   (packages/components/select/src/useSelect.ts)
+    uses useSelect -> isDisabled   (packages/components/select/src/useSelect.ts)
+    uses useSelect -> maxWidth   (packages/components/select/src/useSelect.ts)
+probe run (--lang typescript): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 30-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
