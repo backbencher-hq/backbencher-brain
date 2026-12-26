@@ -13886,7 +13886,7 @@ export async function runPostProcessing(
       // `this.` is NOT refused: java measured 136 of 160 same-owner `this` bindings as CORRECT, and
       // kotlin records `this` as its own receiver kind precisely so it can be left alone.
       try {
-        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java"])
+        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "python"])
         if (sSuper.scanned > 0) {
           _log.log(
             `        super self-binding: withdrew ${sSuper.withdrawn} of ${sSuper.scanned} scanned, ` +
