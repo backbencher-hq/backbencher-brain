@@ -1972,8 +1972,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const isRequireBinding = !!valueNode && valueNode.type === "call_expression" &&
             valueNode.childForFieldName("function")?.text === "require"
 
-          // CJS require bindings are imports, never symbols (family contract)
-          if (name && isRequireBinding) {
+          // CJS require bindings are imports, never symbols (family contract). A DESTRUCTURED
+          // require (`const { a, b: c } = require('./m')`) binds the SAME import names — the
+          // flat-identifier guard below only covered the bare form, so its pattern branch
+          // published `a`/`c` symbols that contradict the contract (JA-A13, 2026-12-26).
+          if (isRequireBinding && (name || (nameNode && (nameNode.type === "object_pattern" || nameNode.type === "array_pattern")))) {
             break
           }
 
