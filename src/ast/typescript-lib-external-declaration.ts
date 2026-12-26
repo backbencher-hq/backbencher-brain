@@ -62,24 +62,70 @@
 
 import { readFileSync } from "node:fs"
 
-/** The lib files whose declarations form the vocabulary. Chosen to cover the ES + DOM surface. */
-const LIB_FILES = [
-  "lib.dom",
-  "lib.es5",
-  "lib.es2015.core",
-  "lib.es2015.collection",
-  "lib.es2015.iterable",
-  "lib.es2015.promise",
-  "lib.es2015.symbol",
-  "lib.es2015.symbol.wellknown",
-  "lib.es2015.generator",
-  "lib.es2017.object",
-  "lib.es2018.promise",
-  "lib.es2019.array",
-  "lib.es2020.promise",
-  "lib.es2021.promise",
-  "lib.scripthost",
-] as const
+/**
+ * The lib files whose declarations form the vocabulary, ROOTS only.
+ *
+ * THE HAND-WRITTEN LIST WAS INCOMPLETE (TS-B2-001). It named fifteen libs and missed the
+ * ones the default `es2022` target actually loads: `lib.es2020.bigint` (`BigInt`,
+ * `BigInt64Array`), `lib.es2021.weakref` (`WeakRef`, `FinalizationRegistry`),
+ * `lib.es2017.sharedmemory` (`Atomics`, `SharedArrayBuffer`), `lib.es2018.asynciterable`
+ * (`AsyncIterator`) and `lib.es2015.proxy` (`Proxy`). Measured: 104 of the 2,026 names the
+ * shipped libs declare were absent, and those names are exactly the ones an unimported
+ * global reference binds. The vocabulary is now DERIVED by following each root's own
+ * `/// <reference lib="…" />` closure, so it can never again drift from what the compiler
+ * loads for the same target. `lib.es2022.full` is the default target and already pulls
+ * `lib.dom`, `lib.dom.iterable`, `lib.dom.asynciterable`, `lib.scripthost` and every ES
+ * lib in the chain; listing it is the one declaration that needs to stay current.
+ */
+const LIB_ROOTS = ["lib.es2022.full", "lib.esnext.full", "lib.dom"] as const
+
+/** The reference libs one file pulls in, read with string helpers (no new regex literals in
+ *  this lane): `/// <reference lib="x" />` -> `["x"]`. */
+function referencedLibs(text: string): string[] {
+  const out: string[] = []
+  const marker = "/// <reference lib="
+  let i = text.indexOf(marker)
+  while (i >= 0) {
+    let j = i + marker.length
+    const quote = text[j]
+    if (quote === '"' || quote === "'") {
+      const end = text.indexOf(quote, j + 1)
+      if (end > j + 1) {
+        const name = text.slice(j + 1, end).trim()
+        if (name.length > 0) out.push(name)
+      }
+    }
+    i = text.indexOf(marker, i + marker.length)
+  }
+  return out
+}
+
+/** Close the roots over their own `reference lib` edges. Bounded: a lib graph is small and
+ *  acyclic by construction; a hard visit cap keeps a malformed file from looping.
+ *
+ *  A `reference lib` name is the SHORT spelling (`es2022`, `dom`); the file is `lib.es2022.d.ts`.
+ *  The first version compared the short name against `lib.es2022` and closed NOTHING — the
+ *  vocabulary shrank to 1,762 names. The short name is normalised to the file stem here. */
+function libClosure(): string[] {
+  const seen = new Set<string>()
+  const queue: string[] = [...LIB_ROOTS]
+  while (queue.length > 0 && seen.size < 256) {
+    const lib = queue.pop()!
+    if (seen.has(lib)) continue
+    seen.add(lib)
+    let text: string
+    try {
+      text = readFileSync(new URL(`../../node_modules/typescript/lib/${lib}.d.ts`, import.meta.url), "utf8")
+    } catch {
+      continue
+    }
+    for (const ref of referencedLibs(text)) {
+      const stem = ref.startsWith("lib.") ? ref : `lib.${ref}`
+      if (!seen.has(stem)) queue.push(stem)
+    }
+  }
+  return [...seen]
+}
 
 export interface TypeScriptLibExternalResult {
   /** Rows the eligibility predicate selected. */
@@ -114,7 +160,7 @@ type Vocabulary = { names: Map<string, string>; size: number }
 function loadVocabulary(): Vocabulary | null {
   const names = new Map<string, string>()
   let readAny = false
-  for (const lib of LIB_FILES) {
+  for (const lib of libClosure()) {
     let text: string
     try {
       text = readFileSync(new URL(`../../node_modules/typescript/lib/${lib}.d.ts`, import.meta.url), "utf8")
