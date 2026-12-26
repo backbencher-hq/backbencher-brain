@@ -10471,11 +10471,17 @@ class TypeScriptAnalysisRunner {
             "abstract_method_signature",
             "type_parameter",
           ])
+          // Parameter bindings in this grammar sit in a `pattern` field (not `name`): a required/
+          // optional parameter node's own identifier is the binding, never a reference. Without
+          // this check `declare function f(a: Foo): void` emitted `references (file)->a`.
+          const declPatternField = declParent?.childForFieldName("pattern")
           if (
             declParent &&
             declarationNodes.has(declParent.type) &&
-            declNameField &&
-            declNameField.id === n.id
+            ((declNameField && declNameField.id === n.id) ||
+              (declPatternField &&
+                declPatternField.type === "identifier" &&
+                declPatternField.id === n.id))
           ) {
             for (let i = 0; i < n.namedChildCount; i++) {
               const child = n.namedChild(i)
