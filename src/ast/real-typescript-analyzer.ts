@@ -12631,7 +12631,27 @@ class TypeScriptAnalysisRunner {
     const emitted = new Set<string>()
     const visit = (node: Node): void => {
       if (node.type === "class" && !node.childForFieldName("name")) {
-        const source = bindingNameAbove(node)
+        // A DEFAULT-EXPORTED anonymous class (`export default class extends Base {}`) has no
+        // binding name; its exports/contains actor is the file-level sentinel, so the heritage
+        // attaches there too (the terminal tag pass adds fileLevel/scopeName to `(file)` rows).
+        let source = bindingNameAbove(node)
+        const bound = source !== undefined
+        if (!bound) {
+          for (let a = node.parent; a; a = a.parent) {
+            if (a.type === "export_statement") {
+              const hasDefault = (() => {
+                for (let i = 0; i < a.childCount; i++) {
+                  const c = a.child(i)
+                  if (c && !c.isNamed && c.text === "default") return true
+                }
+                return false
+              })()
+              if (hasDefault) source = FILE_LEVEL_SOURCE
+              break
+            }
+            if (a.type === "statement_block" || a.type === "function_declaration") break
+          }
+        }
         if (source) {
           const heritage = this.extractClassHeritage(node)
           const cls = source
