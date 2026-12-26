@@ -14,3 +14,7 @@ async function loadItems() { return fetch('/api/items') }
 async function loadUser1() { return fetch('/api/users/1') }
 async function loadB2() { return fetch('/api/b') }
 async function loadMw() { return fetch('/api/mw') }
+
+async function loadChained() { return fetch('/api/chained') }
+async function loadMounted() { return fetch('/api2/mounted') }
+async function loadFastifyObj() { return fetch('/fastify/obj') }

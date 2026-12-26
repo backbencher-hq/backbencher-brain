@@ -987,8 +987,18 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   // of 772 route symbols carry a COMPOSED template and a whole-body regex consumes only
   // the 97 with an absolute one. The family is composed by `deriveAttributeRoute` below,
   // which reads the leading attribute block of the action AND of its owning class.
-  // Express / Fastify / generic JS router
-  { test: /(?:app|router|server|fastify)\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  // Express / Fastify / Koa / generic JS router. The RECEIVER name is read from the match
+  // text at the call site (not a capture group, so the path stays group 1) so a MOUNTED
+  // router (`app.use('/api', router)`) can have its prefix joined to the routes registered
+  // on it — JA-B05.
+  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  // `router.route('/p').get(handler)` — the verb is a CHAIN on the route builder, not a
+  // call of the router. The handler is read from the `.verb(ident)` after the path (see
+  // `handlerForMatch`); the old table had no arm for this shape (JA-B05).
+  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*route\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  // Fastify OBJECT form: `fastify.route({ method: 'GET', url: '/x', handler })`. The path is
+  // in `url:`; the handler is `handler: identifier` inside the same object literal (JA-B05).
+  { test: /(?:app|router|server|fastify|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*route\s*\(\s*\{[^}]*\burl\s*:\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
   // Flask / FastAPI / blueprint
   { test: /@\s*(?:app|bp|router|blueprint)\s*\.\s*(?:get|post|put|patch|delete|route)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
   // Spring
@@ -1005,6 +1015,17 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // `fetch(BASE + '/api/a')` — a literal suffix after an identifier base.
   { test: /fetch\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /axios\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  // JA-B06 (2026-12-26): the common Node clients outside axios/fetch. Each is bound to the
+  // JS/TS hosts so a same-named method in another language cannot fire; the first argument
+  // must be a literal path and `normalizeRoutePath` still refuses a non-path.
+  { test: /\bgot\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  { test: /\bofetch\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  { test: /\$fetch\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  { test: /\bsuperagent\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  { test: /\brequest\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
+  // `window.location = '/api/x'` / `window.location.href = '/api/x'` — an assignment (a
+  // READ of location is not a request). `location` alone is too ambiguous without the prefix.
+  { test: /window\s*\.\s*location(?:\s*\.\s*href)?\s*=\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   // An axios INSTANCE written as `<name>Api.get(...)` or `api.get(...)` — the
   // instance carries a baseURL; the literal argument is still the route path.
   { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
@@ -1079,6 +1100,45 @@ function lastRouteArgument(after: string): string | null {
     if (ch === "," && depth === 0) lastComma = i + 1
   }
   return null
+}
+
+/**
+ * Mount prefixes for routers in ONE file: `app.use('/api', router)` binds `router` to `/api`;
+ * `router.use('/v1', r)` on an already-mounted router composes. Returns receiver name -> the
+ * prefixes it is served under (an empty list means no mount — the caller uses its own path).
+ *
+ * Only literal first arguments count, and only a bare identifier second argument: a dynamic
+ * middleware (`app.use('/api', (req,res,next)=>…)`) or a conditional mount names no router and
+ * produces nothing. A router mounted TWICE under different prefixes gets BOTH, so its routes
+ * are served at both — that is what the application does.
+ */
+function mountedRouterPrefixes(text: string): Map<string, string[]> {
+  const mounts = new Map<string, string[]>()
+  const re = /\b([A-Za-z_$][\w$]*)\s*\.\s*use\s*\(\s*["'`]([^"'`\n]{1,160})["'`]\s*,\s*([A-Za-z_$][\w$]*)\s*\)/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) {
+    const parent = m[1]!
+    const prefix = normalizeRoutePath(m[2]!, "javascript")
+    const child = m[3]!
+    if (!prefix) continue
+    const parentPrefixes = mounts.get(parent) ?? [""]
+    for (const pp of parentPrefixes) {
+      const joined = joinMountPrefix(pp, prefix)
+      const arr = mounts.get(child) ?? (mounts.set(child, []), mounts.get(child)!)
+      if (!arr.includes(joined)) arr.push(joined)
+    }
+  }
+  // `app` itself is never "mounted": its routes use the path as written.
+  mounts.delete("app")
+  return mounts
+}
+
+/** Join an Express mount prefix with a route path, one slash, no duplicate separator. */
+function joinMountPrefix(prefix: string, path: string): string {
+  if (!prefix || prefix === "/") return path
+  const p = prefix.endsWith("/") ? prefix.slice(0, -1) : prefix
+  const r = path.startsWith("/") ? path : `/${path}`
+  return `${p}${r}`
 }
 
 function isRouteParameterLiteral(raw: string, language: string): boolean {
@@ -1599,6 +1659,10 @@ function deriveHttpContract(
                OR s.source_text LIKE '%api.get(%' OR s.source_text LIKE '%api.post(%'
                OR s.source_text LIKE '%client.get(%' OR s.source_text LIKE '%client.post(%'
                OR s.source_text LIKE '%service.get(%' OR s.source_text LIKE '%service.post(%'
+               OR s.source_text LIKE '%got.get(%' OR s.source_text LIKE '%got.post(%'
+               OR s.source_text LIKE '%ofetch(%' OR s.source_text LIKE '%$fetch(%'
+               OR s.source_text LIKE '%superagent%' OR s.source_text LIKE '%request.get(%'
+               OR s.source_text LIKE '%window.location%'
                OR s.source_text LIKE '%GetAsync%' OR s.source_text LIKE '%Uri.parse%'
                OR s.source_text LIKE '%HandleFunc%')`,
     )
@@ -1726,6 +1790,32 @@ function deriveHttpContract(
     // an inline `function (req,res)` or arrow has no name → nearest/module symbol.
     if (fam === "javascript" || fam === "typescript") {
       const after = text.slice(matchIndex + matchText.length)
+      // Fastify OBJECT form: `fastify.route({ method: 'GET', url: '/x', handler: fn })`
+      // (JA-B05). The handler is named by a `handler:` property inside the same object.
+      if (/\.\s*route\s*\(\s*\{/.test(matchText)) {
+        const obj = /^\s*,?[^}]*?\bhandler\s*:\s*(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)?/.exec(after)
+        if (obj && obj[1]) {
+          const h = findHandler(fileId, obj[1])
+          if (h) return h
+        }
+        const enclosingObj = enclosingFunctionOf(fileId, text, matchIndex)
+        if (enclosingObj) return enclosingObj
+        return moduleSymbolOf(fileId)
+      }
+      // `router.route('/p').get(handler)` — the verb is a CHAIN on the builder (JA-B05).
+      // Read the FIRST chained call after the route path and take its last argument.
+      if (/\.\s*route\s*\(/.test(matchText) && !/\{/.test(matchText)) {
+        const chain = /^\s*\)\s*\.\s*(?:get|post|put|patch|delete|all|head|options)\s*\(/i.exec(after)
+        if (chain) {
+          const chainAfter = after.slice(chain[0].length)
+          const chainLast = lastRouteArgument("," + chainAfter)
+          const chainIdent = chainLast ? /^(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)$/.exec(chainLast.trim()) : null
+          if (chainIdent && chainIdent[1]) {
+            const h = findHandler(fileId, chainIdent[1])
+            if (h) return h
+          }
+        }
+      }
       // A route can carry MIDDLEWARE before the handler: `app.get('/x', auth, handler)`.
       // The first identifier after the path is then the middleware (`auth`), not the
       // handler — the last argument is the handler (Express/koa/fastify convention and
@@ -1807,6 +1897,12 @@ function deriveHttpContract(
     if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
     const text = fileTextOf(f)
     if (!text) continue
+    // Mounted routers: `app.use('/api', router)` — a route registered on `router` is served
+    // under `/api`. Without this the definition's path was the bare `/mounted` and a client
+    // `fetch('/api/mounted')` never paired (JA-B05). Same-file only: a mounted variable is a
+    // local router object in the common Express shape, and cross-file mounting would need the
+    // import graph this detector does not own.
+    const mountPrefixes = mountedRouterPrefixes(text)
     for (const def of ROUTE_DEFINITIONS) {
       if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
       const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
@@ -1817,11 +1913,18 @@ function deriveHttpContract(
         const handler = handlerForMatch(f.id, text, m.index, m[0], language)
         const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
         const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
-        const key = `${f.id}|${path}|${symbolId}`
-        if (defDedup.has(key)) continue
-        defDedup.add(key)
-        if (!defs.has(path)) defs.set(path, [])
-        defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+        // A router mounted under a prefix serves its own routes at prefix + path. A route
+        // directly on `app` (the common case) has no mount and keeps its path.
+        const receiver = /^\s*([A-Za-z_$][\w$]*)\s*\./.exec(m[0])?.[1] ?? ""
+        const prefixes = (receiver && mountPrefixes.get(receiver)) || [""]
+        for (const prefix of prefixes) {
+          const served = joinMountPrefix(prefix, path)
+          const key = `${f.id}|${served}|${symbolId}`
+          if (defDedup.has(key)) continue
+          defDedup.add(key)
+          if (!defs.has(served)) defs.set(served, [])
+          defs.get(served)!.push({ fileId: f.id, symbolId, symbolName, language })
+        }
       }
     }
   }
