@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 41 FIXED, 3 WONTFIX, 1 OPEN, 1 BLOCKED)
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 42 FIXED, 3 WONTFIX, 0 OPEN, 1 BLOCKED)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -60,7 +60,7 @@ Review branch: `typescript-review-2026-12-26`. Review evidence pages:
 | TS-R-038 | P2 | store resolution | `import h from './barrel'; h()` where barrel does `export { default } from './lib'` stayed unresolved (barrel declares no default symbol; re-export lookup asked for a DECLARATION named default) | TS-B2-005; `binding-resolution.ts` | FIXED | commit acb59c2e6 answers 'default' from the module's unique default export through the re-export chain (zero/several decline); synthetic shape matrix 4/5 resolved |
 | TS-R-039 | P2 | store resolution | i13 scoping refusal withdrew a tsconfig path-alias cross-file binding: the alias import is reachability, not a blind spot | TS-B2-006; `typescript-i13-scoping-refusal.ts` | FIXED | commit bbd7075c2 treats a resolved path-alias import as a reaching import |
 | TS-R-040 | P2 | analyzer (require) | Destructured CommonJS require (`const { helper } = require('./lib')`, `const { helper: h } = ...`) emits `importedBindings: []` and no `importedBinding` on the call row, so no store pass can bind the calls | TS-B2-007; probe `store2-probe10.ts` / `store2-shapes.ts` (shape 5 MISS) | FIXED | commit 4557aa052: `requireDestructuredBindings` reads the declarator's object_pattern; the require edge records the pairs and the evidence publisher puts the LOCAL names into importedBindings; fixture require-destructured-bindings |
-| TS-R-041 | P3 | xl/ffi | FFI `.node` boundary in a TS file produces no `ffi` bridge. Root cause measured end-to-end (real index of `const addon = require('./addon.node')` + `src/addon.c` `int add(...)`): the TS `addon` constant symbol has NO stored `source_text` body (NULL), so the detector's `s.source_text LIKE '%.node%'` population never includes the require; the `.c` counterpart declares `add`, a different name from `addon`, so no name pairing exists either | TS-B2-008; `scratch/r2-ffi-node.ts`; e2e `round-2/e2e/ffiproj` (3 languages indexed, 0 ffi rows) | OPEN | fixing needs the TS variable symbol's initializer body stored (a broader change) or a filename-based native-side arm; a fixture with a same-named native `addon` export is the testable shape |
+| TS-R-041 | P3 | xl/ffi | FFI `.node` boundary in a TS file produced no `ffi` bridge: the TS `addon` constant symbol stores no `source_text` body, so the source_text FFI population never sees the require, and the `.c` counterpart declares a different name | TS-B2-008; `scratch/r2-ffi-node.ts`; e2e `round-2/e2e/ffiproj` | FIXED | commit 83c15dbaf adds a `.node` require-path arm: the specifier's stem joins a unique same-stem native source file beside the requiring file (absent/ambiguous declined), plus the early return that skipped FFI when no source_text declaration existed was removed; `.node` fixture + gate check; bridges verify 22/22, TS fixtures 130+/0, real index derives ffi:1 |
 | TS-R-042 | P3 | xl/generated | generated-code convention covers `.pb.ts`/`.g.ts` but `.g.ts` is excluded from indexing by analysis-exclusions NOISE_FILE_PATTERNS, so a `.g.ts` source sibling can never be in `files` | TS-B2-009 | WONTFIX (declared boundary) | exclusion is intentional; `.pb.ts` with a `.proto` sibling is the testable shape, unexercised here |
 | TS-R-043 | P2 | cross-language | base-URL client calls (`tasksApi.get(BASE + '/tasks/run')`) were not extracted — clientRequestLiterals only accepted absolute/template URLs or a fixed receiver list | TS-B2-004b; `cross-language-bridges.ts` clientRequestLiterals | FIXED | commit 787e5e9cb accepts a leading-slash path for api/client/service receivers; string scan, no regex |
 | TS-R-044 | P2 | analyzer | Class GET/SET accessor body calls were attributed to the class (actor lookup only matched Method kind; the accessor symbol is Property kind) | probe r2-accessor-actor.ts; fixture accessor-body-actor | FIXED | commit 950d7ed06 sources class accessor bodies from the accessor symbol (positional, get/set pair aware) |
@@ -126,11 +126,11 @@ npx tsx script/verify/run.ts --tier pr
   no new regex added by the review waves or the in-progress round-2 edits.
 - Round-2 teammates: ts-review-a (task-3, analyzer + fixtures), ts-review-b (task-4, store +
   cross-language), each with disjoint write scopes and their own evidence files round-2/A.md, B.md.
-- Round 2 closed: TS-R-031..044 fixed (differential precision, ambient exports, lib vocabulary,
+- Round 2 closed: TS-R-031..045 fixed (differential precision, ambient exports, lib vocabulary,
   tsconfig path-alias pass + wiring, NestJS/Next.js route linking + base-URL client calls, barrel
   default import, i13 path-alias reachability, `#private` actor/member, overload group dedupe,
-  destructured require bindings, class accessor actor). Open: TS-R-045 (object-literal accessor
-  attribution — owner ruling on a pre-authored fixture contract) and TS-R-041 (FFI `.node` needs a
-  native counterpart fixture). TS-R-003 remains BLOCKED on the 5.8 GB store.
+  destructured require bindings, class and object-literal accessor actor, and the FFI `.node`
+  require-path arm). Goal round 1 closed TS-R-045 (commit 8d659c2de) and TS-R-041 (commit 83c15dbaf).
+  Only TS-R-003 remains, BLOCKED on the 5.8 GB `.tmp-ts-lane` store not present in this worktree.
 - Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
   `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.
