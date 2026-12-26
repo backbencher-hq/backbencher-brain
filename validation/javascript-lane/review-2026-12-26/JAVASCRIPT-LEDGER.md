@@ -189,3 +189,25 @@ Round-2 extra fixes landed after the earlier summary:
 
 Verification after round 3: JS 111/0, vue 66/0, svelte 58/0, routes 22/22, tsc 0, analyzer regex 0.
 Remaining OPEN: JA-030, JA-031, JA-032, JA-004, JA-A12, JA-B04 (and the ruled/decided ones above).
+
+## Round 4 (2026-12-26) — final summary
+
+Commits after round 3: JA-031 default-parameter receiver typing (ae87c354b → amended 965525a1c),
+namespace-chain surface guard (c3de9f3e7), JA-030 object-literal receivers on both the analyzer
+and store sides (ad8551449), JA-032 mixin this-resolution resolved as a side effect (caa38963c).
+
+Verification at HEAD:
+- Full 50-lane fixture suite: ALL PASS; javascript 113/0, vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 22/22
+- `npx tsc --noEmit` → 0
+- `src/ast/real-javascript-analyzer.ts` regex count → 0
+- `verify-js-binding-resolution.ts` → 44/47 (3 pre-existing); `verify-analyzer-gates.ts` → 58 PASS /
+  17 known-red / 1 pre-existing regression (typescript-field-mutations)
+
+### Final open list (all decided, none uninvestigated)
+- **JA-B04 (P3)** receiverImport claim read only by the gate arbiter, not the resolution store — all-lane decision.
+- **JA-004 (P1)** JSX member-tag `<Foo.Bar/>` emits no `renders` — family-level decision (TypeScript
+  fixture documents the same measured gap; target spelling choice).
+- **JA-008 (P3)** comment-accuracy nits — comments updated where code was touched.
+- **JA-A12 (P2)** `Object.create` prototype inheritance — measured no real corpus shape (the one
+  lodash instance is `Object.create(null)`); needs an oracle decision, not an unmeasured rule.
