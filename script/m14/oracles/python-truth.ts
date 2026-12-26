@@ -1502,10 +1502,24 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     return false
   }
 
+  /**
+   * A CALL INSIDE A DECORATOR'S ARGUMENT IS A REAL CALL (paired with the analyzer's PY-R-018).
+   * `@app.route(helper())` evaluates `helper()` at declaration time; the decorator's OWN
+   * application call is metadata (the `decorates` row), not a call, but the expressions it is
+   * handed are ordinary code. `walk` is the enclosing scope (the scope the decorated declaration
+   * sits in); the decorator's own head call is never walked.
+   */
+  const walkDecoratorArgumentCalls = (dec: any, scope: string | null, ownerClass: string | null, walk: (n: any) => void): void => {
+    const head = dec.namedChild(0)
+    if (!head || head.type !== "call") return
+    const args = head.namedChildren.find((c: any) => c && c.type === "argument_list")
+    if (args) walk(args)
+  }
+
   const instanceAttrSeen = new Set<string>()
   const classAttrSeen = new Set<string>()
   const walkBody = (n: any, scope: string | null, ownerClass: string | null, fnOwnerOfBody: string | null = null): void => {
-    if (n.type === "decorator") return
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, scope, ownerClass, (c: any) => walkBody(c, scope, ownerClass, fnOwnerOfBody)); return }
     // A DEFINITION NESTED IN A BODY is delegated to `walkScopes`, not skipped.
     //
     // This line used to `return` on both `function_definition` and `class_definition`,
@@ -1715,17 +1729,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     // one level deeper than the reader is.
     if (n.type === "class_definition") return
     // A DECORATOR IS METADATA, NEVER A CALL — the lane's declared contract, and the reason
-    // `@pytest.fixture` produces no edge while `self.fx()` does.
-    //
-    // This walk skipped decorators for free until it started deriving calls: a decorator is
-    // a sibling of the `def` in the class body, so nothing descended into it. Deriving
-    // class-scope calls changed that by accident and immediately produced 738 `complete`,
-    // 61 `parametrize`, 37 `fixture` and 32 `patch` edges — every decorated test method in
-    // the corpus, reported as relationships the analyzer had missed. The contract is right
-    // and worth stating rather than leaving implicit: a decorator is applied TO a
-    // declaration, it is not a call the code makes, and an edge from a class to
-    // `parametrize` says the class calls pytest, which is not what the source says.
-    if (n.type === "decorator") return
+    // `@pytest.fixture` produces no edge while `self.fx()` does. Its ARGUMENTS are ordinary
+    // expressions and their calls DO run at declaration time (`@app.route(helper())` calls
+    // `helper()`), so the argument subtree is walked for calls with the enclosing scope; only
+    // the decorator's own application call is refused. (PY-R-018, paired with the analyzer.)
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, cls, null, (c: any) => walkClassBody(c, cls, header)); return }
     // `augmented_assignment` joins `assignment` for the THIRD time in this review, and the
     // three are the same bug: `__doc__ += "..."` inside an `if` in a class body writes the
     // class attribute again, the analyzer publishes it per-site as the contract requires, and
@@ -1947,7 +1955,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
    * its scope and emitted `C -> top` where the analyzer correctly says `meth -> top`.
    */
   const walkScopes = (n: any, scope: string | null, ownerClass: string | null, fnOwner: string | null = null): void => {
-    if (n.type === "decorator") return
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, scope, ownerClass, (c: any) => walkScopes(c, scope, ownerClass, fnOwner)); return }
     if (isShadowedDirectModuleClass(n)) return
     if (n.type === "function_definition") {
       const nameNode = n.childForFieldName("name")

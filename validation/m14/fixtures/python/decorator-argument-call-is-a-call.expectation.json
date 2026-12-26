@@ -1,0 +1,15 @@
+{
+  "fixtureId": "python/decorator-argument-call-is-a-call",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "`processCall` returned for ANY call under a `decorator` ancestor, so `@app.route(helper())` published the `decorates` row but no `calls` edge for `helper()` — a real call evaluated at declaration time was dropped. The refusal is now narrow: only the decorator's OWN application call (its first named child in call position) is metadata; the argument subtree is walked and its calls are emitted with the enclosing scope as source (`decarg`/`C` here). The oracle's `walkDecoratorArgumentCalls` mirrors this in `walkBody`/`walkClassBody`/`walkScopes`.",
+  "expectRelationships": [
+    { "type": "calls", "source": "decorator_argument_call_is_a_call", "target": "helper", "line_number": 15, "note": "the module-level decorated def's argument call" },
+    { "type": "calls", "source": "C", "target": "helper", "line_number": 21, "note": "the class-body decorator's argument call belongs to the class scope" },
+    { "type": "decorates", "source": "f", "target": "deco" },
+    { "type": "decorates", "source": "m", "target": "deco" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "f", "target": "deco", "note": "NOT A CALL: the decorator application itself stays metadata" }
+  ]
+}

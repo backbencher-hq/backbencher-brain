@@ -3529,10 +3529,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     // Decorator calls (@dataclass(...)) are metadata on the decorated
-    // symbol, not runtime call edges.
+    // symbol, not runtime call edges. BUT A CALL INSIDE THE DECORATOR'S ARGUMENT IS A REAL CALL:
+    // `@app.route(helper())` evaluates `helper()` at declaration time, and the decorator's own
+    // call is the one that is metadata — not the expressions it is handed. So the refusal is
+    // narrow: only the decorator's FUNCTION call (the decorator node's first named child, or a
+    // parenthesised/attribute head at that position) is refused; anything nested below it that is
+    // an argument is walked and emitted with the enclosing scope as its source.
     let p = node.parent
     while (p) {
-      if (p.type === "decorator") return
+      if (p.type === "decorator") {
+        const head = p.namedChild(0)
+        if (node.startIndex === head?.startIndex && node.endIndex === head?.endIndex) return
+        // A decorator written WITHOUT a call (`@login`) has no argument position, so a call
+        // inside it can only be the application itself — keep the refusal for that shape too.
+        if (!head || head.type !== "call") return
+        // `@deco(...)`: this node is an argument (or deeper), so it is a real call.
+        break
+      }
       if (p.type === "function_definition" || p.type === "class_definition" || p.type === "module") break
       p = p.parent
     }
