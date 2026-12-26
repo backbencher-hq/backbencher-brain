@@ -4337,8 +4337,20 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       const companion = overrideCompanion?.get(base)
       return !!companion && companion.has(method)
     }
+    // REVIEW 2026-12-26 (PY-R-002): ONE override edge per (owner class, method name).
+    // A declaration chain — `@overload` stubs plus their implementation, or a property
+    // getter/setter pair — publishes one symbol per declaration (kept on purpose, they
+    // are real declarations), but the override FACT is about the name: every stub emits
+    // the same `overrides Owner.name -> name` edge against the same base, so a 2-stub
+    // chain produced 3 identical edges (sqlalchemy `sqltypes.Numeric.__init__` lines
+    // 613/622/630; oracle truth = 1; 22 multiplicity disagreements on the lib corpus).
+    // The first declaration in document order emits the edge; the later chain members
+    // still publish their symbols, containment and body edges.
+    const emittedOverride = new Set<string>()
     for (const s of ctx.symbols) {
       if (s.kind === ASTEngine.SymbolKind.Method && s.ownerName) {
+        const overrideKey = `${s.ownerClassKey ?? s.ownerName}\u0000${s.name}`
+        if (emittedOverride.has(overrideKey)) continue
         // The bases of THIS class DECLARATION. `basesByClass` is name-keyed and merges every
         // same-named class in the file, which is how a `class C` extending nothing ended up
         // publishing overrides to the bases of an unrelated `class C(Base)` — CPython's own
@@ -4433,6 +4445,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           // line: 670 `overrides` edges below 1.0 and 81 of them (the verified tier)
           // carried no reason code, so a consumer could not tell a verified MRO edge
           // from the `first-parent-guess` tier except by reading the confidence.
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.${s.name}`, s.name, ASTEngine.RelationshipType.Overrides, 0.95, { reasonCode: "mro-base-declares-method" }, s.range?.startLine)
           continue
         }
@@ -4443,6 +4456,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // the language, not inferred across a module boundary. It is 27 of the 1,190
         // guesses the oracle confirmed, so it is the part worth keeping.
         if (s.name === "__init__" && bases.includes("object")) {
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.__init__`, "__init__", ASTEngine.RelationshipType.Overrides, 0.95, { reasonCode: "object-init-universal" }, s.range?.startLine)
         }
         // No base declares it, so this is a guess. Guess the best candidate — and the
@@ -4524,6 +4538,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         const firstUnread = bases.find((b) => !declaredClasses.has(b))
         const objectGuessIsFalse = firstUnread === "object" && !OBJECT_MEMBERS.has(s.name)
         if (firstUnread !== undefined && !overrideCompanion?.has(firstUnread) && !objectGuessIsFalse) {
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.${s.name}`, s.name, ASTEngine.RelationshipType.Overrides, 0.5, { reasonCode: "first-parent-guess" }, s.range?.startLine)
         }
         // (The duplicate 60-line rationale that used to follow here, and the
