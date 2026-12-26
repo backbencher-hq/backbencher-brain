@@ -3948,6 +3948,11 @@ class TypeScriptAnalysisRunner {
     // the csharp lane's `renders` precedent, which the gate counts once inside `implemented` with
     // its corpus-unexercised status reported beside it.
     this.extractMixinApplications(rootNode, relationships)
+    // `extends`/`implements` for an ANONYMOUS class EXPRESSION (TS-R-022). The class extractor only
+    // runs for a class carrying a name (`class C {}` or a named expression); an anonymous
+    // `const A = class extends Base {}` keeps its members (owned by the binding) but loses its
+    // heritage edge, while the JS twin emits `extends A -> Base`. The binding name is the source.
+    this.extractAnonymousClassExpressionHeritage(rootNode, relationships)
     // `part_of` (R2 — the grammar is patched by the lane): the triple-slash reference directive.
     // The SERVED build lexes it as a comment, so this pass emits NOTHING until the patched build
     // (b75fa34c…/8586372d… — see script/m14/ts-partof-grammar-proof.ts) is the wired grammar. It is
@@ -12511,6 +12516,71 @@ class TypeScriptAnalysisRunner {
                   mixinCalleeShape: callee?.type ?? "unknown",
                   mixinArgCount: args?.namedChildCount ?? 0,
                 },
+              })
+            }
+          }
+        }
+      }
+      for (let i = 0; i < node.namedChildCount; i++) {
+        const child = node.namedChild(i)
+        if (child) visit(child)
+      }
+    }
+    visit(rootNode)
+  }
+
+  /**
+   * `extends`/`implements` for an ANONYMOUS class EXPRESSION (TS-R-022).
+   *
+   * `const A = class extends Base {}` and `const A = class implements I {}` carry heritage but no
+   * class symbol (the anonymous class has no name of its own; its members are owned by the binding
+   * that holds the value). The named class extractor therefore never sees them, so the heritage
+   * edge was lost — while the JS twin emits `extends A -> Base` from the binding. The source is the
+   * binding name; a class expression with no binding to name (a call argument, a `return`) stays
+   * silent, matching the member-ownership rule.
+   */
+  private extractAnonymousClassExpressionHeritage(
+    rootNode: Node,
+    relationships: ASTEngine.UniversalRelationship[],
+  ): void {
+    const emitted = new Set<string>()
+    const visit = (node: Node): void => {
+      if (node.type === "class" && !node.childForFieldName("name")) {
+        const source = bindingNameAbove(node)
+        if (source) {
+          const heritage = this.extractClassHeritage(node)
+          const cls = source
+          if (heritage.extends && heritage.extendsLines) {
+            for (let i = 0; i < heritage.extends.length; i++) {
+              const base = heritage.extends[i]
+              if (!base || base.trim().length === 0) continue
+              const key = `extends|${cls}|${base}`
+              if (emitted.has(key)) continue
+              emitted.add(key)
+              relationships.push({
+                source: cls,
+                target: base,
+                type: ASTEngine.RelationshipType.Extends,
+                confidence: 1.0,
+                ...(heritage.extendsLines[i] ? { line_number: heritage.extendsLines[i] } : {}),
+                metadata: { sourceKind: ASTEngine.SymbolKind.Constant },
+              })
+            }
+          }
+          if (heritage.implements && heritage.implementsLines) {
+            for (let i = 0; i < heritage.implements.length; i++) {
+              const iface = heritage.implements[i]
+              if (!iface || iface.trim().length === 0) continue
+              const key = `implements|${cls}|${iface}`
+              if (emitted.has(key)) continue
+              emitted.add(key)
+              relationships.push({
+                source: cls,
+                target: iface,
+                type: ASTEngine.RelationshipType.Implements,
+                confidence: 1.0,
+                ...(heritage.implementsLines[i] ? { line_number: heritage.implementsLines[i] } : {}),
+                metadata: {},
               })
             }
           }
