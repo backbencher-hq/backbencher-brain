@@ -10241,19 +10241,6 @@ class TypeScriptAnalysisRunner {
     const symbolNames: Record<string, boolean> = {}
     for (const s of symbols) symbolNames[s.name] = true
     const processed: Record<string, boolean> = {}
-    // A read with no enclosing declaration is sourced to the FILE-LEVEL sentinel — the same actor
-    // the calls/imports/exports passes already use (`metadata.fileLevel` is set by the terminal
-    // tag pass on every `(file)` row). Without this, module-level reads were silently dropped
-    // (`const x = f`, `const e = E.A`, `const b = props.a` produced nothing), while the JS twin
-    // attributes the same reads to its module actor.
-    const fileLevelActor: ASTEngine.UniversalSymbol = {
-      name: FILE_LEVEL_SOURCE,
-      scope: undefined,
-      kind: "module" as any,
-      range: { startLine: 0, startColumn: 0, endLine: 0, endColumn: 0 },
-      metadata: {} as any,
-    }
-
     // M14 #419 T6 / M37 TSD2: function-local bindings shadow same-named
     // symbols. The binding names are collected per enclosing function (a
     // fresh set on function/method entry, so sibling functions never
@@ -10336,10 +10323,14 @@ class TypeScriptAnalysisRunner {
       // decorator reference. Same rule as the call pass: decorator position is
       // metadata, not a usage by the enclosing scope.
       if (this.inDecoratorPosition(n)) return
-      // Module-level reads are attributed to the file-level sentinel (the calls pass's
-      // `callSource` fallback, one pass over). Every `(file)` row gets `fileLevel`/`scopeName` from
-      // the terminal tag pass, so the store records the project-relative path as its source.
-      if (!currentSymbol) currentSymbol = fileLevelActor
+      // A MODULE-LEVEL READ HAS NO ACTOR (TS-R-031, round 2). The wave-2 `(file)` fallback made
+      // every module-level initializer read publish `references/uses (file)->name`; the TS
+      // differential oracle does NOT model module-level reads (see `insideNamedDeclaration` in
+      // script/m14/oracles/typescript-{uses,references}.ts), so 162 vue-core and 27 element-plus
+      // rows became UNEXPLAINED while no truth row was recovered (module-level CALLS/IMPORTS/
+      // EXPORTS still fall back to `(file)` in their own passes, where the oracle does derive them).
+      // Reverted to the oracle's scope boundary: the declared-type surface (`extractDeclaredTypeRefs`)
+      // still publishes a module-level annotation's reference under its declarator.
 
       // TSD2: fresh locals set per function/method scope. resolveRelationship
       // Symbol rebinds ONLY on function-like nodes, so a symbol change here
