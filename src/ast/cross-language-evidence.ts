@@ -961,6 +961,25 @@ export function resolveSpecifierCandidates(
   }
   if (out.length > 0) return out
 
+  // REVIEW 2026-12-26 (PY-B-004): a PYTHON DOTTED MODULE IMPORT is a dotted module path
+  // (`pkg.util`), not a filename with dots. The generic arm below built `dir/pkg.util`,
+  // `dir/pkg.util.py`, and never `pkg/util.py`, so every dotted internal Python import
+  // failed the reach test and stayed unflagged. Only when the importer is a Python file
+  // (so a JS package named `lodash.debounce` is untouched) and the specifier is a pure
+  // dotted module name: add the dot->slash candidates at the project root.
+  if (
+    /\.pyi?$|\.pyw$/i.test(importerRelPath) &&
+    !raw.startsWith(".") &&
+    !raw.includes("/") &&
+    /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(raw)
+  ) {
+    const pyBase = raw.replace(/\./g, "/")
+    push(pyBase)
+    for (const ext of PROBE_SUFFIXES) if (ext === ".py" || ext === ".pyi") push(pyBase + ext)
+    for (const idx of INDEX_BASENAMES) if (idx === "__init__.py") push(`${pyBase}/${idx}`)
+    return out
+  }
+
   const dir = dirname(importerRelPath)
   let base: string | null = null
   if (raw === "." || raw === ".." || raw.startsWith("./") || raw.startsWith("../")) {
