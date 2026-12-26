@@ -3898,7 +3898,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           nextClsKey = `${classNameNode.text}@${n.startPosition.row + 1}`
         }
       }
-      if (t === "attribute" && inFn && parent) {
+      if (t === "attribute" && parent) {
         const leaf = n.namedChild(n.namedChildCount - 1)
         // Recursion guard: the deepest attribute's leaf must be a real leaf
         // (identifier), not another nested attribute node.
@@ -3983,7 +3983,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // `python/qualified-endpoint-spellings` (`pa.Table` through an alias,
             // `table.num_rows` through a parameter, `rows.num_rows` from another function —
             // the leaf collision is why the endpoint needs a route and not just a name).
-            this.pushRel(ctx, inFn, qualified, ASTEngine.RelationshipType.Uses, 0.9, {
+            this.pushRel(ctx, inFn ?? cls ?? ctx.moduleName, qualified, ASTEngine.RelationshipType.Uses, 0.9, {
               pythonSpecific: true, isMemberRead: true,
               qualified: n.text,
               reasonCode: "member-read",

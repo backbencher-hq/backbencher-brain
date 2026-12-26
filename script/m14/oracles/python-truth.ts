@@ -1088,8 +1088,16 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
   // a duplication risk, which is why the two walks are checked against each other here rather
   // than trusted separately.
   {
-    const walkUses = (n: any, inFn: string | null, parent: any): void => {
+    const walkUses = (n: any, inFn: string | null, parent: any, clsName: string | null = null): void => {
       let nextFn = inFn
+      // REVIEW 2026-12-26 (PY-R-022), paired with the analyzer: a member read at
+      // CLASS-BODY scope is sourced to the class (and at module scope to the module),
+      // not dropped. Track the enclosing class name the same way the analyzer does.
+      let nextCls = clsName
+      if (n.type === "class_definition") {
+        const cname = n.childForFieldName("name")
+        if (cname) nextCls = String(cname.text ?? "")
+      }
       if (n.type === "function_definition") {
         const nameNode = n.childForFieldName("name")
         const name = nameNode ? String(nameNode.text ?? "") : ""
@@ -1109,7 +1117,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         const nameNode = n.childForFieldName("name")
         nextFn = nameNode ? nameNode.text : inFn
       }
-      if (n.type === "attribute" && inFn && parent) {
+      if (n.type === "attribute" && parent) {
         const leaf = parent === n ? null : n.namedChild(n.namedChildCount - 1)
         if (leaf && leaf.type !== "attribute") {
           const gp = parent.parent
@@ -1148,13 +1156,13 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const target = recvName && classNames.has(recvName)
               ? containsTarget(recvName, leaf.text)
               : leaf.text
-            add("uses", inFn, target, leaf.startPosition.row + 1)
+            add("uses", inFn ?? clsName ?? (moduleName ?? ""), target, leaf.startPosition.row + 1)
           }
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
-        if (c) walkUses(c, nextFn, n)
+        if (c) walkUses(c, nextFn, n, nextCls)
       }
     }
     walkUses(rootNode, null, null)
