@@ -3478,6 +3478,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       localAt: (node: Node, name: string) => typedNames.has(name)
         ? localTypes.get(scopeAt(node, name))?.get(name) ?? undefined
         : undefined,
+      /**
+       * THE JSDOC `@param {Type} name` IN SCOPE AT THIS SITE, when no local declaration of the
+       * name states a type. `/** @param {Service} svc *\/ function use(svc){ svc.run() }` states
+       * the parameter's type, but the identifier receiver arm only consulted `localAt` (locally
+       * declared types) — so `svc.run()` stayed `receiver-type-unknown`/withdrawn while the doc
+       * said `@param` in scope was an evidence class. (JA-A05, 2026-12-26)
+       */
+      jsdocParamAt: (node: Node, name: string) => {
+        const t = jsdocParamTypeAt(node.startPosition.row + 1, name)
+        return t ? { type: t, evidence: "jsdoc" as ReceiverEvidence } : undefined
+      },
       field: (field: string, at: Node) => fieldAt(fieldOwnerAt(at), field),
     }
   }
@@ -3736,6 +3747,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     recv = receiverTypes.localAt(stripped, stripped.text) ??
                       this.staticClassReceiver(stripped, stripped.text) ??
                       this.thisAliasOwnerAt(stripped, stripped.text) ??
+                      receiverTypes.jsdocParamAt(stripped, stripped.text) ??
                       undefined
                   } else if (stripped.type === "this") {
                     // `this.m()` — `this` is the enclosing class DECLARATION's instance by
@@ -5173,6 +5185,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       return receiverTypes.localAt(receiver, receiver.text) ??
                         this.staticClassReceiver(receiver, receiver.text) ??
                         this.thisAliasOwnerAt(receiver, receiver.text) ??
+                        receiverTypes.jsdocParamAt(receiver, receiver.text) ??
                         undefined
                     }
                     if (receiver.type === "this") {
