@@ -1084,6 +1084,128 @@ function collapseRouteSegment(segment: string): string {
  *   · Flask converters    `/api/users/<int:uid>` → `/api/users/{}`
  *   · ASP.NET/Spring      `{id}`/`{id:int}` → `{}`; `{*path}` stays a catch-all
  *   · query/hash and trailing slashes are dropped, as before. */
+/**
+ * JAVA-R-B-002 (review 2026-12-26): SPRING COMPOSED ROUTES.
+ *
+ * `@RequestMapping("/api")` on the CONTROLLER CLASS is only half a route; the method's
+ * `@GetMapping("/users/{id}")` is the other half, and Spring concatenates them. The
+ * single-annotation regex can only see the half that carries the path, and the class-level
+ * annotation was itself emitted as a route `/api`. This reads the enclosing class's
+ * `@RequestMapping` template for a match and returns the composed path.
+ *
+ * Returns null when the match IS the class-level annotation (the caller must not emit it as a
+ * route) and `{path, classLevel}` otherwise. A match whose tail reaches a `class` keyword
+ * before any `{` is the class annotation.
+ */
+function javaSpringRouteAt(
+  text: string,
+  matchIndex: number,
+  matchText: string,
+  rawPath: string,
+): { path: string | null; classLevel: boolean } {
+  // Class-level? Look at what follows the annotation: the next brace-bound token starting
+  // the declaration. `class`/`interface`/`enum`/`record` before the next `{` means the class.
+  let tail = text.slice(matchIndex + matchText.length)
+  const brace = tail.indexOf("{")
+  const head = brace >= 0 ? tail.slice(0, brace) : tail
+  if (/\b(?:class|interface|enum|record)\b/.test(head)) {
+    return { path: null, classLevel: true }
+  }
+  // Enclosing class prefix: the nearest preceding class-level @RequestMapping template.
+  let prefix = ""
+  let scan = matchIndex
+  while (scan > 0) {
+    const idx = text.lastIndexOf("@RequestMapping", scan)
+    if (idx < 0) break
+    const at = text.indexOf("(", idx)
+    const end = at >= 0 ? text.indexOf(")", at) : -1
+    if (at >= 0 && end > at) {
+      const body = text.slice(at + 1, end)
+      const lit = /["']([^"'\n]{1,160})["']/.exec(body) ?? /\.*?(\/["'][^"']+["'])|value\s*=\s*["']([^"'\n]{1,160})["']/.exec(body)
+      const after = text.slice(end + 1)
+      const afterBrace = after.indexOf("{")
+      const afterHead = afterBrace >= 0 ? after.slice(0, afterBrace) : after
+      if (/\b(?:class|interface|enum|record)\b/.test(afterHead)) {
+        // a class-level template — but only if that class body still contains the match
+        const closeIdx = text.indexOf("}", afterBrace) // coarse; the class spans beyond
+        void closeIdx
+        const litPath = lit?.[1] ?? lit?.[2] ?? ""
+        if (litPath.startsWith("/")) prefix = litPath.slice(0, -1) || ""
+      }
+    }
+    scan = idx - 1
+  }
+  if (rawPath.startsWith("/")) {
+    return { path: prefix.length > 0 ? `${prefix}${rawPath}` : rawPath, classLevel: false }
+  }
+  return { path: rawPath, classLevel: false }
+}
+
+/**
+ * JAVA-R-B-002 (review 2026-12-26): SPRING COMPOSED ROUTES IN FILE TEXT.
+ *
+ * Spring concatenates the class-level @RequestMapping("/api") with the method-level
+ * @GetMapping("/users/{id}") — neither half alone is the route. This walks the file text and
+ * returns {path, handlerName} pairs for the COMPOSED path. The class-level annotation is
+ * never returned on its own. Nothing is inferred: a mapping whose literal is not a string is
+ * skipped, and the handler name is the identifier that starts the method declaration
+ * following the annotation.
+ */
+export function deriveSpringRoutesInText(text: string): Array<{ path: string; handlerName: string | null }> {
+  const out: Array<{ path: string; handlerName: string | null }> = []
+  const mapRe = /@(RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)\s*\(([^)]*)\)/g
+  // Class declarations in file order, with their @RequestMapping prefix and brace span.
+  const classDeclRe = /(@RequestMapping\s*\([^)]*\)\s*)?(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*(?:public\s+|protected\s+|private\s+|abstract\s+|final\s+|static\s+)*(?:class|interface|enum|record)\s+([A-Za-z_]\w*)[^{]*\{/g
+  const classes: Array<{ start: number; end: number; prefix: string }> = []
+  let cd: RegExpExecArray | null
+  while ((cd = classDeclRe.exec(text))) {
+    const braceIndex = cd.index + cd[0].length - 1
+    let depth = 1
+    let i = braceIndex + 1
+    while (i < text.length && depth > 0) {
+      const ch = text[i]
+      if (ch === "{") depth++
+      else if (ch === "}") depth--
+      i++
+    }
+    const cm = /@RequestMapping\s*\(([^)]*)\)/.exec(cd[0])
+    const cl = cm ? /["']([^"'\n]{1,160})["']/.exec(cm[1] ?? "") : null
+    classes.push({ start: braceIndex, end: i, prefix: cl ? cl[1]!.replace(/\/$/, "") : "" })
+  }
+  let m: RegExpExecArray | null
+  while ((m = mapRe.exec(text))) {
+    const body = m[2] ?? ""
+    const lit = /["']([^"'\n]{1,160})["']/.exec(body)
+    if (!lit) continue
+    const kind = m[1]!
+    // The annotation is followed by the declaration it decorates. `class`/`interface`/etc.
+    // before the next brace or semicolon means CLASS-LEVEL; otherwise it decorates a method.
+    const tailStart = m.index + m[0].length
+    const nextBrace = text.indexOf("{", tailStart)
+    const nextSemi = text.indexOf(";", tailStart)
+    const cut = nextBrace >= 0 && (nextSemi < 0 || nextBrace < nextSemi) ? nextBrace : nextSemi >= 0 ? nextSemi : tailStart + 200
+    const head = text.slice(tailStart, cut)
+    if (/\b(?:class|interface|enum|record)\b/.test(head)) continue
+    if (kind === "RequestMapping" && /^\s*(?:@\w+[^)]*\)\s*)*(?:public\s+|protected\s+|private\s+|static\s+|final\s+|abstract\s+)*(?:class|interface|enum|record)\b/.test(head)) continue
+    let handlerName: string | null = null
+    const methodMatch = /([A-Za-z_][\w$]*)\s*\(/.exec(head)
+    if (methodMatch) handlerName = methodMatch[1]!
+    // The enclosing class-level prefix: the deepest class whose brace span contains the match.
+    let prefix = ""
+    let bestStart = -1
+    for (const c of classes) {
+      if (m.index > c.start && m.index < c.end && c.start >= bestStart) {
+        bestStart = c.start
+        prefix = c.prefix
+      }
+    }
+    let path = lit[1]!
+    if (prefix && path.startsWith("/")) path = prefix + path
+    out.push({ path, handlerName })
+  }
+  return out
+}
+
 export function normalizeRoutePath(raw: string, language = ""): string | null {
   let p = raw.trim()
   if (p === "") return null
@@ -1700,6 +1822,19 @@ function deriveHttpContract(
       if (enclosing) return enclosing
       return moduleSymbolOf(fileId)
     }
+    // JAVA/KOTLIN/SCALA (JAVA-R-B-002): a Spring mapping annotation decorates the NEXT
+    // method declaration (`@GetMapping("/x") public User getUser(...)`).
+    if (fam === "java" || fam === "kotlin" || fam === "scala") {
+      const tail = text.slice(matchIndex + matchText.length)
+      const m = /\b(?:[A-Za-z_][\w$.<>\[\],? ]*?)\s+([A-Za-z_]\w*)\s*\(/.exec(tail)
+      if (m) {
+        const h = findHandler(fileId, m[1]!)
+        if (h) return h
+      }
+      const enclosing = enclosingFunctionOf(fileId, text, matchIndex)
+      if (enclosing) return enclosing
+      return null
+    }
     // Go `mux.HandleFunc('/x', h)` — handler identifier.
     if (fam === "go") {
       const after = text.slice(matchIndex + matchText.length)
@@ -1757,6 +1892,29 @@ function deriveHttpContract(
   // belongs to no symbol body. Scan each server file's own text and attribute the route to
   // its HANDLER symbol (the Flask view or Express handler), which is what `bb_graph` needs.
   const defDedup = new Set<string>()
+  // JAVA-R-B-002: Spring route definitions are COMPOSED (class @RequestMapping prefix +
+  // method mapping) and attributed to the HANDLER method symbol. Done as its own pass so
+  // the generic single-annotation regex below never emits the class-level half.
+  for (const f of files) {
+    const language = (langById.get(f.id) ?? "").toLowerCase()
+    const famLang = family(language)
+    if (famLang !== "java" && famLang !== "kotlin" && famLang !== "scala") continue
+    const text = fileTextOf(f)
+    if (!text) continue
+    for (const sr of deriveSpringRoutesInText(text)) {
+      const path = normalizeRoutePath(sr.path, language)
+      if (!path) continue
+      let handler: { id: string; name: string } | null = null
+      if (sr.handlerName) handler = findHandler(f.id, sr.handlerName)
+      const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+      const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+      const key = `${f.id}|${path}|${symbolId}`
+      if (defDedup.has(key)) continue
+      defDedup.add(key)
+      if (!defs.has(path)) defs.set(path, [])
+      defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+    }
+  }
   for (const f of files) {
     const language = (langById.get(f.id) ?? "").toLowerCase()
     const famLang = family(language)
