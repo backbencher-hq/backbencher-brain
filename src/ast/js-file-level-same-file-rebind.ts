@@ -222,7 +222,8 @@ export function applyJsFileLevelSameFileRebind(
     const ap = String(rootRow?.path ?? "")
     const rp = String(rootRow?.relative_path ?? "")
     if (ap && rp && ap.endsWith(rp)) {
-      const r = ap.slice(0, ap.length - rp.length).replace(/\/+$/, "")
+      let r = ap.slice(0, ap.length - rp.length)
+      while (r.endsWith("/")) r = r.slice(0, -1)
       if (r) projectRoot = r
     }
   } catch { /* no derivable root: workspace reach simply unavailable */ }
@@ -292,7 +293,8 @@ export function applyJsFileLevelSameFileRebind(
     }
     if (!bestName) return []
     const dir = wsMap.get(bestName)!
-    const sub = spec.slice(bestName.length).replace(/^\//, "")
+    const subRaw = spec.slice(bestName.length)
+    const sub = subRaw.startsWith("/") ? subRaw.slice(1) : subRaw
     const base = sub ? `${dir}/${sub}` : dir
     const out: string[] = []
     for (const ext of ["", ".js", ".jsx", ".mjs", ".cjs", "/index.js"]) {
