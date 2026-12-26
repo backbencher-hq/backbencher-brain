@@ -931,9 +931,9 @@ NOT produce a `decorates` edge; this is pinned by
 an annotation applied from `java.lang` (e.g. `@Override`, `@Deprecated`) is claimed rather than left
 in the GAP.
 
-The clause-6 declaration's `causeRulings.__byKind.decorates` still states the old measured zero; on
-the next whole-population arm it must be regenerated with the non-zero count (the `kind-audit`
-`produced` count moves 13 → 14 and the `notExpressible` count stays 1 for `mixes_in`).
+The clause-6 declaration's `causeRulings.__byKind.decorates` was regenerated from the 2026-12-26 arm
+(62,451 edges; `kind-audit` still reads `prod=13 notExp=1 silent=0` — `renders` and `part_of` stay
+"produced, measured zero" and `decorates` is now the 11th non-zero kind).
 
 **`renders` — `produced`, measured zero, ANALYZER GAP.** The 2026-10-23 section justified this with
 "0 of 143 named types". Against the served vocabulary the refuter finds `template_expression`,
