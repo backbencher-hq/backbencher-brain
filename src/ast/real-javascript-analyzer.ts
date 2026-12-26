@@ -5844,6 +5844,36 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (p.type === "class_declaration" || p.type === "class") return null
     }
     if (!fn) return null
+    // AN ARROW DOES NOT REBIND `this` (ECMA-262 §15.4.1.1): a class field `handler = () => {
+    // const self = this; self.run() }` and an arrow inside a method see the SAME `this` as the
+    // enclosing method/static block, so step out through the arrow chain to find that method.
+    // The earlier rule refused arrows wholesale and lost that alias. (JA-A07, 2026-12-26)
+    if (fn.type === "arrow_function") {
+      let owner: Node | null = fn
+      let fieldOwnerClass: string | null = null
+      for (let p: Node | null = fn.parent; p; p = p.parent) {
+        if (p.type === "arrow_function") { owner = p; continue }
+        if (p.type === "method_definition" || p.type === "class_static_block") { owner = p; break }
+        // A CLASS FIELD ARROW (`handler = () => { const self = this; ... }`): the arrow is the
+        // field's initializer, and `this` is the class instance. Bind the class from the field's
+        // enclosing class_declaration (the same shape `enclosingThisClass` reports `this` for).
+        if (p.type === "field_definition" && p.parent?.type === "class_body") {
+          let clsNode: Node | null = p.parent?.parent ?? null
+          while (clsNode && clsNode.type !== "class_declaration" && clsNode.type !== "class") clsNode = clsNode.parent
+          if (clsNode && clsNode.type === "class_declaration") {
+            fieldOwnerClass = clsNode.childForFieldName("name")?.text ?? null
+          }
+          owner = null
+          break
+        }
+        if (p.type === "class_declaration" || p.type === "class") { owner = null; break }
+        if (p.type === "function_declaration" || p.type === "function_expression" ||
+            p.type === "generator_function_declaration" || p.type === "generator_function") { owner = null; break }
+      }
+      if (fieldOwnerClass !== null) return { type: fieldOwnerClass, evidence: "this-alias" }
+      fn = owner && owner.type !== "arrow_function" ? owner : null
+    }
+    if (!fn) return null
     // dynamic-this forms and lexical arrows are refused (see the doc above)
     if (fn.type !== "method_definition" && fn.type !== "class_static_block") return null
     // the class that owns this method/static block — only a class DECLARATION publishes members
@@ -5859,7 +5889,8 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const stack: Node[] = [fn]
     while (stack.length > 0) {
       const n = stack.pop()!
-      if (n !== fn && isFunctionForm(n.type)) continue
+      // Arrows preserve `this`, so descend into them; other function forms rebind `this` and are skipped.
+      if (n !== fn && isFunctionForm(n.type) && n.type !== "arrow_function") continue
       if (n.type === "variable_declarator") {
         const id = n.childForFieldName("name")
         const value = n.childForFieldName("value")
