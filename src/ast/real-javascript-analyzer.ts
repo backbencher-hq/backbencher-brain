@@ -1551,7 +1551,14 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // same shape, so both sides were blind and the lane reported
           // agreement. The oracle moved with this change — otherwise an edge
           // emitted here would register as a fabrication.
-          const ownName = node.childForFieldName("name")?.text ?? bindingNameAbove(node)
+          // X11 (2026-09-28): the class expression's IDENTITY is its BINDING — the same rule
+          // `containerOwnerName` applies to its members — so the heritage edge's source must be
+          // that binding too. Reading the expression's OWN name first (`const Named = class
+          // Inner extends Base`) published `extends Inner -> Base` while the symbol table held
+          // only `Named:constant`: a dangling source naming a symbol that does not exist, the
+          // exact defect X11 fixed for `contains`. An unbound class expression (`runIt(class
+          // Inner extends Base {})`) names nothing, so it stays silent like the anonymous form.
+          const ownName = bindingNameAbove(node)
           const heritage = this.findChildByType(node, "class_heritage")
           // An anonymous class expression with NO BINDING (`runIt(class extends
           // Base {})`) names nothing, so it gets NO edge at all. The first cut of
