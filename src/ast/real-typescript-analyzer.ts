@@ -12407,6 +12407,49 @@ class TypeScriptAnalysisRunner {
           )
         if (found) return found
       }
+      // A GET/SET ACCESSOR IS A PROPERTY SYMBOL (family contract: `extractMethod` classifies a
+      // `get x`/`set x` method_definition as Property, isAccessor). Looking only for Method kind
+      // made the accessor body's calls fall through to the enclosing class (or to `(file)` for an
+      // object literal) — probe r2-accessor-actor.ts: `class A { get size(){ return this.compute() } }`
+      // published `calls A->compute` where the accessor symbol `size` exists at the getter's own
+      // position. Positional only: a plain name fallback would credit the getter's body to a
+      // SIBLING accessor's symbol (get/set pair, last-wins) that is not the body's declaration.
+      let isAccessor = false
+      for (let i = 0; i < node.childCount; i++) {
+        const c = node.child(i)
+        if (c && (c.text === "get" || c.text === "set")) {
+          isAccessor = true
+          break
+        }
+      }
+      if (isAccessor && owner) {
+        // CLASS accessors only. An object-literal accessor's body is pinned by the pre-existing
+        // fixture `object-literal-accessor-pair` to source at the module sentinel `(file)`
+        // (`calls (file)->compute`), so that attribution is left untouched here; the JS twin
+        // attributes the same body to the accessor symbol and the divergence is recorded as an
+        // open finding rather than flipped under a pre-authored fixture.
+        const ownerIsClass = !!firstMatchIn(
+          owner,
+          (s) => s.kind === ASTEngine.SymbolKind.Class,
+        )
+        if (ownerIsClass) {
+          // The get/set pair collapses to ONE Property symbol at the LAST declaration's position
+          // (the class path keeps the last declaration of each name), so the GETTER's position
+          // does not match the stored symbol when a setter follows it. Match on the accessor's
+          // name+owner instead: there is at most one accessor symbol per name in a class, and the
+          // owner filter keeps a same-named accessor in another class out.
+          const accessorSymbol =
+            byPos(name, ASTEngine.SymbolKind.Property, row, col, owner) ||
+            firstMatchIn(
+              name,
+              (s) =>
+                s.kind === ASTEngine.SymbolKind.Property &&
+                s.metadata?.isAccessor === true &&
+                s.ownerName === owner,
+            )
+          if (accessorSymbol) return accessorSymbol
+        }
+      }
       return current
     }
 
