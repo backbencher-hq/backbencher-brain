@@ -452,9 +452,11 @@ The history, in the order it happened:
    single-digit index branch, which is exactly the kind of regression a count alone would not.
 
 Current readings, both run at this revision: `bun run script/m14/ts-no-regex-count.ts` → **0
-patterns across its 12 scan targets**; `validation/m12/results/regex-census.json` was regenerated
-with `npx tsx script/m12/regex-census.ts --head` after the fix and `real-typescript-analyzer.ts` is
-absent from its nonzero rows (the fleet's remaining 8 are php 3, ruby 3, powershell 1, swift 1).
+patterns across its 12 scan targets**; `validation/m12/results/regex-census.json` (generatedAt
+2026-12-16T21:40:39Z, `totalRegexUsages: 4`) has `real-typescript-analyzer.ts` absent from its
+nonzero rows — the only nonzero file in that census is `real-ruby-analyzer.ts` (count 4). The
+earlier per-language breakdown this sentence carried ("php 3, ruby 3, powershell 1, swift 1") is
+stale and does not match the checked-in census; corrected 2026-12-26.
 All text normalization in this analyzer uses pure-String helpers (`startsWith`/`endsWith` +
 `slice`): `stripLeading`, `stripLeadingColon`, `stripLeadingEquals`, `stripTrailingDot`,
 `stripTrailingQuestion`, `stripPrivatePrefix`, `stripPrefix`, `stripLeadingKeyword`, `unquote`,

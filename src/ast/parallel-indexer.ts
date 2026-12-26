@@ -8335,7 +8335,7 @@ const insertFile = rawDb.prepare(`
              // contains-source-hint-612 and contains-source-span-delta-612).
              const relLine =
                typeof rel.line_number === "number" && rel.line_number > 0 ? rel.line_number : null
-             const declaredSource = ["php", "typescript"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
+             const declaredSource = ["php", "typescript", "tsx"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
                ? sourceDeclarationsByOffset.get(rel.metadata.sourceStartIndex) : undefined
              const sourceIdFromSpan = declaredSource ? symbolStorageId(declaredSource) :
                // PHP type, function and member facts name their declaring source. A
@@ -8778,7 +8778,7 @@ const insertFile = rawDb.prepare(`
               const sourceIdentity = sourceId ?? `file:${relativePath}`
               // TypeScript calls carry an exact syntax offset. Two calls on one line
               // are separate graph facts even when their source and target names agree.
-              const callSite = (fileLang === "typescript" || fileLang === "java") && relType === "calls" &&
+              const callSite = ((fileLang === "typescript" || fileLang === "tsx") || fileLang === "java") && relType === "calls" &&
                 Number.isSafeInteger(rel.metadata?.callSiteStartIndex) && rel.metadata.callSiteStartIndex >= 0
                   ? rel.metadata.callSiteStartIndex : null
               const siteIdentity = callSite === null ? "" : `:site:${callSite}`
@@ -16213,6 +16213,35 @@ export async function runBoundedPostProcessing(
       // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
       const containsBound = applyContainsLineHint(rawDb as any, projectId)
       if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
+      // TYPESCRIPT STORE PASSES ON THE BOUNDED PATH (TS-B-008).
+      //
+      // These five run on the full post-processing path but not on a `--changed` refresh, so a
+      // refreshed file left alias-rebound, same-file field-access, i13-scoping, lib-external and
+      // super-self-binding rows unapplied until the next full post. Each pass is idempotent (it
+      // selects rows in the state no earlier arm settled, and a rerun acts on 0), and each is
+      // project-scoped but cheap on a store with no TS: one indexed query. They run in the same
+      // relative order as the full path: i13 -> alias (BINDS, before the lib arm) -> lib externals
+      // -> field-access restore (after the gates that wrote the policy) -> super self-binding.
+      try {
+        const bI13 = applyI13ScopingRefusal(rawDb as any, projectId)
+        if (bI13.withdrawn > 0) _log.log(`  bounded: typescript i13 scoping withdrew ${bI13.withdrawn} of ${bI13.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript i13 failed", { error: e?.message }) }
+      try {
+        const bAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (bAlias.rebound > 0) _log.log(`  bounded: typescript alias rebind rebound ${bAlias.rebound} of ${bAlias.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript alias rebind failed", { error: e?.message }) }
+      try {
+        const bLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
+        if (bLib.declared > 0) _log.log(`  bounded: typescript lib externals declared ${bLib.declared} of ${bLib.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript lib externals failed", { error: e?.message }) }
+      try {
+        const bFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (bFar.restored > 0) _log.log(`  bounded: typescript field-access restore restored ${bFar.restored} of ${bFar.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript field-access restore failed", { error: e?.message }) }
+      try {
+        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
+        if (bSuper.scanned > 0) _log.log(`  bounded: super self-binding withdrew ${bSuper.withdrawn} of ${bSuper.scanned}`)
+      } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
     }

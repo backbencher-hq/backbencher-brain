@@ -48,6 +48,7 @@ import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebin
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
+import { applyI13ScopingRefusal } from "../src/ast/typescript-i13-scoping-refusal"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
 import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
 
@@ -154,6 +155,12 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+// TYPESCRIPT i13 SCOPING REFUSAL (TS-B-009). The same closed-module rule the indexer applies: a
+// cross-file reference must be reachable by an import/barrel/namespace/ambient name, else it is
+// withdrawn (`i13-no-reaching-import`). It was wired into `parallel-indexer.ts` only; this guard
+// runner omitted it, so a guard pass left i13 refusals unapplied. Fail-closed (no corpus root ->
+// withdraws nothing), so safe to run unconditionally. Runs before the alias arm, as in the indexer.
+total += report("typescript i13 scoping", applyI13ScopingRefusal(db as any, pid))
 // THE TYPESCRIPT ALIAS ARM. RUNS BEFORE THE LIB DECLARATION ARM, and the order is load-bearing.
 //
 // This arm BINDS: `import { basename as pathBasename }` makes a call to `pathBasename` the
