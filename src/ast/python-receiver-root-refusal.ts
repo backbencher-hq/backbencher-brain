@@ -79,11 +79,13 @@
  *     a name, and a name on a receiver whose type nothing establishes is not a binding. This is
  *     the same refusal stance as the java untyped-receiver guard.
  *
- * NOT WIRED INTO `parallel-indexer.ts`: that file is out of this lane's write scope. The producing
- * strategy 1 SQL lives in `parallel-indexer.ts` (the `_res_qname` UPDATE that writes
- * `bindingBasis = 'r1-qualified-name'`). This module is standalone and idempotent so the Lead can
- * call `applyPythonReceiverRootRefusal(rawDb, projectId)` after strategy 1, or run
- * `script/m14/python-receiver-root-refusal.ts`.
+ * WIRED INTO `parallel-indexer.ts` (commit `a40eafdf6`): `runPostProcessing` imports
+ * `applyPythonReceiverRootRefusal` and calls it immediately after `applyR1ScopingRefusal`, where
+ * the `r1-qualified-name` rows exist; the bounded `--changed` path calls it too (`9b0fa12c7`).
+ * The producing strategy 1 SQL lives in `parallel-indexer.ts` (the `_res_qname` UPDATE that writes
+ * `bindingBasis = 'r1-qualified-name'`). The module is idempotent, so it can also be run by hand
+ * with `script/m14/python-receiver-root-refusal.ts`, and a guard that cannot derive the corpus root
+ * fails closed (withdraws nothing) with the reason logged via `describeRootFailure`.
  */
 
 import { readFileSync } from "node:fs"
