@@ -54,7 +54,7 @@ run() {
 }
 
 # ── 1. the fixture corpus (the rules' own expectations) ─────────────────────────────────────────
-run "fixtures (78 files)" bun run script/m14/run-fixtures.ts --lang python
+run "fixtures (python)" bun run script/m14/run-fixtures.ts --lang python
 
 # ── 2. the INDEPENDENT differential over that corpus ────────────────────────────────────────────
 run "differential over the fixture corpus" bun run script/m14/oracles/python-truth-diff.ts validation/m14/fixtures/python
