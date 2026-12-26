@@ -10,3 +10,7 @@ app.get('/api/users/:id', getUser)
 function registerRoutes(router) {
   router.get('/api/b', function (req, res) { res.json([]) })
 }
+
+function auth(req, res, next) { next() }
+function middlewareHandler(req, res) { res.json([]) }
+app.get('/api/mw', auth, middlewareHandler)

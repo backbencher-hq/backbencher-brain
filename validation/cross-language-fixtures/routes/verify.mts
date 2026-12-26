@@ -35,6 +35,7 @@ const CASES: ReadonlyArray<{ label: string; client: string; handler: string }> =
   { label: "fetch('/api/users/1') -> Express :id", client: "loadUser1", handler: "getUser" },
   { label: "fetch('/api/b') -> route inside a function", client: "loadB2", handler: "registerRoutes" },
   { label: "fetch('/api/items') -> module-level Express route", client: "loadItems", handler: "listItems" },
+  { label: "fetch('/api/mw') -> middleware chain takes the LAST handler, not auth", client: "loadMw", handler: "middlewareHandler" },
 ]
 
 const main = async (): Promise<void> => {

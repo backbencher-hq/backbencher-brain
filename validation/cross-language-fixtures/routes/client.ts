@@ -13,3 +13,4 @@ async function loadUsersTemplate() { return fetch(`/api/users/${id}`) }
 async function loadItems() { return fetch('/api/items') }
 async function loadUser1() { return fetch('/api/users/1') }
 async function loadB2() { return fetch('/api/b') }
+async function loadMw() { return fetch('/api/mw') }

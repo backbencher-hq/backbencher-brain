@@ -1036,6 +1036,51 @@ const ROUTE_CATCH_ALL_SEGMENT = "{*}"
 
 /** True when the literal's brace groups are ALL framework route parameters. Anything
  *  else (`{{ }}`, a quoted expression) is an interpolation and is still refused. */
+/**
+ * The LAST argument of a route registration, read from the text after the opening
+ * route-path literal. `after` begins at the closing quote of the path literal, so the
+ * first character is the comma before arg 2. Walks to the matching closing paren of the
+ * call at top-level parenthesis depth, splitting at DEPTH-0 commas (an inline
+ * `(req, res) => {}` argument carries its own parens and commas). Returns null when the
+ * call does not close (a truncated body), so the caller falls back to its old path.
+ *
+ * JA-B05 (2026-12-26): `app.get('/x', auth, handler)` previously took the FIRST identifier
+ * after the path — the middleware `auth` — as the handler. The handler of an Express /
+ * Fastify / Koa route is the last callback argument.
+ */
+function lastRouteArgument(after: string): string | null {
+  // `after` starts right after the path literal, so it begins with optional whitespace and comma.
+  let i = 0
+  const n = after.length
+  while (i < n && (after[i] === " " || after[i] === "\t" || after[i] === "\n" || after[i] === "\r")) i++
+  if (after[i] !== ",") return null
+  i++
+  let depth = 0
+  let quote: string | null = null
+  let lastComma = i
+  for (; i < n; i++) {
+    const ch = after[i]
+    if (quote) {
+      if (ch === "\\") { i++; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue }
+    if (ch === "(" || ch === "[" || ch === "{") { depth++; continue }
+    if (ch === ")" || ch === "]" || ch === "}") {
+      if (depth === 0) {
+        // The route call's own closing paren: the last argument is between lastComma and i.
+        const arg = after.slice(lastComma, i).trim()
+        return arg.length > 0 ? arg : null
+      }
+      depth--
+      continue
+    }
+    if (ch === "," && depth === 0) lastComma = i + 1
+  }
+  return null
+}
+
 function isRouteParameterLiteral(raw: string, language: string): boolean {
   if (!ROUTE_PARAM_FAMILIES.has(family(language))) return false
   if (!raw.includes("{")) return false
@@ -1681,11 +1726,20 @@ function deriveHttpContract(
     // an inline `function (req,res)` or arrow has no name → nearest/module symbol.
     if (fam === "javascript" || fam === "typescript") {
       const after = text.slice(matchIndex + matchText.length)
-      const m = /^\s*,\s*(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)?/.exec(after)
-      if (m && m[1]) {
-        const h = findHandler(fileId, m[1])
+      // A route can carry MIDDLEWARE before the handler: `app.get('/x', auth, handler)`.
+      // The first identifier after the path is then the middleware (`auth`), not the
+      // handler — the last argument is the handler (Express/koa/fastify convention and
+      // the one the registration's final callback uses). Read the call's argument list
+      // to its closing paren, split at TOP-LEVEL commas (an inline `(req,res)=>` inside
+      // an argument has its own parens/commas), and take the LAST argument.
+      const lastArg = lastRouteArgument(after)
+      const lastIdent = lastArg ? /^(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)$/.exec(lastArg.trim()) : null
+      if (lastIdent && lastIdent[1]) {
+        const h = findHandler(fileId, lastIdent[1])
         if (h) return h
       }
+      // An inline handler (`function (req,res){}` / `() => {}`) names nothing at the
+      // call site; fall back to the enclosing registration function, then the module.
       const enclosing = enclosingFunctionOf(fileId, text, matchIndex)
       if (enclosing) return enclosing
       return moduleSymbolOf(fileId)
