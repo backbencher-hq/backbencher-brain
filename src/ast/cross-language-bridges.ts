@@ -46,7 +46,7 @@
 // behind. That is the same repair discipline the parent module applies to the flag.
 // ─────────────────────────────────────────────────────────────────────────────
 import * as Log from "../tool/brain-log"
-import { readFileSync } from "node:fs"
+import { closeSync, openSync, readFileSync, readSync } from "node:fs"
 import { isNonCodeLanguage } from "./analysis-exclusions"
 
 const log = Log.create({ service: "cross-language-bridges" })
@@ -568,7 +568,7 @@ function deriveGeneratedCode(
     )
     .all(projectId) as Array<{ id: string; file_id: string; body: string }>
 
-  const markerByFile = new Map<string, { symbolId: string; hint: string | null; text: string }>()
+  const markerByFile = new Map<string, { symbolId: string | null; hint: string | null; text: string }>()
   for (const row of markerRows) {
     const body = String(row.body ?? "")
     for (const re of GENERATED_MARKERS) {
@@ -580,6 +580,49 @@ function deriveGeneratedCode(
       if (!markerByFile.has(row.file_id)) {
         markerByFile.set(row.file_id, { symbolId: row.id, hint, text: String(m[0]).slice(0, 160) })
       }
+      break
+    }
+  }
+  // JAVA-R-B-010 (review 2026-12-26): a generator banner is written at the TOP of the file,
+  // BEFORE the `package` line. The analyzer's symbol ranges start at the `class` line, so the
+  // banner is outside every `brain_symbol.source_text` and the symbol-body scan above finds
+  // NOTHING for a real protoc-generated Java file — the fix was inert on real output (probe:
+  // `User` range 4-6 while the banner is on lines 1-2). Read the file's own leading text for
+  // the marker; the edge still needs the named `source:` path to resolve to a project file.
+  const pathByIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  for (const f of files) {
+    if (markerByFile.has(f.id)) continue
+    // Scoped to Java (the lane this review covers; B-010's banner is a Java/protoc file
+    // layout). Opening every project file here would be O(files) I/O for other languages.
+    if ((f.language ?? "").toLowerCase() !== "java") continue
+    let abs = ""
+    try {
+      const r = pathByIdStmt.get(f.id) as { path?: string | null } | undefined
+      abs = r?.path ?? ""
+    } catch {
+      abs = ""
+    }
+    if (!abs) continue
+    // Bounded read: a banner lives in the first few lines, so never load a whole large
+    // authored file here. `readFileSync` + `slice` would read every file in the project.
+    let head = ""
+    try {
+      const fd = openSync(abs, "r")
+      try {
+        const buf = Buffer.alloc(4096)
+        const n = readSync(fd, buf, 0, buf.length, 0)
+        head = buf.subarray(0, n).toString("utf8")
+      } finally {
+        closeSync(fd)
+      }
+    } catch {
+      continue
+    }
+    for (const re of GENERATED_MARKERS) {
+      const m = re.exec(head)
+      if (!m) continue
+      const hint = (m[1] ?? "").trim() || null
+      markerByFile.set(f.id, { symbolId: null, hint, text: String(m[0]).slice(0, 160) })
       break
     }
   }

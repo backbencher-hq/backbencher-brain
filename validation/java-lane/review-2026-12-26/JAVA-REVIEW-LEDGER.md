@@ -52,7 +52,28 @@ Review-lane reports:
 | JAVA-R-B-012 | P2 | static-receiver | Hardcoded `android/` reactor split contradicts structural reactor model | `java-static-receiver-rebind.ts:48`, `java-static-cross-file-receiver.ts:76`; fixed to `javaReactorRoots` with legacy fallback | FIXED | e09235db3 |
 | JAVA-R-B-013 | P2 | static-receiver | Static-receiver rebinds update `target_symbol_id` without updating `is_cross_file` | both rebinds; fixed with derived CASE | FIXED | e09235db3 |
 | JAVA-R-B-014 | P2 | perf | `applyJavaExternalDeclaration` builds all-language key space + unused `projectPackages` per run | `java-external-declaration.ts:314-336` | FIXED | d68a66c19 — external-declaration key space scoped to Java symbols; unused package sweep dropped |
-| JAVA-R-B-015 | P2 | xlang-discovery | Java endpoint/model discovery only reachable from unwired `CrossLanguageIntelligence` | `cross-language-symbol-discovery.ts:116,224,2120`; `cross-language-intelligence.ts:854-862` | OPEN | — |
+| JAVA-R-B-015 | P2 | xlang-discovery | Java endpoint/model discovery only reachable from unwired `CrossLanguageIntelligence` | `cross-language-symbol-discovery.ts:116,224,2120`; `cross-language-intelligence.ts:854-862` | OPEN — **not safe to wire; 0 endpoints anyway** | — (probe 2026-12-26) |
+
+**B-015 evidence (probe `probe-discovery*.ts`, 2026-12-26).** Wiring the discovery half would
+deliver **nothing**, and cannot be done without touching the shared persister:
+1. `extractEndpointInfo` (`cross-language-symbol-discovery.ts:1598+`) matches each Java pattern
+   against the `pattern.source` string with `.includes(...)` — every Java pattern's source
+   (`@(Get|Post|Put|Delete|Patch)Mapping…`) fails those `.includes` tests, so all Java endpoint
+   matches return `null`. On a real Spring controller fixture discovery returns `[]`.
+2. `discoverJavaModels` never fires either: it tests `symbol.decorators?.some(/@Entity|@Table|@Embeddable/)`
+   but the analyzer stores `@javax.persistence.Entity` / `@javax.persistence.Table(...)` (fully
+   qualified), and `metadata.isRecord`/`hasGettersSetters` are never set. JPA fixture → `[]`.
+3. The store's Java endpoint/model knowledge is already written by the analyzer itself: `exports`
+   rows with `metadata.isApiEndpoint`/`route`/`httpMethod` (`real-java-analyzer.ts:1493-1501`),
+   `brain_symbol.api_contract_path` (`:1647`), `uses` `mapped_table`/`mapped_column` (`:1176`), and
+   the derived `http-contract` bridges. `CrossLanguageIntelligencePersister` would only re-label
+   existing symbols with synthetic `cross_lang_*` ids and free-text mechanisms, which the indexer's
+   cross-language phase explicitly refuses to let own the flag columns (`parallel-indexer.ts:99-155`).
+So the finding is real as a statement about reachability, but wiring is not the honest fix:
+the discovery function is inert for Java and the facts it would carry already reach the store under
+the analyzer's own evidence. Leaving OPEN with this blocker (owner decision: fix `extractEndpointInfo`'s
+`.includes` dispatch and the model predicates on the shared cross-language file, or delete the dead
+Java arms).
 | JAVA-R-B-016 | P3 | import-guard | Static-receiver / field-vs-method rebinds record no `bindingPolicy` | probe `store-probe.ts` | REJECTED | — | REJECTED (not a defect): a `bindingPolicy` on a BOUND row is contradiction by the store invariant — `clearPolicyOnBoundRows` (`binding-state-invariant.ts:117-138`) strips `bindingPolicy`/`reasonCode` from every row with `target_symbol_id IS NOT NULL`, and the full pass runs it after the Java rebinds (`parallel-indexer.ts:13959` vs `:14828`). Recording a policy on a rebind would be cleared on the same post pass, and a REBOUND row is bound by definition. The field-vs-method pass is also idempotent by construction (its population requires a PROPERTY target, which a rebound row no longer has). The static-receiver/ cross-file rebinds may write the bound- policy for audit before the normaliser clears it; no wrong edge and no re-processing hazard was shown. |
 | JAVA-R-B-017 | P3 | external-declaration | `LIKE '%.java:%'` is case-insensitive in SQLite (`.JAVA` file-level rows also promoted) | `java-external-declaration.ts:413` | FIXED |  — exact-case `.java` suffix test replaces case-insensitive LIKE |
 | JAVA-R-B-018 | P3 | xlang-bridge | `deriveHttpContract` inner `defs` duplicates Java route definitions across symbol/file-text arms (class vs module target) | `cross-language-bridges.ts:1698-1773` | FIXED | dd1cac190 — JVM Spring routes handled once by the composed pass (no duplicate class/module target) |
@@ -99,7 +120,7 @@ _Review and fix phases complete. All P0/P1 findings fixed; 4 P2/P3 remain OPEN a
 | JAVA-R-A-016 | fixtures | add a Java fixture for anonymous `this`/`super` owner (A-001/A-002), `this::`/`super::`, `synchronized`, `finally`, text blocks |
 | JAVA-R-A-017 | fixtures | add a fixture pinning pattern-variable receiver typing (A-006) and `this.field` shadowing (A-003) |
 | JAVA-R-A-018 | symbols | `exports` route/config/column sources use `Owner.method(sig)` (`localOwnerPrefix`, :1366/1488/1520) — unresolvable source; changing it may break `fq-api-endpoint`/`fq-jpa-entity` fixtures |
-| JAVA-R-B-015 | xlang-discovery | Java endpoint/model discovery lives only in the unwired `CrossLanguageIntelligence`; wiring that module is a shared-pipeline decision |
+| JAVA-R-B-015 | xlang-discovery | Java endpoint/model discovery lives only in the unwired `CrossLanguageIntelligence`; BLOCKED: the Java arms of `extractEndpointInfo` never match (`.includes` dispatch on `pattern.source`), `discoverJavaModels`'s decorator/`isRecord` predicates never match the analyzer's fully-qualified decorators, and the facts already reach the store via the analyzer's own `exports`/`api_contract_path`/`mapped_table` rows and the derived `http-contract` bridges |
 | JAVA-R-B-016 | import-guard | static-receiver / field-vs-method rebinds record no `bindingPolicy` (P3; deliberately left so a later pass can still see the row) |
 
 ## Final fix log

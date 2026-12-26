@@ -28,6 +28,7 @@ function mkdb() {
       owner_symbol_id TEXT, qualified_name TEXT, super_types TEXT, source_text TEXT, line_start INTEGER, line_end INTEGER);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER,
+      is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT,
       target_external TEXT, metadata TEXT);
     CREATE TABLE brain_import(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, import_path TEXT);
   `)
@@ -82,14 +83,20 @@ let failures = 0
   const out = fvm.applyJavaFieldVsMethodRebind(db as any, P)
   check("field-vs-method rebinds ambiguous-owner call to the method", { rebound: 1, refusedOverload: 0 }, { rebound: out.rebound, refusedOverload: out.refusedOverload })
   check("field-vs-method rebind target", method, tgtOf(db, rid))
-  check("field-vs-method rebind writes NO bindingPolicy (by design, line 106)",
+  // JAVA-R-B-016 (review 2026-12-26): REJECTED, not a defect. `bindingPolicy` on a BOUND row
+  // is contradiction by the store invariant (`clearPolicyOnBoundRows` strips it); the rebind
+  // is idempotent by construction because its population requires a PROPERTY target, which a
+  // rebound row no longer has (this arm's target is now the METHOD).
+  check("field-vs-method rebind writes NO bindingPolicy (bound rows may not carry one)",
     true, mdOf(db, rid).bindingPolicy === undefined)
 
-  // Now: the rebound row is STILL eligible for a later java static-receiver pass
-  // because that pass requires bindingPolicy IS NULL and reads javaCallExpression.
+  // A later java static-receiver pass may still count the row in its scanned population
+  // (`bindingPolicy IS NULL`), but it cannot re-act: the target is already a method owned
+  // by its receiver type, so `alreadyCorrect` — no wrong edge.
   db.prepare("UPDATE brain_relationship SET metadata = json_set(metadata,'$.javaCallExpression','A.delegate') WHERE id = ?").run(rid)
   const out2 = staticRebind.applyJavaStaticReceiverRebind(db as any, P)
-  check("static-receiver sees the field-vs-method rebound row (scanned)", 1, out2.scanned)
+  check("static-receiver re-scans but does not rebind the field-vs-method row",
+    { scanned: 1, bound: 0, refusedOverloads: 0 }, { scanned: out2.scanned, bound: out2.bound, refusedOverloads: out2.refusedOverloads })
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
