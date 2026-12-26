@@ -2693,7 +2693,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (let i = 0; i < parent.namedChildCount; i++) {
         const c = parent.namedChild(i)
         if (!c || c.type !== "decorator") continue
-        const leaf = this.decoratorName(c)
+        const leaf = this.decoratorLeafName(c)
         if (leaf === "overload" || leaf === "property" || leaf === "setter" || leaf === "getter" || leaf === "deleter") return true
         if (stripLeadingAt(c.text).trim().startsWith(`${name}.`)) return true
       }
@@ -7193,9 +7193,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           const name = this.decoratorName(c)
           if (name) {
             out.push(name)
-            if (name === "dataclass") ctx.patterns["Dataclasses"] = true
-            if (name === "staticmethod" || name === "classmethod") ctx.patterns["Static/Class Methods"] = true
-            if (name === "property") ctx.patterns["Properties (Getters/Setters)"] = true
+            const leaf = this.decoratorLeafName(c)
+            if (leaf === "dataclass") ctx.patterns["Dataclasses"] = true
+            if (leaf === "staticmethod" || leaf === "classmethod") ctx.patterns["Static/Class Methods"] = true
+            if (leaf === "property") ctx.patterns["Properties (Getters/Setters)"] = true
           }
         }
       }
@@ -7203,20 +7204,25 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     return out
   }
 
+  /**
+   * THE WRITTEN DECORATOR NAME — the SAME spelling the `decorates` edge target carries, so the
+   * symbol payload and the graph row cannot disagree (`@functools.wraps` is `functools.wraps` in
+   * both; `@app.route("/x")` is `app.route`). The payload used to be the LEAF (`functools.wraps`
+   * -> `wraps`), which is the wrong route for any consumer that wants to reach the dependency, and
+   * it disagreed with the edge this lane emits four lines away. Decorator arguments are stripped
+   * by `decoratorReferenceTarget` (a call's name is its function; a subscript's is its value).
+   */
   private decoratorName(decorator: Node): string | undefined {
-    // decorator: "@" + (call | identifier | attribute | subscript)
-    const inner = decorator.namedChild(0)
-    if (!inner) return undefined
-    if (inner.type === "call") {
-      const fn = inner.namedChild(0)
-      return fn ? this.callLeafName(fn) : undefined
-    }
-    if (inner.type === "identifier") return inner.text
-    if (inner.type === "attribute") {
-      const last = inner.namedChild(inner.namedChildCount - 1)
-      return last ? last.text : undefined
-    }
-    return inner.text.split(".")[0].split("(")[0]
+    return this.decoratorReferenceTarget(decorator)?.target
+  }
+
+  /** The LEAF of a decorator's written name (`functools.wraps` -> `wraps`), for the internal
+   *  pattern/declaration-chain classifiers that compare against bare marker words. */
+  private decoratorLeafName(decorator: Node): string | undefined {
+    const target = this.decoratorName(decorator)
+    if (!target) return undefined
+    const cut = target.lastIndexOf(".")
+    return cut >= 0 ? target.slice(cut + 1) : target
   }
 
   /**
