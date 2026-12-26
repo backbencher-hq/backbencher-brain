@@ -2161,15 +2161,28 @@ export namespace CrossLanguageSymbolDiscovery {
     }
 
     private isJavaDataModel(symbol: ASTEngine.UniversalSymbol): boolean {
-      // Java data model patterns
+      // JAVA-R-B-015 (review 2026-12-26): the predicates must read the shapes the Java
+      // analyzer ACTUALLY stores. It writes fully-qualified annotations
+      // (`@jakarta.persistence.Entity`, `@javax.persistence.Table(...)`) and marks a record
+      // with `metadata.nodeType === "record_declaration"` (kind stays Class), never
+      // `metadata.isRecord`/`hasGettersSetters`. The old `/@Entity|@Table|@Embeddable/`
+      // never matched `@jakarta...Entity` and the record arm never fired — a JPA fixture
+      // discovered [].
+      const nodeType = String((symbol.metadata as any)?.nodeType ?? "")
+      const decorators = symbol.decorators ?? []
+      const isEntityAnnotated = decorators.some((d) => {
+        const short = String(d).replace(/^@/, "").split("(")[0]!.trim().split(".").pop() ?? ""
+        return short === "Entity" || short === "Table" || short === "Embeddable" ||
+          /@(?:jakarta|javax)\.persistence\.(?:Entity|Table|Embeddable)/.test(String(d))
+      })
+      const isRecord = nodeType === "record_declaration" || symbol.metadata?.isRecord === true
       return (
         ((symbol.kind === ASTEngine.SymbolKind.Class || symbol.kind === ASTEngine.SymbolKind.Enum) &&
-          // JPA Entities
-          (symbol.decorators?.some((d) => /@Entity|@Table|@Embeddable/.test(d)) ||
+          (isEntityAnnotated ||
             // Data classes with getters/setters
             symbol.metadata?.hasGettersSetters ||
             // Records (Java 14+)
-            symbol.metadata?.isRecord ||
+            isRecord ||
             // DTOs and value objects
             /DTO|Model|Entity|Data|Record|Value/.test(symbol.name))) ||
         (symbol.kind === ASTEngine.SymbolKind.Interface && /Model|Entity|DTO/.test(symbol.name))
