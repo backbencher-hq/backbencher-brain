@@ -16214,18 +16214,6 @@ export async function runBoundedPostProcessing(
   if (touchedFileIds.length > 0) {
     try {
       applyP02PackageScopedBinding(rawDb as any, projectId)
-      // PY-R-007 on the bounded path: a refreshed file's qualified base rows are resolved by the
-      // scoped name arms and re-bound to a local namesake exactly as on a full pass. Runs before
-      // the P02 gates so the gate sees the withdrawn row rather than a binding it would accept.
-      try {
-        const bQualRoot = deriveProjectRoot(rawDb as any, projectId)
-        const bQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, bQualRoot ? { corpusRoot: bQualRoot } : {})
-        if (bQual.withdrawn > 0) {
-          _log.log(`  bounded: python qualified-base withdrew ${bQual.withdrawn} of ${bQual.scanned}`)
-        }
-      } catch (bQualErr: any) {
-        log.warn("bounded python qualified-base refusal failed", { error: bQualErr?.message })
-      }
       const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
       if (boundedGateStats.unbound > 0) {
         _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
@@ -16268,6 +16256,79 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       log.warn("bounded analyzer-asserted external declaration failed", { error: e?.message })
     }
+  }
+  // ── PY-B-002: THE RELATIONSHIP GUARDS RUN ON THE BOUNDED PATH TOO ────────────────────────────
+  //
+  // `runPostProcessing` runs r1 scoping, the Python receiver-root and qualified-base refusals, the
+  // member-call name-only downgrade and the bound-row policy normalisation after resolution; the
+  // `--changed` / refresh path ran NONE of them. A refreshed file therefore re-stored
+  // `r1-qualified-name` / `r2-bare-name` / receiver-root rows the full pass withdraws or
+  // downgrades, so the store's honesty depended on which run had written the last row — measured
+  // on a two-file probe: full index stores `d.get` as `name-only`, a `--changed` refresh of the
+  // caller re-stores it as `r2-bare-name`.
+  //
+  // The guards are the same functions, not copies, and they are idempotent: each acts only on rows
+  // whose stored evidence contradicts the rule, so re-running them over untouched files can only
+  // repair a row that was already wrong, never move a correct one. That is the property that makes
+  // a project-wide guard safe here where the bounded path's scoped arms (`resolveNameTargets`
+  // et al.) are not — those bind NULL targets and must stay scoped. This mirrors the full pass's
+  // own order (resolution -> gates -> refusals -> refusals on the written evidence -> name-only ->
+  // bound-row normalisation), with the already-scoped owner channel and P02 gates above.
+  try {
+    const r1Bounded = applyR1ScopingRefusal(rawDb as any, projectId)
+    if (r1Bounded.withdrawn > 0 || r1Bounded.rebound > 0) {
+      _log.log(
+        `  bounded: r1 scoping withdrew ${r1Bounded.withdrawn}, rebound ${r1Bounded.rebound}, of ${r1Bounded.scanned} unscoped bare-leaf bindings`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded r1 scoping refusal failed", { error: e?.message })
+  }
+  try {
+    const pyRootB = deriveProjectRoot(rawDb as any, projectId)
+    const pyRecvB = applyPythonReceiverRootRefusal(rawDb as any, projectId, pyRootB ? { corpusRoot: pyRootB } : {})
+    if (pyRecvB.withdrawn > 0) {
+      _log.log(
+        `  bounded: python receiver-root withdrew ${pyRecvB.withdrawn} of ${pyRecvB.scanned} ` +
+          `(type-mismatch ${pyRecvB.withdrawnTypeMismatch}, no-class-owner ${pyRecvB.withdrawnNoClassOwner}, ` +
+          `unknown-receiver ${pyRecvB.withdrawnUnknownReceiver}; kept ${pyRecvB.kept})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded python receiver-root refusal failed", { error: e?.message })
+  }
+  try {
+    const pyRootQ = deriveProjectRoot(rawDb as any, projectId)
+    const pyQualB = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyRootQ ? { corpusRoot: pyRootQ } : {})
+    if (pyQualB.withdrawn > 0) {
+      _log.log(
+        `  bounded: python qualified-base withdrew ${pyQualB.withdrawn} of ${pyQualB.scanned} ` +
+          `(kept ${pyQualB.kept}, unresolved ${pyQualB.skippedUnresolved})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded python qualified-base refusal failed", { error: e?.message })
+  }
+  try {
+    const nameOnlyB = applyMemberCallNameOnlyRefusal(rawDb as any, projectId, ["java", "python"])
+    if (nameOnlyB.downgraded > 0) {
+      _log.log(
+        `  bounded: member-call name-only downgrade ${nameOnlyB.downgraded} of ${nameOnlyB.scanned} ` +
+          `(proven ${nameOnlyB.skippedProven}, no receiver ${nameOnlyB.skippedNoReceiver})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded member-call name-only refusal failed", { error: e?.message })
+  }
+  try {
+    const polB = clearPolicyOnBoundRows(rawDb as any, projectId)
+    if (polB.cleared > 0) {
+      _log.log(`  bounded: disposition policy on bound rows cleared ${polB.cleared} of ${polB.contradictory}`)
+    }
+    const wdB = clearStaleWithdrawalOnBoundRows(rawDb as any, projectId)
+    if (wdB.cleared > 0) _log.log(`  bounded: stale withdrawal on bound rows cleared ${wdB.cleared}`)
+  } catch (e: any) {
+    log.warn("bounded bound-row policy normalisation failed", { error: e?.message })
   }
 
   // 4. gravity — scoped to touched symbols + changed in-degree targets
