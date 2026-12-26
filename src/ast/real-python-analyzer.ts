@@ -4313,7 +4313,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // has never read, which is the distinction the guess below turns on.
     const declaredClasses = new Set<string>()
     for (const s of ctx.symbols) {
-      if (s.kind === ASTEngine.SymbolKind.Class && s.name) declaredClasses.add(s.name)
+      // REVIEW 2026-12-26 (PY-R-011): an ENUM declared in this file is a class this
+      // analyzer HAS read. The set held only SymbolKind.Class, so `class Sub(MyEnum)`
+      // with an in-file `class MyEnum(Enum)` fell into the "base never read" tier and
+      // published a 0.5 first-parent-guess override for a method the enum does not
+      // declare — a guess about a body the file fully read. Declared means declared.
+      if ((s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Enum) && s.name) {
+        declaredClasses.add(s.name)
+      }
     }
     // PERL-MR15. This read `(ctx as any)._overrideCompanion`, a channel nothing
     // populates: the engine puts the companion on `AnalyzeContext.overrideCompanion`
