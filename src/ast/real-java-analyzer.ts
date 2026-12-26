@@ -5453,14 +5453,20 @@ currentPackage,
     }
     coveringMethods.sort((a, b) => b.start - a.start)
     for (const methodScope of coveringMethods) {
+      // JAVA-R-A-011 (review 2026-12-26): scan the per-name declaration LIST (sibling-block
+      // locals + pattern variables) newest-first so an innermost shadowing local wins. A
+      // PARAMETER lives in `members` and not in `memberList`, so the fallback below keeps
+      // every param/local pair the single-slot map resolved before.
+      let matchedListName = false
       if (methodScope.memberList) {
-        // scan newest declaration first so an innermost shadowing local wins
         for (let i = methodScope.memberList.length - 1; i >= 0; i--) {
           const hit = methodScope.memberList[i]
-          if (hit.name === name && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
+          if (hit.name !== name) continue
+          matchedListName = true
+          if (hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
         }
-        continue
       }
+      if (matchedListName) continue
       const hit = methodScope.members.get(name)
       if (hit && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
     }
