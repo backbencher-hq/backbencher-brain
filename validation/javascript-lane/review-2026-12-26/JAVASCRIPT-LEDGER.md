@@ -55,4 +55,5 @@ Baseline (2026-12-26): `bun run script/m14/run-fixtures.ts --lang javascript` �
 4. **JA-B05 (handler half)** — `handlerForMatch` takes the LAST argument of a JS/TS route registration (walks balanced parens, top-level comma split); added `lastRouteArgument`; routes fixture extended with middleware-chain case → 13/13. (494fd9817)
 
 ## Pre-existing gate failures (not caused by this review)
-`script/m14/verify-js-binding-resolution.ts` base commit: 43/46 pass, 3 failing (B6 decoy export, B7 brain_import local names read NULL, B16 export * as ns binding) — identical on base 96cae558a; recorded here so the lane knows.
+`script/m14/verify-js-binding-resolution.ts` base commit: 43/46 pass, 3 failing (B6 decoy export, B7 brain_import local names read NULL, B16 export * as ns binding) — identical on base 96cae558a; with my B18 added the gate is 44/47 (same 3 failures).
+`script/m14/verify-js-import-seam.ts`: 1 of 8 pass, 7 failing (imports edge spelling and brain_import imported_name read NULL in this environment) — identical on base 96cae558a. `script/m14/verify-js-source-attribution.ts`: 12/12 PASS. `script/m14/verify-js-census.ts`: PASS.
