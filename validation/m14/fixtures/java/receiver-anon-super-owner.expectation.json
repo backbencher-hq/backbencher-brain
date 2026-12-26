@@ -1,0 +1,55 @@
+{
+  "fixtureId": "java/receiver-anon-super-owner",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 15.11.1: super.m() in an anonymous class body invokes the anonymous class's own superclass). The expectation spells the fixed emission from the probe: owner Base / ownerEvidence super. The source was written before the probe run; only the line numbers and metadata spelling were recorded from it.",
+  "rationale": "Pins JAVA-R-A-001: `super.m()` inside an anonymous class body must be owned by the anonymous type's OWN superclass (`Base`), never by the superclass of the enclosing named class (`OuterSuper`). The old analyzer resolved through the enclosing named type scope and emitted owner OuterSuper; that wrong shape is forbidden.",
+  "expectSymbols": [
+    { "name": "Base", "kind": "class" },
+    { "name": "OuterSuper", "kind": "class" },
+    { "name": "Other", "kind": "class" },
+    { "name": "anonymous_Base", "kind": "class", "ownerName": "make" },
+    { "name": "run", "kind": "method", "ownerName": "anonymous_Base" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "go",
+      "meta.owner": "Base",
+      "meta.ownerEvidence": "super",
+      "confidenceMin": 0.7,
+      "line_number": 15,
+      "comment": "super.go() in the anonymous body is an override dispatch on the anonymous type's own superclass Base"
+    },
+    {
+      "type": "extends",
+      "source": "Other",
+      "target": "OuterSuper",
+      "line_number": 11
+    },
+    {
+      "type": "contains",
+      "source": "make",
+      "target": "anonymous_Base",
+      "line_number": 13
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "go",
+      "meta.owner": "OuterSuper",
+      "comment": "A-001 regression: the enclosing named class's parent must never be the anonymous super() owner"
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "go",
+      "meta.ownerEvidence": "super",
+      "meta.owner": "OuterSuper",
+      "comment": "A-001 regression, ownerEvidence side"
+    }
+  ]
+}

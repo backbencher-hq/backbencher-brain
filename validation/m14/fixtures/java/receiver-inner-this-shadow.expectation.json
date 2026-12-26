@@ -1,0 +1,52 @@
+{
+  "fixtureId": "java/receiver-inner-this-shadow",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 15.8.3/6.4.1: lexically innermost field declaration shadows the outer one). The expectation spells the fixed emission from the probe: owner Bar / ownerEvidence field. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-003: `this.x.act()` inside an inner class resolves the field against the INNERMOST enclosing type. Inner.x is `Bar` and shadows Outer.x (`Foo`); the old analyzer iterated type scopes outer-first and attributed the call to Foo. The inner field's type must win, and both the wrong call owner and the wrong field read owner are forbidden.",
+  "expectSymbols": [
+    { "name": "Outer", "kind": "class" },
+    { "name": "Inner", "kind": "class", "ownerName": "Outer" },
+    { "name": "x", "kind": "property", "ownerName": "Outer" },
+    { "name": "x", "kind": "property", "ownerName": "Inner" },
+    { "name": "Foo", "kind": "class" },
+    { "name": "Bar", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "meta.owner": "Bar",
+      "meta.ownerEvidence": "field",
+      "confidenceMin": 0.7,
+      "line_number": 18,
+      "comment": "this.x resolves to Inner.x (Bar), the innermost field declaration"
+    },
+    {
+      "type": "uses",
+      "source": "m",
+      "target": "x",
+      "meta.owner": "Inner",
+      "meta.ownerEvidence": "this",
+      "line_number": 18,
+      "comment": "the field read's declaring type is likewise Inner, not Outer"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "meta.owner": "Foo",
+      "comment": "A-003 regression: the outer class's field type must not win this shadowed this.x"
+    },
+    {
+      "type": "uses",
+      "source": "m",
+      "target": "x",
+      "meta.owner": "Outer",
+      "comment": "A-003 regression on the read side: outer field must not win"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "fixtureId": "java/receiver-anon-arg-attribution",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 15.9.5: constructor arguments are evaluated in the enclosing expression's context, before the anonymous class body exists). The expectation spells the fixed emission from the probe: calls m -> helper. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-005: a call in the ARGUMENT LIST of an anonymous-class creation (`new Sink(helper()) { }`) is attributed to the enclosing method `m`, never to the anonymous type `anonymous_Sink`. The old analyzer pushed the anonymous scope before walking the argument list and sourced the call at `anonymous_Sink`; that wrong shape is forbidden.",
+  "expectSymbols": [
+    { "name": "Sink", "kind": "class" },
+    { "name": "A", "kind": "class" },
+    { "name": "helper", "kind": "method", "ownerName": "A" },
+    { "name": "m", "kind": "method", "ownerName": "A" },
+    { "name": "anonymous_Sink", "kind": "class", "ownerName": "m" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "helper",
+      "meta.owner": "A",
+      "meta.ownerEvidence": "this",
+      "confidenceMin": 0.7,
+      "line_number": 13,
+      "comment": "the argument helper() is evaluated in m, so its source and implicit-this owner are the enclosing method/type"
+    },
+    {
+      "type": "contains",
+      "source": "m",
+      "target": "anonymous_Sink",
+      "line_number": 13
+    },
+    {
+      "type": "instantiates",
+      "source": "m",
+      "target": "Sink",
+      "line_number": 13
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "anonymous_Sink",
+      "target": "helper",
+      "comment": "A-005 regression: an argument-list call must never be sourced at the anonymous type"
+    },
+    {
+      "type": "calls",
+      "sourceEndsWith": "anonymous_Sink",
+      "target": "helper",
+      "comment": "A-005 regression, suffix form of the anonymous source"
+    }
+  ]
+}
