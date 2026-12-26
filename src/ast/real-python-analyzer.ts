@@ -3588,7 +3588,17 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // The second branch needs no new policy: it is the branch every lowercase callee
     // already took, and a bare `Name(...)` is a call syntactically whatever its
     // capitalisation says about intent.
-    if (isUppercase && ctx.declaredTypes.has(targetName)) {
+    //
+    // REVIEW 2026-12-26 (PY-R-009): A DOTTED CALLEE IS NOT A CONSTRUCTOR OF THE IN-FILE
+    // CLASS THAT SHARES ITS LEAF. `obj.Widget()` names a member of `obj` (a method, a
+    // factory) and never names the class `Widget` declared in this file; `json.Encoder()`
+    // is the same shape against an imported module. The test below compared only the
+    // LEAF against `declaredTypes`, so all of those published an `instantiates` claiming
+    // `in-file-class-constructor` with the wrong `qualified` — a fabricated instantiation
+    // of a class the call does not construct. A constructor is written BARE (`Widget(...)`),
+    // so only a callee with NO receiver can carry the claim; everything dotted is a call.
+    const isBareCallee = !fullCallee.includes(".")
+    if (isUppercase && isBareCallee && ctx.declaredTypes.has(targetName)) {
       // O(1): declaredTypes holds exactly the in-file class/enum names.
       this.pushRel(ctx, caller, targetName, ASTEngine.RelationshipType.Instantiates, 0.9, {
         pythonSpecific: true,
@@ -3725,6 +3735,49 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * Sources: the enclosing function (method scope), never `global`.
    * Pure AST — parents come from tree-sitter, never source text.
    */
+  /**
+   * REVIEW 2026-12-26 (PY-R-010): IS THIS ATTRIBUTE NODE A STORE TARGET THE EXISTING
+   * GATES MISS?
+   *
+   * The member-read walk's existing gates cover a DIRECT assignment LHS and one
+   * enclosing assignment level, so these real Python store targets all leaked `uses`
+   * member-read edges for a name the code WRITES, not reads:
+   *   - `self.a, self.b = 1, 2`   (target inside a `pattern_list`)
+   *   - `del self.d`              (`delete_statement`)
+   *   - `for self.e in xs:`       (`for_statement` target)
+   *   - `with x as self.w:`       (`as_pattern_target`)
+   *   - `(self.w := 1)`           (`named_expression`)
+   * The rule the lane's own contract already states ("assignment LHS is a WRITE, not a
+   * read") is a grammar-position fact, so this reads the position by climbing the
+   * pattern wrappers the grammar puts around a target. It stays NARROW: nested attribute
+   * targets (`self.a` in `self.a.b = 1`), subscript targets (`self.x[0] = 1`) and
+   * augmented assignments are unchanged, matching the derivation in
+   * `script/m14/oracles/python-truth.ts` (paired edit).
+   */
+  private isNonReadMemberTarget(n: Node): boolean {
+    const covers = (outer: Node | null | undefined, inner: Node): boolean =>
+      !!outer && outer.startIndex <= inner.startIndex && outer.endIndex >= inner.endIndex
+    let cur: Node = n
+    let p: Node | null = n.parent
+    let guard = 0
+    while (p && guard++ < 24) {
+      const t = p.type
+      if (t === "assignment" || t === "augmented_assignment") {
+        // tuple/pattern assignment LHS: `self.a, self.b = ...`
+        return covers(p.namedChild(0), cur) && cur.type !== "attribute"
+      }
+      if (t === "delete_statement" || t === "as_pattern_target" || t === "named_expression") return true
+      if (t === "for_statement" || t === "for_in_clause") return covers(p.namedChild(0), cur)
+      if (t === "pattern_list" || t === "list_pattern" || t === "tuple_pattern" || t === "parenthesized_expression") {
+        cur = p
+        p = p.parent
+        continue
+      }
+      return false
+    }
+    return false
+  }
+
   private extractMemberUses(rootNode: Node, ctx: PythonContext, phantoms: Set<string>): void {
     // PERF. The grandparent is CARRIED, not re-read. These five gates need it, and reading it as
     // `parent.parent` costs one wrapper allocation per attribute node — and this file's own
@@ -3784,7 +3837,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           const gpIsCall = gp?.type === "call"
           const gpFn = gpIsCall ? gp!.namedChild(0) : undefined
           const isReceiverOfCall = gpIsCall && !!gpFn && gpFn.type === "attribute" && gpFn.startIndex === n.startIndex && gpFn.endIndex === n.endIndex
-          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall) {
+          const isNonReadTarget = this.isNonReadMemberTarget(n)
+          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall && !isNonReadTarget) {
             // PY-23 (R7), the same defect as the `contains` fix above and the same
             // construct: `SafeUUID.unknown` in CPython's `uuid.py` is a member read whose
             // LEAF is `unknown`, publishing `uses __init__ -> unknown`. Six such edges

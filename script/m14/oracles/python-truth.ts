@@ -158,6 +158,20 @@ function calleeNames(fn: any): string[] {
   return one ? [one] : []
 }
 
+/**
+ * REVIEW 2026-12-26 (PY-R-009), paired with the analyzer: a DOTTED callee is not a
+ * constructor of the in-file class that shares its leaf. `obj.Widget()` and
+ * `json.Encoder()` name a member of a receiver, never a class declaration; a
+ * constructor is written BARE (`Widget(...)`). The analyzer's `instantiates` test now
+ * requires the bare shape, so the derivation must apply the same condition or one
+ * correct analyzer edge reads as MISSING/UNEXPLAINED. Grouping is transparent here too.
+ */
+function isBareCallee(fn: any): boolean {
+  let n = fn
+  while (n && n.type === "parenthesized_expression") n = n.namedChild(0)
+  return !!n && n.type === "identifier"
+}
+
 function calleeName(fn: any): string {
   if (!fn) return ""
   if (fn.type === "identifier") return fn.text
@@ -1086,7 +1100,24 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const isCallFn = parent.type === "call" && covers(parent.namedChild(0), n)
           const gpFn = gp?.type === "call" ? gp.namedChild(0) : undefined
           const isReceiverOfCall = !!gpFn && gpFn.type === "attribute" && covers(gpFn, n)
-          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall) {
+          // REVIEW 2026-12-26 (PY-R-010), paired with the analyzer: the store-target
+          // shapes the two gates above miss (`self.a, self.b = ...`, `del self.d`,
+          // `for self.e in xs`, `with x as self.w`, walrus) are writes, not reads.
+          const isNonReadTarget = (() => {
+            let cur: any = n
+            let p: any = n.parent
+            let g = 0
+            while (p && g++ < 24) {
+              const t = p.type
+              if (t === "assignment" || t === "augmented_assignment") return covers(p.namedChild(0), cur) && cur.type !== "attribute"
+              if (t === "delete_statement" || t === "as_pattern_target" || t === "named_expression") return true
+              if (t === "for_statement" || t === "for_in_clause") return covers(p.namedChild(0), cur)
+              if (t === "pattern_list" || t === "list_pattern" || t === "tuple_pattern" || t === "parenthesized_expression") { cur = p; p = p.parent; continue }
+              return false
+            }
+            return false
+          })()
+          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall && !isNonReadTarget) {
             // THE SAME RESERVED-ENDPOINT RULE `contains` USES (R7), on the READ route: the
             // analyzer publishes `SafeUUID.unknown` when the receiver is a type THIS FILE declares
             // and the bare spelling otherwise, so the derivation must qualify on exactly that
@@ -1470,7 +1501,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           //     claiming an instantiation of a class outside the file is a fabrication,
           //     which is why `TypeVar(...)` and `Exception(...)` are calls.
           // The convention is a convention, and this is the line that makes it one.
-          if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+          if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
             add("instantiates", scope, leaf, calleeLine)
           else
             add("calls", scope, leaf, calleeLine)
@@ -1600,7 +1631,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const fn = m.childForFieldName("function")
           for (const leaf of calleeNames(fn)) {
             if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
-            if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+            if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
               add("instantiates", cls, leaf, m.startPosition.row + 1)
             else add("calls", cls, leaf, m.startPosition.row + 1)
           }
@@ -1821,7 +1852,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       const fn = n.childForFieldName("function")
       for (const leaf of calleeNames(fn)) {
         if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
-        if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+        if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
           add("instantiates", cls, leaf, n.startPosition.row + 1)
         else
           add("calls", cls, leaf, n.startPosition.row + 1)
