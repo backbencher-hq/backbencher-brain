@@ -1,0 +1,46 @@
+{
+  "fixtureId": "typescript/static-private-receiver",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-005). Read off the run after the fix. Forbid rows: the pre-fix unresolved marker on `Counter.#x`, and an owner claimed for a member the class does not declare.",
+  "rationale": "A static `#private` member accessed on the class receiver (`Counter.#x`) is a declared member of that class, but the class-static receiver proof admitted only public property-node spellings, so the row carried `typescriptUnresolvedReceiver` with no owner although the instance form `this.#x` already resolves. Contract: `Counter.#x` and `Counter.#bump()` carry owner `Counter`, evidence `class-static`, no marker; an undeclared member stays ownerless.",
+  "expectSymbols": [
+    { "name": "Counter", "kind": "class" },
+    { "name": "#x", "kind": "property" },
+    { "name": "#bump", "kind": "method" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "read",
+      "target": "#x",
+      "meta.owner": "Counter",
+      "meta.ownerEvidence": "class-static",
+      "note": "THE PIN: a static private field read carries the class-static owner"
+    },
+    {
+      "type": "calls",
+      "from": "call",
+      "target": "#bump",
+      "meta.owner": "Counter",
+      "meta.ownerEvidence": "class-static",
+      "note": "THE PIN: a static private method call carries the class-static owner"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "read",
+      "target": "#x",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the resolved static-private read still marked unresolved"
+    },
+    {
+      "type": "uses",
+      "from": "unknown",
+      "target": "zzz",
+      "meta.owner": "Counter",
+      "note": "THE PROOF BOUND: an undeclared member names no owner"
+    }
+  ]
+}

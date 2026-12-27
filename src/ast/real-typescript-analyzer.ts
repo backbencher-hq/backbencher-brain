@@ -10086,7 +10086,13 @@ class TypeScriptAnalysisRunner {
           callee.namedChild(callee.namedChildCount - 1)
         if (
           prop &&
-          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          (prop.type === "property_identifier" ||
+            prop.type === "identifier" ||
+            // A STATIC `#private` FIELD (`A.#x`) is a declared member too (TS-A3-005, round 3):
+            // its symbol keeps the `#` spelling, so the property node is a
+            // `private_property_identifier`; admitting only the public spellings made `A.#x`
+            // carry `typescriptUnresolvedReceiver` although the class declares `#x`.
+            prop.type === "private_property_identifier") &&
           members.has(prop.text)
         ) {
           return { type: object.text, evidence: "class-static" }
