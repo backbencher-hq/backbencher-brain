@@ -4267,8 +4267,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `&`/`mut ` from its text leaves exactly that), so the only shape
           // that can reach the absence path is a `parameter` with no pattern:
           // an ERROR-recovered heading, which is skipped rather than named.
-          const name = pName ? pName.text.replace("&", "").replace("mut ", "").trim() : ""
-          if (name) params.push({ name, type: pType ? pType.text : "any" })
+          const typeText = pType ? pType.text : "any"
+          // Review 2026-12-26 (RUST-A-12): a DESTRUCTURING parameter (`fn f((a, b): (u32, u32))`,
+          // `Foo(a, b): Foo`, `S { a, b }: S`) has no single name — the old code published the WHOLE
+          // pattern text as a parameter name (`"(a, b)"`) and kept `_` as a name. Split the pattern
+          // into its own bound identifiers, one parameter row each; `_` names nothing.
+          if (pName && pName.type !== "identifier" && pName.type !== "self" && pName.type !== "self_parameter") {
+            for (const id of this.patternIdentifiers(pName)) {
+              if (id && id !== "_") params.push({ name: id, type: typeText })
+            }
+          } else {
+            const name = pName ? pName.text.replace("&", "").replace("mut ", "").trim() : ""
+            if (name && name !== "_") params.push({ name, type: typeText })
+          }
         }
       }
       if (params.length > 0) symbol.parameters = params
@@ -5078,7 +5089,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         continue
       }
       if (n.type === "scoped_identifier" || n.type === "path") continue
-      for (let i = 0; i < n.namedChildCount; i++) {
+      // Review 2026-12-26 (RUST-A-12): a tuple-struct pattern's head (`Foo` in `Foo(a, b)`) is the
+      // CONSTRUCTOR, not a binding — the old walk pushed it as a parameter name beside the real
+      // bindings (`[Foo, a, b]`). Its children are the bindings; skip the constructor node.
+      if (n.type === "tuple_struct_pattern") {
+        // The FIRST named child is the constructor path (`Foo`); every later child is a
+        // binding pattern. Skip only the head.
+        for (let i = n.namedChildCount - 1; i >= 1; i--) {
+          const c = n.namedChild(i)
+          if (c) stack.push(c)
+        }
+        continue
+      }
+      // Walk in reverse so the bindings come out in source order (a stack is LIFO).
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
         if (c) stack.push(c)
       }
