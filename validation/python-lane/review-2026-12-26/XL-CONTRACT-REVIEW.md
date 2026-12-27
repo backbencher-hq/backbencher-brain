@@ -200,3 +200,13 @@ npx tsx script/xl/verify-bridge-contract.mts        # 15/15
 bun run script/m14/run-fixtures.ts --lang python    # 91/0
 npx tsc --noEmit
 ```
+
+## Note on the two read surfaces (2026-12-27, after main merge)
+
+Main independently added `src/lsp/bridge_facts.ts` (symbol-scoped facts + links for the editor
+hover and `bb_cross_language`, with `bridgeSection` and `bridgeClusterCoverage`), which is the
+wired consumer surface. `src/brain/bridge-links.ts` (added here in `22fc054f8`) is the
+project-scoped query API (mechanism/language filters, limit/truncation, per-mechanism counts)
+and currently has no caller. They are complementary (symbol-scoped vs project-scoped), not
+duplicates, but the bridge-links module is an unwired surface today — wire it when a
+project-wide bridge listing is needed, or fold its filters into `bridge_facts.ts`.
