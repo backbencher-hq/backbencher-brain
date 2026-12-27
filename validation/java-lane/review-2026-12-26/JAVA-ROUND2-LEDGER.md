@@ -123,6 +123,17 @@ pass, so they read unresolved there. No analyzer change.
 
 **C-008 / C-010** — genuine ambiguity and correct by-design refusals respectively.
 
+**NEW — `kindAmbiguous` uses rows (969, cross-lane, shared file).** A `uses` read whose owner
+declares BOTH a field and a method of the same name (`isInterface` field + `isInterface()` method,
+e.g. clojure `Handle.java:152`) declines as `kindAmbiguous`: the owner channel's candidate list has
+members of two kinds and refuses to choose. The analyzer's own `metadata.isBareRead` / `isFieldAccess`
+ALREADY states this is a field read, so a `memberKind` hint could let the channel pick the property
+candidate. Proposed fix (shared file `member-owner-resolution.ts`, not edited by this lane): read an
+optional `metadata.memberKind` (analyzer: `property` for a bare/field read, `callable` for a call)
+and filter candidates to it before the kind-ambiguity refusal. 969 unresolved `uses` rows on the
+round-2 arm; probe `.tmp-java-review` none needed — the dump rows carry `ownerEvidence` and
+`kindAmbiguous` in col 14.
+
 **C-009 (pattern binder bare reads) — FIXED `473218efe`.** `o instanceof String y` (binder named by
 the `instanceof_expression` `name` field) and `case Integer x ->` (a `type_pattern` binder) were
 treated as bare member reads when a field shared the name (`uses p -> y`, `uses q -> x`). Both binder
