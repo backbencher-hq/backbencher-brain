@@ -932,8 +932,59 @@ const FFI_DECLARATIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }
 ]
 
 /** Languages whose function symbols are callable from a foreign runtime by name. A
- *  definition on the far side must be one of these; a TypeScript interface is not it. */
-const NATIVE_LANGS = new Set(["c", "cpp", "rust", "zig", "objective-c", "csharp", "swift", "go", "julia", "java"])
+ *  definition on the far side must be one of these; a TypeScript interface is not it.
+ *  JAVA IS DELIBERATELY ABSENT (JAVA-R2-X-001): a Java method is not callable from a
+ *  foreign runtime by its bare name — JNI publishes the mangled C export
+ *  `Java_pkg_Class_method` and the Java name belongs to the JVM side only. Keeping
+ *  `java` here let a C# `DllImport` pair with an unrelated Java method AND made the
+ *  JNI authoring side pair bare `compute` with any C `compute`. JNI pairing is handled
+ *  explicitly through `jniExportCandidates` instead. */
+const NATIVE_LANGS = new Set(["c", "cpp", "rust", "zig", "objective-c", "csharp", "swift", "go", "julia"])
+
+/** JNI identifier mangling (JNI specification): `_` -> `_1`, `$` -> `_00024`,
+ *  `;` -> `_2`, `[` -> `_3`, other non-ASCII/punctuation -> `_0xxxx`. */
+function jniMangleIdentifier(text: string): string {
+  let out = ""
+  for (const ch of text) {
+    if (ch === "_") out += "_1"
+    else if (ch === "$") out += "_00024"
+    else if (ch === ";") out += "_2"
+    else if (ch === "[") out += "_3"
+    else if (/[A-Za-z0-9]/.test(ch)) out += ch
+    else out += "_0" + (ch.codePointAt(0) ?? 0).toString(16).padStart(4, "0")
+  }
+  return out
+}
+
+/** Every C export name a Java `native` method may publish through the JNI ABI.
+ *
+ *  The analyzer publishes a method's `qualified_name` as the JLS name joined with
+ *  `.` (`com.acme.NativeBridge.compute`, nested `com.acme.Outer.Inner.go`). JNI's
+ *  symbol name mangles that SAME chain, joining package segments with `_` and nested
+ *  class segments with `$` -> `_00024`. Because `qualified_name` makes both spellings
+ *  `.`, each gap is tried as `_` and as `_00024`; the last segment is the method name.
+ *  A bounded chain returns no candidates rather than guessing when it is implausibly
+ *  deep. Returns the base (`Java_…`) names; an overloaded native method appends
+ *  `__<signature>` and is matched by the caller as a prefix. */
+function jniExportCandidates(qualifiedName: string): string[] {
+  const parts = qualifiedName.split(".").filter((p) => p.length > 0)
+  if (parts.length < 2 || parts.length > 8) return []
+  const method = jniMangleIdentifier(parts[parts.length - 1]!)
+  const owner = parts.slice(0, -1).map(jniMangleIdentifier)
+  if (owner.length === 0) return []
+  const out: string[] = []
+  const gaps = owner.length - 1
+  for (let mask = 0; mask < 1 << Math.max(0, gaps); mask++) {
+    let name = "Java_" + owner[0]!
+    for (let i = 1; i < owner.length; i++) {
+      name += (mask & (1 << (i - 1))) !== 0 ? "_00024" : "_"
+      name += owner[i]!
+    }
+    name += "_" + method
+    if (!out.includes(name)) out.push(name)
+  }
+  return out
+}
 
 function deriveFfi(
   rawDb: RawDb,
@@ -947,8 +998,11 @@ function deriveFfi(
   const rows = rawDb
     .prepare(
       `SELECT s.id, s.file_id, s.name, COALESCE(s.symbol_type, '') AS symbol_type,
+              COALESCE(s.qualified_name, '') AS qualified_name,
+              COALESCE(o.name, '') AS owner_name,
               substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body
          FROM brain_symbol s
+          LEFT JOIN brain_symbol o ON o.id = s.owner_symbol_id
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%DllImport%' OR s.source_text LIKE '%LibraryImport%'
                OR s.source_text LIKE '%no_mangle%' OR s.source_text LIKE '%extern "C"%'
@@ -959,10 +1013,10 @@ function deriveFfi(
                OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%'
                OR s.source_text LIKE '%System.loadLibrary%' OR s.source_text LIKE '% native %')`,
     )
-    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string }>
+    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; qualified_name: string; owner_name: string; body: string }>
 
   // Every declaration symbol, keyed by name, so a far-side definition is one lookup.
-  const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string }> = []
+  const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string; qualifiedName: string }> = []
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
     const body = String(row.body ?? "")
@@ -972,14 +1026,16 @@ function deriveFfi(
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
-      declarations.push({ symbolId: row.id, fileId: row.file_id, name: row.name, language, marker: decl.test.source.slice(0, 60) })
+      const qualifiedName = String(row.qualified_name ?? "") ||
+        (String(row.owner_name ?? "") !== "" ? `${row.owner_name}.${row.name}` : row.name)
+      declarations.push({ symbolId: row.id, fileId: row.file_id, name: row.name, language, marker: decl.test.source.slice(0, 60), qualifiedName })
       break
     }
   }
   if (declarations.length === 0) return 0
 
   // The far side, per name, restricted to a language that can host a real definition.
-  const byName = new Map<string, Array<{ id: string; fileId: string; language: string }>>()
+  const byName = new Map<string, Array<{ id: string; fileId: string; language: string; name: string }>>()
   const namesBySymbolStmt = rawDb.prepare(`SELECT name FROM brain_symbol WHERE id = ?`)
   for (const f of files) {
     if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
@@ -996,21 +1052,40 @@ function deriveFfi(
       const name = s.name ?? (namesBySymbolStmt.get(s.id) as { name: string } | undefined)?.name
       if (!name) continue
       if (!byName.has(name)) byName.set(name, [])
-      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase() })
+      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase(), name })
     }
   }
 
   for (const decl of declarations) {
-    const farSide = (byName.get(decl.name) ?? []).filter(
-      (c) => family(c.language) !== family(decl.language) && c.fileId !== decl.fileId,
-    )
+    // JNI (JAVA-R2-X-001): a Java `native` method's ABI name is the MANGLED C export
+    // `Java_pkg_Class_method` (or `…_00024…` for nested types), never the bare Java
+    // method name. In the reverse direction a C `JNIEXPORT` function must name the Java
+    // declaration through the same convention rather than a same-bare-name coincidence.
+    // The previous bare-name pairing linked both directions on names that cannot be the
+    // JNI contract (`compute` vs `Java_com_acme_NativeBridge_compute`).
+    let candidates: Array<{ id: string; fileId: string; language: string; name: string }> = []
+    let foreignSymbol = decl.name
+    if (decl.language === "java") {
+      const javaNames = jniExportCandidates(decl.qualifiedName || decl.name)
+      for (const candidate of javaNames) {
+        for (const c of byName.get(candidate) ?? []) {
+          if (family(c.language) !== "java" && c.fileId !== decl.fileId) candidates.push(c)
+        }
+      }
+      foreignSymbol = javaNames[0] ?? decl.name
+    } else {
+      candidates = (byName.get(decl.name) ?? []).filter(
+        (c) => family(c.language) !== family(decl.language) && c.fileId !== decl.fileId,
+      )
+      foreignSymbol = decl.name
+    }
     // AMBIGUITY IS NOT EVIDENCE: a name declared in more than one far-side FILE cannot
     // be decided from the declaration alone, so the edge is left unmarked.
-    const farFiles = new Set(farSide.map((c) => c.fileId))
+    const farFiles = new Set(candidates.map((c) => c.fileId))
     if (farFiles.size !== 1) continue
-    const target = farSide[0]!
+    const target = candidates[0]!
     addBridge("ffi", decl.symbolId, target.fileId, 0.9, {
-      foreignSymbol: decl.name,
+      foreignSymbol,
       declaration: decl.marker,
       targetSymbolId: target.id,
     })
@@ -1348,7 +1423,18 @@ export function deriveSpringRoutesInText(text: string): Array<{ path: string; ha
       }
     }
     let path = lit[1]!
-    if (prefix && path.startsWith("/")) path = prefix + path
+    // JAVA-R2-X-004: a mapping that spells its path without a leading slash
+    // (`@GetMapping("health")` under `@RequestMapping("/api")`) is a real Spring
+    // route. Composing it without a separator produced `/apihealth`, and the
+    // leading-slash `normalizeRoutePath` then refused the bare `health` — so the
+    // composed route was missed by BOTH readers. Insert the separator here; a
+    // method-only mapping with no class prefix is still rooted at `/`.
+    if (prefix) {
+      if (!path.startsWith("/")) path = "/" + path
+      path = prefix + path
+    } else if (!path.startsWith("/")) {
+      path = "/" + path
+    }
     out.push({ path, handlerName })
   }
   return out
@@ -1839,7 +1925,10 @@ function deriveHttpContract(
                OR s.source_text LIKE '%superagent%' OR s.source_text LIKE '%request.get(%'
                OR s.source_text LIKE '%window.location%'
                OR s.source_text LIKE '%GetAsync%' OR s.source_text LIKE '%Uri.parse%'
-               OR s.source_text LIKE '%HandleFunc%')`,
+               OR s.source_text LIKE '%HandleFunc%'
+               OR s.source_text LIKE '%RestTemplate%' OR s.source_text LIKE '%WebClient%'
+               OR s.source_text LIKE '%OkHttpClient%' OR s.source_text LIKE '%HttpClient%'
+               OR s.source_text LIKE '%RestClient%' OR s.source_text LIKE '%Unirest%')`,
     )
     .all(projectId) as Array<{
       id: string
