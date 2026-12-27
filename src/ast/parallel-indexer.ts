@@ -5835,7 +5835,12 @@ export function applyP02BindingGates(
             OR (json_extract(metadata, '$.importedBinding') IS NOT NULL
                 AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
                 AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
-                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%')
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
+                -- A NODE SUBPATH IMPORT (#client/constants from package.json#imports) is a
+                -- project-internal specifier, not an external module: the external-claim statement
+                -- below already excludes '#%' for the same reason (JA-050, 2026-12-27). Treating it
+                -- as external refused every bare read bound through such an import.
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%')
             OR (json_extract(metadata, '$.isPackageQualified') = 1
                 AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type')))`,
     // 1c. THE FIELD-ACCESS REFUSAL, NAMED FOR WHAT IT IS (fix 1b).

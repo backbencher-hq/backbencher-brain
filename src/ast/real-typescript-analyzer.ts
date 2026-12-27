@@ -10692,12 +10692,19 @@ class TypeScriptAnalysisRunner {
               opening.type === "jsx_opening_element")
           ) {
             const identifier = opening.namedChild(0)
-            if (
-              identifier &&
-              (identifier.type === "identifier" ||
-                identifier.type === "nested_identifier")
-            ) {
-              const char = identifier.text[0]
+            // JA-004 (2026-12-27): a MEMBER-TAG component (`<Ns.Chart />`) is a `member_expression`
+            // in this tsx grammar (a `nested_identifier` in some versions) — same component
+            // convention as the bare identifier tag, first segment capitalized. Publish the full
+            // written tag.
+            const tagName = identifier
+              ? (identifier.type === "identifier" ||
+                  identifier.type === "nested_identifier" ||
+                  identifier.type === "member_expression"
+                ? identifier.text
+                : "")
+              : ""
+            if (tagName.length > 0) {
+              const char = tagName[0]
               // Only components (capitalized)
               if (
                 char &&
@@ -10706,14 +10713,14 @@ class TypeScriptAnalysisRunner {
               ) {
                 relationships.push({
                   source: callSource.name,
-                  target: identifier.text,
+                  target: tagName,
                   type: ASTEngine.RelationshipType.Renders,
                   confidence: 0.9,
                   ...this.lineField(identifier),
                   metadata: {
                     // The pre-relabel key is KEPT: a consumer written against the old row should
                     // not have to learn a second metadata spelling for the same fact.
-                    jsxElement: identifier.text,
+                    jsxElement: tagName,
                     line: n.startPosition.row + 1,
                   } as any,
                 })

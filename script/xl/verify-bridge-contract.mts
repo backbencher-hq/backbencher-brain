@@ -90,6 +90,13 @@ async function main(): Promise<void> {
   check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
   check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
+  // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
+  // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
+  check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
+  check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
+  // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
+  // handling `getUser` on the same channel name.
+  check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))

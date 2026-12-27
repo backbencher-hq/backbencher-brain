@@ -74,6 +74,9 @@ export interface BindingRow {
   sourceParams: string | null
   /** `metadata.calleeExpression` — the only place a receiver (`ns.member`) is recorded. */
   calleeExpression: string | null
+  /** `metadata.localName` on an `exports` row: the LOCAL name an aliased export renames
+   *  (`export { alpha as beta }` -> localName alpha). (JA-047, 2026-12-27) */
+  localName?: string | null
 }
 
 /**
@@ -407,6 +410,19 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
       // symbol the name pass ranked first — measured on the closed population, `pop` was on
       // `compiler/phases/1-parse/index.js` and `add_svelte_meta` on a compiler visitor.
       if (!ownFileHits) {
+        // AN ALIASED EXPORT binds its LOCAL name: `export { alpha as beta }` publishes the
+        // public name `beta`, and the declared symbol is `alpha` in the SAME file. The export
+        // row carries `metadata.localName = alpha`; look it up in the source file (unique only)
+        // before the re-export chain, which is for `export { x } from './m'`. (JA-047, 2026-12-27)
+        const ln = typeof row.localName === "string" ? row.localName : ""
+        if (ln.length > 0) {
+          const localHits = index.symbolsByFile.get(row.sourceFileId)?.get(ln)
+          if (localHits && localHits.length === 1) {
+            out.push({ id: row.id, symbolId: localHits[0], fileId: row.sourceFileId, via: "own-file-declaration" })
+            seen.add(row.id)
+            continue
+          }
+        }
         const chain = resolveThroughReexports(index, row.sourceFileId, leaf)
         if (chain.length === 1) {
           out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "reexport-chain" })
@@ -1202,6 +1218,9 @@ export function resolveImportBoundTargets(
       sourceParams: r.sourceParams ?? null,
       calleeExpression: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.calleeExpression ?? "") || null } catch { return null }
+      })(),
+      localName: (() => {
+        try { return String(JSON.parse(r.md ?? "{}")?.localName ?? "") || null } catch { return null }
       })(),
     })), index)
 

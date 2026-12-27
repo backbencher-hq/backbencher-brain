@@ -4291,9 +4291,19 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         const opening = n.type === "jsx_self_closing_element" ? n : n.namedChild(0)
         if (opening && (opening.type === "jsx_self_closing_element" || opening.type === "jsx_opening_element")) {
           const identifier = opening.namedChild(0)
-          if (identifier && identifier.type === "identifier") {
-            const char = identifier.text[0]
-            if (char && char === char.toUpperCase() && char !== char.toLowerCase()) {
+          // A MEMBER-TAG COMPONENT (`<Foo.Bar/>` / `<Foo.Bar.Baz/>`) is a component too: the tag
+          // is a member_expression in this grammar. The tag's FIRST segment must be capitalized
+          // (the component convention); publish the full written tag as the renders target, the
+          // same spelling a nested_identifier uses in TS. (JA-004, 2026-12-27)
+          const tagName = identifier
+            ? (identifier.type === "identifier"
+              ? identifier.text
+              : identifier.type === "member_expression"
+                ? identifier.text
+                : "")
+            : ""
+          const firstChar = tagName[0] ?? ""
+          if (tagName.length > 0 && firstChar === firstChar.toUpperCase() && firstChar !== firstChar.toLowerCase()) {
               // 2026-10-18 (canonical vocabulary, types.ts): a JSX component usage is a
               // RENDER, not a generic read. The row used to be `uses` because no canonical
               // value existed; `RelationshipType.Renders` now does, and the relabel is 1:1 —
@@ -4303,21 +4313,20 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               // lowercase intrinsic (`div`, `span`), a fragment (`<></>`, which has no
               // identifier child at all) and a member component (`<A.B/>`, whose name is a
               // member_expression) still emit NOTHING — the name rule is unchanged.
-              const boundJsx = this.localBindingTarget(identifier, identifier.text, callSource)
-              const importedJsx = boundJsx ? null : this.importedBindingFor(identifier, identifier.text)
+              const boundJsx = this.localBindingTarget(identifier, tagName, callSource)
+              const importedJsx = boundJsx ? null : this.importedBindingFor(identifier, tagName)
               relationships.push({
                 source: callSource,
-                target: boundJsx ?? identifier.text,
+                target: boundJsx ?? tagName,
                 type: ASTEngine.RelationshipType.Renders,
                 confidence: 0.9,
                 ...this.lineField(identifier),
                 metadata: {
-                  jsxElement: identifier.text,
+                  jsxElement: tagName,
                   ...(boundJsx ? { localBinding: true } : {}),
                   ...(importedJsx ? { importedBinding: importedJsx } : {}),
                 },
               })
-            }
           }
         }
       }
@@ -6558,6 +6567,24 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               receiver = litBase
               const shown = recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain
               citation = `${litBase} prototype member — the receiver \`${shown}\` is a ${litBase} LITERAL, so its \`${target}\` is the builtin prototype's (ECMA-262 §22.1/§23.1), not a project declaration`
+            }
+          }
+          // A MEMBER CALL ON A BUILTIN CONSTRUCTED BY `new` — `new Map().set(k, v)`,
+          // `new Set().add(x)`, `new Date().getTime()` — the constructor SPELLS the type, so the
+          // member reached is the builtin prototype's. Same proof as a literal receiver; the
+          // constructor is the type statement. (js-lane audit, 2026-12-27)
+          if (reason === null) {
+            const ownerName = typeof md.owner === "string" ? md.owner : ""
+            const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
+            // The builtin constructor name must NOT be a file declaration / binding: `class Map {}`
+            // in this file makes `new Map()` the project's class, never the ECMA-262 builtin.
+            if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast") &&
+                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+              reason = "builtin-owner-member"
+              receiver = ownerName
+              const shown = recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain
+              citation = `${ownerName} prototype member — the receiver \`${shown}\` is constructed as ${ownerName} (ownerEvidence ${ownerEv}), so \`${target}\` is the builtin prototype's, not a project declaration`
             }
           }
         }

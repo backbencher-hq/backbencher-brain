@@ -32,6 +32,26 @@ largest unresolved classes rather than guessing.
 | JAVA-R2-L-011 | — | references | 35,707 `references` rows with `import_declaration_mention` targets (`org.jkiss.code.NotNull`) read unresolved in the GATE dump — suspected unclaimed externals | probe `refclaim-probe.ts`: the store pass `applyJavaExternalDeclaration` claims BOTH the `imports` and the `references` mention row (`isExternalTarget=1`, `java-import-path-outside-project`, `declared-external`) because `IMPORT_KINDS` includes `import_declaration_mention` | REJECTED (not a defect) | the gate dump is the analyzer's pre-store view; the store's declaration pass covers these. No fix needed. |
 | JAVA-R2-L-012 | P2 | receiver typing | Generic record-decomposition patterns (`case Pair(var a, var b)`) left component variables untyped | see `6f5fe5caf` | FIXED `6f5fe5caf` | components typed from the record declaration (round-2 core) |
 
+## Cross-language bridge contract (new two-plane model, landed in main 2026-12-27)
+
+The shared model (`src/ast/bridge-contract.ts` / `bridge-extract.ts` / `bridge-pairing.ts`,
+`docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`) replaces synthetic relationship rows with BRIDGE FACTS
+(`brain_bridge_fact`) paired by contract key into `brain_bridge_link`. Java participation was
+reviewed against it and extended:
+
+| ID | Sev | Area | Issue | Evidence | State | Fix |
+|---|---|---|---|---|---|---|
+| JAVA-R2-X-020 | P1 | bridge pairing | `pairBridgeFacts` grouped facts by `mechanism|contractKey`, so a pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` landed in different groups — `routeKeyMatches` was never reached and NO pattern route ever paired | e2e probe: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts but 0 http links; direct `routeKeyMatches("GET /api/users/{}","GET /api/users/5")` = true | FIXED `c75e70ed2` | http-contract and platform-channel group by mechanism; equality mechanisms keep the exact key; e2e link `GET /api/users/{}` java→typescript forms |
+| JAVA-R2-X-021 | P2 | bridge facts (Java) | The shared extractor had NO Java participation for JAX-RS (`@Path` + `@GET`), JNI `native` declarations, or Java HTTP clients, and its generic decorator route extractor could not compose the class-level Spring `@RequestMapping` prefix (route published `/users/{}` not `/api/users/{}`) | `bridge-facts-probe.ts`: before — Spring `/users/{}`, JAX-RS `[]`, JNI `[]`, HttpClient `[]`; after — `/api/users/{}`, `/root/users/{}`, `Java_com_acme_N_compute`, `GET /api/users/1` | FIXED `c75e70ed2` | `extractJavaFacts` in `bridge-extract.ts`: class-prefix composition (Spring + JAX-RS), JNI ABI contract key, RestTemplate/WebClient/OkHttp/HttpClient requests |
+| JAVA-R2-X-023 | P2 | bridge facts (Java) | Flutter `MethodChannel` on the Android host (Dart ↔ Java) emitted NO fact: the shared extractor had a Kotlin `setMethodCallHandler` walker that matched `when_entry` (Kotlin) only, and Java's `switch_block_statement_group`/`call.method.equals(..)` forms were not read | `java-channel-probe.ts`: before `[]`; after `platform-channel` `com.example.app/users|getUser` from `onAttachedToEngine` | FIXED `1bac1afc5` | `extractJavaFacts` reads `new MethodChannel(messenger, "name")` assignments/field initialisers + `setMethodCallHandler` with Java switch labels and `call.method.equals("x")`; fixture `UserChannelJava.java` + gate check "Dart ↔ Java platform channel link" (18/18) |
+| JAVA-R2-X-022 | P2 | bridge contract fixture | The bridge-contract gate had no Java fixture, so a Java route or JNI break would not be caught | `verify-bridge-contract.mts` 15/15 → 17/17 | FIXED `365093f31` | `bridge-contract/api-java/OrderController.java` + `native-jni/{NativeMath.java,orders.c}` + `web/orders.ts`; checks "Java Spring route ↔ TypeScript client" and "Java JNI native ↔ C mangled export" |
+
+Note: the OLD relationship-plane derivation in `cross-language-bridges.ts` still runs in parallel
+(`applyCrossLanguageEvidence` → `deriveBridgeEdges`), and the new bridge-link table is an additional
+plane. The Java findings from round-2 xlang (JNI mangling, composed routes, JVM dotted imports, HTTP
+clients) remain valid on the relationship plane; this section makes the same Java knowledge present in
+the new bridge-fact plane so both agree.
+
 
 ## Round-2 measurement (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-27)
 
@@ -76,3 +96,60 @@ in the table: the gate models per-file name resolution). The dump still shows
 L-013's store-side effect was verified directly by `wildclaim-probe.ts` (file-level
 `type_on_demand_import` row `ext=1`, `java-import-path-outside-project`), and A-018's method-source
 binding by `a18-store.ts`.
+
+## Open core findings — adjudication (lead, 2026-12-27)
+
+**C-005 (library-typed receiver owners) — NOT a defect; the withdrawal is correct.** The store
+withdraws the name binding of every owner-carrying row and then re-binds only through the owner
+channel. For a LIBRARY owner (`List.add`, `StringBuilder.append`, `Object.toString`) the owner is not
+in the project population, so the row ends NULL. The alternative (keep the bare-name binding) would
+bind `list.add(x)` to whatever project class happens to declare `add` — a wrong edge of exactly the
+kind the owner channel exists to prevent. Dropping the owner in the analyzer instead would change the
+pinned `receiver-owner-type` contract (`List`/`Object` owners are required there) and lose the
+owner channel's correct inherited-member resolution for project owners. Recorded as a deliberate
+honesty trade, not a bug.
+
+**C-006 (fluent chains)** — probe `Chain.java` shows a PROJECT fluent chain (`b.add("a").add("b")
+.done()` where `Builder.add` returns `Builder`) already gets `owner:"Builder"` on EVERY step through
+the return map; the gap is only on LIBRARY-typed chains (`sb.append("a").append("b")`, probe
+`Chain2.java`), where the inner call gets owner `StringBuilder` and the outer steps get none. An owner
+for a library chain would be a library owner the store channel cannot resolve (the C-005 trade), so
+adding one would not raise a single resolution and could only introduce a wrong-owner risk. Left as a
+planned depth item; project chains are already correct.
+
+**C-007 (non-JVM import mentions in the gate)** — verified by probe: the store pass
+`applyJavaExternalDeclaration` claims `org.jkiss.code.*` paths already; the gate does not model that
+pass, so they read unresolved there. No analyzer change.
+
+**C-008 / C-010** — genuine ambiguity and correct by-design refusals respectively.
+
+**C-009 (pattern binder bare reads) — FIXED `473218efe`.** `o instanceof String y` (binder named by
+the `instanceof_expression` `name` field) and `case Integer x ->` (a `type_pattern` binder) were
+treated as bare member reads when a field shared the name (`uses p -> y`, `uses q -> x`). Both binder
+shapes are now recorded in `collectBoundNames`, so no fabricated `uses` row; probe `PatDecl.java`
+clean. Fixture `pattern-binder-not-bare-read` added.
+
+
+
+## Merge state (2026-12-27)
+
+Round-2 work is merged into `main`: merge commit `bffa0d411` (java branch tip `e75d83caf`).
+Verified on the merged tree: `npx tsc --noEmit -p tsconfig.json` exit 0, Java fixtures 124/124 pass,
+bridge-contract gate 18/18, route fixtures 22/22.
+
+The cross-language work in `main` is now the TWO-PLANE contract
+(`docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`): `brain_bridge_fact` / `brain_bridge_link`, written by
+`pairStoredBridgeFacts`, with the legacy relationship-plane derivation still running in parallel.
+Java now participates in BOTH planes: relationship-plane (JNI mangled naming, composed Spring/JAX-RS
+routes, JVM dotted imports, HTTP clients) and bridge-fact plane (composed Spring/JAX-RS route facts,
+JNI ABI facts, Java HTTP-client facts, Java Flutter MethodChannel facts).
+
+
+## Final gate sample (1000 files, after the round-2 bridge-contract work)
+
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java java 1000`
+→ edges 142,019 · resolved **37,566** · ambiguous 2,867 · unresolved **59,425** · extOK 42,093.
+Round-1 end on the same sample: resolved 37,444 · unresolved 59,460. The remaining movement is the
+analyzer-side fixes (primitive-array casts, return-evidence owners, shadowing, record patterns,
+pattern binders); the bridge-fact and store-side work is measured separately (store probes, bridge
+gate 18/18, xl gates 9/9).

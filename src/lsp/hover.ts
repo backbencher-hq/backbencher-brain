@@ -44,6 +44,7 @@ import {
   type PositionConverter,
 } from "./positions"
 import { storedCrossLanguageRows, factsFromRows, crossLanguageSection } from "./cross_language_hover"
+import { storedBridgeFactsForSymbol, bridgeSection } from "./bridge_facts"
 import { annotationHoverSection, type AnnotationRow } from "./annotation_ui"
 import { countUsageSites, countUnresolvedNameMatches, USAGE_SITE_FILTER_LABEL, type UnresolvedNameMatches } from "./relations"
 import { classifyStoredRow, orderTiers, primaryTier, type EvidenceTier, type StoredTierRow } from "./evidence_tier"
@@ -121,6 +122,10 @@ export interface SymbolHoverData {
    *  index stores no cross-language rows for this symbol (the hover then
    *  renders NO cross-language text at all: absence declared in docs). */
   crossLanguageSection: string
+  /** The SECOND plane: stored bridge facts (contract hand-offs) for this symbol —
+   *  rendered separately from the resolved-edge facts above so a contract link is
+   *  never read as a call. Empty when no stored bridge fact names it. */
+  bridgeSection?: string
   /** pre-rendered annotation section — empty string when the index
    *  stores no annotations for this symbol (same declared-absence contract
    *  as the cross-language section above). Author-labeled by the
@@ -604,6 +609,11 @@ export function formatHoverMarkdown(data: SymbolHoverData): string {
   if (data.crossLanguageSection && data.crossLanguageSection.length > 0) {
     lines.push(data.crossLanguageSection)
   }
+  // bridge facts (the two-plane model): contract hand-offs, kept SEPARATE from
+  // resolved edges. Empty renders nothing — absent, not fabricated.
+  if (data.bridgeSection && data.bridgeSection.length > 0) {
+    lines.push(data.bridgeSection)
+  }
   // agent/human annotations, author-labeled. Empty section renders
   // nothing — declared absence, never a placeholder (same law as W3 above).
   if (data.annotationSection && data.annotationSection.length > 0) {
@@ -729,6 +739,18 @@ export async function hover(
   const indexedFileCount = indexedFileCountFor(raw, file.id)
   // per-pair cross-language facts from stored rows only.
   const crossSection = crossLanguageSection(factsFromRows(storedCrossLanguageRows(raw, symbol.id), file.language))
+  // Project-scoped the same way the annotation query is: from the file row, not
+  // from a FileRow field (which does not carry project_id).
+  const bridgeProjectId = (() => {
+    try {
+      const r = raw.prepare("SELECT project_id FROM brain_file WHERE id = ?").get(file.id) as { project_id?: string } | undefined
+      return r?.project_id ?? ""
+    } catch { return "" }
+  })()
+  const bridgeRows = bridgeProjectId !== ""
+    ? storedBridgeFactsForSymbol(raw as any, bridgeProjectId, symbol.name, [file.relative_path], 50)
+    : { facts: [], links: [], totalFacts: 0, totalLinks: 0, truncated: false, declaredAbsent: true, absenceNote: null }
+  const bridgeText = bridgeSection(bridgeRows.facts, bridgeRows.links)
   // annotation rows for this symbol, rendered by the single owner.
   // Project scoped via the symbol's file row (hover has no projectId param).
   //
@@ -893,6 +915,7 @@ export async function hover(
     actionsSection:
       range === null ? "" : actionsSection(symbol.name, file.path, range.start.line, range.start.character),
     crossLanguageSection: crossSection,
+    bridgeSection: bridgeText,
     annotationSection,
     stale,
     freshnessStatus,
