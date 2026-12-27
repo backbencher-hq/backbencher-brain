@@ -4118,6 +4118,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         ? { type: "impl", target: nominal, ...(isNegativeImpl ? { negativeImpl: true } : {}) }
         : { type: "impl", implementedType: typeNode.text, ...(isNegativeImpl ? { negativeImpl: true } : {}) },
     )
+    // Review 2026-12-26 (RUST-A-09): the impl block's own generic parameter list
+    // (`impl<T> Holder<T>`); visibility stays private (an impl has no visibility).
+    {
+      const gp = this.genericParametersOf(node)
+      if (gp.length > 0) symbol.genericParameters = gp
+    }
     ctx.symbols.push(symbol)
 
     if (isNegativeImpl) {
