@@ -41,7 +41,7 @@
 | range (start/end line + column) | ✅ | the declaration node |
 | parameters | ✅ | function `parameters` → name/type pairs (`self_parameter` → `self`) |
 | returnType | ✅ | function `return_type` node text |
-| documentation/comments | — | n/a (Rust doc comments not extracted as doc) |
+| documentation/comments | ✅ | outer doc comments above an item: `///` line docs and block doc comments accumulate onto the item's `docstring` (review 2026-12-26); inner `//!` module docs are not attached to the next item |
 | complexity metrics | ✅ | cyclomatic complexity (match/if/while/loop/for branches); patterns are AST-node driven (`Unsafe Code` from `unsafe_block`, `Error Propagation (?)` from `try_expression`, `Explicit Lifetimes` from `lifetime`, `Auto Traits`/`Re-exports` from declared trait bounds and `use` clauses) EXCEPT the four attribute-marker patterns (`Testing`, `Derive Macros`, `Must Use`, `Deprecated API`), which scan the attribute TEXT already extracted from the AST — never source text |
 | syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in `parseErrors` |
 | decorators/attributes | ✅ | `pub`/`pub(crate)`/`pub(super)` visibility; `const fn`/`async fn`/`unsafe fn` modifiers; an outer attribute applied to a declaration → `decorates` edge (both classes via `metadata.attributeKind`); `#[derive(…)]` → `mixes_in` per derived trait; `#[get("/path")]` axum route → `Exports` edge (pure-String `extractRoutePath`); inner `#![…]` and nameless-target attributes are refused and counted (`metadata.unattributedEdges`) |
@@ -248,7 +248,7 @@ baseline regexes were replaced by the pure-String `extractRoutePath` and
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
 measurement, kept as history**: the "fixtures" row is the three-file perf
-fixture, not today's 39-fixture `validation/m14/fixtures/rust/` suite, so it is
+fixture, not today's 44-fixture `validation/m14/fixtures/rust/` suite, so it is
 not a current whole-suite timing and the current arm has not been re-benchmarked
 on this box (unknown).
 
@@ -260,7 +260,12 @@ on this box (unknown).
 Declared budgets: fixtures < 2 s (met: 0.29 s); 400-file corpus < 60 s
 (met: 11.1 s).
 
-Hot-path audit: single-pass DFS stack over AST children (O(nodes)); per-node
+Hot-path audit: the main walk is one DFS stack over AST children (O(nodes)); it is followed by
+a bounded set of whole-tree passes (use bindings, value owners, per-function bindings, local
+receiver types, declared-type references, module surface, trait overrides) — each O(nodes) —
+so the file pass is O(nodes) with a fixed constant, not O(n²). Trait-override lines are
+collected during the impl walk (the old per-override `overrideLine` re-walk was removed,
+review 2026-12-26). Per-node
 lookups use bounded child scans and the scope stack top; the contains
 post-loop is one pass over the symbol list. No O(n²) or per-symbol O(n) scans.
 

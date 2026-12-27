@@ -946,8 +946,74 @@ export function resolveSpecifierCandidates(
     const norm = normalizeSegments(p)
     if (norm && !out.includes(norm)) out.push(norm)
   }
-  const raw = specifier.trim().replace(/\\/g, "/")
+  let raw = specifier.trim().replace(/\\/g, "/")
   if (raw === "") return out
+
+  // ── THE RUST `::` PATH ARM (review 2026-12-26, RUST-B-03) ──────────────────
+  //
+  // The Rust analyzer stores `use` module paths with the language's own separator:
+  // `crate::flags`, `self::m`, `super::util`, `crate::foo::bar`. The resolver below was
+  // written for `/`-separated specifiers, so those specifiers were prefixed with the
+  // importer's directory and could never match a project file (`crates/core/flags/crate::flags.rs`).
+  // Map the Rust path onto the language's actual file rule:
+  //   crate::x  -> <crate src root>/x.rs | x/mod.rs (the root is the directory holding
+  //                lib.rs/main.rs at/above the importer's crate; the importer's own crate)
+  //   self::x   -> <importer's module dir>/x.rs | x/mod.rs
+  //   super::x  -> <parent of the importer's module dir>/x.rs | x/mod.rs
+  // A trailing upper-case segment is an ITEM, not a module (the analyzer's own claim
+  // rule), so the module prefix is what a file can match. Only `::` specifiers reach
+  // this arm; every other specifier keeps its existing meaning exactly.
+  if (raw.includes("::")) {
+    const parts = raw.split("::").filter((p) => p.length > 0)
+    if (parts.length > 0) {
+      const rootWord = parts[0]
+      const hasUpperLeaf = parts.length >= 2 && /^[A-Z]/.test(parts[parts.length - 1])
+      const eff = hasUpperLeaf ? parts.slice(0, -1) : parts
+      const importerDir = dirname(importerRelPath)
+      let baseDir: string | null = null
+      if (rootWord === "crate") {
+        // The crate source root is the nearest ancestor directory holding lib.rs/main.rs;
+        // with none found, the importer's crate defaults to the importer's own directory.
+        const candidates: string[] = []
+        let d = importerDir
+        for (;;) {
+          if (d === "") break
+          candidates.push(d)
+          const up = dirname(d)
+          if (up === d) break
+          d = up
+        }
+        // the nearest ancestor is the crate root when it holds lib.rs or main.rs; the
+        // resolver has no filesystem, so try every ancestor as the base (all .rs
+        // candidates are produced and the caller matches the project's file set).
+        for (const anc of candidates) {
+          const stem = `${anc}/${eff.slice(1).join("/")}`
+          push(`${stem}.rs`)
+          push(`${stem}/mod.rs`)
+        }
+        return out
+      }
+      if (rootWord === "self") {
+        baseDir = importerDir
+        const stem = `${baseDir}/${eff.slice(1).join("/")}`
+        push(`${stem}.rs`)
+        push(`${stem}/mod.rs`)
+        return out
+      }
+      if (rootWord === "super") {
+        let ups = 0
+        while (ups < eff.length - 1 && eff[ups + 1] === "super") ups++
+        baseDir = importerDir
+        for (let u = 0; u <= ups; u++) baseDir = dirname(baseDir)
+        const stem = `${baseDir}/${eff.slice(1 + ups).join("/")}`
+        push(`${stem}.rs`)
+        push(`${stem}/mod.rs`)
+        return out
+      }
+      // A bare crate name (`serde::x`) names no project file unless the workspace
+      // declared it; leave it to the existing module-path arm below.
+    }
+  }
 
   // ── THE MODULE-PATH ARM ────────────────────────────────────────────────────
   //

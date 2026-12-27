@@ -1,0 +1,27 @@
+{
+  "fixtureId": "rust/review-visibility-modifiers-exports",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Review 2026-12-26 batch-1 fixes: #[macro_export] publishes an export (RUST-A-01); decorates on a trait impl names the implemented TYPE, not the trait (RUST-A-02); pub(crate)/pub(super) report crate/super, not public (RUST-A-03); pub items carry visibility (RUST-A-04); async/const/unsafe fn flags come from function_modifiers (RUST-A-05).",
+  "expectSymbols": [
+    { "name": "exported_thing", "kind": "macro" },
+    { "name": "Restricted", "kind": "struct", "visibility": "crate" },
+    { "name": "x", "kind": "property", "visibility": "crate" },
+    { "name": "y", "kind": "property", "visibility": "super" },
+    { "name": "async_fn", "kind": "function", "isAsync": true },
+    { "name": "const_fn", "kind": "function" },
+    { "name": "unsafe_fn", "kind": "function" },
+    { "name": "PublicEnum", "kind": "enum", "visibility": "public" },
+    { "name": "PublicTrait", "kind": "trait", "visibility": "public" },
+    { "name": "public_mod", "kind": "module", "visibility": "public" },
+    { "name": "PUBLIC_CONST", "kind": "variable", "visibility": "public" },
+    { "name": "PublicAlias", "kind": "type", "visibility": "public" }
+  ],
+  "expectRelationships": [
+    { "type": "exports", "target": "exported_thing" },
+    { "type": "decorates", "source": "Foo", "target": "cfg" }
+  ],
+  "forbidRelationships": [
+    { "type": "decorates", "source": "MyTrait", "target": "cfg" }
+  ]
+}

@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.2.9 — the JS, TS, Python and Java review fixes
+
+A large analyzer review round: four language lanes were audited in parallel, and their
+findings are merged into `main`. 226 non-merge commits since 0.2.8; the per-lane ledgers carry
+the full record (`validation/{java,javascript,python}-lane/review-2026-12-26/`,
+`validation/typescript-lane/TS-REVIEW-LEDGER.md`).
+
+### TypeScript — 46 findings (42 fixed, 3 ruled, 1 blocked)
+
+- A Node stdlib import is never refuted by a same-named project declaration.
+- Path aliases resolve the alias's ORIGINAL name, not the local spelling; a parameter that
+  shadows the alias is not the import.
+- Array-method callback parameters inherit the receiver element type; enum receiver member
+  access carries the enum owner; anonymous callback locals are not module symbols.
+- FFI: a NAPI `.node` require links to its native counterpart; object-literal accessors source
+  their bodies from the accessor symbol.
+- Cross-language: a client `api.get('/path')` is not treated as a route definition.
+
+### JavaScript — 44 findings (36 fixed, 2 ruled, 3 decided-open)
+
+- Object-literal receivers type `api.save()` and `this.m()` inside a literal; mixin
+  `this`-resolution uses the member-owning owner population.
+- ES5 function-typed owners resolve through the analyzer's `contains` edge; the multi-segment
+  namespace chain `ns.obj.run()` resolves; a default-parameter `new` value types the receiver.
+- Static vs instance field slots are separated; aggregate `imports[]` items carry the local
+  alias; the outer-class owner leak is closed.
+
+### Python — 45 findings (36 fixed, 8 ruled, 1 open)
+
+- `uses` no longer emits a member READ for attribute WRITE targets; intermediate receivers are
+  not emitted twice; `self` in a nested function is not the enclosing class.
+- In-file enum bases are read for overrides; class-body calls attribute correctly; module- and
+  class-body member reads are published; enum subclasses classify as enums.
+- Receiver-root refusal returns a refusal on ambiguity rather than `cands[0]`; comment/fixture
+  honesty fixes.
+
+### Java — 40 findings (38 fixed, 1 rejected, 1 open-blocked)
+
+- Receiver typing: anonymous-class `super`/`this`, inner shadowing, field/param/local/return
+  owners, anonymous `new` argument calls, pattern-variable bindings, static receivers, field-vs-
+  method rebind, Java import guard, super-self binding.
+- Java model discovery reads analyzer annotation/record shapes; decorates kind-audit counts
+  are consistent.
+
+### Fixes that fell out of merging the four lanes
+
+- **generated-code derivation was killed by a missing `brain_file.path` column** — the merged
+  Java banner block prepared `SELECT path FROM brain_file` unconditionally; on a handle without
+  that column the mechanism-wide catch turned every convention row off (XL-2 `*Grpc.cs`/`.pb.cs`
+  3 → 0 rows). The query is now optional and XL-2 is back to 3 rows.
+- Regenerated `docs/data/public-tools.json` and the tool-doc inventory after the merge.
+- Route linking grows to **22/22** client calls (was 12/12 in 0.2.8); the review recall gate is
+  25/25; all 50 language fixture suites pass; `npm test`, `tsc --noEmit` and the `pr` tier
+  (35/35) are green.
+
+### Not in this release (still active on their branches)
+
+The lane branches `python-review-2026-12-26`, `typescript-review-2026-12-26`,
+`java-review-2026-12-26`, `javascript-review-2026-12-26` and `rust` carry continued review work
+(round 2-12 commits after the merge) and are intentionally not merged here.
+`script/m14/verify-js-binding-resolution.ts` remains at 44/47 (B6/B7/B16, tracked in the
+JavaScript ledger).
+
 ## 0.2.8 — cross-language phase no longer stalls, and review rounds 2-3
 
 Two bodies of work: the cross-language phase was profiled to a set of quadratic

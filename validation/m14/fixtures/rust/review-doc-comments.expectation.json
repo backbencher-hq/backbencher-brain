@@ -1,0 +1,11 @@
+{
+  "fixtureId": "rust/review-doc-comments",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Review 2026-12-26: outer doc comments (`///`, `/** */`) attach to the declared item's docstring; inner `//!` docs do not attach to the next item.",
+  "expectSymbols": [
+    { "name": "documented", "kind": "function", "docstring": "Doc for documented.\nSecond line." },
+    { "name": "S", "kind": "struct", "docstring": "Block doc for S." }
+  ],
+  "forbidRelationships": []
+}
