@@ -25,3 +25,34 @@ largest unresolved classes rather than guessing.
 | JAVA-R2-L-010 | P1 | receiver typing | `return`-evidence owner came from `index.methodReturns` keyed by bare method name across the whole FILE, so `e.make().go()` attached the return type of some OTHER class's `make` | probe `Ret4`: owner X on `External.make().go()`; see `ffa21c09b` | FIXED `ffa21c09b` | `javaReceiverDeclaresMethod`: the return type is evidence only when the receiver's declared type (or its in-file ancestry) declares the method |
 | JAVA-R2-L-008 | P2 | xlang perf | file-text/banner reads and import indexes rebuilt on every evidence pass | `ROUND2-XLANG.md` X-013/X-014 | OPEN | measure then cache; see report |
 | JAVA-R2-L-009 | P3 | docs | `docs/analyzers/java.md` / `validation` notes need the round-2 facts (arity selection, JNI mangling, relative route composition) | `ROUND2-XLANG.md` X-015..X-019 | OPEN | update docs at the end of round 2 |
+
+
+## Round-2 measurement (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-27)
+
+| row | round-1 end | round-2 end |
+| --- | ---: | ---: |
+| edges | 1,541,409 | 1,539,757 |
+| resolved | 663,144 | **663,228** (+84) |
+| ambiguous | 166,171 | 166,667 (+496) |
+| unresolved | 143,817 | **141,585** (−2,232) |
+| residual | 309,988 | **308,252** (−1,736) |
+| extOK | 565,377 | 565,377 |
+| decorates | 62,451 | 62,451 |
+
+Per-kind: `references` unresolved 44,644 → **42,993** (the 1,648 primitive-array keyword
+rows, minus residual); `calls` resolved 143,193 → **143,268**; `uses` resolved 73,240 → **73,249**;
+`calls` unresolved 88,570 → 88,004; `references` edges 554,563 → 552,912. `instantiates`,
+`overrides`, `contains`, `imports`, `exports`, `extends`, `implements` unchanged.
+
+The **store-side** arity rebind gain is not in this table: the gate models per-file name resolution and
+the `argumentCount` narrowing happens in the store's static-receiver passes after resolution, so it
+shows up in `resolved` on a real indexed store, not in the per-file gate. Gate arms
+`guard-static-receiver.ts` pin it (ARM 11/12/13).
+
+Ambiguous rose 496 (calls +491): the new `decorates`/return-evidence owner edges add candidates to the
+project key space; they are name collisions the file cannot settle, not wrong rows.
+
+Perf: 300-file sample, 16.2 ms/file, 57,023 edges, 16.7 s user CPU (round-1: 15.8 ms/file, 55,401
+edges). Within noise; the +1,622 edges are the decorates emission.
+
+Files: `.tmp-java-review/arm-r2.txt` (not tracked), `.tmp-java-review/gate-1000-r2.txt`.
