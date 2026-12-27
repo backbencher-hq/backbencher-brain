@@ -327,3 +327,22 @@ Full 50-lane fixtures stay green; JS 114/0.
 | JA-052 | P2 | cross-language bridge contract (two-plane) | The contract doc names `napi` as FFI evidence (`mechanism ffi ... napi`), but the two-plane JS extractor had NO FFI arm: `const { addNumbers } = require('./addon.node')` produced no fact. Added `extractJsFfi`: a destructured binding from a `.node` require emits an `ffi/binds` fact keyed by the ABI name (pairs with the C definition). Probe `.tmp-probe/xlfacts7.mts` -> `ffi binds addNumbers`, contract gate 22/22, JS fixtures 114/0 | FIXED aeb07e871 |
 
 | JA-053 | P3 | gate contradiction | `verify-js-binding-resolution.ts` B7 expects a brain_import row per clause with `imported_as` set to the LOCAL name for unaliased imports (`parse:named`, `helper:named`, ...), but `verify-import-alias.ts` (separate gate) explicitly pins that a PLAIN import stores `imported_as = NULL` ("a plain import stores NULL, not an empty string"). Both cannot hold. B7 has been failing on that expectation pre-existing; not changed because it would break the other gate. The fix is a decision on which column contract is authoritative | measured: brain_import for `import { parse }` -> imported_as NULL (what the alias gate requires) vs B7 wanting `parse:named` | OPEN (gate-contract decision) |
+
+## Round 13 — differential oracle repairs (bootstrap corpus) (2026-12-27)
+
+Two oracle gaps found by running the differential on bootstrap (a DISTINCT corpus from lodash —
+minified/bundled JS):
+
+- **JA-054 (FIXED ce88bc565)** the generic JS/TS override truth did not skip STATIC members: the
+  analyzer correctly refuses statics (B4: a subclass static SHADOWS, it does not override), but the
+  generic walker registered `static get NAME()` etc. and reported **276 MISSING** on bootstrap
+  (`Alert.NAME -> Config.NAME`, `Popover.Default -> Tooltip.Default`, ...). Fixed: `method_definition`
+  with a `static` token child is skipped in the generic declaration registry.
+- **JA-055 (FIXED 4c49f717f)** the JS `contains` oracle derived no row for CONSTRUCTOR-ASSIGNED
+  members (`this._element = …` in a class body); the analyzer publishes them as Properties
+  (`metadata.constructorAssigned`) — **320 unexplained** on bootstrap. Fixed: an
+  `assignment_expression` with left `this.<name>` inside a class (walking through method_definition,
+  stopping at function/arrow) derives `contains <name>` unless the class declares the field.
+
+After: bootstrap differential **MISSING=0, unexplained=0** (was 276 / 320); lodash MISSING=0
+unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
