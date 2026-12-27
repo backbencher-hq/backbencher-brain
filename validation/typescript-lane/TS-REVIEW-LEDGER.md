@@ -183,7 +183,13 @@ element-plus store (2,583 files, all 11 derived phases ok) TS-source buckets: ca
 84 (16 / 35 / 33), extends 52 (24 / 9 / 2). Gaps identified and handed to the reviewers:
 TS-B3-008 (barrel re-export to an external package leaves the call an unmarked gap — owner
 ts-review-b), TS-B3-009 (TSX `<Comp/>` of a default-imported `.vue` component: the SFC emits no
-default export and `renders` is not in the binding resolution — owner ts-review-b, task-7).
+default export and `renders` is not in the binding resolution — owner ts-review-b, task-7) —
+FIXED: commits b2f1cc621 (vue `<script setup>` SFC declares its implicit default export with
+`localName`) and 0b78481a1 (renders in BINDING_LABELS + row loader). End-to-end on the
+`review-2026-12-26/round-3/fixtures/vue-sfc` fixture: `renders StepCard -> ElStepCard`,
+bindingBasis `import-binding`. TS/vue/svelte suites green.
+TS-B3-008 (barrel re-export to an external package) was measured as the remaining unmarked-gap
+class and handed to ts-review-b; its fix is recorded in round-3/B.md.
 
 **Verification**: TypeScript fixtures 147/0; tsc clean; no-regex gate 0; cross-language route gate
 22/22; bridges verify 22/22; chord of all 50 language fixture suites green.
