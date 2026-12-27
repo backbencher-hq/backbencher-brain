@@ -55,3 +55,18 @@ project-local barrel's re-export to an external specifier). Populated targets of
 element-plus: `isArray`, `isObject`, `isString`, `isFunction`, `isDate`, `isPromise` (all from
 `@vue/shared` through `./types`), plus dayjs/`tint`-style names from other external packages.
 Owner: ts-review-b (binding-resolution / build-binding-index) — recorded, not yet fixed.
+
+## Addendum 2 — cross-language coverage on the element-plus store (2026-12-27)
+
+`brain_relationship` rows with `is_cross_language = 1` (whole store, 719 rows):
+
+- by declared mechanism: `import-path` 685, `include-chain` 34.
+- by (source language, target language): vue→typescript 718, typescript→vue 1.
+- NO row for any other pair, and no `http-contract`, `subprocess`, `ffi`, `generated-code`
+  mechanism. That is the honest state: the TypeScript lane's cross-language output is real
+  only for the JS/TS/Vue family on this corpus.
+
+Remaining cross-language work (in `plans/M11-REAL-REPOSITORY-CORRECTNESS.md` and the M14
+typescript issue): per-pair expectations for the ~50 supported languages, truth check per pair,
+and declared n/a where no evidence exists. No false claim may pass (round-3 TS-B3-001 fixed one:
+a client `api.get('/path')` was being registered as a route definition).
