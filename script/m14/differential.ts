@@ -7215,13 +7215,11 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
           if (p.type === "function_declaration" || p.type === "function_expression" || p.type === "generator_function") { p = null; break }
           p = p.parent
         }
-        // ONLY a class DECLARATION: the analyzer collects constructor-assigned members from its
-        // Class scope, and a class EXPRESSION pushes no Class scope (its members are owned by
-        // `containerOwnerName` for methods/fields, but a `this.x =` inside one is NOT collected —
-        // pinned by class-expression-member-identity). Deriving it here made 8 rows read MISSING on
-        // vega.min.js. (JA-058, 2026-12-27)
-        if (p && p.type === "class_declaration") {
-          const ownerName = p.childForFieldName("name")?.text ?? ""
+        // A class DECLARATION names itself; a class EXPRESSION names its BINDING — the same
+        // identity JA-059 made the analyzer publish a class-expression constructor-assigned member
+        // under (`const X = class { constructor(){ this._a = 1 } }` -> contains X -> _a). (JA-059)
+        if (p && (p.type === "class_declaration" || p.type === "class")) {
+          const ownerName = p.type === "class_declaration" ? (p.childForFieldName("name")?.text ?? "") : jsClassExpressionBinding(p)
           const member = String(prop.text ?? "")
           if (ownerName && member) {
             // skip when the class declares that field itself (the analyzer leaves it to the field)

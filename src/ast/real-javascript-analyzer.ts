@@ -698,6 +698,26 @@ function scopeOwnerName(scopes: JSScopeEntry[]): string | undefined {
 }
 
 /**
+ * The CLASS an assignment inside a constructor belongs to — the owner a `this.x = …` member is
+ * collected under when the enclosing class is a class EXPRESSION (which pushes no Class scope).
+ * Walks through the constructor's `method_definition` to the class node; a class declaration names
+ * itself, a class expression names its BINDING (the same identity its methods/fields already carry
+ * via `containerOwnerName`). Any other function form (a nested `function`/arrow outside the
+ * constructor) ends the walk: `this` there is not the instance. (JA-059, 2026-12-27)
+ */
+function enclosingConstructorOwner(n: Node): string | undefined {
+  let p: Node | null = n.parent
+  while (p) {
+    if (p.type === "class_declaration") return p.childForFieldName("name")?.text
+    if (p.type === "class") return bindingNameAbove(p)
+    if (p.type === "function_declaration" || p.type === "function_expression" ||
+        p.type === "generator_function_declaration" || p.type === "generator_function") return undefined
+    p = p.parent
+  }
+  return undefined
+}
+
+/**
  * The OWNER of a member whose container is not a class scope.
  *
  * `scopeOwnerName` reports CLASS scopes only, and only `class_declaration` pushes
@@ -2167,7 +2187,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // surface uses rather than `prop.text`).
                 const segNode = writtenSegment(prop, left)
                 const memberName = segNode ? segmentName(segNode) : ""
-                const cls = scopeOwnerName(scopeStack)
+                // A class DECLARATION names its owner through the Class scope; a class EXPRESSION
+                // pushes no Class scope, so its constructor-assigned member would be dropped —
+                // use `containerOwnerName` (the binding identity its methods/fields use) as the
+                // fallback. `this` inside an arrow in a constructor is lexical, so the walk also
+                // accepts an arrow ancestor (function/function_expression stops it). (JA-059)
+                const cls = scopeOwnerName(scopeStack) ?? enclosingConstructorOwner(node)
                 if (memberName && cls) {
                   const key = `${cls}\u0000${memberName}`
                   if (!ctorAssignedMembers.has(key)) ctorAssignedMembers.set(key, { owner: cls, name: memberName, node })
