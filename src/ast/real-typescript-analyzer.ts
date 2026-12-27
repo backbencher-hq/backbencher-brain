@@ -8737,6 +8737,89 @@ class TypeScriptAnalysisRunner {
         if (scope !== undefined) recordLocal(scope, b, elem, "element")
       }
     }
+    // (f) C3b ARRAY-METHOD CALLBACK PARAMETERS (TS-A3-002, round 3) — `items.forEach(it => it.go())`
+    // where `items: W[]`. The callback's parameter IS an element of `items`, so it is typed like
+    // the `for (const it of items)` binding above. Without it the callback body's call was
+    // emitted with `typescriptUnresolvedReceiver` and no owner although the annotation states the
+    // element type (probe r3-matrix4.ts forEachCallback/mapCallback/filterCallback/findCallback).
+    // Only a BARE identifier parameter of the callback is typed; a destructured parameter would
+    // need the element type's own member table and is left alone (precision over coverage).
+    {
+      const callbackMethods = new Set([
+        "forEach",
+        "map",
+        "filter",
+        "find",
+        "findLast",
+        "some",
+        "every",
+        "flatMap",
+        "sort",
+      ])
+      const visitCallbacks = (n: Node): void => {
+        if (n.type === "call_expression") {
+          const callee = n.childForFieldName("function")
+          if (callee && callee.type === "member_expression") {
+            const prop =
+              callee.childForFieldName("property") ?? callee.namedChild(callee.namedChildCount - 1)
+            const receiver = callee.childForFieldName("object") ?? callee.namedChild(0)
+            if (
+              prop &&
+              callbackMethods.has(prop.text) &&
+              receiver &&
+              receiver.type === "identifier"
+            ) {
+              const elem = lookupReceiverFact(
+                scopedFacts,
+                elementTypes,
+                scopeOf(n),
+                receiver.text,
+              )
+              const args = n.childForFieldName("arguments")
+              const callback = args?.namedChild(0) ?? null
+              if (
+                elem &&
+                callback &&
+                (callback.type === "arrow_function" || callback.type === "function_expression" ||
+                  callback.type === "function")
+              ) {
+                const params =
+                  callback.childForFieldName("parameters") ??
+                  callback.childForFieldName("parameter")
+                let paramNode: Node | null = null
+                if (params) {
+                  if (params.type === "identifier") paramNode = params
+                  else {
+                    const first = params.namedChild(0)
+                    if (first) {
+                      paramNode =
+                        first.type === "required_parameter" || first.type === "optional_parameter"
+                          ? (first.childForFieldName("pattern") ??
+                            first.childForFieldName("name") ??
+                            first.namedChild(0))
+                          : first
+                    }
+                  }
+                }
+                if (paramNode && paramNode.type === "identifier") {
+                  recordLocal(
+                    this.scopeIdOf(paramNode),
+                    paramNode.text,
+                    elem,
+                    "element",
+                  )
+                }
+              }
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visitCallbacks(c)
+        }
+      }
+      visitCallbacks(root)
+    }
     // Alias provenance is used only to withdraw initializer evidence, never to
     // invent a resolved call owner. All observed assignments are possible origins:
     // without flow analysis, rebinding an alias cannot erase its earlier effects.

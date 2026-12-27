@@ -1,0 +1,57 @@
+{
+  "fixtureId": "typescript/element-callback-param",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-002). Read off the run after the fix. Forbid rows: the pre-fix unresolved marker on the inferred callback call, and an owner claimed for an `unknown[]` element.",
+  "rationale": "An array-method callback parameter (`items.forEach(it => it.go())`) is the element of `items`. The analyzer typed the `for (const it of items)` binding (`element` evidence) but not the callback parameter, so the callback body's call was withdrawn as an unproven receiver although the annotation states W[]. Contract: the first BARE-identifier parameter of forEach/map/filter/find/findLast/some/every/flatMap/sort is typed as the receiver's element type when the receiver is an identifier with a stated element type. An annotated parameter keeps its `param` evidence; a non-array element keeps the unresolved marker.",
+  "expectSymbols": [
+    { "name": "Widget", "kind": "class" },
+    { "name": "go", "kind": "method", "ownerName": "Widget" },
+    { "name": "viaForEach", "kind": "function" },
+    { "name": "viaMap", "kind": "function" },
+    { "name": "annotatedParam", "kind": "function" },
+    { "name": "unknownElement", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "viaForEach",
+      "target": "go",
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "element",
+      "note": "THE PIN: forEach callback parameter inherits the element type"
+    },
+    {
+      "type": "calls",
+      "from": "viaMap",
+      "target": "go",
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "element",
+      "note": "THE PIN: map callback parameter too"
+    },
+    {
+      "type": "calls",
+      "from": "annotatedParam",
+      "target": "go",
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "param",
+      "note": "the annotated control keeps its stated type evidence"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "viaForEach",
+      "target": "go",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the inferred element call was marked unresolved"
+    },
+    {
+      "type": "calls",
+      "from": "unknownElement",
+      "target": "go",
+      "meta.owner": "Widget",
+      "note": "THE PROOF BOUND: an `unknown[]` element names no owner"
+    }
+  ]
+}
