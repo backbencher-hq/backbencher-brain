@@ -122,6 +122,40 @@ Regex policy: `bun run script/m14/ts-no-regex-count.ts` → 0 regex patterns for
 fixtures `--lang typescript` → 147 pass / 0 fail; no-regex gate still holds.
 
 
+
+## TypeScript lane — additional items (2026-12-27)
+
+The round-3 deep review added these items; none is closed by the existing 147-fixture suite:
+
+- **Barrel re-export to an external package (TS-B3-008, P2)** — a call through a project-local
+  barrel that re-exports from an external package must be disposed `declared-external-import`,
+  not left as an unmarked GAP.
+- **Chained `new`/constructor receiver (TS-A3-O1, P3)** — `new Ns.W().run()` must carry the
+  constructor's owner (the un-chained form is fixed).
+- **Declared-type refs in callback bodies (TS-A3-O3, P3)** — attributed to the callback's local
+  name; document or fix.
+- **Symbol precision for language builtins** — builtin identifiers (`Number`, `String`,
+  `setTimeout`, `Array.prototype.*`, `fs`/`path` module members) are not project symbols; a
+  row whose target is a builtin must be disposed external, never bound to a coincidental
+  project declaration.
+- **Tagged templates, arrow functions, class expressions, constructors, static blocks,
+  namespace declarations, object-literal methods, generators/async methods** — verify each
+  actor and receiver proof; the round-3 pass closed enum/accessor/namespace/constructor/private
+  cases, these are the remaining actor classes to audit.
+- **Type-system surface** — `keyof`, `typeof` type queries, conditional/mapped/template-literal
+  types, tuples, readonly, `infer`, variance, `asserts x is T`, `this` parameter: record which
+  emit a reference/use and which are unsupported. Unsupported constructs must be declared in
+  the report rather than silently dropped.
+- **Decorators (class/method/getter/field/parameter) and their arguments**, index signatures,
+  ambient/`declare global`/`declare module`, `export =`, `import x = require()`, `using` —
+  audit for complete emission and negative fixtures.
+- **Cross-language completeness** — one entry per supported language pair with TypeScript
+  (50 languages): bridge mechanism, fired rows, truth check, and a declared "not applicable"
+  where the pair has no evidence. Current gaps: no per-pair expectations beyond JS/Vue/Python
+  route and subprocess shapes.
+
+Open ledger IDs: TS-B3-008, TS-A3-O1, TS-A3-O3, TS-A3-O4, TS-A3-O5, TS-R-003 (BLOCKED).
+
 ## Regex Policy
 
 - **Preferred:** Tree-sitter node/field access for every symbol and

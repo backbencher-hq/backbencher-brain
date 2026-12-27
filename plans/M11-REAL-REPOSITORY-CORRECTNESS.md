@@ -204,6 +204,35 @@ Open items that still need work (evidence in the round-3 pages):
   (`validation/typescript-lane/TYPESCRIPT-CERTIFICATION-RECONCILIATION.md`).
 
 
+
+## TypeScript lane — remaining work added 2026-12-27
+
+Open items from the round-3 measurements (element-plus store, 17,693 TS-source rows,
+resolved 44.6%; referential rows 66,610, resolved 20.2%). Full evidence:
+`validation/typescript-lane/TS-REVIEW-LEDGER.md` and
+`validation/typescript-lane/review-2026-12-26/round-3/`.
+
+- **TS-B3-008 (P2) barrel/alias chain to an external package is left as an unmarked GAP.**
+  `import { isArray } from './types'` where `types.ts` re-exports from `@vue/shared` produces
+  `calls isArray` with no binding policy and no external marker. Owner: binding-resolution.
+- **TS-A3-O1 (P3) chained `new Ns.W().run()`** still carries `typescriptUnresolvedReceiver`
+  though `new Ns.W()` alone is fixed.
+- **TS-A3-O3/O4/O5 (P3)** — declared-type refs inside a callback body attributed to the
+  callback's local name; class-field initializer bodies attributed to the class; module-level
+  block locals become module constants. All three match the JS twin's rule (recorded, not a
+  TS-only defect).
+- **TS-R-003 (BLOCKED)** criterion-7 store re-measure needs the 5.8 GB `.tmp-ts-lane` store.
+- **Unresolved-receiver composition**: 2,861 TS-source calls are `withdrawn-unproven-receiver`
+  (mostly native Array/String/prototype methods and `fs`/`path` module calls, which are external
+  not project code). The remaining gap classes are 1,848 unmarked rows (2.8%) and 3,815
+  `refused-non-code-target-language` (targets bound to markdown doc headings).
+- **Cross-language coverage — all 50 languages**: the TypeScript lane currently emits
+  `import-path` (651 rows on element-plus), `include-chain` (33), and has the route, subprocess,
+  FFI, generated-code and `.node` bridge arms. It has no verified cross-language expectation for
+  each of the ~50 supported language pairs; the matrix should record per pair whether a
+  bridge mechanism exists, fires, and is true. No false claim is allowed to pass (the round-3
+  `api.get` route-definition fix closed one such false claim).
+
 ## Exit Criteria
 
 - Tier 1 has deep evidence for every listed language and every applicable
