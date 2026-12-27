@@ -96,6 +96,8 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsSubprocess(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
+      extractPythonSubprocess(root, input.filePath, facts)
+      extractPythonFfi(root, input.filePath, facts)
     } else if (lang === "dart") {
       extractDartChannels(root, input.filePath, facts)
     } else if (lang === "kotlin" || lang === "java") {
@@ -112,6 +114,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractDecoratorRoutes(root, input.filePath, "csharp", facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
+    extractGeneratedCodeFacts(input.filePath, lang, facts)
   } catch {
     // A malformed tree yields no facts, not a failed index.
   }
@@ -307,9 +310,57 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
   })
 }
 
+/** Python keyword argument values read as AST children: `url_prefix="/api"` and
+ *  `methods=["POST", "PUT"]` both arrive as `keyword_argument` nodes; the list is
+ *  read from the value's `string` children, never from the node's text. */
+function pythonKeywordArgs(argList: TSNode): Map<string, { node: TSNode; strings: string[] }> {
+  const out = new Map<string, { node: TSNode; strings: string[] }>()
+  if (!argList) return out
+  for (const kw of childNodes(argList)) {
+    if (kw.type !== "keyword_argument") continue
+    const kids = childNodes(kw)
+    const name = String(kids[0]?.text ?? "")
+    const valueNode = kids[kids.length - 1]
+    if (!name || !valueNode) continue
+    out.set(name, { node: valueNode, strings: stringLiterals(valueNode) })
+  }
+  return out
+}
+
+/** Compose a Flask/FastAPI prefix (`Blueprint(..., url_prefix="/api")`,
+ *  `APIRouter(prefix="/v1")`) onto a route path. Both sides are literal strings;
+ *  a non-literal or empty side refuses rather than guessing. */
+function composePythonRoutePrefix(prefix: string, rawPath: string): string {
+  const a = prefix.trim()
+  const b = rawPath.trim()
+  if (a === "") return b
+  if (b === "") return a
+  return `${a.replace(/\/+$/, "")}/${b.replace(/^\/+/, "")}`
+}
+
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeNames = new Set(["route", "get", "post", "put", "patch", "delete"])
   const clientMethods = new Set(["get", "post", "put", "patch", "delete", "head", "options"])
+  // PY-R3-01: the router's OWN prefix. `bp = Blueprint("x", __name__, url_prefix="/api")`
+  // or `router = APIRouter(prefix="/v1")` composes onto every `@bp.route("/orders")` /
+  // `@router.get("/items")` in the file; without it the definition registered `/orders`
+  // while clients requested `/api/orders`. Variable -> prefix from the same AST.
+  const prefixByVar = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const left = childNodes(node).find((c) => c.type === "identifier")
+    const call = childNodes(node).find((c) => c.type === "call")
+    if (!left || !call) return
+    const callee = childNodes(call)[0]
+    const ctor = String(callee?.text ?? "")
+    if (ctor !== "Blueprint" && ctor !== "APIRouter" && !/\.(?:Blueprint|APIRouter)$/.test(ctor)) return
+    const argList = childNodes(call)[1]
+    const kw = pythonKeywordArgs(argList)
+    const pref = kw.get("url_prefix") ?? kw.get("prefix")
+    if (pref && pref.strings.length === 1 && pref.strings[0]!.startsWith("/")) {
+      prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
+    }
+  })
   // Decorators: @app.route('/x', methods=['POST'])
   walk(root, (node) => {
     if (node.type === "decorated_definition") {
@@ -324,10 +375,12 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       const parts = childNodes(attrNode)
       const prop = String(parts[parts.length - 1]?.text ?? "")
       if (!routeNames.has(prop)) return
+      const recv = String(parts[0]?.text ?? "")
       const argList = kids[1]
       const lits = argList ? stringLiterals(argList) : []
       if (lits.length === 0) return
-      const path = normalizeBridgeRoutePath(lits[0]!)
+      const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
+      const path = normalizeBridgeRoutePath(composed)
       if (!path) return
       let methods: string[] = []
       if (prop !== "route") methods = [prop.toUpperCase()]
@@ -344,7 +397,7 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
           from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
           to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
           contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `@${prop}(${JSON.stringify(lits[0])}) on ${handler}`,
+          witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
           line: node.startPosition?.row + 1,
         })
       }
@@ -385,22 +438,234 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
   })
 }
 
+/** `methods=[...]` from the AST: the keyword argument's VALUE is a list whose
+ *  elements are string nodes. No text slicing; a non-list or non-string element
+ *  contributes nothing. */
 function httpMethodsFromArgs(argList: TSNode): string[] {
   if (!argList) return []
   const out: string[] = []
-  for (const kw of allChildren(argList)) {
-    if (kw.type !== "keyword_argument") continue
-    const kids = allChildren(kw)
-    const name = String(kids[0]?.text ?? "")
-    if (name !== "methods") continue
-    const lit = String(kw.text ?? "")
-    const eq = lit.indexOf("=")
-    const rhs = eq >= 0 ? lit.slice(eq + 1) : ""
-    for (const m of ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]) {
-      if (rhs.toUpperCase().includes(m)) out.push(m)
+  const kw = pythonKeywordArgs(argList)
+  const methods = kw.get("methods")
+  if (!methods) return out
+  const seen = new Set<string>()
+  const add = (lit: string): void => {
+    const m = normalizeBridgeMethod(lit)
+    if (m && ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"].includes(m) && !seen.has(m)) {
+      seen.add(m)
+      out.push(m)
     }
   }
+  const readList = (node: TSNode): void => {
+    if (!node) return
+    if (node.type === "list" || node.type === "tuple" || node.type === "set") {
+      for (const c of childNodes(node)) {
+        if (c.type === "string") add(unquote(String(c.text ?? "")))
+      }
+      return
+    }
+    if (node.type === "string") add(unquote(String(node.text ?? "")))
+  }
+  readList(methods.node)
   return out
+}
+
+/**
+ * PYTHON SUBPROCESS (PY-R3-01): `subprocess.run/Popen/call/check_output/check_call` —
+ * and `os.system` — with a script path literal in the argument list, plus
+ * `[sys.executable, "-m", "pkg.tool"]` module invocations. The interpreter is often the
+ * FIRST string in the list, so every string child of the argument list is read (the
+ * script literal is the one with a known script extension); a `-m` flag is found by
+ * literal equality `"-m"`, and the module name by the NEXT string. AST only.
+ */
+const PY_SPAWN_FUNCS = new Set(["subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system"])
+const PY_SCRIPT_EXT = /\.(py|sh|bash|zsh|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
+const PY_MODULE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/
+
+function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = String(kids[0]?.text ?? "")
+    if (!PY_SPAWN_FUNCS.has(callee)) return
+    const argList = kids[1]
+    if (!argList) return
+    const caller = enclosingFunctionName(node) ?? "(module)"
+    const line = node.startPosition?.row + 1
+    // Collect every string literal in the argument list, in order, together with the
+    // identifier/text of the preceding argument so `sys.executable` can be recognised as
+    // an interpreter without hardcoding its spelling.
+    const lits: string[] = []
+    walk(argList, (n) => {
+      if (n.type === "string") lits.push(unquote(String(n.text ?? "")))
+    })
+    // A direct script literal with a known extension.
+    for (const lit of lits) {
+      if (!PY_SCRIPT_EXT.test(lit)) continue
+      const targetLanguage = inferLanguageOfScript(lit)
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line },
+        to: { kind: "file", name: lit, file: lit },
+        witness: `${callee}(${JSON.stringify(lit)})`,
+        line,
+        sourceLanguage: "python",
+        ...(targetLanguage ? { targetLanguage } : {}),
+      })
+      break
+    }
+    // `python -m pkg.tool` — the `-m` flag literal followed by a dotted module literal.
+    for (let i = 0; i < lits.length - 1; i++) {
+      if (lits[i] !== "-m") continue
+      const mod = lits[i + 1] ?? ""
+      if (!PY_MODULE_NAME.test(mod)) continue
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line },
+        to: { kind: "file", name: `${mod.replace(/\./g, "/")}.py`, file: `${mod.replace(/\./g, "/")}.py` },
+        witness: `${callee}([..., "-m", ${JSON.stringify(mod)}])`,
+        line,
+        sourceLanguage: "python",
+        targetLanguage: "python",
+      })
+    }
+  })
+}
+
+function inferLanguageOfScript(lit: string): string | undefined {
+  const dot = lit.lastIndexOf(".")
+  if (dot < 0) return undefined
+  const ext = lit.slice(dot + 1).toLowerCase()
+  const map: Record<string, string> = {
+    py: "python", sh: "bash", bash: "bash", zsh: "bash", rb: "ruby", pl: "perl",
+    js: "javascript", mjs: "javascript", cjs: "javascript", ts: "typescript", tsx: "typescript",
+    go: "go", rs: "rust", lua: "lua", php: "php", ps1: "powershell", bat: "batch", cmd: "batch",
+  }
+  return map[ext]
+}
+
+/**
+ * PYTHON FFI (PY-R3-01): `lib = ctypes.CDLL("native.so")` (or WinDLL/cdll/windll/PyDLL/
+ * LoadLibrary, a bare `CDLL(...)`, `cffi.FFI().dlopen(...)`, `ffi.dlopen(...)`) binds a
+ * library variable; `add_numbers = lib.add_numbers` (or `lib.add_numbers(...)`) names a
+ * native symbol on that library. Each bound name is one `ffi`/`binds` fact whose
+ * contractKey is the native symbol name — the same key the C/C++/C# extractors use, so
+ * the pairing pass joins Python ↔ native by ABI name. The library name is kept in the
+ * witness; no symbol endpoint is invented for the Python side (the bound name is the
+ * endpoint, the native name is the contract key).
+ */
+const PY_FFI_LIB_CTOR = /(?:ctypes\.(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|CDLL|cffi\.FFI|ffi\.dlopen|dlopen)$/
+
+function extractPythonFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  // 1. library variables: `lib = ctypes.CDLL("native.so")`, `clib = ffi.dlopen("native.so")`.
+  const libVars = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const kids = childNodes(node)
+    const left = kids[0]
+    const right = kids[1]
+    if (!left || left.type !== "identifier" || !right || right.type !== "call") return
+    const callee = String(childNodes(right)[0]?.text ?? "")
+    if (!PY_FFI_LIB_CTOR.test(callee)) return
+    const lits = stringLiterals(childNodes(right)[1] ?? right)
+    const lib = lits[0] ?? ""
+    if (lib) libVars.set(String(left.text ?? ""), lib)
+  })
+  if (libVars.size === 0) return
+  // 2. bound native symbols: `name = lib.sym` and direct calls `lib.sym(...)`.
+  const bound = new Map<string, { local: string; lib: string; node: TSNode }>()
+  walk(root, (node) => {
+    if (node.type === "assignment") {
+      const kids = childNodes(node)
+      const left = kids[0]
+      const right = kids[1]
+      if (!left || left.type !== "identifier" || !right || right.type !== "attribute") return
+      const attrKids = childNodes(right)
+      const obj = String(attrKids[0]?.text ?? "")
+      const sym = String(attrKids[attrKids.length - 1]?.text ?? "")
+      if (!sym || !libVars.has(obj)) return
+      bound.set(`${obj}:${sym}`, { local: String(left.text ?? ""), lib: libVars.get(obj)!, node })
+      return
+    }
+    if (node.type === "call") {
+      const fn = childNodes(node)[0]
+      if (!fn || fn.type !== "attribute") return
+      const attrKids = childNodes(fn)
+      const obj = String(attrKids[0]?.text ?? "")
+      const sym = String(attrKids[attrKids.length - 1]?.text ?? "")
+      if (!sym || !libVars.has(obj)) return
+      bound.set(`${obj}:${sym}`, { local: sym, lib: libVars.get(obj)!, node })
+    }
+  })
+  for (const [key, b] of bound) {
+    const sym = key.slice(key.indexOf(":") + 1)
+    const line = b.node.startPosition?.row + 1
+    out.push({
+      mechanism: "ffi",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: b.local, file: filePath, line },
+      to: { kind: "external", name: sym, file: filePath, line },
+      contractKey: sym,
+      witness: `ctypes/cffi: ${JSON.stringify(b.lib)} -> ${sym}`,
+      line,
+      sourceLanguage: "python",
+    })
+  }
+}
+
+/**
+ * GENERATED-CODE FACTS (PY-R3-01): a file whose NAME is a known generator convention
+ * (`x_pb2.py`, `x_pb2_grpc.py`, `x.pb.go`, `X.pb.cs`, `X.g.dart`, `X.Designer.cs`, ...)
+ * is a generated artifact. The fact is `generates`: generated file -> the schema/source
+ * the convention names (`x.proto`, `x.resx`, ...), with the contract key being that
+ * source stem so a `.proto` schema fact can pair on the same key. A file that carries
+ * NO such convention emits nothing; the extension map is a spelling rule, not a scan.
+ */
+const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: string }> = [
+  { suffix: "_pb2_grpc.py", sourceExt: "proto" },
+  { suffix: "_pb2.py", sourceExt: "proto" },
+  { suffix: ".pb.go", sourceExt: "proto" },
+  { suffix: ".pb.js", sourceExt: "proto" },
+  { suffix: ".pb.ts", sourceExt: "proto" },
+  { suffix: ".pb.cc", sourceExt: "proto" },
+  { suffix: ".pb.h", sourceExt: "proto" },
+  { suffix: ".pb.cpp", sourceExt: "proto" },
+  { suffix: ".pb.cs", sourceExt: "proto" },
+  { suffix: ".g.dart", sourceExt: "" },
+  { suffix: ".g.cs", sourceExt: "" },
+  { suffix: ".g.ts", sourceExt: "" },
+  { suffix: ".g.js", sourceExt: "" },
+  { suffix: ".Designer.cs", sourceExt: "resx" },
+]
+
+function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
+  const base = filePath.includes("/") ? filePath.slice(filePath.lastIndexOf("/") + 1) : filePath
+  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
+  for (const pat of GENERATED_ARTIFACT_PATTERNS) {
+    if (!base.toLowerCase().endsWith(pat.suffix.toLowerCase())) continue
+    const stem = base.slice(0, base.length - pat.suffix.length)
+    const source = pat.sourceExt ? `${dir}${stem}.${pat.sourceExt}` : ""
+    out.push({
+      mechanism: "generated-code",
+      role: "generates",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: source || stem, file: source || undefined },
+      contractKey: source ? stem : undefined,
+      witness: `generated artifact convention ${JSON.stringify(base)} from ${JSON.stringify(source || "(unknown)")}`,
+      sourceLanguage: lang,
+      ...(pat.sourceExt ? { targetLanguage: pat.sourceExt === "proto" ? "protobuf" : pat.sourceExt === "resx" ? "" : "" } : {}),
+    })
+    return
+  }
 }
 
 function extractDartChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
