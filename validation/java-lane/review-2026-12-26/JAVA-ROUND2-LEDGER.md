@@ -64,4 +64,15 @@ edges). Within noise; the +1,622 edges are the decorates emission.
 Files: `.tmp-java-review/arm-r2.txt` (not tracked), `.tmp-java-review/gate-1000-r2.txt`.
 
 After L-013/L-014 (1000-file sample): resolved **37,566** (was 37,543), ambiguous 2,867, unresolved
-**59,425** (was 59,460), edges 142,019. Final whole-population arm pending after these two fixes.
+**59,425** (was 59,460), edges 142,019.
+
+Final whole-population arm (`.tmp-java-review/arm-r2-final.txt`, 2026-12-27): **unchanged from the
+arm above** (663,228 resolved / 141,585 unresolved / 308,252 residual). L-013/L-014/L-015 are
+STORE-SIDE and analyzer-metadata changes: the gate measures the analyzer's per-file emission, and the
+store's `java-external-declaration` pass runs after it (the same reason the arity rebind gain is not
+in the table: the gate models per-file name resolution). The dump still shows
+`import org.eclipse.swt.widgets` unresolved at the analyzer level — the store's claim is the fix.
+
+L-013's store-side effect was verified directly by `wildclaim-probe.ts` (file-level
+`type_on_demand_import` row `ext=1`, `java-import-path-outside-project`), and A-018's method-source
+binding by `a18-store.ts`.
