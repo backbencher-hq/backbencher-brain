@@ -132,6 +132,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           endpoints.push(...endpointPatterns.discoverJavaScriptEndpoints(result, filePath))
           break
         case "python":
@@ -240,6 +241,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           models.push(...modelPatterns.discoverTypeScriptModels(result, filePath))
           break
         case "python":
@@ -3367,6 +3369,7 @@ export namespace CrossLanguageSymbolDiscovery {
           break
         case "javascript":
         case "typescript":
+        case "tsx":
           // Sequelize, TypeORM, Prisma
           entities.push(...this.discoverJavaScriptORMEntities(result, filePath))
           break

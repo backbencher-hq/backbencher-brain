@@ -1,0 +1,3 @@
+import Database from "better-sqlite3"
+const db=new Database(process.argv[2],{readonly:true})
+for (const r of db.prepare(`SELECT r.relationship_type t, r.target_external te, ts.name tn, ts.line_start tl, ss.name sn, json_extract(r.metadata,'$.bindingBasis') basis, json_extract(r.metadata,'$.owner') owner, json_extract(r.metadata,'$.ownerEvidence') ev, json_extract(r.metadata,'$.bindingPolicy') pol, json_extract(r.metadata,'$.typescriptUnresolvedReceiver') ur FROM brain_relationship r LEFT JOIN brain_symbol ss ON ss.id=r.source_symbol_id LEFT JOIN brain_symbol ts ON ts.id=r.target_symbol_id WHERE r.target_external IN ('f','g')`).all()) console.log(JSON.stringify(r))

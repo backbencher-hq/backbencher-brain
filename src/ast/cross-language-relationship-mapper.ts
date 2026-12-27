@@ -207,6 +207,7 @@ export namespace CrossLanguageRelationshipMapper {
         case "zig":
         case "vue":
         case "typescript":
+        case "tsx":
           relationships.push(...apiCallDetector.detectJavaScriptAPICalls(result, filePath))
           break
         case "bash":

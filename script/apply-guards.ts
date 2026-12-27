@@ -48,8 +48,10 @@ import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebin
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
+import { applyI13ScopingRefusal } from "../src/ast/typescript-i13-scoping-refusal"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
 import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
+import { applyTypeScriptPathAliasResolution } from "../src/ast/typescript-path-alias-resolution"
 // JAVA lane (review 2026-12-26, JAVA-R-B-004): the nine applyJava* passes the full phase runs
 // were absent from this "same work, same order" script. A store healed here kept every stale
 // java binding/refusal. Same order as `src/ast/parallel-indexer.ts` (:13785-14098).
@@ -164,6 +166,12 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+// TYPESCRIPT i13 SCOPING REFUSAL (TS-B-009). The same closed-module rule the indexer applies: a
+// cross-file reference must be reachable by an import/barrel/namespace/ambient name, else it is
+// withdrawn (`i13-no-reaching-import`). It was wired into `parallel-indexer.ts` only; this guard
+// runner omitted it, so a guard pass left i13 refusals unapplied. Fail-closed (no corpus root ->
+// withdraws nothing), so safe to run unconditionally. Runs before the alias arm, as in the indexer.
+total += report("typescript i13 scoping", applyI13ScopingRefusal(db as any, pid))
 // JAVA (review 2026-12-26, JAVA-R-B-004). Order matches `parallel-indexer.ts`:
 // super-self -> static-import precedence -> override self -> cross-reactor -> override rebind
 // -> static receiver -> untyped receiver -> static cross-file -> field-vs-method -> external
@@ -188,6 +196,13 @@ total += report("java external declaration", applyJavaExternalDeclaration(db as 
 // external — a false claim about project code. It reads source text, and takes the corpus root from
 // the store itself (`deriveProjectRootFromStore`), so it needs no caller-supplied path.
 total += report("typescript alias rebind", applyTypeScriptAliasRebind(db as any, pid))
+// THE TYPESCRIPT PATH-ALIAS ARM (TS-B2-002). A tsconfig `paths` alias (`@/lib/f` -> `src/lib/f`)
+// is project code, but the analyzer's locality test knows only relative/absolute/workspace
+// packages, so it stamped isExternalTarget on the import and on every call bound to the alias.
+// The pass resolves the project's own `path_aliases` table to a real file and binds the export
+// the alias names, clearing the false external claim. Runs BEFORE the lib arm (it BINDS, like the
+// alias arm above). Idempotent: rerun acts 0.
+total += report("typescript path-alias resolution", applyTypeScriptPathAliasResolution(db as any, pid))
 // THE TYPESCRIPT DECLARATION ARM (typescript lane, 2026-12-14). Wired into the indexer at
 // commit 946d46748, and listed here for the reason this script exists: a `--post` on a large store
 // hangs or dies (ledger §37, three for three), so a guard that is only reachable from `--post` is a

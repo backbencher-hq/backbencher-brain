@@ -16,6 +16,10 @@ import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
+import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
+import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
+import { applyTypeScriptPathAliasResolution } from "./typescript-path-alias-resolution"
+import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
@@ -8369,7 +8373,7 @@ const insertFile = rawDb.prepare(`
              // contains-source-hint-612 and contains-source-span-delta-612).
              const relLine =
                typeof rel.line_number === "number" && rel.line_number > 0 ? rel.line_number : null
-             const declaredSource = ["php", "typescript"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
+             const declaredSource = ["php", "typescript", "tsx"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
                ? sourceDeclarationsByOffset.get(rel.metadata.sourceStartIndex) : undefined
              const sourceIdFromSpan = declaredSource ? symbolStorageId(declaredSource) :
                // PHP type, function and member facts name their declaring source. A
@@ -8818,7 +8822,7 @@ const insertFile = rawDb.prepare(`
               const sourceIdentity = sourceId ?? `file:${relativePath}`
               // TypeScript calls carry an exact syntax offset. Two calls on one line
               // are separate graph facts even when their source and target names agree.
-              const callSite = (fileLang === "typescript" || fileLang === "java") && relType === "calls" &&
+              const callSite = ((fileLang === "typescript" || fileLang === "tsx") || fileLang === "java") && relType === "calls" &&
                 Number.isSafeInteger(rel.metadata?.callSiteStartIndex) && rel.metadata.callSiteStartIndex >= 0
                   ? rel.metadata.callSiteStartIndex : null
               const siteIdentity = callSite === null ? "" : `:site:${callSite}`
@@ -13940,7 +13944,7 @@ export async function runPostProcessing(
       // `this.` is NOT refused: java measured 136 of 160 same-owner `this` bindings as CORRECT, and
       // kotlin records `this` as its own receiver kind precisely so it can be left alone.
       try {
-        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "python"])
+        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx", "python"])
         if (sSuper.scanned > 0) {
           _log.log(
             `        super self-binding: withdrew ${sSuper.withdrawn} of ${sSuper.scanned} scanned, ` +
@@ -14784,6 +14788,55 @@ export async function runPostProcessing(
        *     shadowed by a LOCAL declaration. File-scope costs 1,018 rows and that cost is the price
        *     of the claim being true.
        */
+      // TYPESCRIPT ALIAS REBIND, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // It existed and was gated only in `script/apply-guards.ts` — a standalone script `bb index`
+      // never invokes — so a normal index stored `import { basename as pathBasename } from './path'`
+      // callers unresolved. The row's own import clause proves the binding; the pass reads it from
+      // the source text (root derived from `brain_file.path - relative_path`, fail-closed).
+      //
+      // RUNS BEFORE the lib declaration arm, deliberately (the order `apply-guards.ts` already
+      // carries): this pass BINDS, while the lib arm only relabels rows no resolver could bind. If
+      // the lib arm ran first it would claim these rows external — a false claim about project code.
+      try {
+        const tsAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (tsAlias.rebound > 0) {
+          _log.log(
+            `        typescript alias rebind: rebound ${tsAlias.rebound} of ${tsAlias.scanned} scanned ` +
+              `(nested picks avoided ${tsAlias.nestedPickAvoided}, kept nested-only ${tsAlias.keptNestedOnly})`,
+          )
+        }
+      } catch (tsAliasErr: any) {
+        log.warn("typescript alias rebind failed", { error: tsAliasErr?.message })
+      }
+      // TYPESCRIPT NAMESPACE-QUALIFIED OWNER (TS-R-028): the analyzer stamps
+      // ownerEvidence:"namespace" on `N.f()` / `N.x`; the shared owner channel's CLASS_LIKE excludes
+      // namespace, so this TS-scoped pass binds it (single member of that namespace, callable for
+      // a call, ambiguity declines). Runs after the alias arm and before the lib arm.
+      try {
+        const tsNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (tsNs.bound > 0) {
+          _log.log(`        typescript namespace owner: bound ${tsNs.bound} of ${tsNs.scanned} scanned`)
+        }
+      } catch (tsNsErr: any) {
+        log.warn("typescript namespace owner failed", { error: tsNsErr?.message })
+      }
+      // TYPESCRIPT TSCONFIG PATH-ALIAS RESOLUTION (TS-B2-002). A `tsconfig.json` `paths` alias
+      // (`@/lib/f` -> `src/lib/f`) is project code, but the analyzer's locality test marks it
+      // external; this pass resolves the project's own path_aliases table to a real file and binds
+      // the export the alias names (clearing the false external claim). RUNS BEFORE the lib arm:
+      // it BINDS, while the lib arm only relabels unresolved rows external.
+      try {
+        const tsPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (tsPathAlias.bound > 0 || tsPathAlias.importRowsCleared > 0) {
+          _log.log(
+            `        typescript path-alias resolution: bound ${tsPathAlias.bound}, cleared ${tsPathAlias.importRowsCleared} ` +
+              `of ${tsPathAlias.scanned} scanned (ambiguous ${tsPathAlias.ambiguous}, not exported ${tsPathAlias.notExported})`,
+          )
+        }
+      } catch (tsPathErr: any) {
+        log.warn("typescript path-alias resolution failed", { error: tsPathErr?.message })
+      }
       try {
         const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (tsLib.declared > 0) {
@@ -14794,6 +14847,25 @@ export async function runPostProcessing(
         }
       } catch (tsLibErr: any) {
         log.warn("typescript lib external declaration failed", { error: tsLibErr?.message })
+      }
+      // TYPESCRIPT FIELD-ACCESS RESTORE, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // `applyP02BindingGates` statement 1a refused `isFieldAccess` rows; its own fix narrowed
+      // that to cross-file only, but rows already withdrawn keep `bindingPolicy=refused-field-access`
+      // with a NULL target and the fixed statement's outer predicate (`target_symbol_id IS NOT NULL`)
+      // cannot reach them. This pass re-derives the same-file binding when the name has EXACTLY ONE
+      // declaration in the calling file (the only provable field-access case). It runs AFTER the
+      // gates — the gate is what wrote the policy — and it only ever RESTORES, never invents.
+      try {
+        const tsFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (tsFar.restored > 0) {
+          _log.log(
+            `        typescript field-access restore: restored ${tsFar.restored} of ${tsFar.scanned} scanned ` +
+              `(ambiguous ${tsFar.keptAmbiguous}, no declaration ${tsFar.keptNoDeclaration})`,
+          )
+        }
+      } catch (tsFarErr: any) {
+        log.warn("typescript field-access restore failed", { error: tsFarErr?.message })
       }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //
@@ -16335,6 +16407,44 @@ export async function runBoundedPostProcessing(
       // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
       const containsBound = applyContainsLineHint(rawDb as any, projectId)
       if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
+      // TYPESCRIPT STORE PASSES ON THE BOUNDED PATH (TS-B-008).
+      //
+      // These five run on the full post-processing path but not on a `--changed` refresh, so a
+      // refreshed file left alias-rebound, same-file field-access, i13-scoping, lib-external and
+      // super-self-binding rows unapplied until the next full post. Each pass is idempotent (it
+      // selects rows in the state no earlier arm settled, and a rerun acts on 0), and each is
+      // project-scoped but cheap on a store with no TS: one indexed query. They run in the same
+      // relative order as the full path: i13 -> alias (BINDS, before the lib arm) -> lib externals
+      // -> field-access restore (after the gates that wrote the policy) -> super self-binding.
+      try {
+        const bI13 = applyI13ScopingRefusal(rawDb as any, projectId)
+        if (bI13.withdrawn > 0) _log.log(`  bounded: typescript i13 scoping withdrew ${bI13.withdrawn} of ${bI13.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript i13 failed", { error: e?.message }) }
+      try {
+        const bAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (bAlias.rebound > 0) _log.log(`  bounded: typescript alias rebind rebound ${bAlias.rebound} of ${bAlias.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript alias rebind failed", { error: e?.message }) }
+      try {
+        const bNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (bNs.bound > 0) _log.log(`  bounded: typescript namespace owner bound ${bNs.bound} of ${bNs.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript namespace owner failed", { error: e?.message }) }
+      try {
+        const bPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (bPathAlias.bound > 0 || bPathAlias.importRowsCleared > 0)
+          _log.log(`  bounded: typescript path-alias bound ${bPathAlias.bound}, cleared ${bPathAlias.importRowsCleared}`)
+      } catch (e: any) { log.warn("bounded typescript path-alias resolution failed", { error: e?.message }) }
+      try {
+        const bLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
+        if (bLib.declared > 0) _log.log(`  bounded: typescript lib externals declared ${bLib.declared} of ${bLib.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript lib externals failed", { error: e?.message }) }
+      try {
+        const bFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (bFar.restored > 0) _log.log(`  bounded: typescript field-access restore restored ${bFar.restored} of ${bFar.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript field-access restore failed", { error: e?.message }) }
+      try {
+        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
+        if (bSuper.scanned > 0) _log.log(`  bounded: super self-binding withdrew ${bSuper.withdrawn} of ${bSuper.scanned}`)
+      } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
     }

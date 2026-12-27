@@ -1,0 +1,59 @@
+{
+  "fixtureId": "typescript/accessor-body-actor",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-A2-004). Read off the run after the fix. CLASS accessors only: the pre-existing object-literal-accessor-pair fixture pins an object-literal accessor body to the `(file)` sentinel, so that attribution is intentionally unchanged (recorded as an open finding in round-2/A.md). Forbid row: the pre-fix class source `calls: Temp -> toF`. ROUND-2 CORRECTION: the object-literal expectation was flipped to `size` (TS-R-045) after the oracle + JS twin agreed on the accessor actor.",
+  "rationale": "A get/set accessor is a PROPERTY symbol (extractMethod classifies a `get`/`set` method_definition as `property`, isAccessor). resolveRelationshipSymbol only looked for Method-kind symbols, so a CLASS accessor body's calls fell through to the enclosing class (`calls Temp -> toF`) even though the accessor symbol exists. Contract (restricted to class accessors so the pre-authored object-literal-accessor-pair fixture contract is not silently flipped): a call inside a class getter/setter body is sourced from the ACCESSOR symbol (`celsius -> toF`), while the accessor pair remains ONE property symbol. Object-literal accessor bodies keep their pinned `(file)` attribution (JS-twin divergence recorded as open). ROUND-2 UPDATE (TS-R-045): object-literal accessor bodies also source from the accessor symbol, so no 'class only' restriction remains.",
+  "expectSymbols": [
+    {
+      "name": "Temp",
+      "kind": "class"
+    },
+    {
+      "name": "celsius",
+      "kind": "property",
+      "ownerName": "Temp"
+    },
+    {
+      "name": "toF",
+      "kind": "method",
+      "ownerName": "Temp"
+    },
+    {
+      "name": "fromF",
+      "kind": "method",
+      "ownerName": "Temp"
+    },
+    {
+      "name": "view",
+      "kind": "constant"
+    },
+    {
+      "name": "size",
+      "kind": "property",
+      "ownerName": "view"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "celsius",
+      "target": "toF",
+      "note": "THE PIN: the class getter's body call is sourced from the accessor symbol"
+    },
+    {
+      "type": "calls",
+      "from": "size",
+      "target": "measure",
+      "note": "ROUND-2 CORRECTION (TS-R-045): the object-literal accessor body is sourced from the accessor symbol `size`, matching the TS oracle (`deriveTypeScriptReferencesTruth` derives `references size -> measure` on this shape) and the JS twin (`calls:size->measure`). Previously pinned to `(file)` as pre-fix behaviour."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "Temp",
+      "target": "toF",
+      "note": "THE PRE-FIX DEFECT: the getter's body charged to the class"
+    }
+  ]
+}

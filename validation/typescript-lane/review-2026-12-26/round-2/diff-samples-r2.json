@@ -1,0 +1,1434 @@
+{
+  "vue-core:typescript": {
+    "files": 30,
+    "row": {
+      "filesSampled": 30,
+      "treeTruthEdges": 1411,
+      "coveredByAnalyzer": 1358,
+      "missingInAnalyzer": 53,
+      "analyzerEdges": 1196,
+      "explainableByTree": 1149,
+      "unexplainedInAnalyzer": 47,
+      "heuristicUnexplained": 0,
+      "coveragePct": 96.2,
+      "fabricationPct": 3.9,
+      "perf": {
+        "avgMsPerFile": 62,
+        "maxMsPerFile": 553.8,
+        "samplesTimed": 30,
+        "loadAvgRetried": true,
+        "loadAvg1": 11.07
+      },
+      "sampleSetHash": "c3c40e5566eccc91"
+    },
+    "samples": [
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "display",
+        "from": "setup",
+        "line": 187,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "style",
+        "from": "setup",
+        "line": 193,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "useDisplayStyle",
+        "from": "setup",
+        "line": 231,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "compStyle",
+        "from": "setup",
+        "line": 232,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "withoutDisplayStyle",
+        "from": "setup",
+        "line": 233,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/directives/vShow.spec.ts",
+        "label": "references",
+        "target": "isVisible",
+        "from": "setup",
+        "line": 235,
+        "confidence": 0.8
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "App",
+        "target": "mixin",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "App",
+        "target": "component",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "App",
+        "target": "directive",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "App",
+        "target": "filter",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "app",
+        "target": "rootComponent",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "app",
+        "target": "context",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "use",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "mixin",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "component",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "directive",
+        "target": "context",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "directive",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "mount",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "unmount",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "provide",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "from": "runWithContext",
+        "target": "app",
+        "why": "resolved"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "uses",
+        "target": "component\u0000name",
+        "from": "component",
+        "line": 337,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "uses",
+        "target": "directive\u0000name",
+        "from": "directive",
+        "line": 352,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "uses",
+        "target": "onUnmount\u0000cleanupFn",
+        "from": "onUnmount",
+        "line": 425,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "uses",
+        "target": "provide\u0000key",
+        "from": "provide",
+        "line": 453,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "AppConfig",
+        "from": "App",
+        "line": 35,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "Plugin",
+        "from": "App",
+        "line": 38,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "OptionMergeFunction",
+        "from": "AppConfig",
+        "line": 128,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "PluginInstallFunction",
+        "from": "ObjectPlugin",
+        "line": 213,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "ObjectPlugin",
+        "from": "FunctionPlugin",
+        "line": 216,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiCreateApp.ts",
+        "label": "references",
+        "target": "FunctionPlugin",
+        "from": "Plugin",
+        "line": 222,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/helpers/renderSlot.ts",
+        "label": "uses",
+        "target": "renderSlot\u0000name",
+        "from": "renderSlot",
+        "line": 103,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-core/__tests__/transforms/vOn.spec.ts",
+        "label": "references",
+        "target": "VNodeCall",
+        "from": "vnodeCall",
+        "line": 524,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "from": "withDirectives",
+        "target": "modifiers",
+        "why": "resolved"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "DirectiveModifiers",
+        "from": "DirectiveBinding",
+        "line": 37,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "ObjectDirective",
+        "from": "DirectiveBinding",
+        "line": 38,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "DirectiveBinding",
+        "from": "DirectiveHook",
+        "line": 49,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "DirectiveHook",
+        "from": "ObjectDirective",
+        "line": 75,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "SSRDirectiveHook",
+        "from": "ObjectDirective",
+        "line": 94,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "FunctionDirective",
+        "from": "Directive",
+        "line": 112,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/directives.ts",
+        "label": "references",
+        "target": "Directive",
+        "from": "DirectiveArguments",
+        "line": 126,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "references",
+        "from": "AssetURLTagConfig",
+        "target": "name",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "from": "transformAssetUrl",
+        "target": "name",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "from": "resolveOrRegisterImport",
+        "target": "existingIndex",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "from": "resolveOrRegisterImport",
+        "target": "exp",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "from": "getImportsExpressionExp",
+        "target": "name",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "from": "hashExp",
+        "target": "name",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "transformAssetUrl",
+        "fullCallee": "(transformAssetUrl as Function)"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+        "label": "uses",
+        "target": "resolveOrRegisterImport\u0000context",
+        "from": "resolveOrRegisterImport",
+        "line": 198,
+        "confidence": 0.85
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "JSX",
+        "target": "VNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "JSX",
+        "target": "NativeElements",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "JSX",
+        "target": "name",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "JSX",
+        "target": "ReservedProps",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "Element",
+        "target": "VNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "IntrinsicElements",
+        "target": "NativeElements",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "IntrinsicElements",
+        "target": "name",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "references",
+        "from": "IntrinsicAttributes",
+        "target": "ReservedProps",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "uses",
+        "from": "JSX",
+        "target": "Element",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "uses",
+        "from": "JSX",
+        "target": "ElementClass",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "uses",
+        "from": "JSX",
+        "target": "ElementAttributesProperty",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "uses",
+        "from": "JSX",
+        "target": "IntrinsicElements",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/vue/jsx.d.ts",
+        "label": "uses",
+        "from": "JSX",
+        "target": "IntrinsicAttributes",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/patchProps.spec.ts",
+        "label": "references",
+        "target": "TestElement",
+        "from": "el",
+        "line": 63,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/patchProps.spec.ts",
+        "label": "references",
+        "target": "HTMLSelectElement",
+        "from": "el",
+        "line": 314,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/patchProps.spec.ts",
+        "label": "references",
+        "target": "HTMLOptionElement",
+        "from": "option",
+        "line": 334,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/patchProps.spec.ts",
+        "label": "references",
+        "target": "HTMLInputElement",
+        "from": "el",
+        "line": 386,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/reactivity/__tests__/shallowReactive.spec.ts",
+        "label": "references",
+        "target": "Ref",
+        "from": "foo",
+        "line": 62,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/script/defineEmits.ts",
+        "label": "uses",
+        "from": "genRuntimeEmits",
+        "target": "emitsDecl",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-sfc/src/script/defineEmits.ts",
+        "label": "uses",
+        "from": "genRuntimeEmits",
+        "target": "modelEmitsDecl",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/compat/instanceEventEmitter.ts",
+        "label": "references",
+        "from": "EventRegistry",
+        "target": "event",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/compat/instanceEventEmitter.ts",
+        "label": "references",
+        "target": "EventRegistry",
+        "from": "eventRegistryMap",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiInject.ts",
+        "label": "references",
+        "from": "provide",
+        "target": "InjectionKey",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiInject.ts",
+        "label": "uses",
+        "target": "inject\u0000key",
+        "from": "inject",
+        "line": 80,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiInject.ts",
+        "label": "references",
+        "target": "InjectionConstraint",
+        "from": "InjectionKey",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "references",
+        "from": "onErrorCaptured",
+        "target": "Error",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "uses",
+        "from": "injectHook",
+        "target": "__weh",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "uses",
+        "from": "injectHook",
+        "target": "apiName",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "uses",
+        "from": "wrappedHook",
+        "target": "__weh",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "uses",
+        "target": "CreateHook",
+        "from": "onBeforeMount",
+        "line": 85,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-core/src/apiLifecycle.ts",
+        "label": "uses",
+        "target": "DebuggerHook",
+        "from": "onRenderTriggered",
+        "line": 100,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "from": "CompilerError",
+        "target": "SyntaxError",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "from": "createCompilerError",
+        "target": "SyntaxError",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "from": "createCompilerError",
+        "target": "String",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "uses",
+        "target": "defaultOnWarn\u0000msg",
+        "from": "defaultOnWarn",
+        "line": 17,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "target": "CoreCompilerError",
+        "from": "InferCompilerError",
+        "line": 21,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "target": "CompilerError",
+        "from": "InferCompilerError",
+        "line": 22,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/compiler-core/src/errors.ts",
+        "label": "references",
+        "target": "InferCompilerError",
+        "from": "error",
+        "line": 34,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/nodeOps.spec.ts",
+        "label": "references",
+        "target": "HTMLSelectElement",
+        "from": "el",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/__tests__/nodeOps.spec.ts",
+        "label": "references",
+        "target": "HTMLOptionElement",
+        "from": "option1",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-dom/src/helpers/useCssVars.ts",
+        "label": "references",
+        "from": "useCssVars",
+        "target": "instance",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-dom/src/helpers/useCssVars.ts",
+        "label": "uses",
+        "from": "setVarsOnNode",
+        "target": "value",
+        "why": "expr"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/src/helpers/useCssVars.ts",
+        "label": "uses",
+        "target": "setVarsOnNode\u0000key",
+        "from": "setVarsOnNode",
+        "line": 105,
+        "confidence": 0.85
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-dom/src/modules/events.ts",
+        "label": "uses",
+        "from": "createInvoker",
+        "target": "_vts",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/runtime-dom/src/modules/events.ts",
+        "label": "uses",
+        "from": "invoker",
+        "target": "_vts",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/src/modules/events.ts",
+        "label": "uses",
+        "target": "veiKey",
+        "from": "patchEvent",
+        "line": 44,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/runtime-dom/src/modules/events.ts",
+        "label": "uses",
+        "target": "sanitizeEventValue\u0000propName",
+        "from": "sanitizeEventValue",
+        "line": 159,
+        "confidence": 0.85
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/reactivity/src/collectionHandlers.ts",
+        "label": "references",
+        "from": "createInstrumentations",
+        "target": "Symbol",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/reactivity/src/collectionHandlers.ts",
+        "label": "uses",
+        "from": "createReadonlyMethod",
+        "target": "key",
+        "why": "expr"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/reactivity/src/collectionHandlers.ts",
+        "label": "references",
+        "target": "IterableCollections",
+        "from": "CollectionTypes",
+        "line": 21,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/reactivity/src/collectionHandlers.ts",
+        "label": "references",
+        "target": "WeakCollections",
+        "from": "CollectionTypes",
+        "line": 21,
+        "confidence": 0.95
+      }
+    ],
+    "heuristicSamples": []
+  },
+  "element-plus:typescript": {
+    "files": 30,
+    "row": {
+      "filesSampled": 30,
+      "treeTruthEdges": 713,
+      "coveredByAnalyzer": 697,
+      "missingInAnalyzer": 16,
+      "analyzerEdges": 698,
+      "explainableByTree": 653,
+      "unexplainedInAnalyzer": 45,
+      "heuristicUnexplained": 0,
+      "coveragePct": 97.8,
+      "fabricationPct": 6.4,
+      "perf": {
+        "avgMsPerFile": 31.6,
+        "maxMsPerFile": 147.9,
+        "samplesTimed": 30,
+        "loadAvgRetried": true,
+        "loadAvg1": 12.66
+      },
+      "sampleSetHash": "7253a40d48a3c178"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/components/slider/src/marker.ts",
+        "label": "uses",
+        "from": "setup",
+        "target": "label",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/slider/src/marker.ts",
+        "label": "uses",
+        "from": "setup",
+        "target": "style",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/slider/src/marker.ts",
+        "label": "references",
+        "target": "CSSProperties",
+        "from": "sliderMarkerProps",
+        "line": 16,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/slider/src/marker.ts",
+        "label": "uses",
+        "target": "sliderMarkerProps",
+        "from": "SliderMarkerProps",
+        "line": 23,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/carousel/src/carousel-item.ts",
+        "label": "uses",
+        "target": "carouselItemProps",
+        "from": "CarouselItemPropsPublic",
+        "line": 37,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree/src/model/useKeydown.ts",
+        "label": "references",
+        "from": "useKeydown",
+        "target": "el$",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree/src/model/useKeydown.ts",
+        "label": "references",
+        "from": "treeItems",
+        "target": "el$",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "references",
+        "from": "buildProps",
+        "target": "fromPairs",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "references",
+        "from": "buildProps",
+        "target": "Object",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "uses",
+        "from": "buildProp",
+        "target": "allowValuesText",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "uses",
+        "from": "_validator",
+        "target": "allowValuesText",
+        "why": "expr"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "uses",
+        "target": "epPropKey",
+        "from": "isEpProp",
+        "line": 23,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/utils/vue/props/runtime.ts",
+        "label": "uses",
+        "target": "buildProp\u0000val",
+        "from": "buildProp",
+        "line": 83,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/breadcrumb/src/instances.ts",
+        "label": "references",
+        "target": "BreadcrumbItem",
+        "from": "BreadcrumbItemInstance",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/breadcrumb/src/instances.ts",
+        "label": "references",
+        "target": "Breadcrumb",
+        "from": "BreadcrumbInstance",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/store/helper.ts",
+        "label": "uses",
+        "target": "InitialStateMap",
+        "from": "storeKey",
+        "line": 69,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/store/helper.ts",
+        "label": "references",
+        "target": "getArrKeysValue\u0000props",
+        "from": "getArrKeysValue",
+        "line": 81,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/store/helper.ts",
+        "label": "references",
+        "target": "keyList\u0000props",
+        "from": "keyList",
+        "line": 82,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table-v2/src/header-cell.ts",
+        "label": "uses",
+        "target": "tableV2HeaderCell",
+        "from": "TableV2HeaderCell",
+        "line": 12,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/directives/click-outside/index.ts",
+        "label": "uses",
+        "from": "createDocumentHandler",
+        "target": "popperRef",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/directives/click-outside/index.ts",
+        "label": "uses",
+        "from": "ClickOutside",
+        "target": "bindingFn",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/directives/click-outside/index.ts",
+        "label": "uses",
+        "from": "updated",
+        "target": "bindingFn",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/directives/click-outside/index.ts",
+        "label": "uses",
+        "from": "oldHandlerIndex",
+        "target": "bindingFn",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/directives/click-outside/index.ts",
+        "label": "uses",
+        "target": "FlushList",
+        "from": "nodeList",
+        "line": 18,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "uses",
+        "from": "TrapChild",
+        "target": "childKls",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "uses",
+        "from": "TrapChild",
+        "target": "AXIOM",
+        "why": "expr"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "references",
+        "target": "TrapChild",
+        "from": "createComponent",
+        "line": 45,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "references",
+        "target": "wrapper",
+        "from": "findFocusContainer",
+        "line": 51,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "references",
+        "target": "isDefaultPrevented",
+        "from": "preventDefault",
+        "line": 259,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/focus-trap/__tests__/focus-trap.test.ts",
+        "label": "uses",
+        "target": "createComponent",
+        "from": "wrapper",
+        "line": 50,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/date-picker-panel/src/constants.ts",
+        "label": "uses",
+        "target": "DatePickerContext",
+        "from": "ROOT_PICKER_INJECTION_KEY",
+        "line": 9,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/form/src/form.ts",
+        "label": "uses",
+        "from": "FormProps",
+        "target": "FormMetaProps",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/form/src/form.ts",
+        "label": "uses",
+        "target": "formProps",
+        "from": "FormPropsPublic",
+        "line": 193,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/form/src/form.ts",
+        "label": "uses",
+        "target": "formMetaProps",
+        "from": "FormMetaPropsPublic",
+        "line": 198,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/form/src/form.ts",
+        "label": "references",
+        "target": "FormItemProp",
+        "from": "formEmits",
+        "line": 201,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/form/src/form.ts",
+        "label": "uses",
+        "target": "formEmits",
+        "from": "FormEmits",
+        "line": 206,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "H",
+        "from": "renderContent",
+        "line": 25,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "TransferKey",
+        "from": "TransferCheckedState",
+        "line": 41,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "renderContent",
+        "from": "TransferProps",
+        "line": 80,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "TransferFormat",
+        "from": "TransferProps",
+        "line": 88,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "TransferPropsAlias",
+        "from": "TransferProps",
+        "line": 96,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "uses",
+        "target": "transferProps",
+        "from": "TransferPropsPublic",
+        "line": 233,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "references",
+        "target": "TransferDirection",
+        "from": "transferEmits",
+        "line": 243,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/transfer/src/transfer.ts",
+        "label": "uses",
+        "target": "transferEmits",
+        "from": "TransferEmits",
+        "line": 251,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "references",
+        "from": "DialogProps",
+        "target": "DialogContentProps",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "references",
+        "target": "DoneFn",
+        "from": "DialogBeforeCloseFn",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "references",
+        "target": "DialogBeforeCloseFn",
+        "from": "DialogProps",
+        "line": 34,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "references",
+        "target": "DialogTransition",
+        "from": "DialogProps",
+        "line": 98,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "uses",
+        "target": "dialogProps",
+        "from": "DialogPropsPublic",
+        "line": 222,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "uses",
+        "target": "dialogEmits",
+        "from": "DialogEmits",
+        "line": 233,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dialog/src/dialog.ts",
+        "label": "uses",
+        "target": "DialogConfigContext",
+        "from": "dialogContextKey",
+        "line": 242,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/mention/src/helper.ts",
+        "label": "uses",
+        "target": "getCursorPosition\u0000element",
+        "from": "getCursorPosition",
+        "line": 200,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tour/src/step.ts",
+        "label": "uses",
+        "target": "tourStepProps",
+        "from": "TourStepPropsPublic",
+        "line": 151,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tour/src/step.ts",
+        "label": "uses",
+        "target": "tourStepEmits",
+        "from": "TourStepEmits",
+        "line": 156,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/overlay/src/overlay.ts",
+        "label": "references",
+        "target": "ClassValue",
+        "from": "overlayProps",
+        "line": 19,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/overlay/src/overlay.ts",
+        "label": "references",
+        "target": "ZIndexType",
+        "from": "overlayProps",
+        "line": 23,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/overlay/src/overlay.ts",
+        "label": "uses",
+        "target": "overlayProps",
+        "from": "OverlayProps",
+        "line": 26,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/overlay/src/overlay.ts",
+        "label": "uses",
+        "target": "overlayEmits",
+        "from": "OverlayEmits",
+        "line": 32,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/watermark/src/watermark.ts",
+        "label": "references",
+        "target": "WatermarkFontType",
+        "from": "WatermarkProps",
+        "line": 46,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/watermark/src/watermark.ts",
+        "label": "uses",
+        "target": "watermarkProps",
+        "from": "WatermarkPropsPublic",
+        "line": 118,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/watermark/src/watermark.ts",
+        "label": "references",
+        "target": "Watermark",
+        "from": "WatermarkInstance",
+        "line": 119,
+        "confidence": 0.95
+      }
+    ],
+    "heuristicSamples": []
+  }
+}
