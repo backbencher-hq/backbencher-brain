@@ -51,4 +51,30 @@ Baseline (2026-12-26, this worktree): `bun run script/m14/run-fixtures.ts --lang
 
 ## Fix log (appended as fixes land)
 
-_Empty — review phase in progress._
+### Whole-population re-measurement after this review (2026-12-27)
+
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust rs 0`
+on the worktree HEAD after batches 1-12 (`validation/rust-lane/review-2026-12-26/` was run from the
+worktree; the gate is read-only and writes no evidence file):
+
+| type | before (2026-11-28 arm) | after | note |
+| --- | ---: | ---: | --- |
+| calls | 180,486 | 180,486 | `receiverType` evidence on self/written-type calls; still the method-receiver wall |
+| uses | 27,717 | 28,043 | scope-correct uses restored (+326) |
+| contains | 22,503 | 26,420 | tuple/enum-variant field symbols (+3,917) |
+| imports | 13,495 | 13,747 | scope-identity dedupe (no loss) |
+| exports | 6,183 | 6,210 | `#[macro_export]` (+27) |
+| decorates | 15,930 | 14,912 | duplicate-attribute dedupe (−1,018) |
+| mixes_in | 11,176 | 11,129 | duplicate-derive dedupe (−47) |
+| TOTAL | 327,761 | 331,218 | |
+
+**Clause 2/4 PASS: extFAIL 0, bindFAIL 0, causeFAIL 0, ext? 0, bind? 0.** The remaining gate
+failure is the pre-existing residual (139,344 ambiguous+unresolved edges, mostly the method-call
+wall intentionally left unresolved) and the committed declaration counts in
+`validation/m14/instruments/rust/incoming-declaration.json` which are now stale against the new
+measurement (`contains` 26,420 vs declared 22,503, etc.); clause 6 flags those six stale counts.
+Regenerating that declaration file is a separate decision (it is the lane's published claim table).
+
+`npx tsx script/m14/verify-rust-ontology-residual.ts ripgrep` and `cargo`: 0 analyzer-only and 0
+MISSING rows — the contains/overrides oracle agrees with the analyzer in both directions.
+
