@@ -904,7 +904,10 @@ const ROUTE_DECO_METHODS: Record<string, string> = {
 function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   walk(root, (node) => {
     const t = String(node.text ?? "")
-    if (!t.startsWith("@") && !t.startsWith("[")) return
+    // PY-R3-07: an `attribute` node's own text has NO brackets (`HttpGet("/x")` — the `[...]`
+    // belongs to its `attribute_list` parent), so the old `t.startsWith("[")` guard never let
+    // a C# attribute reach the extractor. Accept the node TYPE too.
+    if (!t.startsWith("@") && !t.startsWith("[") && node.type !== "attribute") return
     let method: string | null = null
     let path: string | null = null
     if (node.type === "annotation" || node.type === "attribute") {
@@ -917,10 +920,53 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       path = normalizeBridgeRoutePath(lits[0]!)
     }
     if (!path || !method) return
-    // handler = the next declaration sibling (function/method)
-    let sibling = node.parent ? childNodes(node.parent).find((c) => c.startPosition?.row > node.startPosition?.row) : undefined
-    if (!sibling) sibling = node.nextSibling
-    const handler = sibling ? String(sibling.text ?? "").match(/(?:fun|def|public|private|protected|static|async|void|\w+)\s+(\w+)\s*\(/)?.[1] ?? "" : ""
+    // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
+    // attached to, read from the AST — not a regex over a sibling's whole text. A Kotlin
+    // annotation lives under the declaration's `modifiers`, and its .parent is the modifiers
+    // node, so the sibling lookup found nothing and the handler was `(anonymous)`; the old
+    // `match(/fun|def|.../)` also parsed raw source text, which the contract forbids.
+    let p: TSNode = node.parent
+    while (p && (p.type === "modifiers" || p.type === "annotation" || p.type === "attribute" || p.type === "attribute_list" || p.type === "decorator")) {
+      p = p.parent
+    }
+    const sibling: TSNode = p && /(?:^|_)(?:declaration|definition|method|function)$/.test(String(p.type ?? ""))
+      ? p
+      : (node.parent ? childNodes(node.parent).find((c) => c.startPosition?.row > node.startPosition?.row) : undefined) ?? node.nextSibling ?? p
+    const handler = ((): string => {
+      if (!sibling) return ""
+      // The method NAME is the identifier immediately BEFORE the parameter list; picking the
+      // first identifier of a Java/C# declaration returns its RETURN TYPE (`String`,
+      // `IActionResult`) instead. Kotlin spells the name as a direct `simple_identifier`
+      // child; Java/C# as the `identifier` just before `formal_parameters` /
+      // `parameter_list`. Collect the declaration's own name children in order.
+      const kids = childNodes(sibling)
+      const isName = (c: TSNode): boolean =>
+        c.type === "identifier" || c.type === "simple_identifier" || c.type === "property_identifier"
+      const isParamList = (c: TSNode): boolean =>
+        c.type === "formal_parameters" || c.type === "parameter_list" || c.type === "function_value_parameters" || c.type === "parameters"
+      for (let i = 0; i < kids.length; i++) {
+        const c = kids[i]!
+        if (!isParamList(c)) continue
+        for (let j = i - 1; j >= 0; j--) {
+          const cand = kids[j]!
+          if (isName(cand)) return String(cand.text ?? "")
+        }
+      }
+      const direct = kids.find(isName)
+      if (direct?.text) return String(direct.text)
+      // An annotation may wrap a declaration whose name is one level deeper.
+      const deep = kids.find((c) => /(?:^|_)(?:declaration|definition)$/.test(String(c.type ?? "")))
+      if (deep) {
+        const dk = childNodes(deep)
+        for (let i = 0; i < dk.length; i++) {
+          if (!isParamList(dk[i]!)) continue
+          for (let j = i - 1; j >= 0; j--) if (isName(dk[j]!)) return String(dk[j]!.text ?? "")
+        }
+        const dn = dk.find(isName)
+        if (dn?.text) return String(dn.text)
+      }
+      return ""
+    })()
     out.push({
       mechanism: "http-contract",
       role: "defines",
