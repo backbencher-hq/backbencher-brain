@@ -4811,6 +4811,28 @@ currentPackage,
             if (c) names.add(c.text)
           }
         }
+      } else if (n.type === "instanceof_expression") {
+        // `o instanceof String y` — the grammar names the binder via the `name` FIELD on the
+        // instanceof node itself (no type_pattern wrapper), so the type_pattern arm below never
+        // saw it. Probe `PatDecl.java`: `uses p -> y` line 6 before this.
+        const nb = n.childForFieldName("name")
+        if (nb && nb.type === "identifier") names.add(nb.text)
+      } else if (n.type === "type_pattern" || n.type === "record_pattern_component") {
+        // JAVA-R2-C-009 (round-2 review, 2026-12-27): a TYPE-PATTERN binder
+        // (`o instanceof String y`, `case Integer x ->`) and a record-decomposition component
+        // (`case Pair(Integer x, String s)`) declare a variable; that identifier is the LAST
+        // identifier child and is NOT a bare member read. Without this the bare-read block
+        // emitted `uses -> y` / `uses -> x` (read as an enclosing field of the same name) when
+        // a field shared the binder's name — probe `PatDecl.java`: `uses p -> y` line 6 and
+        // `uses q -> x` line 9 before, both gone after.
+        let lastId: Node | null = null
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c && c.type === "identifier") lastId = c
+        }
+        // A type_pattern's last identifier is the binder; its type is a type node, never an
+        // identifier. A record_pattern_component's last identifier is the component binder.
+        if (lastId) names.add(lastId.text)
       }
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
