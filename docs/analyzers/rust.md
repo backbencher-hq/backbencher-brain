@@ -267,7 +267,7 @@ conventions (prost/tonic output, `build.rs`, `include!(concat!(env!("OUT_DIR"), 
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
 measurement, kept as history**: the "fixtures" row is the three-file perf
-fixture, not today's 44-fixture `validation/m14/fixtures/rust/` suite, so it is
+fixture, not today's 45-fixture `validation/m14/fixtures/rust/` suite, so it is
 not a current whole-suite timing and the current arm has not been re-benchmarked
 on this box (unknown).
 
