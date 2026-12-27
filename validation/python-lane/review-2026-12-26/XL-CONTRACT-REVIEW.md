@@ -104,6 +104,10 @@ Also `generated-code` emission itself was missing from `bridge-extract.ts` (only
 
 **Finding 12 (found in the round-3 probe):** only the FIRST `decorator` of a `decorated_definition` was read, so a route decorator after another decorator (`@auth_required` then `@bp.route("/secret")`) was dropped. Fixed in `PY-R3-06` (`64b0a3a03`): iterate all `decorator` children and emit one fact per route decorator. Probe `.tmp-wrong/py3.py`: `GET /api/secret`, `GET /api/open`, `GET /api/x`.
 
+**Finding 11 closed (`PY-R3-07`, `c2a30cabb`):** `extractDecoratorRoutes` read the handler with a regex over the sibling declaration's raw text, and looked for the annotation as a sibling — but a Kotlin annotation lives under the declaration's `modifiers` and a C# `attribute` has no brackets in its own text, so `@GetMapping("/api/users/{id}")` produced handler `(anonymous)` and no C# `[HttpGet]` route was read at all. The handler is now read from the AST declaration's own name child (the identifier before the parameter list — never the return type), and `attribute` nodes are accepted by type. Probes: Kotlin `getUser`, Java `getUser`, C# `GetUser`.
+
+**End-to-end probe after the r3 fixes** (fixture stack indexed fresh): `brain_bridge_link` rows **2 → 10** — `ffi add_numbers csharp→c / csharp→python / c→python`, `generated-code service python→protobuf`, `http-contract GET /api/users/{} python→typescript` + `kotlin→typescript`, `platform-channel` kotlin/swift→dart, `subprocess run_tool→../web/api.ts python→typescript` + `runTool→./tool.py typescript→python`. Python facts stored: ffi 1, generated-code 1, http-contract 2, import-path 5, subprocess 2. Gate still 15/15.
+
 Open: finding 6 (import-path facts still counted in cluster coverage; same-family facts are filtered by pairing, not extraction — the fact is a genuine file-level import, so it is kept and counted in `import-path`, which is the file→file contract that the old plane also used), finding 8/9/10/11 (store/read-surface/other-owner items).
 
 ## Verification commands
