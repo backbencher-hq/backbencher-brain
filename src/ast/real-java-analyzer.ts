@@ -221,6 +221,14 @@ const JAVA_FRAMEWORK_PRIORITY = [
  * and `sealed` are restricted identifiers, not reserved, but they are listed too because a bare target with
  * one of those spellings is a construct, not a name. `_` is a keyword since Java 9.
  */
+/** JAVA PRIMITIVE KEYWORDS (JLS 4.2) — a cast/instanceof/class-literal over a primitive ARRAY
+ *  reduces to its element type, which can be one of these; no declaration can carry such a
+ *  name and no external claim may be written for a keyword. Used by the cast/instanceof/
+ *  class-literal arms (round-2 review 2026-12-26). */
+const JAVA_PRIMITIVE_KEYWORDS: ReadonlySet<string> = new Set([
+  "boolean", "byte", "char", "short", "int", "long", "float", "double", "void",
+])
+
 const JAVA_RESERVED: ReadonlySet<string> = new Set([
   "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const",
   "continue", "default", "do", "double", "else", "enum", "extends", "final", "finally", "float",
@@ -2154,8 +2162,18 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
           // the question this lane is here to answer.
           this.findChildByType(node, "array_type")
         if (typeNode) {
+          // JAVA-R2-001 (round-2 review 2026-12-26): a cast/instanceof/class-literal over a
+          // PRIMITIVE ARRAY (`(long[]) value`, `value instanceof byte[]`, `int[].class`)
+          // reduces to its ELEMENT type — which may be a primitive KEYWORD. `extractJavaTypeBaseName`
+          // returns the element's text for `array_type`, so the edge named `long`, a spelling
+          // no declaration can carry and the analyzer never claimed external (measured: 1,648
+          // unresolved rows across the corpus, `int` 543 · `byte` 355 · `char` 210 · `long` 152
+          // · `double` 143 · `float` 137 · `short` 78 · `boolean` 33). The scalar cast sites
+          // already refuse primitives through `javaDeclaredTypeBaseName` (which returns null for
+          // integral/floating/boolean/void nodes); the array form needs the same refusal.
+          // `array_creation_expression` handles the same rule by inverting the type test.
           const typeName = typeNode.type === "type_identifier" ? typeNode.text : this.extractJavaTypeBaseName(typeNode)
-          if (typeName && typeName !== "var") {
+          if (typeName && typeName !== "var" && !JAVA_PRIMITIVE_KEYWORDS.has(typeName)) {
             // JD-J12 (M60 java deep review, 2026-09-27) recorded why this edge
             // publishes the ELEMENT type and the BASE of a generic:
             //   (List<String>)      generic_type -> List        (arguments dropped)
