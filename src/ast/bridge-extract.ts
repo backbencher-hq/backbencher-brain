@@ -95,6 +95,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsPlatformChannels(root, input.filePath, facts)
       extractJsSubprocess(root, input.filePath, facts)
       extractTsDecoratorRoutes(root, input.filePath, facts)
+      extractTsNodeAddonFacts(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
     } else if (lang === "dart") {
@@ -391,6 +392,55 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
       break
     }
   })
+}
+
+/**
+ * TypeScript/JS NATIVE ADDON BOUNDARY: a `require('./x.node')` / `import './x.node'`
+ * specifier names a compiled addon whose ABI name is the `.node` stem. Emitted as an
+ * `ffi` fact (`binds`, contractKey = stem) so the two-plane model sees the boundary even
+ * though the binary itself is not an indexed language. The native side may declare a
+ * definition with the same ABI name; if not, the fact simply stays unpaired — an honest
+ * "declared boundary, no counterpart", never a name guess. AST-only: the specifier is read
+ * from the string literal node, so a comment cannot produce a fact.
+ */
+function extractTsNodeAddonFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const specs: Array<{ spec: string; line: number }> = []
+  walk(root, (n) => {
+    if (n.type !== "call_expression") return
+    const fn = n.childForFieldName?.("function") ?? childNodes(n)[0]
+    if (!fn || fn.type !== "identifier" || String(fn.text ?? "") !== "require") return
+    const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+    for (const l of args ? stringLiterals(args) : []) {
+      if (l.endsWith(".node")) specs.push({ spec: l, line: (n.startPosition?.row ?? 0) + 1 })
+    }
+  })
+  walk(root, (n) => {
+    if (n.type !== "import_statement") return
+    for (const l of stringLiterals(n)) {
+      if (l.endsWith(".node")) specs.push({ spec: l, line: (n.startPosition?.row ?? 0) + 1 })
+    }
+  })
+  const seen = new Set<string>()
+  for (const { spec, line } of specs) {
+    if (seen.has(spec)) continue
+    seen.add(spec)
+    const base = spec.slice(spec.lastIndexOf("/") + 1)
+    const stem = base.endsWith(".node") ? base.slice(0, base.length - ".node".length) : base
+    if (!stem) continue
+    out.push({
+      mechanism: "ffi",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "external", name: spec, file: filePath },
+      contractKey: stem,
+      witness: `.node addon require ${JSON.stringify(spec)} (ABI stem ${stem})`,
+      line,
+      sourceLanguage: "typescript",
+      targetLanguage: undefined,
+    })
+  }
 }
 
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {

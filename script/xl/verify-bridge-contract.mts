@@ -94,6 +94,10 @@ async function main(): Promise<void> {
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
   check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
   check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
+  // TypeScript native addon: a `require('./addon.node')` specifier contributes an `ffi` fact
+  // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
+  // them by contract key (never by a name-collision heuristic).
+  check("TypeScript .node addon ↔ C FFI link", has("ffi", "typescript", "c") || has("ffi", "c", "typescript"), JSON.stringify(links))
   // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
   // handling `getUser` on the same channel name.
   check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
