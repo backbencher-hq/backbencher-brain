@@ -97,6 +97,8 @@ async function main(): Promise<void> {
   // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
   // handling `getUser` on the same channel name.
   check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
+  // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
+  check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))
