@@ -157,6 +157,19 @@ async function main(): Promise<void> {
     nestFacts.some((f: any) => f.mechanism === "import-path" && f.role === "imports" && f.to?.name === "./tool.py"),
     JSON.stringify(nestFacts))
 
+  // Dynamic import() and `export ... from` re-exports load a project module the same way an
+  // import does; both must contribute an import-path fact (XL-C-003).
+  const dynTree: any = await ASTEngine.parseTree("dyn.ts",
+    `export async function load(){ const m = await import('./tool.py'); return m }\n`)
+  const dynFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "dyn.ts", content: "", tree: dynTree.tree.rootNode })
+  check("a dynamic import('./tool.py') yields an import-path fact",
+    dynFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./tool.py"), JSON.stringify(dynFacts))
+  const reexpTree: any = await ASTEngine.parseTree("reexp.ts",
+    `export { x } from './util'\nexport * from './util2'\n`)
+  const reexpFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "reexp.ts", content: "", tree: reexpTree.tree.rootNode })
+  check("an export { x } from './util' re-export yields an import-path fact",
+    reexpFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./util"), JSON.stringify(reexpFacts))
+
   // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
   // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
   const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))

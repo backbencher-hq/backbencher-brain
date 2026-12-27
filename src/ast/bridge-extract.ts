@@ -1208,9 +1208,24 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     walk(root, (n) => {
       if (n.type !== "call_expression") return
       const fn = n.childForFieldName?.("function") ?? childNodes(n)[0]
-      if (!fn || fn.type !== "identifier" || String(fn.text ?? "") !== "require") return
-      const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
-      for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
+      if (fn && fn.type === "identifier" && String(fn.text ?? "") === "require") {
+        const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+        for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
+        return
+      }
+      // DYNAMIC import(): `await import('./tool.py')` / `import('./mod')` — the AST callee is an
+      // `import` node (not an identifier), so the require arm above never saw it. (XL-C-003)
+      if (fn && fn.type === "import") {
+        const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+        for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
+      }
+    })
+    // RE-EXPORT: `export { x } from './util'` / `export * from './util2'` loads the module the
+    // same way an import does, and an `import-path` fact is owed for it (the file's own edge
+    // names the target). AST-only: only string literals inside `export_statement` nodes read.
+    walk(root, (n) => {
+      if (n.type !== "export_statement") return
+      for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
     })
   } else if (lang === "python") {
     walk(root, (n) => {
