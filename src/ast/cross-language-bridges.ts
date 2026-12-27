@@ -964,7 +964,7 @@ function deriveFfi(
   rawDb: RawDb,
   projectId: string,
   files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
-  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>, targetSymbol?: { id: string; name: string }) => boolean,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
@@ -1001,10 +1001,9 @@ function deriveFfi(
       break
     }
   }
-  if (declarations.length === 0) return 0
 
   // The far side, per name, restricted to a language that can host a real definition.
-  const byName = new Map<string, Array<{ id: string; fileId: string; language: string }>>()
+  const byName = new Map<string, Array<{ id: string; fileId: string; language: string; name: string }>>()
   const namesBySymbolStmt = rawDb.prepare(`SELECT name FROM brain_symbol WHERE id = ?`)
   for (const f of files) {
     if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
@@ -1021,9 +1020,84 @@ function deriveFfi(
       const name = s.name ?? (namesBySymbolStmt.get(s.id) as { name: string } | undefined)?.name
       if (!name) continue
       if (!byName.has(name)) byName.set(name, [])
-      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase() })
+      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase(), name })
     }
   }
+
+  // ── PYTHON ctypes / cffi (review r2) ────────────────────────────────────────────────
+  //
+  // The Python binder names its native symbols on SEPARATE lines:
+  //     lib = ctypes.CDLL("native.so")
+  //     add_numbers = lib.add_numbers
+  // The marker (`ctypes.CDLL`) is on the MODULE symbol, whose own name is `lib` — it
+  // never equals the C function name `add_numbers`, so the loop above (which pairs
+  // `decl.name` against `byName`) can never fire for Python. Read the source, follow the
+  // library variable to the attribute it binds, and pair the BOUND name with the native
+  // declaration. Every step is a static spelling in the file: the library variable is the
+  // object a CDLL/dlopen call assigned, the bound name is the attribute on that variable,
+  // and the native name must DECLARE EXACTLY ONCE in one native file (the same
+  // soundness rule the rest of the mechanism uses).
+  const pythonDeclared = new Set<string>()
+  const pyFfiFiles = files.filter((f) => (f.language ?? "").toLowerCase() === "python")
+  if (pyFfiFiles.length > 0) {
+    const pathStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+    const fileSymbolsStmt = rawDb.prepare(
+      `SELECT id, name, COALESCE(symbol_type, '') AS symbol_type FROM brain_symbol WHERE file_id = ?`,
+    )
+    for (const f of pyFfiFiles) {
+      let text = ""
+      try {
+        const pth = (pathStmt.get(f.id) as { path?: string | null } | undefined)?.path ?? ""
+        if (pth) text = readFileSync(pth, "utf8")
+      } catch {
+        text = ""
+      }
+      if (text === "") continue
+      if (!/(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|\bCDLL\s*\(|\bcffi\b|\bffi\s*\.\s*dlopen\b)/.test(text)) continue
+      const libVars = new Set<string>()
+      const libRe =
+        /\b([A-Za-z_]\w*)\s*=\s*(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)\s*\(|cffi\s*\.\s*FFI\s*\(|ffi\s*\.\s*dlopen\s*\()/g
+      let lm: RegExpExecArray | null
+      while ((lm = libRe.exec(text))) libVars.add(lm[1]!)
+      if (libVars.size === 0) continue
+      const libAlt = [...libVars].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")
+      const bound = new Map<string, string>() // native name -> local bound name
+      const bindRe = new RegExp(`\\b([A-Za-z_]\\w*)\\s*=\\s*(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)`, "g")
+      let bm: RegExpExecArray | null
+      while ((bm = bindRe.exec(text))) bound.set(bm[2]!, bm[1]!)
+      const callRe = new RegExp(`(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(`, "g")
+      let cm: RegExpExecArray | null
+      while ((cm = callRe.exec(text))) {
+        if (!bound.has(cm[1]!)) bound.set(cm[1]!, cm[1]!)
+      }
+      if (bound.size === 0) continue
+      let syms: Array<{ id: string; name: string; symbol_type: string }> = []
+      try {
+        syms = fileSymbolsStmt.all(f.id) as Array<{ id: string; name: string; symbol_type: string }>
+      } catch {
+        syms = []
+      }
+      const moduleSym = syms.find((s) => s.symbol_type === "module")?.id ?? syms[0]?.id
+      for (const nativeName of bound.keys()) {
+        const far = byName.get(nativeName) ?? []
+        const farFiles = new Set(far.map((c) => c.fileId))
+        if (farFiles.size !== 1) continue
+        const farHit = far[0]!
+        if (pythonDeclared.has(`${f.id}|${nativeName}`)) continue
+        const localSym = syms.find((s) => s.name === nativeName && s.symbol_type !== "module")?.id ?? moduleSym
+        if (!localSym) continue
+        pythonDeclared.add(`${f.id}|${nativeName}`)
+        declarations.push({
+          symbolId: localSym,
+          fileId: f.id,
+          name: nativeName,
+          language: "python",
+          marker: "ctypes/cffi binding",
+        })
+      }
+    }
+  }
+  if (declarations.length === 0) return 0
 
   for (const decl of declarations) {
     const farSide = (byName.get(decl.name) ?? []).filter(
@@ -1038,7 +1112,7 @@ function deriveFfi(
       foreignSymbol: decl.name,
       declaration: decl.marker,
       targetSymbolId: target.id,
-    })
+    }, { id: target.id, name: target.name })
   }
   // The EXAMINED population: declared foreign boundaries found in the project. A non-zero
   // examined beside a zero output means the declarations exist and every one of them names
