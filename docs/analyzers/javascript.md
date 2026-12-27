@@ -1436,3 +1436,22 @@ The full issue ledger (ids, evidence, states, fix commits) is
   `got`, `ofetch`, `$fetch`, `superagent`, `request`, `window.location` (routes gate 22/22).
 - **Router-receiver & note:** `enclosingThisClass` stops at object-literal methods; a class expression
   stops the walk at the class node (no outer-class owner leak).
+
+## Cross-language bridges (JS/TS arm)
+
+The JS lane's cross-language edges are derived by `src/ast/cross-language-bridges.ts` and
+`src/ast/cross-language-evidence.ts`; a row carries `is_cross_language=1` only with a named
+mechanism. Audited 2026-12-27 (`validation/javascript-lane/review-2026-12-26/CROSS-LANGUAGE-AUDIT.md`).
+
+| Mechanism | JS arm evidence | Fires |
+|---|---|---|
+| `http-contract` | a route DEFINITION (`app/router/server/fastify/koa/kr`, `*Router/*App/*Server`, a file-local `const r = Router()` alias, `router.route(p).get(h)`, Fastify `route({url, handler})`) paired with a request literal from another family (`fetch`, `axios`, `got`, `ofetch`, `$fetch`, `superagent`, `request`, `window.location`, `requests.get`, …). A direct verb arm requires a handler argument, and a CLIENT receiver (`api`, `client`, `*Api`) is never a definition | YES |
+| `subprocess` | `spawn`/`exec`/`execFile`/`fork`/`subprocess.*`/`os.system` naming a project script path; symbol bodies AND module-level sites (need a `module` symbol) | YES |
+| `ffi` | NAPI/`node-addon-api`/`require('…node')` ↔ native source | YES |
+| `generated-code` | generator convention (`x_pb.js` ↔ `x.proto`) and a banner above the first declaration (JS/TS head read) | YES/partial |
+| `import-path` | a JS/TS file's `imports`/`calls` row pointing into another family; file-level rows included via the row-id `:rel:file:` anchor | YES |
+| `include-chain` | C/C++ headers only; not a JS mechanism | n/a |
+
+Known limits (measured, not silent): a JS file with no symbol at all (a lone top-level
+`fetch('/api/x')`) has no anchor for a bridge row; mounted-routers are same-file only;
+`receiverImport` is a gate-side claim read by the arbiter, not by resolution.
