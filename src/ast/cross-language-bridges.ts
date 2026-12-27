@@ -892,10 +892,17 @@ function deriveFfi(
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
 
+  // Review 2026-12-26 (RUST-B-02): a Rust symbol's `source_text` slice starts at the DECLARATION
+  // line, so the `#[no_mangle]` / `#[export_name]` attribute above it is not in the body and the
+  // canonical FFI export shape never reached this pass. The Rust analyzer now publishes the
+  // attribute fact as `metadata.ffiExport` (stored in brain_symbol.annotations), which is what
+  // the `LIKE '%ffiExport%'` arm selects. A Cargo library with `#[no_mangle]` is the dominant
+  // Rust FFI shape, so without it the mechanism was blind to Rust.
   const rows = rawDb
     .prepare(
       `SELECT s.id, s.file_id, s.name, COALESCE(s.symbol_type, '') AS symbol_type,
-              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body
+              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
+              COALESCE(s.annotations, '') AS ann
          FROM brain_symbol s
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%DllImport%' OR s.source_text LIKE '%LibraryImport%'
@@ -904,18 +911,23 @@ function deriveFfi(
                OR s.source_text LIKE '%cffi%' OR s.source_text LIKE '%ccall%'
                OR s.source_text LIKE '%napi%' OR s.source_text LIKE '%import "C"%'
                OR s.source_text LIKE '%.node%' OR s.source_text LIKE '%export_name%'
-               OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%')`,
+               OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%'
+               OR s.annotations LIKE '%ffiExport%')`,
     )
-    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string }>
+    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string; ann: string }>
 
   // Every declaration symbol, keyed by name, so a far-side definition is one lookup.
   const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string }> = []
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
     const body = String(row.body ?? "")
+    const ann = String(row.ann ?? "")
     for (const decl of FFI_DECLARATIONS) {
       if (!decl.hosts.includes(language)) continue
-      if (!decl.test.test(body)) continue
+      // The Rust analyzer's `ffiExport` marker is the same fact as the attribute regex when the
+      // attribute sits above the source slice — accept either.
+      const marked = language === "rust" && /"ffiExport"\s*:\s*true/.test(ann)
+      if (!decl.test.test(body) && !marked) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue

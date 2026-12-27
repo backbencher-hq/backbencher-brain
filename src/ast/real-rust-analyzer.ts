@@ -4167,6 +4167,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       else if (c.type === "unsafe") isUnsafeFn = true
     }
 
+    // Review 2026-12-26 (RUST-B-02): the FFI bridge reads brain_symbol.source_text, whose slice
+    // starts at the declaration line and therefore EXCLUDES the preceding `#[no_mangle]` /
+    // `#[export_name]` attribute block. The attribute is a fact the analyzer reads from the tree, so
+    // it is published on the symbol metadata and the bridge can see a Rust foreign export without
+    // widening every symbol's source range.
+    let ffiExport = false
+    {
+      let attrSib: Node | null = node.previousSibling
+      for (let guard = 0; attrSib && guard < 12; guard++) {
+        const st = String(attrSib.type)
+        if (st === "line_comment" || st === "block_comment") { attrSib = attrSib.previousSibling; continue }
+        if (st !== "attribute_item") break
+        const at = String(attrSib.text)
+        if (/^#\[\s*(?:no_mangle|export_name)\b/.test(at) || /#\[\s*unsafe\s*\(\s*(?:no_mangle|export_name)\b/.test(at)) {
+          ffiExport = true
+        }
+        attrSib = attrSib.previousSibling
+      }
+    }
     const symbol = this.createSymbol(
       name,
       isMethod ? ASTEngine.SymbolKind.Method : ASTEngine.SymbolKind.Function,
@@ -4177,6 +4196,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         isConstFn,
         isAsyncFn,
         isUnsafeFn,
+        ...(ffiExport ? { ffiExport: true } : {}),
         // #612 store-phase: a rust `function_item` carries a body; a
         // `function_signature_item` does not — that node is a trait method
         // signature or an `extern "C" { fn f(); }` FFI declaration. Both used
