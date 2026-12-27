@@ -466,6 +466,14 @@ export function applyJavaExternalDeclaration(
     // carries 0 GAP rows — including it would be a no-op that invites a wrong claim later).
     "single_type_import",
     "static_member_import",
+    // ROUND-2 REVIEW (2026-12-27): the file-level ON-DEMAND spellings were missing from this set,
+    // so an `import org.eclipse.swt.widgets.*;` file-level dependency row never reached the
+    // outside-project claim — measured 3,197 such GAP rows in the whole-population arm (the
+    // symbol-scoped `import_declaration` sibling for the SAME line WAS claimed, so the two
+    // channels disagreed on identical facts). `type_on_demand_import` is the wildcard spelling
+    // and `static_on_demand_import` the static wildcard; both name a PACKAGE/type, never a
+    // declaration, so the same proof applies.
+    "type_on_demand_import",
     "module_requires",
   ])
   const TYPE_REF_KINDS = new Set(["cast_target", "class_literal", "instanceof_check"])
