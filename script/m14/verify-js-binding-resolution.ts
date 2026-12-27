@@ -359,6 +359,11 @@ fs.writeFileSync(path.join(projDir, "importer.js"), [
   // A PARAMETER named `parse` shadows the import: the call below is NOT the imported
   // function, and the name pass will have attached some other file's `parse` to it.
   "export function shadowed(parse) { return parse() }",
+  // A MEMBER CALL whose LEAF happens to be an imported name: `holder.parse()` is a call on
+  // the receiver `holder`, NOT a reference to the imported bare `parse`. The analyzer puts
+  // only the leaf in `target_external` and the receiver in `metadata.calleeExpression`; the
+  // import route must not join a receiver-carrying row to the imported bare symbol (JA-B02).
+  "export function memberCall(holder) { return holder.parse() }",
   "",
 ].join("\n"))
 
@@ -497,6 +502,13 @@ check("B16. `export * as ns` records the BINDING that statement creates (it had 
 
 check("B17. REFUSED — the NAMESPACE form is not a redistribution (no invented edge)",
   where(callRow("viaInventedStar", "notHelper")), [null, null])
+
+// JA-B02 (2026-12-26): a MEMBER CALL is not a bare reference. `holder.parse()` goes through
+// a receiver; the import of `parse` says nothing about it, and binding the leaf to the
+// imported symbol is a wrong edge. The row stays NULL (the analyzer withdrew the untyped
+// receiver, and the withdrawal is the honest disposition).
+check("B18. REFUSED — a MEMBER call (`holder.parse()`) does not bind to the imported bare name",
+  where(callRow("memberCall", "parse")), [null, null])
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)

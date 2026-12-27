@@ -1,0 +1,29 @@
+{
+  "fixtureId": "javascript/object-literal-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS object-literal receiver typing (JA-030, 2026-12-26). `const api = { save(){}, fetchUser(){} }` binds api to an object literal; `api.save()` carries metadata.owner = api with ownerEvidence 'object-literal', and `this.fetchUser()` inside the literal resolves owner api (the identity channel). Also pins that `this.fetchUser()` inside the object literal resolves.",
+  "expectSymbols": [
+    { "name": "api", "kind": "constant" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "object-literal-receiver",
+      "target": "save",
+      "meta.owner": "api",
+      "meta.ownerEvidence": "object-literal",
+      "meta.bindReason": "owner-member",
+      "note": "api.save() on the object-literal binding"
+    },
+    {
+      "type": "calls",
+      "from": "save",
+      "target": "fetchUser",
+      "meta.owner": "api",
+      "meta.ownerEvidence": "this",
+      "meta.bindReason": "owner-member",
+      "note": "this.fetchUser() inside the object literal"
+    }
+  ]
+}

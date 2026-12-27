@@ -8,9 +8,11 @@
 ** `run()` — Foo and Bar — made `c.run()` bind to `Bar.run` (the lexicographically-first declaration)
 ** WITHOUT this metadata and to `Foo.run` (the intended one) WITH it.
 **
-** THE CONTROLS: a receiver whose initialiser is not `new` (`const d = make()`) states no type and must
-** carry no owner; and the two same-named constructors in one file are a conflict the collector refuses
-** rather than guesses (that rule is pinned by inspection in the source, not by a row here).
+** THE CONTROL: a receiver whose initialiser is a call whose factory does NOT directly return `new`
+** (an INDIRECT factory: `make()` returns `buildWidget()`, not `new Widget()`) states no type and must
+** carry no owner (the same-file direct `return new X()` factory IS typed now — JA-029, pinned by
+** javascript/factory-return-receiver). Two same-named constructors in one file remain a conflict the
+** collector refuses rather than guesses.
 */
 class Widget {
   run() {
@@ -25,6 +27,9 @@ const c = new Widget();
 c.run();
 
 function make() {
+  return buildWidget();
+}
+function buildWidget() {
   return new Widget();
 }
 const d = make();

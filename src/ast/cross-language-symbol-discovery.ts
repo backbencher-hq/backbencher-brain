@@ -1,6 +1,30 @@
 // Cross-Language Symbol Discovery Engine
 // Discovers and correlates symbols across ALL 26 languages
 // NO STONE LEFT UNTURNED - Every API, service, model, config is traced!
+//
+// ── REACHABILITY (measured 2026-12-26, JA-B07) ───────────────────────────────
+//
+// This engine is reachable ONLY from `CrossLanguageIntelligence.analyzePolyglotProject`
+// (in-memory), which takes a `Map<path, ParseResult>` of the files it scans. **Nothing on the
+// `bb index` path calls it**: `grep -rn "analyzePolyglotProject(" src script` finds zero
+// callers outside `cross-language-intelligence.ts`, and the DB entry
+// `analyzePolyglotProjectFromDB` reconstructs symbols/relationships and calls NEITHER this
+// scanner NOR the relationship mapper (`cross-language-intelligence.ts:430-704` has no
+// `discoverCrossLanguageSymbols` reference). So the Express/Fastify/NestJS/Koa/Hapi/Next
+// endpoint regexes BELOW never fire during an index.
+//
+// WHY IT IS NOT WIRED (the decision is refused-by-evidence, not pending): the post-processing
+// phase receives only a projectId and a DB handle — the parse results (`rawContent`, `ast`,
+// `symbols`) are streamed through `storeResults`' batches and dropped, so a post hook would
+// have to re-read every file from disk; and the only persistence path
+// (`CrossLanguageIntelligencePersister.persistToDatabase`) would CLOBBER the evidence pass's
+// `is_cross_language`/`bridge_mechanism` columns — measured on a store copy at
+// `validation/m14/results/archive/cross-language-wiring.json` (persister UPDATEd all 18
+// evidenced pairs, dropped `xlDerived`/`evidenceClass`, rewrote confidence, and errored on
+// 215,526 symbols). The stored-route answer for http contracts is `cross-language-bridges.ts`
+// `deriveHttpContract` (what the indexer runs). Wiring this scanner would need a new pipeline
+// phase AND a writer that does not touch the evidence columns; neither exists, so this stays
+// an analysis-only API.
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
@@ -1672,15 +1696,50 @@ export namespace CrossLanguageSymbolDiscovery {
 
       // ============ JAVA PATTERNS ============
 
-      // Spring Boot patterns
-      if (patternStr.includes("@RestController|@RequestMapping|@\\(Get|Post|Put|Delete|Patch\\)Mapping")) {
-        const method = match[1] ? match[1].replace("Mapping", "").toUpperCase() : "GET"
-        const path = match[2] || match[3] || "/"
+      // Spring Boot patterns (JAVA-R-B-015, review 2026-12-26): the dispatch used
+      // `.includes()` on the pattern SOURCE with a literal that no real pattern contains
+      // (`@RestController|@RequestMapping|@\(Get|Post|...\)Mapping`), so every Java
+      // endpoint match returned null. The tests below name the actual markers each family
+      // carries in its source.
+      const isSpringSource =
+        patternStr.includes("@RequestMapping") ||
+        patternStr.includes("@RestController") ||
+        patternStr.includes("Mapping\\s*\\(")
+      if (isSpringSource) {
+        // Group layouts differ per Spring pattern:
+        //   composed  @RestController...@RequestMapping(base)...@(Get|Post..)Mapping(path) -> [1]=base [2]=verb [3]=path
+        //   direct    @(Get|Post|..)Mapping(path)                    -> [1]=verb [2]=path
+        //   value=    @(Get|Post|..)Mapping(value=path)              -> [1]=verb [2]=path
+        //   reqMethod @RequestMapping(value=path, method=GET)        -> [1]=path [2]=verb
+        //   class     @Controller...@RequestMapping(path)            -> [1]=path
+        const hasComposed = patternStr.includes("@RestController") && patternStr.includes("@RequestMapping") && patternStr.includes("Mapping\\s*\\(")
+        const hasValueMethod = patternStr.includes("value\\s*=") && patternStr.includes("RequestMethod")
+        const hasRequestMappingWithBase = patternStr.includes("@RequestMapping")
+        let path = "/"
+        let method = "GET"
+        if (hasComposed) {
+          const base = String(match[1] ?? "").replace(/\/$/, "")
+          const verb = String(match[2] ?? "GET")
+          const sub = String(match[3] ?? "").replace(/^\//, "")
+          path = (base + "/" + sub).replace(/\/+/g, "/")
+          method = verb.toUpperCase()
+        } else if (hasValueMethod) {
+          path = String(match[1] ?? "/")
+          method = String(match[2] ?? "GET").toUpperCase()
+        } else if (hasRequestMappingWithBase && !patternStr.includes("@(Get|Post|Put|Delete|Patch)")) {
+          path = String(match[1] ?? match[2] ?? "/")
+        } else {
+          method = String(match[1] ?? "GET").replace("Mapping", "").toUpperCase()
+          path = String(match[2] ?? "/")
+        }
+        if (!path.startsWith("/")) path = "/" + path
         return { path, method, framework: "Spring Boot" }
       }
 
-      // JAX-RS patterns
-      if (patternStr.includes("@Path|@\\(GET|POST|PUT|DELETE|PATCH\\)")) {
+      // JAX-RS patterns: the source carries `@Path` and/or a bare verb annotation list.
+      const isJaxRsSource = patternStr.includes("@Path") ||
+        (patternStr.includes("@(") && (patternStr.includes("GET") || patternStr.includes("POST") || patternStr.includes("PUT")))
+      if (isJaxRsSource) {
         const method = match[2] || match[1] || "GET"
         const path = match[1] || match[2] || "/"
         return { path, method: method.toUpperCase(), framework: "JAX-RS" }
@@ -2139,15 +2198,28 @@ export namespace CrossLanguageSymbolDiscovery {
     }
 
     private isJavaDataModel(symbol: ASTEngine.UniversalSymbol): boolean {
-      // Java data model patterns
+      // JAVA-R-B-015 (review 2026-12-26): the predicates must read the shapes the Java
+      // analyzer ACTUALLY stores. It writes fully-qualified annotations
+      // (`@jakarta.persistence.Entity`, `@javax.persistence.Table(...)`) and marks a record
+      // with `metadata.nodeType === "record_declaration"` (kind stays Class), never
+      // `metadata.isRecord`/`hasGettersSetters`. The old `/@Entity|@Table|@Embeddable/`
+      // never matched `@jakarta...Entity` and the record arm never fired — a JPA fixture
+      // discovered [].
+      const nodeType = String((symbol.metadata as any)?.nodeType ?? "")
+      const decorators = symbol.decorators ?? []
+      const isEntityAnnotated = decorators.some((d) => {
+        const short = String(d).replace(/^@/, "").split("(")[0]!.trim().split(".").pop() ?? ""
+        return short === "Entity" || short === "Table" || short === "Embeddable" ||
+          /@(?:jakarta|javax)\.persistence\.(?:Entity|Table|Embeddable)/.test(String(d))
+      })
+      const isRecord = nodeType === "record_declaration" || symbol.metadata?.isRecord === true
       return (
         ((symbol.kind === ASTEngine.SymbolKind.Class || symbol.kind === ASTEngine.SymbolKind.Enum) &&
-          // JPA Entities
-          (symbol.decorators?.some((d) => /@Entity|@Table|@Embeddable/.test(d)) ||
+          (isEntityAnnotated ||
             // Data classes with getters/setters
             symbol.metadata?.hasGettersSetters ||
             // Records (Java 14+)
-            symbol.metadata?.isRecord ||
+            isRecord ||
             // DTOs and value objects
             /DTO|Model|Entity|Data|Record|Value/.test(symbol.name))) ||
         (symbol.kind === ASTEngine.SymbolKind.Interface && /Model|Entity|DTO/.test(symbol.name))

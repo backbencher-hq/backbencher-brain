@@ -1,0 +1,68 @@
+{
+  "fixtureId": "java/receiver-pattern-variables",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 16.2.1 pattern variables; JLS 14.11.1 switch type patterns). The expectation spells the fixed emission from the probe: owner Box / B with ownerEvidence local. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-006: a pattern variable's receiver type is the type declared in the pattern, in both an `instanceof` pattern (`if (o instanceof Box b) b.act()`) and a switch type pattern (`case B b -> b.act()`). The old analyzer recorded no receiver index entry for pattern variables and emitted the calls with NO owner. Both positive owners are pinned and the owner-less legacy shape is forbidden.",
+  "expectSymbols": [
+    { "name": "Box", "kind": "class" },
+    { "name": "B", "kind": "class" },
+    { "name": "Use", "kind": "class" },
+    { "name": "work", "kind": "method", "ownerName": "Use" },
+    { "name": "sw", "kind": "method", "ownerName": "Use" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "work",
+      "target": "act",
+      "meta.owner": "Box",
+      "meta.ownerEvidence": "local",
+      "confidenceMin": 0.7,
+      "line_number": 14,
+      "comment": "instanceof Box b binds b to Box"
+    },
+    {
+      "type": "calls",
+      "source": "sw",
+      "target": "act",
+      "meta.owner": "B",
+      "meta.ownerEvidence": "local",
+      "confidenceMin": 0.7,
+      "line_number": 20,
+      "comment": "case B b binds b to B"
+    },
+    {
+      "type": "references",
+      "source": "work",
+      "target": "Box",
+      "meta.relationshipType": "instanceof_check",
+      "line_number": 13
+    },
+    {
+      "type": "references",
+      "source": "sw",
+      "target": "B",
+      "meta.relationshipType": "switch_pattern",
+      "line_number": 20
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "work",
+      "target": "act",
+      "line_number": 14,
+      "meta.owner": null,
+      "comment": "A-006 regression: the instanceof pattern receiver must not be owner-less"
+    },
+    {
+      "type": "calls",
+      "source": "sw",
+      "target": "act",
+      "line_number": 20,
+      "meta.owner": null,
+      "comment": "A-006 regression: the switch-pattern receiver must not be owner-less"
+    }
+  ]
+}

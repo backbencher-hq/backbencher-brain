@@ -572,6 +572,31 @@ function markImportPathEdges(
     for (const r of rows) langByFileId.set(r.id, r.lang.toLowerCase())
   }
 
+  // JAVA-R-B-003 (review 2026-12-26): a JVM package import names a TYPE the way the file
+  // tree spells it — `import com.acme.Service;` is `com/acme/Service.java` under any source
+  // root. `resolveSpecifierCandidates` is a path resolver and cannot join a dotted package
+  // to a file, so a Kotlin/Java interop edge (`import com.acme.Service` → `Service.java`)
+  // received no mechanism at all and the P02 gate withdrew it. The index IS the file tree:
+  // a dotted import resolves only when the project holds EXACTLY ONE file whose path ends
+  // with the dotted spelling (+ .java / .kt / .scala / .groovy). Unique-or-nothing.
+  const jvmPathIndex = new Map<string, string[]>()
+  for (const [rel, id] of idByRelPath) {
+    const base = rel.slice(rel.lastIndexOf("/") + 1)
+    const dot = base.lastIndexOf(".")
+    if (dot <= 0) continue
+    const stem = base.slice(0, dot)
+    const dir = rel.slice(0, rel.lastIndexOf("/") + 1)
+    // Build the dotted form of the last N path segments + the type name, for every
+    // super-root of the directory (a Java file may sit under src/main/java or src/com).
+    const parts = dir.split("/").filter((x) => x.length > 0)
+    for (let k = 0; k < parts.length; k++) {
+      const dotted = parts.slice(k).join(".") + "." + stem
+      let arr = jvmPathIndex.get(dotted)
+      if (!arr) { arr = []; jvmPathIndex.set(dotted, arr) }
+      arr.push(id)
+    }
+  }
+
   // The set of target files a given importing file's specifiers actually name.
   const resolvedTargetsCache = new Map<string, Set<string>>()
   const targetsNamedBy = (sourceFileId: string, sourceRelPath: string): Set<string> => {
@@ -580,6 +605,10 @@ function markImportPathEdges(
     const out = new Set<string>()
     for (const spec of importsOf(sourceFileId)) {
       const candidates = resolveSpecifierCandidates(spec, sourceRelPath, declaredModules)
+      // JVM dotted import (unique file match only) — searched BEFORE the path arms because a
+      // dotted package is resolved by the file tree, not by relative paths.
+      const jvmHits = jvmPathIndex.get(spec.trim().replace(/;$/, "").replace(/\*/g, "").replace(/\.$/, ""))
+      if (jvmHits && jvmHits.length === 1 && jvmHits[0] !== sourceFileId) out.add(jvmHits[0])
       for (const candidate of candidates) {
         const id = idByRelPath.get(candidate)
         if (id) {

@@ -4,8 +4,9 @@
 // JavaScript has no type syntax, so `metadata.owner` may only be recorded from a form that
 // genuinely states the type: `new` initialiser, an assignment (`this.x = new C()`, a class field),
 // `this` inside a class declaration, and JSDoc (`@type`, `@param` — including the constructor
-// parameter carried onto `this.dep`). A plain function's dynamic `this` and a call-result receiver
-// state nothing at all. A wrong owner is worse than none: the store withdraws the name binding for
+// parameter carried onto `this.dep`). A plain function's dynamic `this` and a call result whose
+// factory does NOT directly return `new` (the indirect `build()`) state nothing at all; the direct
+// same-file factory-return proof is pinned by javascript/factory-return-receiver (JA-029). A wrong owner is worse than none: the store withdraws the name binding for
 // an owner-carrying row and then declines when the owner is not exactly one class-like symbol.
 
 class Service {
@@ -41,6 +42,9 @@ class Injected {
 }
 
 function build() {
+  return newService();
+}
+function newService() {
   return new Service();
 }
 

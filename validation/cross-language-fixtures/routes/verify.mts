@@ -1,6 +1,8 @@
 // FALSIFIABLE GATE for HTTP-CONTRACT ROUTE LINKING.
 //
-// Twelve client calls a human would say hit a route in a Flask-and-Express project.
+// Twenty-two client calls a human would say hit a route in a Flask-and-Express project.
+// (grown from 12 by JA-B05/JA-B06: router.route chain, mounted router prefix, Fastify
+// object form, and the got/ofetch/$fetch/superagent/request/window.location clients.)
 // Before the fixes, 0 of 12 reached the HANDLER (the 5 links that existed all landed on
 // the Flask module symbol), because:
 //   · parametrized routes never matched (Flask <int:uid>, Express :id, JS ${id} holes);
@@ -12,7 +14,7 @@
 // links to its HANDLER symbol. It reports the linked count as a number per release.
 //
 // Run: npx tsx validation/cross-language-fixtures/routes/verify.mts
-// Exit: 0 = all 12 cases reach their handler.
+// Exit: 0 = all 22 cases reach their handler.
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
@@ -35,6 +37,16 @@ const CASES: ReadonlyArray<{ label: string; client: string; handler: string }> =
   { label: "fetch('/api/users/1') -> Express :id", client: "loadUser1", handler: "getUser" },
   { label: "fetch('/api/b') -> route inside a function", client: "loadB2", handler: "registerRoutes" },
   { label: "fetch('/api/items') -> module-level Express route", client: "loadItems", handler: "listItems" },
+  { label: "fetch('/api/mw') -> middleware chain takes the LAST handler, not auth", client: "loadMw", handler: "middlewareHandler" },
+  { label: "fetch('/api/chained') -> router.route(name).get(handler) chain", client: "loadChained", handler: "chainedHandler" },
+  { label: "fetch('/api2/mounted') -> app.use('/api2', router) + router.get('/mounted', h)", client: "loadMounted", handler: "mountedHandler" },
+  { label: "fetch('/fastify/obj') -> fastify.route({ method, url, handler })", client: "loadFastifyObj", handler: "fastifyObjHandler" },
+  { label: "got.get('/api/a') -> Node client vocabulary", client: "loadGot", handler: "get_a" },
+  { label: "ofetch('/api/a') -> Node client vocabulary", client: "loadOfetch", handler: "get_a" },
+  { label: "$fetch('/api/a') -> Nuxt client vocabulary", client: "loadDollarFetch", handler: "get_a" },
+  { label: "superagent.get('/api/a') -> Node client vocabulary", client: "loadSuperagent", handler: "get_a" },
+  { label: "request.get('/api/a') -> Node client vocabulary", client: "loadRequest", handler: "get_a" },
+  { label: "window.location = '/api/a' -> navigation request", client: "loadLocation", handler: "get_a" },
 ]
 
 const main = async (): Promise<void> => {

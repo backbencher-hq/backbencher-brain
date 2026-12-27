@@ -1,0 +1,46 @@
+{
+  "fixtureId": "java/override-qualified-at-override",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 9.6.4.4: @java.lang.Override is the same annotation as @Override; an explicit override with an external parent keeps the first-parent-guess tier). The expectation spells the fixed emission from the probe. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-008: a fully-qualified `@java.lang.Override` is recognized as an EXPLICIT override. The parent `java.util.Comparator` is external to this file, so the explicit override reaches the `first-parent-guess` tier (confidence 0.5). The old analyzer tested the annotations array for the exact string `@Override`, treated the qualified form as implicit, and (since implicit tasks never claim a guess) emitted NO override edge at all.",
+  "expectSymbols": [
+    { "name": "QualifiedOverride", "kind": "class" },
+    { "name": "compare", "kind": "method", "ownerName": "QualifiedOverride" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "overrides",
+      "source": "QualifiedOverride.compare",
+      "target": "compare",
+      "meta.reasonCode": "first-parent-guess",
+      "meta.declaringType": "Comparator",
+      "confidenceMin": 0.5,
+      "confidenceMax": 0.5,
+      "line_number": 5,
+      "comment": "fully-qualified @java.lang.Override counts as explicit, so the guess tier fires for the external Comparator parent"
+    },
+    {
+      "type": "references",
+      "source": "compare",
+      "target": "java.lang.Override",
+      "meta.relationshipType": "annotation",
+      "line_number": 4
+    },
+    {
+      "type": "implements",
+      "source": "QualifiedOverride",
+      "target": "java.util.Comparator",
+      "line_number": 3
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "overrides",
+      "source": "QualifiedOverride.compare",
+      "target": "compare",
+      "meta.reasonCode": "exact-in-file",
+      "comment": "Comparator is not declared in this file; the edge belongs to the explicit guess tier"
+    }
+  ]
+}
