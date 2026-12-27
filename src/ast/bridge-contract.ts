@@ -493,7 +493,12 @@ export function pairBridgeFacts(
     // For `binds` (ffi/abi-link) BOTH sides are `binds` facts on the same ABI
     // name: pair every cross-language combination of them. For the route and
     // channel mechanisms the join is defines × requests.
-    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link" || g.defs[0]!.fact.mechanism === "message-contract"
+    // JAVA-R2-X-024 (round-2, 2026-12-27): `message-contract` pairs DEFINE × REQUEST
+    // (producer/consumer on the same topic key — see the rule list above), not binds × binds.
+    // Including it in the `binds` group made `reqs` the DEFINE list, so a `defines`+`requests`
+    // message pair could never link (probe `msg-pair-probe.ts`: []). Only the ABI mechanisms
+    // (ffi / abi-link) are symmetric binds pairs.
+    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link"
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
