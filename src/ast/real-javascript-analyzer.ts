@@ -1075,6 +1075,17 @@ function publishedMemberName(n: Node | null | undefined): string {
   if (!n) return ""
   const nameField = n.childForFieldName?.("name") ?? n.childForFieldName?.("property")
   if (!nameField) return ""
+  return publishedKeyName(nameField)
+}
+
+/**
+ * THE PUBLISHED NAME OF A KEY NODE — shared by `publishedMemberName` (class members, object-literal
+ * shorthand methods) and the object-literal `pair` member (JA-042), so the three spellings cannot
+ * disagree about what a member is called: string keys unquote only when name-shaped, computed keys
+ * publish the spelling inside the brackets only when it IS a name, plain keys pass through.
+ */
+function publishedKeyName(nameField: Node | null | undefined): string {
+  if (!nameField) return ""
   let text = String(nameField.text ?? "")
   // A STRING-LITERAL KEY IS A KEY, NOT A QUOTED SPELLING. `'intention-permission' = schema` in a class
   // body declares a field whose NAME is `intention-permission`; publishing the quotes put `'…'` in the
@@ -2048,12 +2059,68 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           break
         }
 
+        case "pair": {
+          // OBJECT-LITERAL FUNCTION PROPERTY — `{ fetchUser: async () => 1 }` / `{ save: function() {} }`.
+          //
+          // The SHORTHAND member (`{ run() {} }`) is a `method_definition` and is published with
+          // `ownerName = <the literal's binding>`, so `api.run()` resolves through the owner channel.
+          // A `pair` whose VALUE is a function is the same member written in the property form, and it
+          // was published as NOTHING: `api.fetchUser()` / `api.save()` carried `owner: "api"` and then
+          // dead-ended because no symbol named `fetchUser` existed for the owner to bind to. Measured
+          // on the lodash corpus: 1,244 function-valued `pair` members; on .tmp-probe/proj15:
+          // `run -> bound run`, `fetchUser`/`save -> NULL`. The symbol mirrors the shorthand form
+          // (kind Method, the literal's binding as ownerName) so both spellings name the same member.
+          // (JA-042, 2026-12-27)
+          if (node.parent?.type === "object") {
+            const value = node.childForFieldName("value")
+            const isFnValue = !!value && (value.type === "arrow_function" || value.type === "function_expression" || value.type === "generator_function")
+            if (isFnValue) {
+              const key = node.childForFieldName("key")
+              // the KEY through the same name rule the shorthand member uses: unquoted string keys
+              // only when name-shaped, computed keys only when they spell a name.
+              const name = publishedKeyName(key)
+              if (name) {
+                const containerKey = `obj@${node.parent.startIndex}`
+                const dedupKey = `${containerKey}:${name}`
+                const owner = containerOwnerName(node)
+                const params = this.extractParameters(value.childForFieldName("parameters"))
+                const isAsync = this.hasToken(value, "async")
+                const isGenerator = value.type === "generator_function" || this.hasToken(value, "*")
+                const fnSymbol: ASTEngine.UniversalSymbol = {
+                  name,
+                  kind: ASTEngine.SymbolKind.Method,
+                  range: this.nodeToRange(value),
+                  scope: scopeString(scopeStack),
+                  ownerName: owner,
+                  visibility: "public",
+                  parameters: params,
+                  complexity: this.methodComplexity(value),
+                  metadata: { isAsync, isGenerator, isObjectLiteralPair: true },
+                }
+                const pairIdx = seenMethodIdx.get(dedupKey)
+                if (pairIdx === undefined) {
+                  seenMethodIdx.set(dedupKey, symbols.length)
+                  symbols.push(fnSymbol)
+                } else {
+                  const oldRange = symbols[pairIdx].range
+                  if (oldRange && oldRange.startIndex !== undefined && oldRange.endIndex !== undefined) deadSpans.push({ s: oldRange.startIndex, e: oldRange.endIndex })
+                  symbols[pairIdx] = fnSymbol
+                }
+                scopeStack.push({ name, kind: JSScopeKind.Function })
+                nextFunctionDepth = functionDepth + 1
+              }
+            }
+          }
+          break
+        }
+
         case "function_expression":
         case "arrow_function": {
           // Anonymous function expressions/arrows: no symbol; push scope only
-          // when they are NOT already covered by a variable_declarator parent.
+          // when they are NOT already covered by a variable_declarator parent (or by the
+          // function-valued object `pair` above, which already pushed its member scope).
           const parent = node.parent
-          if (parent && parent.type !== "variable_declarator") {
+          if (parent && parent.type !== "variable_declarator" && !(parent.type === "pair" && parent.parent?.type === "object")) {
             const nm = `anonymous_function_${node.startIndex}`
             scopeStack.push({ name: nm, kind: JSScopeKind.Function })
             nextFunctionDepth = functionDepth + 1
