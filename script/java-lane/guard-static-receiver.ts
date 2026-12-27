@@ -71,6 +71,27 @@ function mkdb() {
   r("r7", "s_ma", "s_w1", "Helper.missing")
   // ARM 8 — a row already carrying a refusal policy. MUST PREFIX-SKIP (guards must not fight).
   r("r8", "s_ma", "s_w1", "Helper.create", { bindingPolicy: "refused-java-static-import-precedence" })
+
+  // ROUND-2 ARITY ARMS: an overload set is arity-decidable from the call's `argumentCount` and
+  // the declarations' stored `parameters` (varargs marked). Two same-arity overloads still refuse.
+  f("fv", "guava/src/com/example/Var.java")
+  s("s_v", "fv", "Var", "class")
+  s("s_v1", "fv", "go", "method", "s_v")
+  s("s_v2", "fv", "go", "method", "s_v")
+  db.prepare("UPDATE brain_symbol SET parameters = ? WHERE id = ?").run(JSON.stringify([{ name: "a", type: "int" }]), "s_v1")
+  db.prepare("UPDATE brain_symbol SET parameters = ? WHERE id = ?").run(JSON.stringify([{ name: "a", type: "int" }, { name: "rest", type: "String[]", variadic: true }]), "s_v2")
+  // 1-arg call: fixed-arity `go(int)` beats varargs `go(int, String...)` (JLS 15.12.2 phase 1)
+  r("r11", "s_ma", "s_w1", "Var.go", { argumentCount: 1 })
+  // 3-arg call: only varargs accepts
+  r("r12", "s_ma", "s_w1", "Var.go", { argumentCount: 3 })
+  // same arity, different types: `helper.create(String)` vs `helper.create(int)` — MUST REFUSE
+  f("fr", "guava/src/com/example/Real.java")
+  s("s_r", "fr", "Real", "class")
+  s("s_r1", "fr", "make", "method", "s_r")
+  s("s_r2", "fr", "make", "method", "s_r")
+  db.prepare("UPDATE brain_symbol SET parameters = ? WHERE id = ?").run(JSON.stringify([{ name: "a", type: "String" }]), "s_r1")
+  db.prepare("UPDATE brain_symbol SET parameters = ? WHERE id = ?").run(JSON.stringify([{ name: "a", type: "int" }]), "s_r2")
+  r("r13", "s_ma", "s_w1", "Real.make", { argumentCount: 1 })
   return db
 }
 
@@ -108,8 +129,12 @@ if (targetOf(db, "r5") !== "s_w1") bad.push("ARM 5: a chained receiver was treat
 if (targetOf(db, "r6") !== "s_w1") bad.push("ARM 6: an unknown receiver type was acted on")
 if (targetOf(db, "r7") !== "s_w1") bad.push("ARM 7: a type that declares no such member was acted on")
 if (targetOf(db, "r8") !== "s_w1") bad.push("ARM 8: a row already carrying a refusal policy was touched")
-if (g.bound !== 1) bad.push(`expected 1 bound, got ${g.bound}`)
-if (g.refusedOverloads !== 1) bad.push(`expected 1 overload refusal, got ${g.refusedOverloads}`)
+if (g.bound !== 3) bad.push(`expected 3 bound (ARM 1 + ARM 11 + ARM 12), got ${g.bound}`)
+if (g.refusedOverloads !== 2) bad.push(`expected 2 overload refusals (ARM 2 + same-arity ARM 13), got ${g.refusedOverloads}`)
+// ROUND-2 arity arms
+if (targetOf(db, "r11") !== "s_v1") bad.push(`ARM 11: 1-arg call must pick fixed-arity go(int) (got ${targetOf(db, "r11")})`)
+if (targetOf(db, "r12") !== "s_v2") bad.push(`ARM 12: 3-arg call must pick varargs (got ${targetOf(db, "r12")})`)
+if (targetOf(db, "r13") !== null) bad.push("ARM 13: same-arity overloads must remain refused")
 
 // ARM 10 — IDEMPOTENCE.
 const g2 = mod.applyJavaStaticReceiverRebind(db, P)
