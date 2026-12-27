@@ -90,6 +90,11 @@ async function main(): Promise<void> {
   check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
   check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
+  // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
+  // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
+  check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
+  check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
+  // RUST lane: axum/actix route ↔ TS fetch, #[no_mangle] ↔ C, Command::new ↔ Python script.
   check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
   check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))

@@ -1,0 +1,48 @@
+{
+  "fixtureId": "java/pattern-binder-not-bare-read",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "ROUND-2 C-009: a TYPE-PATTERN binder is a declaration, not a bare member read. The grammar names an `instanceof` binder on the `instanceof_expression`'s `name` field and a switch binder as the last identifier of a `type_pattern`. Before the fix a field with the same name received a fabricated `uses` row (`uses p -> y`, `uses q -> x`). The fixture pins the correct silence and keeps the real `references instanceof_check` / `switch_pattern` type edges.",
+  "expectSymbols": [
+    {
+      "name": "Binder",
+      "kind": "class"
+    },
+    {
+      "name": "p",
+      "kind": "method"
+    },
+    {
+      "name": "q",
+      "kind": "method"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "p",
+      "target": "y",
+      "note": "a pattern binder, not a field read"
+    },
+    {
+      "type": "uses",
+      "from": "q",
+      "target": "x",
+      "note": "a pattern binder, not a field read"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "p",
+      "target": "String",
+      "meta.relationshipType": "instanceof_check"
+    },
+    {
+      "type": "references",
+      "from": "q",
+      "target": "Integer",
+      "meta.relationshipType": "switch_pattern"
+    }
+  ]
+}
