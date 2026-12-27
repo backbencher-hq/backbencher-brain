@@ -1,0 +1,9 @@
+{
+  "fixtureId": "python/return-annotation-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Round 2 (2026-12-26): the analyzer now reads a bare in-file function's return annotation as owner evidence (`return-annotation`) for a local bound from its call. `w = make_widget()` where `def make_widget() -> Widget` makes `w.render()` carry owner Widget; an ambiguous or non-class return annotation proves nothing.",
+  "expectRelationships": [
+    { "type": "calls", "from": "use", "target": "render", "meta.owner": "Widget", "meta.ownerEvidence": "return-annotation" }
+  ]
+}

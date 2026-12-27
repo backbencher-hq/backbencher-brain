@@ -497,7 +497,7 @@ interface PythonContext {
    * row, which is exactly today's behaviour; a WRONG owner is worse, because the store withdraws
    * the name binding and then declines (see the ruling).
    */
-  receiverTypeOwner?: (receiverName: string, line: number) => { owner: string; evidence: "annotation" | "assignment" | "annotation-element" } | undefined
+  receiverTypeOwner?: (receiverName: string, line: number) => { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" } | undefined
   /**
    * DATACLASS FIELD TYPES — the next static evidence class of the owner channel.
    *
@@ -5195,7 +5195,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     ctx: PythonContext,
     line: number,
     atNode?: Node,
-  ): { owner: string; evidence: "self" | "annotation" | "assignment" | "annotation-element" | "field" } | undefined {
+  ): { owner: string; evidence: "self" | "annotation" | "assignment" | "annotation-element" | "field" | "return-annotation" } | undefined {
     // A `self`/`cls` bound by a NESTED function's own parameter list is that function's local,
     // not the enclosing class's implicit receiver. `class C: def m(self): def inner(self):
     // self.other()` binds `inner`'s `self` to `inner`'s argument; labelling the call with the
@@ -6030,7 +6030,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (ctx.declaredTypes.has(name)) return true
       return index?.complete === true && index.typeKinds?.get(name) === "class"
     }
-    type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" }
+    type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
     type Scope = { startLine: number; endLine: number; hints: Map<string, Hint> }
     const scopes: Scope[] = []
 
@@ -6140,10 +6140,96 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return undefined
     }
 
+    /**
+     * THE RETURN ANNOTATION OF EVERY IN-FILE FUNCTION, BY BARE NAME — `def make_widget() -> Widget:`
+     * is the source writing the type of whatever `make_widget()` returns. This is what makes a
+     * call-result receiver provable: `w = make_widget(); w.render()` has a class-like type the
+     * source states, symmetrically with `w: Widget`. A `@staticmethod`/`@classmethod`/plain method
+     * with a return annotation is read the same way (`Factory.create()` -> Svc).
+     *
+     * REFUSED: a name declared as a function more than once in the file (two same-named defs with
+     * different returns are a maybe), a return annotation naming no single class-like type (two
+     * names / a union of two / a container), and any name the file does not define as a function.
+     * The reader is read-only on the same tree; it never invents a name.
+     */
+    /**
+     * THE RETURN ANNOTATION OF AN IN-FILE FUNCTION OR METHOD, keyed so a method name does not
+     * collide across classes: a module-level function by its bare name (`make`), and a class
+     * method by `Class.method` (`Widget.create`). `x = Widget.create()` / `x = self.make()` is a
+     * receiver whose type the source writes down, symmetrically with `w: Widget`.
+     *
+     * REFUSED: a key with more than one declaration (or a differently-annotated sibling), a
+     * def with NO return annotation (a same-named def could return anything), and a return
+     * naming no single class-like type. A module-qualified call (`helpers.make()`) is out of
+     * scope — the module is unread, so its return is not known here.
+     */
+    const returnOwnerByKey = new Map<string, string>()
+    {
+      const ambiguous = new Set<string>()
+      const defCount = new Map<string, number>()
+      const visit = (n: Node, enclosing: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")
+          const rt = n.childForFieldName("return_type")
+          if (nm?.text) {
+            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
+            defCount.set(key, (defCount.get(key) ?? 0) + 1)
+            const owner = this.annotationOwnerName(rt)
+            if (!rt || !owner || !classLike(owner)) {
+              ambiguous.add(key)
+            } else if (returnOwnerByKey.has(key) && returnOwnerByKey.get(key) !== owner) {
+              ambiguous.add(key)
+            } else {
+              returnOwnerByKey.set(key, owner)
+            }
+          }
+        }
+        let nextEnclosing = enclosing
+        if (n.type === "class_definition") {
+          const cn = n.childForFieldName("name")
+          nextEnclosing = cn?.text ?? enclosing
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visit(c, nextEnclosing)
+        }
+      }
+      visit(rootNode, undefined)
+      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
+      // condition could pick either body, and the annotation is a claim about one of them.
+      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
+      for (const key of ambiguous) returnOwnerByKey.delete(key)
+    }
+
+    /** `make_widget()` / `Widget.create()` / `self.make()` / `cls.make()` -> annotated return owner. */
+    const callReturnOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      if (!value) return undefined
+      let v: Node = value
+      if (v.type === "await") {
+        const inner = v.namedChild(0)
+        if (!inner) return undefined
+        v = inner
+      }
+      if (v.type !== "call") return undefined
+      const fn = v.childForFieldName("function") ?? v.namedChild(0)
+      if (!fn) return undefined
+      if (fn.type === "identifier") return returnOwnerByKey.get(fn.text)
+      if (fn.type === "attribute") {
+        const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
+        const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
+        if (!obj || obj.type !== "identifier" || attr?.type !== "identifier") return undefined
+        if (obj.text === "self" || obj.text === "cls") {
+          return enclosing ? returnOwnerByKey.get(`${enclosing}.${attr.text}`) : undefined
+        }
+        return ctx.declaredTypes.has(obj.text) ? returnOwnerByKey.get(`${obj.text}.${attr.text}`) : undefined
+      }
+      return undefined
+    }
+
     /** Bindings of one lexical body, with the single-binding guard applied at the end. */
-    const collectBody = (body: Node | null, parameters: Node | null): Map<string, Hint> => {
-      const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" }>()
-      const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment") => {
+    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): Map<string, Hint> => {
+      const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" | "return-annotation" }>()
+      const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment" | "return-annotation") => {
         if (name === "") return
         const e = seen.get(name) ?? { count: 0 }
         e.count++
@@ -6190,8 +6276,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (annotated !== undefined && classLike(annotated)) {
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, annotated, "annotation")
           } else {
-            const owner = constructorOwner(n.childForFieldName("right"))
-            for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, "assignment")
+            const ctorOwner = constructorOwner(n.childForFieldName("right"))
+            const owner = ctorOwner ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
+            const evidence: "assignment" | "return-annotation" = ctorOwner !== undefined ? "assignment" : "return-annotation"
+            for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, evidence)
           }
         } else if (n.type === "augmented_assignment") {
           for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text)
@@ -6307,7 +6395,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     while (stack.length > 0) {
       const n = stack.pop()!
       if (n.type === "function_definition") {
-        const hints = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"))
+        // THE ENCLOSING CLASS of this def, for `self.make()`/`cls.make()` return-annotation lookups.
+        let enclose: string | undefined
+        for (let p: Node | null = n.parent; p; p = p.parent) {
+          if (p.type === "class_definition") { enclose = p.childForFieldName("name")?.text ?? undefined; break }
+          if (p.type === "module") break
+        }
+        const hints = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"), enclose)
         if (hints.size > 0) {
           scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints })
         }
@@ -6317,7 +6411,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c) stack.push(c)
       }
     }
-    const moduleHints = collectBody(rootNode, null)
+    const moduleHints = collectBody(rootNode, null, undefined)
 
     ctx.receiverTypeOwner = (receiverName: string, line: number): Hint | undefined => {
       if (receiverName === "" || line <= 0) return undefined
