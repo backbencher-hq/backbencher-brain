@@ -1020,7 +1020,12 @@ function deriveFfi(
                OR s.source_text LIKE '%napi%' OR s.source_text LIKE '%import "C"%'
                OR s.source_text LIKE '%.node%' OR s.source_text LIKE '%export_name%'
                OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%'
-               OR s.source_text LIKE '%System.loadLibrary%' OR s.source_text LIKE '% native %')`,
+               OR s.source_text LIKE '%System.loadLibrary%'
+               -- X-011 (round-2 review): a native method whose symbol body STARTS with the
+               -- modifier (native int compute(int x);) or has a newline before it was missed by
+               -- the single % native % probe. Cover the start-of-text and newline shapes too.
+               OR s.source_text LIKE 'native %' OR s.source_text LIKE '% native %'
+               OR s.source_text LIKE '%\nnative %' OR s.source_text LIKE '% native')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; qualified_name: string; owner_name: string; body: string }>
 
