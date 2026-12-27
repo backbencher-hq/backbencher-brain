@@ -526,6 +526,16 @@ was already in the tree and the lane had been refusing to read it.
 | **RUST-D47** | `std::collections::HashMap`, `std::fmt::Formatter`, `std::sync::Arc`, and `use std::fmt;` + `fmt::Formatter` | no claim at all — "a leaf has no root, so the namespace check cannot reach it" | a crate may not be named `std`/`core`/`alloc` (reserved by the reference), so a path rooted at one names the LANGUAGE's own library — the compiler checks it, not this analyzer |
 | **RUST-D48** | `std::env::var("X").unwrap()` | a claim built from the receiver EXPRESSION (the row's `qualified` holds `::`, so the whole expression was handed over as a "path") | `unwrap` is a trait method on a value whose type nobody here knows |
 
+**Receiver evidence, later additions (review 2026-12-27).** A closure parameter with a written
+type (`|x: &Foo| x.m()`) and a same-file field chain (`self.f.m()`, `x.f.m()`, with `Bar { f: Foo }`
+in the same file) are the same parse-time facts D45 already accepts for `fn` parameters and
+annotated `let` bindings. They resolve through the same file-declares-the-member-key test.
+`metadata.receiverType` on a `calls` row is emitted only for a call the analyzer actually re-spelled
+onto a member declared in this file (proof); a written type that names no in-file member does not
+mark the binding proven. A `where` predicate's right-hand side (`where T: Trait`) publishes
+`references -> Trait` with `metadata.whereTraitBound`, matching the generic-bound pass and the
+earlier contract sentence "where-clause bounds → references(declaration -> bound leaf)".
+
 **RUST-D48 was found by the falsifier, not by reading.** The new
 `script/m14/rust-std-path-claim-verify.ts` refused **2,075 claimed rows** it could not re-derive from
 the tree — every one a method call on an expression rooted at a system or dependency path. The
