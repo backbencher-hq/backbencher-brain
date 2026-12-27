@@ -103,20 +103,28 @@ export function applyTypeScriptPathAliasResolution(
     return null
   }
 
-  // The candidate rows: TS/TSX symbol-level rows that carry the analyzer's imported-binding
-  // evidence, plus the file-level `imports` rows whose module is an alias specifier.
+  // The candidate rows: TS/TSX rows that carry the analyzer's imported-binding evidence.
+  // A call at MODULE level has no source symbol (`source_symbol_id IS NULL`,
+  // `source_external = <relative path>`), and the first version of this query INNER JOINed
+  // `brain_symbol`, so every module-level call through an alias stayed unresolved (TS-B3-005).
+  // The file is recovered from the source symbol, else from `source_external`.
   const symRows = rawDb
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf,
-              r.metadata AS metadata, ss.file_id AS srcFileId,
+              r.metadata AS metadata,
+              COALESCE(ss.file_id, sfx.id) AS srcFileId,
               json_extract(r.metadata, '$.importedBinding.specifier') AS spec,
               json_extract(r.metadata, '$.importedBinding.binding') AS binding,
               json_extract(r.metadata, '$.calleeExpression') AS callee
          FROM brain_relationship r
-         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-         JOIN brain_file   sf ON sf.id = ss.file_id
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_file   sf ON sf.id = ss.file_id
+         LEFT JOIN brain_file  sfx ON sfx.id = (
+               SELECT f.id FROM brain_file f WHERE f.project_id = r.project_id
+                AND f.relative_path = r.source_external LIMIT 1
+             )
         WHERE r.project_id = ?
-          AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+          AND lower(COALESCE(sf.language, sfx.language, '')) IN ('typescript','tsx','mts','cts')
           AND r.target_symbol_id IS NULL
           AND json_extract(r.metadata, '$.importedBinding.specifier') IS NOT NULL`,
     )
@@ -188,14 +196,16 @@ export function applyTypeScriptPathAliasResolution(
   }
 
   /** Resolve a local binding to an export of the module the alias names.
-   *  Returns the symbol id, or null when the module does not export it / it is ambiguous. */
+   *  Returns the symbol id, or null when the module does not export it / it is ambiguous.
+   *  `import { default as X }` records `declaredKind: "named"` with `declaredName: "default"`, so a
+   *  lookup of the name `default` is a DEFAULT-export query whatever `declaredKind` says (TS-B3-004). */
   const resolveExport = (
     moduleId: string,
     local: string,
     declaredKind: string | null,
   ): { sym: string | null; status: "ok" | "not-exported" | "ambiguous" } => {
     const surface = surfaceOf(moduleId)
-    if (declaredKind === "default") {
+    if (declaredKind === "default" || local === "default") {
       const defaults = surface.filter((e) => e.isDefault === 1 && e.sym)
       if (defaults.length === 0) return { sym: null, status: "not-exported" }
       if (defaults.length > 1) return { sym: null, status: "ambiguous" }
@@ -208,7 +218,13 @@ export function applyTypeScriptPathAliasResolution(
     return { sym: named[0]!.sym!, status: "ok" }
   }
 
+  // `import { Foo as Bar } from '@/lib/f'` binds the LOCAL name `Bar` to the module's ORIGINAL
+  // export `Foo`. The import edge spells `<specifier>:<declaredName>` (`@/lib/f:Foo`) while the
+  // call/type rows carry `importedBinding.binding = "Bar"`, so a lookup of `Bar` in the module's
+  // export surface misses. A map local name -> { declaredKind, declaredName } lets the row resolve
+  // the export the alias actually names (TS-B3-003).
   const importKindByBinding = new Map<string, string | null>()
+  const importDeclaredByBinding = new Map<string, string>()
   for (const r of importRows) {
     out.scanned++
     const moduleRel = resolveAlias(String(r.spec ?? ""))
@@ -218,10 +234,22 @@ export function applyTypeScriptPathAliasResolution(
     const cleared = clearImportClaim.run(String(r.id), projectId)
     if (Number((cleared as any)?.changes ?? 0) > 0) out.importRowsCleared++
     const rawLeaf = String(r.leaf ?? "")
-    const local = rawLeaf.includes(":") ? rawLeaf.split(":").pop()! : rawLeaf
-    if (local) importKindByBinding.set(local, r.declaredKind ?? null)
-    if (r.declaredKind === "default" && local) {
-      const ex = resolveExport(moduleId, local, "default")
+    const original = rawLeaf.includes(":") ? rawLeaf.split(":").pop()! : rawLeaf
+    // The local name(s) this edge binds: `metadata.importedBindings` (for an alias, the local
+    // spelling) and `metadata.alias`. Fall back to the original name when no alias is recorded.
+    const localNames: string[] = []
+    let parsedImported: unknown = null
+    try { parsedImported = JSON.parse(String(r.metadata ?? "{}")) } catch { parsedImported = null }
+    const md = (parsedImported && typeof parsedImported === "object" ? parsedImported : {}) as Record<string, unknown>
+    if (Array.isArray(md.importedBindings)) for (const b of md.importedBindings) if (typeof b === "string" && b.length > 0) localNames.push(b)
+    if (typeof md.alias === "string" && md.alias.length > 0) localNames.push(md.alias)
+    if (localNames.length === 0 && original) localNames.push(original)
+    for (const ln of localNames) {
+      importKindByBinding.set(ln, r.declaredKind ?? null)
+      if (original) importDeclaredByBinding.set(ln, original)
+    }
+    if ((r.declaredKind === "default" || original === "default") && original) {
+      const ex = resolveExport(moduleId, original, "default")
       if (ex.status === "ok" && ex.sym) {
         const res = bindRow.run(ex.sym, TS_PATH_ALIAS_BASIS, `the specifier '${r.spec}' is a project tsconfig path alias resolving to ${moduleRel}, whose default export is the imported binding`, String(r.id), projectId)
         if (Number((res as any)?.changes ?? 0) > 0) out.bound++
@@ -237,11 +265,14 @@ export function applyTypeScriptPathAliasResolution(
     const binding = String(r.binding ?? "")
     if (!binding) continue
     const declaredKind = importKindByBinding.get(binding) ?? "named"
+    // The import clause's ORIGINAL name: `import { Foo as Bar }` exports `Foo`, not `Bar`.
+    // `importDeclaredByBinding` carries it; fall back to the binding itself when no alias exists.
+    const declaredName = importDeclaredByBinding.get(binding) ?? binding
     const callee = String(r.callee ?? "")
     const isMember = callee.includes(".") && callee.slice(0, callee.indexOf(".")) === binding
     // A member call (`OBJ.member`) resolves the RECEIVER'S export first, then the member
     // owned by that symbol. A bare name resolves the binding's own export.
-    const ex = resolveExport(moduleId, binding, declaredKind)
+    const ex = resolveExport(moduleId, declaredName, declaredKind)
     if (ex.status !== "ok" || !ex.sym) {
       if (ex.status === "ambiguous") out.ambiguous++
       else out.notExported++

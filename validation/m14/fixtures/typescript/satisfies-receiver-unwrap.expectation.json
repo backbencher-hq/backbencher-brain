@@ -1,0 +1,45 @@
+{
+  "fixtureId": "typescript/satisfies-receiver-unwrap",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-007). Read off the run after the fix. Forbid row: the pre-fix unresolved marker on the satisfies-wrapped typed operand.",
+  "rationale": "`x satisfies T` has the type of `x` — it checks, it does not assert. A receiver wrapped in `satisfies` was therefore not unwrapped, so `(o satisfies Runnable).run()` with `o: Runnable` was withheld as an unproven receiver although the operand states the type. The wrapper is now stripped like parentheses and `!`, deriving the operand's own evidence; the `as` cast keeps its stated-type evidence, and an untyped operand stays unresolved (`satisfies` states no type).",
+  "expectSymbols": [
+    { "name": "Runnable", "kind": "interface" },
+    { "name": "run", "kind": "method", "ownerName": "Runnable" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "viaSatisfiesOperand",
+      "target": "run",
+      "meta.owner": "Runnable",
+      "meta.ownerEvidence": "param",
+      "note": "THE PIN: the operand's own type is derived through the satisfies wrapper"
+    },
+    {
+      "type": "calls",
+      "from": "viaAsCast",
+      "target": "run",
+      "meta.owner": "Runnable",
+      "meta.ownerEvidence": "cast",
+      "note": "the `as` control keeps its stated-type evidence"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "viaSatisfiesOperand",
+      "target": "run",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the typed satisfies receiver was withheld as unresolved"
+    },
+    {
+      "type": "calls",
+      "from": "viaSatisfiesUntyped",
+      "target": "run",
+      "meta.owner": "Runnable",
+      "note": "THE PROOF BOUND: `satisfies` states no type for an untyped operand"
+    }
+  ]
+}

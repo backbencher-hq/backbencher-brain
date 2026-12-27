@@ -689,6 +689,25 @@ function deriveGeneratedCode(
         const cut = trimmed.lastIndexOf("/")
         dir = cut >= 0 ? trimmed.slice(0, cut + 1) : ""
       }
+      // UNIQUE-BASENAME FALLBACK (TS-B3-006): a schema often lives in a SIBLING tree
+      // (`protos/user.proto` beside `src/user.pb.ts`), which the upward climb from `src/`
+      // never reaches. Match on the source's basename anywhere in the project, requiring
+      // EXACTLY ONE candidate — the same soundness rule the marker arm uses, so an ambiguous
+      // basename declines instead of guessing. The candidate must be one of the convention's
+      // source extensions; the generated output itself is excluded.
+      if (!sourceFileId) {
+        const wanted = new Set<string>()
+        for (const ext of conv.sourceExts) wanted.add(`${stem}.${ext}`.toLowerCase())
+        const candidates = files.filter((g) => {
+          if (g.id === f.id) return false
+          const gBase = g.relative_path.slice(g.relative_path.lastIndexOf("/") + 1).toLowerCase()
+          return wanted.has(gBase)
+        })
+        if (candidates.length === 1) {
+          sourceFileId = candidates[0]!.id
+          evidence = `filename convention ${base} <- unique basename ${candidates[0]!.relative_path}`
+        }
+      }
     }
     // 2. The MARKER's named generator/source. A hint that names a project FILE (by path
     //    or unique basename) is the strongest link; one that names nothing in the project
@@ -1344,7 +1363,7 @@ function deriveFfi(
 
 /** Route DEFINITIONS. `hosts` bounds the marker to a language that can express it, so a
  *  documentation code block cannot define a route. */
-const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
+const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[]; needsHandlerArg?: boolean }> = [
   // ASP.NET / attribute routing IS DELIBERATELY ABSENT FROM THIS TABLE. A `[HttpGet("…")]`
   // literal is only HALF a route: the other half lives on the containing controller class
   // (`[Route("api/[controller]")]`). A table of whole-body regexes can only ever see the
@@ -1366,7 +1385,9 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   // `*Api` are the vocabulary of the REQUEST table below; the definition table keeps only
   // server names (`app|router|server|fastify|koa|kr`, plus a name ending in
   // Router/App/Server — `api` is deliberately NOT among them).
-  { test: /(?:app|router|server|fastify|koa|kr|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  // A direct verb arm ALSO requires a handler argument (TS-B3-001 `needsHandlerArg`): a
+  // client call `api.get('/x')` closes its argument list with `)` rather than `,`.
+  { test: /(?:app|router|server|fastify|koa|kr|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"], needsHandlerArg: true },
   // `router.route('/p').get(handler)` — the verb is a CHAIN on the route builder, not a
   // call of the router. The handler is read from the `.verb(ident)` after the path (see
   // `handlerForMatch`); the old table had no arm for this shape (JA-B05).
@@ -2750,6 +2771,22 @@ function deriveHttpContract(
       while ((m = re.exec(text))) {
         const path = normalizeRoutePath(m[1] ?? "", language)
         if (!path) continue
+        // TS-B3-001: A JS/TS `receiver.get('/path')` with NO second argument is a CLIENT call
+        // (axios instance `api.get('/api/orders')`), not a route registration. Registering it as
+        // a definition made a Python `requests.get('/api/orders')` bridge to the client function
+        // — a false cross-language claim. A route registration passes a handler argument
+        // (`app.get('/x', h)` / `router.get('/x', handler)`); the `.route(...)` builder and the
+        // fastify object form carry their handler inside the call. Only the direct verb arms
+        // need the guard.
+        if (def.needsHandlerArg) {
+          // `m[0]` ends at the closing quote of the path literal. A route registration passes a
+          // handler argument next (`app.get('/x', h)`), so the next non-space char is `,`; a
+          // client call (`api.get('/api/orders')`) closes the argument list instead — `)`.
+          const afterQuote = text.slice(m.index + m[0].length)
+          let i = 0
+          while (i < afterQuote.length && (afterQuote[i] === " " || afterQuote[i] === "\t" || afterQuote[i] === "\n" || afterQuote[i] === "\r")) i++
+          if (afterQuote[i] !== ",") continue
+        }
         const handler = handlerForMatch(f.id, text, m.index, m[0], language)
         const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
         const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""

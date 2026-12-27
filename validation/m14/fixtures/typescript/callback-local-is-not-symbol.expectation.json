@@ -1,0 +1,25 @@
+{
+  "fixtureId": "typescript/callback-local-is-not-symbol",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-003). Read off the run after the fix. The forbid rows are the pre-fix defect: the callback-local symbol leaking to module scope and the cross-function reference it created.",
+  "rationale": "An anonymous arrow/function-expression callback (and an IIFE) is a function boundary. The symbol walker descended into these nodes without raising `insideFunctionDepth`, so a callback's `const` was published as a module-level symbol; every other function in the file then resolved a name-based reference to that local (`references usesShared -> shared` against a callback-private `const shared`). The JS twin publishes no callback-local symbol. Contract: callback/IIFE locals are not symbols and produce no cross-function reference; module-scope declarations remain symbols (the control).",
+  "expectSymbols": [
+    { "name": "shared", "kind": "constant" },
+    { "name": "moduleScopeReader", "kind": "function" }
+  ],
+  "forbidSymbols": [
+    { "name": "hiddenArrow", "note": "THE PRE-FIX DEFECT: a callback local published as a symbol" },
+    { "name": "hidden", "note": "THE PRE-FIX DEFECT: an arrow-argument local published as a symbol" },
+    { "name": "hiddenInFn", "note": "THE PRE-FIX DEFECT: a function-expression argument local published as a symbol" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "moduleScopeReader",
+      "target": "shared",
+      "note": "the module-scope declaration is still a reference target"
+    }
+  ],
+  "forbidRelationships": []
+}

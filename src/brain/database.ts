@@ -12,7 +12,7 @@ import * as BrainSchema from "./brain.sql"
 // of the other -- dropping either would leave a column/index unensured at open.
 //   local:  ensureSymbolSupertypesColumn   (symbol.supertypes)
 //   remote: ensureSymbolSourceTextColumn, ensureQueryShapeIndexes
-import { ensureSchema, migrateSchemaColumns, ensureAnnotationTable, ensureHealthIndexes, cleanupOrphanedFkRows, ensurePlannerStats, ensureEmbeddingBlobColumn, ensureSymbolDeclarationColumn, ensureFileMetadataColumn, ensureSymbolSupertypesColumn, ensureSymbolSourceTextColumn, ensureQueryShapeIndexes, dropRemovedQueryCacheTable, ensureRelationshipTargetBasisColumn, ensureRelationshipEvidenceClassColumn, ensureSecurityFlowTable, ensureProjectMetaTable, SCHEMA_VERSION, SCHEMA_MIGRATION_NAME } from "./schema-ddl"
+import { ensureSchema, migrateSchemaColumns, ensureAnnotationTable, ensureHealthIndexes, cleanupOrphanedFkRows, ensurePlannerStats, ensureEmbeddingBlobColumn, ensureSymbolDeclarationColumn, ensureFileMetadataColumn, ensureSymbolSupertypesColumn, ensureSymbolSourceTextColumn, ensureQueryShapeIndexes, dropRemovedQueryCacheTable, ensureRelationshipTargetBasisColumn, ensureRelationshipEvidenceClassColumn, ensureSecurityFlowTable, ensureProjectMetaTable, ensureBridgeFactTables, SCHEMA_VERSION, SCHEMA_MIGRATION_NAME } from "./schema-ddl"
 import { bbProjectsDir } from "../util/bb-data-dir"
 
 export type { CoreDatabase, CoreStatement } from "#db"
@@ -282,6 +282,9 @@ async function buildDrizzle(raw: CoreDatabase): Promise<any> {
       // batch and left files missing from the DB. Additive and idempotent, so
       // conforming databases pay one `CREATE TABLE IF NOT EXISTS`.
       ensureProjectMetaTable(raw)
+      // Cross-language bridge facts (two-plane model): pre-existing indexes
+      // must read AND be able to store bridge facts on the next index.
+      ensureBridgeFactTables(raw)
       // M50.A2 (#764): dense-vector accelerator column for semantic reads.
       // Additive metadata-only ALTER (O(1)); reads without it fall back to the
       // JSON column, so an old DB behaves exactly as before until it is filled.

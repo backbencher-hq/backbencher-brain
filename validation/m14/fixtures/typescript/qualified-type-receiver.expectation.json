@@ -1,0 +1,63 @@
+{
+  "fixtureId": "typescript/qualified-type-receiver",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-010). Read off the run after the fix. Forbid rows: the pre-fix unresolved marker on the qualified-new local call and on the qualified annotation's member read.",
+  "rationale": "A qualified type/constructor name (`Domain.Worker`, `Domain.Item`) states the receiver's type by its LEAF, the same leaf-identity rule heritage and `instantiates` already apply. The type-leaf reader accepted only identifier/type_identifier and so returned null for a member_expression property (`new Domain.Worker()`) and did not handle nested_type_identifier (`x: Domain.Item`) — leaving locals and call receivers with no type and `typescriptUnresolvedReceiver` while the unqualified spellings resolved.",
+  "expectSymbols": [
+    { "name": "Domain", "kind": "namespace" },
+    { "name": "Item", "kind": "interface", "ownerName": "Domain" },
+    { "name": "Worker", "kind": "class", "ownerName": "Domain" },
+    { "name": "run", "kind": "method", "ownerName": "Worker" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "viaQualifiedNew",
+      "target": "run",
+      "meta.owner": "Worker",
+      "meta.ownerEvidence": "assignment",
+      "note": "THE PIN: the qualified constructor types the local `w`"
+    },
+    {
+      "type": "calls",
+      "from": "viaQualifiedNewDirect",
+      "target": "run",
+      "meta.owner": "Worker",
+      "meta.ownerEvidence": "new-expression",
+      "note": "THE PIN: the chained `new Domain.Worker().run()`"
+    },
+    {
+      "type": "uses",
+      "from": "viaQualifiedAnnotation",
+      "target": "id",
+      "meta.owner": "Item",
+      "meta.ownerEvidence": "param",
+      "note": "THE PIN: the qualified annotation on a parameter"
+    },
+    {
+      "type": "uses",
+      "from": "viaQualifiedLocal",
+      "target": "id",
+      "meta.owner": "Item",
+      "meta.ownerEvidence": "annotation",
+      "note": "THE PIN: the qualified annotation on a local"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "viaQualifiedNew",
+      "target": "run",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the qualified constructor left the local untyped"
+    },
+    {
+      "type": "uses",
+      "from": "viaQualifiedAnnotation",
+      "target": "id",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the qualified annotation left the member read unresolved"
+    }
+  ]
+}

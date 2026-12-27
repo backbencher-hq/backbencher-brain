@@ -134,3 +134,62 @@ npx tsx script/verify/run.ts --tier pr
   Only TS-R-003 remains, BLOCKED on the 5.8 GB `.tmp-ts-lane` store not present in this worktree.
 - Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
   `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.
+
+## Round 3 (deep review) — state
+
+Round 3 ran two workstreams: workstream A (analyzer) and workstream B (store + cross-language),
+with the user's permission to also fix the neighbouring analyzers (vue/svelte/javascript/html/css)
+where a TypeScript cross-language gap required it.
+
+**Workstream A — 11 analyzer fixes** (`review-2026-12-26/round-3/A.md`, fixtures 147/0):
+
+| ID | Sev | Fix |
+|---|---|---|
+| TS-A3-001 | P2 | enum receiver `E.A` read/call carries owner E (enum-static) |
+| TS-A3-002 | P2 | array-method callback params inherit element type (forEach/map/filter/find/findLast/some/every/flatMap/sort) |
+| TS-A3-003 | P1 | anonymous callback/IIFE locals no longer leak as module-level symbols |
+| TS-A3-004 | P2 | one-hop method chain `this.b().c()` typed by the inner method's return annotation |
+| TS-A3-005 | P2 | static `#private` member on class receiver (`A.#x`, `A.#m()`) gets owner class-static |
+| TS-A3-006 | P2 | subclass get/set accessor overrides pair without the optional `override` keyword |
+| TS-A3-007 | P2 | `satisfies`-wrapped receiver typed by its operand |
+| TS-A3-008 | P2 | namespace class/interface member is a proven receiver (`Ns.Widget` in new/extends) |
+| TS-A3-009 | P1 | type-parameter receiver resolves to its constraint (`owner:"T"` -> `HasId`) |
+| TS-A3-010 | P2 | qualified type/constructor names state receiver by leaf (`new Ns.W()`, `x: Ns.I`) |
+| TS-A3-011 | P2 | constructor body calls/references sourced from the `constructor` symbol, not the class |
+
+Differential after A: vue-core unexplained 116 -> 59 (3.8%); element-plus unexplained 28
+unchanged; remaining MISSING are oracle artefacts (the TS uses oracle is 22.2% by its own header).
+
+Open from A (recorded, scoped out): O1 direct chained `new Ns.W().run()` still unresolved-receiver;
+O3 declared-type refs inside callback bodies attributed to callback-local name; O4 class-field
+initializer bodies attributed to the class (matches JS twin); O5 module-level block locals become
+module constants (matches JS twin).
+
+**Workstream B — 7 store/cross-language fixes** (`review-2026-12-26/round-3/B.md`):
+
+| ID | Sev | Fix |
+|---|---|---|
+| TS-B3-001 | P1 | client `api.get('/path')` is not a route DEFINITION (handler argument required) |
+| TS-B3-002 | P0 | Node stdlib import never refuted and bound to a same-named project symbol (lead, b218e287d) |
+| TS-B3-003 | P1 | path-alias resolve the ORIGINAL export name, not the local spelling |
+| TS-B3-004 | P2 | `import { default as X }` binds (declaredKind named, declaredName default) |
+| TS-B3-005 | P2 | module-level calls through an alias are resolved (file-level source) |
+| TS-B3-006 | P3 | generated-code finds a schema in a sibling tree by unique basename |
+| TS-B3-007 | P1 | alias rebind declines when a parameter shadows the alias |
+
+**Lead measurements on a real store** (`review-2026-12-26/round-3/LEAD-MEASUREMENTS.md`):
+element-plus store (2,583 files, all 11 derived phases ok) TS-source buckets: calls 7,797
+(961 resolved, 6,600 policy, 108 unmarked gap), references 5,187 (2,669 / 1,687 / 142), renders
+84 (16 / 35 / 33), extends 52 (24 / 9 / 2). Gaps identified and handed to the reviewers:
+TS-B3-008 (barrel re-export to an external package leaves the call an unmarked gap — owner
+ts-review-b), TS-B3-009 (TSX `<Comp/>` of a default-imported `.vue` component: the SFC emits no
+default export and `renders` is not in the binding resolution — owner ts-review-b, task-7) —
+FIXED: commits b2f1cc621 (vue `<script setup>` SFC declares its implicit default export with
+`localName`) and 0b78481a1 (renders in BINDING_LABELS + row loader). End-to-end on the
+`review-2026-12-26/round-3/fixtures/vue-sfc` fixture: `renders StepCard -> ElStepCard`,
+bindingBasis `import-binding`. TS/vue/svelte suites green.
+TS-B3-008 (barrel re-export to an external package) was measured as the remaining unmarked-gap
+class and handed to ts-review-b; its fix is recorded in round-3/B.md.
+
+**Verification**: TypeScript fixtures 147/0; tsc clean; no-regex gate 0; cross-language route gate
+22/22; bridges verify 22/22; chord of all 50 language fixture suites green.
