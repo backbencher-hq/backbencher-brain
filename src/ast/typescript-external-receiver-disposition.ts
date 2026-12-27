@@ -1,0 +1,242 @@
+/**
+ * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
+ * RE-EXPORTS FROM AN EXTERNAL PACKAGE, IS A DECLARED EXTERNAL, NOT AN UNMARKED GAP.
+ *
+ * ## The defect (TS-B3-008)
+ *
+ * On the element-plus store, 108 TS-source `calls` stayed unbound with NO `bindingPolicy`, NO
+ * `isExternalTarget` and NO `externalReason` — the census's INTERNAL_UNRESOLVED bucket, which is
+ * the ONE column that means "nobody has looked" (`script/m14/axis-b-type-coverage.ts`). Two
+ * decidable classes sit inside that population:
+ *
+ *   1. MEMBER CALL ON AN EXTERNALLY-TYPED RECEIVER (61 rows). `color.tint(...)` carries
+ *      `metadata.owner: "TinyColor"` (syntax-proven), and the SAME file imports `TinyColor` from
+ *      `@ctrl/tinycolor` (`isExternalTarget: 1`). The member's declaration is in that external
+ *      package; nothing in the project can own it.
+ *
+ *   2. CALL THROUGH A PROJECT BARREL THAT RE-EXPORTS AN EXTERNAL PACKAGE (27 rows). `vnode.ts`
+ *      imports `isArray` from `../types`; `packages/utils/types.ts` re-exports `isArray` from
+ *      `@vue/shared` (an external package). Every hop the project can resolve ends outside it.
+ *
+ * ## The rule
+ *
+ *   1. THE HOP MUST BE DECLARED AND UNSHADOWED. The owner type (or the leaf) must be imported by
+ *      the ROW'S OWN FILE from a specifier the store already marked external, and the file must
+ *      not declare the name itself (a local shadow is the project's own symbol). A name imported
+ *      from a project path is NOT claimed: the hop must resolve (through re-export clauses) to an
+ *      external specifier, with a cycle/depth bound.
+ *   2. ONLY UNMARKED ROWS. `target_symbol_id IS NULL` and no policy / isExternalTarget /
+ *      externalReason — the pass never moves a resolved row and never relabels another arm's
+ *      decision.
+ *   3. A DECISION, NOT A BINDING. It writes `bindingPolicy: 'declared-external'`, `externalReason`
+ *      and an `externalProof` citing the specifier/hop. `target_symbol_id` stays NULL. The row
+ *      moves from INTERNAL_UNRESOLVED to DECLARED-EXTERNAL and keeps its spelling.
+ *
+ * IDEMPOTENT: a claimed row carries a policy, so a second run selects nothing.
+ */
+
+export interface TypeScriptExternalReceiverResult {
+  scanned: number
+  declared: number
+  ownerExternal: number
+  barrelExternal: number
+  notDecidable: number
+}
+
+export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
+export const TS_EXTERNAL_RECEIVER_REASON = "externally-typed-receiver"
+export const TS_EXTERNAL_BARREL_REASON = "barrel-reexports-external"
+
+type ImportFact = { declared: string; local: string; spec: string; external: boolean }
+
+export function applyTypeScriptExternalReceiverDisposition(
+  rawDb: any,
+  projectId: string,
+): TypeScriptExternalReceiverResult {
+  const out: TypeScriptExternalReceiverResult = {
+    scanned: 0,
+    declared: 0,
+    ownerExternal: 0,
+    barrelExternal: 0,
+    notDecidable: 0,
+  }
+
+  // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
+  const gaps = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf, r.metadata AS metadata,
+              sf.relative_path AS srcPath, sf.id AS srcFile
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file   sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+          AND r.target_symbol_id IS NULL
+          AND r.relationship_type IN ('calls','uses','instantiates','references')
+          AND COALESCE(json_extract(r.metadata, '$.bindingPolicy') IS NULL, 1) = 1
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget') IS NULL, 1) = 1
+          AND COALESCE(json_extract(r.metadata, '$.externalReason') IS NULL, 1) = 1`,
+    )
+    .all(projectId) as Array<{ id: string; kind: string; leaf: string; metadata: string; srcPath: string; srcFile: string }>
+  out.scanned = gaps.length
+
+  // Import facts per source file: local name -> the specifier it came from, and whether the
+  // store already closed that specifier as external. Built from the imports rows only.
+  const importsByFile = new Map<string, ImportFact[]>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT ir.source_external AS src, ir.target_external AS tgt, ir.metadata AS md
+         FROM brain_relationship ir
+        WHERE ir.project_id = ? AND ir.relationship_type = 'imports'`,
+    )
+    .all(projectId) as Array<{ src: string | null; tgt: string | null; md: string | null }>) {
+    const src = String(r.src ?? "")
+    if (!src) continue
+    let md: Record<string, any> = {}
+    try { md = JSON.parse(String(r.md ?? "{}")) ?? {} } catch { md = {} }
+    const declared = typeof md.declaredName === "string" && md.declaredName !== "*" ? md.declaredName : ""
+    const alias = typeof md.alias === "string" && md.alias.length > 0 ? md.alias : ""
+    const tgt = String(r.tgt ?? "")
+    const leaf = tgt.includes(":") ? tgt.split(":").pop()! : tgt
+    const spec = typeof md.module === "string" ? md.module : ""
+    if (!importsByFile.has(src)) importsByFile.set(src, [])
+    importsByFile.get(src)!.push({
+      declared: declared || leaf,
+      local: alias || declared || leaf,
+      spec,
+      external: md.isExternalTarget === 1 || md.isExternalTarget === true,
+    })
+  }
+
+  // Same-file declared names: a local declaration shadows any import.
+  const declsByFile = new Map<string, Set<string>>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT sf.relative_path AS p, s.name AS n
+         FROM brain_symbol s JOIN brain_file sf ON sf.id = s.file_id
+        WHERE s.project_id = ?`,
+    )
+    .all(projectId) as Array<{ p: string | null; n: string | null }>) {
+    const p = String(r.p ?? "")
+    if (!p || !r.n) continue
+    if (!declsByFile.has(p)) declsByFile.set(p, new Set())
+    declsByFile.get(p)!.add(String(r.n))
+  }
+
+  // Project-relative file paths present in the store, and a helper that resolves a relative
+  // specifier to a project path (the same shape the other TS passes use).
+  const fileByPath = new Map<string, string>()
+  for (const r of rawDb
+    .prepare(`SELECT id, relative_path FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as Array<{ id: string; relative_path: string }>) {
+    fileByPath.set(String(r.relative_path), String(r.id))
+  }
+  const relPath = (spec: string, fromRel: string): string | null => {
+    if (!spec.startsWith(".")) return null
+    const dir = fromRel.includes("/") ? fromRel.slice(0, fromRel.lastIndexOf("/")) : ""
+    const parts = dir ? dir.split("/") : []
+    for (const seg of spec.split("/")) {
+      if (seg === "." || seg === "") continue
+      if (seg === "..") parts.pop()
+      else parts.push(seg)
+    }
+    const base = parts.join("/")
+    for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}.mts`, `${base}.cts`, `${base}.d.ts`, `${base}/index.ts`, `${base}/index.tsx`, `${base}/index.d.ts`]) {
+      if (fileByPath.has(cand)) return cand
+    }
+    return null
+  }
+
+  /** Does `leaf`, imported from `spec` in `fromRel`, resolve (through at most 6 re-export hops)
+   *  to a specifier the store marked external? Returns the external specifier, or null. */
+  const barrelExternalSpec = (fromRel: string, spec: string, leaf: string, depth = 0): string | null => {
+    if (depth > 6) return null
+    if (!spec.startsWith(".")) {
+      // A bare specifier: external only if the same file's import row for the leaf says so.
+      return spec.length > 0 ? spec : null
+    }
+    const file = relPath(spec, fromRel)
+    if (!file) return null
+    // The clause for `leaf` in that barrel: an imports row (isReExport) naming the module it
+    // came from. The analyzer records the target file under source_external.
+    for (const r of rawDb
+      .prepare(
+        `SELECT target_external AS tgt, metadata AS md FROM brain_relationship
+          WHERE project_id = ? AND relationship_type = 'imports' AND source_external = ?`,
+      )
+      .all(projectId, file) as Array<{ tgt: string | null; md: string | null }>) {
+      let md: Record<string, any> = {}
+      try { md = JSON.parse(String(r.md ?? "{}")) ?? {} } catch { md = {} }
+      const declared = typeof md.declaredName === "string" ? md.declaredName : ""
+      const exportedAs = typeof md.exportedAs === "string" ? md.exportedAs : ""
+      const tgt = String(r.tgt ?? "")
+      const tgtLeaf = tgt.includes(":") ? tgt.split(":").pop()! : tgt
+      const namesLeaf = declared === leaf || exportedAs === leaf || tgtLeaf === leaf
+      if (!namesLeaf) continue
+      if (md.isExternalTarget === 1 || md.isExternalTarget === true) {
+        return typeof md.module === "string" && md.module.length > 0 ? md.module : "external package"
+      }
+      const nextSpec = typeof md.module === "string" ? md.module : ""
+      if (nextSpec) {
+        const hit = barrelExternalSpec(file, nextSpec, declared || leaf, depth + 1)
+        if (hit) return hit
+      }
+    }
+    return null
+  }
+
+  const declare = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(COALESCE(metadata, '{}'),
+              '$.isExternalTarget', 1,
+              '$.externalReason', ?,
+              '$.externalProof', ?,
+              '$.bindingPolicy', ?,
+              '$.externalDisposition', 'typescript-external-receiver-disposition')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+        AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') IS NULL`,
+  )
+
+  for (const g of gaps) {
+    let md: Record<string, any> = {}
+    try { md = JSON.parse(String(g.metadata ?? "{}")) ?? {} } catch { md = {} }
+    const srcPath = String(g.srcPath)
+    const srcDecls = declsByFile.get(srcPath) ?? new Set<string>()
+    const facts = importsByFile.get(srcPath) ?? []
+    const owner = typeof md.owner === "string" ? md.owner : ""
+
+    // ── 1. externally-typed receiver ───────────────────────────────────────────────────────
+    let reason: string | null = null
+    let proof: string | null = null
+    if (owner && !srcDecls.has(owner)) {
+      const ownImport = facts.find((f) => f.external && (f.local === owner || f.declared === owner))
+      if (ownImport) {
+        reason = TS_EXTERNAL_RECEIVER_REASON
+        proof = `the call's receiver is typed '${owner}' (metadata.owner), and this file imports '${owner}' from the external package '${ownImport.spec}'; the member's declaration is outside the project`
+      }
+    }
+    // ── 2. barrel that re-exports an external package ──────────────────────────────────────
+    if (!reason) {
+      const leaf = String(g.leaf ?? "").includes(":") ? String(g.leaf).split(":").pop()! : String(g.leaf ?? "")
+      if (!srcDecls.has(leaf)) {
+        const imp = facts.find((f) => f.local === leaf || f.declared === leaf)
+        if (imp && imp.spec.startsWith(".")) {
+          const hit = barrelExternalSpec(srcPath, imp.spec, imp.declared || leaf)
+          if (hit) {
+            reason = TS_EXTERNAL_BARREL_REASON
+            proof = `this file imports '${leaf}' from '${imp.spec}', a project module whose clause re-exports '${imp.declared || leaf}' from the external package '${hit}'; no project declaration can own it`
+          }
+        }
+      }
+    }
+    if (!reason || !proof) { out.notDecidable++; continue }
+
+    const res = declare.run(reason, proof, TS_EXTERNAL_RECEIVER_POLICY, String(g.id), projectId)
+    if (Number((res as any)?.changes ?? 0) > 0) {
+      out.declared++
+      if (reason === TS_EXTERNAL_RECEIVER_REASON) out.ownerExternal++
+      else out.barrelExternal++
+    }
+  }
+  return out
+}

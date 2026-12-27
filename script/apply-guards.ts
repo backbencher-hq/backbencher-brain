@@ -50,6 +50,7 @@ import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExt
 import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
 import { applyI13ScopingRefusal } from "../src/ast/typescript-i13-scoping-refusal"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
+import { applyTypeScriptExternalReceiverDisposition } from "../src/ast/typescript-external-receiver-disposition"
 import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
 import { applyTypeScriptPathAliasResolution } from "../src/ast/typescript-path-alias-resolution"
 // JAVA lane (review 2026-12-26, JAVA-R-B-004): the nine applyJava* passes the full phase runs
@@ -209,6 +210,12 @@ total += report("typescript path-alias resolution", applyTypeScriptPathAliasReso
 // guard a lane cannot apply. Its vocabulary is DERIVED from the shipped `lib.*.d.ts` files, so it
 // declines cleanly rather than guessing if the typescript package is not installed.
 total += report("typescript lib externals", applyTypeScriptLibExternalDeclaration(db as any, pid))
+// TYPESCRIPT EXTERNALLY-TYPED RECEIVER / BARREL-TO-EXTERNAL DISPOSITION (TS-B3-008). An unbound
+// TS call whose receiver type (or leaf) is imported by the same file from an external package —
+// or through a project barrel that re-exports it from one — is a DECLARED EXTERNAL, not an
+// unmarked GAP. Runs after the binders (it only labels rows still unbound) and before the
+// declared-external arms; idempotent (a claimed row carries a policy, rerun acts 0).
+total += report("typescript external receivers", applyTypeScriptExternalReceiverDisposition(db as any, pid))
 total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("library-wildcard disposition", applyLibraryWildcardDisposition(db as any, pid))
 total += report("elixir macro-generated callbacks", applyElixirMacroGeneratedCallback(db as any, pid))
