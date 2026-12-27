@@ -81,3 +81,12 @@ runs is nondeterministic order-dependent emission in the shared store phase, not
 `npx tsx script/m14/verify-rust-ontology-residual.ts ripgrep` and `cargo`: 0 analyzer-only and 0
 MISSING rows — the contains/overrides oracle agrees with the analyzer in both directions.
 
+Differential (`script/m14/differential.ts --lang rust --sample 60 --no-batch`, 2026-12-26):
+ripgrep 60 files tree-truth 6,609 covered 100% MISSING=0 | analyzer-edges 4,802 unexplained=0;
+cargo 60 files tree-truth 2,926 covered 100% MISSING=0 | analyzer-edges 2,547 unexplained=0.
+To get there the review fixed the analyzer's qualified-path read rule (intermediate segments
+`io` in `std::io::stdout`, type-path segments `io` in `impl io::Write`, and scoped callee leaves
+`E::io(e)` no longer publish `uses` beside the path's own read rule) and mirrored the same rule in
+the differential's `uses` oracle (turbofish call callee RUST-D40, leaf only, call-callee climb) and
+in the `exports` oracle (`#[macro_export]`).
+
