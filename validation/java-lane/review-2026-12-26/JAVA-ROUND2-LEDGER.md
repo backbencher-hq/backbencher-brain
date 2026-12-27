@@ -32,6 +32,25 @@ largest unresolved classes rather than guessing.
 | JAVA-R2-L-011 | — | references | 35,707 `references` rows with `import_declaration_mention` targets (`org.jkiss.code.NotNull`) read unresolved in the GATE dump — suspected unclaimed externals | probe `refclaim-probe.ts`: the store pass `applyJavaExternalDeclaration` claims BOTH the `imports` and the `references` mention row (`isExternalTarget=1`, `java-import-path-outside-project`, `declared-external`) because `IMPORT_KINDS` includes `import_declaration_mention` | REJECTED (not a defect) | the gate dump is the analyzer's pre-store view; the store's declaration pass covers these. No fix needed. |
 | JAVA-R2-L-012 | P2 | receiver typing | Generic record-decomposition patterns (`case Pair(var a, var b)`) left component variables untyped | see `6f5fe5caf` | FIXED `6f5fe5caf` | components typed from the record declaration (round-2 core) |
 
+## Cross-language bridge contract (new two-plane model, landed in main 2026-12-27)
+
+The shared model (`src/ast/bridge-contract.ts` / `bridge-extract.ts` / `bridge-pairing.ts`,
+`docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`) replaces synthetic relationship rows with BRIDGE FACTS
+(`brain_bridge_fact`) paired by contract key into `brain_bridge_link`. Java participation was
+reviewed against it and extended:
+
+| ID | Sev | Area | Issue | Evidence | State | Fix |
+|---|---|---|---|---|---|---|
+| JAVA-R2-X-020 | P1 | bridge pairing | `pairBridgeFacts` grouped facts by `mechanism|contractKey`, so a pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` landed in different groups — `routeKeyMatches` was never reached and NO pattern route ever paired | e2e probe: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts but 0 http links; direct `routeKeyMatches("GET /api/users/{}","GET /api/users/5")` = true | FIXED `c75e70ed2` | http-contract and platform-channel group by mechanism; equality mechanisms keep the exact key; e2e link `GET /api/users/{}` java→typescript forms |
+| JAVA-R2-X-021 | P2 | bridge facts (Java) | The shared extractor had NO Java participation for JAX-RS (`@Path` + `@GET`), JNI `native` declarations, or Java HTTP clients, and its generic decorator route extractor could not compose the class-level Spring `@RequestMapping` prefix (route published `/users/{}` not `/api/users/{}`) | `bridge-facts-probe.ts`: before — Spring `/users/{}`, JAX-RS `[]`, JNI `[]`, HttpClient `[]`; after — `/api/users/{}`, `/root/users/{}`, `Java_com_acme_N_compute`, `GET /api/users/1` | FIXED `c75e70ed2` | `extractJavaFacts` in `bridge-extract.ts`: class-prefix composition (Spring + JAX-RS), JNI ABI contract key, RestTemplate/WebClient/OkHttp/HttpClient requests |
+| JAVA-R2-X-022 | P2 | bridge contract fixture | The bridge-contract gate had no Java fixture, so a Java route or JNI break would not be caught | `verify-bridge-contract.mts` 15/15 → 17/17 | FIXED `365093f31` | `bridge-contract/api-java/OrderController.java` + `native-jni/{NativeMath.java,orders.c}` + `web/orders.ts`; checks "Java Spring route ↔ TypeScript client" and "Java JNI native ↔ C mangled export" |
+
+Note: the OLD relationship-plane derivation in `cross-language-bridges.ts` still runs in parallel
+(`applyCrossLanguageEvidence` → `deriveBridgeEdges`), and the new bridge-link table is an additional
+plane. The Java findings from round-2 xlang (JNI mangling, composed routes, JVM dotted imports, HTTP
+clients) remain valid on the relationship plane; this section makes the same Java knowledge present in
+the new bridge-fact plane so both agree.
+
 
 ## Round-2 measurement (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-27)
 
