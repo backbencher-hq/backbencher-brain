@@ -346,3 +346,5 @@ minified/bundled JS):
 
 After: bootstrap differential **MISSING=0, unexplained=0** (was 276 / 320); lodash MISSING=0
 unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
+
+| JA-056 | P2 | core analyzer | a module-qualified ALIASED import edge targeted the LOCAL binding (`@swc/core:minifySwc`) where the contract/oracle says the DECLARED item (`@swc/core:minify`) — the only place the analyzer disagreed with the import oracle. Fixed: the module-qualified item is the declared name for a named import (namespace keeps `*`; default keeps the local binding) | vue-core differential: 1 MISSING + 1 unexplained -> 0; probe `.tmp-probe/swc.js`; JS 114/0, TS 147/0 | FIXED cdf11beec |
