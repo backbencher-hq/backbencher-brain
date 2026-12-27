@@ -1155,6 +1155,10 @@ interface RustContext {
    * name is bound twice with different or unknown types inside one body), and a conflict refuses.
    */
   localReceiverTypes: Map<number, Map<string, string | null>>
+  /** Review 2026-12-27 (RUST-E-12): the SAME-FILE field types — `Type -> fieldName -> written leaf type`
+   *  for struct/union field_declarations. Every step is an annotation written in this file, which is
+   *  what lets `self.field.m()` and `x.field.m()` resolve the receiver member. */
+  receiverFieldTypes: Map<string, Map<string, string>>
   /**
    * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
    * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
@@ -1261,6 +1265,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // governing manifest, and every claim built on them is then refused — absence, never a guess.
       useBindings: new Map<string, Map<string, string>>(),
       fnUseBindings: new Map<number, Map<string, string>>(),
+      receiverFieldTypes: new Map<string, Map<string, string>>(),
       emittedAttrEdges: new Set<string>(),
       localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
@@ -3687,6 +3692,41 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     return text
   }
 
+  /**
+   * Review 2026-12-27 (RUST-E-12): the WRITTEN type of a RECEIVER EXPRESSION rooted at a
+   * same-file field chain:
+   *     self.f.m()   ->  impl type T  ->  field f : U  ->  receiver type U   (`T -> f -> U`)
+   *     x.f.m()      ->  local x : T  ->  field f : U  ->  receiver type U
+   *     a.b.c.m()    ->  recursively: type(a) -> b -> type -> c -> type
+   * Every step is an annotation written in THIS file's own source (`field_declaration` type
+   * and a `let`/parameter type); the result is only applied where this file declares the member
+   * key, so a wrong answer can only fail to match, never re-spell an edge. `recv` is the
+   * expression node (the callee's `value`), never the callee.
+   */
+  private receiverExprType(ctx: RustContext, node: Node, recv: Node | null): string | null {
+    if (!recv) return null
+    if (recv.type === "parenthesized_expression") return this.receiverExprType(ctx, node, recv.namedChild(0))
+    if (recv.type === "identifier") {
+      const text = recv.text
+      if (!text) return null
+      if (text === "self") {
+        let cur: Node | null = node
+        while (cur && cur.type !== "impl_item") cur = cur.parent
+        return cur ? this.implSelfTypeName(cur.childForFieldName("type")) : null
+      }
+      return this.localReceiverTypeOf(ctx, node, text)
+    }
+    if (recv.type === "field_expression") {
+      const value = recv.childForFieldName("value")
+      const field = recv.childForFieldName("field")
+      if (!value || !field || field.type !== "field_identifier") return null
+      const ownerType = this.receiverExprType(ctx, node, value)
+      if (!ownerType) return null
+      return ctx.receiverFieldTypes.get(ownerType)?.get(field.text) ?? null
+    }
+    return null
+  }
+
   private selfReceiverImplType(node: Node, functionNode: Node): string | null {
     const base = functionNode.type === "generic_function"
       ? functionNode.childForFieldName("function") ?? functionNode
@@ -3977,6 +4017,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             // Rust fields default to private; only `pub` fields are public
             fieldSymbol.visibility = this.visibilityOf(fieldNode)
             ctx.symbols.push(fieldSymbol)
+            // Record the field's WRITTEN type (review 2026-12-27, RUST-E-12) so a `self.field.m()`
+            // or `x.field.m()` call can resolve the receiver member from this file's own annotation.
+            const fieldTypeNode = fieldNode.childForFieldName("type")
+            const fieldTypeLeaf = fieldTypeNode ? this.writtenTypeLeafOf(fieldTypeNode) : null
+            if (fieldTypeLeaf) {
+              let m = ctx.receiverFieldTypes.get(name)
+              if (!m) ctx.receiverFieldTypes.set(name, (m = new Map()))
+              m.set(fieldName, fieldTypeLeaf)
+            }
           }
         }
       }
@@ -5271,8 +5320,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (cp) {
             for (let i = 0; i < cp.namedChildCount; i++) {
               const p = cp.namedChild(i)
-              const pat = p?.childForFieldName?.("pattern") ?? p
-              if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+              if (!p) continue
+              // Review 2026-12-27 (RUST-E-12): a closure parameter can write its type too
+              // (`|x: Foo| x.m()` — grammar: closure_parameters -> parameter { pattern, type }).
+              // The written type is the same parse-time fact D45 accepts for fn params; it used
+              // to be discarded as null. A non-identifier pattern still annotates null.
+              const pat = p.childForFieldName("pattern") ?? p
+              const ty = p.childForFieldName("type") ?? null
+              if (pat && pat.type === "identifier") annotate(pat.text, ty)
+              else if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
             }
           }
         }
@@ -6229,10 +6285,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         metadata.receiverType = selfType
       } else {
         const recvIdent = this.receiverIdentifierOf(functionNode)
-        if (recvIdent !== null) {
-          const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
-          if (writtenType) metadata.receiverType = writtenType
+        let writtenType = recvIdent !== null ? this.localReceiverTypeOf(ctx, node, recvIdent) : null
+        if (!writtenType) {
+          const recvExpr: Node | null = functionNode.type === "field_expression"
+            ? (functionNode.childForFieldName("value") ?? null)
+            : (functionNode.type === "generic_function" ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null) : null)
+          writtenType = this.receiverExprType(ctx, node, recvExpr)
         }
+        if (writtenType) metadata.receiverType = writtenType
       }
     }
     // THE RESOLUTION CLAIM for a call.
@@ -6311,6 +6371,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (writtenType) {
           const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
           candidates.set(callRel, `${writtenType}::${target}`)
+        }
+      } else {
+        const recvExpr: Node | null = functionNode.type === "field_expression"
+          ? (functionNode.childForFieldName("value") ?? null)
+          : (functionNode.type === "generic_function" ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null) : null)
+        const fieldType = this.receiverExprType(ctx, node, recvExpr)
+        if (fieldType) {
+          const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
+          candidates.set(callRel, `${fieldType}::${target}`)
         }
       }
     }
