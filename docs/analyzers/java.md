@@ -42,8 +42,8 @@
 > **Clause 3 PASSES (2026-12-05):** the 309,525-edge residual is partitioned into six disjoint
 > causes that sum to it EXACTLY, each with a run falsifier, DEFECT = 0 under the three-term control.
 > **Clause 6 PASSES:** all 14 kinds answered (13 produced, 1 not-expressible).
-> `decorates` is the lane's one real GAP — java HAS the annotation syntax and the analyzer publishes
-> it as `references{isAnnotation}` instead. Evidence:
+> `decorates` WAS the lane's one real GAP; it is emitted since 2026-12-26 (62,451 edges — see
+> "2026-12-26 — the gap is CLOSED" below). Evidence:
 > `validation/m14/measurements/java-arm-2026-12-05/` (two BYTE-IDENTICAL whole-population runs,
 > `degraded: 0` / `failed: 0` on both). The 2026-12-04 six-chunk figures (1,479,238 edges) are
 > **superseded by that arm**, which is the authority for every number in it.
@@ -1431,3 +1431,47 @@ of every mismatch, and reports:
 [Successful CI run 44121807895](https://github.com/backbencher-hq/backbencher-brain/actions/runs/44121807895)
 confirmed the census and its accounting. The M12 gate remains
 `passed:false`; no oracle fact or baseline metric was rewritten.
+
+
+---
+
+## 2026-12-27 — ROUND-2 DEEP REVIEW (unresolved / ambiguous / cross-language)
+
+Numbers below are the WHOLE-POPULATION indexed arm after the round-2 changes (11,152 files, 19
+repos): edges 1,539,757 · resolved **663,228** · ambiguous 166,667 · unresolved **141,585** ·
+residual **308,252** (round-1 end: 1,541,409 / 663,144 / 166,171 / 143,817 / 309,988).
+
+**Relationships.** A cast/instanceof/class-literal over a PRIMITIVE ARRAY (`(long[]) value`,
+`value instanceof byte[]`, `int[].class`) published `references` to the element keyword — a target
+no declaration carries. Refused through `JAVA_PRIMITIVE_KEYWORDS`; 1,648 rows left the unresolved
+set (`int` 543 · `byte` 355 · `char` 210 · `long` 152 · `double` 143 · `float` 137 · `short` 78 ·
+`boolean` 33). `references` unresolved 44,644 → 42,993.
+
+**Receiver typing.** Untyped lambda parameters / uninferable `var` now shadow an enclosing field
+instead of inheriting its owner (one call on a shadowed name got an owner the language does not
+give it). A `return`-evidence owner is attached only when the receiver's DECLARED type (or its
+in-file ancestry) declares the method — `index.methodReturns` is keyed by bare method name across
+the whole file, so `x.make().go()` could take another class's return type. `super.field.m()` and
+`Outer.this.field.m()` get the field's declared type. Record-decomposition pattern components
+(`case Pair(var a, var b)`) are typed from the record declaration.
+
+**Spring / JAX-RS routes.** A RELATIVE method path (`@GetMapping("health")` under
+`@RequestMapping("/api")`) composed without a separator (`/apihealth`); it now composes to
+`/api/health`, agreeing with the cross-language composer.
+
+**Static-receiver overload sets** are arity-decidable: the call's `argumentCount` and the
+declaration's stored `parameters` (varargs marked) narrow an overload set to one candidate, with
+fixed-arity beating varargs (JLS 15.12.2). Exactly one candidate binds; none or several still
+refuse. Gate arms `guard-static-receiver.ts` ARM 11–13 pin it. The gain is store-side (the gate
+models per-file name resolution), so it does not show in the per-file table above.
+
+**Cross-language.** JNI pairs only through the MANGLED export (`Java_com_acme_NativeBridge_compute`),
+never by bare Java name; `java` left `NATIVE_LANGS`. JVM dotted imports are keyed by ONE
+source-root-relative package per file (an import of a non-existent package is no longer certified),
+wildcard package imports and same-package Kotlin/Scala↔Java interop get `import-path`, and the JVM
+HTTP clients (`RestTemplate`/`WebClient`/`OkHttpClient`) enter the candidate query. A Java protobuf
+`X.java` links only with the protoc banner present (filename convention requires it). JAX-RS
+composed routes are limited to the JVM families explicitly.
+
+Round-2 ledgers: `validation/java-lane/review-2026-12-26/JAVA-ROUND2-LEDGER.md`,
+`ROUND2-XLANG.md`.
