@@ -87,8 +87,8 @@ that carries one is counted in the `extOK` column BESIDE `resolved`, never insid
 | module-namespace, imports | a non-relative `imports` specifier (`qunit:test`, `@glimmer/component:Component`) | `isExternalTarget: true`, `externalReason: "module-namespace"`, `externalSpecifier` = the module | module ROOT against the project's own file/directory names, and only when `context.projectIndex.complete === true`; FAILS CLOSED (no claim) otherwise |
 | runtime/test-runner, bare | `process`, `Buffer` (node-runtime-global); `describe`, `it`, `test`, `expect`, `beforeEach`, `jest`, `vi`, `QUnit`, … (test-runner-global) | `isExternalTarget: true`, `externalReason` ∈ {node-runtime-global, test-runner-global}, `externalClaimReason` (the official citation) | BARE names only, from the SECOND closed cited table `src/ast/js-runtime-globals.ts` (Node.js API + Jest/Vitest/Mocha/QUnit API pages, one entry per name); a FILE-bound or FILE-declared name is never claimed, and a MEMBER of these globals is never claimed from this table (its leaf may be a real project member). Measured cap-50: +122 verified claims (calls 109 test-runner, uses 4 test-runner + 9 node), ext? 0, extFAIL 0 |
 
-The vocabulary behind the first two is `src/ast/js-builtin-prototypes.ts` — the 57 cited
-`HOST_GLOBALS` (ECMA-262 §19–§26, WHATWG HTML §7.3) plus `memberChainClaim` — the same module the
+The vocabulary behind the first two is `src/ast/js-builtin-prototypes.ts` — the 121 cited
+`HOST_GLOBALS` (ECMA-262 §19–§26, WHATWG HTML §7.3, WHATWG DOM §2.5) plus `memberChainClaim` — the same module the
 differential's oracle imports, so the two sides cannot drift into two copies of one rule. **A name
 not in that list gets NO claim.** The import claim's first version claimed every non-relative
 specifier unconditionally and MEASURED `ext?` 0 → 19 at cap 50: the roots were project directory

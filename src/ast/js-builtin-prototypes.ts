@@ -196,6 +196,27 @@ const HOST_GLOBALS: Readonly<Record<string, string>> = {
   Infinity: "ECMA-262 §6.1.6 Infinity",
   undefined: "ECMA-262 §6.1.1 undefined",
 
+  // ── WORKER / WINDOW-OR-WORKERGLOBALSCOPE GLOBALS ────────────────────────────────────────────
+  //
+  // The initial list named the Window OBJECT and its members by dotted path (`window.addEventListener`),
+  // but the SAME members are BARE globals on the global object: a worker script calls `addEventListener(...)`,
+  // `postMessage(...)`, `importScripts(...)` with no receiver, and a window script calls them bare too
+  // (a property of the Window object IS a global binding in a classic script). They were unresolved
+  // with no disposition because the closed list had only the dotted form. Each below is cited from
+  // the spec surface it belongs to.
+  self: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope (and WorkerGlobalScope.self)",
+  addEventListener: "WHATWG DOM §2.5 EventTarget.addEventListener (a global on Window and WorkerGlobalScope via EventTarget)",
+  removeEventListener: "WHATWG DOM §2.5 EventTarget.removeEventListener (a global on Window and WorkerGlobalScope via EventTarget)",
+  dispatchEvent: "WHATWG DOM §2.5 EventTarget.dispatchEvent (a global on Window and WorkerGlobalScope via EventTarget)",
+  postMessage: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope (DedicatedWorkerGlobalScope.postMessage)",
+  importScripts: "WHATWG HTML §7.3 WorkerGlobalScope.importScripts",
+  setImmediate: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope.setImmediate (HTML Standard global)",
+  close: "WHATWG HTML §7.3 WorkerGlobalScope.close (window.close on Window)",
+  showOpenFilePicker: "WHATWG File System §4.2 Window.showOpenFilePicker",
+  showSaveFilePicker: "WHATWG File System §4.2 Window.showSaveFilePicker",
+  showDirectoryPicker: "WHATWG File System §4.2 Window.showDirectoryPicker",
+  reportError: "WHATWG HTML §7.3 reportError (WindowOrWorkerGlobalScope)",
+
   // ── ECMA-262 INDEXED COLLECTIONS, BUFFERS AND ATOMICS (§23, §24, §25) ────────────────────────
   //
   // A SECOND CLASS THE FIRST LIST MISSED ENTIRELY: the TYPED ARRAYS and the buffer/view objects.
