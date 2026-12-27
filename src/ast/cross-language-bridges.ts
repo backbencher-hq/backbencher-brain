@@ -1136,7 +1136,7 @@ function deriveFfi(
 
 /** Route DEFINITIONS. `hosts` bounds the marker to a language that can express it, so a
  *  documentation code block cannot define a route. */
-const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
+const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[]; needsHandlerArg?: boolean }> = [
   // ASP.NET / attribute routing IS DELIBERATELY ABSENT FROM THIS TABLE. A `[HttpGet("…")]`
   // literal is only HALF a route: the other half lives on the containing controller class
   // (`[Route("api/[controller]")]`). A table of whole-body regexes can only ever see the
@@ -1148,7 +1148,7 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   // text at the call site (not a capture group, so the path stays group 1) so a MOUNTED
   // router (`app.use('/api', router)`) can have its prefix joined to the routes registered
   // on it — JA-B05.
-  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"], needsHandlerArg: true },
   // `router.route('/p').get(handler)` — the verb is a CHAIN on the route builder, not a
   // call of the router. The handler is read from the `.verb(ident)` after the path (see
   // `handlerForMatch`); the old table had no arm for this shape (JA-B05).
@@ -2434,6 +2434,22 @@ function deriveHttpContract(
       while ((m = re.exec(text))) {
         const path = normalizeRoutePath(m[1] ?? "", language)
         if (!path) continue
+        // TS-B3-001: A JS/TS `receiver.get('/path')` with NO second argument is a CLIENT call
+        // (axios instance `api.get('/api/orders')`), not a route registration. Registering it as
+        // a definition made a Python `requests.get('/api/orders')` bridge to the client function
+        // — a false cross-language claim. A route registration passes a handler argument
+        // (`app.get('/x', h)` / `router.get('/x', handler)`); the `.route(...)` builder and the
+        // fastify object form carry their handler inside the call. Only the direct verb arms
+        // need the guard.
+        if (def.needsHandlerArg) {
+          // `m[0]` ends at the closing quote of the path literal. A route registration passes a
+          // handler argument next (`app.get('/x', h)`), so the next non-space char is `,`; a
+          // client call (`api.get('/api/orders')`) closes the argument list instead — `)`.
+          const afterQuote = text.slice(m.index + m[0].length)
+          let i = 0
+          while (i < afterQuote.length && (afterQuote[i] === " " || afterQuote[i] === "\t" || afterQuote[i] === "\n" || afterQuote[i] === "\r")) i++
+          if (afterQuote[i] !== ",") continue
+        }
         const handler = handlerForMatch(f.id, text, m.index, m[0], language)
         const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
         const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
