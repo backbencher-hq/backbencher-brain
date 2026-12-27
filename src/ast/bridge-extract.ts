@@ -173,7 +173,14 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const parts = childNodes(callee)
       const prop = String(parts[parts.length - 1]?.text ?? "")
       const recv = String(parts[0]?.text ?? "")
-      if (routeMethods.has(prop) && /^(app|router|server|fastify|api|routes?)$/i.test(recv)) {
+      // A route REGISTRATION passes a handler argument: `app.get('/x', h)` — its arguments
+      // node has at least two named children. A CLIENT call (`api.get('/x')`, `client.get('/x')`)
+      // closes at the path and is NOT a definition (the same false cross-language claim the
+      // relationship plane fixed as TS-B3-001 / JA-038: an `api` receiver registered a route and
+      // a Python client bridged to the client function). `api` is the client vocabulary and is
+      // not a server-router name; the remaining names are server-side routers.
+      const handlerArgs = argNode ? childNodes(argNode).length : 0
+      if (routeMethods.has(prop) && /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) && handlerArgs >= 2) {
         const path = normalizeBridgeRoutePath(first)
         if (path) {
           const handler = lits.length > 1 ? lits[1]! : (kids[1] && childNodes(argNode!).length > 1 ? String(childNodes(argNode!)[1]?.text ?? "") : undefined)

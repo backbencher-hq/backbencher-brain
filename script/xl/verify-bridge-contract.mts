@@ -124,6 +124,17 @@ async function main(): Promise<void> {
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
 
+  // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
+  // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
+  // A definition fact here would register the client function as the server side and make a
+  // foreign client bridge to another client across families.
+  const apiTree: any = await ASTEngine.parseTree("api.ts", `async function loadB(){ return api.get('/api/b') }\napp.get('/api/a', h)\nexport function h(){}\n`)
+  const apiFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "api.ts", content: "", tree: apiTree.tree.rootNode })
+  const apiClientAsDef = apiFacts.filter((f: any) => f.role === "defines" && (f.from?.name === "/api/b"))
+  const apiClientReq = apiFacts.filter((f: any) => f.role === "requests" && (f.to?.name === "/api/b"))
+  check("a client api.get('/x') is a request, not a route definition", apiClientAsDef.length === 0 && apiClientReq.length === 1, JSON.stringify(apiFacts))
+  check("a server app.get('/x', handler) still defines a route", apiFacts.some((f: any) => f.role === "defines" && f.from?.name === "/api/a"), JSON.stringify(apiFacts))
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })
