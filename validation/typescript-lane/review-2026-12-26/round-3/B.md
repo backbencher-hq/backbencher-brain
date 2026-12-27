@@ -21,6 +21,7 @@ regex literal); cross-language route gate → 22/22; bridge gate
 | TS-B3-005 | P2 | **Module-level calls through an alias were skipped.** A call at module scope has `source_symbol_id IS NULL` (`source_external = relative path`); the candidate query INNER JOINed `brain_symbol`, so `X()` at module level stayed unresolved. | `scratch/store3-debug7`: before `calls X → NULL`; after `calls X → src/lib/f.ts:helper:1`. The query is now `LEFT JOIN brain_symbol` with a `source_external`→file fallback. | `d24ec2d6d` |
 | TS-B3-006 | P3 | **`generated-code` could not find a schema in a sibling tree.** The filename-convention search only climbed UP from the generated file, so `protos/user.proto` + `src/user.pb.ts` (a normal protobuf layout) never joined, though the artifact was identified as generated. | `scratch/store3-gen2`: before 0 bridges; after `generated-code ← protos/user.proto`; two same-named protos decline (ambiguity). A unique-basename fallback matches the source anywhere in the project, requiring EXACTLY ONE candidate. | `814aa2366` |
 | TS-B3-007 | P1 | **Alias rebind ignored a shadowing parameter.** `import { basename as pb } from './path'; function f(pb){ return pb() }` rebound `pb` → `path.ts:basename`, although the parameter is in scope for the whole body by construction (a wrong edge). | `scratch/store3-alias-shadow.ts`: before `rebound=1 → s_base`; after `rebound=0 → NULL` (plain alias call still rebounds). The pass now reads `brain_symbol.parameters` (the same scope-exact shadow guard the binding planner uses) and declines. | `eea9154e1` |
+| TS-B3-009 | P2 | **TSX `renders` of a default-imported `.vue` component never bound.** A `<script setup>` SFC has an IMPLICIT default export (the component itself), which no script statement spells, so the store's `defaultExportNames` was empty for these files; `renders` was also absent from `BINDING_LABELS`/the row loader. | Fixture `round-3/fixtures/vue-sfc`: before `renders StepCard → NULL`; after `renders StepCard → src/Step.vue:ElStepCard:1`, basis `import-binding`. Options-API TS seam (`TypedPanel`) and renamed JS Options SFC (`ActualName`) bind the same way. Vue 66/0, svelte 58/0, TS 142/0. | `b2f1cc621` (vue implicit default export + `localName` on every default-export row) · `0b78481a1` (`renders` in `BINDING_LABELS` + row loader) |
 
 ## Verification measurements
 
@@ -61,14 +62,44 @@ regex literal); cross-language route gate → 22/22; bridge gate
   disposed by the existing `declared-external`/lib vocabulary arms or a named policy rather
   than left as an unmarked GAP. This is mostly the lib vocabulary/barrel-reach question; a
   fix would touch `typescript-lib-external-declaration.ts` or the shared gap classifier.
-- **TS-B3-009 (P2, TSX→vue `renders` gap, analyzer/vue side):** `tour.test.tsx` renders
-  `TourStep` (default import from `../src/step.vue`) and `CarouselItem` (7) etc.; the `.vue`
-  SFC symbol is `ElTourStep`, the `.vue` file has NO `exports` row, and `renders` is not in
-  `BINDING_LABELS`, so the binding resolution cannot solve it. Belongs to the vue analyzer /
-  render resolution (not in this workstream's write scope).
+- **TS-B3-009 (P2, DONE — see table row above):** the TSX→vue `renders` chain is fixed by
+  `b2f1cc621` (vue `<script setup>` implicit default export + `localName` on default-export
+  rows) and `0b78481a1` (`renders` in `BINDING_LABELS` + row loader). Verified on fixture
+  `round-3/fixtures/vue-sfc`: `renders StepCard → src/Step.vue:ElStepCard:1`, basis
+  `import-binding`; Options-API TS seam (`TypedPanel`) and renamed JS Options SFC
+  (`ActualName`) bind the same way.
+  **Residual ordering note for the lead:** `script/apply-guards.ts --apply` (which runs
+  `applyP02BindingGates`) refuses a *bound* TSX→vue `renders` row as
+  `refused-non-code-target-language` (`vue` is in `NON_CODE_LANGUAGES`); a plain
+  `bb index --force` or `--post` binds it and leaves it bound (measured both ways), so the
+  shipped `bb index` flow is fine. Only a guard pass run after indexing would un-bind it;
+  an exemption for `renders` with target language `vue`/`svelte` whose target file is the
+  module the source's own import names (or `isVueComponent`/`isSfc` metadata) would make the
+  guard pass agree. Not requested as a blocker.
 - **TS-B3-010 (P3):** `refused-non-code-target-language` `renders` rows (162) bind to markdown
   doc headings (`docs/.../tour.md`) — the gate refused them correctly; the row could stay a
   GAP or bind through the import (same family, shared with the gap classifier).
+
+## Cross-language TS↔X coverage (mechanisms that exist vs. missing)
+
+Closed mechanism vocabulary (`cross-language-evidence.ts`): `import-path`, `include-chain`,
+`ffi`, `subprocess`, `http-contract`, `generated-code` (+ `DECLARED` metadata channels `ffi`,
+`generatedFrom`, `bridgeMechanism`).
+
+| TS ↔ X | mechanism(s) present | where | missing / not covered |
+|---|---|---|---|
+| TS ↔ JS / JSX / MJS / CJS | same family (aliased; no cross-language claim); `import-path` for `.ts`↔`.js` require/ESM pairs | `cross-language-evidence.ts` `LANG_FAMILY_*` | dual-package interop beyond import edges not modelled (by design, same family) |
+| TS ↔ TSX / MTS / CTS / Vue / Svelte | same family (aliased to typescript everywhere: `LANG_FAMILY_*`, route hosts, symbol discovery, data flow); `import-path`; `renders` via `<script setup>` default export (TS-B3-009) | `LANG_FAMILY_SF/TF`; `binding-resolution.ts` | `.vue`/`.svelte` `exports → default` row stays target NULL by design (the component Class is reached via `defaultExportNames`) |
+| TS ↔ Python | `http-contract` (TS fetch/axios/express/Nest/Next ↔ Flask/FastAPI requests), `subprocess` (`spawnSync`/`exec`/`execFile`/`child_process` ↔ `.py`), `ffi` (`.node` addon ↔ native) | `ROUTE_*`, `SPAWN_CALL`, `FFI_DECLARATIONS`, `.node` require arm | GraphQL (gql tagged templates ↔ schema) missing; TS→Python direct call/gRPC missing; Python-wheel/package import missing |
+| TS ↔ GraphQL | **MISSING** — only `generated-code` filename convention (`.g.ts`) and `/graphql` endpoint discovery mention GraphQL | `GENERATED_CONVENTIONS`; `cross-language-symbol-discovery.ts` | a TS `gql\`…\`` template or Apollo/`useQuery` client call does NOT link to a `.graphql` field; schema↔resolver not linked |
+| TS ↔ C / C++ / Rust / Zig / ObjC | `ffi` (declaration host `.node`/`napi`/`node-addon-api`; far-side unique same-name definition over `NATIVE_LANGS`) | `FFI_DECLARATIONS` hosts js/ts; `NATIVE_LANGS` = c,cpp,rust,zig,objective-c,csharp,swift,go,julia,java | no JNI/WASM bridge; far side must be unique same-name (ambiguous declines); napi-rs only via `.node` require |
+| TS ↔ Go / Java / Kotlin / C# / Dart / Swift | `http-contract` (client ↔ their route defs), `ffi` (java NIO / csharp DllImport / swift `@_silgen_name` / go cgo / julia ccall / kotlin) | `ROUTE_DEFINITIONS`/`ROUTE_REQUESTS`, `FFI_DECLARATIONS` | no TS↔Go/Java package-import bridge; no gRPC; no GraphQL |
+| TS ↔ bash / shell | `subprocess` (spawn/exec of `.sh`/`.bash` literal) | `SPAWN_CALL` + `SCRIPT_EXTS` | no HTTP bridge; no `import-path` |
+| TS ↔ protobuf / `.proto` | `generated-code` (`.pb.ts`/`.pb.js` ↔ `.proto`; sibling tree via unique basename, TS-B3-006) | `GENERATED_CONVENTIONS` + unique-basename fallback | `.g.ts` excluded from indexing (declared boundary, TS-R-042); `.graphql` codegen only by filename |
+| TS ↔ HTML / CSS / SCSS / YAML / JSON / Markdown | — (non-code; `refused-non-code-target-language`) | `NON_CODE_LANGUAGES` | not bridges; out of scope |
+
+Not in the vocabulary at all: **gRPC**, **GraphQL client↔schema**, **WASM host/guest**,
+**napi-rs TS↔Rust** (only `.node` require recognised).
 
 ## Probe inventory (`validation/typescript-lane/review-2026-12-26/scratch/`)
 
