@@ -159,6 +159,8 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // it is a change that would have to delete this writer first. The measurement
 // that settles it lives in validation/m14/results/archive/cross-language-wiring.json.
 import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
+import { bridgeFactRefusal } from "./bridge-contract"
+import { pairStoredBridgeFacts } from "./bridge-pairing"
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
 import { goImportExternality, goPackageDirForSpecifier, moduleInfoForProject } from "./go-module"
@@ -8932,6 +8934,43 @@ const insertFile = rawDb.prepare(`
                process.stderr.write(`[REL-LOSS] ${relativePath}: engine=${result.relationships.length} rels, stored=0\n`)
              }
          }
+
+         // ── CROSS-LANGUAGE BRIDGE FACTS (two-plane model) ───────────────────
+         //
+         // The analyzer emitted `bridgeFacts` on its ParseResult (AST-derived by
+         // bridge-extract / the lane's own emitter). They are stored in their own
+         // table, never as synthetic `uses` rows: a route definition, a channel
+         // invoke, an FFI declaration, a spawn, a generated artifact is a CONTRACT
+         // fact, not a resolved call. The pairing pass in `bridge-pairing.ts` joins
+         // them by contract key AFTER every batch is stored, so the join sees the
+         // whole project and cardinality (1:1 / 1:N / M:N) falls out of the data.
+         {
+           const facts: any[] = Array.isArray((result as any).bridgeFacts) ? (result as any).bridgeFacts : []
+           if (facts.length > 0) {
+             const delBridge = rawDb.prepare(`DELETE FROM brain_bridge_fact WHERE project_id = ? AND source_file = ?`)
+             delBridge.run(projectId, relativePath)
+             const insBridge = rawDb.prepare(`
+               INSERT OR IGNORE INTO brain_bridge_fact (
+                 id, project_id, mechanism, role, evidence_kind, certainty, contract_key,
+                 from_kind, from_name, from_file, from_line, from_method,
+                 to_kind, to_name, to_file, to_line, to_method,
+                 witness, line, source_file, source_language, target_language,
+                 derived_at, time_created, time_updated
+               ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             `)
+             for (const f of facts) {
+               if (bridgeFactRefusal(f)) continue
+               const id = `${projectId}:bridge:${relativePath}:${f.mechanism}:${f.role}:${f.from?.name ?? ""}:${f.to?.name ?? ""}:${f.contractKey ?? ""}:${f.line ?? 0}`
+               insBridge.run(
+                 id, projectId, f.mechanism, f.role, f.evidenceKind, f.certainty, f.contractKey ?? null,
+                 f.from?.kind ?? "symbol", f.from?.name ?? "", f.from?.file ?? relativePath, f.from?.line ?? null, f.from?.method ?? null,
+                 f.to?.kind ?? "external", f.to?.name ?? "", f.to?.file ?? null, f.to?.line ?? null, f.to?.method ?? null,
+                 f.witness ?? null, f.line ?? null, relativePath, result.language ?? null, f.targetLanguage ?? null,
+                 now, now, now,
+               )
+             }
+           }
+         }
        }
      })
      // #737: per-batch diagnose closure bound to THIS batch's tx. On an FK
@@ -15156,6 +15195,28 @@ export async function runPostProcessing(
               : ""),
         )
       }
+      // TWO-PLANE MODEL: pair the analyzer-emitted BRIDGE FACTS on their contract
+      // keys and record the cluster coverage (which present languages emitted no
+      // fact). Runs after the evidence pass so the legacy mechanism-level rows are
+      // already settled; it writes only brain_bridge_link and never touches
+      // brain_relationship.
+      try {
+        const pair = pairStoredBridgeFacts(rawDb as any, projectId)
+        if (pair.facts > 0) {
+          _log.log(
+            `  ✓ cross-language bridges: ${pair.facts.toLocaleString()} fact(s), ${pair.links.toLocaleString()} link(s)` +
+              ` [${(Object.entries(pair.byMechanism) as Array<[string, number]>)
+                .filter(([, n]) => n > 0)
+                .map(([m, n]) => `${m}=${n}`)
+                .join(" ") || "none"}]` +
+              (pair.languagesWithoutFacts.length > 0
+                ? ` · no-fact languages: ${pair.languagesWithoutFacts.join(",")}`
+                : ""),
+          )
+        }
+      } catch (pairErr: any) {
+        log.warn("bridge fact pairing failed", { error: pairErr?.message })
+      }
     } catch (xlErr: any) {
       recordPhase("crossLanguage", Date.now() - _t, "failed")
       try {
@@ -16402,6 +16463,14 @@ export async function runBoundedPostProcessing(
         writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: e?.message ?? String(e) })
       } catch {}
       log.warn("bounded cross-language evidence failed", { error: e?.message })
+    }
+    // Re-pair bridge facts project-wide (cheap: reads the facts table). A bounded
+    // index changes one file's facts; the link table is derived data, so re-derive
+    // it rather than leaving stale links pointing at withdrawn facts.
+    try {
+      pairStoredBridgeFacts(rawDb as any, projectId)
+    } catch (pairErr: any) {
+      log.warn("bounded bridge fact pairing failed", { error: pairErr?.message })
     }
   }
 
