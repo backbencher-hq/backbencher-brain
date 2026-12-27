@@ -311,13 +311,17 @@ export function applyJavaExternalDeclaration(
   // ── the project's own key space, for the refutation guard ────────────────────────────────
   // Every spelling a project declaration can be referenced by: simple name, qualified name and the
   // leaf of a qualified name. A target on any of these is never claimed anything.
+  // JAVA-R-B-014 (review 2026-12-26): the key space is JAVA declarations only. It used to
+  // scan every symbol in every language on every post pass — a Python/TS-heavy store paid a
+  // full-table scan for a claim that only concerns Java-source rows. A non-Java symbol is
+  // not something a Java target could name in this store.
   const projectNames = new Set<string>()
   for (const r of rawDb
     .prepare(
       `SELECT s.name AS name, s.qualified_name AS qn
          FROM brain_symbol s
          JOIN brain_file f ON f.id = s.file_id
-        WHERE f.project_id = ?`,
+        WHERE f.project_id = ? AND f.language = 'java'`,
     )
     .all(projectId) as any[]) {
     const n = String(r.name ?? "")
@@ -330,10 +334,12 @@ export function applyJavaExternalDeclaration(
   }
 
   // ── the project's own package space ─────────────────────────────────────────────────────
+  // JAVA-R-B-014: `projectPackages` was computed and never read (the precise `declaredPackages`
+  // / `projectTypeQualifiedNames` sets below are the test). Kept out of the per-run work.
   const filePaths: string[] = (rawDb
     .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
     .all(projectId) as any[]).map((r) => String(r.p ?? ""))
-  const projectPackages = javaProjectPackageSpace(filePaths)
+  void javaProjectPackageSpace(filePaths)
 
   // ── the PRECISE declaration sets, for `isJavaProjectDeclared` ───────────────────────────
   // `declaredPackages` is the package of every project symbol's qualified name — the packages this
@@ -410,7 +416,10 @@ export function applyJavaExternalDeclaration(
            AND (r.source_symbol_id IS NULL
                 OR NOT EXISTS (SELECT 1 FROM brain_symbol _s WHERE _s.id = r.source_symbol_id))
            AND instr(r.id, ':rel:file:') > 0
-           AND r.id LIKE '%.java:%'
+           -- JAVA-R-B-017 (review 2026-12-26): SQLite LIKE is case-insensitive, so upper-case
+           -- extension rows were selected too. The suffix test is exact-case now.
+           AND instr(lower(r.id), '.java:') > 0
+           AND substr(r.id, length(r.id) - length(':file:') - 4, 5) = '.java'
            AND r.target_symbol_id IS NULL
            AND COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') = ''
            AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1

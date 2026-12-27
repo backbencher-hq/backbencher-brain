@@ -1,0 +1,27 @@
+{
+  "fixtureId": "java/annotation-decorates",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "JAVA DECORATES (clause-6 gap). The lane's own incoming declaration records `decorates` as MEASURED ZERO AND A DEFECT, NOT A RULING (causeRulings.__byKind.decorates.expressibility). An annotation is a type MENTION (the `references` row java/annotation-references pins) AND an APPLICATION (`decorates`, source = decorated declaration, target = decorator name — the family contract in src/ast/types.ts and the direction Kotlin/Scala/Swift/C# emit). This fixture pins the application edge in every DECLARATION position: class, field, method, constructor, enum constant, plus the annotation type's own meta-annotation. It also pins that the reference edge is NOT replaced. Forbids the wrong shapes: a decorates edge without an annotation kind, a decorates edge whose target keeps the `@` sigil.",
+  "expectSymbols": [
+    { "name": "Audited", "kind": "class" },
+    { "name": "Service", "kind": "class" },
+    { "name": "count" },
+    { "name": "run" },
+    { "name": "Mode", "kind": "enum" },
+    { "name": "ONE", "kind": "enum_member" }
+  ],
+  "expectRelationships": [
+    { "type": "decorates", "source": "Service", "target": "Audited", "line_number": 13, "meta.relationshipType": "annotation_application", "meta.isDecorator": true, "meta.decoratedDeclarationKind": "class_declaration", "confidence": 1.0 },
+    { "type": "decorates", "source": "count", "target": "Audited", "line_number": 15, "meta.relationshipType": "annotation_application", "meta.isDecorator": true, "meta.decoratedDeclarationKind": "field_declaration" },
+    { "type": "decorates", "source": "run", "target": "Audited", "line_number": 18, "meta.relationshipType": "annotation_application", "meta.isDecorator": true, "meta.decoratedDeclarationKind": "method_declaration" },
+    { "type": "decorates", "source": "Service", "target": "Audited", "line_number": 21, "meta.decoratedDeclarationKind": "constructor_declaration" },
+    { "type": "decorates", "source": "ONE", "target": "Audited", "line_number": 26, "meta.decoratedDeclarationKind": "enum_constant" },
+    { "type": "decorates", "source": "Audited", "target": "Retention", "line_number": 10, "meta.decoratedDeclarationKind": "annotation_type_declaration" },
+    { "type": "references", "source": "Service", "target": "Audited", "meta.isAnnotation": true, "comment": "the type MENTION edge is kept beside the application edge" }
+  ],
+  "forbidRelationships": [
+    { "type": "decorates", "target": "@Audited", "comment": "the `@` sigil is syntax, not part of the target name" },
+    { "type": "decorates", "source": "Audited", "target": "Audited", "comment": "a declaration never decorates itself" }
+  ]
+}
