@@ -1117,6 +1117,8 @@ interface RustContext {
    * language does not bind there, which is a false statement rather than a useful one.
    */
   useBindings: Map<string, Map<string, string>>
+  /** Function-local `use` bindings, keyed by enclosing function startIndex (review 2026-12-26). */
+  fnUseBindings: Map<number, Map<string, string>>
   /**
    * RUST-D45 — the TYPE the source WRITES for a local binding, keyed by the binding's enclosing
    * `function_item` startIndex and then by the binding's name. `null` is a CONFLICT record (the
@@ -1228,6 +1230,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // about its contents. Both are empty when the caller states no project root / the file has no
       // governing manifest, and every claim built on them is then refused — absence, never a guess.
       useBindings: new Map<string, Map<string, string>>(),
+      fnUseBindings: new Map<number, Map<string, string>>(),
       localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
       internalCrateNames: new Set<string>(),
@@ -1238,7 +1241,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (const crate of rustWorkspaceCrates(filePath, ctx.projectRoot).keys()) ctx.internalCrateNames.add(crate)
       ctx.crateSourceRoot = rustCrateSourceRoot(filePath, ctx.projectRoot)
     }
-    this.collectUseBindings(rootNode, ctx.useBindings)
+    this.collectUseBindings(rootNode, ctx.useBindings, ctx.fnUseBindings)
     this.usedIds = new Set<string>()
 
     // R1 (rust review): order-independent resolution sets (CGD26 class):
@@ -1246,14 +1249,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // plus use-imported leaves (file-wide visibility). Built BEFORE the
     // main walk so reads before declarations still resolve.
     const valueOwners = new Map<string, Set<string>>()
-    const useImported = new Set<string>()
-    this.collectValueOwners(rootNode, valueOwners, useImported)
+    this.collectValueOwners(rootNode, valueOwners)
 
     // R1: per-function bound-name sets (flow-insensitive, C-family
     // contract). Residuals (documented): use-before-decl and cross-arm
     // reads, lambda params applied function-wide, UPPERCASE locals read
     // as path-pattern uses.
-    const fnBindings = this.collectFunctionBindings(rootNode, valueOwners, useImported)
+    // Review 2026-12-26 (RUST-A-06): a `use` binds in the MODULE that writes it (plus its
+    // descendants), never file-wide — the resolvability test consults the scope-keyed
+    // `ctx.useBindings` map rather than a flat leaf set.
+    const useBound = (node: Node, name: string): boolean => this.useBoundInScope(ctx, node, name)
+    const fnBindings = this.collectFunctionBindings(rootNode, valueOwners, useBound)
 
     // RUST-D45: per-function RECEIVER TYPES written in source. A local binding's type is not
     // inferred here — it is the annotation the source spells (`fn f(x: &Foo)`, `let y: Bar = ..`),
@@ -1750,7 +1756,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (ctx.metadata.patterns.indexOf("Re-exports") === -1) ctx.metadata.patterns.push("Re-exports")
         }
       } else if (node.type === "identifier") {
-        this.handleIdentifierRead(node, ctx, parent, valueOwners, useImported, fnBindings)
+        this.handleIdentifierRead(node, ctx, parent, valueOwners, fnBindings)
       }
 
       for (let i = node.namedChildCount - 1; i >= 0; i--) {
@@ -4286,7 +4292,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private collectValueOwners(
     rootNode: Node,
     owners: Map<string, Set<string>>,
-    useImported: Set<string>,
   ): void {
     const add = (name: string | null, modOwners: string[]): void => {
       if (!name) return
@@ -4369,10 +4374,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         // nested, so reads outside the module stay silent.
         const nm = n.childForFieldName("name")?.text ?? n.namedChild(0)?.text
         if (nm && !inFn) add(nm, mods)
-      } else if (t === "use_declaration") {
-        for (const leaf of this.useLeafNames(n)) {
-          if (leaf && leaf !== "self" && leaf !== "*") useImported.add(leaf)
-        }
       }
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
@@ -4557,7 +4558,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (st !== "attribute_item") return null
       const attr = sib.namedChild(0)
       const nameNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
-      if (nameNode && String(nameNode.text) === "path") {
+      if (nameNode && String(nameNode.text) === "path" && attr) {
         // Review 2026-12-26 (RUST-A-08): this grammar's `attribute` is
         // `attribute -> identifier path, string_literal value` — there is no `arguments` field and
         // the value is the SECOND named child itself, not a wrapper containing string literals.
@@ -4603,13 +4604,35 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
    * A `use …::self` leaf binds the module's own name (`use std::io::{self}` binds `io`), which
    * `rustImportRows` already spells as the item, so it is recorded like any other binding.
    */
-  private collectUseBindings(rootNode: Node, out: Map<string, Map<string, string>>): void {
+  private collectUseBindings(
+    rootNode: Node,
+    out: Map<string, Map<string, string>>,
+    fnOut?: Map<number, Map<string, string>>,
+  ): void {
     const walk: Node[] = [rootNode]
     while (walk.length > 0) {
       const n = walk.pop()!
       if (n.type === "use_declaration") {
-        // Function-local `use` (stopping the climb at the enclosing module): binds in the function.
-        if (!this.hasAncestor(n, "function_item", ["mod_item", "impl_item", "trait_item"])) {
+        // Function-local `use` binds only inside its function (Review 2026-12-26, RUST-A-06):
+        // recorded in `fnOut` keyed by the enclosing function's startIndex for the read-side
+        // resolvability test; module-scope uses stay in the scope-keyed map.
+        if (this.hasAncestor(n, "function_item", ["mod_item", "impl_item", "trait_item"])) {
+          if (fnOut) {
+            let fn: Node | null = n.parent
+            while (fn && fn.type !== "function_item") fn = fn.parent
+            if (fn) {
+              let scope = fnOut.get(fn.startIndex)
+              if (!scope) fnOut.set(fn.startIndex, (scope = new Map()))
+              for (const row of this.rustImportRows(n)) {
+                if (!row.module) continue
+                for (const item of row.items) {
+                  if (!item || item === "*" || item === "_" || item.length === 0) continue
+                  if (!scope.has(item)) scope.set(item, row.module)
+                }
+              }
+            }
+          }
+        } else {
           const key = this.scopeKeyOf(n)
           for (const row of this.rustImportRows(n)) {
             if (!row.module) continue
@@ -4628,6 +4651,27 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c) walk.push(c)
       }
     }
+  }
+
+  /**
+   * Review 2026-12-26 (RUST-A-06): is `name` BOUND BY A `use` IN AN ENCLOSING SCOPE of `node`?
+   *
+   * Rust's rule is the module tree: a file-scope `use` binds in the crate root and in every inline
+   * module below it; an inline module's `use` binds only inside that module; a function's `use`
+   * binds only inside that function. Ascending module prefixes (longest -> shortest) is therefore
+   * the language's scoping rule, not a heuristic. A name imported in `mod b` never resolves in a
+   * sibling `mod a`, which the old flat leaf set asserted it did.
+   */
+  private useBoundInScope(ctx: RustContext, node: Node, name: string): boolean {
+    let fn: Node | null = node
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (fn && ctx.fnUseBindings.get(fn.startIndex)?.has(name)) return true
+    const mods = this.enclosingMods(node)
+    for (let len = mods.length; len >= 0; len--) {
+      const key = len === 0 ? "" : mods.slice(0, len).join("::")
+      if (ctx.useBindings.get(key)?.has(name)) return true
+    }
+    return false
   }
 
   /**
@@ -4726,10 +4770,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): Record<string, unknown> {
     if (!target) return {}
     const bare = isIdentifierAscii(target)
-    // (1) THE FILE'S OWN `use` BINDING.
+    // (1) THE FILE'S OWN `use` BINDING (module scope, then function-local scope — review
+    // 2026-12-26, RUST-A-06: a function's own `use` is evidence inside that function).
     if (bare && opts.allowImportedName === true) {
+      let fn: Node | null = node
+      while (fn && fn.type !== "function_item") fn = fn.parent
+      const fnSpecifier = fn ? ctx.fnUseBindings.get(fn.startIndex)?.get(target) : undefined
       const scope = ctx.useBindings.get(this.scopeKeyOf(node))
-      const specifier = scope?.get(target)
+      const specifier = fnSpecifier ?? scope?.get(target)
       if (specifier !== undefined && specifier.length > 0) {
         return { importedName: { specifier, name: target } }
       }
@@ -4851,7 +4899,11 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     isDecl: boolean,
   ): void {
     if (!node) return
-    if (node.type === "identifier") {
+    if (node.type === "identifier" || node.type === "shorthand_field_identifier") {
+      // Review 2026-12-26 (RUST-A-07): `let P { x, w } = p` and `match p { P { x, w } => … }` parse
+      // the shorthand bindings as `field_pattern -> shorthand_field_identifier`, which the old
+      // identifier-only test skipped — so a same-named file const/fn turned every local read into
+      // a spurious `uses` edge.
       const nm = node.text
       if (!nm || nm === "_" || nm.startsWith("$")) return
       const first = nm.charCodeAt(0)
@@ -4989,7 +5041,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     const stack: Node[] = [pat]
     while (stack.length > 0) {
       const n = stack.pop()!
-      if (n.type === "identifier") {
+      if (n.type === "identifier" || n.type === "shorthand_field_identifier") {
         out.push(n.text)
         continue
       }
@@ -5070,7 +5122,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private collectFunctionBindings(
     rootNode: Node,
     valueOwners: Map<string, Set<string>>,
-    useImported: Set<string>,
+    useBound: (node: Node, name: string) => boolean,
   ): Map<number, Set<string>> {
     const out = new Map<number, Set<string>>()
     const stack: Node[] = [rootNode]
@@ -5088,9 +5140,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const fnMods = this.enclosingMods(fn)
       const resolves = (nm: string): boolean => {
         const owners = valueOwners.get(nm)
-        if (!owners) return useImported.has(nm)
+        if (!owners) return useBound(fn, nm)
         if (owners.has("")) return true
-        if (useImported.has(nm)) return true
+        if (useBound(fn, nm)) return true
         for (const m of fnMods) if (owners.has(m)) return true
         return false
       }
@@ -5220,7 +5272,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     ctx: RustContext,
     parent: ASTEngine.UniversalSymbol | null,
     valueOwners: Map<string, Set<string>>,
-    useImported: Set<string>,
     fnBindings: Map<number, Set<string>>,
   ): void {
     const name = node.text
@@ -5347,19 +5398,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (bound && bound.has(name)) return
     }
 
-    // Resolvability: file scope, use-imported, or an enclosing module.
+    // Resolvability: file scope, a use binding in an ENCLOSING scope, or an enclosing module.
     const owners = valueOwners.get(name)
     let ok = false
     if (owners) {
       if (owners.has("")) ok = true
-      else if (useImported.has(name)) ok = true
+      else if (this.useBoundInScope(ctx, node, name)) ok = true
       else {
         const mods = this.enclosingMods(node)
         for (const m of mods) {
           if (owners.has(m)) { ok = true; break }
         }
       }
-    } else if (useImported.has(name)) {
+    } else if (this.useBoundInScope(ctx, node, name)) {
       ok = true
     }
     if (!ok) return
@@ -5642,7 +5693,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (n.type === "use_as_clause") {
         const path = n.childForFieldName("path") || n.namedChild(0)
         const aliasName = n.childForFieldName("alias") || n.namedChild(n.namedChildCount - 1)
-        return { path: path ? collect(path).path : n.text, items: [aliasName ? aliasName.text : (path ? collect(path).items[0] : n.text)], node: n }
+        // Review 2026-12-26 (RUST-A-10): `use foo as _;` binds NOTHING (RUST-D36 on the relationship
+        // channel); the ImportInfo payload channel still carried the literal "_" as an item.
+        const aliasText = aliasName ? aliasName.text : ""
+        return {
+          path: path ? collect(path).path : n.text,
+          items: aliasText === "_" ? [] : [aliasText ? aliasText : (path ? collect(path).items[0] : n.text)],
+          node: n,
+        }
       }
       if (n.type === "use_wildcard") {
         // use super::util::* — module = path prefix, item = "*"
