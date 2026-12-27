@@ -95,3 +95,25 @@ in the table: the gate models per-file name resolution). The dump still shows
 L-013's store-side effect was verified directly by `wildclaim-probe.ts` (file-level
 `type_on_demand_import` row `ext=1`, `java-import-path-outside-project`), and A-018's method-source
 binding by `a18-store.ts`.
+
+## Open core findings — adjudication (lead, 2026-12-27)
+
+**C-005 (library-typed receiver owners) — NOT a defect; the withdrawal is correct.** The store
+withdraws the name binding of every owner-carrying row and then re-binds only through the owner
+channel. For a LIBRARY owner (`List.add`, `StringBuilder.append`, `Object.toString`) the owner is not
+in the project population, so the row ends NULL. The alternative (keep the bare-name binding) would
+bind `list.add(x)` to whatever project class happens to declare `add` — a wrong edge of exactly the
+kind the owner channel exists to prevent. Dropping the owner in the analyzer instead would change the
+pinned `receiver-owner-type` contract (`List`/`Object` owners are required there) and lose the
+owner channel's correct inherited-member resolution for project owners. Recorded as a deliberate
+honesty trade, not a bug.
+
+**C-006 (fluent chains)** — a chain-step owner needs a type-keyed return map; the file-global
+`methodReturns` map is what C-003 fixed. Left as a planned depth item rather than risking C-003
+again.
+
+**C-007 (non-JVM import mentions in the gate)** — verified by probe: the store pass
+`applyJavaExternalDeclaration` claims `org.jkiss.code.*` paths already; the gate does not model that
+pass, so they read unresolved there. No analyzer change.
+
+**C-008 / C-010** — genuine ambiguity and correct by-design refusals respectively.
