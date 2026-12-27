@@ -184,6 +184,13 @@ const HOST_GLOBALS: Readonly<Record<string, string>> = {
   Error: "ECMA-262 §20.5 Error",
   TypeError: "ECMA-262 §20.5.6 TypeError",
   RangeError: "ECMA-262 §20.5.5 RangeError",
+  // The other native Error constructors: ECMA-262 §20.5.2–§20.5.4, §20.5.7 (global bindings in every realm).
+  EvalError: "ECMA-262 §20.5.2 EvalError",
+  ReferenceError: "ECMA-262 §20.5.3 ReferenceError",
+  SyntaxError: "ECMA-262 §20.5.4 SyntaxError",
+  URIError: "ECMA-262 §20.5.7 URIError",
+  // The Function constructor (ECMA-262 §20.2) — a bare `Function('return 1')` is the language's own constructor.
+  Function: "ECMA-262 §20.2 Function",
   parseInt: "ECMA-262 §19.2.5 parseInt",
   parseFloat: "ECMA-262 §19.2.4 parseFloat",
   isNaN: "ECMA-262 §19.2.3 isNaN",

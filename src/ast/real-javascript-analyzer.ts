@@ -6394,7 +6394,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
    *   receiver root is a LOCAL                    `x.substring(...)`    -> NO CLAIM (x may be a project object)
    *   name/receiver root the FILE DECLARES        `class Map {}; Map.x()` -> NO CLAIM (the declaration outranks the table)
    *
-   * The vocabulary is `HOST_GLOBALS` (121 cited entries) + `memberChainClaim` in
+   * The vocabulary is `HOST_GLOBALS` (126 cited entries) + `memberChainClaim` in
    * `js-builtin-prototypes.ts` — the same module the differential's oracle imports, so the two
    * sides cannot drift into two copies of one rule. A name NOT in that list gets NO claim: a
    * heuristic ("looks like a DOM name") would be the closed-list lie this fleet keeps catching.
