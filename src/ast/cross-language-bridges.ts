@@ -1057,7 +1057,42 @@ function deriveFfi(
   // and the native name must DECLARE EXACTLY ONCE in one native file (the same
   // soundness rule the rest of the mechanism uses).
   const pythonDeclared = new Set<string>()
-  const pyFfiFiles = files.filter((f) => (f.language ?? "").toLowerCase() === "python")
+  // CANDIDATE FILTER (performance): the arm needs the file's TEXT to follow `lib = CDLL(...)`
+  // to `name = lib.name`, but reading every Python file in a large repo (1,858 in ansible) is
+  // O(files) I/O for a mechanism that fires on a handful. A file is a candidate only when the
+  // store already says it mentions a ctypes/cffi marker — its `brain_import` module is
+  // ctypes/cffi or one of its symbols' bounded source_text carries the marker. Text still
+  // decides (a marker in a comment or string is checked by the regex below); the SQL is a
+  // prefilter that can only NARROW, never admit.
+  const pyFfiCandidates = new Set<string>()
+  if (files.some((f) => (f.language ?? "").toLowerCase() === "python")) {
+    try {
+      const impRows = rawDb
+        .prepare(
+          `SELECT DISTINCT i.file_id AS file_id FROM brain_import i
+             JOIN brain_file f ON f.id = i.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (i.import_path LIKE '%ctypes%' OR i.import_path LIKE '%cffi%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of impRows) pyFfiCandidates.add(String(r.file_id))
+      const symRows = rawDb
+        .prepare(
+          `SELECT DISTINCT s.file_id AS file_id FROM brain_symbol s
+             JOIN brain_file f ON f.id = s.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (s.source_text LIKE '%ctypes%' OR s.source_text LIKE '%CDLL%'
+                   OR s.source_text LIKE '%cffi%' OR s.source_text LIKE '%dlopen%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of symRows) pyFfiCandidates.add(String(r.file_id))
+    } catch {
+      /* a store without the tables declines to the empty candidate set */
+    }
+  }
+  const pyFfiFiles = files.filter(
+    (f) => (f.language ?? "").toLowerCase() === "python" && pyFfiCandidates.has(f.id),
+  )
   if (pyFfiFiles.length > 0) {
     const pathStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
     const fileSymbolsStmt = rawDb.prepare(
