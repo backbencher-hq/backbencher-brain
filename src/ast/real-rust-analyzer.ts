@@ -1488,6 +1488,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         const name = this.extractIdentifier(node, "name")
         if (name) {
           const sym = this.createSymbol(name, ASTEngine.SymbolKind.Type, node, parent, { type: "type_alias" })
+          this.applyItemSurface(sym, node)
           ctx.symbols.push(sym)
           // TASK-41 / §21.19 NAMED DEFECT: a top-level `pub type Alias = T;` is a declaration,
           // is public, and IS importable (`use crate::Alias;`), but this branch never joined the
@@ -3080,10 +3081,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       })()
       if (decorated) {
         // The declaration's own name node: every rust item carries `name` except struct/enum/
-        // union which carry `type`-spelled `name` fields in this grammar; fall back to the first
-        // type_identifier/identifier child.
+        // union which carry `type`-spelled `name` fields in this grammar; for an `impl_item` the
+        // name is the IMPLEMENTED TYPE (`type` field), never the first identifier child — that
+        // fallback picked the `trait` field and published `decorates MyTrait -> cfg` for
+        // `#[cfg(test)] impl MyTrait for Foo {}` (review 2026-12-26, RUST-A-02).
         const declName: Node | null =
           decorated.childForFieldName?.("name") ??
+          (decorated.type === "impl_item" ? (decorated.childForFieldName?.("type") ?? null) : null) ??
           (() => {
             for (let k = 0; k < decorated.namedChildCount; k++) {
               const c = decorated.namedChild(k)
@@ -3092,6 +3096,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
             return null
           })()
+        // Review 2026-12-26 (RUST-A-02 follow-up) + RUST-B-06: the SOURCE spelling of the decorated
+        // declaration. For an impl block the node found above is its TYPE node, whose text carries
+        // the path/generic wrappers (`crate::Bar`, `Vec<T>`, `&mut Foo`) — the source of every
+        // other impl-block edge is the implemented type's NOMINAL LEAF (`handleImpl`), so a
+        // decorated impl must name the same type. For `#[unsafe(no_mangle)]` the attribute name is
+        // the inner meta item's path, not the `unsafe` wrapper.
+        const declSource = (() => {
+          if (decorated.type === "impl_item") {
+            const leaf = this.implSelfTypeName(decorated.childForFieldName("type"))
+            if (leaf) return leaf
+          }
+          return declName && declName.text ? String(declName.text) : ""
+        })()
         if (!declName || !declName.text || declName.text.length === 0) {
           // THE DECORATED NODE IS NOT A DECLARATION THIS WALKER CAN NAME — a `use` tree, an
           // `extern` block, a statement: the attribute is REAL and its declaration has no name node
@@ -3101,8 +3118,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           this.noOwner(ctx, "decorates:unnamed_declaration")
         } else {
           const attr = node.namedChild(0)
-          const nameNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
-          const attrName = nameNode ? String(nameNode.text) : ""
+          const attrNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
+          let attrName = attrNode ? String(attrNode.text) : ""
+          // `#[unsafe(no_mangle)]` (Rust 2024 spelling of an unsafe attribute): the meta item's
+          // actual attribute name is the inner path inside the parentheses, not the `unsafe`
+          // wrapper. Read the wrapper's parenthesized argument list, then the first named child's
+          // path spelling (delimiters/commas are anonymous tokens).
+          if (attrName === "unsafe" && attr) {
+            const inner = attr.namedChild(attr.namedChildCount - 1)
+            const innerPath = inner ? (inner.childForFieldName?.("path") ?? inner.namedChild(0)) : null
+            if (innerPath && innerPath.startIndex !== attrNode?.startIndex) {
+              attrName = String(innerPath.text)
+            }
+          }
           if (attrName.length === 0) {
             // An attribute node with no readable path spelling: refused and counted rather than
             // dropped (a parse-recovery shape, not a construct this lane can name).
@@ -3126,15 +3154,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               allowBarePackageScope: !qualified,
             })
             ctx.relationships.push({
-              source: String(declName.text),
+              source: declSource,
               target: attrName,
-              fromSymbol: String(declName.text),
+              fromSymbol: declSource,
               toSymbol: `attribute:${attrName}`,
               type: ASTEngine.RelationshipType.Decorates,
               // Both endpoints are read from the tree — the declaration's name node and the
               // attribute's own name node — and the sibling relation is structural, so 1.0.
               confidence: 1.0,
-              ...(this.nodeLine(nameNode) ? { line_number: this.nodeLine(nameNode)! } : {}),
+              ...(this.nodeLine(attrNode) ? { line_number: this.nodeLine(attrNode)! } : {}),
               metadata: {
                 attributeKind: kind,
                 isQualifiedPath: qualified,
@@ -3385,6 +3413,48 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     return false
+  }
+
+  /**
+   * THE VISIBILITY SURFACE (review 2026-12-26, RUST-A-03/A-04): one reader for every symbol-bearing
+   * item, so `pub(crate)`/`pub(super)`/`pub(in …)` never report as `public` and every `pub` item
+   * actually records it. The mapping is the family spelling: exactly `pub` -> `public`, a restricted
+   * modifier naming `crate` -> `crate`, naming `super` -> `super`, anything else (e.g. `pub(in
+   * path)`) -> `private` (it is not externally importable and the store vocabulary has no `in`
+   * value); no modifier -> `private` (Rust's default).
+   */
+  private visibilityOf(node: Node): string {
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const child = node.namedChild(i)
+      if (!child || child.type !== "visibility_modifier") continue
+      const t = String(child.text).replace(/\s+/g, "")
+      if (t === "pub") return "public"
+      if (t.includes("crate")) return "crate"
+      if (t.includes("super")) return "super"
+      return "private"
+    }
+    return "private"
+  }
+
+  /** Review 2026-12-26 (RUST-A-09): the GENERIC PARAMETER LIST of an item as the one-element
+   *  `genericParameters` array the family contract uses (same shape `handleTrait`/`handleFunction`
+   *  already publish). */
+  private genericParametersOf(node: Node): string[] {
+    const tp = node.childForFieldName("type_parameters")
+    return tp ? [tp.text] : []
+  }
+
+  /** Apply the extracted visibility and generic list to a symbol that was just created. */
+  private applyItemSurface(
+    symbol: ASTEngine.UniversalSymbol,
+    node: Node,
+    opts: { generic?: boolean } = {},
+  ): void {
+    symbol.visibility = this.visibilityOf(node)
+    if (opts.generic !== false) {
+      const params = this.genericParametersOf(node)
+      if (params.length > 0) symbol.genericParameters = params
+    }
   }
 
   /** D3 (rust second review): unrestricted `pub` only. `pub(crate)` /
@@ -3740,7 +3810,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     // Use SymbolKind.Struct for Rust structs
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Struct, node, parent)
-    if (this.isPublic(node)) symbol.visibility = "public"
+    this.applyItemSurface(symbol, node)
     ctx.symbols.push(symbol)
 
     // Handle fields
@@ -3762,7 +3832,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               type: "field",
             })
             // Rust fields default to private; only `pub` fields are public
-            fieldSymbol.visibility = this.isPublic(fieldNode) ? "public" : "private"
+            fieldSymbol.visibility = this.visibilityOf(fieldNode)
             ctx.symbols.push(fieldSymbol)
           }
         }
@@ -3806,6 +3876,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       ...(genericParams.length > 0 ? { genericParameters: genericParams } : {}),
     })
     if (genericParams.length > 0) symbol.genericParameters = genericParams
+    symbol.visibility = this.visibilityOf(node)
     ctx.symbols.push(symbol)
 
     // Extract trait bounds → Extends relationships (trait Foo: Bar + Baz)
@@ -4029,6 +4100,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!name) return null
 
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Module, node, parent, { type: "mod" })
+    this.applyItemSurface(symbol, node, { generic: false })
     ctx.symbols.push(symbol)
 
     // M49 exports invariant: only TOP-LEVEL modules export (a fn inside
@@ -4054,6 +4126,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!name) return null
 
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Enum, node, parent, { type: "enum" })
+    this.applyItemSurface(symbol, node)
     ctx.symbols.push(symbol)
 
     // D3: see struct export gate above.
@@ -4086,11 +4159,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     let isConstFn = false
     let isAsyncFn = false
     let isUnsafeFn = false
+    // Review 2026-12-26 (RUST-A-05): the pinned grammar wraps `const`/`async`/`unsafe`/`extern` in
+    // a `function_modifiers` node, so the old direct-child scan could never fire and every flag was
+    // false. Read the modifier node's children when present, keeping the direct scan for grammars
+    // that expose them directly.
     for (let i = 0; i < node.namedChildCount; i++) {
       const c = node.namedChild(i)
-      if (c && c.type === "const") isConstFn = true
-      if (c && c.type === "async") isAsyncFn = true
-      if (c && c.type === "unsafe") isUnsafeFn = true
+      if (!c) continue
+      if (c.type === "function_modifiers") {
+        const mt = String(c.text)
+        if (/\bconst\b/.test(mt)) isConstFn = true
+        if (/\basync\b/.test(mt)) isAsyncFn = true
+        if (/\bunsafe\b/.test(mt)) isUnsafeFn = true
+      } else if (c.type === "const") isConstFn = true
+      else if (c.type === "async") isAsyncFn = true
+      else if (c.type === "unsafe") isUnsafeFn = true
     }
 
     const symbol = this.createSymbol(
@@ -4118,15 +4201,8 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (isAsyncFn) symbol.isAsync = true
     if (isUnsafeFn) symbol.metadata = { ...symbol.metadata, isUnsafe: true }
 
-    let visibility = "private"
-    for (let i = 0; i < node.namedChildCount; i++) {
-      const c = node.namedChild(i)
-      if (c && c.type === "visibility_modifier") {
-        visibility = c.text.includes("crate") ? "crate" : c.text.includes("super") ? "super" : "public"
-        break
-      }
-    }
-    symbol.visibility = visibility
+    symbol.visibility = this.visibilityOf(node)
+    this.applyItemSurface(symbol, node)
 
     // Check for impl Trait return types
     const returnTypeNode = node.childForFieldName("return_type")
@@ -4482,14 +4558,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const attr = sib.namedChild(0)
       const nameNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
       if (nameNode && String(nameNode.text) === "path") {
-        const tt = attr ? (attr.childForFieldName?.("arguments") ?? attr.namedChild(1)) : null
-        if (tt) {
-          for (let k = 0; k < tt.namedChildCount; k++) {
-            const c = tt.namedChild(k)
-            if (c && c.type === "string_literal") {
-              const raw = c.text
-              return raw.length >= 2 ? raw.slice(1, -1) : raw
-            }
+        // Review 2026-12-26 (RUST-A-08): this grammar's `attribute` is
+        // `attribute -> identifier path, string_literal value` — there is no `arguments` field and
+        // the value is the SECOND named child itself, not a wrapper containing string literals.
+        // The old code read `attr.namedChild(1)` (the string_literal) and then searched ITS
+        // children for a `string_literal`, never finding one, so `#[path = "…"] mod y;` never
+        // claimed its module file.
+        for (let k = 0; k < attr.namedChildCount; k++) {
+          const c = attr.namedChild(k)
+          if (c && c.type === "string_literal") {
+            const raw = c.text
+            return raw.length >= 2 ? raw.slice(1, -1) : raw
           }
         }
       }
@@ -5454,6 +5533,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (node.type === "let_declaration") return null
 
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Variable, node, parent, { type: node.type })
+    this.applyItemSurface(symbol, node, { generic: false })
     ctx.symbols.push(symbol)
 
     // RUST-D43: a `pub static` inside an `extern "C" { … }` block declares a
@@ -6232,16 +6312,52 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     const name = nameNode.text
     // Use symbol type directly instead of metadata for macros
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Macro, node, parent)
+    symbol.visibility = this.visibilityOf(node)
     ctx.symbols.push(symbol)
 
-    if (this.isPublic(node) || node.text.includes("#[macro_export]")) {
+    // Review 2026-12-26 (RUST-A-01): an outer attribute is a PREVIOUS SIBLING of `macro_definition`
+    // in this grammar, so `node.text.includes("#[macro_export]")` could never be true and
+    // `isPublic` could never see a `visibility_modifier` on a macro. `#[macro_export]` is the
+    // macro's publication: it makes the macro reachable at the crate root, so the export row is
+    // read from the preceding attribute siblings (the same walk `modPathAttribute` uses).
+    let macroExported = this.hasOuterAttribute(node, "macro_export")
+    if (!macroExported) {
+      let sib: Node | null = node.previousSibling
+      for (let guard = 0; sib && guard < 8; guard++) {
+        const st = String(sib.type)
+        if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+        if (st !== "attribute_item") break
+        if (String(sib.text).includes("macro_export")) { macroExported = true; break }
+        sib = sib.previousSibling
+      }
+    }
+    if (macroExported || this.isUnrestrictedPublic(node)) {
       ctx.exports.push({
         name,
-        type: "function" as any,
+        type: ASTEngine.SymbolKind.Macro,
         range: symbol.range,
         isType: false,
       })
     }
     return symbol
+  }
+
+  /**
+   * True when the declaration `node` carries an OUTER attribute whose name is `attrName`
+   * (preceding `attribute_item` siblings, skipping comments). One reader for the attribute-sibling
+   * convention the grammars use, so a decoration cannot silently miss the declaration it precedes.
+   */
+  private hasOuterAttribute(node: Node, attrName: string): boolean {
+    let sib: Node | null = node.previousSibling
+    for (let guard = 0; sib && guard < 12; guard++) {
+      const st = String(sib.type)
+      if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+      if (st !== "attribute_item") return false
+      const attr = sib.namedChild(0)
+      const nameNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
+      if (nameNode && String(nameNode.text) === attrName) return true
+      sib = sib.previousSibling
+    }
+    return false
   }
 }
