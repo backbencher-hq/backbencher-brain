@@ -317,7 +317,7 @@ export const LANGUAGE_CLUSTERS: readonly LanguageCluster[] = [
   {
     id: "idl-codegen",
     label: "Schema/IDL code generation (protobuf/GraphQL/OpenAPI → any consumer)",
-    languages: ["protobuf", "graphql", "json", "yaml", "typescript", "javascript", "python", "go", "java", "kotlin", "csharp", "cpp", "c", "ruby", "dart", "swift"],
+    languages: ["protobuf", "graphql", "json", "yaml", "typescript", "javascript", "python", "go", "java", "kotlin", "csharp", "cpp", "c", "ruby", "dart", "swift", "rust"],
     mechanisms: ["generated-code", "schema-contract", "http-contract"],
     triggers: ["protobuf", "graphql"],
   },

@@ -323,3 +323,5 @@ Full 50-lane fixtures stay green; JS 114/0.
   (B16 now PASSES, B7 improved from 10 nulls to 5). The remaining 2 failures (B6 decoy edges, B7
   unaliased clause imported_as) are pre-existing and independent of this change.
 - The two-plane bridge-contract gate passes 22/22 and bridge-plane 10/10 after merging main.
+
+| JA-052 | P2 | cross-language bridge contract (two-plane) | The contract doc names `napi` as FFI evidence (`mechanism ffi ... napi`), but the two-plane JS extractor had NO FFI arm: `const { addNumbers } = require('./addon.node')` produced no fact. Added `extractJsFfi`: a destructured binding from a `.node` require emits an `ffi/binds` fact keyed by the ABI name (pairs with the C definition). Probe `.tmp-probe/xlfacts7.mts` -> `ffi binds addNumbers`, contract gate 22/22, JS fixtures 114/0 | FIXED aeb07e871 |
