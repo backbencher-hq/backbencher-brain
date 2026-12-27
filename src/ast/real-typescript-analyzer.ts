@@ -4379,6 +4379,24 @@ class TypeScriptAnalysisRunner {
             "module_declaration",
           ].includes(node.type)
         ) {
+          // A FUNCTION-VALUED EXPRESSION IS A FUNCTION BOUNDARY (TS-A3-003, round 3). The walker
+          // reaches an anonymous callback (`run(() => { const hidden = 1 })`), an IIFE, or a
+          // function expression passed as an argument — none of them goes through `extractFunction`
+          // or `extractVariables`, so `insideFunctionDepth` stayed 0 and their LOCAL declarations
+          // were extracted as MODULE-LEVEL symbols: `const hidden = 1` inside `run(() => …)`
+          // published a top-level `constant:hidden`, and every other function in the file then
+          // "resolved" a reference to it (probe r3-sym-leak3.ts: `usesShared -> shared` against a
+          // callback's private `const`, which the JS twin never emits). Depth is bumped for the
+          // subtree and restored by a deferred action, the same pattern the named extractors use.
+          if (
+            node.type === "arrow_function" ||
+            node.type === "function_expression" ||
+            node.type === "function" ||
+            node.type === "generator_function"
+          ) {
+            this.insideFunctionDepth++
+            stack.push({ action: () => this.insideFunctionDepth-- })
+          }
           for (let i = node.namedChildCount - 1; i >= 0; i--) {
             const child = node.namedChild(i)
             if (child) stack.push({ node: child })
