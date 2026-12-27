@@ -17,14 +17,14 @@ function mkdb() {
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, owner_symbol_id TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
-      target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, metadata TEXT);
+      target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const f = (id: string, path: string) => db.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, path, LANGS)
   const s = (id: string, file: string, name: string, kind: string, owner: string | null = null) =>
     db.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type,owner_symbol_id) VALUES (?,?,?,?,?,?)")
       .run(id, P, file, name, kind, owner)
   const r = (id: string, src: string, tgt: string | null, callee: string, md: object = {}) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+    db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
       .run(id, P, src, tgt, "calls", 1, 0, JSON.stringify({ javaCallExpression: callee, ...md }))
 
   // com.example holds Helper (with ONE `create`) and Multi (with TWO `overloads`).
@@ -91,7 +91,7 @@ function reactorDb() {
   db.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type,owner_symbol_id) VALUES (?,?,?,?,?,?)")
     .run("s_h2_create", P, "fh2", "create", "method", "s_h2")
   // android-side: A2 calls Helper.create -> must bind to the ANDROID Helper.
-  db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+  db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
     .run("r9", P, "s_a2", "s_w1", "calls", 1, 0, JSON.stringify({ javaCallExpression: "Helper.create" }))
   return db
 }

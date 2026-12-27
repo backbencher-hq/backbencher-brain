@@ -71,22 +71,34 @@
  * method-call chains) never reach P1 and are not this module's business.
  */
 
-/** Which build reactor a path belongs to — the same rule the other java guards use: anything under
- *  `android/` is the android reactor, everything else is the root reactor. */
-function reactorOf(p: string): string {
-  return p.startsWith("android/") ? "android" : "root"
-}
+import { javaReactorRoots, javaReactorOf } from "./java-import-guard"
 
 /** Package of a java file from the path TAIL. The GWT overlay root
  *  `guava-gwt/src-super/com/google/common/base/super/com/google/common/base/` repeats the package
- *  around `super/`, so the LAST `com` segment is the one that starts the package. */
+ *  around `super/`, so the LAST `com` segment is the one that starts the package.
+ *
+ *  JAVA-R-B-001 (review 2026-12-26): a path with no `com` segment used to return null, so every
+ *  `org.`/`io.`/`net.` project was unresolved here. The fallback reads the source-root marker. */
+const SOURCE_ROOTS: readonly (readonly string[])[] = [
+  ["src", "main", "java"],
+  ["src", "test", "java"],
+  ["src", "it", "java"],
+  ["src", "java"],
+]
 function packageOf(relativePath: string): string | null {
   const stem = relativePath.endsWith(".java") ? relativePath.slice(0, -5) : relativePath
   const parts = stem.split("/")
   let i = -1
   for (let k = parts.length - 1; k >= 0; k--) if (parts[k] === "com") { i = k; break }
-  if (i < 0 || i >= parts.length - 1) return null
-  return parts.slice(i, parts.length - 1).join(".")
+  if (i >= 0 && i < parts.length - 1) return parts.slice(i, parts.length - 1).join(".")
+  for (const seq of SOURCE_ROOTS) {
+    for (let s = parts.length - seq.length - 1; s >= 0; s--) {
+      let hit = true
+      for (let j = 0; j < seq.length; j++) if (parts[s + j] !== seq[j]) { hit = false; break }
+      if (hit && s + seq.length < parts.length - 1) return parts.slice(s + seq.length, parts.length - 1).join(".")
+    }
+  }
+  return null
 }
 
 /** Only REAL type declarations. `type` is a generic type PARAMETER (`V`), and treating it as a
@@ -121,6 +133,26 @@ export function applyJavaStaticCrossFileReceiverRebind(
 ): JavaStaticCrossFileReceiverResult {
   const out: JavaStaticCrossFileReceiverResult = {
     scanned: 0, bound: 0, refusedOverloads: 0, consistent: 0, inheritedMember: 0, unresolved: 0, noSuchMember: 0,
+  }
+
+  // Build-file-derived reactors (JAVA-R-B-012). Fewer than two roots falls back to the legacy
+  // `android/` split so a store with no build-file rows keeps the measured population.
+  const reactorRoots = javaReactorRoots(
+    (rawDb
+      .prepare(
+        `SELECT relative_path AS p FROM brain_file
+          WHERE project_id = ?
+            AND (relative_path LIKE '%pom.xml'
+                 OR relative_path LIKE '%build.gradle'
+                 OR relative_path LIKE '%build.gradle.kts'
+                 OR relative_path LIKE '%settings.gradle'
+                 OR relative_path LIKE '%settings.gradle.kts')`,
+      )
+      .all(projectId) as { p: string }[]).map((r) => String(r.p ?? "")),
+  )
+  const reactorOf = (p: string): string => {
+    if (reactorRoots.length >= 2) return javaReactorOf(p, reactorRoots) ?? ""
+    return p.startsWith("android/") ? "android" : "root"
   }
 
   // ---- declaration graph ----------------------------------------------------
@@ -263,8 +295,13 @@ export function applyJavaStaticCrossFileReceiverRebind(
   }[]
 
   const bind = rawDb.prepare(
+    // JAVA-R-B-013 (review 2026-12-26): derive `is_cross_file` from the two symbol files, so a
+    // rebind that just crossed a file boundary no longer leaves the flag at its old value.
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
+            is_cross_file = CASE WHEN (SELECT ts.file_id FROM brain_symbol ts WHERE ts.id = ?)
+                                 = (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = (SELECT r2.source_symbol_id FROM brain_relationship r2 WHERE r2.id = ?))
+                            THEN 0 ELSE 1 END,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'bound-java-static-cross-file-receiver-type',
               '$.bindingBasis', 'static-receiver-single-type-import',
@@ -274,7 +311,7 @@ export function applyJavaStaticCrossFileReceiverRebind(
   )
   const refuse = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-cross-file-receiver-overloads',
               '$.reasonCode', 'the-bound-file-declares-no-type-named-after-the-receiver-and-the-imported-type-declares-several-overloads-so-a-class-name-picks-none',
@@ -336,7 +373,7 @@ export function applyJavaStaticCrossFileReceiverRebind(
       continue
     }
     if (cands.length === 1) {
-      const info = bind.run(cands[0], r.tid, r.id, projectId)
+      const info = bind.run(cands[0], cands[0], r.id, r.tid, r.id, projectId)
       if (Number(info?.changes ?? 0) > 0) out.bound++
     } else {
       const info = refuse.run(r.tid, r.id, projectId)

@@ -47,6 +47,7 @@ import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
 import { applyProductionToTestRebind, applyNonCodeTargetRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
+import { applyJsFileLevelSameFileRebind } from "./js-file-level-same-file-rebind"
 import { buildBindingIndex } from "./build-binding-index"
 import { resolveImportBoundTargets } from "./binding-resolution"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
@@ -7331,6 +7332,18 @@ const insertFile = rawDb.prepare(`
                      ? s.parameters.length
                      : undefined
                if (typeof sArity === "number" && !nameToSymbol.has(`${q}/${sArity}`)) nameToSymbol.set(`${q}/${sArity}`, s)
+               // JAVA-R-A-018 (review 2026-12-26): a Java method-sourced edge spells its
+               // source `Owner.method(paramType,...)` (the analyzer's `localOwnerPrefix` for
+               // endpoint/config/mapped_column edges). The leaf reduction turns that into
+               // `method(...)` which no symbol name carries, so the row persisted with
+               // source_symbol_id NULL. Register the SAME spelling as an alias, built from
+               // the analyzer's own signature rule (`param.type || "unknown"`, comma-joined).
+               // Inert for any lane that does not emit a signature-qualified source.
+               if ((sKind === "function" || sKind === "method") && Array.isArray(s.parameters)) {
+                 const sig = s.parameters.map((p: any) => String(p?.type ?? "unknown")).join(",")
+                 const sigKey = `${q}(${sig})`
+                 if (!nameToSymbol.has(sigKey)) nameToSymbol.set(sigKey, s)
+               }
              }
              const k = s.type || s.kind || "unknown"
              if (CONTAINER_TYPES_LOOKUP.has(k)) {
@@ -8426,7 +8439,13 @@ const insertFile = rawDb.prepare(`
                  if (/^[a-z][a-z0-9_.]*$/.test(name) && name.includes(".")) continue
                  if (sourceSymbol.type === "package" || sourceSymbol.kind === "package") continue
                }
-               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${sourceSymbol.startLine || 0}`
+               // JAVA-R-A-018 (review 2026-12-26): the analyzer's symbols can carry
+               // `range.startLine` without a top-level `startLine`; the id was built from
+               // `startLine || 0`, so a method-sourced edge resolved to a symbol id that
+               // did not exist (`getX:0`) and fell back to the enclosing class. Use the same
+               // accessor the symbol store uses (`startLine ?? range?.startLine ?? 0`).
+               const _srcLine = sourceSymbol.startLine ?? sourceSymbol.range?.startLine ?? 0
+               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${_srcLine}`
              } else {
                // Phase 4: No dummy symbols. Use source_external for relationships
                // where the source symbol isn't in the same file (top-level calls,
@@ -14561,6 +14580,29 @@ export async function runPostProcessing(
       //
       // Scoped to the JavaScript/TypeScript languages: the index and planner read JS/TS import
       // shapes (namespace / default / require) and must not rewrite another lane's rows.
+      //
+      // ── THIS ORDER IS LOAD-BEARING: owner channel FIRST, binding-resolution SECOND (JA-B03) ──
+      //
+      // The owner channel runs inside `resolveRelationships` above (`claimOwnerCarryingTargets`
+      // at its two sites), BEFORE this block. Its FIRST statement is a set-based withdrawal of
+      // every row carrying `javascriptUnresolvedReceiver`/`typescriptUnresolvedReceiver`/
+      // `phpMemberReference` — and that withdrawal has NO `target_symbol_id` test, so it NULLs
+      // even a row that a previous pass had bound. Measured on a two-file fixture
+      // (`main.js` with `import * as ns from './lib.js'; ns.get(); ns.put()` + `f(obj){obj.get()}`),
+      // with the store reset and the two passes run in reverse:
+      //     binding-resolution FIRST → attached 3 (g, h, i → lib.js)
+      //     owner claim SECOND     → withdrew 3: h and i (namespace members) went back to NULL
+      //     final state: only `g` (bare `get()`) stayed bound
+      // In the shipped order the owner claim withdraws the unproven-receiver rows, and this block
+      // then rebinds the ones the IMPORT proves (`ns.get` → `lib.js:get`, `ns.put` → `lib.js:put`,
+      // basis `import-namespace`), while a member call whose receiver is NOT an import binding is
+      // refused by the planner's `if (receiver) continue` guard (binding-resolution.ts) and stays
+      // `withdrawn-unproven-receiver` — measured: `obj.get()` stays NULL, `ns.get()` resolves.
+      // A `--post` re-run on the same store is idempotent: the owner withdrawal NULLs h/i and this
+      // block re-attaches both (verified by a full `index --post` + read-back).
+      // DO NOT "fix" this by moving this block before the owner claim: that measured to LOSE the
+      // namespace-member bindings. (JA-B02, the member-call misbinding this ordering used to
+      // expose, was fixed in the planner by the receiver guard, not by reordering.)
       try {
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
@@ -14591,6 +14633,26 @@ export async function runPostProcessing(
         }
       } catch (jsErr: any) {
         log.warn("js same-file preference failed", { error: jsErr?.message })
+      }
+      // JS FILE-LEVEL SAME-FILE REBIND. `applyJsSameFilePreference` joins on
+      // `source_symbol_id` (only symbol-scoped rows), so the whole FILE-LEVEL population
+      // (`source_symbol_id IS NULL`) was structurally invisible to it — measured on the React
+      // store as 19,336 of 20,023 wrong bindings (12,704 provably fixable by the same-file
+      // proof). This pass closes exactly that half, with the same proof and guards: the row id
+      // anchors the source file, the file declares the name exactly once, the name is not
+      // import-bound there, the spelling is a bare identifier, and a reachable current target
+      // is left alone. Runs AFTER `applyJsSameFilePreference` so it only sees what that pass
+      // (and the name/r1 passes) left behind; it never re-points a symbol-scoped row.
+      try {
+        const jsFileLevel = applyJsFileLevelSameFileRebind(rawDb as any, projectId)
+        if (jsFileLevel.rebound > 0) {
+          _log.log(
+            `        js file-level same-file rebind: rebound ${jsFileLevel.rebound} of ${jsFileLevel.scanned} scanned ` +
+              `(ambiguous ${jsFileLevel.ambiguous}, import-bound ${jsFileLevel.importBound})`,
+          )
+        }
+      } catch (jsFlErr: any) {
+        log.warn("js file-level same-file rebind failed", { error: jsFlErr?.message })
       }
       // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
@@ -16283,6 +16345,34 @@ export async function runBoundedPostProcessing(
       } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
+    }
+
+    // ── JAVA GUARDS ON THE BOUNDED PATH (JAVA-R-B-005, review 2026-12-26) ────────────────
+    //
+    // The full pass runs nine `applyJava*` arms; the `--changed` arm ran NONE, so an
+    // incremental refresh left stale Java bindings and refusals untouched until a full
+    // re-post. The arms are idempotent and project-scoped (they select by
+    // `target_symbol_id IS NOT NULL` and policy), so they are safe to run here; the
+    // java-existence probe keeps a non-Java project from paying for them. Order is the full
+    // pass's own order (`:13785-14098`).
+    try {
+      const hasJava = rawDb
+        .prepare(`SELECT 1 AS x FROM brain_file WHERE project_id = ? AND language = 'java' LIMIT 1`)
+        .get(projectId)
+      if (hasJava) {
+        applyJavaSuperSelfBindingRefusal(rawDb as any, projectId)
+        applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
+        applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
+        applyJavaCrossReactorRefusal(rawDb as any, projectId)
+        applyJavaOverrideDeclaringTypeRebind(rawDb as any, projectId)
+        applyJavaStaticReceiverRebind(rawDb as any, projectId)
+        applyJavaUntypedReceiverRefusal(rawDb as any, projectId)
+        applyJavaStaticCrossFileReceiverRebind(rawDb as any, projectId)
+        applyJavaFieldVsMethodRebind(rawDb as any, projectId)
+        applyJavaExternalDeclaration(rawDb as any, projectId)
+      }
+    } catch (e: any) {
+      log.warn("bounded java guard passes failed", { error: e?.message })
     }
     // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
     // this file records: a resolver wired to one index path is a correct answer nobody reaches.

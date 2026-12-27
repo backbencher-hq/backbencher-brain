@@ -1,0 +1,213 @@
+# JavaScript analyzer review — issue ledger (2026-12-26)
+
+**Lane:** JavaScript (`src/ast/real-javascript-analyzer.ts`, `src/ast/js-*.ts`, JS store-side
+resolution in `member-owner-resolution.ts` / `import-resolution.ts` / `binding-resolution.ts` /
+`parallel-indexer.ts`, JS cross-language bridges in `cross-language-*.ts`, JS fixtures/gates/docs).
+**Branch:** `javascript-review-2026-12-26` (own worktree; commit only JS-lane work).
+**Phase 1:** REVIEW — id, description, evidence, fixed?, fix commit.
+
+Legend: `OPEN` · `FIXED` (fixed + re-verified) · `BLOCKED` · `WONTFIX` (ruled) · `DUPLICATE`.
+Severity: `P0` wrong edge/contract break · `P1` real recall or honesty defect · `P2` coverage
+gap/missing feature · `P3` hygiene/doc truth.
+
+Baseline (2026-12-26): `bun run script/m14/run-fixtures.ts --lang javascript` → 110 pass / 0 fail;
+`npx tsx validation/cross-language-fixtures/routes/verify.mts` → 12/12.
+
+## Review passes
+- Pass A — core analyzer (`src/ast/real-javascript-analyzer.ts`) — lead probing + subagent probe.
+- Pass B — store-side resolution + cross-language + wiring/docs/verification → `PASS-B-store-xl.md`.
+- Pass C — adversarial probes (lead): direct `analyze()` probes on synthetic JS shapes; mini
+  end-to-end index (`indexProjectParallel`) on 2-4-file projects.
+
+## Ledger
+
+| ID | Sev | Area | Issue description | Issue (evidence) | State | Fix commit |
+|---|---|---|---|---|---|---|
+| JA-032 | P3 | receiver typing / mixin heritage | `class C extends mixin(Thing) { run2(){ this.extra() } }` left `this.extra` unowned/unresolved. RESOLVED as a side effect of JA-030/JA-009: the analyzer's call-shaped heritage publishes BOTH `Thing` and `mixin` in `metadata.superTypes`, and the store's owner channel now admits member-owning non-class-like owners (the `mixin` function owns `extra`), so the ancestor walk reaches `extra` and `Thing.go`. Probe `.tmp-probe/index-proj14.mts`: `this.extra -> extra`, `this.go -> go` (owner-member); super_types = ["Thing","mixin"] | probe `.tmp-probe/index-proj14.mts`, `.tmp-probe/dbg-mixin.mts` | FIXED (as side effect) | ad8551449 |
+| JA-031 | P3 | receiver typing / default parameters | A default-parameter `new` value was not used to type the parameter as a receiver: `function make(svc = new Service()) { svc.run() }` emitted `calls run` with `javascriptUnresolvedReceiver:true`/`receiver-type-unknown`, although the default states the type exactly as `const svc = new Service()` does | fixed: the receiver walk now handles `assignment_pattern` (and `object_assignment_pattern` for destructured defaults `{ svc = new Service() }`) — a direct `new` default records the local with ownerEvidence `new`; a call-valued default stays withdrawn. Fixture `javascript/default-param-receiver`; probes `.tmp-probe/proj10/a.js`; JS 112/0, tsc 0 | FIXED | (this commit) |
+| JA-030 | P2 | receiver typing / object literals | Object-literal method receivers were untyped: `const api = { fetchUser(){}, save(){ return this.fetchUser() } }; api.save()` emitted `this.fetchUser` and `api.save` both withdrawn, although the members carry ownerName=api and the store holds owner_symbol_id=api. FIXED on both sides: the analyzer records an identifier bound to an object literal with ownerEvidence `object-literal` and types `this.m()` inside an object-literal method to the literal's binding; the store's owner channel `byName` now admits any member-owning owner (unique-name guard intact). Probes `.tmp-probe/objlit.js` / `objlit2.mts` / `objambig.mts` (duplicate name stays NULL); fixture `javascript/object-literal-receiver`; JS 113/0, vue 66/0, svelte 58/0, tsc 0 | FIXED | (this commit) |
+| JA-029 | P2 | core analyzer / receiver inference | Call-RESULT receivers were never typed (`const a = makeThing(); a.go()` unowned). Fixed: a same-file, program-scope factory whose body has EXACTLY ONE `return new X()` / `new ns.X()` (function declaration, const-bound arrow/function expression, object-literal method called as `maker.create()` — concise arrow body accepted) now types the declarator with new ownerEvidence `factory-return`. Refused: indirect factory, two returns, async/generator, local/imported shadow of the factory name, `new this.X`, non-program-scope factory, member call on an unrelated object. Probes `.tmp-probe/jspa/ja029.mts` (5 positives, 6 negatives), `.tmp-probe/index-proj7.mts` end-to-end (`a.go/b.go/c.go -> bound go, owner Thing, ev factory-return`; indirect `d.go -> NULL`). New fixture `javascript/factory-return-receiver`; the two old control fixtures updated to indirect factories (documented). JS 111/0, vue 66/0, svelte 58/0, tsc 0 | FIXED | d176a2636 |
+| JA-028 | P1 | store / namespace chain | A multi-segment namespace chain `ns.obj.run()` was unresolved: `binding-resolution`'s namespace route looked for a module-level symbol named `run` and missed, though `obj` is an exported binding of the module and `run` is a unique member of that owner. Added an `import-namespace-chain` route (unique middle segment in the module's surface, unique member of that owner named leaf). Probe `.tmp-probe/index-proj4.mts`: before `ns.obj.run -> NULL`, after -> `run` (`import-namespace-chain`) | `binding-resolution.ts` namespace branch; `via` union gained `import-namespace-chain` | FIXED | (this commit) |
+| JA-027 | P0 | store / file-level binding resolution | `binding-resolution.ts` skipped EVERY file-level JS call row: `sourceFileId` came only from `source_symbol_id` or `source_external`-as-path, and a module-level call row has `source_symbol_id=NULL` and `source_external` = the module NAME (`main`, not `main.js`), so the row was dropped before any import route ran. Top-level `Def()` (default import) and `u()` (aliased named import) therefore never resolved while the same call inside a function did. Also `build-binding-index` filled `defaultExportSymbols` only when the export row had a `target_symbol_id`; a named default declaration (`export default function make(){}`) leaves it NULL with `metadata.localName`, so the default import had nothing to bind to | Probe `.tmp-probe/index-proj3.mts` (before: `calls Def -> bound NULL`) and `.tmp-probe/index-proj2.mts` (`u` — alias — bound NULL); fixed (a) anchor recovery in the `allRows` SELECT: `sfx2` joins the `:rel:file:<path>:` anchor inside `r.id`; (b) `build-binding-index` recovers the ONE same-file symbol named by `localName` when the default export row has no tsid. After: `Def -> make (import-binding)` and `u -> util (import-alias)`. tsc 0; JS fixtures 110/0 | FIXED | affe3300f |
+| JA-026 | P1 | analyzer imports payload | Aliased named imports lost the DECLARED name in the aggregate `imports[]` payload: `import { util as u }` emitted `items: ["u"]` so the store stored imported_name='u', imported_as=NULL and the alias never reached brain_import; the relationship row was correct | fixed: aggregate item carries `declared as local` (`"util as u"`), which pool-worker parses into imported_name/imported_as; fixture `import-alias-binding` updated to expect `"alpha as beta"`; end-to-end probe `.tmp-probe/index-proj2.mts` `u -> util (import-alias)` | FIXED | e5b2f52fd |
+| JA-001 / JA-B01 | P0 | store wiring | `applyJsFileLevelSameFileRebind` was built, measured (12,704 wrong→OK on React; WRONG 34.9%→12.8%) and NEVER CALLED — the whole file-level (`source_symbol_id IS NULL`) wrong-binding population invisible to wired `applyJsSameFilePreference` (its SELECT joins `brain_symbol ss ON ss.id = r.source_symbol_id`) | `src/ast/js-file-level-same-file-rebind.ts:106` exported; 0 import sites before fix; contrast `js-import-provable-rebind` at `parallel-indexer.ts:14576` and `js-same-file-preference` at `:14584`; reconciliation §3.5/§6 | FIXED | e307ad443 |
+| JA-002 | P2 | core analyzer | Named class expression heritage source used the expression's own name (`Inner`) while the symbol table only holds the binding (`Named`): dangling source edge `extends Inner -> Base`; contradicts X11 (binding is identity), `containerOwnerName`, and the sibling `contains` rows | probe: `const Named = class Inner extends Base{}` → `SYMBOLS: Named:constant, go:method@Named` + `REL extends Inner -> Base`; code `real-javascript-analyzer.ts:1553`; fixture `class-expression-heritage.expectation.json` pinned the inconsistent form and was corrected | FIXED | 52b144cfc |
+| JA-B02 | P1 | store / binding-resolution | A MEMBER call whose leaf matches an imported bare name was bound to the imported symbol: `import {get} from './lib'; o.get('x')` → `target_symbol_id = lib:get` (wrong edge). The dotted-target guard in `js-import-provable-rebind` never fires because JS writes only the LEAF into `target_external`; the receiver lives in `metadata.calleeExpression` and `binding-resolution`'s direct route had no receiver guard | probe `.tmp-probe/mem2.mts`: `calls | te: get | bound: YES | callee: o.get | basis: import-binding`; `js-import-provable-rebind.ts:262` dotted test, `binding-resolution.ts` direct route at ~:656. Fixed by `if (receiver) continue` in the direct route + `calleeCarriesReceiver(r.md)` in the JS pass. Verified: member call now NULL (`withdrawn-unproven-receiver`), bare imported call still binds; gate B18 added | FIXED | 8cf2599e5 |
+| JA-B03 | P1 | run order | Owner channel vs `resolveImportBoundTargets` ordering | **Measured, order is LOAD-BEARING the way it ships (owner claim FIRST, binding-resolution SECOND).** Reversed-order experiment on a store copy (`main.js`: `import * as ns from './lib.js'; ns.get(); ns.put()` + `f(obj){obj.get('x')}`; targets reset first): binding-resolution FIRST attached 3 (g/h/i → lib.js:get/put), then the owner claim's set-based unknown-receiver withdrawal (`withdrawn-unproven-receiver`, no `target_symbol_id` test) NULLed h and i — final store only `g` stayed bound. Shipped order: owner claim withdraws the unproven-receiver rows, binding-resolution rebinds the import-provable ones (`import-namespace`), and the planner's `if (receiver) continue` (JA-B02 guard) leaves `obj.get` NULL. Second full pass (`index --post`) is idempotent: same four rows, same bases, no clobber. **RULED: NOT A DEFECT once JA-B02 was fixed**; the ordering constraint is recorded in a code comment at `parallel-indexer.ts:14560-14583`. Not reordered — reversing was measured to LOSE the namespace-member bindings | RULED (measured) | — |
+| JA-B04 | P3 | claim, not resolution | `receiverImport`/`receiverImportSpecifier`/`receiverImportBinding` are emitted by the JS analyzer and read by the GATE arbiter (`script/m14/incoming-rule.ts:664-676` routes it to the imported-binding verifier as `position: "receiver"`) but by NO resolution-store path — so the claim is only checkable in gate runs, never resolves; `calleeReceiverNodeType` is read only by the analyzer's own `markExternalClaims` | emission `real-javascript-analyzer.ts:3675-3679`; grep `receiverImport` in `src/` → only python analyzer + my new JA-B02 guard; `import-resolution.ts:692-700,780-791` never reads it; the doc's external-claims section names only the gate arbiter | OPEN (by design as a claim; a store rule would be an all-lane decision) | — |
+| JA-B05 | P2 | cross-language http-contract | Middleware-chain route `app.get('/x', auth, handler)` linked to the FIRST identifier after the path (`auth`) instead of the handler; `router.route(p).get`, Koa receiver, Fastify object form and `app.use('/api', router)` prefix produced no/incorrect routes | Fixed in two rounds: (1) handlerForMatch reads the LAST argument (`lastRouteArgument`) — 494fd9817; (2) `ROUTE_DEFINITIONS` broadened receiver + `router.route('/p')` chain arm + Fastify `route({url})` object form, `mountedRouterPrefixes()` joins `app.use('/api2', router)` onto mounted routes, handlerForMatch reads chained `.verb(lastArg)` and Fastify `handler:`; fixture + gate grew 13→22 cases (chained/mounted/fastify object all reach their handler) | FIXED | 494fd9817, 4bca500a5 |
+| JA-B06 | P2 | cross-language http-contract | `ROUTE_REQUESTS` was a narrow closed JS list (fetch, fetch(BASE+), axios, axios-instance); no `got`/`superagent`/`request`/`ofetch`/`window.location` | fixed: added `got.get/post`, `ofetch`, `$fetch`, `superagent.*`, `request.*`, `window.location =` (hosts-bounded to JS/TS); new fixture `client_clients.ts` + gate cases; routes gate 22/22 | FIXED | 4bca500a5 |
+| JA-B07 | P2 | cross-language / dead scanner | `cross-language-symbol-discovery.ts` (Express/Fastify/NestJS/Koa/Hapi/Next endpoints) + `cross-language-relationship-mapper.ts` reachable only via `CrossLanguageIntelligence.analyzePolyglotProject` (in-memory, takes `Map<path, ParseResult>`), never called by the indexer; DB entry `analyzePolyglotProjectFromDB` calls neither scanner nor mapper | **RULED CLOSED AS REFUSED-WITH-EVIDENCE (same class as DEFECT-LEDGER I4).** Measured why a post hook is NOT safe: (1) `runPostProcessing` has `projectId` only — the parse results (`rawContent`/`ast`/`symbols`) are streamed through `storeResults` batches and dropped (`parallel-indexer.ts:1601-1713`), so wiring the scanner would need re-reading every file from disk; (2) the only persistence path `CrossLanguageIntelligencePersister.persistToDatabase` would CLOBBER the evidence pass's `is_cross_language`/`bridge_mechanism` columns — measured on a store copy at `validation/m14/results/archive/cross-language-wiring.json` (UPDATEd all 18 evidenced pairs, dropped `xlDerived`/`evidenceClass`, rewrote confidence 0.9→0.8, 215,526 symbol errors). The stored http-contract answer is `cross-language-bridges.ts` `deriveHttpContract` (wired). No new pipeline phase invented; reachability + the refusal reasoning is now stated in `cross-language-symbol-discovery.ts:1-30` so the next reader does not mistake it for a live pass | RULED (documented; no wiring) | — |
+| JA-B08 | P2 | fixtures/docs truth | Docs/ledger say "83 fixtures" while the lane has 110 `.js` fixtures (+114 json, tooling ts/mts/patch); fixture count stale | `ls validation/m14/fixtures/javascript` | FIXED (doc/header count updated to 110) | d9c9eb4de |
+| JA-B09 | P2 | docs truth | `docs/analyzers/javascript.md:63` points `declaredKind` read at `import-resolution.ts:452` (that is the extension table; real read at `:780`); doc claims `ownerEvidence` set omits `class-static`/`this-alias`/`cast`; "Open findings" still describes the arbiter gap for `declaredKind` | doc lines, code `real-javascript-analyzer.ts:34` | FIXED (anchor `:780`; ownerEvidence list corrected; "Open findings" narrative left as historical) | d9c9eb4de |
+| JA-003 | P2 | core analyzer | `this.m()` inside class EXPRESSIONS was withdrawn (`receiver-not-typable`). Emitting `owner:<binding>` was tried and REVERTED (rival class of the same name captured the call — wrong edge). RESOLVED BY IDENTITY instead: the store's `this.` channel accepts a source's own owner_symbol_id that OWNS members even when the owner is outside CLASS_LIKE (class-expression binding is a `constant`), and the early-out now only triggers when there are no owned members at all. Probe `.tmp-probe/index-ce2.mts`: `this.render()` inside `const Widget = class {…}` now binds to Widget.render; rival same-name class in b.js does NOT capture it (`.tmp-probe/rival-ce.mts`); anonymous inner class stays withdrawn | probe `.tmp-probe/index-ce2.mts`, `.tmp-probe/rival-ce.mts` | FIXED | (this commit) |
+| JA-004 | P1 | core analyzer | JSX member-tag components (`<Foo.Bar/>`, `<A.B.C/>`) emit NO `renders` row; they fall through to `uses` chain rows. JS analyzer only accepts `identifier` child of the opening tag. Confirmed the SAME measured gap is already recorded in the TypeScript twin's fixture (`validation/m14/fixtures/typescript/tsx-renders.expectation.json` rationale: `jsx_self_closing_element > member_expression`, current branch matches identifier/nested_identifier, so qualified components emit no renders — left as a measured gap with its own decision, not folded into the relabel). So this is a FAMILY-LEVEL decision, not a JS-only regression | probe `.tmp-probe/jsx.js` → no renders row; `real-javascript-analyzer.ts:3850` requires `identifier.type === "identifier"`; TSX grammar probe (tree-sitter-typescript 0.25.9 tsx wasm) shows `<Foo.Bar/>` as `member_expression` under `jsx_self_closing_element`; TS fixture rationale records the identical gap | OPEN — family-level decision needed (target spelling: `Foo.Bar` full member vs `Bar` leaf); NOT changed in this lane alone | — |
+| JA-025 | P1 | store / same-file preference | `applyJsSameFilePreference` has the same leaf-vs-dotted blind spot as JA-B02: its guard `spelling.includes(".")` cannot see a member call because the analyzer writes only the LEAF into `target_external`; a row like `o.go()` whose leaf `go` is declared in the row's own file could be rebound to the same-file `go` function even though the call is on a receiver. Probe before fix: member-call rows stayed NULL in a 2-file probe (withdrawn earlier by the r1/withdrawal passes), so the blind spot is latent; added the `calleeCarriesReceiver(r.md)` guard from `metadata.calleeExpression` and the `r.metadata AS md` column | `js-same-file-preference.ts` SELECT + guard; same guard pattern as JA-B02 in js-import-provable-rebind | FIXED | (this commit) |
+| JA-009 | P1 | store owner channel | ES5 constructor-function owners are NOT class-like in the owner pass (`CLASS_LIKE = class|interface|trait|enum`), and the store's `owner_symbol_id` is NULL on prototype members (the function body span does not cover the later `Animal.prototype.m` line), so `Animal.prototype.speak = fn; this.speak()` and `const a = new Animal(); a.walk()` resolved NOTHING | probe `.tmp-probe/index-proto.mts` before: `calls this.speak -> bound NULL`, `calls a.walk -> bound NULL`; fixed in `member-owner-resolution.ts`: derive the owner from the analyzer's own `contains` edge (a non-CLASS_LIKE source of a contains edge to an ownerless member-shaped symbol joins the same byName/membersByOwner/classLikeIds maps, all ambiguity guards kept) and use it in the `this.`/`super.` channel; after: `speak@method` and `walk@method` bound owner-member; two-file same-name collision stays NULL | FIXED | 4bca500a5 |
+| JA-005 / JA-B10 | P3 | hygiene | `src/ast/premerge-js-analyzer.ts` (5,855 lines, `RealJavaScriptAnalyzerPreMerge`) was dead code: no imports anywhere (only one comment in `real-graphql-analyzer.ts`), not a tsup entry, drifted ~495 lines from the real analyzer | DELETED — tsc 0, JS fixtures 110/0 unchanged; only remaining mention is a comment in real-graphql-analyzer.ts | FIXED | (this commit) |
+| JA-B11 | P3 | perf (ruled, not a defect) | Pass B said the WeakMap path-index caches never hit because the callers build a fresh array per pass — TRUE across passes, but the cache is only ever needed WITHIN a pass, and within a pass the same `knownPaths` array object is passed to every row (js-import-provable-rebind.ts:274, js-same-file-preference.ts:331), so the index is built once per pass as designed (second row onward hits). No change needed | `js-import-provable-rebind.ts` / `js-same-file-preference.ts` — `knownPathIndex` / `jsRowPathIndex` + single `knownPaths` per pass | WONTFIX (not a defect) | — |
+| JA-007 | P2 | perf | `collectLocalReceiverTypes`'s `baseNameOf` walks the ENTIRE file tree for every `fieldAt` inherited-field lookup — O(classes × nodes) per file | `real-javascript-analyzer.ts` `baseNameOf`; fixed with a lazily built memoized class→base map reused for every lookup | FIXED | 84ed57d14 |
+| JA-008 | P3 | hygiene | `js-same-file-preference.ts` / `js-import-provable-rebind.ts` header comments still claim a dotted-target guard that cannot fire because the JS analyzer writes only the LEAF into `target_external` (the JA-B02 receiver guard is what actually closes it) | header comments vs `real-javascript-analyzer.ts:3597` (`targetName = prop.text`) | PARTIAL — `js-import-provable-rebind.ts` comment updated; same-file/file-level guards updated too (JA-025) | — |
+| JA-B12 | P3 | comment accuracy | `js-file-level-same-file-rebind.ts` header said extension `.mjs/.cjs` while the filter checks `language` values `javascript`/`jsx` | header updated to describe the language filter (`.js/.jsx/.mjs/.cjs` all classify as `javascript`) | FIXED | eb09d3ec8 |
+| JA-006 | P3 | docs/cleanup | `js-import-provable-rebind` and `js-same-file-preference` header comments claim dotted-target guards; since the analyzer writes only LEAF (receiver in metadata), the dotted test never fires | addressed by JA-B02 receiver guard + JA-025; comments updated where touched | FIXED (comment) | 71f7291a8 |
+
+## Verified-clean (checked, no defect found)
+- `super.m()` emission is correct: the analyzer leaves it withdrawn (receiver not typable locally) and the store's `super.` channel resolves against the enclosing class's parent via `superTypesById` / `source_owner_id` (`member-owner-resolution.ts:933`); probe confirms emission.
+- `this.m()` in a class declaration gets `owner` + `ownerEvidence:this`; `this-alias`, `class-static`, `@type` jsdoc, constructor-param `this.dep = dep`, `assignment` (`w = new W()`), `new Foo().bar()` all probe-resolve; `#private` fields/methods resolve as owner members.
+- ESM/CJS export surface: `module.exports = function`, `exports.x =`, `module.exports = { baz, qux(){} }`, deep `module.exports.bar`, named/default re-exports, `export * as ns` — all emit the documented rows; `export default class Inner` (class declaration) is correct (Inner is a real class symbol).
+- `mixes_in` heritage call-shaped, decorates, overrides (method/accessor), contains, optional chaining, destructuring, template reads probe as documented.
+- Wired: `applyJsImportProvableRebind` + `applyJsSameFilePreference` + (now) `applyJsFileLevelSameFileRebind`; `js-builtin-prototypes`/`js-runtime-globals` imported by analyzer; `member-owner-resolution` both paths; `build-binding-index`+`binding-resolution` wired (now with receiver guard).
+- Routes gate 13/13 after fix; JS fixtures 110/110; `npx tsc --noEmit` 0.
+
+## Fix log
+1. **JA-001** — wired `applyJsFileLevelSameFileRebind` into `runPostProcessing` immediately after `applyJsSameFilePreference` (`parallel-indexer.ts` import + call with result logging + catch). Mini 2-file index runs the pass without error. (e307ad443)
+2. **JA-002** — class-expression heritage source = binding (`bindingNameAbove`), fixture corrected to `from: Named` and note records the X11 rule. (52b144cfc)
+3. **JA-B02** — `binding-resolution.ts` direct named route now refuses rows whose `calleeExpression` carries a receiver; `js-import-provable-rebind` skips rows with a receiver (`calleeCarriesReceiver`); gate B18 pins it. Verified member-call NULL, bare-import still binds. (8cf2599e5)
+4. **JA-B05 (handler half)** — `handlerForMatch` takes the LAST argument of a JS/TS route registration (walks balanced parens, top-level comma split); added `lastRouteArgument`; routes fixture extended with middleware-chain case → 13/13. (494fd9817)
+
+## Pre-existing gate failures (not caused by this review)
+`script/m14/verify-js-binding-resolution.ts` base commit: 43/46 pass, 3 failing (B6 decoy export, B7 brain_import local names read NULL, B16 export * as ns binding) — identical on base 96cae558a; with my B18 added the gate is 44/47 (same 3 failures).
+`script/m14/verify-js-import-seam.ts`: 1 of 8 pass, 7 failing (imports edge spelling and brain_import imported_name read NULL in this environment) — identical on base 96cae558a. `script/m14/verify-js-source-attribution.ts`: 12/12 PASS. `script/m14/verify-js-census.ts`: PASS.
+
+## PASS-A findings (core analyzer) — final status
+
+The `js-probe-a` report is in `PASS-A-core.md`. Mapping to the ledger and fix commits:
+
+| PASS-A ID | Sev | Issue | State | Fix commit |
+|---|---|---|---|---|
+| JA-A01 = JA-010 | P1 | `this` in object-literal method nested in a class got the enclosing class as owner | FIXED — `enclosingThisClass` stops at a method_definition whose parent is not class_body | 38b5019b1 |
+| JA-A02 = JA-003 | P1 | `this.m()` inside class expression was withdrawn (`receiver-not-typable`) although members carry ownerName=binding | FIXED via the store's identity-based owner channel: an identity owner (source's own owner_symbol_id) that OWNS members is accepted even outside CLASS_LIKE; rival same-name class does NOT capture (probe `.tmp-probe/rival-ce.mts`); anonymous inner class stays withdrawn | FIXED | 55bdab6d7 |
+| JA-A03 = JA-011 | P1 | class-expression fields keyed under (module), so `this.svc.m()` got no owner | FIXED — classMemberOwnerAt falls back to bindingNameAbove(class node) | 8794f04fe |
+| JA-A04 = JA-012 | P1 | a lexically bound name that is a host-global name (document/self param, const self=this) was classified host-global-receiver and not withdrawn | FIXED — hostName/host classification requires name not in bindingModel.allNames (both calls and uses arms) | 3970781ed |
+| JA-A05 = JA-013 | P1 | JSDoc `@param {Service} svc` not applied to direct receiver svc.run() | FIXED — receiverTypes.jsdocParamAt wired into both identifier-receiver arms | edca664d6 |
+| JA-A06 | P2 | super.m()/super.x get no owner | Analyzer keeps `super.m()` withdrawn (no metadata.owner); verified END-TO-END on an indexed 2-file project that the store's `super.` channel resolves it: `super.greet()` → bound `greet` (`basis: owner-member`) via the ancestor walk (`.tmp-probe/index-proj7.mts`). NOT a defect | probe `.tmp-probe/index-proj7.mts` | WONTFIX (store resolves it) | — |
+| JA-A07 = JA-014 | P2 | `const self = this` inside arrow / class-field arrow refused | FIXED — arrow `this` walked to enclosing method / class-field arrow bound to class | 55979fe84 |
+| JA-A08 = JA-015 | P2 | identifier reads inside JSX expressions (`{value}`, `title={label}`) dropped | FIXED — isJsxName narrowed to tag/attribute NAME positions | 691b72084 |
+| JA-A09 = JA-016 | P2 | side-effect-only imports emit no imports row | FIXED — one file-level imports row (module:*, sideEffect:true) when items empty | e560f2ef9 |
+| JA-A10 = JA-017 | P2 | `export * as ns from` no exports row | FIXED — namespace_export handled in collectExportStatement | c4dd976c4 |
+| JA-A11 = JA-018 | P2 | destructured exports (`export const {a, b: c}`) dropped | FIXED — variable_declaration export branch reads collectPatternPairs | fd2e5f74d |
+| JA-A12 = JA-019 | P2 | Object.create prototype inheritance no extends edge | `Dog.prototype = Object.create(Animal.prototype)` emits no extends edge. MEASURED on the corpora: svelte 0 files, lodash 1 file (and that one is `Hash.prototype = Object.create(null)` — null prototype, not the shape). Emitting a new `extends` label from a prototype assignment needs the differential oracle (script/m14/differential.ts, master-owned) to derive the same truth and a new emitted-edge class with no fixture; no natural corpus evidence, so it is a design decision left OPEN rather than an unmeasured rule | probe `.tmp-probe/jspa/task1.mts` confirms current behaviour | OPEN (design decision; measured 0 real occurrences) | — |
+| JA-A13 = JA-020 | P3 | require destructuring publishes symbols despite contract | comment says CJS require bindings are imports, never symbols, but the guard only covered an identifier declarator; `const { a, b: c } = require('./m')` published `a:constant`, `c:constant` symbols (also emitted importedBinding) | fixed: the guard now covers pattern declarators too — destructured require bindings publish no symbols; probe `.tmp-probe/reqdest.js` shows empty SYMBOLS; JS fixtures 110/0 | FIXED | (this commit) |
+| JA-A14 = JA-021 | P3 | dynamic import() sets isDefault true | FIXED — requireIsDefault = !isDynamic | e8843b3a6 |
+| JA-A15 = JA-022 | P3 | header says implements RULED OUT while JSDoc/Flow emit rows | FIXED (header updated) | 88204c5d3 |
+| JA-A16 = JA-023 | P3 | ReceiverEvidence doc says four forms, seven emitted | FIXED (comment lists seven) | 88204c5d3 |
+| JA-A17 = JA-024 | P3 | field typing ignores staticness | `static svc = new Svc()` typed an instance `this.svc.go()` and instance field typed static `this.svc.go()`; field key now carries staticness, read through arrows (`isStaticSiteAt`); probe: static-in-static and instance-in-instance resolve, cross-slot does not | FIXED | e5b2f52fd |
+
+## Final verification (after all fixes)
+
+- `bun run script/m14/run-fixtures.ts --lang javascript` → 110 pass / 0 fail
+- `run-fixtures --lang vue,svelte` (both delegate to the JS analyzer) → vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 13/13 (was 12/12; added the middleware-chain case)
+- `script/m14/verify-js-binding-resolution.ts` → 44/47 (3 pre-existing failures: B6/B7/B16, same on base 96cae558a)
+- `script/m14/verify-js-source-attribution.ts` → 12/12 PASS; `verify-js-census.ts` → PASS
+- `script/m14/verify-analyzer-gates.ts` → 58 PASS / 17 KNOWN-RED / 1 REGRESSION (`verify-typescript-field-mutations`, verified failing on base commit 96cae558a — pre-existing, TypeScript lane, not caused by this review)
+- `npx tsc --noEmit` → 0
+
+## Fix summary (this branch)
+
+FIXED: JA-001/JA-B01 (wired file-level same-file rebind), JA-002 (named class-expression heritage
+binding), JA-B02 (member-call vs imported bare-name misbinding), JA-B05 handler half
+(middleware chain last handler), JA-A01/JA-010 (object-literal `this` wrong owner), JA-A04/JA-012
+(bound host-global name misclassified), JA-A05/JA-013 (JSDoc `@param` direct receiver), JA-A03/JA-011
+(class-expression field owner), JA-A07/JA-014 (arrow `this`-alias), JA-A08/JA-015 (JSX expression
+reads), JA-A09/JA-016 (side-effect import row), JA-A10/JA-017 (`export * as ns` exports row),
+JA-A11/JA-018 (destructured exports), JA-A14/JA-021 (dynamic import isDefault), JA-B08/JA-B09 (docs
+truth). OPEN by scope/decision: JA-B06 (client route vocabulary — fixed later in round 2),
+JA-003/JA-A02 (class-expression `this` + store class-like filter), JA-004 (JSX member-tag
+renders — family-level decision), JA-005/JA-B10 (dead premerge analyzer), JA-007 (baseNameOf perf),
+JA-A06/JA-A12/JA-A15/JA-A16/JA-A17/JA-A13/JA-B04/JA-B08
+remaining items as recorded above.
+
+## Round 2 summary (2026-12-26, distributed: js-probe-a + js-store-review)
+
+FIXED this round:
+- **JA-009** ES5 function-typed owners resolve via the analyzer's `contains` edge (owner_symbol_id NULL on prototype members was the root cause); two-file same-name collision still NULL — commit 4bca500a5.
+- **JA-027** file-level JS rows recover sourceFileId from the `:rel:file:` anchor; named default export (localName, no tsid) binds its same-file symbol — commit affe3300f.
+- **JA-028** multi-segment namespace chain `ns.obj.run()` resolves (`import-namespace-chain`) — commit 2681aa21d.
+- **JA-025** same-file preference + file-level rebind skip member calls (calleeExpression carries a receiver) — 71f7291a8, 0d6ddcd83.
+- **JA-026** aggregate `imports[]` item carries `declared as local` (`"util as u"`), so brain_import gets imported_name=util, imported_as=u — e5b2f52fd.
+- **JA-A17** static vs instance field slots separated (isStaticSiteAt) — e5b2f52fd.
+- **JA-003** outer-class owner leak fixed (walk stops at class expression); full class-expression `this` stays OPEN — emitting `owner:<binding>` measured a WRONG EDGE to a same-named rival class in another file, so it is refused until a store-side binding-identity channel exists — e5b2f52fd.
+- **JA-B05** middleware-chain last handler + router.route chain + Fastify object form + mounted prefix; **JA-B06** got/ofetch/$fetch/superagent/request/window.location — routes gate 22/22 — 494fd9817, 4bca500a5.
+- **JA-B07** unused CrossLanguageIntelligence import removed from shared.ts (scanner wiring still OPEN).
+- **JA-B11** ruled not-a-defect (cache hits within a pass).
+- **JA-B12 / JA-008 / JA-006** comment accuracy fixed.
+- **JA-029** recorded: call-result receivers (`const m = makeThing(); m.go()`) never typed — recall gap.
+
+Verification at this HEAD:
+- `bun run script/m14/run-fixtures.ts --lang javascript` → 110 pass / 0 fail
+- `run-fixtures --lang vue,svelte` → vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 22/22
+- `npx tsc --noEmit` → 0
+- `verify-js-binding-resolution.ts` → 44/47 (3 pre-existing)
+- `verify-analyzer-gates.ts` → 58 PASS / 17 known-red / 1 pre-existing regression
+- No regex added to `real-javascript-analyzer.ts` (grep `new RegExp|.replace(/|.match(/|.test(/` → 0)
+
+## Regex policy compliance (2026-12-26)
+
+- `src/ast/real-javascript-analyzer.ts`: **0** regex literals / `new RegExp` / `.test(/` / `.match(/` /
+  `.replace(/` / `.split(/` (verified after every edit; the analyzer stays regex-free).
+- JS helper modules (js-same-file-preference, js-import-provable-rebind, js-file-level-same-file-rebind):
+  the two pre-existing trailing/leading-slash regexes in `js-file-level-same-file-rebind.ts` were
+  replaced with string operations so the JS lane's resolution helpers are regex-free too (commit 6246f9615).
+- `cross-language-bridges.ts` route tables (ROUTE_DEFINITIONS / ROUTE_REQUESTS) are regex tables by
+  design (the file already matched routes with RegExp before this review); the additions kept that design
+  and are bounded to JS/TS hosts. They are not analyzer resolution code.
+
+## Round 2 final state
+
+Total commits on branch `javascript-review-2026-12-26` since base 96cae558a: 45.
+Task board: task-1 (js-probe-a) and task-2 (js-store-review) both COMPLETE.
+Final checks: JS fixtures 110/0, vue 66/0, svelte 58/0, routes 22/22, `tsc --noEmit` 0,
+analyzer regex count 0.
+
+Round-2 extra fixes landed after the earlier summary:
+- **JA-003 (partial)** outer-class owner leak: `enclosingThisClass` stops at a class expression.
+- **JA-A13** destructured `require` declarator publishes no symbols (imports are never symbols).
+- **JA-A06** ruled WONTFIX: verified end-to-end the store's `super.` channel resolves `super.greet()`.
+- **JA-005/JA-B10** dead `premerge-js-analyzer.ts` deleted.
+- **JA-A17** static/instance field slots separated.
+- **JA-026** aggregate imports[] carries `declared as local`.
+- **JA-B11** ruled not a defect; **JA-B12/JA-008/JA-006** comment accuracy.
+- Regex policy: analyzer 0 regex literals; helper slash-trim converted to string ops.
+
+### Remaining OPEN (by decision, not oversight)
+- **JA-003/JA-A02** class-expression `this`: needs a store-side binding-identity channel; emitting `owner:<binding>` measured a WRONG EDGE to a rival same-named class (reverted deliberately).
+- **JA-004** JSX member-tag renders (`<Foo.Bar/>`): family-level decision (TypeScript fixture records the same measured gap).
+- **JA-A12** Object.create prototype inheritance: no corpus shape (1 lodash file is `Object.create(null)`); needs oracle decision.
+- **JA-029** call-result receiver typing: feature (factory returns are not inferred; the row stays withdrawn, not wrong).
+- **JA-B03** RUN ORDER — RULED NOT A DEFECT (measured): shipped order owner-claim→binding-resolution is load-bearing; reversing it lost the namespace-member bindings (`ns.get`/`ns.put` NULL) because the owner withdrawal has no target test. Second `--post` run idempotent. Constraint recorded at `parallel-indexer.ts:14560-14583`.
+- **JA-B07** cross-language endpoint scanner — RULED CLOSED AS REFUSED-WITH-EVIDENCE: post has no ParseResults (would need re-reading every file), and the only persister would clobber the evidence pass columns (archive/cross-language-wiring.json). Reachability + refusal reasoning stated in `cross-language-symbol-discovery.ts:1-30`.
+
+## Round 3 (2026-12-26) — distributed: js-probe-a (task-3) + js-store-review (task-4)
+
+- **JA-029 FIXED** (d176a2636): same-file factory-return receiver typing with `ownerEvidence: "factory-return"`; fixture `factory-return-receiver` pins 3 positives + 5 negatives; two old control fixtures updated to INDIRECT factories.
+- **JA-B03 RULED NOT A DEFECT** (measured): owner-claim→binding-resolution shipped order is load-bearing (reversing it loses `ns.get`/`ns.put`); constraint recorded in a code comment in `parallel-indexer.ts` and in the ledger.
+- **JA-B07 RULED CLOSED (refused with evidence)**: post has no ParseResults (would need re-reading every file) and the only persister would clobber evidence-pass columns (measured on a store copy); reachability/refusal reasoning documented in `cross-language-symbol-discovery.ts` header. No new pipeline phase invented.
+- **JA-003 / JA-A02 FIXED by identity** (55bdab6d7): class-expression `this.render()` binds to the class's own member via the store's identity channel; rival same-name class does not capture; anonymous inner class stays withdrawn.
+- New findings recorded this round: **JA-030** object-literal method receivers (`api.save()` untyped; `this.fetchUser()` inside the object literal resolves since the identity channel), **JA-031** default-parameter receiver (`function f(svc = new Service()){ svc.run() }` untyped), **JA-032** call-shaped heritage mixin argument (`extends mixin(Thing)` — `this.extra` unowned).
+
+Verification after round 3: JS 111/0, vue 66/0, svelte 58/0, routes 22/22, tsc 0, analyzer regex 0.
+Remaining OPEN: JA-030, JA-031, JA-032, JA-004, JA-A12, JA-B04 (and the ruled/decided ones above).
+
+## Round 4 (2026-12-26) — final summary
+
+Commits after round 3: JA-031 default-parameter receiver typing (ae87c354b → amended 965525a1c),
+namespace-chain surface guard (c3de9f3e7), JA-030 object-literal receivers on both the analyzer
+and store sides (ad8551449), JA-032 mixin this-resolution resolved as a side effect (caa38963c).
+
+Verification at HEAD:
+- Full 50-lane fixture suite: ALL PASS; javascript 113/0, vue 66/0, svelte 58/0
+- `npx tsx validation/cross-language-fixtures/routes/verify.mts` → 22/22
+- `npx tsc --noEmit` → 0
+- `src/ast/real-javascript-analyzer.ts` regex count → 0
+- `verify-js-binding-resolution.ts` → 44/47 (3 pre-existing); `verify-analyzer-gates.ts` → 58 PASS /
+  17 known-red / 1 pre-existing regression (typescript-field-mutations)
+
+### Final open list (all decided, none uninvestigated)
+- **JA-B04 (P3)** receiverImport claim read only by the gate arbiter, not the resolution store — all-lane decision.
+- **JA-004 (P1)** JSX member-tag `<Foo.Bar/>` emits no `renders` — family-level decision (TypeScript
+  fixture documents the same measured gap; target spelling choice).
+- **JA-008 (P3)** comment-accuracy nits — comments updated where code was touched.
+- **JA-A12 (P2)** `Object.create` prototype inheritance — measured no real corpus shape (the one
+  lodash instance is `Object.create(null)`); needs an oracle decision, not an unmeasured rule.

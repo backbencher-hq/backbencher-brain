@@ -43,21 +43,41 @@
  *   * JDK receivers (`System.out`) name no project type; they are already external.
  */
 
-/** Which build reactor a path belongs to. Duplicated from the import guard so this file stays
- *  self-contained, but the RULE is the same one: anything under `android/` is the android reactor. */
-function reactorOf(p: string): string {
-  return p.startsWith("android/") ? "android" : "root"
-}
+/** Which build reactor a path belongs to.
+ *  JAVA-R-B-012 (review 2026-12-26): the old rule was the literal `android/` prefix — a Guava-only
+ *  assumption that mis-scoped every other multi-module build. The reactors are now read from the
+ *  project's own build files through the import guard's `javaReactorRoots` (the same structural
+ *  rule guard 3 uses). With fewer than two roots every path is in the single reactor (""). */
+
+
+import { javaReactorRoots, javaReactorOf } from "./java-import-guard"
 
 /** Package of a java file from the path TAIL, because `guava-gwt/src-super/.../base/super/...`
- *  repeats the package around `super/`. */
+ *  repeats the package around `super/`.
+ *
+ *  JAVA-R-B-001 (review 2026-12-26): a path with no `com` segment used to return null, so every
+ *  `org.`/`io.`/`net.` project resolved nothing. The fallback reads the standard source-root
+ *  marker (`.../src/main/java/org/example/Foo.java` → `org.example`). */
+const SOURCE_ROOTS: readonly (readonly string[])[] = [
+  ["src", "main", "java"],
+  ["src", "test", "java"],
+  ["src", "it", "java"],
+  ["src", "java"],
+]
 function packageOf(relativePath: string): string | null {
   const stem = relativePath.endsWith(".java") ? relativePath.slice(0, -5) : relativePath
   const parts = stem.split("/")
   let i = -1
   for (let k = parts.length - 1; k >= 0; k--) if (parts[k] === "com") { i = k; break }
-  if (i < 0 || i >= parts.length - 1) return null
-  return parts.slice(i, parts.length - 1).join(".")
+  if (i >= 0 && i < parts.length - 1) return parts.slice(i, parts.length - 1).join(".")
+  for (const seq of SOURCE_ROOTS) {
+    for (let s = parts.length - seq.length - 1; s >= 0; s--) {
+      let hit = true
+      for (let j = 0; j < seq.length; j++) if (parts[s + j] !== seq[j]) { hit = false; break }
+      if (hit && s + seq.length < parts.length - 1) return parts.slice(s + seq.length, parts.length - 1).join(".")
+    }
+  }
+  return null
 }
 
 const TYPE_KINDS = new Set(["class", "interface", "enum", "record", "annotation"])
@@ -84,6 +104,28 @@ export interface JavaStaticReceiverResult {
 export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): JavaStaticReceiverResult {
   const out: JavaStaticReceiverResult = {
     bound: 0, refusedOverloads: 0, scanned: 0, receiverNotAType: 0, receiverAmbiguous: 0, alreadyCorrect: 0,
+  }
+
+  // Build-file-derived reactors (JAVA-R-B-012). Fewer than two roots means one reactor, and
+  // every path maps to the same key — the guard is then inert across modules as it always was.
+  const reactorRoots = javaReactorRoots(
+    (rawDb
+      .prepare(
+        `SELECT relative_path AS p FROM brain_file
+          WHERE project_id = ?
+            AND (relative_path LIKE '%pom.xml'
+                 OR relative_path LIKE '%build.gradle'
+                 OR relative_path LIKE '%build.gradle.kts'
+                 OR relative_path LIKE '%settings.gradle'
+                 OR relative_path LIKE '%settings.gradle.kts')`,
+      )
+      .all(projectId) as { p: string }[]).map((r) => String(r.p ?? "")),
+  )
+  // Structural reactors when the project has two or more; the legacy `android/` split otherwise
+  // (a store without build-file rows keeps the measured behaviour the gate and evidence recorded).
+  const reactorOf = (p: string): string => {
+    if (reactorRoots.length >= 2) return javaReactorOf(p, reactorRoots) ?? ""
+    return p.startsWith("android/") ? "android" : "root"
   }
 
   // (reactor, package, simple name) -> type symbol ids
@@ -147,8 +189,13 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
   }[]
 
   const bind = rawDb.prepare(
+    // JAVA-R-B-013 (review 2026-12-26): the rebind used to leave `is_cross_file` stale, so a row
+    // that just became cross-file still read 0. It is now derived from the two symbol files.
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
+            is_cross_file = CASE WHEN (SELECT ts.file_id FROM brain_symbol ts WHERE ts.id = ?)
+                                 = (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = (SELECT r2.source_symbol_id FROM brain_relationship r2 WHERE r2.id = ?))
+                            THEN 0 ELSE 1 END,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'bound-java-static-receiver-type',
               '$.bindingBasis', 'static-receiver-type',
@@ -158,7 +205,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
   )
   const refuse = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-receiver-overloads',
               '$.reasonCode', 'the-source-wrote-a-type-name-as-the-receiver-but-that-type-declares-several-overloads-so-a-class-name-picks-none',
@@ -194,7 +241,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     const cands = membersByOwner.get(`${tid}\u0000${member}`) ?? []
     if (cands.length === 0) { out.receiverNotAType++; continue }
     if (cands.length === 1) {
-      const info = bind.run(cands[0], r.tid, r.id, projectId)
+      const info = bind.run(cands[0], cands[0], r.id, r.tid, r.id, projectId)
       if (Number(info?.changes ?? 0) > 0) out.bound++
     } else {
       const info = refuse.run(r.tid, r.id, projectId)

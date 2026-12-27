@@ -1,0 +1,17 @@
+{
+  "fixtureId": "java/receiver-super-outer-field",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "RECEIVER TYPING for qualified field receivers (review 2026-12-26). A call on `super.field` (JLS 15.11.2) or `Outer.this.field` (JLS 15.8.4) has the FIELD's declared type as owner. The pre-fix analyzer attached no owner to either shape. The fixture pins `Widget`/`field` for both and forbids the absent-owner shape.",
+  "expectSymbols": [
+    { "name": "Widget", "kind": "class" },
+    { "name": "Base", "kind": "class" },
+    { "name": "Child", "kind": "class" },
+    { "name": "Outer", "kind": "class" },
+    { "name": "Inner", "kind": "class" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "superField", "target": "paint", "line_number": 16, "meta.owner": "Widget", "meta.ownerEvidence": "field" },
+    { "type": "calls", "source": "outerThisField", "target": "paint", "line_number": 25, "meta.owner": "Widget", "meta.ownerEvidence": "field" }
+  ]
+}

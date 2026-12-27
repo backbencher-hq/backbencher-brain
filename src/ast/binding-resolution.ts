@@ -156,6 +156,8 @@ export interface BindingResolution {
   via:
     | "import-binding"
     | "import-namespace"
+    /** A multi-segment namespace chain: `ns.obj.run()` — middle export, then its member. */
+    | "import-namespace-chain"
     | "import-alias"
     | "import-local-alias"
     | "own-file-declaration"
@@ -490,6 +492,33 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
         if (modules.size === 1) {
           const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
           if (files && files.length === 1) {
+            // A MULTI-SEGMENT NAMESPACE CHAIN: `ns.obj.run()` — the receiver is the namespace
+            // `ns`, the MIDDLE segment `obj` is an exported binding of the module, and the leaf
+            // `run` is a member OF THAT OBJECT. The direct route below looks for a module-level
+            // symbol named `run` and misses; resolve `obj` in the module and then its member.
+            // Unique evidence only: exactly one symbol for the middle segment and exactly one
+            // member of that owner named `leaf`. (JS namespace chain, 2026-12-26)
+            const chainParts = String(row.calleeExpression ?? "").split(".")
+            if (chainParts.length >= 3 && chainParts[0] === receiver) {
+              const middle = chainParts[chainParts.length - 2]!
+              const midHits = index.symbolsByFile.get(files[0])?.get(middle) ?? []
+              const surfaceRecorded = index.exportsByFile.has(files[0])
+              // A recorded surface is authoritative: the middle name must BE in it. A missing
+              // surface (unknown, not "empty") is the only case that may use the bare declaration
+              // (the surface-unknown precedent elsewhere in this file).
+              const midSyms = surfaceRecorded
+                ? midHits.filter((id) => exportSurfaceAllows(index, files[0], middle))
+                : midHits
+              if (midSyms.length === 1) {
+                const memDecls = index.symbolsByFile.get(files[0])?.get(leaf) ?? []
+                const owned = memDecls.filter((id) => index.memberOwner?.get(id) === midSyms[0])
+                if (owned.length === 1) {
+                  out.push({ id: row.id, symbolId: owned[0]!, fileId: files[0], via: "import-namespace-chain" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+            }
             const hits = index.symbolsByFile.get(files[0])?.get(leaf)
             if (hits && hits.length === 1 && exportSurfaceAllows(index, files[0], leaf)) {
               out.push({ id: row.id, symbolId: hits[0], fileId: files[0], via: "import-namespace" })
@@ -687,6 +716,14 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     }
 
     // ── NAMED / DEFAULT / ALIASED BINDING ────────────────────────────────────────
+    // A MEMBER ACCESS (`o.get(...)`) IS NOT A BARE REFERENCE. The routes above already
+    // handled the receivers that ARE import bindings (namespace / default / require / named
+    // object). Reaching here with a `receiver` means the receiver is NOT a proven import
+    // binding, so the bare spelling `leaf` must not be joined to an imported bare name: the
+    // analyzer writes only the LEAF into `target_external` (`o.get()` -> `get`), and without
+    // this guard `o.get('x')` binds to an imported `import { get }` function — a wrong edge
+    // measured on a two-file fixture (JA-B02, 2026-12-26).
+    if (receiver) continue
     const direct = bindings.filter((b) => b.local === leaf && b.kind !== "namespace")
     if (direct.length === 0) continue
     const modules = new Set(direct.map((b) => b.module))
@@ -960,13 +997,28 @@ export function resolveImportBoundTargets(
     const allRows = db.prepare(
       `SELECT r.id AS id, r.relationship_type AS type, r.target_external AS target_external,
               r.target_symbol_id AS currentTarget, r.metadata AS md,
-              COALESCE(sf.id, sfx.id) AS sourceFileId, ss.parameters AS sourceParams
+              COALESCE(sf.id, sfx.id, sfx2.id) AS sourceFileId, ss.parameters AS sourceParams
          FROM brain_relationship r
          LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          LEFT JOIN brain_file sf ON sf.id = ss.file_id
          LEFT JOIN brain_file sfx ON sfx.id = (
                SELECT id FROM brain_file WHERE relative_path = r.source_external LIMIT 1
              )
+         -- FILE-LEVEL ROW ANCHOR: a row whose source is a FILE (not a symbol) carries its own
+         -- file in the id — \`:rel:file:<path>:<name>:<type>:<line>\` — and its \`source_external\`
+         -- holds the module name (JS: \`main\`, not \`main.js\`), so neither \`sf\` nor \`sfx\` answers.
+         -- Without this join EVERY module-level JS call row (source_symbol_id NULL) reached
+         -- \`planBindingResolutions\` with \`sourceFileId = null\` and was skipped before any
+         -- import route could run — so \`Def()\` (default import) and \`u()\` (aliased named import)
+         -- at top level stayed unresolved while the same call inside a function resolved.
+         LEFT JOIN brain_file sfx2 ON sfx2.id = CASE
+               WHEN instr(r.id, ':rel:file:') > 0 THEN (
+                 SELECT id FROM brain_file
+                  WHERE relative_path =
+                    substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:'),
+                           instr(substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:')), ':') - 1)
+                  LIMIT 1)
+               END
         WHERE r.project_id = ?
           AND r.target_external IS NOT NULL
           AND instr(r.target_external, ':') = 0

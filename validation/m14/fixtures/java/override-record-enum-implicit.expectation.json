@@ -1,0 +1,49 @@
+{
+  "fixtureId": "java/override-record-enum-implicit",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 8.10: records implicitly extend java.lang.Record; JLS 8.9: enums implicitly extend java.lang.Enum). The expectation spells the fixed emission from the probe: declaringType java.lang.Record / java.lang.Enum with reasonCode implicit-java-lang-object. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-007: a record's and an enum's explicit toString() get the implicit JDK override edge with their JLS declaring type — `java.lang.Record` for the record and `java.lang.Enum` for the enum. The old analyzer gated the implicit Object fallback on nodeType class_declaration and emitted NO override for records or enums. The positive rows pin both edges and their declaring types; the wrong `java.lang.Object` declaring type is forbidden.",
+  "expectSymbols": [
+    { "name": "Point", "kind": "class" },
+    { "name": "toString", "kind": "method", "ownerName": "Point" },
+    { "name": "Color", "kind": "enum" },
+    { "name": "toString", "kind": "method", "ownerName": "Color" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "overrides",
+      "source": "Point.toString",
+      "target": "toString",
+      "meta.reasonCode": "implicit-java-lang-object",
+      "meta.declaringType": "java.lang.Record",
+      "line_number": 3,
+      "comment": "record Point implicitly extends java.lang.Record (JLS 8.10)"
+    },
+    {
+      "type": "overrides",
+      "source": "Color.toString",
+      "target": "toString",
+      "meta.reasonCode": "implicit-java-lang-object",
+      "meta.declaringType": "java.lang.Enum",
+      "line_number": 11,
+      "comment": "enum Color implicitly extends java.lang.Enum (JLS 8.9)"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "overrides",
+      "source": "Point.toString",
+      "target": "toString",
+      "meta.declaringType": "java.lang.Object",
+      "comment": "a record's implicit superclass is java.lang.Record, not Object"
+    },
+    {
+      "type": "overrides",
+      "source": "Color.toString",
+      "target": "toString",
+      "meta.declaringType": "java.lang.Object",
+      "comment": "an enum's implicit superclass is java.lang.Enum, not Object"
+    }
+  ]
+}
