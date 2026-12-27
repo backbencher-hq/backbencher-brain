@@ -87,7 +87,7 @@ export interface MemberNameOnlyRefusalResult {
 export function applyMemberCallNameOnlyRefusal(
   rawDb: any,
   projectId: string,
-  languages: readonly string[] = ["java", "python"],
+  languages: readonly string[] = ["java", "python", "rust"],
 ): MemberNameOnlyRefusalResult {
   const out: MemberNameOnlyRefusalResult = {
     scanned: 0,

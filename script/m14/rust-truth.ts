@@ -178,6 +178,22 @@ export function deriveRustImportsTruth(root: any): RustTruthEdge[] {
   return out
 }
 
+/** True when the preceding attribute siblings of `n` include an attribute path named `attrName`
+ *  (outer attributes precede their item; review 2026-12-26). */
+const hasPrecedingAttr = (n: any, attrName: string): boolean => {
+  let sib: any = n?.previousSibling ?? null
+  for (let guard = 0; sib && guard < 12; guard++) {
+    const st = String(sib.type)
+    if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+    if (st !== "attribute_item") return false
+    const txt = String(sib.text ?? "")
+    const inner = txt.startsWith("#[") ? txt.slice(2, -1) : txt
+    if (inner.trim().startsWith(attrName)) return true
+    sib = sib.previousSibling
+  }
+  return false
+}
+
 const isPublicItem = (n: any): boolean => {
   // EXTENRAL publication requires `pub` and NOTHING ELSE: `pub(crate) use ...` and `pub(super) use ...`
   // are visible inside the crate only, so they publish nothing outside it (the module-surface fixture's
@@ -200,6 +216,12 @@ export function deriveRustExportsTruth(root: any): RustTruthEdge[] {
     if (!c) continue
     const t = String(c.type)
     if (["struct_item", "enum_item", "trait_item", "function_item", "mod_item", "type_item", "const_item", "static_item", "union_item"].includes(t) && isPublicItem(c)) {
+      const nm = c.childForFieldName?.("name") ?? c.namedChild(0)
+      if (nm) names.add(text(nm))
+    }
+    // Review 2026-12-26: a `#[macro_export]` macro is published at the crate root (the attribute is
+    // a preceding sibling of `macro_definition`, and the macro itself has no `pub`).
+    if (t === "macro_definition" && hasPrecedingAttr(c, "macro_export")) {
       const nm = c.childForFieldName?.("name") ?? c.namedChild(0)
       if (nm) names.add(text(nm))
     }
