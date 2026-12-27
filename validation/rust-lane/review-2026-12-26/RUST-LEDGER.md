@@ -79,10 +79,12 @@ Baseline (2026-12-26, this worktree): `bun run script/m14/run-fixtures.ts --lang
 on the worktree HEAD after batches 1-12 (`validation/rust-lane/review-2026-12-26/` was run from the
 worktree; the gate is read-only and writes no evidence file):
 
-| type | before (2026-11-28 arm) | after | note |
-| --- | ---: | ---: | --- |
-| calls | 180,486 | 180,486 | `receiverType` evidence on self/written-type calls; still the method-receiver wall |
-| uses | 27,717 | 28,043 | scope-correct uses restored (+326) |
+| type | before (2026-11-28 arm) | round-1 arm | round-2 arm | note |
+| --- | ---: | ---: | ---: | --- |
+| calls | 180,486 | 180,486 | 180,486 | `receiverType` proof only on re-spelled calls; still the method-receiver wall |
+| uses | 27,717 | 28,043 | 23,088 | scope-correct uses restored, then qualified-path/callee segments stopped publishing (C-02/C-03) |
+| references | 39,278 | 39,278 | 40,384 | where-bound trait side now emitted (E-02) |
+| contains | 22,503 | 26,420 | 26,258 | tuple/enum-variant fields (A-11) |
 | contains | 22,503 | 26,420 | tuple/enum-variant field symbols (+3,917) |
 | imports | 13,495 | 13,747 | scope-identity dedupe (no loss) |
 | exports | 6,183 | 6,210 | `#[macro_export]` (+27) |
