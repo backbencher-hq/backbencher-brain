@@ -2885,8 +2885,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private emitRustTraitOverrides(rootNode: Node, ctx: RustContext): void {
     /** trait name (this file) -> its method names. */
     const localTraitMethods = new Map<string, Set<string>>()
-    /** impl (type, trait) -> its method names. */
-    const impls: Array<{ type: string; trait: string; methods: Set<string> ; node: any }> = []
+    /** impl (type, trait) -> its method names, with each method's own line (review 2026-12-26,
+     *  RUST-B-09: the line used to be recovered by re-walking the whole tree per override). */
+    const impls: Array<{ type: string; trait: string; methods: Map<string, number | undefined>; node: any }> = []
     const seen = new Set<string>()
 
     const walk: Node[] = [rootNode]
@@ -2920,7 +2921,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const typeName = this.implSelfTypeName(typeNode)
           const traitName = this.extractTraitName(traitNode)
           if (typeName && traitName) {
-            const ms = new Set<string>()
+            const ms = new Map<string, number | undefined>()
             for (let i = 0; i < n.namedChildCount; i++) {
               const c = n.namedChild(i)
               if (c?.type !== "declaration_list") continue
@@ -2928,7 +2929,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 const f = c.namedChild(j)
                 if (f?.type === "function_item") {
                   const mn = f.childForFieldName("name")?.text
-                  if (mn) ms.add(mn)
+                  if (mn) ms.set(mn, this.nodeLine(f.childForFieldName("name")))
                 }
               }
             }
@@ -2965,7 +2966,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (const impl of impls) {
       const genericParams = genericParamsOfImpl(impl.node)
       if (genericParams.has(impl.type)) continue
-      for (const m of impl.methods) {
+      for (const [m, methodLine] of impl.methods) {
         const declared = localTraitMethods.get(impl.trait)
         // A trait declared here that does NOT declare this method is not an
         // override of it — the impl adds a method, which is `contains` plus the
@@ -2976,7 +2977,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (seen.has(key)) continue
         seen.add(key)
         const local = !!declared
-        const line = this.overrideLine(rootNode, impl.type, impl.trait, m)
+        const line = methodLine
         ctx.relationships.push({
           source: `${impl.type}.${m}`,
           // THE TARGET IS THE MEMBER NAME, NOT `Owner.member`: the resolver binds against
@@ -3000,35 +3001,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         })
       }
     }
-  }
-
-  /** The line of the overriding method, found by re-walking to the same impl. */
-  private overrideLine(rootNode: Node, type: string, trait: string, method: string): number | undefined {
-    const walk: Node[] = [rootNode]
-    while (walk.length > 0) {
-      const n = walk.pop()!
-      if (n.type === "impl_item") {
-        const traitNode = n.childForFieldName("trait")
-        const typeNode = n.childForFieldName("type")
-        if (traitNode && typeNode && this.implSelfTypeName(typeNode) === type && this.extractTraitName(traitNode) === trait) {
-          for (let i = 0; i < n.namedChildCount; i++) {
-            const c = n.namedChild(i)
-            if (c?.type !== "declaration_list") continue
-            for (let j = 0; j < c.namedChildCount; j++) {
-              const f = c.namedChild(j)
-              if (f?.type === "function_item" && f.childForFieldName("name")?.text === method) {
-                return this.nodeLine(f.childForFieldName("name"))
-              }
-            }
-          }
-        }
-      }
-      for (let i = n.namedChildCount - 1; i >= 0; i--) {
-        const c = n.namedChild(i)
-        if (c) walk.push(c)
-      }
-    }
-    return undefined
   }
 
   /** #419-D evidence-tier classification (family rules). */

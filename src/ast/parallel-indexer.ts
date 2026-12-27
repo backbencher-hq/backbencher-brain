@@ -14777,7 +14777,10 @@ export async function runPostProcessing(
       // read surface (evidence_tier, bb_graph, bb_impact) then shows it as a candidate, never as
       // a resolved dependency. Proven bindings (import-, owner-, structural families) are untouched.
       try {
-        const nameOnly = applyMemberCallNameOnlyRefusal(rawDb as any, projectId, ["java", "python"])
+        // Rust joins the list (review 2026-12-26, RUST-B-04): the Rust analyzer emits receiver
+        // calls with `metadata.qualified` and no owner/receiverType evidence, so the same
+        // name-coincidence binding must be downgraded to a candidate like Java's and Python's.
+        const nameOnly = applyMemberCallNameOnlyRefusal(rawDb as any, projectId, ["java", "python", "rust"])
         if (nameOnly.downgraded > 0) {
           _log.log(
             `        member-call name-only downgrade: ${nameOnly.downgraded} of ${nameOnly.scanned} ` +
