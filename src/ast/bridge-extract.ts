@@ -687,11 +687,49 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
       for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
     })
   } else if (lang === "python") {
+    // PY-R3-02: the relative-import fact used to be `txt.replace(/\./g, "/") + ".py"`, so
+    // `from .util import helper` produced `/util.py` (or `//pkg.py` for `from ..pkg`): not a
+    // path anything can resolve. The target is derived from the IMPORTER's own directory:
+    // one leading dot = same directory (`./util.py`), two = the parent (`../pkg.py`), and so
+    // on; the module tail is dots -> slashes. Absolute dotted imports (`import pkg.util`,
+    // `from pkg import y`) were not emitted at all and are now included as `pkg/util.py`
+    // (the extension is spelled here because the fact is file-level and the resolver keys on
+    // the path; whether the project actually ships that file is the pairing/read layer's job).
+    const relImportTarget = (node: TSNode): string | null => {
+      const rel = childNodes(node).find((c) => c.type === "relative_import")
+      if (!rel) return null
+      const prefix = childNodes(rel).find((c) => c.type === "import_prefix")
+      const modNode = childNodes(rel).find((c) => c.type === "dotted_name")
+      const dots = String(prefix?.text ?? ".").length
+      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
+      if (!mod) return null
+      const up = Math.max(0, dots - 1)
+      const dir = up === 0 ? "./" : "../".repeat(up)
+      return `${dir}${mod}.py`
+    }
+    const dottedImportTarget = (node: TSNode): string | null => {
+      const modNode = childNodes(node).find((c) => c.type === "dotted_name")
+      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
+      return mod ? `${mod}.py` : null
+    }
     walk(root, (n) => {
-      if (n.type !== "import_from_statement") return
-      const rel = childNodes(n).find((c) => c.type === "relative_import" || c.type === "dotted_name" || c.type === "import_prefix")
-      const txt = String(rel?.text ?? "")
-      if (txt.startsWith(".")) specs.push(txt.replace(/\./g, "/") + ".py")
+      if (n.type === "import_from_statement") {
+        const rel = relImportTarget(n)
+        if (rel) { specs.push(rel); return }
+        const abs = dottedImportTarget(n)
+        if (abs) specs.push(abs)
+        return
+      }
+      if (n.type === "import_statement") {
+        for (const c of childNodes(n)) {
+          const mod = c.type === "dotted_name"
+            ? String(c.text ?? "")
+            : c.type === "aliased_import"
+              ? String(childNodes(c).find((x) => x.type === "dotted_name")?.text ?? "")
+              : ""
+          if (mod) specs.push(`${mod.replace(/\./g, "/")}.py`)
+        }
+      }
     })
   } else if (lang === "dart") {
     walk(root, (n) => {
