@@ -8275,7 +8275,17 @@ class TypeScriptAnalysisRunner {
                 : m
             if (!decl) continue
             const nm = decl.childForFieldName?.("name") ?? decl.namedChild?.(0)
-            if (nm && (nm.type === "identifier" || nm.type === "property_identifier"))
+            // A `type_identifier` is the NAME NODE of a class/interface/enum/type inside a
+            // namespace (`namespace Ns { export class B {} }` -> B is a type_identifier). The
+            // namespace receiver proof admitted only identifier/property_identifier, so `Ns.B`
+            // in `new Ns.B()` / `extends Ns.B` was never a proven member and the row carried
+            // `typescriptUnresolvedReceiver` with no owner, while `Ns.x` on a const did resolve.
+            if (
+              nm &&
+              (nm.type === "identifier" ||
+                nm.type === "property_identifier" ||
+                nm.type === "type_identifier")
+            )
               members.add(nm.text)
             else if (decl.type === "variable_declaration" || decl.type === "lexical_declaration") {
               for (let j = 0; j < decl.namedChildCount; j++) {

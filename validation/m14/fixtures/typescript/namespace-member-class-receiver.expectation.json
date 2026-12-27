@@ -1,0 +1,46 @@
+{
+  "fixtureId": "typescript/namespace-member-class-receiver",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-008). Read off the run after the fix. Forbid rows: the pre-fix unresolved marker on `Ns.Widget`, and an owner claimed for an undeclared namespace member.",
+  "rationale": "The namespace receiver proof admits a member only when the namespace body declares it. The namespace member set collected identifier/property_identifier name nodes but a class/interface/enum's name node inside a namespace is a `type_identifier`, so `Ns.Widget` was never a proven member and `new Ns.Widget()` / `extends Ns.Widget` carried `typescriptUnresolvedReceiver`. The set now admits type_identifier names; an undeclared member stays unresolved.",
+  "expectSymbols": [
+    { "name": "Ns", "kind": "namespace" },
+    { "name": "Widget", "kind": "class", "ownerName": "Ns" },
+    { "name": "SubWidget", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "makeWidget",
+      "target": "Widget",
+      "meta.owner": "Ns",
+      "meta.ownerEvidence": "namespace",
+      "note": "THE PIN: the namespace-qualified class in `new Ns.Widget()` is a proven namespace member"
+    },
+    {
+      "type": "uses",
+      "from": "SubWidget",
+      "target": "Widget",
+      "meta.owner": "Ns",
+      "meta.ownerEvidence": "namespace",
+      "note": "THE PIN: the same for the heritage clause `extends Ns.Widget`"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "makeWidget",
+      "target": "Widget",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the resolved namespace member still marked unresolved"
+    },
+    {
+      "type": "uses",
+      "from": "unknownMember",
+      "target": "Missing",
+      "meta.owner": "Ns",
+      "note": "THE PROOF BOUND: an undeclared namespace member names no owner"
+    }
+  ]
+}
