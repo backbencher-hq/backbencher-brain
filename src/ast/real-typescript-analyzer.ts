@@ -9996,6 +9996,24 @@ class TypeScriptAnalysisRunner {
           return { type: object.text, evidence: "namespace" }
         }
       }
+      // C7b ENUM RECEIVERS — `E.A` read / called: the receiver root names an ENUM declared in this
+      // file AND the enum's own body declares that member (TS-A3-001, round 3). Without this
+      // branch `E.A` in a function body carried `typescriptUnresolvedReceiver` and no owner, so
+      // the store withdrew the row even though the enum member `A` is owned by `E` in this very
+      // file (the sibling class-static and namespace branches already exist for the same proof).
+      const enumDeclMembers = facts.enumMembers.get(object.text)
+      if (enumDeclMembers) {
+        const prop =
+          callee.childForFieldName("property") ??
+          callee.namedChild(callee.namedChildCount - 1)
+        if (
+          prop &&
+          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          enumDeclMembers.has(prop.text)
+        ) {
+          return { type: object.text, evidence: "enum-static" }
+        }
+      }
       return undefined
     }
     // C3 ELEMENT RECEIVERS — `items[0].m()` where `items` states its element type (`Widget[]`,

@@ -1,0 +1,48 @@
+{
+  "fixtureId": "typescript/enum-receiver-owner",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-001). Read off the run after the fix. The forbid rows name the pre-fix shapes: `uses readEnum -> Active` with the unresolved marker, and `unknownMember` getting an owner for a member the enum does not declare.",
+  "rationale": "An enum member access on the enum receiver (`Status.Active`) was marked `typescriptUnresolvedReceiver` with no owner, so the store withdrew it although the member `Active` is declared under `Status` in the same file. The class-static and namespace branches already state the same proof for their receiver kinds; the enum receiver is added on the same rule (receiver root names an in-file enum AND the enum body declares the member). The unknown-property control keeps no owner: the proof requires the member to be declared.",
+  "expectSymbols": [
+    { "name": "Status", "kind": "enum" },
+    { "name": "Active", "kind": "enum_member" },
+    { "name": "Off", "kind": "enum_member" },
+    { "name": "Mode", "kind": "enum" },
+    { "name": "Fast", "kind": "enum_member" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "readEnum",
+      "target": "Active",
+      "meta.owner": "Status",
+      "meta.ownerEvidence": "enum-static",
+      "note": "THE PIN: `Status.Active` read carries the enum owner"
+    },
+    {
+      "type": "uses",
+      "from": "callEnum",
+      "target": "Off",
+      "meta.owner": "Status",
+      "meta.ownerEvidence": "enum-static",
+      "note": "THE PIN: the member of `Status.Off.toString()` carries the enum owner"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "readEnum",
+      "target": "Active",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the resolved receiver still marked unresolved"
+    },
+    {
+      "type": "uses",
+      "from": "unknownMember",
+      "target": "Zzz",
+      "meta.owner": "Status",
+      "note": "THE PROOF BOUND: `Status.Zzz` is not a declared member, so no owner may be claimed for it"
+    }
+  ]
+}
