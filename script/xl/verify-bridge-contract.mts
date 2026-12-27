@@ -160,6 +160,20 @@ async function main(): Promise<void> {
       routeKeyMatches(allKey!, getKey!),
     `ALL=${normalizeBridgeMethod("ALL")} all=${allKey} get=${getKey}`)
 
+  // XL-C-001: a `candidate` fact must NEVER pair — the contract says "If the only evidence is
+  // a shared name, the fact must be `candidate` and must not pair." Proves BOTH pairing paths
+  // (the cross-family defines×requests join and the self-pairing file facts) refuse a candidate.
+  const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  const candidatePair = pairBridgeFacts([
+    { id: "c1", language: "typescript", fact: { mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "candidate", from: { kind: "route", name: "/api/x", method: "GET", file: "a.ts" }, to: { kind: "symbol", name: "h", file: "a.ts" }, contractKey: "GET /api/x" } },
+    { id: "c2", language: "python", fact: { mechanism: "http-contract", role: "requests", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "c", file: "b.py" }, to: { kind: "route", name: "/api/x", method: "GET", file: "b.py" }, contractKey: "GET /api/x" } },
+  ] as any)
+  check("a candidate-certainty fact never pairs (http-contract)", candidatePair.length === 0, JSON.stringify(candidatePair))
+  const candidateSelf = pairBridgeFacts([
+    { id: "c3", language: "typescript", fact: { mechanism: "subprocess", role: "spawns", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "run", file: "a.ts" }, to: { kind: "file", name: "tool.py", file: "tool.py" }, targetLanguage: "python" } },
+  ] as any)
+  check("a candidate-certainty fact never self-pairs (subprocess)", candidateSelf.length === 0, JSON.stringify(candidateSelf))
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })

@@ -444,7 +444,14 @@ export function pairBridgeFacts(
     const fb = bridgeLanguageFamily(b)
     return fa !== "" && fb !== "" && fa !== fb
   }
+  // CONTRACT PROMISE (XL-C-001): "If the only evidence is a shared name, the fact must be
+  // `candidate` and must not pair." Enforced HERE, in the ONE join, so a candidate fact can
+  // never materialise a link in either the self-pair or the grouped-pair path — the gate
+  // proves both directions. A candidate is a fact the extractor could not verify; admitting
+  // it to pairing would be exactly the name-coincidence the two-plane model exists to remove.
+  const admissible = (f: { fact: BridgeFact }): boolean => f.fact.certainty !== "candidate"
   const selfPair = (f: { id: string; fact: BridgeFact; language: string | null }): void => {
+    if (!admissible(f)) return
     // Self-pairing facts (a spawn → script, an import → file, a generated
     // artifact → schema) are only cross-language when the target side is known
     // to be a DIFFERENT language family. Same-family edges are not this layer's
@@ -493,6 +500,8 @@ export function pairBridgeFacts(
   }
   for (const [, g] of grouped) {
     if (g.defs.length === 0) continue
+    // A candidate on either side of a pairing admits nothing (XL-C-001).
+    if (!g.defs.every(admissible) || !g.reqs.every(admissible)) continue
     // For `binds` (ffi/abi-link) BOTH sides are `binds` facts on the same ABI
     // name: pair every cross-language combination of them. For the route and
     // channel mechanisms the join is defines × requests.
