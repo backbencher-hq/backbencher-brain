@@ -1,0 +1,97 @@
+# Cross-language bridge contract — review (2026-12-27)
+
+Scope: the two-plane cross-language bridge contract merged into this branch (`f004929ce`,
+`9c3d3cf17`): `docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`, `src/ast/bridge-contract.ts`,
+`src/ast/bridge-extract.ts`, `src/ast/bridge-pairing.ts`, the `brain_bridge_fact` /
+`brain_bridge_link` tables, `script/xl/verify-bridge-contract.mts`, and the pipeline wiring.
+
+Gate: `npx tsx script/xl/verify-bridge-contract.mts` → 15/15 passed on the merged tree.
+`bun run script/m14/run-fixtures.ts --lang python` → 91/0; tsc clean.
+
+## What is good about the new model
+
+- It separates **bridge facts** (contract mentions: route defines/requests, channel invoke,
+  FFI bind, spawn, import, generated artifact) from **resolved symbol edges**
+  (`brain_relationship`). A contract mention is no longer forced to be a `uses` row.
+- The vocabulary is closed and facts carry `role`, `evidenceKind`, `certainty`, `witness`,
+  `line`, and a `contractKey` for pairing mechanisms.
+- `bridgeFactRefusal` requires a `contractKey` for http-contract/platform-channel/ffi/
+  message-contract/abi-link, and refuses facts without a declared mechanism/role/evidence kind.
+- `pairBridgeFacts` joins on the contract key, pairs only across DIFFERENT language families,
+  and derives cardinality (1:1 / M:N) from the data.
+- `pairStoredBridgeFacts` is idempotent for links (delete + re-insert per project).
+- The language-cluster coverage report names present languages with zero facts, so partial
+  coverage cannot look complete.
+
+## Findings (Python-focused, with probes)
+
+1. **`certainty: "candidate"` is NOT refused from pairing.** The doc says "If the only
+   evidence is a shared name, the fact must be `candidate` and must not pair." Probe: two
+   `http-contract` facts with `certainty: "candidate"` and the same contract key produce
+   `pairBridgeFacts` length 1. `bridgeFactRefusal` also returns null for both. The contract
+   promise is unimplemented; a candidate fact can materialise a link.
+
+2. **Python subprocess is NOT extracted by the shared extractor.** `extractPythonRoutesAndRequests`
+   handles routes and requests only. Probe on `subprocess.run(["python3", "tool.py"])` and
+   `subprocess.run([sys.executable, "-m", "pkg.tool"])` → 0 facts. `extractJsSubprocess` exists
+   for JS/TS but is not wired for Python. (The old `deriveBridgeEdges` Python spawn path does
+   handle script literals and `-m`; the new contract's shared extractor does not.)
+
+3. **Python ctypes/cffi FFI is NOT extracted by the shared extractor.** Probe on
+   `ctypes.CDLL("native.so"); add_numbers = lib.add_numbers` → 0 facts. The contract vocabulary
+   includes `ffi` and names ctypes in the doc, but `extractBridgeFact` has no Python FFI arm;
+   `extractCSharpDllImport`/`extractCFunctions` cover C# and C. (My earlier `deriveBridgeEdges`
+   Python ctypes arm is the only Python FFI source right now.)
+
+4. **Python `url_prefix` / `APIRouter(prefix=)` composition is NOT in the new extractor.**
+   Probe: `bp = Blueprint(..., url_prefix="/api")` + `@bp.route("/orders", methods=["POST"])`
+   yields contract key `POST /orders`, not `POST /api/orders`. The old `deriveBridgeEdges`
+   Python arm composes the prefix (fixed earlier); the new contract's fact carries the
+   unprefixed path, so a request fact for `/api/orders` will not pair with it.
+
+5. **Python relative import fact is malformed.** `from .util import helper` produces
+   `import-path` fact with `to.name = "/util.py"` (from `txt.replace(/\./g, "/") + ".py"`).
+   That is not a project-relative path a resolver can match; absolute dotted imports are not
+   emitted at all (only `txt.startsWith(".")`).
+
+6. **Python import-path facts are not filtered by target language family at extraction.**
+   A relative Python import's target is a Python file (same family); `pairBridgeFacts.selfPair`
+   refuses same-family, so it produces no link — fine. But the fact is still stored and counted
+   in cluster coverage as a Python fact, which can mask a language with no real bridge.
+
+7. **Stale fact cleanup on file deletion is incomplete.** The per-file delete
+   `DELETE FROM brain_bridge_fact WHERE project_id = ? AND source_file = ?` runs only inside
+   `if (facts.length > 0)`. If a file previously emitted facts and now emits none (or is
+   deleted), its facts stay and keep pairing forever. Check: the delete is inside the
+   `if (facts.length > 0)` block (`parallel-indexer.ts` ~8956-8958).
+
+8. **The old synthetic-row bridge system still runs alongside the new one.**
+   `applyCrossLanguageEvidence` (old) still calls `deriveBridgeEdges`, which still writes
+   synthetic `brain_relationship` rows and marks them `is_cross_language=1`; the new contract
+   explicitly says the previous model "wrote synthetic uses rows ... made the graph claim calls
+   that never happened" and two-plane model supersedes it. Both systems are live in the same
+   pipeline, so the graph now has BOTH the old synthetic `uses` edges (for http-contract,
+   subprocess, ffi, generated-code) and the new `brain_bridge_link` rows. That is double
+   representation of the same hand-off and needs a decision: retire old, or document why both.
+
+9. **No consumer reads `brain_bridge_link` yet.** Only the writer (`bridge-pairing.ts`), the
+   schema, and the gate. `grep brain_bridge_link` over `src/lsp`, `src/mcp`, `src/brain`
+   returns only the DDL. The new plane is not surfaced to any tool until a reader is wired.
+
+10. **`bridgeFactRefusal` checks a fact's shape, but the store does not count refused facts.**
+    In the store loop (`parallel-indexer.ts` ~8969) a refused fact is silently `continue`d;
+    a lane cannot see why a fact was dropped. The gate asserts facts are stored in the fixture;
+    production rejection is invisible.
+
+11. **Route methods extraction uses a text scan** (`httpMethodsFromArgs` slices the
+    `methods=[...]` literal text and uppercase-includes each HTTP verb), not the AST list
+    children. The contract says "Do NOT add regexes over source text; use the tree-sitter AST."
+    Same for `extractDecoratorRoutes` (line 634) which regex-parses the handler text.
+
+## Verification commands
+
+```
+npx tsx script/xl/verify-bridge-contract.mts        # 15/15
+bun run script/m14/run-fixtures.ts --lang python    # 91/0
+npx tsc --noEmit
+```
