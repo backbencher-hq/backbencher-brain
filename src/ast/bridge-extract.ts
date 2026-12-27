@@ -380,44 +380,50 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
     }
   })
   // Decorators: @app.route('/x', methods=['POST'])
+  // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
+  // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
+  // silently dropped because the walk took `.find((c) => c.type === "decorator")` and read
+  // one; the source states the route regardless of its position in the decorator stack.
   walk(root, (node) => {
     if (node.type === "decorated_definition") {
-      const dec = childNodes(node).find((c) => c.type === "decorator")
+      const decs = childNodes(node).filter((c) => c.type === "decorator")
       const fn = childNodes(node).find((c) => c.type === "function_definition" || c.type === "class_definition")
-      if (!dec || !fn) return
-      const call = childNodes(dec).find((c) => c.type === "call")
-      if (!call) return
-      const kids = childNodes(call)
-      const attrNode = kids[0]
-      if (!attrNode || attrNode.type !== "attribute") return
-      const parts = childNodes(attrNode)
-      const prop = String(parts[parts.length - 1]?.text ?? "")
-      if (!routeNames.has(prop)) return
-      const recv = String(parts[0]?.text ?? "")
-      const argList = kids[1]
-      const lits = argList ? stringLiterals(argList) : []
-      if (lits.length === 0) return
-      const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
-      const path = normalizeBridgeRoutePath(composed)
-      if (!path) return
-      let methods: string[] = []
-      if (prop !== "route") methods = [prop.toUpperCase()]
-      else methods = httpMethodsFromArgs(argList)
-      if (methods.length === 0) methods = ["GET"]
+      if (decs.length === 0 || !fn) return
       const handlerNode = childNodes(fn).find((c) => c.type === "identifier")
       const handler = String(handlerNode?.text ?? "")
-      for (const method of methods) {
-        out.push({
-          mechanism: "http-contract",
-          role: "defines",
-          evidenceKind: "ast",
-          certainty: "declared",
-          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
-          to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
-          contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
-          line: node.startPosition?.row + 1,
-        })
+      for (const dec of decs) {
+        const call = childNodes(dec).find((c) => c.type === "call")
+        if (!call) continue
+        const kids = childNodes(call)
+        const attrNode = kids[0]
+        if (!attrNode || attrNode.type !== "attribute") continue
+        const parts = childNodes(attrNode)
+        const prop = String(parts[parts.length - 1]?.text ?? "")
+        if (!routeNames.has(prop)) continue
+        const recv = String(parts[0]?.text ?? "")
+        const argList = kids[1]
+        const lits = argList ? stringLiterals(argList) : []
+        if (lits.length === 0) continue
+        const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
+        const path = normalizeBridgeRoutePath(composed)
+        if (!path) continue
+        let methods: string[] = []
+        if (prop !== "route") methods = [prop.toUpperCase()]
+        else methods = httpMethodsFromArgs(argList)
+        if (methods.length === 0) methods = ["GET"]
+        for (const method of methods) {
+          out.push({
+            mechanism: "http-contract",
+            role: "defines",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
+            to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
+            contractKey: routeContractKey(method, path) ?? undefined,
+            witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
+            line: dec.startPosition?.row + 1,
+          })
+        }
       }
       return
     }
