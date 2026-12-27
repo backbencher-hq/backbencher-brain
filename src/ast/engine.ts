@@ -5,6 +5,7 @@ import { fileURLToPath } from "url"
 import { createRequire } from "node:module"
 import { resolveWasmAsset, loadWebTreeSitter, hasWasmInRegistry, ensureWasmRegistry, isWasmRegistryLoaded } from "../util/wasm"
 import { detectLanguageFromPath } from "./language-detection"
+import { extractBridgeFacts } from "./bridge-extract"
 // The authoritative relationship-type enum lives in ./types; this file re-exports it inside the
 // ASTEngine namespace (see the note at the re-export) instead of defining a second copy.
 import { RelationshipType as AuthoritativeRelationshipType } from "./types"
@@ -626,6 +627,9 @@ export namespace ASTEngine {
     relationships: UniversalRelationship[]
     imports: ImportInfo[]
     exports?: ExportInfo[]
+    /** Cross-language bridge facts the analyzer emitted from its AST. Stored
+     *  in `brain_bridge_fact`, never as a synthetic symbol edge. */
+    bridgeFacts?: import("./bridge-contract").BridgeFact[]
     errors?: ParseError[]
     rawContent?: string
     metadata: FileMetadata
@@ -2387,6 +2391,13 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
           ] as ParseError[])
         : []),
     ],
+        // Cross-language BRIDGE FACTS from the same AST. The analyzers' own
+        // `bridgeFacts` (when a lane emits them) are additive to the shared
+        // AST extractor; both are stored as facts, never as synthetic edges.
+        bridgeFacts: [
+          ...((result as any).bridgeFacts ?? []),
+          ...extractBridgeFacts({ language, filePath, content, tree: tree?.rootNode }),
+        ],
         rawContent: result.rawContent,
         metadata: {
           // The analyzer's OWN metadata is spread FIRST, so a lane's own keys

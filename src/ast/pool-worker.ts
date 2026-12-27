@@ -2445,6 +2445,9 @@ export async function parseFile(filePath: string, projectPath: string, context?:
       // objects and a consumer must not have to distinguish "no exports" from
       // "this path never set the key".
       exports: (parsed as any).exports ?? [],
+      // Cross-language BRIDGE FACTS from the same parse. Forwarded like every other
+      // ParseResult field; the indexer stores them in brain_bridge_fact.
+      bridgeFacts: (parsed as any).bridgeFacts ?? [],
       errors: parsed.errors || [], // <-- Stage 4: propagate syntax errors from the AST Engine
       // The analyzer's WHOLE `metadata` object was being dropped here, and this
       // is the function `parallel-indexer.ts:889` uses — the production indexing

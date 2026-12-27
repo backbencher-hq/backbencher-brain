@@ -706,6 +706,79 @@ export function ensureProjectMetaTable(raw: any): void {
   } catch {}
 }
 
+/**
+ * THE TWO-PLANE CROSS-LANGUAGE MODEL: bridge facts are stored apart from
+ * `brain_relationship` so a file-level or contract-level hand-off never
+ * pretends to be a resolved call edge.
+ *
+ * `brain_bridge_fact` is one analyzer-emitted fact (a route definition or
+ * request, a channel invoke/handler, an FFI declaration/definition, a spawn,
+ * a generated artifact, an import). `brain_bridge_link` is the result of
+ * pairing two facts on the same contract key in DIFFERENT language families.
+ * Cardinality is a property of the link (1:1 / 1:N / M:N), never an assumption.
+ *
+ * Additive + idempotent like every table here: created on fresh DBs (the DDL
+ * template below) AND on every pre-existing DB via ensureBridgeFactTables.
+ * No changes to `brain_relationship` — a resolved symbol edge keeps its own
+ * table and its own meaning.
+ */
+export const BRIDGE_FACT_DDL = `
+    CREATE TABLE IF NOT EXISTS brain_bridge_fact (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL,
+      mechanism TEXT NOT NULL,
+      role TEXT NOT NULL,
+      evidence_kind TEXT NOT NULL,
+      certainty TEXT NOT NULL,
+      contract_key TEXT,
+      from_kind TEXT NOT NULL,
+      from_name TEXT NOT NULL,
+      from_file TEXT,
+      from_line INTEGER,
+      from_method TEXT,
+      to_kind TEXT NOT NULL,
+      to_name TEXT NOT NULL,
+      to_file TEXT,
+      to_line INTEGER,
+      to_method TEXT,
+      witness TEXT,
+      line INTEGER,
+      source_file TEXT NOT NULL,
+      source_language TEXT,
+      target_language TEXT,
+      derived_at INTEGER NOT NULL,
+      time_created INTEGER NOT NULL,
+      time_updated INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS brain_bridge_fact_project_idx ON brain_bridge_fact(project_id);
+    CREATE INDEX IF NOT EXISTS brain_bridge_fact_mech_idx ON brain_bridge_fact(project_id, mechanism);
+    CREATE INDEX IF NOT EXISTS brain_bridge_fact_key_idx ON brain_bridge_fact(project_id, contract_key);
+    CREATE INDEX IF NOT EXISTS brain_bridge_fact_source_idx ON brain_bridge_fact(project_id, source_file);
+    CREATE TABLE IF NOT EXISTS brain_bridge_link (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL,
+      mechanism TEXT NOT NULL,
+      contract_key TEXT,
+      define_fact_id TEXT NOT NULL,
+      request_fact_id TEXT NOT NULL,
+      define_language TEXT,
+      request_language TEXT,
+      cardinality TEXT NOT NULL,
+      time_created INTEGER NOT NULL,
+      time_updated INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS brain_bridge_link_project_idx ON brain_bridge_link(project_id);
+    CREATE INDEX IF NOT EXISTS brain_bridge_link_mech_idx ON brain_bridge_link(project_id, mechanism);
+    CREATE UNIQUE INDEX IF NOT EXISTS brain_bridge_link_pair_idx ON brain_bridge_link(project_id, mechanism, define_fact_id, request_fact_id);
+  `
+
+/** Additive + idempotent: runs for freshly-created databases too. */
+export function ensureBridgeFactTables(raw: any): void {
+  try {
+    raw.exec(BRIDGE_FACT_DDL)
+  } catch {}
+}
+
 /** Idempotent, additive-only annotation migration. Safe to call repeatedly. */
 export function ensureAnnotationTable(raw: any): void {
   try {
@@ -1315,6 +1388,8 @@ export function ensureSchema(raw: any): void {
   ensureAnnotationTable(raw)
   // P1-1 phase 2: project-scoped identity metadata, additive + idempotent, every open.
   ensureProjectMetaTable(raw)
+  // Cross-language bridge facts (two-plane model), additive + idempotent, every open.
+  ensureBridgeFactTables(raw)
   raw.exec(`
     CREATE TABLE IF NOT EXISTS brain_analysis_run (
       id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL, kind TEXT NOT NULL,
