@@ -295,3 +295,18 @@ reviewed the JS arms of the new model:
 Verification at this HEAD (`bffa0d411`): full 50-lane fixture suite ALL PASS (javascript 114/0, vue 66/0,
 svelte 58/0, typescript 147/0); bridge-contract gate 18/18; lodash differential MISSING=0 unexplained=0;
 svelte differential MISSING=0 unexplained=0; tsc 0; analyzer regex count 0.
+
+## Round 11 — JSX member-tag renders + xl-read-surface merge (2026-12-27)
+
+- **JA-004 (FIXED 45616ba16)** a JSX MEMBER-TAG component (`<Foo.Bar/>`, `<A.B.C/>`) emitted no
+  `renders` row: the tag is a `member_expression` in the JS grammar and the JS/TS analyzers accepted
+  only an `identifier`. Both analyzers now publish the written tag as the renders target (first
+  segment capitalized), and the differential oracle derives the same tag. Probes: `.tmp-probe/jsxmem.js`
+  -> renders Foo.Bar / A.B.C / Baz; JS 114/0, TS 147/0, lodash differential MISSING=0 unexplained=0.
+- Merged the main-line `xl-read-surface` work (LSP `bridge_facts.ts`, bridge-plane gate): gate 10/10,
+  no JS collision.
+- Remaining svelte owner-member rows (`ComponentContext.state` etc.) were measured on a JS-only corpus
+  copy (the owners are declared in .ts/.d.ts not present in that copy) — a measurement artefact, not a
+  JS analyzer defect.
+
+Full 50-lane fixtures stay green; JS 114/0.
