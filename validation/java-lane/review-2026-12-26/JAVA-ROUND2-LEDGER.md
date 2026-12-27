@@ -26,6 +26,9 @@ largest unresolved classes rather than guessing.
 | JAVA-R2-L-008 | P2 | xlang perf | file-text/banner reads and import indexes rebuilt on every evidence pass | `ROUND2-XLANG.md` X-013/X-014 | OPEN | measure then cache; see report |
 | JAVA-R2-L-009 | P3 | docs | `docs/analyzers/java.md` / `validation` notes need the round-2 facts (arity selection, JNI mangling, relative route composition) | `ROUND2-XLANG.md` X-015..X-019 | OPEN | update docs at the end of round 2 |
 
+| JAVA-R2-L-011 | — | references | 35,707 `references` rows with `import_declaration_mention` targets (`org.jkiss.code.NotNull`) read unresolved in the GATE dump — suspected unclaimed externals | probe `refclaim-probe.ts`: the store pass `applyJavaExternalDeclaration` claims BOTH the `imports` and the `references` mention row (`isExternalTarget=1`, `java-import-path-outside-project`, `declared-external`) because `IMPORT_KINDS` includes `import_declaration_mention` | REJECTED (not a defect) | the gate dump is the analyzer's pre-store view; the store's declaration pass covers these. No fix needed. |
+| JAVA-R2-L-012 | P2 | receiver typing | Generic record-decomposition patterns (`case Pair(var a, var b)`) left component variables untyped | see `6f5fe5caf` | FIXED `6f5fe5caf` | components typed from the record declaration (round-2 core) |
+
 
 ## Round-2 measurement (whole-population indexed arm, 11,152 files, 19 repos, 2026-12-27)
 
