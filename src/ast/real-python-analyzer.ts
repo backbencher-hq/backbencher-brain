@@ -6413,19 +6413,33 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     const moduleHints = collectBody(rootNode, null, undefined)
 
+    // PERF (round 2): the lookup is asked once per member-position edge, and the first version
+    // FILTERED and SORTED the whole `scopes` array on every call (plus a linear `.some()` over
+    // `ctx.functionScopes` per candidate) — O(edges x scopes) on a large file. The scopes are
+    // static after this pass, so the sorted-once order is computed HERE and the shadow test is
+    // precomputed as a Set lookup per scope. The answer is byte-identical: same containment
+    // test, same innermost-first order, same shadow rule.
+    const scopesBySpan = scopes.slice().sort((a, b) => (a.endLine - a.startLine) - (b.endLine - b.startLine))
+    const shadowBySpan = new Map<string, Set<string>>()
+    for (const fs2 of ctx.functionScopes) {
+      const k = `${fs2.startLine}:${fs2.endLine}`
+      const prev = shadowBySpan.get(k)
+      // exact mirror of the old `.some(...)`: ANY scope on that span that binds the name shadows
+      // it, so two scopes sharing a span must be a UNION if a collision ever happens.
+      if (prev) { for (const n of fs2.bound) prev.add(n) } else shadowBySpan.set(k, new Set(fs2.bound))
+    }
     ctx.receiverTypeOwner = (receiverName: string, line: number): Hint | undefined => {
       if (receiverName === "" || line <= 0) return undefined
       // INNERMOST containing scope outward — LEGB. A parameter's annotation is not visible from a
       // sibling function, and a module-level hint is shadowed by a local binding (the local one
       // simply has no hint when it is not provable, which is the honest absence).
-      const containing = scopes.filter((s) => line >= s.startLine && line <= s.endLine)
-      containing.sort((a, b) => (a.endLine - a.startLine) - (b.endLine - b.startLine))
-      for (const s of containing) {
+      for (const s of scopesBySpan) {
+        if (line < s.startLine || line > s.endLine) continue
         const hit = s.hints.get(receiverName)
         if (hit) return hit
         // A name this scope BINDS but cannot type shadows the outer hint: the receiver here is
         // that binding, whose type is unknown, so no owner — not the outer type.
-        if (ctx.functionScopes.some((fs) => fs.startLine === s.startLine && fs.endLine === s.endLine && fs.bound.has(receiverName))) return undefined
+        if (shadowBySpan.get(`${s.startLine}:${s.endLine}`)?.has(receiverName)) return undefined
       }
       return moduleHints.get(receiverName)
     }
