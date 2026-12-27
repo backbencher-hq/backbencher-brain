@@ -322,12 +322,20 @@ export function applyCrossLanguageEvidence(
            SET is_cross_language = 0, bridge_mechanism = NULL
          WHERE id IN (
            SELECT r.id FROM brain_relationship r
-             JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+             LEFT JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+             LEFT JOIN brain_file _sfx ON _sfx.id = CASE
+                   WHEN r.source_symbol_id IS NULL AND instr(r.id, ':rel:file:') > 0 THEN (
+                     SELECT id FROM brain_file
+                      WHERE relative_path =
+                        substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:'),
+                               instr(substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:')), ':') - 1)
+                      LIMIT 1)
+                   END
              JOIN brain_symbol _ts ON _ts.id = r.target_symbol_id
             WHERE r.project_id = '${projectId}'
               AND (r.is_cross_language = 1 OR r.bridge_mechanism IS NOT NULL)
               AND r.target_symbol_id IS NOT NULL
-              ${scopedRowClause()}
+              ${useScope ? `AND EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = COALESCE(_ss.file_id, _sfx.id))` : ""}
          )
       `)
     }
@@ -489,18 +497,30 @@ function markImportPathEdges(
   // The cross-family candidate edges, with both endpoints' files and languages.
   const candidates = rawDb
     .prepare(
-      `SELECT r.id AS relId, ss.file_id AS sourceFileId, sf.relative_path AS sourceRelPath,
-              ts.file_id AS targetFileId, tf.relative_path AS targetRelPath
+      `SELECT r.id AS relId, COALESCE(ss.file_id, sfx.id) AS sourceFileId,
+              COALESCE(sf.relative_path, sfx.relative_path) AS sourceRelPath,
+              COALESCE(sf.language, sfx.language) AS sourceLang,
+              ts.file_id AS targetFileId, tf.relative_path AS targetRelPath,
+              tf.language AS targetLang
          FROM brain_relationship r
-         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-         JOIN brain_file sf ON sf.id = ss.file_id
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_file sf ON sf.id = ss.file_id
+         LEFT JOIN brain_file sfx ON sfx.id = CASE
+               WHEN r.source_symbol_id IS NULL AND instr(r.id, ':rel:file:') > 0 THEN (
+                 SELECT id FROM brain_file
+                  WHERE relative_path =
+                    substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:'),
+                           instr(substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:')), ':') - 1)
+                  LIMIT 1)
+               END
          JOIN brain_symbol ts ON ts.id = r.target_symbol_id
          JOIN brain_file tf ON tf.id = ts.file_id
         WHERE r.project_id = ?
-          AND COALESCE(sf.language, '') <> ''
+          AND COALESCE(COALESCE(sf.language, sfx.language), '') <> ''
           AND COALESCE(tf.language, '') <> ''
-          AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-          ${scoped ? `AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = ss.file_id) OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = ts.file_id))` : ""}`,
+          AND CASE lower(COALESCE(sf.language, sfx.language)) WHEN 'tsx' THEN 'typescript' WHEN 'jsx' THEN 'javascript' WHEN 'mts' THEN 'typescript' WHEN 'cts' THEN 'typescript' WHEN 'mjs' THEN 'javascript' WHEN 'cjs' THEN 'javascript' ELSE lower(COALESCE(sf.language, sfx.language)) END
+             <> ${LANG_FAMILY_TF}
+          ${scoped ? `AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = COALESCE(ss.file_id, sfx.id)) OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = ts.file_id))` : ""}`,
     )
     .all(projectId) as Array<{
     relId: string
