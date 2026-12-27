@@ -93,6 +93,33 @@ function hasBareWord(hay: string, word: string): boolean {
 /** The `^[A-Z]` test as a char-code comparison. Used by the module-file rule, where an
  *  upper-case leaf means ITEM and a lower-case leaf means MODULE — a fact about the spelling,
  *  which is exactly what the char class said and nothing more. */
+/** Strip all whitespace from a short source spelling (`pub ( crate )` -> `pub(crate)`).
+ *  Pure code-point loop — the lane keeps zero regex literals (review 2026-12-27, RUST-E-01). */
+function stripWhitespace(s: string): string {
+  let out = ""
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c === 32 || c === 9 || c === 10 || c === 13) continue
+    out += s[i]
+  }
+  return out
+}
+
+/** The VISIBILITY a `visibility_modifier` spelling means (review 2026-12-26/27, RUST-A-03 + RUST-E-08):
+ *  exactly `pub` is public; `pub(crate)` is crate; `pub(super)` is super; `pub(in …)` is a PATH-
+ *  restricted modifier — not externally importable and not `crate`/`super` (the `in` path names
+ *  where the visibility is confined, which may be `crate::m`); public(crate)-with-`in` must NOT
+ *  read as `crate` just because the text contains "crate".  Anything else is private. */
+function visibilitySpelling(text: string): string {
+  const t = stripWhitespace(text)
+  if (t === "pub") return "public"
+  if (t.startsWith("pub(") && !t.startsWith("pub(in")) {
+    if (t.includes("crate")) return "crate"
+    if (t.includes("super")) return "super"
+  }
+  return "private"
+}
+
 function startsUpperAscii(s: string): boolean {
   if (s.length === 0) return false
   const c = s.charCodeAt(0)
@@ -1517,12 +1544,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // emitted an extra field named `1` for a one-field attributed variant).
                 if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
                 const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
-                if (pendingVisibility) {
-                  const vt = pendingVisibility.text.replace(/\s+/g, "")
-                  fs.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
-                } else {
-                  fs.visibility = "private"
-                }
+                fs.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
                 pendingVisibility = null
                 ctx.symbols.push(fs)
                 pos++
@@ -1780,6 +1802,66 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 }),
               },
             })
+          }
+          // Review 2026-12-27 (RUST-E-02): a where predicate's RIGHT-HAND SIDE names the trait(s)
+          // the subject is bounded by — and the branch above only read the SUBJECT, so
+          // `fn f<T>(t: T) where T: MyTrait {}` published NO `references -> MyTrait` while the
+          // equivalent `<T: MyTrait>` did through the generic-bound pass. Same rule as
+          // `trait Foo: Bar`'s bound list: every named type in the bound is a dependency of the
+          // declaring item (leaf target, own line, same claims). The bound's own generic arguments
+          // are dependencies too (`A + B<C>` -> A, B, C).
+          const whereBounds = c.namedChild(1)
+          if (whereBounds && whereBounds.type === "trait_bounds") {
+            const boundSource = this.edgeSource(parent)
+            for (let j = 0; j < whereBounds.namedChildCount; j++) {
+              const b = whereBounds.namedChild(j)
+              if (!b) continue
+              // A bound is any type-shaped node: a bare trait, a generic (`B<C>`), a scoped path,
+              // or a function type (`FnMut(u8) -> bool` — one of the prelude's OWN traits, and the
+              // shape where a where-bound was still lost after item bounds were accepted).
+              if (b.type === "lifetime") continue
+              // Bounds on a `Self` subject inside a TRAIT are the supertrait list handled above
+              // (extends), not a type reference.
+              if (traitOwner && left && left.text === "Self") continue
+              const leaves: Node[] = []
+              {
+                const w: Node[] = [b]
+                while (w.length > 0) {
+                  const m = w.pop()!
+                  if (m.type === "lifetime") continue
+                  if (m === b && (m.type === "scoped_type_identifier")) {
+                    const nm = m.childForFieldName("name") ?? m.namedChild(m.namedChildCount - 1)
+                    if (nm) leaves.push(nm)
+                  } else if (m.type === "type_identifier") {
+                    leaves.push(m)
+                  }
+                  for (let k = m.namedChildCount - 1; k >= 0; k--) {
+                    const ch = m.namedChild(k)
+                    if (ch) w.push(ch)
+                  }
+                }
+              }
+              for (const leaf of leaves) {
+                if (!leaf.text || genericParams.has(leaf.text)) continue
+                if (leaf.text === "Self" || leaf.text === "self" || leaf.text === "crate" || leaf.text === "super") continue
+                if (!boundSource) { this.noOwner(ctx, "references"); continue }
+                ctx.relationships.push({
+                  source: boundSource,
+                  target: leaf.text,
+                  type: ASTEngine.RelationshipType.References,
+                  ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
+                  metadata: {
+                    rustSpecific: true,
+                    whereBound: true,
+                    whereTraitBound: true,
+                    ...this.resolutionClaimFor(leaf.text, this.writtenTypePathOf(leaf), ctx, leaf, {
+                      allowImportedName: true,
+                      allowPrelude: true,
+                    }),
+                  },
+                })
+              }
+            }
           }
         }
       } else if (node.type === "lifetime") {
@@ -3472,11 +3554,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (let i = 0; i < node.namedChildCount; i++) {
       const child = node.namedChild(i)
       if (!child || child.type !== "visibility_modifier") continue
-      const t = String(child.text).replace(/\s+/g, "")
-      if (t === "pub") return "public"
-      if (t.includes("crate")) return "crate"
-      if (t.includes("super")) return "super"
-      return "private"
+      return visibilitySpelling(String(child.text))
     }
     return "private"
   }
@@ -3922,12 +4000,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         })
         // For a tuple field the `pub` modifier is the preceding SIBLING node, not a child of the
         // type node, so map it directly (same three-spelling rule `visibilityOf` uses).
-        if (pendingVisibility) {
-          const vt = pendingVisibility.text.replace(/\s+/g, "")
-          fieldSymbol.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
-        } else {
-          fieldSymbol.visibility = "private"
-        }
+        fieldSymbol.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
         pendingVisibility = null
         ctx.symbols.push(fieldSymbol)
         position++
@@ -4826,6 +4899,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (leaf.type === "scoped_type_identifier" || leaf.type === "scoped_identifier" || leaf.type === "qualified_type") {
       return leaf.text.includes("::") ? leaf.text : null
     }
+    // Review 2026-12-27 (RUST-E-14): a GENERIC wrapper (`generic_type` -> scoped_type_identifier
+    // `de::MapAccess<'de>` in `impl<'de> de::MapAccess<'de> for A`) carries the path in its inner
+    // `type` child. The old climb started at its parent, so the scoped path inside a generic was
+    // never found and the implements edge published no importedName/packageScope claim.
+    {
+      let g: Node | null = leaf
+      let guard = 0
+      while (g && guard++ < 8) {
+        if (g.type === "generic_type") {
+          const inner: Node | null = g.childForFieldName("type") ?? g.namedChild(0)
+          if (inner && (inner.type === "scoped_type_identifier" || inner.type === "scoped_identifier" || inner.type === "qualified_type")) {
+            return inner.text.includes("::") ? inner.text : null
+          }
+          g = inner
+          continue
+        }
+        break
+      }
+    }
     let top: Node | null = null
     let cur: Node | null = leaf.parent
     for (let guard = 0; cur && guard < 8; guard++) {
@@ -4964,9 +5056,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // The `use` that binds this path's first segment IN THIS SCOPE — `use std::fmt;` binds `fmt`,
       // `use tokio::sync::oneshot;` binds `oneshot`. Null when nothing binds it (a bare crate name
       // still works through the direct-dependency arm below).
-      const boundSpecifier = root.length > 0
-        ? (ctx.useBindings.get(this.scopeKeyOf(node))?.get(root) ?? null)
-        : null
+      // Review 2026-12-27 (RUST-E-05): the `use` that binds the written path's FIRST SEGMENT is
+      // read through the SAME enclosing-scope prefix chain the importedName branch uses. Reading
+      // only the node's own scope missed `mod a { use std::fmt; mod b { fn f(x: fmt::Formatter)
+      // {} } }`, where `fmt` is bound in `a` and the nested module sees it through the hierarchy.
+      let boundSpecifier: string | null = null
+      if (root.length > 0) {
+        let fnN: Node | null = node
+        while (fnN && fnN.type !== "function_item") fnN = fnN.parent
+        const fnS = fnN ? ctx.fnUseBindings.get(fnN.startIndex)?.get(root) : undefined
+        if (fnS !== undefined) boundSpecifier = fnS
+        else {
+          const mods = this.enclosingMods(node)
+          for (let len = mods.length; len >= 0 && boundSpecifier === null; len--) {
+            const key = len === 0 ? "" : mods.slice(0, len).join("::")
+            const found = ctx.useBindings.get(key)?.get(root)
+            if (found !== undefined) boundSpecifier = found
+          }
+        }
+      }
       const specifierRoot = boundSpecifier !== null ? pathRootOf(boundSpecifier) : ""
       const specifierIsSystem = RUST_SYSTEM_NAMESPACES.includes(specifierRoot as (typeof RUST_SYSTEM_NAMESPACES)[number])
       const rootIsSystem = RUST_SYSTEM_NAMESPACES.includes(root as (typeof RUST_SYSTEM_NAMESPACES)[number])

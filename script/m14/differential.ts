@@ -21640,6 +21640,35 @@ export function deriveRustDeclaredTypeRefs(root: any, compareSources = false): {
           emitted.add(leaf.text)
           out.push({ label: "references", from: src, target: leaf.text })
         }
+        // Review 2026-12-27 (RUST-E-02): the predicate's RIGHT-HAND SIDE names the trait(s) the
+        // subject is bounded by — the same dependency a generic bound `<T: Trait>` states. The
+        // oracle mirrors the analyzer's bound side: every named type in the bound (its own generic
+        // arguments included), excluding locally bound generic parameters and lifetimes.
+        const bounds = pred.namedChild(1)
+        if (bounds && bounds.type === "trait_bounds") {
+          const traitTake = (b: any, into: any[]) => {
+            if (!b) return
+            if (b.type === "lifetime") return
+            if (b.type === "scoped_type_identifier") {
+              const nm = b.childForFieldName?.("name")
+              if (nm) into.push(nm)
+              return
+            }
+            if (b.type === "type_identifier") { into.push(b); return }
+            for (let k = 0; k < b.namedChildCount; k++) traitTake(b.namedChild(k), into)
+          }
+          for (let k = 0; k < bounds.namedChildCount; k++) {
+            const b = bounds.namedChild(k)
+            const leaves: any[] = []
+            traitTake(b, leaves)
+            for (const leaf of leaves) {
+              if (!leaf.text || gparams.has(leaf.text) || leaf.text === "Self" || leaf.text === "self" || leaf.text === "crate" || leaf.text === "super") continue
+              if (emitted.has(leaf.text)) continue
+              emitted.add(leaf.text)
+              out.push({ label: "references", from: src, target: leaf.text })
+            }
+          }
+        }
       }
     }
     for (let i = n.namedChildCount - 1; i >= 0; i--) walk.push(n.namedChild(i))
