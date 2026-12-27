@@ -22,6 +22,7 @@ regex literal); cross-language route gate → 22/22; bridge gate
 | TS-B3-006 | P3 | **`generated-code` could not find a schema in a sibling tree.** The filename-convention search only climbed UP from the generated file, so `protos/user.proto` + `src/user.pb.ts` (a normal protobuf layout) never joined, though the artifact was identified as generated. | `scratch/store3-gen2`: before 0 bridges; after `generated-code ← protos/user.proto`; two same-named protos decline (ambiguity). A unique-basename fallback matches the source anywhere in the project, requiring EXACTLY ONE candidate. | `814aa2366` |
 | TS-B3-007 | P1 | **Alias rebind ignored a shadowing parameter.** `import { basename as pb } from './path'; function f(pb){ return pb() }` rebound `pb` → `path.ts:basename`, although the parameter is in scope for the whole body by construction (a wrong edge). | `scratch/store3-alias-shadow.ts`: before `rebound=1 → s_base`; after `rebound=0 → NULL` (plain alias call still rebounds). The pass now reads `brain_symbol.parameters` (the same scope-exact shadow guard the binding planner uses) and declines. | `eea9154e1` |
 | TS-B3-009 | P2 | **TSX `renders` of a default-imported `.vue` component never bound.** A `<script setup>` SFC has an IMPLICIT default export (the component itself), which no script statement spells, so the store's `defaultExportNames` was empty for these files; `renders` was also absent from `BINDING_LABELS`/the row loader. | Fixture `round-3/fixtures/vue-sfc`: before `renders StepCard → NULL`; after `renders StepCard → src/Step.vue:ElStepCard:1`, basis `import-binding`. Options-API TS seam (`TypedPanel`) and renamed JS Options SFC (`ActualName`) bind the same way. Vue 66/0, svelte 58/0, TS 142/0. | `b2f1cc621` (vue implicit default export + `localName` on every default-export row) · `0b78481a1` (`renders` in `BINDING_LABELS` + row loader) |
+| TS-B3-008 | P3 | **Unmarked-gap call on an externally-typed receiver / barrel-to-external leaf.** 261 TS rows were unbound with no policy at all (census INTERNAL_UNRESOLVED). Decidable: 61 calls whose `metadata.owner` the same file imports from an external package (`Dayjs`, `TinyColor`, …), 21 whose leaf comes from a project barrel re-exporting an external package (`../types` → `@vue/shared`). | WAL-safe backup of the element-plus store: before 261 unmarked gaps; run1 `{scanned:261, declared:82, ownerExternal:61, barrelExternal:21}`; run2 0; after 179. `typescript-external-receiver-disposition.ts`; wired in `apply-guards.ts:218`. | `1e2f6f5bb` |
 
 ## Verification measurements
 
@@ -53,15 +54,29 @@ regex literal); cross-language route gate → 22/22; bridge gate
 
 ## Open / out of scope (recorded, not fixed here)
 
-- **TS-B3-008 (P3, xl/store honesty): unmarked gap on project-side or stdlib names.** In the
-  real store, ~236 TS `calls` are unbound with NO `bindingPolicy` and name things like
-  `Number`, `setTimeout`, `isArray`, `isString`, `requestAnimationFrame`, `beforeAll`,
-  `afterAll`, `use`, `writeProjectManifest`. Some are lib/stdlib (`Number`, `setTimeout`,
-  `requestAnimationFrame`) and some are project functions whose import sits behind a barrel
-  that re-exports from an external package (`./types` → `@vue/shared`). They should be
-  disposed by the existing `declared-external`/lib vocabulary arms or a named policy rather
-  than left as an unmarked GAP. This is mostly the lib vocabulary/barrel-reach question; a
-  fix would touch `typescript-lib-external-declaration.ts` or the shared gap classifier.
+- **TS-B3-008 (P3, DONE — see table row above): unmarked gap on externally-typed receivers.**
+  The real store had 261 TS-source rows unbound with NO `bindingPolicy`/`isExternalTarget`/
+  `externalReason` (the census INTERNAL_UNRESOLVED bucket). The decidable classes were 61 calls
+  whose `metadata.owner` the SAME file imports from an external package (`Dayjs`, `TinyColor`,
+  `MarkdownRenderer`, `VueWrapper`, …) and 21 calls whose leaf the same file imports from a
+  project barrel that re-exports it from an external package (`../types` → `@vue/shared`,
+  `../strings` → `@vue/shared`). New pass `typescript-external-receiver-disposition.ts` writes
+  `bindingPolicy: declared-external` + `externalReason` + an `externalProof` citing the hop
+  (owner not shadowed; barrel hops only through re-export clauses, depth-bounded, to an
+  external specifier); never binds and only selects unmarked rows. On a WAL-safe backup:
+  261 → run1 declared 82 (owner 61 + barrel 21) → run2 0 → 179 remain. Wired into
+  `apply-guards.ts` (`1e2f6f5bb`).
+  **Residual (179 rows, undecidable by this rule):** 150 have no `metadata.owner` and name
+  project-barrel or type-parameter symbols (`CascaderNode`, `FormItem`, `Aside`,
+  `UseNamespaceReturn` members like `is`/`commit`, `K`), 21 have an owner the file does not
+  import externally as a type (`Store`, `FlushList`, `DayOrDays`) — these need receiver typing
+  or a barrel-to-type analysis and remain an open honesty item.
+- **TS-B3-011 (P3, stdlib gap):** stdlib calls still unmarked without owner: `Number` (11),
+  `setTimeout` (10), `expect` (16), `requestAnimationFrame` — they carry no `importedBinding`
+  so `typescript-lib-external-declaration` (which reads `target_external` only for non-owned
+  rows) does not claim them; the analyzer's `isExternalTarget` covers `Number`/`setTimeout`
+  (`runtime-global`) but `expect` (test frameworks) and `requestAnimationFrame` in the unmarked
+  set are worth a lib/test-runner arm. Not fixed (would touch the shared gap classifier).
 - **TS-B3-009 (P2, DONE — see table row above):** the TSX→vue `renders` chain is fixed by
   `b2f1cc621` (vue `<script setup>` implicit default export + `localName` on default-export
   rows) and `0b78481a1` (`renders` in `BINDING_LABELS` + row loader). Verified on fixture
