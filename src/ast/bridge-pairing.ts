@@ -48,6 +48,8 @@ export interface BridgePairOutcome {
     missingLanguages: string[]
   }>
   unavailable?: string
+  /** Stale facts removed by the project-scoped sweep before the join. */
+  staleFactsRemoved?: number
 }
 
 /** Map one stored row back to the BridgeFact shape. */
@@ -83,6 +85,32 @@ export function pairStoredBridgeFacts(rawDb: RawDb, projectId: string): BridgePa
     clusters: [],
   }
   try {
+    // ── STALE-FACT SWEEP (PY-R3-04) ─────────────────────────────────────────
+    // The indexer deletes a file's facts only when that file emits at least one
+    // fact, so a file that stops emitting (or is deleted) leaves its old rows
+    // behind and they keep pairing forever. Sweep project-scoped: any fact whose
+    // `source_file` no longer names a `brain_file` row is removed before the join.
+    // `source_file` is the project-relative path the indexer stored; compare on
+    // `brain_file.relative_path`, falling back to `path` for hosts that store an
+    // absolute path.
+    let sweptStale = 0
+    try {
+      const stale = rawDb
+        .prepare(
+          `DELETE FROM brain_bridge_fact
+            WHERE project_id = ?
+              AND NOT EXISTS (
+                SELECT 1 FROM brain_file f
+                 WHERE f.project_id = brain_bridge_fact.project_id
+                   AND (f.relative_path = brain_bridge_fact.source_file OR f.path = brain_bridge_fact.source_file)
+              )`,
+        )
+        .run(projectId)
+      sweptStale = Number((stale as any)?.changes ?? 0)
+    } catch {
+      // A store without brain_file (bare unit store) leaves facts untouched.
+      sweptStale = 0
+    }
     const rows = rawDb
       .prepare(
         `SELECT id, mechanism, role, evidence_kind, certainty, contract_key,
@@ -93,6 +121,7 @@ export function pairStoredBridgeFacts(rawDb: RawDb, projectId: string): BridgePa
       )
       .all(projectId) as any[]
     out.facts = rows.length
+    out.staleFactsRemoved = sweptStale
     for (const r of rows) byMechanism[r.mechanism] = (byMechanism[r.mechanism] ?? 0) + 1
 
     const mapped = rows.map(rowToFact)

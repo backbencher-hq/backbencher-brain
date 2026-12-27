@@ -88,6 +88,111 @@ Gate: `npx tsx script/xl/verify-bridge-contract.mts` → 15/15 passed on the mer
     children. The contract says "Do NOT add regexes over source text; use the tree-sitter AST."
     Same for `extractDecoratorRoutes` (line 634) which regex-parses the handler text.
 
+## Round-3 fixes (2026-12-27, py-core) — findings 1, 2, 3, 4, 5, 7 closed
+
+| # | fix | commit |
+|---|---|---|
+| 1 | `pairBridgeFacts` refuses every `certainty: "candidate"` fact on BOTH paths (self-pair and defines×requests); two candidates on one key no longer produce a link. | `ec66a7815` |
+| 2 | `bridge-extract.ts` Python subprocess facts: `subprocess.run/Popen/call/check_output/check_call` (and `os.system`) with a script literal, and `[sys.executable, "-m", "pkg.tool"]` module invocation → `subprocess`/`spawns` facts, AST-only. | `30c4be145` |
+| 3 | Python FFI facts: `ctypes.CDLL("native.so")` + `add = lib.add` (and cffi `FFI().dlopen` / direct calls) → one `ffi`/`binds` fact per bound name, `contractKey` = the native symbol name; pairs with C/C# on the ABI key. | `30c4be145` |
+| 4 | Blueprint `url_prefix=` / `APIRouter(prefix=)` composition in the route extractor; the composed path is the new contract key (see finding 12 below — `stringLiterals` was returning a plain Python literal twice, so the prefix guard read `length 2`; fixed at the root). | `30c4be145` + `59a581b73` |
+| 5 | Python relative-import fact is now project-relative (`./util.py`, `../pkg.py`, …) derived from the importer's own directory; absolute dotted imports (`import pkg.util`, `from pkg import y`) are emitted too. Path conversion is a char-level dot→slash rule, no regex over content. | `e1c9fb0bb` |
+| 7 | Project-scoped stale fact sweep in `pairStoredBridgeFacts`: deletes `brain_bridge_fact` rows whose `source_file` no longer exists in `brain_file` (relative_path or path), before the join. Probe: 1 stale fact removed / fresh pair linked / second run removes 0. | `4c598f95f` |
+| — | New Python fixtures under `validation/cross-language-fixtures/bridge-contract/`: `python/binder.py` (ctypes), `python/runner.py` (subprocess + `-m`), `api/blueprint_app.py` (prefix), `schema/service_pb2.py` (generated). Gate stays 15/15; Python fixtures 91/0. | `b94f6a0c9` |
+
+Also `generated-code` emission itself was missing from `bridge-extract.ts` (only file-name conventions read; measured 0 facts for `schema/service_pb2.py`): added `extractGeneratedCodeFacts` for `_pb2.py`, `_pb2_grpc.py`, `.pb.go/.ts/.js/.cs`, `.g.*`, `.Designer.cs` — `generates` file→source fact with `contractKey` = source stem. Probe: `extractBridgeFacts` on `schema/service_pb2.py` now returns 1 `generated-code` fact (`contractKey "service"` → `schema/service.proto`).
+
+**Finding 12 (found in the round-3 probe):** only the FIRST `decorator` of a `decorated_definition` was read, so a route decorator after another decorator (`@auth_required` then `@bp.route("/secret")`) was dropped. Fixed in `PY-R3-06` (`64b0a3a03`): iterate all `decorator` children and emit one fact per route decorator. Probe `.tmp-wrong/py3.py`: `GET /api/secret`, `GET /api/open`, `GET /api/x`.
+
+**Finding 11 closed (`PY-R3-07`, `c2a30cabb`):** `extractDecoratorRoutes` read the handler with a regex over the sibling declaration's raw text, and looked for the annotation as a sibling — but a Kotlin annotation lives under the declaration's `modifiers` and a C# `attribute` has no brackets in its own text, so `@GetMapping("/api/users/{id}")` produced handler `(anonymous)` and no C# `[HttpGet]` route was read at all. The handler is now read from the AST declaration's own name child (the identifier before the parameter list — never the return type), and `attribute` nodes are accepted by type. Probes: Kotlin `getUser`, Java `getUser`, C# `GetUser`.
+
+**End-to-end probe after the r3 fixes** (fixture stack indexed fresh): `brain_bridge_link` rows **2 → 10** — `ffi add_numbers csharp→c / csharp→python / c→python`, `generated-code service python→protobuf`, `http-contract GET /api/users/{} python→typescript` + `kotlin→typescript`, `platform-channel` kotlin/swift→dart, `subprocess run_tool→../web/api.ts python→typescript` + `runTool→./tool.py typescript→python`. Python facts stored: ffi 1, generated-code 1, http-contract 2, import-path 5, subprocess 2. Gate still 15/15.
+
+Open: finding 6 (import-path facts still counted in cluster coverage; same-family facts are filtered by pairing, not extraction — the fact is a genuine file-level import, so it is kept and counted in `import-path`, which is the file→file contract that the old plane also used), finding 11 (route methods extraction text scan — py-core's `PY-R3-05` fix touches the same helper; see `stringLiterals` note above). Findings 8, 9 and 10 are closed in the reconciliation section below.
+
+
+## Reconciliation: old synthetic rows vs the two-plane model (finding 8, plus 9 and 10)
+
+**Decision: the two planes stay side by side for now, with an OPT-IN retirement gate.**
+The old synthetic writer (`deriveBridgeEdges` in `cross-language-bridges.ts`) keeps writing
+its `brain_relationship` rows (`is_cross_language=1`, `bridge_mechanism=<mech>`,
+`metadata.xlDerived=1`) on every index; the new plane keeps writing `brain_bridge_link`. But
+a gate — `BB_XL_RETIRE_SYNTHETIC=1`, or `deriveBridgeEdges(..., { retireSynthetic: true })` —
+suppresses a legacy row when the new plane already owns that exact mechanism and file pair.
+It is opt-in for a measured reason: the new plane's link coverage does not yet reach the
+legacy plane's.
+
+### What duplicates (measured)
+
+Fresh indices on the two fixtures, both planes read from the same store:
+
+| store | legacy rows (`brain_relationship`, xlDerived) | new-plane links | legacy rows that duplicate a link |
+|---|---:|---:|---:|
+| `validation/cross-language-fixtures/bridges` (10 files) | 9 (ffi 3, http-contract 4, generated-code 1, subprocess 1) | 6 | 5 |
+| `.tmp-xlprobe` (lead's polyglot probe, 10 files) | 6 (ffi 1, generated-code 1, http-contract 3, subprocess 1) | 6 | 6 |
+| requests corpus (74 files, round-2 probe) | 0 | 0 | 0 |
+
+So the same hand-off is represented twice: a synthetic `uses` row on `brain_relationship`
+and a key-based `brain_bridge_link` row. The contract's complaint ("synthetic `uses` rows …
+made the graph claim calls that never happened") is the legacy plane's shape; the new plane
+is the one the contract prescribes.
+
+### The gate, and why it is opt-in
+
+Gating **per (mechanism, source file, target file)** rather than "a fact exists" was the
+lesson of the first attempt. Two constraints from the fixture gates made the design:
+
+1. **Minimal-schema gates call `deriveBridgeEdges` directly with no bridge tables.**
+   `script/xl/verify-xl-fixes.ts` builds an in-memory DDL with only
+   `brain_file/brain_symbol/brain_relationship`, so a `brain_bridge_fact` query throws there.
+   The gate reads the facts inside `try { … } catch { /* legacy path */ }`; with no tables it
+   suppresses nothing. `verify-xl-fixes.ts` stays **9/9** with the gate on.
+2. **The pairing pass runs AFTER the evidence pass**, so on a fresh index
+   `brain_bridge_link` is empty when `deriveBridgeEdges` runs; the gate reads
+   `brain_bridge_fact` (stored earlier by `storeResults`) and re-applies the pairing rule
+   (contract key + different language family) to decide which pairs the new plane owns.
+   Self-pair facts (`subprocess`, `generated-code`, `import-path`) key on
+   `(source_file, to.file)`; two-fact mechanisms (`http-contract`, `ffi`) key on the
+   define/request or binds pair. An absolute target is normalised against the project's own
+   `brain_file.relative_path` census (longest path-suffix), not the source directory.
+
+With the gate ON (`BB_XL_RETIRE_SYNTHETIC=1`), fresh index of `.tmp-xlprobe`:
+**legacy rows 6 → 0**, new-plane links 6 (ffi 1, generated-code 1, http-contract 3,
+subprocess 1). One bug was caught by the lead's probe before commit: the generated-code
+fact's `to.file` is the ABSOLUTE path, so `resolveNewPlaneTarget` now matches absolute
+targets against the store's relative-path list. With the gate OFF (default), legacy rows 6.
+
+### Why the gate is OFF by default: the legacy plane still has real coverage the new one lacks
+
+Run with `BB_XL_RETIRE_SYNTHETIC=1` on the existing gates:
+
+| gate | gate OFF | gate ON |
+|---|---|---|
+| `script/xl/verify-xl-fixes.ts` | 9/9 | **9/9** (minimal schema, fails safe to legacy) |
+| `script/xl/verify-rvb1-3-bridges.mts` | 13/13 | **FAIL — "a bridge row was recorded at all — none"** (7 passed, 1 failed) |
+| `validation/cross-language-fixtures/routes/verify.mts` | **24/24** clients → handler | **7/24** (17 fail: mounted routers, chained handlers, Express middleware) |
+| `validation/cross-language-fixtures/bridges/verify.mts` | 23/23 | same pairs still link (the new plane produced links for them) |
+| python fixtures | 91/0 | 91/0 |
+
+The rvb1-3 and routes results are the evidence: the new extractor does not yet cover what
+the legacy http-contract composer does (mounted prefixes, `router.route().get()` chains,
+middleware chains), and `verify-rvb1-3` asserts the legacy row's SITE line (RV-B-1), which a
+link does not carry. Retiring the legacy writer today would delete correct hand-offs from the
+graph. So the gate is available to a caller that has checked the new plane's coverage for its
+project (or when the new extractor closes those shapes) and is otherwise off.
+
+**When to flip the default:** once the new-plane extractor covers the routes fixture
+(24/24 through `brain_bridge_link`) and `verify-rvb1-3` has a link-based equivalent for the
+RV-B-1 citation check. Then `BB_XL_RETIRE_SYNTHETIC` becomes the default, and the legacy
+`generate`/`subprocess`/`ffi`/`http-contract` synthetic writers can be deleted.
+
+### Findings 9 and 10 (read surface + refusal counter)
+
+| finding | fix | commit |
+|---|---|---|
+| 9 — no consumer reads `brain_bridge_link` | `src/brain/bridge-links.ts`: `getBridgeLinks(db, projectId, { mechanism?, language?, limit? })` + `getBridgeLinkCounts`. Project-scoped; filters in SQL before the limit; `totalCount` always the full match set; `truncated` declared; `limit` must be a positive integer (0/negative/fractional refused); an absent table is `storeReadable: false` with a named reason, never a throw. Probe over the bridges/routes/xlprobe stores: 15 checks pass. **Standalone module** — nothing in `src/lsp`, `src/mcp` or `src/brain` calls it yet; wiring it into `bb_cross_language` would change that tool's answer shape and is left for its owner. | `22fc054f8` |
+| 10 — refused bridge facts silently dropped | the store loop counts each `bridgeFactRefusal` per batch (a rolled-back batch does not commit its refusals), accumulates per-reason counts, returns `bridgeFactsRefused` / `bridgeFactRefusalReasons` from `storeResults`, and logs a warning with the reasons. Probe: two planted facts (bad mechanism, ffi without contractKey) → `refused: 2`, reasons recorded, 0 stored. | `303ca6496` |
+
 ## Verification commands
 
 ```

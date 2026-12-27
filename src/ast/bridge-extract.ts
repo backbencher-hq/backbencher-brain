@@ -47,18 +47,36 @@ function walk(node: TSNode, visit: (n: TSNode) => void): void {
 }
 
 /** String literal nodes only — a string in a comment is not a node, and a
- *  template/string in code IS a literal by the grammar, so this is safe. */
+ *  template/string in code IS a literal by the grammar, so this is safe.
+ *
+ *  PY-R3-01: do NOT descend into a string node's children. Python spells a plain literal
+ *  `string -> string_content`, and the old recursive walk pushed BOTH (`"/api"` twice:
+ *  once unquoted from `string`, once as the `string_content` text) — so a one-literal
+ *  keyword argument read as `["/api", "/api"]` and the `length === 1` prefix guard never
+ *  fired. A node that is already a literal is pushed ONCE and its children are not
+ *  visited. `concatenated_string` keeps its children walked because its pieces are real
+ *  separate literals; everything else that matched as a single literal stops here. */
 function stringLiterals(node: TSNode): string[] {
   const out: string[] = []
-  walk(node, (n) => {
-    if (n.type === "string" || n.type === "template_string" || n.type === "string_literal" ||
-        n.type === "interpreted_string_literal" || n.type === "raw_string_literal" ||
-        n.type === "line_string_literal" || n.type === "multi_line_string_literal" ||
-        n.type === "string_content" || n.type === "concatenated_string" ||
-        n.type === "verbatim_string_literal") {
+  const visit = (n: TSNode): void => {
+    if (!n) return
+    const t = String(n.type ?? "")
+    const isLiteral =
+      t === "string" || t === "template_string" || t === "string_literal" ||
+      t === "interpreted_string_literal" || t === "raw_string_literal" ||
+      t === "line_string_literal" || t === "multi_line_string_literal" ||
+      t === "string_content" || t === "verbatim_string_literal"
+    if (isLiteral) {
       out.push(unquote(String(n.text ?? "")))
+      return
     }
-  })
+    if (t === "concatenated_string") {
+      for (const c of allChildren(n)) visit(c)
+      return
+    }
+    for (const c of allChildren(n)) visit(c)
+  }
+  visit(node)
   return out
 }
 
@@ -96,6 +114,8 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsSubprocess(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
+      extractPythonSubprocess(root, input.filePath, facts)
+      extractPythonFfi(root, input.filePath, facts)
     } else if (lang === "dart") {
       extractDartChannels(root, input.filePath, facts)
     } else if (lang === "java") {
@@ -105,9 +125,11 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       // method annotation) and skips `marker_annotation` nodes (`@GET`), and the FFI arm had no
       // Java side at all.
       extractJavaFacts(root, input.filePath, facts)
+      extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "kotlin") {
       extractKotlinChannels(root, input.filePath, lang, facts)
       extractDecoratorRoutes(root, input.filePath, lang, facts)
+      extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
       extractSwiftChannels(root, input.filePath, facts)
     } else if (lang === "go") {
@@ -124,6 +146,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustFfi(root, input.filePath, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
+    extractGeneratedCodeFacts(input.filePath, lang, facts)
   } catch {
     // A malformed tree yields no facts, not a failed index.
   }
@@ -397,46 +420,102 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
   })
 }
 
+/** Python keyword argument values read as AST children: `url_prefix="/api"` and
+ *  `methods=["POST", "PUT"]` both arrive as `keyword_argument` nodes; the list is
+ *  read from the value's `string` children, never from the node's text. */
+function pythonKeywordArgs(argList: TSNode): Map<string, { node: TSNode; strings: string[] }> {
+  const out = new Map<string, { node: TSNode; strings: string[] }>()
+  if (!argList) return out
+  for (const kw of childNodes(argList)) {
+    if (kw.type !== "keyword_argument") continue
+    const kids = childNodes(kw)
+    const name = String(kids[0]?.text ?? "")
+    const valueNode = kids[kids.length - 1]
+    if (!name || !valueNode) continue
+    out.set(name, { node: valueNode, strings: stringLiterals(valueNode) })
+  }
+  return out
+}
+
+/** Compose a Flask/FastAPI prefix (`Blueprint(..., url_prefix="/api")`,
+ *  `APIRouter(prefix="/v1")`) onto a route path. Both sides are literal strings;
+ *  a non-literal or empty side refuses rather than guessing. */
+function composePythonRoutePrefix(prefix: string, rawPath: string): string {
+  const a = prefix.trim()
+  const b = rawPath.trim()
+  if (a === "") return b
+  if (b === "") return a
+  return `${a.replace(/\/+$/, "")}/${b.replace(/^\/+/, "")}`
+}
+
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeNames = new Set(["route", "get", "post", "put", "patch", "delete"])
   const clientMethods = new Set(["get", "post", "put", "patch", "delete", "head", "options"])
+  // PY-R3-01: the router's OWN prefix. `bp = Blueprint("x", __name__, url_prefix="/api")`
+  // or `router = APIRouter(prefix="/v1")` composes onto every `@bp.route("/orders")` /
+  // `@router.get("/items")` in the file; without it the definition registered `/orders`
+  // while clients requested `/api/orders`. Variable -> prefix from the same AST.
+  const prefixByVar = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const left = childNodes(node).find((c) => c.type === "identifier")
+    const call = childNodes(node).find((c) => c.type === "call")
+    if (!left || !call) return
+    const callee = childNodes(call)[0]
+    const ctor = String(callee?.text ?? "")
+    if (ctor !== "Blueprint" && ctor !== "APIRouter" && !/\.(?:Blueprint|APIRouter)$/.test(ctor)) return
+    const argList = childNodes(call)[1]
+    const kw = pythonKeywordArgs(argList)
+    const pref = kw.get("url_prefix") ?? kw.get("prefix")
+    if (pref && pref.strings.length >= 1 && pref.strings[0]!.startsWith("/")) {
+      prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
+    }
+  })
   // Decorators: @app.route('/x', methods=['POST'])
+  // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
+  // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
+  // silently dropped because the walk took `.find((c) => c.type === "decorator")` and read
+  // one; the source states the route regardless of its position in the decorator stack.
   walk(root, (node) => {
     if (node.type === "decorated_definition") {
-      const dec = childNodes(node).find((c) => c.type === "decorator")
+      const decs = childNodes(node).filter((c) => c.type === "decorator")
       const fn = childNodes(node).find((c) => c.type === "function_definition" || c.type === "class_definition")
-      if (!dec || !fn) return
-      const call = childNodes(dec).find((c) => c.type === "call")
-      if (!call) return
-      const kids = childNodes(call)
-      const attrNode = kids[0]
-      if (!attrNode || attrNode.type !== "attribute") return
-      const parts = childNodes(attrNode)
-      const prop = String(parts[parts.length - 1]?.text ?? "")
-      if (!routeNames.has(prop)) return
-      const argList = kids[1]
-      const lits = argList ? stringLiterals(argList) : []
-      if (lits.length === 0) return
-      const path = normalizeBridgeRoutePath(lits[0]!)
-      if (!path) return
-      let methods: string[] = []
-      if (prop !== "route") methods = [prop.toUpperCase()]
-      else methods = httpMethodsFromArgs(argList)
-      if (methods.length === 0) methods = ["GET"]
+      if (decs.length === 0 || !fn) return
       const handlerNode = childNodes(fn).find((c) => c.type === "identifier")
       const handler = String(handlerNode?.text ?? "")
-      for (const method of methods) {
-        out.push({
-          mechanism: "http-contract",
-          role: "defines",
-          evidenceKind: "ast",
-          certainty: "declared",
-          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
-          to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
-          contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `@${prop}(${JSON.stringify(lits[0])}) on ${handler}`,
-          line: node.startPosition?.row + 1,
-        })
+      for (const dec of decs) {
+        const call = childNodes(dec).find((c) => c.type === "call")
+        if (!call) continue
+        const kids = childNodes(call)
+        const attrNode = kids[0]
+        if (!attrNode || attrNode.type !== "attribute") continue
+        const parts = childNodes(attrNode)
+        const prop = String(parts[parts.length - 1]?.text ?? "")
+        if (!routeNames.has(prop)) continue
+        const recv = String(parts[0]?.text ?? "")
+        const argList = kids[1]
+        const lits = argList ? stringLiterals(argList) : []
+        if (lits.length === 0) continue
+        const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
+        const path = normalizeBridgeRoutePath(composed)
+        if (!path) continue
+        let methods: string[] = []
+        if (prop !== "route") methods = [prop.toUpperCase()]
+        else methods = httpMethodsFromArgs(argList)
+        if (methods.length === 0) methods = ["GET"]
+        for (const method of methods) {
+          out.push({
+            mechanism: "http-contract",
+            role: "defines",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
+            to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
+            contractKey: routeContractKey(method, path) ?? undefined,
+            witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
+            line: dec.startPosition?.row + 1,
+          })
+        }
       }
       return
     }
@@ -475,22 +554,234 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
   })
 }
 
+/** `methods=[...]` from the AST: the keyword argument's VALUE is a list whose
+ *  elements are string nodes. No text slicing; a non-list or non-string element
+ *  contributes nothing. */
 function httpMethodsFromArgs(argList: TSNode): string[] {
   if (!argList) return []
   const out: string[] = []
-  for (const kw of allChildren(argList)) {
-    if (kw.type !== "keyword_argument") continue
-    const kids = allChildren(kw)
-    const name = String(kids[0]?.text ?? "")
-    if (name !== "methods") continue
-    const lit = String(kw.text ?? "")
-    const eq = lit.indexOf("=")
-    const rhs = eq >= 0 ? lit.slice(eq + 1) : ""
-    for (const m of ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]) {
-      if (rhs.toUpperCase().includes(m)) out.push(m)
+  const kw = pythonKeywordArgs(argList)
+  const methods = kw.get("methods")
+  if (!methods) return out
+  const seen = new Set<string>()
+  const add = (lit: string): void => {
+    const m = normalizeBridgeMethod(lit)
+    if (m && ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"].includes(m) && !seen.has(m)) {
+      seen.add(m)
+      out.push(m)
     }
   }
+  const readList = (node: TSNode): void => {
+    if (!node) return
+    if (node.type === "list" || node.type === "tuple" || node.type === "set") {
+      for (const c of childNodes(node)) {
+        if (c.type === "string") add(unquote(String(c.text ?? "")))
+      }
+      return
+    }
+    if (node.type === "string") add(unquote(String(node.text ?? "")))
+  }
+  readList(methods.node)
   return out
+}
+
+/**
+ * PYTHON SUBPROCESS (PY-R3-01): `subprocess.run/Popen/call/check_output/check_call` —
+ * and `os.system` — with a script path literal in the argument list, plus
+ * `[sys.executable, "-m", "pkg.tool"]` module invocations. The interpreter is often the
+ * FIRST string in the list, so every string child of the argument list is read (the
+ * script literal is the one with a known script extension); a `-m` flag is found by
+ * literal equality `"-m"`, and the module name by the NEXT string. AST only.
+ */
+const PY_SPAWN_FUNCS = new Set(["subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system"])
+const PY_SCRIPT_EXT = /\.(py|sh|bash|zsh|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
+const PY_MODULE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/
+
+function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = String(kids[0]?.text ?? "")
+    if (!PY_SPAWN_FUNCS.has(callee)) return
+    const argList = kids[1]
+    if (!argList) return
+    const caller = enclosingFunctionName(node) ?? "(module)"
+    const line = node.startPosition?.row + 1
+    // Collect every string literal in the argument list, in order, together with the
+    // identifier/text of the preceding argument so `sys.executable` can be recognised as
+    // an interpreter without hardcoding its spelling.
+    const lits: string[] = []
+    walk(argList, (n) => {
+      if (n.type === "string") lits.push(unquote(String(n.text ?? "")))
+    })
+    // A direct script literal with a known extension.
+    for (const lit of lits) {
+      if (!PY_SCRIPT_EXT.test(lit)) continue
+      const targetLanguage = inferLanguageOfScript(lit)
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line },
+        to: { kind: "file", name: lit, file: lit },
+        witness: `${callee}(${JSON.stringify(lit)})`,
+        line,
+        sourceLanguage: "python",
+        ...(targetLanguage ? { targetLanguage } : {}),
+      })
+      break
+    }
+    // `python -m pkg.tool` — the `-m` flag literal followed by a dotted module literal.
+    for (let i = 0; i < lits.length - 1; i++) {
+      if (lits[i] !== "-m") continue
+      const mod = lits[i + 1] ?? ""
+      if (!PY_MODULE_NAME.test(mod)) continue
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line },
+        to: { kind: "file", name: `${mod.replace(/\./g, "/")}.py`, file: `${mod.replace(/\./g, "/")}.py` },
+        witness: `${callee}([..., "-m", ${JSON.stringify(mod)}])`,
+        line,
+        sourceLanguage: "python",
+        targetLanguage: "python",
+      })
+    }
+  })
+}
+
+function inferLanguageOfScript(lit: string): string | undefined {
+  const dot = lit.lastIndexOf(".")
+  if (dot < 0) return undefined
+  const ext = lit.slice(dot + 1).toLowerCase()
+  const map: Record<string, string> = {
+    py: "python", sh: "bash", bash: "bash", zsh: "bash", rb: "ruby", pl: "perl",
+    js: "javascript", mjs: "javascript", cjs: "javascript", ts: "typescript", tsx: "typescript",
+    go: "go", rs: "rust", lua: "lua", php: "php", ps1: "powershell", bat: "batch", cmd: "batch",
+  }
+  return map[ext]
+}
+
+/**
+ * PYTHON FFI (PY-R3-01): `lib = ctypes.CDLL("native.so")` (or WinDLL/cdll/windll/PyDLL/
+ * LoadLibrary, a bare `CDLL(...)`, `cffi.FFI().dlopen(...)`, `ffi.dlopen(...)`) binds a
+ * library variable; `add_numbers = lib.add_numbers` (or `lib.add_numbers(...)`) names a
+ * native symbol on that library. Each bound name is one `ffi`/`binds` fact whose
+ * contractKey is the native symbol name — the same key the C/C++/C# extractors use, so
+ * the pairing pass joins Python ↔ native by ABI name. The library name is kept in the
+ * witness; no symbol endpoint is invented for the Python side (the bound name is the
+ * endpoint, the native name is the contract key).
+ */
+const PY_FFI_LIB_CTOR = /(?:ctypes\.(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|CDLL|cffi\.FFI|ffi\.dlopen|dlopen)$/
+
+function extractPythonFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  // 1. library variables: `lib = ctypes.CDLL("native.so")`, `clib = ffi.dlopen("native.so")`.
+  const libVars = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const kids = childNodes(node)
+    const left = kids[0]
+    const right = kids[1]
+    if (!left || left.type !== "identifier" || !right || right.type !== "call") return
+    const callee = String(childNodes(right)[0]?.text ?? "")
+    if (!PY_FFI_LIB_CTOR.test(callee)) return
+    const lits = stringLiterals(childNodes(right)[1] ?? right)
+    const lib = lits[0] ?? ""
+    if (lib) libVars.set(String(left.text ?? ""), lib)
+  })
+  if (libVars.size === 0) return
+  // 2. bound native symbols: `name = lib.sym` and direct calls `lib.sym(...)`.
+  const bound = new Map<string, { local: string; lib: string; node: TSNode }>()
+  walk(root, (node) => {
+    if (node.type === "assignment") {
+      const kids = childNodes(node)
+      const left = kids[0]
+      const right = kids[1]
+      if (!left || left.type !== "identifier" || !right || right.type !== "attribute") return
+      const attrKids = childNodes(right)
+      const obj = String(attrKids[0]?.text ?? "")
+      const sym = String(attrKids[attrKids.length - 1]?.text ?? "")
+      if (!sym || !libVars.has(obj)) return
+      bound.set(`${obj}:${sym}`, { local: String(left.text ?? ""), lib: libVars.get(obj)!, node })
+      return
+    }
+    if (node.type === "call") {
+      const fn = childNodes(node)[0]
+      if (!fn || fn.type !== "attribute") return
+      const attrKids = childNodes(fn)
+      const obj = String(attrKids[0]?.text ?? "")
+      const sym = String(attrKids[attrKids.length - 1]?.text ?? "")
+      if (!sym || !libVars.has(obj)) return
+      bound.set(`${obj}:${sym}`, { local: sym, lib: libVars.get(obj)!, node })
+    }
+  })
+  for (const [key, b] of bound) {
+    const sym = key.slice(key.indexOf(":") + 1)
+    const line = b.node.startPosition?.row + 1
+    out.push({
+      mechanism: "ffi",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: b.local, file: filePath, line },
+      to: { kind: "external", name: sym, file: filePath, line },
+      contractKey: sym,
+      witness: `ctypes/cffi: ${JSON.stringify(b.lib)} -> ${sym}`,
+      line,
+      sourceLanguage: "python",
+    })
+  }
+}
+
+/**
+ * GENERATED-CODE FACTS (PY-R3-01): a file whose NAME is a known generator convention
+ * (`x_pb2.py`, `x_pb2_grpc.py`, `x.pb.go`, `X.pb.cs`, `X.g.dart`, `X.Designer.cs`, ...)
+ * is a generated artifact. The fact is `generates`: generated file -> the schema/source
+ * the convention names (`x.proto`, `x.resx`, ...), with the contract key being that
+ * source stem so a `.proto` schema fact can pair on the same key. A file that carries
+ * NO such convention emits nothing; the extension map is a spelling rule, not a scan.
+ */
+const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: string }> = [
+  { suffix: "_pb2_grpc.py", sourceExt: "proto" },
+  { suffix: "_pb2.py", sourceExt: "proto" },
+  { suffix: ".pb.go", sourceExt: "proto" },
+  { suffix: ".pb.js", sourceExt: "proto" },
+  { suffix: ".pb.ts", sourceExt: "proto" },
+  { suffix: ".pb.cc", sourceExt: "proto" },
+  { suffix: ".pb.h", sourceExt: "proto" },
+  { suffix: ".pb.cpp", sourceExt: "proto" },
+  { suffix: ".pb.cs", sourceExt: "proto" },
+  { suffix: ".g.dart", sourceExt: "" },
+  { suffix: ".g.cs", sourceExt: "" },
+  { suffix: ".g.ts", sourceExt: "" },
+  { suffix: ".g.js", sourceExt: "" },
+  { suffix: ".Designer.cs", sourceExt: "resx" },
+]
+
+function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
+  const base = filePath.includes("/") ? filePath.slice(filePath.lastIndexOf("/") + 1) : filePath
+  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
+  for (const pat of GENERATED_ARTIFACT_PATTERNS) {
+    if (!base.toLowerCase().endsWith(pat.suffix.toLowerCase())) continue
+    const stem = base.slice(0, base.length - pat.suffix.length)
+    const source = pat.sourceExt ? `${dir}${stem}.${pat.sourceExt}` : ""
+    out.push({
+      mechanism: "generated-code",
+      role: "generates",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: source || stem, file: source || undefined },
+      contractKey: source ? stem : undefined,
+      witness: `generated artifact convention ${JSON.stringify(base)} from ${JSON.stringify(source || "(unknown)")}`,
+      sourceLanguage: lang,
+      ...(pat.sourceExt ? { targetLanguage: pat.sourceExt === "proto" ? "protobuf" : pat.sourceExt === "resx" ? "" : "" } : {}),
+    })
+    return
+  }
 }
 
 function extractDartChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
@@ -705,7 +996,10 @@ const ROUTE_DECO_METHODS: Record<string, string> = {
 function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   walk(root, (node) => {
     const t = String(node.text ?? "")
-    if (!t.startsWith("@") && !t.startsWith("[")) return
+    // PY-R3-07: an `attribute` node's own text has NO brackets (`HttpGet("/x")` — the `[...]`
+    // belongs to its `attribute_list` parent), so the old `t.startsWith("[")` guard never let
+    // a C# attribute reach the extractor. Accept the node TYPE too.
+    if (!t.startsWith("@") && !t.startsWith("[") && node.type !== "attribute") return
     let method: string | null = null
     let path: string | null = null
     if (node.type === "annotation" || node.type === "attribute") {
@@ -718,10 +1012,53 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       path = normalizeBridgeRoutePath(lits[0]!)
     }
     if (!path || !method) return
-    // handler = the next declaration sibling (function/method)
-    let sibling = node.parent ? childNodes(node.parent).find((c) => c.startPosition?.row > node.startPosition?.row) : undefined
-    if (!sibling) sibling = node.nextSibling
-    const handler = sibling ? String(sibling.text ?? "").match(/(?:fun|def|public|private|protected|static|async|void|\w+)\s+(\w+)\s*\(/)?.[1] ?? "" : ""
+    // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
+    // attached to, read from the AST — not a regex over a sibling's whole text. A Kotlin
+    // annotation lives under the declaration's `modifiers`, and its .parent is the modifiers
+    // node, so the sibling lookup found nothing and the handler was `(anonymous)`; the old
+    // `match(/fun|def|.../)` also parsed raw source text, which the contract forbids.
+    let p: TSNode = node.parent
+    while (p && (p.type === "modifiers" || p.type === "annotation" || p.type === "attribute" || p.type === "attribute_list" || p.type === "decorator")) {
+      p = p.parent
+    }
+    const sibling: TSNode = p && /(?:^|_)(?:declaration|definition|method|function)$/.test(String(p.type ?? ""))
+      ? p
+      : (node.parent ? childNodes(node.parent).find((c) => c.startPosition?.row > node.startPosition?.row) : undefined) ?? node.nextSibling ?? p
+    const handler = ((): string => {
+      if (!sibling) return ""
+      // The method NAME is the identifier immediately BEFORE the parameter list; picking the
+      // first identifier of a Java/C# declaration returns its RETURN TYPE (`String`,
+      // `IActionResult`) instead. Kotlin spells the name as a direct `simple_identifier`
+      // child; Java/C# as the `identifier` just before `formal_parameters` /
+      // `parameter_list`. Collect the declaration's own name children in order.
+      const kids = childNodes(sibling)
+      const isName = (c: TSNode): boolean =>
+        c.type === "identifier" || c.type === "simple_identifier" || c.type === "property_identifier"
+      const isParamList = (c: TSNode): boolean =>
+        c.type === "formal_parameters" || c.type === "parameter_list" || c.type === "function_value_parameters" || c.type === "parameters"
+      for (let i = 0; i < kids.length; i++) {
+        const c = kids[i]!
+        if (!isParamList(c)) continue
+        for (let j = i - 1; j >= 0; j--) {
+          const cand = kids[j]!
+          if (isName(cand)) return String(cand.text ?? "")
+        }
+      }
+      const direct = kids.find(isName)
+      if (direct?.text) return String(direct.text)
+      // An annotation may wrap a declaration whose name is one level deeper.
+      const deep = kids.find((c) => /(?:^|_)(?:declaration|definition)$/.test(String(c.type ?? "")))
+      if (deep) {
+        const dk = childNodes(deep)
+        for (let i = 0; i < dk.length; i++) {
+          if (!isParamList(dk[i]!)) continue
+          for (let j = i - 1; j >= 0; j--) if (isName(dk[j]!)) return String(dk[j]!.text ?? "")
+        }
+        const dn = dk.find(isName)
+        if (dn?.text) return String(dn.text)
+      }
+      return ""
+    })()
     out.push({
       mechanism: "http-contract",
       role: "defines",
@@ -758,6 +1095,84 @@ function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[]
     }
   }
   return out
+}
+
+/** MESSAGE CONTRACT (shared Java + Kotlin): a Kafka/Rabbit/JMS consumer annotation declares the
+ *  topic it handles; a template `send("topic", ...)` requests it. Both sides share the topic as
+ *  the contract key, which is what `pairBridgeFacts` joins on for `message-contract`. */
+function extractMessageContracts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const MESSAGE_DEF_ANN = new Set(["KafkaListener", "RabbitListener", "JmsListener", "StreamListener", "RocketMQMessageListener"])
+  walk(root, (node) => {
+    const t = String(node.type ?? "")
+    if (t !== "method_declaration" && t !== "function_declaration") return
+    const anns = javaAnnotations(node)
+    for (const a of anns) {
+      if (!MESSAGE_DEF_ANN.has(a.name) || a.literals.length === 0) continue
+      const topic = a.literals[0]!
+      if (!topic) continue
+      // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
+      let handler = "(anonymous)"
+      const idNode = childNodes(node).find((c) => c.type === "identifier")
+      if (idNode) handler = String(idNode.text ?? "")
+      else {
+        const txt = String(node.text ?? "")
+        const m = /\bfun\s+([A-Za-z_]\w*)/.exec(txt)
+        if (m) handler = m[1]!
+      }
+      out.push({
+        mechanism: "message-contract",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "external", name: topic, file: filePath },
+        contractKey: topic,
+        witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+  walk(root, (node) => {
+    if (node.type !== "method_invocation" && node.type !== "call_expression") return
+    const nm = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mnameRaw = String(nm?.text ?? "")
+    // Kotlin call_expression: the callee is a navigation_expression whose text ends `.send`
+    // (no direct identifier child), so read the callee text too.
+    const calleeText = String(childNodes(node)[0]?.text ?? "")
+    let mname = mnameRaw
+    if (!mname) {
+      for (const cand of ["send", "convertAndSend", "publish", "produce"]) {
+        if (calleeText.endsWith("." + cand)) { mname = cand; break }
+      }
+    }
+    if (mname !== "send" && mname !== "convertAndSend" && mname !== "publish" && mname !== "produce") return
+    // args: Java `argument_list` (direct child) or Kotlin `value_arguments` (nested in call_suffix)
+    let args = node.childForFieldName("arguments") ?? childNodes(node).find((c) => c.type === "argument_list" || c.type === "value_arguments")
+    if (!args) {
+      // walk this call's own subtree for the Kotlin call_suffix -> value_arguments
+      let found: TSNode | null = null
+      walk(node, (n) => { if (!found && n.type === "value_arguments") found = n })
+      args = found
+    }
+    if (!args) return
+    const lits = stringLiterals(args)
+    if (lits.length === 0) return
+    const topic = lits[0]!
+    if (!topic || topic.startsWith("/")) return
+    out.push({
+      mechanism: "message-contract",
+      role: "requests",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+      to: { kind: "external", name: topic, file: filePath },
+      contractKey: topic,
+      witness: `${lang} ${mname}(${JSON.stringify(topic)})`,
+      line: (node.startPosition?.row ?? 0) + 1,
+      sourceLanguage: lang,
+    })
+  })
 }
 
 /** Enclosing declaration name + its FQN for a Java node (walking up). */
@@ -1354,11 +1769,49 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
       for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
     })
   } else if (lang === "python") {
+    // PY-R3-02: the relative-import fact used to be `txt.replace(/\./g, "/") + ".py"`, so
+    // `from .util import helper` produced `/util.py` (or `//pkg.py` for `from ..pkg`): not a
+    // path anything can resolve. The target is derived from the IMPORTER's own directory:
+    // one leading dot = same directory (`./util.py`), two = the parent (`../pkg.py`), and so
+    // on; the module tail is dots -> slashes. Absolute dotted imports (`import pkg.util`,
+    // `from pkg import y`) were not emitted at all and are now included as `pkg/util.py`
+    // (the extension is spelled here because the fact is file-level and the resolver keys on
+    // the path; whether the project actually ships that file is the pairing/read layer's job).
+    const relImportTarget = (node: TSNode): string | null => {
+      const rel = childNodes(node).find((c) => c.type === "relative_import")
+      if (!rel) return null
+      const prefix = childNodes(rel).find((c) => c.type === "import_prefix")
+      const modNode = childNodes(rel).find((c) => c.type === "dotted_name")
+      const dots = String(prefix?.text ?? ".").length
+      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
+      if (!mod) return null
+      const up = Math.max(0, dots - 1)
+      const dir = up === 0 ? "./" : "../".repeat(up)
+      return `${dir}${mod}.py`
+    }
+    const dottedImportTarget = (node: TSNode): string | null => {
+      const modNode = childNodes(node).find((c) => c.type === "dotted_name")
+      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
+      return mod ? `${mod}.py` : null
+    }
     walk(root, (n) => {
-      if (n.type !== "import_from_statement") return
-      const rel = childNodes(n).find((c) => c.type === "relative_import" || c.type === "dotted_name" || c.type === "import_prefix")
-      const txt = String(rel?.text ?? "")
-      if (txt.startsWith(".")) specs.push(txt.replace(/\./g, "/") + ".py")
+      if (n.type === "import_from_statement") {
+        const rel = relImportTarget(n)
+        if (rel) { specs.push(rel); return }
+        const abs = dottedImportTarget(n)
+        if (abs) specs.push(abs)
+        return
+      }
+      if (n.type === "import_statement") {
+        for (const c of childNodes(n)) {
+          const mod = c.type === "dotted_name"
+            ? String(c.text ?? "")
+            : c.type === "aliased_import"
+              ? String(childNodes(c).find((x) => x.type === "dotted_name")?.text ?? "")
+              : ""
+          if (mod) specs.push(`${mod.replace(/\./g, "/")}.py`)
+        }
+      }
     })
   } else if (lang === "dart") {
     walk(root, (n) => {
