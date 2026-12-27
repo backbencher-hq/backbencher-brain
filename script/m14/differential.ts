@@ -5882,7 +5882,9 @@ function jsPublishedKeyText(key: any): string {
     const inner = text.length >= 2 && text.startsWith("[") && text.endsWith("]") ? text.slice(1, -1).trim() : text
     return jsNameShaped(inner) ? inner : ""
   }
-  return ""
+  // A private field's node is `private_property_identifier` and its `#` is PART of the published
+  // spelling (the analyzer keeps it); a plain identifier/string is itself.
+  return text
 }
 function jsNameShaped(v: string): boolean {
   const body = v.startsWith("#") ? v.slice(1) : v
@@ -7179,7 +7181,14 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
     // the language's nameability rule, not the analyzer's owner logic.
     if (t === "method_definition" || t === "field_definition") {
       const nm = t === "field_definition" ? n.childForFieldName("property") : n.childForFieldName("name")
-      if (nm && nm.text && jsContainerIsNameable(n)) push("contains", nm.text)
+      // JA-057 (2026-12-27): the PUBLISHED name, not the raw key text. A computed key
+      // (`get [Symbol.toStringTag]() {}`) is published by the analyzer as `Symbol.toStringTag`
+      // (brackets stripped when the interior is a name), a string key unquoted only when name-shaped.
+      // Reading `nm.text` gave `[Symbol.toStringTag]` and 21 MISSING rows on graphql-js.
+      // `nm` is already the key node: the `name` field for a method (a computed key arrives as
+      // `computed_property_name`) or the `property` field for a field.
+      const published = nm ? jsPublishedKeyText(nm) : ""
+      if (published && jsContainerIsNameable(n)) push("contains", published)
     }
     // JA-054 (2026-12-27): a CONSTRUCTOR-ASSIGNED member (`this._element = …` inside a class
     // constructor) is a member too — the analyzer publishes it as a Property owned by the class
