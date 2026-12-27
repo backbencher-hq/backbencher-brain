@@ -843,12 +843,37 @@ function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]
   })
 }
 
-/** Rust FFI exports: an outer `#[no_mangle]` / `#[export_name = "sym"]` / `#[unsafe(no_mangle)]`
- *  on a function/item. The ABI contract IS the symbol name (or the export_name literal), so
- *  the fact is a 1↔1 pair against a same-named native function. */
+/** Rust FFI: (a) exports — an outer `#[no_mangle]` / `#[export_name = "sym"]` / `#[unsafe(no_mangle)]`
+ *  on a function/item, the ABI contract is the symbol name (or the export_name literal);
+ *  (b) imports — a declaration inside `extern "C" { … }` (`fn my_c_fn(…);`) names a symbol the
+ *  LINKER provides, which pairs with a C/C++ definition of that name. Both are one 1↔1 pair per
+ *  ABI name, never a guess: the name is written in the declaration. */
 function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
   walk(root, (node) => {
     const t = String(node.type ?? "")
+    // `extern "C" { fn c_fn(…); pub static c_val: …; }` — a LINKER-provided declaration. The
+    // block is `foreign_mod_item`; each item in it is a declaration, not a Rust definition.
+    if (t === "foreign_mod_item") {
+      const list = childNodes(node).find((c) => c.type === "declaration_list") ?? node
+      const decls = childNodes(list).filter((c) => c.type === "function_signature_item" || c.type === "static_item")
+      for (const d of decls) {
+        const nm = d.childForFieldName?.("name")?.text ?? childNodes(d).find((c) => c.type === "identifier")?.text
+        if (!nm) continue
+        out.push({
+          mechanism: "ffi",
+          role: "binds",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: String(nm), file: filePath, line: d.startPosition?.row + 1 },
+          to: { kind: "external", name: String(nm), file: filePath },
+          contractKey: String(nm),
+          witness: `rust extern "C" declaration of ${nm}`,
+          line: d.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+      }
+      return
+    }
     if (t !== "function_item" && t !== "static_item") return
     let name = ""
     const nmNode = node.childForFieldName?.("name") ?? childNodes(node).find((c) => c.type === "identifier")
