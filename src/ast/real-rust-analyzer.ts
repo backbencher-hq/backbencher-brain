@@ -234,6 +234,27 @@ function rustCrateSourceRoot(filePath: string, projectRoot: string): string {
   // the root file's own directory, so `src/bin/foo.rs` -> `src/bin/*.rs`, not `src/*.rs` — the
   // ancestor `lib.rs` belongs to a DIFFERENT crate and must not become the base.
   if (dirName === "bin" || dirName === "tests" || dirName === "examples" || dirName === "benches") return dir
+  // Review 2026-12-27 (RUST-E-10): a Cargo target crate that owns a SUBDIRECTORY is its own crate
+  // too — `src/bin/foo/main.rs` (or `src/bin/foo.rs` beside a `src/bin/foo/` module dir) has its
+  // crate root at `src/bin/foo`, NOT at the library's `src/lib.rs` the climb below would find.
+  // The first ancestor (from the file's own dir up) whose basename is a Cargo target directory
+  // decides the crate root: `src/bin/foo` for the example above; a file directly in the target
+  // directory is covered by the branch above.
+  {
+    let d = dir
+    const stopDir = path.resolve(projectRoot)
+    for (let guard = 0; guard < 32; guard++) {
+      const parent = path.dirname(d)
+      const parentName = path.basename(parent)
+      if ((parentName === "bin" || parentName === "tests" || parentName === "examples" || parentName === "benches") && d !== parent) {
+        // Only when a manifest (or the target directory) marks this as a crate of its own.
+        return d
+      }
+      const up = path.dirname(d)
+      if (up === d || !path.resolve(up).startsWith(stopDir)) break
+      d = up
+    }
+  }
   const stop = path.resolve(projectRoot)
   let d = dir
   for (;;) {
