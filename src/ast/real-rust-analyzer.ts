@@ -4775,14 +4775,23 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): Record<string, unknown> {
     if (!target) return {}
     const bare = isIdentifierAscii(target)
-    // (1) THE FILE'S OWN `use` BINDING (module scope, then function-local scope — review
-    // 2026-12-26, RUST-A-06: a function's own `use` is evidence inside that function).
+    // (1) THE FILE'S OWN `use` BINDING (review 2026-12-26, RUST-A-06): a function's own `use`
+    // first, then each ENCLOSING module prefix (longest -> shortest) — Rust binds a `use` in the
+    // module that writes it and every inline module below it. The old single lookup used only
+    // the innermost scope key, so `mod x { use ...; mod y { ...read... } }` found no evidence.
     if (bare && opts.allowImportedName === true) {
       let fn: Node | null = node
       while (fn && fn.type !== "function_item") fn = fn.parent
       const fnSpecifier = fn ? ctx.fnUseBindings.get(fn.startIndex)?.get(target) : undefined
-      const scope = ctx.useBindings.get(this.scopeKeyOf(node))
-      const specifier = fnSpecifier ?? scope?.get(target)
+      let specifier = fnSpecifier
+      if (specifier === undefined) {
+        const mods = this.enclosingMods(node)
+        for (let len = mods.length; len >= 0; len--) {
+          const key = len === 0 ? "" : mods.slice(0, len).join("::")
+          const found = ctx.useBindings.get(key)?.get(target)
+          if (found !== undefined) { specifier = found; break }
+        }
+      }
       if (specifier !== undefined && specifier.length > 0) {
         return { importedName: { specifier, name: target } }
       }
