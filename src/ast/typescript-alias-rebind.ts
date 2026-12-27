@@ -259,7 +259,8 @@ export function applyTypeScriptAliasRebind(
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf,
               sf.relative_path AS path,
-              json_extract(r.metadata, '$.calleeExpression') AS callee
+              json_extract(r.metadata, '$.calleeExpression') AS callee,
+              ss.parameters AS sourceParams
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_file   sf ON sf.id = ss.file_id
@@ -356,6 +357,24 @@ export function applyTypeScriptAliasRebind(
     if (String(r.kind) === "calls") {
       const callee = typeof r.callee === "string" ? r.callee : ""
       if (callee !== alias) { out.keptWrongShape++; continue }
+    }
+    // GUARD 7 (TS-B3-007): a PARAMETER of the row's source symbol SHADOWS the import. `function
+    // f(pb: any) { return pb() }` binds `pb` to the parameter, never to `import { basename as pb }`.
+    // The scope-exact evidence is `brain_symbol.parameters`, the same rule the binding planner's
+    // shadow gate already uses; binding here would be a wrong edge to the module export. Declines
+    // (the parameter's own declaration is the answer, not this pass's).
+    if (r.sourceParams) {
+      let shadowed = false
+      try {
+        const params = JSON.parse(String(r.sourceParams))
+        if (Array.isArray(params)) {
+          shadowed = params.some((p: any) => {
+            const nm = typeof p === "string" ? p : String(p?.name ?? "")
+            return nm === alias
+          })
+        }
+      } catch { /* an unparseable signature cannot exclude the name */ }
+      if (shadowed) { out.keptWrongShape++; continue }
     }
 
     if (!found.specifier.startsWith(".")) { out.keptExternalSpecifier++; continue }
