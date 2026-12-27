@@ -1497,8 +1497,21 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
               // Assigns to the method-scoped fullRoute declared above — redeclaring
               // here shadowed it and left apiContractPath permanently "".
               fullRoute = ""
-              for (let i = 0; i < basePath.length + methodRoute.length; i++) {
-                const ch = i < basePath.length ? basePath[i] : methodRoute[i - basePath.length]
+              // JAVA-R2-C-001 (round-2 review 2026-12-27): a RELATIVE method path written
+              // without a leading slash (`@GetMapping("health")` under `@RequestMapping("/api")`)
+              // was concatenated verbatim into `/apihealth`. Spring treats a mapping value as a
+              // path RELATIVE to the class prefix, so the separator must be inserted — the
+              // cross-language composer already did this (`deriveSpringRoutesInText`) and the
+              // analyzer's own `api_contract_path` disagreed with it for the same source.
+              const composedParts: string[] = []
+              if (basePath.length > 0) composedParts.push(basePath)
+              if (methodRoute.length > 0) {
+                if (basePath.length > 0 && !methodRoute.startsWith("/")) composedParts.push("/" + methodRoute)
+                else composedParts.push(methodRoute)
+              }
+              const joinedRoute = composedParts.join("")
+              for (let i = 0; i < joinedRoute.length; i++) {
+                const ch = joinedRoute[i]
                 if (ch === "/" && fullRoute.length > 0 && fullRoute[fullRoute.length - 1] === "/") continue
                 fullRoute += ch
               }
@@ -4679,6 +4692,18 @@ currentPackage,
             const lhs = parent.childForFieldName("left") ?? parent.namedChild(0)
             isWrite = !!lhs && lhs.startIndex === node.startIndex
           }
+          // JAVA-R2-C-002 (round-2 review, 2026-12-27): a RECORD PATTERN's type is the first
+          // child of `record_pattern` (`o instanceof Point(int x)`), and the grammar names it
+          // with an `identifier` node. The bare-read block treated it as a read of an
+          // enclosing member of the same name, fabricating `uses -> Point` (measured in the
+          // arm: `LightGrid.onPaint -> RedrawCell`, owner absent, kind noMember). A pattern
+          // type is a TYPE reference (emitted separately as `references record_pattern`), never
+          // a member read. `instanceof Point p` uses type_identifier, so only the record form
+          // needs this.
+          const recordPatternType =
+            parent?.type === "record_pattern" &&
+            parent.namedChild(0)?.type === "identifier" &&
+            parent.namedChild(0)?.startIndex === node.startIndex
           const isDeclaredMember = !!owner && (membersByOwner.get(owner)?.has(txt) ?? false)
           // METHOD source, not type source. M49 W15 #814 is an OWNER RULING, not a
           // preference: the family (java/javascript/swift, with python/dart/cpp already
@@ -4704,6 +4729,7 @@ currentPackage,
             !annotationName &&
             !declName &&
             !isWrite &&
+            !recordPatternType &&
             !locals.has(txt) &&
             isDeclaredMember &&
             readSource &&
