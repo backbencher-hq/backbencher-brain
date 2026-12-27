@@ -670,6 +670,25 @@ function deriveGeneratedCode(
         const cut = trimmed.lastIndexOf("/")
         dir = cut >= 0 ? trimmed.slice(0, cut + 1) : ""
       }
+      // UNIQUE-BASENAME FALLBACK (TS-B3-006): a schema often lives in a SIBLING tree
+      // (`protos/user.proto` beside `src/user.pb.ts`), which the upward climb from `src/`
+      // never reaches. Match on the source's basename anywhere in the project, requiring
+      // EXACTLY ONE candidate — the same soundness rule the marker arm uses, so an ambiguous
+      // basename declines instead of guessing. The candidate must be one of the convention's
+      // source extensions; the generated output itself is excluded.
+      if (!sourceFileId) {
+        const wanted = new Set<string>()
+        for (const ext of conv.sourceExts) wanted.add(`${stem}.${ext}`.toLowerCase())
+        const candidates = files.filter((g) => {
+          if (g.id === f.id) return false
+          const gBase = g.relative_path.slice(g.relative_path.lastIndexOf("/") + 1).toLowerCase()
+          return wanted.has(gBase)
+        })
+        if (candidates.length === 1) {
+          sourceFileId = candidates[0]!.id
+          evidence = `filename convention ${base} <- unique basename ${candidates[0]!.relative_path}`
+        }
+      }
     }
     // 2. The MARKER's named generator/source. A hint that names a project FILE (by path
     //    or unique basename) is the strongest link; one that names nothing in the project
