@@ -42,3 +42,16 @@ Unbound policy histogram (TS sources): `declared-external-import` 3,887 · `with
 4. Cross-language bridges derived on this store: `import-path` references 413 / calls 228 /
    instantiates 4 / imports 3 / renders 3, `include-chain` calls 33. No `http-contract`,
    `subprocess`, `ffi`, or `generated-code` mechanism fired (no matching routes/scripts in this corpus).
+
+## Addendum — TS-B3-008 root cause (barrel -> external re-export chain)
+
+`packages/utils/arrays.ts` has `import { isArray } from './types'` and calls `isArray(x)`.
+`packages/utils/types.ts` re-exports `isArray` from `@vue/shared` (an EXTERNAL package). The call row
+is a GAP: no policy, no external mark. The import row for `./types` is project-local, so the analyzer
+correctly does not stamp `isExternalTarget` on the import; but the name-resolution chain that would
+prove `./types` re-exports from an external package and therefore dispose the call as
+`declared-external-import` does not run. That is a binding-resolution depth gap (follow a
+project-local barrel's re-export to an external specifier). Populated targets of this class on
+element-plus: `isArray`, `isObject`, `isString`, `isFunction`, `isDate`, `isPromise` (all from
+`@vue/shared` through `./types`), plus dayjs/`tint`-style names from other external packages.
+Owner: ts-review-b (binding-resolution / build-binding-index) — recorded, not yet fixed.
