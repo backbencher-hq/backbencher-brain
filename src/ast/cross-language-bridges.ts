@@ -608,9 +608,12 @@ function deriveGeneratedCode(
   for (const f of files) {
     if (!pathByIdStmt) break
     if (markerByFile.has(f.id)) continue
-    // Scoped to Java (the lane this review covers; B-010's banner is a Java/protoc file
-    // layout). Opening every project file here would be O(files) I/O for other languages.
-    if ((f.language ?? "").toLowerCase() !== "java") continue
+    // Scoped to the languages whose generated files carry the banner ABOVE the first
+    // declaration (Java/protoc, and the JS/TS family's generated files — a JS
+    // generator banner sits above the first declaration the same way; JA-040, 2026-12-27).
+    // Opening every project file here would be O(files) I/O for other languages.
+    const bannerLang = (f.language ?? "").toLowerCase()
+    if (bannerLang !== "java" && bannerLang !== "javascript" && bannerLang !== "typescript" && bannerLang !== "tsx" && bannerLang !== "jsx") continue
     let abs = ""
     try {
       const r = pathByIdStmt.get(f.id) as { path?: string | null } | undefined
