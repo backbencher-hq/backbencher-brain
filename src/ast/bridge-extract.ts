@@ -734,6 +734,56 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       sib = sib.previousSibling
     }
   })
+  // axum: `Router::new().route("/users", get(list_users))` / `.route("/users/{id}",
+  // axum::routing::post(create_user))` — a method call named `route` whose first argument is a
+  // path literal and whose second is a handler builder `get(handler)` / `post(handler)`.
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const fn = kids[0]
+    if (!fn || fn.type !== "field_expression") return
+    const fld = fn.childForFieldName?.("field")?.text
+    if (fld !== "route") return
+    const args = kids[kids.length - 1]
+    if (!args) return
+    const argNodes = childNodes(args)
+    const pathLit = stringLiterals(argNodes[0] ?? args)[0]
+    if (!pathLit) return
+    const path = normalizeBridgeRoutePath(pathLit)
+    if (!path) return
+    const second = argNodes[1]
+    const secondText = String(second?.text ?? "")
+    let method: string | null = null
+    let handler = ""
+    // `get(list_users)` / `axum::routing::post(create_user)`
+    const m = secondText.match(/\b(get|post|put|patch|delete|head|options)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)/i)
+    if (m) {
+      method = m[1]!.toUpperCase()
+      handler = m[2]!
+    }
+    if (!method) return
+    let ownerName = "(module)"
+    let p: TSNode | null = node.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) { ownerName = String(nm); break }
+      }
+      p = p.parent
+    }
+    out.push({
+      mechanism: "http-contract",
+      role: "defines",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "symbol", name: handler || ownerName || "(anonymous)", file: filePath, line: node.startPosition?.row + 1 },
+      contractKey: routeContractKey(method, path) ?? undefined,
+      witness: `rust axum router.route(${JSON.stringify(pathLit)}, ${m ? m[1] : ""}(${handler}))`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "rust",
+    })
+  })
 }
 
 /** Rust HTTP client requests from the AST: `reqwest::get("…")`, `ureq::get("…")`,
