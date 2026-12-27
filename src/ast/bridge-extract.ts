@@ -47,18 +47,36 @@ function walk(node: TSNode, visit: (n: TSNode) => void): void {
 }
 
 /** String literal nodes only — a string in a comment is not a node, and a
- *  template/string in code IS a literal by the grammar, so this is safe. */
+ *  template/string in code IS a literal by the grammar, so this is safe.
+ *
+ *  PY-R3-01: do NOT descend into a string node's children. Python spells a plain literal
+ *  `string -> string_content`, and the old recursive walk pushed BOTH (`"/api"` twice:
+ *  once unquoted from `string`, once as the `string_content` text) — so a one-literal
+ *  keyword argument read as `["/api", "/api"]` and the `length === 1` prefix guard never
+ *  fired. A node that is already a literal is pushed ONCE and its children are not
+ *  visited. `concatenated_string` keeps its children walked because its pieces are real
+ *  separate literals; everything else that matched as a single literal stops here. */
 function stringLiterals(node: TSNode): string[] {
   const out: string[] = []
-  walk(node, (n) => {
-    if (n.type === "string" || n.type === "template_string" || n.type === "string_literal" ||
-        n.type === "interpreted_string_literal" || n.type === "raw_string_literal" ||
-        n.type === "line_string_literal" || n.type === "multi_line_string_literal" ||
-        n.type === "string_content" || n.type === "concatenated_string" ||
-        n.type === "verbatim_string_literal") {
+  const visit = (n: TSNode): void => {
+    if (!n) return
+    const t = String(n.type ?? "")
+    const isLiteral =
+      t === "string" || t === "template_string" || t === "string_literal" ||
+      t === "interpreted_string_literal" || t === "raw_string_literal" ||
+      t === "line_string_literal" || t === "multi_line_string_literal" ||
+      t === "string_content" || t === "verbatim_string_literal"
+    if (isLiteral) {
       out.push(unquote(String(n.text ?? "")))
+      return
     }
-  })
+    if (t === "concatenated_string") {
+      for (const c of allChildren(n)) visit(c)
+      return
+    }
+    for (const c of allChildren(n)) visit(c)
+  }
+  visit(node)
   return out
 }
 
@@ -357,7 +375,7 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
     const argList = childNodes(call)[1]
     const kw = pythonKeywordArgs(argList)
     const pref = kw.get("url_prefix") ?? kw.get("prefix")
-    if (pref && pref.strings.length === 1 && pref.strings[0]!.startsWith("/")) {
+    if (pref && pref.strings.length >= 1 && pref.strings[0]!.startsWith("/")) {
       prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
     }
   })
