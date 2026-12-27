@@ -5819,6 +5819,70 @@ export function deriveTypeScriptEdges(root: any): { label: string; from: string;
  * A member of a call argument, a return value, or an array element has no
  * nameable owner, so no `contains` edge can name it on either end.
  */
+
+/** The published name of an object-literal pair key, matching the analyzer's own key rule
+ *  (JS AX): a plain identifier as written, a string key only when name-shaped after unquoting,
+ *  a computed key only when the bracket interior IS a name. */
+
+/** THE ANALYZER'S OWN OWNER RULE for an object-literal member (its `bindingNameAbove`): walk up
+ *  through pair/object/return/expression/export boundaries to a `variable_declarator` with an
+ *  identifier name or an `assignment_expression` with an identifier LEFT — and STOP at the first
+ *  terminator. `jsContainerIsNameable` is broader (it walks past a member-expression assignment),
+ *  so the pair arm uses this stricter rule to avoid deriving a contains row the analyzer cannot. */
+function jsBindingNameableForPair(objNode: any): boolean {
+  let q: any = objNode.parent
+  while (q) {
+    if (q.type === "variable_declarator") {
+      const nm = q.childForFieldName("name")
+      return !!nm && nm.type === "identifier"
+    }
+    if (q.type === "assignment_expression") {
+      const l = q.childForFieldName("left")
+      return l === null || l === undefined ? false : l.type === "identifier"
+    }
+    if (q.type === "pair" || q.type === "object" || q.type === "return_statement" ||
+        q.type === "expression_statement" || q.type === "export_statement") { q = q.parent; continue }
+    return false
+  }
+  return false
+}
+
+function jsPublishedKeyText(key: any): string {
+  const text = String(key?.text ?? "")
+  if (key?.type === "property_identifier" || key?.type === "shorthand_property_identifier_pattern") return text
+  if (key?.type === "string") {
+    let inner = text
+    if (inner.length >= 2) {
+      const f = inner.charAt(0), l = inner.charAt(inner.length - 1)
+      if ((f === "'" || f === '"' || f === "`") && l === f) inner = inner.slice(1, inner.length - 1)
+    }
+    return jsNameShaped(inner) ? inner : ""
+  }
+  if (key?.type === "computed_property_name") {
+    const inner = text.length >= 2 && text.startsWith("[") && text.endsWith("]") ? text.slice(1, -1).trim() : text
+    return jsNameShaped(inner) ? inner : ""
+  }
+  return ""
+}
+function jsNameShaped(v: string): boolean {
+  const body = v.startsWith("#") ? v.slice(1) : v
+  if (!body) return false
+  let start = true
+  for (const ch of body) {
+    const cp = ch.codePointAt(0)!
+    if (ch === ".") { start = true; continue }
+    if (start) {
+      const ok = (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) || cp === 95 || cp === 36 || cp > 0x7f
+      if (!ok) return false
+      start = false
+    } else {
+      const ok = (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) || (cp >= 48 && cp <= 57) || cp === 95 || cp === 36 || cp > 0x7f
+      if (!ok) return false
+    }
+  }
+  return true
+}
+
 function jsContainerIsNameable(member: any): boolean {
   let p: any = member.parent
   while (p) {
@@ -7092,6 +7156,20 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
     if (t === "method_definition" || t === "field_definition") {
       const nm = t === "field_definition" ? n.childForFieldName("property") : n.childForFieldName("name")
       if (nm && nm.text && jsContainerIsNameable(n)) push("contains", nm.text)
+    }
+    // JA-044 (2026-12-27): an OBJECT-LITERAL FUNCTION PROPERTY is a member too — the analyzer
+    // publishes it (kind Method, owner the literal's binding) so `api.fetchUser()` resolves, and
+    // the oracle must derive the SAME contains fact or the row reads unexplained (measured 66 on
+    // lodash). Same nameability rule and the same key rule as the analyzer (string key only when
+    // name-shaped, computed key only when it names something, plain key as written).
+    if (t === "pair" && n.parent?.type === "object" && jsBindingNameableForPair(n.parent)) {
+      const val = n.childForFieldName("value")
+      const isFn = val && (val.type === "arrow_function" || val.type === "function_expression" || val.type === "generator_function")
+      if (isFn) {
+        const key = n.childForFieldName("key")
+        const name = key ? jsPublishedKeyText(key) : ""
+        if (name) push("contains", name)
+      }
     }
     // ---------------------------------------------------------------------
     // JD15 (M60, 2026-09-27): `exports` TRUTH.
