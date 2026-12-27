@@ -441,7 +441,14 @@ export function pairBridgeFacts(
     const fb = bridgeLanguageFamily(b)
     return fa !== "" && fb !== "" && fa !== fb
   }
+  /** The contract's own rule, enforced for every pairing path: a fact whose ONLY
+   *  evidence is a shared name is `candidate` and MUST NOT materialise a link.
+   *  (The doc states it; the first implementation filtered neither the self-pair
+   *  path nor the defines×requests join, so two candidates on one contract key
+   *  produced a link.) */
+  const isCandidate = (f: { fact: BridgeFact }): boolean => f.fact.certainty === "candidate"
   const selfPair = (f: { id: string; fact: BridgeFact; language: string | null }): void => {
+    if (isCandidate(f)) return
     // Self-pairing facts (a spawn → script, an import → file, a generated
     // artifact → schema) are only cross-language when the target side is known
     // to be a DIFFERENT language family. Same-family edges are not this layer's
@@ -461,6 +468,7 @@ export function pairBridgeFacts(
   type FactRow = { id: string; fact: BridgeFact; language: string | null }
   const grouped = new Map<string, { defs: FactRow[]; reqs: FactRow[] }>()
   for (const f of facts) {
+    if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
     if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code" || mechanism === "schema-contract") {
       selfPair(f)
