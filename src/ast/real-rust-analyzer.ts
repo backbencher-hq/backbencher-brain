@@ -2498,8 +2498,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         const isPublic = this.isUnrestrictedPublic(n)
         // A `pub use` publishes its RE-BINDS; everything else publishes nothing.
         const exportSource = isPublic && atFileScope ? RUST_FILE_SOURCE : null
+        // Review 2026-12-26 (RUST-B-05): the dedupe key is the SCOPE IDENTITY, not the bare leaf
+        // name — `mod a { use foo::X }` and `fn a() { use foo::Y }` are two scopes and must not
+        // merge onto one row. `scope.kind` + the module path (or the function's start offset)
+        // distinguishes every enclosing scope a `use` can sit in.
+        const scopeId = scope.kind === "function"
+            ? `fn:${source}:${((): number => {
+                let cur: Node | null = n.parent
+                while (cur && cur.type !== "function_item") cur = cur.parent
+                return cur ? cur.startIndex : -1
+              })()}`
+            : scope.kind === "module"
+              ? `mod:${mods.join("::")}:${source}`
+              : `file:${RUST_FILE_SOURCE}`
         for (const row of this.rustImportRows(n)) {
-          const key = `${source}::imports::${row.module}`
+          const key = `${scopeId}::imports::${row.module}`
           // The names this path makes importable THROUGH this file, recorded
           // whether or not they resolve: a re-export of a foreign item is the
           // fact that this module publishes `Flag`, and dropping it silently is
@@ -6313,7 +6326,11 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // names this file's own `use` binds.
     Object.assign(
       metadata,
-      this.resolutionClaimFor(macroName, macroName.includes("::") ? macroNode.text : null, ctx, node, {
+      // Review 2026-12-26 (RUST-B-07): `macroName` is already the LEAF for a scoped macro, so
+      // the old `macroName.includes("::")` test was always false and a qualified macro call
+      // (`serde_json::json!`) never carried its packageScope claim. The written path is the
+      // macro node's own text when it is a path.
+      this.resolutionClaimFor(macroName, macroNode.text.includes("::") ? macroNode.text : null, ctx, node, {
         allowImportedName: true,
         allowPrelude: true,
       }),
