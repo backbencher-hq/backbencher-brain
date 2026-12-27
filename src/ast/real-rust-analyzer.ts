@@ -3788,6 +3788,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     const endRow = node.endPosition.row + 1
     const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
     const endLine = endsAtLineStart ? endRow - 1 : endRow
+    // Review 2026-12-26: Rust DOC COMMENTS (`///` outer line docs, `/** */` block docs) are
+    // `line_comment`/`block_comment` nodes carrying an `outer_doc_comment_marker` + `doc_comment`
+    // child; they sit as preceding siblings of the declared item, the same shape the attribute
+    // walk uses. The store's docstring column was always NULL for Rust because no reader existed.
+    // Only OUTER docs (the `///` / `/**` forms) are documentation; `//!` inner docs document the
+    // enclosing module, not the next item, and are left alone.
+    const docstring = this.rustDocStringOf(node)
     const symbol: ASTEngine.UniversalSymbol = {
       name,
       kind,
@@ -3807,6 +3814,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       ownerName,
       ownerKind,
       metadata: { ...extraMetadata },
+      ...(docstring ? { docstring } : {}),
     }
     symbol.id = this.uniqueId(symbol.id)
 
@@ -6573,6 +6581,44 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
    * (preceding `attribute_item` siblings, skipping comments). One reader for the attribute-sibling
    * convention the grammars use, so a decoration cannot silently miss the declaration it precedes.
    */
+  /**
+   * The OUTER doc comment block immediately above an item (review 2026-12-26, docs gap):
+   * `///` line comments and block doc comments are `line_comment`/`block_comment` siblings with
+   * an `outer_doc_comment_marker` child. Attributes may be interleaved (`/// doc` then `#[cfg]` then
+   * the item), so the walk skips attribute_items and non-doc comments. Inner (`//!` / `/*!`) docs do
+   * NOT document the next item; their marker's path is `/!` or `*!`-style and the parser puts them
+   * as inner_attribute-like siblings, not outer markers — read the marker's own text to tell.
+   */
+  private rustDocStringOf(node: Node): string | null {
+    const parts: string[] = []
+    let sib: Node | null = node.previousSibling
+    for (let guard = 0; sib && guard < 40; guard++) {
+      const st = String(sib.type)
+      if (st === "attribute_item") { sib = sib.previousSibling; continue }
+      if (st === "line_comment" || st === "block_comment") {
+        const marker = sib.namedChildCount > 0 ? sib.namedChild(0) : null
+        const mtext = marker ? String(marker.text) : ""
+        // `///` and `/**` are outer docs; `//!` and `/*!` are inner (module) docs.
+        if (mtext === "/" || mtext === "*") {
+          const docChild = sib.namedChild(sib.namedChildCount - 1)
+          if (docChild && docChild.type === "doc_comment") {
+            parts.unshift(String(docChild.text).trim())
+          } else {
+            // A doc marker with no doc_comment child (empty `///`): keep the separator line.
+            parts.unshift("")
+          }
+        } else {
+          break
+        }
+        sib = sib.previousSibling
+        continue
+      }
+      break
+    }
+    const text = parts.join("\n").trim()
+    return text.length > 0 ? text : null
+  }
+
   private hasOuterAttribute(node: Node, attrName: string): boolean {
     let sib: Node | null = node.previousSibling
     for (let guard = 0; sib && guard < 12; guard++) {

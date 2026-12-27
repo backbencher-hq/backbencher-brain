@@ -41,7 +41,7 @@
 | range (start/end line + column) | ✅ | the declaration node |
 | parameters | ✅ | function `parameters` → name/type pairs (`self_parameter` → `self`) |
 | returnType | ✅ | function `return_type` node text |
-| documentation/comments | — | n/a (Rust doc comments not extracted as doc) |
+| documentation/comments | ✅ | outer doc comments above an item: `///` line docs and block doc comments accumulate onto the item's `docstring` (review 2026-12-26); inner `//!` module docs are not attached to the next item |
 | complexity metrics | ✅ | cyclomatic complexity (match/if/while/loop/for branches); patterns are AST-node driven (`Unsafe Code` from `unsafe_block`, `Error Propagation (?)` from `try_expression`, `Explicit Lifetimes` from `lifetime`, `Auto Traits`/`Re-exports` from declared trait bounds and `use` clauses) EXCEPT the four attribute-marker patterns (`Testing`, `Derive Macros`, `Must Use`, `Deprecated API`), which scan the attribute TEXT already extracted from the AST — never source text |
 | syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in `parseErrors` |
 | decorators/attributes | ✅ | `pub`/`pub(crate)`/`pub(super)` visibility; `const fn`/`async fn`/`unsafe fn` modifiers; an outer attribute applied to a declaration → `decorates` edge (both classes via `metadata.attributeKind`); `#[derive(…)]` → `mixes_in` per derived trait; `#[get("/path")]` axum route → `Exports` edge (pure-String `extractRoutePath`); inner `#![…]` and nameless-target attributes are refused and counted (`metadata.unattributedEdges`) |
