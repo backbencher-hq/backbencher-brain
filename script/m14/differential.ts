@@ -6998,7 +6998,11 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
     // fragments (`<></>`, no identifier child), member components (`<A.B/>`, a member_expression)
     // and namespaced tags emit nothing, the family contract the analyzers already pin.
     const isCapitalizedIdentifier = (n: any): boolean => {
-      if (!n || n.type !== "identifier") return false
+      if (!n) return false
+      // JA-004 (2026-12-27): a MEMBER-TAG component (`<Ns.Chart/>`, `member_expression` in
+      // tree-sitter-javascript/tsx, `nested_identifier` in tsx) is a component too: the first
+      // segment must be capitalized, and the tag is published as written.
+      if (n.type !== "identifier" && n.type !== "member_expression" && n.type !== "nested_identifier") return false
       const first = String(n.text ?? "")[0]
       return !!first && first === first.toUpperCase() && first !== first.toLowerCase()
     }

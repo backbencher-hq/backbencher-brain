@@ -920,6 +920,86 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
     put: "PUT", delete: "DELETE", exchange: "GET", get: "GET", post: "POST", target: "GET",
     uri: "GET", send: "GET",
   }
+  // Flutter platform channel on Android (Dart ↔ Java): `new MethodChannel(messenger, "name")`
+  // + `channel.setMethodCallHandler(...)`. The channel name is a string literal in the
+  // construction; the handled method names are string literals compared against `call.method`
+  // (`.equals("x")`) or switch labels on `call.method`. AST-only — no source text scan.
+  const channelByVar = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type === "assignment_expression") {
+      const left = node.childForFieldName("left") ?? childNodes(node)[0]
+      const right = node.childForFieldName("right") ?? childNodes(node)[1]
+      if (left && right && String(right.text ?? "").includes("new MethodChannel(")) {
+        const lits = stringLiterals(right)
+        // constructor args: (messenger, "name") — the name is the LAST string literal.
+        if (lits.length > 0) channelByVar.set(String(left.text ?? "").trim(), lits[lits.length - 1]!)
+      }
+    }
+    if (node.type === "variable_declarator") {
+      const nm = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+      const value = node.childForFieldName("value")
+      if (nm && value && String(value.text ?? "").includes("new MethodChannel(")) {
+        const lits = stringLiterals(value)
+        if (lits.length > 0) channelByVar.set(String(nm.text ?? ""), lits[lits.length - 1]!)
+      }
+    }
+  })
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nm = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    if (String(nm?.text ?? "") !== "setMethodCallHandler") return
+    const obj = node.childForFieldName("object")
+    const objText = String(obj?.text ?? "")
+    let channel: string | undefined
+    // inline `new MethodChannel(..., "x").setMethodCallHandler(...)`
+    if (objText.includes("new MethodChannel(")) {
+      const lits = stringLiterals(obj!)
+      if (lits.length > 0) channel = lits[lits.length - 1]
+    }
+    if (!channel) {
+      for (const [v, ch] of channelByVar) if (objText === v || objText.endsWith("." + v)) channel = ch
+    }
+    if (!channel) return
+    const handler = enclosingFunctionName(node) ?? "(module)"
+    const methods: string[] = []
+    walk(node, (n) => {
+      if (n.type === "switch_block_statement_group") {
+        for (const c of childNodes(n)) {
+          if (c.type !== "switch_label") continue
+          for (const l of stringLiterals(c)) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(l)) methods.push(l)
+        }
+      }
+      if (n.type === "method_invocation") {
+        const mnm = childNodes(n).find((c) => c.type === "identifier" && String(c.text ?? "") === "equals")
+        const mobj = n.childForFieldName("object")
+        const arg = childNodes(n).find((c) => c.type === "argument_list")
+        if (mnm && mobj && String(mobj.text ?? "").endsWith(".method") && arg) {
+          for (const l of stringLiterals(arg)) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(l)) methods.push(l)
+        }
+      }
+      if (n.type === "switch_label") {
+        for (const l of stringLiterals(n)) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(l)) methods.push(l)
+      }
+    })
+    const seenM = new Set<string>()
+    for (const method of methods) {
+      if (seenM.has(method)) continue
+      seenM.add(method)
+      out.push({
+        mechanism: "platform-channel",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "external", name: channel, file: filePath },
+        contractKey: `${channel}|${method}`,
+        witness: `java setMethodCallHandler on ${JSON.stringify(channel)} handling ${JSON.stringify(method)}`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+        targetLanguage: "dart",
+      })
+    }
+  })
   walk(root, (node) => {
     if (node.type !== "method_invocation") return
     const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
