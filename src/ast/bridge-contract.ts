@@ -1,0 +1,532 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// THE CROSS-LANGUAGE BRIDGE CONTRACT — the shared vocabulary, data model and
+// pairing rules every language analyzer speaks.
+//
+// WHY THIS EXISTS. The indexer used to derive "cross-language" rows in one
+// central pass: regexes over stored symbol text, marking existing `calls`/`uses`
+// rows as `import-path` when the two FILES were connected, and writing synthetic
+// `uses` rows whose endpoints were an arbitrary file representative. Measured on
+// the reference store: 57/57 cross-language rows touched test/fixture/script
+// paths, one was the detector matching its own regex literal, and 669/681 rows
+// in the Vue store carried `bindingBasis: name-only` yet were labelled
+// `import-path`.
+//
+// The model is TWO PLANES:
+//   1. RESOLVED SYMBOL EDGES (`brain_relationship`): a binding the resolver
+//      proved from syntax to a declaration. Cross-language is an ATTRIBUTE of
+//      the two endpoints, never evidence about the binding.
+//   2. BRIDGE FACTS (`brain_bridge_fact`): a contract-level hand-off — a route
+//      definition / request, a platform channel method / handler, a generated
+//      file and its schema, an FFI declaration and its native definition, a
+//      spawn site and its script, an import/include path. A bridge fact names its
+//      mechanism, the granularity of each end (symbol | file | route | external),
+//      the witness (a file+line or contract key) and how it was extracted
+//      (ast | import-row | marker-comment | regex-fallback). A bridge NEVER
+//      invents a symbol endpoint to look like a call.
+//
+// WHAT ANALYZER LANES DO. An analyzer emits `bridgeFacts` on its ParseResult
+// (AST-derived only; a string literal is not a call and a comment is not a
+// declaration). The indexer stores them; the shared pairing pass below waits
+// until every file in the project is stored, then joins facts across languages
+// by their CONTRACT KEY. Cardinality is a result of the join, not an assumption:
+// one-to-one (FFI name, generated file), one-to-many (one schema → many
+// artifacts, many callers → one route), many-to-many (a route with two
+// handlers and several call sites).
+//
+// WHAT IT COVERS. The mechanisms below are the closed vocabulary. A project's
+// language stack is described by CLUSTERS: if a project has one language of a
+// cluster, the co-occurring languages that cluster connects must be admitted and
+// checked too — otherwise a Flutter project would link dart↔kotlin and miss
+// swift, or a Next.js project would link the browser and miss the Node backend.
+// That rule lives in the registry at the bottom; it is data, not fifty
+// per-language allowlists.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Closed mechanism vocabulary. A bridge fact uses one of these, never a
+ *  free-text label and never `name-resolution` (a name match is not a bridge). */
+export const BRIDGE_MECHANISMS = [
+  /** The source file's own import/include row names the target FILE. File-level. */
+  "import-path",
+  /** The target file is reachable through a chain of the source's own includes. */
+  "include-chain",
+  /** A native boundary an analyzer declared: P/Invoke, JNI, cgo, ctypes,
+   *  napi, wasm, `extern "C"`, `@_cdecl`, `#[no_mangle]`. */
+  "ffi",
+  /** A process spawn whose argument literal resolves to an in-project script/file. */
+  "subprocess",
+  /** A route DEFINED (method + path → handler symbol) and a request ISSUED
+   *  (caller symbol → method + path). Paired by method + normalized path. */
+  "http-contract",
+  /** A generated artifact and the schema/source it was generated from. */
+  "generated-code",
+  /** Flutter/Dart platform channels, Pigeon/ffi-gen APIs, or a message bridge:
+   *  `MethodChannel('name').invokeMethod('m')` ↔ Kotlin/Swift/ObjC/Java
+   *  `setMethodCallHandler` handling `m` on the same channel. */
+  "platform-channel",
+  /** A native library boundary linked by build/ABI name (shared library exports,
+   *  JNI signature table, wasm import). Distinct from `ffi` (a source-level
+   *  declaration): this is the built artifact's symbol table. */
+  "abi-link",
+  /** A message topic / queue / event bus name shared across services
+   *  (Kafka topic, SQS queue, Redis channel, event name). */
+  "message-contract",
+  /** A schema file (OpenAPI, GraphQL SDL, .proto, JSON Schema) and the code or
+   *  route that implements/consumes it. */
+  "schema-contract",
+] as const
+
+export type BridgeMechanism = (typeof BRIDGE_MECHANISMS)[number]
+export const BRIDGE_MECHANISM_SET: ReadonlySet<string> = new Set(BRIDGE_MECHANISMS)
+
+/** How the fact was extracted. `regex-fallback` is admitted for legacy or
+ *  opaque formats only and can NEVER render as a structural/import_based tier. */
+export const BRIDGE_EVIDENCE_KINDS = ["ast", "import-row", "marker-comment", "regex-fallback"] as const
+export type BridgeEvidenceKind = (typeof BRIDGE_EVIDENCE_KINDS)[number]
+export const BRIDGE_EVIDENCE_KIND_SET: ReadonlySet<string> = new Set(BRIDGE_EVIDENCE_KINDS)
+
+/** Categorical certainty. No numeric confidence: 0.85 was a literal, not a
+ *  measurement, and it mixed the resolver's confidence in a name with the
+ *  bridge's own evidence. */
+export const BRIDGE_CERTAINTIES = ["declared", "resolved", "derived", "candidate"] as const
+export type BridgeCertainty = (typeof BRIDGE_CERTAINTIES)[number]
+export const BRIDGE_CERTAINTY_SET: ReadonlySet<string> = new Set(BRIDGE_CERTAINTIES)
+
+export const BRIDGE_ENDPOINT_KINDS = ["symbol", "file", "route", "external"] as const
+export type BridgeEndpointKind = (typeof BRIDGE_ENDPOINT_KINDS)[number]
+export const BRIDGE_ENDPOINT_KIND_SET: ReadonlySet<string> = new Set(BRIDGE_ENDPOINT_KINDS)
+
+/** One end of a bridge fact, at the granularity the mechanism actually resolves. */
+export interface BridgeEndpoint {
+  kind: BridgeEndpointKind
+  /** symbol name, project-relative file path, route key, or external name */
+  name: string
+  /** file the endpoint lives in (symbol/route) — project-relative when known */
+  file?: string
+  /** declaration line for a symbol, witness line for a site */
+  line?: number
+  /** HTTP method for a route endpoint (`GET`/`POST`/...), upper-case */
+  method?: string
+}
+
+/** What an analyzer emits on ParseResult.bridgeFacts. */
+export interface BridgeFact {
+  mechanism: BridgeMechanism
+  /** which end is the definition/handler/provider side. A `defines` fact plus a
+   *  `requests` fact on the same contract form one pairing; `generates` links
+   *  generated artifact → schema; `binds` links declaration → definition;
+   *  `spawns` links caller → script; `imports` links file → target file. */
+  role: "defines" | "requests" | "binds" | "spawns" | "generates" | "imports"
+  evidenceKind: BridgeEvidenceKind
+  certainty: BridgeCertainty
+  /** The side that owns the behaviour (handler, caller, generated file, decl). */
+  from: BridgeEndpoint
+  /** The contract key side (route endpoint, channel, ABI name, schema file, …).
+   *  For file-level facts both ends are files and `from` imports/spawns `to`. */
+  to: BridgeEndpoint
+  /** Shared key used to join facts across languages. Required for pairing
+   *  mechanisms (http-contract, platform-channel, ffi, message-contract, abi-link). */
+  contractKey?: string
+  /** The witness anchor: a source span, literal, decorator, import specifier. */
+  witness?: string
+  /** Site line (the line the hand-off happens on; not the declaration line). */
+  line?: number
+  /** Language of the source file, when the analyzer knows a finer dialect. */
+  sourceLanguage?: string
+  /** Language the contract targets, when the mechanism implies it. */
+  targetLanguage?: string
+}
+
+/** Normalize an HTTP route path by string operations only (the repo's no-regex
+ *  rule applies to analyzers; this helper is shared by the pairing pass).
+ *  Flask `<int:uid>`, Express `:id`, template `${id}`, ASP.NET/Spring `{id}`
+ *  all collapse to the same positional placeholder `{}`; a catch-all remains
+ *  distinct. Query/hash and trailing slashes drop; absolute origins drop. */
+export function normalizeBridgeRoutePath(raw: string): string | null {
+  let p = String(raw ?? "").trim()
+  if (p === "") return null
+  // absolute URL → path
+  const scheme = p.indexOf("://")
+  if (scheme > 0) {
+    const rest = p.slice(scheme + 3)
+    const slash = rest.indexOf("/")
+    p = slash >= 0 ? rest.slice(slash) : "/"
+  }
+  // template base `${BASE}/x` or `BASE + '/x'` arrives as the suffix; strip a
+  // leading base hole before the first slash.
+  if (p.startsWith("${")) {
+    const close = p.indexOf("}")
+    if (close > 0 && p[close + 1] === "/") p = p.slice(close + 1)
+  }
+  if (!p.startsWith("/")) return null
+  const q = p.indexOf("?")
+  if (q >= 0) p = p.slice(0, q)
+  const h = p.indexOf("#")
+  if (h >= 0) p = p.slice(0, h)
+  while (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1)
+  if (p.length <= 1) return null
+  const segments = p.slice(1).split("/")
+  const out: string[] = []
+  for (const seg of segments) {
+    if (seg === "") continue
+    let s = seg
+    // `${...}` template hole
+    while (s.includes("${")) {
+      const a = s.indexOf("${")
+      const b = s.indexOf("}", a)
+      if (b < 0) break
+      s = s.slice(0, a) + "{}" + s.slice(b + 1)
+    }
+    // Flask `<int:uid>` / `<uid>`
+    if (s.startsWith("<") && s.endsWith(">")) {
+      s = s.includes("*") ? "{*}" : "{}"
+    }
+    // Express `:id`
+    if (s.startsWith(":") && s.length > 1) s = "{}"
+    // ASP.NET/Spring `{id}`, `{id:int}`, `{*path}`
+    if (s.startsWith("{") && s.endsWith("}")) {
+      s = s.includes("*") ? "{*}" : "{}"
+    }
+    out.push(s)
+  }
+  return out.length === 0 ? null : "/" + out.join("/")
+}
+
+export function normalizeBridgeMethod(method: string | undefined | null): string | null {
+  if (typeof method !== "string") return null
+  const m = method.trim().toUpperCase()
+  if (m === "" || m === "*" || m === "ANY") return null
+  return m
+}
+
+/** A normalized route key used for pairing, e.g. `GET /api/users/{}`. */
+export function routeContractKey(method: string | undefined | null, path: string): string | null {
+  const norm = normalizeBridgeRoutePath(path)
+  if (norm === null) return null
+  const m = normalizeBridgeMethod(method)
+  return `${m ?? "*"} ${norm}`
+}
+
+/** Does a definition route (possibly a pattern with `{}`) match a concrete
+ *  request path? Segment-by-segment; a `{*}` catches a tail. */
+export function routeKeyMatches(defKey: string, requestKey: string): boolean {
+  const split = (k: string): { method: string; path: string } | null => {
+    const i = k.indexOf(" ")
+    if (i <= 0) return null
+    return { method: k.slice(0, i), path: k.slice(i + 1) }
+  }
+  const d = split(defKey)
+  const r = split(requestKey)
+  if (!d || !r) return false
+  if (d.method !== "*" && r.method !== "*" && d.method !== r.method) return false
+  const ds = d.path.slice(1).split("/")
+  const rs = r.path.slice(1).split("/")
+  for (let i = 0; i < ds.length; i++) {
+    const seg = ds[i]!
+    if (seg === "{*}") return i === ds.length - 1 && rs.length > i
+    const actual = rs[i]
+    if (actual === undefined) return false
+    if (!seg.includes("{")) {
+      if (seg !== actual) return false
+      continue
+    }
+    // `file-{}` style: literal prefix/suffix around one or more holes
+    const parts = seg.split("{}")
+    if (i === ds.length - 1 && rs.length !== ds.length) return false
+    if (parts[0] && !actual.startsWith(parts[0]!)) return false
+    const tail = parts[parts.length - 1]!
+    if (tail && !actual.endsWith(tail)) return false
+    if (actual.length < parts[0]!.length + tail.length) return false
+  }
+  return ds.length === rs.length
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LANGUAGE CLUSTERS — the coverage rule the owner asked for: do not link two
+// languages and silently miss the third that is commonly present in the same
+// project. A cluster is a set of languages that co-occur in a real stack and
+// the mechanisms that genuinely connect them. When a project contains a
+// language from a cluster, the whole cluster is "in scope": the pairing pass
+// reports a cluster as COVERED only if every cluster language present on disk
+// emitted at least one fact for at least one of the cluster's mechanisms.
+//
+// This is NOT an allowlist of permitted pairs (that was the removed P02 policy).
+// It is a completeness checklist over stacks: the contract is still required
+// for every pair; the cluster only says which languages we must NOT forget.
+// ─────────────────────────────────────────────────────────────────────────────
+export interface LanguageCluster {
+  id: string
+  /** Human label, for reports. */
+  label: string
+  /** Languages that commonly co-occur in this stack. */
+  languages: readonly string[]
+  /** The mechanisms that actually connect these languages in this stack. */
+  mechanisms: readonly BridgeMechanism[]
+  /** Languages whose presence activates the cluster. */
+  triggers: readonly string[]
+}
+
+export const LANGUAGE_CLUSTERS: readonly LanguageCluster[] = [
+  {
+    id: "flutter-mobile",
+    label: "Flutter/Dart mobile app + platform hosts + verification + build",
+    // A Flutter mobile app is never dart alone: Android host is Kotlin (or
+    // Java), iOS host is Swift (or Objective-C), and the native boundaries are
+    // platform channels or FFI.
+    languages: ["dart", "kotlin", "swift", "objective-c", "java", "c", "cpp", "groovy"],
+    mechanisms: ["platform-channel", "ffi", "abi-link", "generated-code", "subprocess", "schema-contract"],
+    triggers: ["dart", "kotlin", "swift"],
+  },
+  {
+    id: "flutter-verification",
+    label: "Flutter/Node stack verified by Python scripts",
+    languages: ["dart", "python", "typescript", "javascript", "bash"],
+    mechanisms: ["subprocess", "http-contract", "generated-code"],
+    triggers: ["dart", "python"],
+  },
+  {
+    id: "nextjs-fullstack",
+    label: "Next.js/React frontend + Node.js backend + shared GraphQL/REST",
+    languages: ["typescript", "javascript", "tsx", "jsx", "html", "css", "scss", "graphql", "json"],
+    mechanisms: ["http-contract", "import-path", "generated-code", "schema-contract", "platform-channel"],
+    triggers: ["typescript", "javascript", "tsx", "jsx"],
+  },
+  {
+    id: "web-backend",
+    label: "Web frontend ↔ API backend (Node/Python/Java/Kotlin/Go/C#/PHP/Ruby)",
+    languages: ["typescript", "javascript", "python", "java", "kotlin", "go", "csharp", "php", "ruby", "rust"],
+    mechanisms: ["http-contract", "schema-contract", "message-contract", "generated-code"],
+    triggers: ["python", "java", "kotlin", "go", "csharp", "php", "ruby", "rust"],
+  },
+  {
+    id: "jvm-interop",
+    label: "JVM family (Java/Kotlin/Scala/Groovy/Gradle)",
+    languages: ["java", "kotlin", "scala", "groovy"],
+    mechanisms: ["ffi", "platform-channel", "abi-link", "subprocess", "generated-code"],
+    triggers: ["java", "kotlin", "scala", "groovy"],
+  },
+  {
+    id: "native-bridge",
+    label: "Native boundary (C/C++/Rust/Go/Swift/ObjC + host language)",
+    languages: ["c", "cpp", "rust", "go", "swift", "objective-c", "csharp", "python", "java", "kotlin", "dart"],
+    mechanisms: ["ffi", "abi-link", "include-chain", "generated-code"],
+    triggers: ["c", "cpp", "rust", "go", "swift", "objective-c", "csharp"],
+  },
+  {
+    id: "idl-codegen",
+    label: "Schema/IDL code generation (protobuf/GraphQL/OpenAPI → any consumer)",
+    languages: ["protobuf", "graphql", "json", "yaml", "typescript", "javascript", "python", "go", "java", "kotlin", "csharp", "cpp", "c", "ruby", "dart", "swift"],
+    mechanisms: ["generated-code", "schema-contract", "http-contract"],
+    triggers: ["protobuf", "graphql"],
+  },
+  {
+    id: "node-tooling",
+    label: "Node.js/TypeScript backend + build scripts + Python verification",
+    languages: ["typescript", "javascript", "python", "bash", "groovy", "java"],
+    mechanisms: ["subprocess", "import-path", "http-contract", "generated-code"],
+    triggers: ["typescript", "javascript"],
+  },
+]
+
+/** Normalize a language label to the family the contract uses, so `.tsx` and
+ *  `.ts` do not count as two different languages for cluster coverage. */
+export function bridgeLanguageFamily(language: string | null | undefined): string {
+  const l = String(language ?? "").trim().toLowerCase()
+  if (l === "tsx" || l === "mts" || l === "cts") return "typescript"
+  if (l === "jsx" || l === "mjs" || l === "cjs") return "javascript"
+  if (l === "") return ""
+  return l
+}
+
+/** Best-effort language from a file path, used ONLY for self-pairing facts whose
+ *  target side is a file (a spawn literal, a generated artifact, a route target).
+ *  A path with no known extension returns "" (never guessed). */
+export function inferLanguageFromFile(file: string | null | undefined): string {
+  const f = String(file ?? "").trim().toLowerCase()
+  if (f === "") return ""
+  const dot = f.lastIndexOf(".")
+  if (dot < 0) return ""
+  const ext = f.slice(dot + 1)
+  const map: Record<string, string> = {
+    ts: "typescript", tsx: "typescript", mts: "typescript", cts: "typescript",
+    js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
+    py: "python", dart: "dart", kt: "kotlin", kts: "kotlin", java: "java",
+    swift: "swift", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp",
+    c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", sh: "bash", bash: "bash",
+    proto: "protobuf", graphql: "graphql", gql: "graphql", sql: "sql", rb2: "ruby",
+  }
+  return map[ext] ?? ""
+}
+
+/** The clusters a project activates, given the languages present on disk. */
+export function clustersInScope(presentLanguages: readonly string[]): LanguageCluster[] {
+  const present = new Set(presentLanguages.map(bridgeLanguageFamily))
+  return LANGUAGE_CLUSTERS.filter((c) => c.triggers.some((t) => present.has(t)))
+}
+
+/** The set of languages a project is expected to have a bridge story for.
+ *  Returns every cluster language that is present on disk (the ones we can
+ *  actually connect). A cluster member absent from disk is not "missing" — it
+ *  simply is not in this project. */
+export function expectedBridgeLanguages(presentLanguages: readonly string[]): Set<string> {
+  const present = new Set(presentLanguages.map(bridgeLanguageFamily))
+  const expected = new Set<string>()
+  for (const cluster of clustersInScope(presentLanguages)) {
+    for (const lang of cluster.languages) {
+      const fam = bridgeLanguageFamily(lang)
+      if (present.has(fam)) expected.add(fam)
+    }
+  }
+  return expected
+}
+
+/** Validate one analyzer-emitted fact. Returns the reason it is refused, or
+ *  null when it is admissible. The same rules the store and the gate enforce. */
+export function bridgeFactRefusal(fact: BridgeFact): string | null {
+  if (!fact || typeof fact !== "object") return "fact is not an object"
+  if (!BRIDGE_MECHANISM_SET.has(fact.mechanism)) return `mechanism ${JSON.stringify(fact.mechanism)} is not in the closed vocabulary`
+  if (!BRIDGE_EVIDENCE_KIND_SET.has(fact.evidenceKind)) return `evidenceKind ${JSON.stringify(fact.evidenceKind)} is not declared`
+  if (!BRIDGE_CERTAINTY_SET.has(fact.certainty)) return `certainty ${JSON.stringify(fact.certainty)} is not declared`
+  if (!["defines", "requests", "binds", "spawns", "generates", "imports"].includes(fact.role)) return `role ${JSON.stringify(fact.role)} is not declared`
+  for (const [label, ep] of [["from", fact.from], ["to", fact.to]] as const) {
+    if (!ep || typeof ep !== "object") return `${label} endpoint missing`
+    if (!BRIDGE_ENDPOINT_KIND_SET.has(ep.kind)) return `${label}.kind ${JSON.stringify(ep.kind)} is not declared`
+    if (typeof ep.name !== "string" || ep.name.trim() === "") return `${label}.name is empty`
+  }
+  // A name match alone is never evidence: a fact grounded only in a name
+  // collision must say `candidate`, and a pairing mechanism needs a contract key.
+  const needsKey: ReadonlySet<string> = new Set(["http-contract", "platform-channel", "ffi", "message-contract", "abi-link"])
+  if (needsKey.has(fact.mechanism) && (typeof fact.contractKey !== "string" || fact.contractKey.trim() === "")) {
+    return `${fact.mechanism} requires a contractKey`
+  }
+  if (fact.certainty === "candidate" && fact.evidenceKind === "ast") {
+    // admissible: an AST-derived candidate is still labelled candidate
+  }
+  return null
+}
+
+/** A pairing produced by the shared join of two facts on the same contract key. */
+export interface BridgePairing {
+  mechanism: BridgeMechanism
+  contractKey: string
+  defineFactId: string
+  requestFactId: string
+  /** The two endpoint languages, computed from the stored facts. */
+  defineLanguage: string | null
+  requestLanguage: string | null
+  /** `1:1`, `1:N`, `M:N` — the cardinality of this contract key's join. */
+  cardinality: string
+}
+
+/** Join facts by contract key into pairings. The join is deliberately pure and
+ *  language-blind: cardinality falls out of the data. Rules per mechanism:
+ *   - `http-contract`: a `defines` route with method+path and a `requests` route
+ *     whose method+path matches (exact or pattern); cross-family only.
+ *   - `platform-channel`: define side handles a channel+method (`*` = any);
+ *     request invokes the same channel+method; cross-family only.
+ *   - `ffi` / `abi-link`: define (`binds` declaration) and `binds` native
+ *     definition share the ABI name; cross-family only; ambiguity is left
+ *     unpaired rather than guessed.
+ *   - `message-contract`: define/requests share the topic key.
+ *   - `generated-code`: the fact itself pairs generated file → schema; each
+ *     fact is its own pairing (1:1 per artifact, 1:N per schema across artifacts).
+ *   - `subprocess` / `import-path` / `include-chain`: the fact itself IS the
+ *     pairing (from → to).
+ */
+export function pairBridgeFacts(
+  facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
+): BridgePairing[] {
+  const out: BridgePairing[] = []
+  const differentFamily = (a: string | null, b: string | null): boolean => {
+    const fa = bridgeLanguageFamily(a)
+    const fb = bridgeLanguageFamily(b)
+    return fa !== "" && fb !== "" && fa !== fb
+  }
+  const selfPair = (f: { id: string; fact: BridgeFact; language: string | null }): void => {
+    // Self-pairing facts (a spawn → script, an import → file, a generated
+    // artifact → schema) are only cross-language when the target side is known
+    // to be a DIFFERENT language family. Same-family edges are not this layer's
+    // business — the ordinary resolver already records them.
+    const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(f.fact.to.file)
+    if (!differentFamily(f.language, targetLanguage)) return
+    out.push({
+      mechanism: f.fact.mechanism,
+      contractKey: f.fact.contractKey ?? `${f.fact.mechanism}:${f.fact.from.name}->${f.fact.to.name}`,
+      defineFactId: f.id,
+      requestFactId: f.id,
+      defineLanguage: f.language,
+      requestLanguage: targetLanguage,
+      cardinality: "1:1",
+    })
+  }
+  type FactRow = { id: string; fact: BridgeFact; language: string | null }
+  const grouped = new Map<string, { defs: FactRow[]; reqs: FactRow[] }>()
+  for (const f of facts) {
+    const mechanism = f.fact.mechanism
+    if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code" || mechanism === "schema-contract") {
+      selfPair(f)
+      continue
+    }
+    const key = `${mechanism}|${f.fact.contractKey ?? ""}`
+    if (!grouped.has(key)) grouped.set(key, { defs: [], reqs: [] })
+    const g = grouped.get(key)!
+    if (f.fact.role === "defines" || f.fact.role === "binds") {
+      // `binds` has a declaration side and a definition side; the side with a
+      // non-native language is the one we keep as the "definition". The pair
+      // join below treats every `binds` fact uniformly by language family.
+      g.defs.push(f)
+    } else if (f.fact.role === "requests") {
+      g.reqs.push(f)
+    }
+  }
+  for (const [, g] of grouped) {
+    if (g.defs.length === 0) continue
+    // For `binds` (ffi/abi-link) BOTH sides are `binds` facts on the same ABI
+    // name: pair every cross-language combination of them. For the route and
+    // channel mechanisms the join is defines × requests.
+    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link" || g.defs[0]!.fact.mechanism === "message-contract"
+    const defs = g.defs
+    const reqs = isBindPair ? g.defs : g.reqs
+    if (defs.length === 0 || reqs.length === 0) continue
+    let pairCount = 0
+    for (let di = 0; di < defs.length; di++) {
+      for (let ri = 0; ri < reqs.length; ri++) {
+        const d = defs[di]!
+        const r = reqs[ri]!
+        if (d.id === r.id) continue
+        // A `binds` pair is symmetric: emit once per unordered pair (i < j).
+        if (isBindPair && ri <= di) continue
+        if (!differentFamily(d.language, r.language)) continue
+        const mech = d.fact.mechanism
+        let matches = false
+        if (mech === "http-contract") {
+          const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
+          const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)
+          matches = dk !== null && rk !== null && routeKeyMatches(dk, rk)
+        } else if (mech === "platform-channel") {
+          matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
+        } else if (mech === "ffi" || mech === "abi-link") {
+          matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
+        } else if (mech === "message-contract") {
+          matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
+        }
+        if (matches) {
+          pairCount++
+          // Cardinality is measured from the ACTUAL cross-family pairs this key
+          // produces, not from the raw define/request counts (a same-language
+          // define does not make a contract "many").
+          const card = pairCount <= 1 ? "1:1" : "M:N"
+          out.push({
+            mechanism: mech,
+            contractKey: d.fact.contractKey ?? "",
+            defineFactId: d.id,
+            requestFactId: r.id,
+            defineLanguage: d.language,
+            requestLanguage: r.language,
+            cardinality: card,
+          })
+        }
+      }
+    }
+  }
+  return out
+}

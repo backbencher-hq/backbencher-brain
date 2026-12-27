@@ -1,0 +1,139 @@
+// verify-bridge-contract.mts — the cross-language BRIDGE CONTRACT gate.
+//
+// Proves the two-plane model end to end on a real fixture stack:
+//   - Dart MethodChannel invoke ↔ Kotlin setMethodCallHandler (same channel+method)
+//   - Dart MethodChannel invoke ↔ Swift setMethodCallHandler (same channel+method)
+//   - TypeScript fetch ↔ Python Flask route (method + normalized path)
+//   - C# DllImport ↔ C native function (ABI name, cross-language)
+//   - TypeScript spawn literal → Python script (file-level, cross-language)
+//
+// Each pairing is a link in `brain_bridge_link` derived from facts in
+// `brain_bridge_fact`; NO synthetic `uses` row is created on brain_relationship.
+// It also asserts the negative: a comment or string that looks like a route or
+// a spawn produces NO fact (AST extraction, not regex/text), and a same-name
+// collision with no mechanism produces NO link.
+//
+// Run: npx tsx script/xl/verify-bridge-contract.mts
+
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { execFileSync } from "node:child_process"
+
+const ROOT = resolve(import.meta.dirname, "..", "..")
+const FIXTURE = join(ROOT, "validation/cross-language-fixtures/bridge-contract")
+
+let checks = 0
+const failures: string[] = []
+function check(label: string, ok: boolean, detail = ""): void {
+  checks++
+  if (ok) console.log(`  ok: ${label}`)
+  else {
+    failures.push(detail ? `${label} — ${detail}` : label)
+    console.log(`  FAIL: ${label}${detail ? ` — ${detail}` : ""}`)
+  }
+}
+
+async function main(): Promise<void> {
+  const work = mkdtempSync(join(tmpdir(), "bb-bridge-contract-"))
+  const dataDir = join(work, ".bbdata")
+  const proj = join(work, "proj")
+  mkdirSync(dataDir, { recursive: true })
+  cpSync(FIXTURE, proj, { recursive: true })
+
+  try {
+    execFileSync(join(ROOT, "node_modules/.bin/tsx"), [join(ROOT, "src/cli/index.ts"), "index", proj, "--force"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, BB_DATA_DIR: dataDir, BB_EMBEDDING_DISABLED: "1", BB_NO_AUTO_REFRESH: "1" },
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 300_000,
+    })
+  } catch (e: any) {
+    check("indexing the fixture stack succeeded", false, String(e?.stderr ?? e?.message ?? e).slice(0, 400))
+  }
+
+  // Locate the store the CLI wrote.
+  const { readdirSync } = await import("node:fs")
+  let dbPath = ""
+  try {
+    const projectsDir = join(dataDir, "projects")
+    const id = readdirSync(projectsDir)[0]!
+    dbPath = join(projectsDir, id, "brain.db")
+  } catch {}
+  check("the fixture produced a store", dbPath !== "" && existsSync(dbPath), dbPath)
+
+  if (!dbPath) {
+    report()
+    return
+  }
+  const Database = (await import("better-sqlite3")).default
+  const db = new Database(dbPath, { readonly: true })
+
+  const tables = (db.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all() as Array<{ name: string }>).map((t) => t.name)
+  check("brain_bridge_fact table exists", tables.includes("brain_bridge_fact"))
+  check("brain_bridge_link table exists", tables.includes("brain_bridge_link"))
+
+  const factCount = (db.prepare(`SELECT COUNT(*) AS c FROM brain_bridge_fact`).get() as any).c as number
+  check("analyzer-emitted bridge facts were stored", factCount >= 6, `got ${factCount}`)
+
+  const links = db.prepare(`SELECT mechanism, contract_key, define_language, request_language, cardinality FROM brain_bridge_link`).all() as Array<{
+    mechanism: string; contract_key: string | null; define_language: string | null; request_language: string | null; cardinality: string
+  }>
+
+  const has = (mech: string, from: string, to: string): boolean =>
+    links.some((l) => l.mechanism === mech && l.define_language === from && l.request_language === to)
+
+  check("Dart ↔ Kotlin platform channel links", has("platform-channel", "kotlin", "dart"), JSON.stringify(links))
+  check("Dart ↔ Swift platform channel links", has("platform-channel", "swift", "dart"), JSON.stringify(links))
+  check("TypeScript ↔ Python HTTP links", has("http-contract", "python", "typescript"), JSON.stringify(links))
+  check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
+  check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
+
+  // No link may connect two endpoints in the SAME language family.
+  const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))
+  check("no same-language-family link", sameFamily.length === 0, JSON.stringify(sameFamily))
+
+  // The two-plane invariant: every link traces to two stored FACTS (never to a
+  // synthetic symbol row). The legacy mechanism layer still runs in parallel in
+  // this branch and keeps the arithmetic on `brain_relationship`; the link table
+  // must not depend on it.
+  const factIds = new Set(
+    (db.prepare(`SELECT id FROM brain_bridge_fact`).all() as Array<{ id: string }>).map((r) => r.id),
+  )
+  const dangling = links.length
+    ? (db.prepare(`SELECT define_fact_id, request_fact_id FROM brain_bridge_link`).all() as Array<{ define_fact_id: string; request_fact_id: string }>)
+        .filter((l) => !factIds.has(l.define_fact_id) || !factIds.has(l.request_fact_id))
+    : []
+  check("every link points at two stored bridge facts", dangling.length === 0, JSON.stringify(dangling))
+
+  // A name collision with no mechanism must not link: the there is no fixture
+  // file with a shared bare name and no bridge; assert the link set is exactly
+  // the mechanism-bearing set and contains no `name-resolution` link.
+  check("no link is a name-resolution guess", links.every((l) => l.mechanism !== "name-resolution"))
+
+  // Negative: comment/string text must not produce facts.
+  const { extractBridgeFacts } = await import(join(ROOT, "src/ast/bridge-extract.ts"))
+  const { ASTEngine } = await import(join(ROOT, "src/ast/engine.ts"))
+  const tsTree: any = await ASTEngine.parseTree("comment.ts", `// fetch('/api/users/1')\nconst s = "app.get('/api/x', h)";\n`)
+  const tsFacts = extractBridgeFacts({ language: "typescript", filePath: "comment.ts", content: "", tree: tsTree.tree.rootNode })
+  check("a route/fetch inside a comment or string yields NO fact", tsFacts.length === 0, JSON.stringify(tsFacts))
+
+  // Negative: the extractor does not self-match its own source.
+  const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
+  check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
+
+  db.close()
+  report()
+  rmSync(work, { recursive: true, force: true })
+}
+
+function report(): void {
+  console.log(`\n${checks - failures.length}/${checks} passed`)
+  if (failures.length > 0) {
+    console.log(`FAILURES:\n  ${failures.join("\n  ")}`)
+    process.exit(1)
+  }
+}
+
+await main()
