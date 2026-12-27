@@ -1,0 +1,10 @@
+{
+  "fixtureId": "python/walrus-and-with-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Round 2 (2026-12-26): a walrus `(w := get_widget())` binds the value it assigns, so the written return annotation of `get_widget` types `w`; a `with use_ctx() as c` binds what the context manager's annotated `__enter__` returns (`-> Widget`), not the manager itself. Both were previously unowned (`dispatch-on-receiver` with no owner). The `with Ctx() as c` bare-constructor form keeps its `assignment` evidence unless an annotated __enter__ overrides it.",
+  "expectRelationships": [
+    { "type": "calls", "from": "walrus", "target": "render", "meta.owner": "Widget", "meta.ownerEvidence": "return-annotation", "note": "walrus value from a return-annotated call" },
+    { "type": "calls", "from": "with_stmt", "target": "render", "meta.owner": "Widget", "meta.ownerEvidence": "return-annotation", "note": "with target typed by annotated __enter__ return" }
+  ]
+}

@@ -222,6 +222,16 @@ const main = async (): Promise<void> => {
       JSON.stringify(rowsOf("ffi").map((r) => [r.sourceFile, r.targetFile])),
     )
     check(
+      "ffi links a Python ctypes CDLL binding to the C definition it binds (PY-R2-02)",
+      hasPair("ffi", "native/pybind.py", "native/native.c") &&
+        rowsOf("ffi").some(
+          (r) =>
+            r.sourceFile === "native/pybind.py" &&
+            r.meta?.bridgeEvidence?.foreignSymbol === "multiply_numbers",
+        ),
+      JSON.stringify(rowsOf("ffi").map((r) => [r.sourceFile, r.targetFile, r.meta?.bridgeEvidence?.foreignSymbol])),
+    )
+    check(
       "http-contract links the caller to the file DEFINING the route it requests",
       rowsOf("http-contract").some((r) => r.targetFile === "api/Endpoints.cs" && r.sourceFile === "api/client.py"),
       JSON.stringify(rowsOf("http-contract").map((r) => [r.sourceFile, r.targetFile, r.meta?.bridgeEvidence?.routePath])),
