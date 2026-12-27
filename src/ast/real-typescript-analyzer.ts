@@ -9719,8 +9719,26 @@ class TypeScriptAnalysisRunner {
    * owner, and picking one member of a union would be a guess.
    */
   private typeLeafName(node: Node): string | null {
-    if (node.type === "identifier" || node.type === "type_identifier") {
+    if (
+      node.type === "identifier" ||
+      node.type === "type_identifier" ||
+      // A member access's property is a `property_identifier`; the member-expression branch below
+      // recurses into it, so the base case must accept it (TS-A3-010, round 3) — otherwise
+      // `new Ns.W()` / `x: Ns.I` returned null at the LEAF step and stated no receiver type.
+      node.type === "property_identifier"
+    ) {
       return isPlainIdentifier(node.text) ? node.text : null
+    }
+    // A QUALIFIED TYPE NAME IS A `nested_type_identifier` IN THIS GRAMMAR (TS-A3-010, round 3):
+    // `x: Ns.I` parses as `(nested_type_identifier module: (identifier) name: (type_identifier))`,
+    // and the leaf is its `name` field (`I`). Not handling it made `x: Ns.I` state no receiver
+    // type at all (`x.a` stayed unresolved, while `x: I` resolved), the exact shape the heritage
+    // reader already handles for its leaf rule.
+    if (node.type === "nested_type_identifier") {
+      const nameNode = node.childForFieldName("name") ?? node.namedChild(node.namedChildCount - 1)
+      return nameNode && (nameNode.type === "type_identifier" || nameNode.type === "identifier")
+        ? this.typeLeafName(nameNode)
+        : null
     }
     if (
       node.type === "nested_identifier" ||
@@ -9729,7 +9747,13 @@ class TypeScriptAnalysisRunner {
       const property =
         node.childForFieldName("property") ??
         node.namedChild(node.namedChildCount - 1)
-      return property && property.type === "identifier"
+      // A MEMBER ACCESS PROPERTY IS A `property_identifier` IN THIS GRAMMAR (TS-A3-010, round 3):
+      // `new Ns.W()` / `x: Ns.I` parse the qualified name with a `property_identifier` property,
+      // so accepting only `identifier` made `typeLeafName` return null and `const w = new Ns.W()`
+      // keep no receiver type (probe r3-newdbg.ts: `w.run()` stayed unresolved while `new W()`
+      // resolved). Both spellings are accepted, like the receiver field-name readers elsewhere.
+      return property &&
+        (property.type === "identifier" || property.type === "property_identifier")
         ? this.typeLeafName(property)
         : null
     }
@@ -10319,13 +10343,21 @@ class TypeScriptAnalysisRunner {
       return undefined
     }
     if (object.type === "new_expression") {
-      const ctor =
-        object.childForFieldName("constructor") ?? object.namedChild(0)
-      if (
-        ctor &&
-        (ctor.type === "identifier" || ctor.type === "type_identifier")
-      ) {
-        return { type: ctor.text, evidence: "new-expression" }
+      const ctor = unwrapReceiverWrapper(
+        object.childForFieldName("constructor") ?? object.namedChild(0),
+      )
+      // A QUALIFIED CONSTRUCTOR (`new Ns.W()`) is a `member_expression` in this grammar; its
+      // TYPE is the property leaf (`W`) — the same leaf-identity rule `pushInstantiation` and
+      // `typeLeafName` already apply (TS-A3-010, round 3). Reading only identifier/type_identifier
+      // left `new Ns.W().run()` and `const w = new Ns.W(); w.run()` with no owner at all.
+      if (ctor) {
+        if (ctor.type === "identifier" || ctor.type === "type_identifier") {
+          return { type: ctor.text, evidence: "new-expression" }
+        }
+        if (ctor.type === "member_expression") {
+          const leaf = this.typeLeafName(ctor)
+          if (leaf) return { type: leaf, evidence: "new-expression" }
+        }
       }
       return undefined
     }
