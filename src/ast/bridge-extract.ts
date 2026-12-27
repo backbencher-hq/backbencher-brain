@@ -158,6 +158,37 @@ function enclosingFunctionName(node: TSNode): string | null {
 /** Route definition = a call like `app.get('/x', handler)` or `@app.route('/x')`
  *  where the path is a string literal in the AST. The handler name is the
  *  second argument when it is an identifier, never invented. */
+
+/** Parse a chained route `r.route('/p').verb(h)` from the inner `route('/p')` call node. */
+function stepOuterChain(node: TSNode, filePath: string, out: BridgeFact[]): boolean {
+  const parent = node.parent
+  if (!parent || parent.type !== "member_expression") return false
+  const verb = String(childNodes(parent).slice(-1)[0]?.text ?? "")
+  if (!/^(get|post|put|patch|delete|all|head|options)$/i.test(verb)) return false
+  const outer = parent.parent
+  if (!outer || outer.type !== "call_expression") return false
+  const outerText = String(outer.text ?? "")
+  // The LAST `(` is the outer verb call's argument list (the first is the inner route(...)).
+  const paren = outerText.lastIndexOf("(")
+  if (paren < 0) return false
+  const args = outerText.slice(paren + 1, outerText.length - 1)
+  const parts = args.split(",")
+  const hArg = parts[parts.length - 1]!.trim()
+  const hName = /^(?:async\s+)?(?:function\s+)?([A-Za-z_$][\w$]*)/.exec(hArg)?.[1] ?? "(anonymous)"
+  const lits = stringLiterals(node)
+  const path = normalizeBridgeRoutePath(lits[0] ?? "")
+  if (!path) return false
+  out.push({
+    mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+    from: { kind: "route", name: path, method: verb.toUpperCase(), file: filePath, line: node.startPosition?.row + 1 },
+    to: { kind: "symbol", name: hName, file: filePath, line: node.startPosition?.row + 1 },
+    contractKey: routeContractKey(verb.toUpperCase(), path) ?? undefined,
+    witness: `route chain ${outerText.slice(0, paren)}`,
+    line: node.startPosition?.row + 1,
+  })
+  return true
+}
+
 function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeMethods = new Set(["get", "post", "put", "patch", "delete", "all", "options", "head"])
   const clientNames = new Set(["fetch", "axios", "ky", "got", "superagent"])
@@ -193,7 +224,12 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
         const path = normalizeBridgeRoutePath(first)
         if (path) {
-          const handler = childNodes(argNode!)[1] ? String(childNodes(argNode!)[1]?.text ?? "") : (lits.length > 1 ? lits[1]! : undefined)
+          // The HANDLER is the LAST argument (Express/Fastify/Koa: `(path, ...middleware, handler)`),
+          // not the first identifier after the path — the first is middleware (JA-B05).
+          const argKids = childNodes(argNode!)
+          const lastArg = argKids[argKids.length - 1]
+          const handlerText = lastArg ? String(lastArg.text ?? "").trim() : (lits.length > 1 ? lits[lits.length - 1]! : undefined)
+          const handler = handlerText ? handlerText.replace(/[^A-Za-z0-9_$].*$/, "") : undefined
           out.push({
             mechanism: "http-contract",
             role: "defines",
@@ -214,6 +250,38 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
         if (path) {
           out.push(requestFact(node, filePath, prop.toUpperCase(), path, `client ${recv}.${prop}(${JSON.stringify(first)})`))
           return
+        }
+      }
+      // `router.route('/p').get(handler)` — a chain on the route builder; the verb is the outer
+      // call name and the handler is its last argument. (JA-B05 family, 2026-12-27)
+      // CHAINED ROUTE: `r.route('/p').get(h)` — the OUTER call has callee `r.route('/p').get`,
+      // whose parts[0] is the inner call `r.route('/p')` (not a plain receiver name). Read the
+      // chain from the outer node text. (JA-B05 family, 2026-12-27)
+      // CHAINED ROUTE: `r.route('/p').get(h)` — the OUTER call has no string argument, so the
+      // chain is parsed at the INNER `r.route('/p')` call: its parent is the member `.get` and
+      // the parent of that is the outer call `...get(h)`. (JA-B05 family, 2026-12-27)
+      if (prop === "route" && stepOuterChain(node, filePath, out)) return
+      // Fastify object form: `fastify.route({ method: 'GET', url: '/x', handler })`.
+      if (prop === "route" && /^(app|router|server|fastify)$/i.test(recv)) {
+        const objArg = argNode ? childNodes(argNode)[0] : undefined
+        const objText = String(objArg?.text ?? "")
+        const um = /url\s*:\s*["'`]([^"'`\n]{1,160})["'`]/.exec(objText)
+        if (um) {
+          const path = normalizeBridgeRoutePath(um[1]!)
+          const mm = /method\s*:\s*["'`]([^"'`\n]+)["'`]/.exec(objText)
+          const verb = (mm?.[1] ?? "GET").toUpperCase()
+          const hm = /handler\s*:\s*([A-Za-z_$][\w$]*)/.exec(objText)
+          if (path) {
+            out.push({
+              mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+              from: { kind: "route", name: path, method: verb, file: filePath, line: node.startPosition?.row + 1 },
+              to: { kind: "symbol", name: hm?.[1] ?? "(anonymous)", file: filePath, line: node.startPosition?.row + 1 },
+              contractKey: routeContractKey(verb, path) ?? undefined,
+              witness: `fastify route object ${recv}.route({ url: ${JSON.stringify(um[1])}, method: ${verb}, handler: ${hm?.[1] ?? ""} })`,
+              line: node.startPosition?.row + 1,
+            })
+            return
+          }
         }
       }
     }
