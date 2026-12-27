@@ -36,6 +36,7 @@ import { BrainDatabase } from "../../../brain/database"
 // answer "is this a language boundary?" with ONE definition (XLNG-012).
 import { storedCrossLanguageFactsByName, resolveCrossLanguageName, symbolBoundaryGap, LANGUAGE_FAMILY_EXPR, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
 import { readCrossLanguagePhaseOutcome } from "../../../ast/cross-language-evidence"
+import { storedBridgeFactsForSymbol, bridgeClusterCoverage } from "../../../lsp/bridge_facts"
 
 
 /** The refusal for an argument the declared schema does not allow. Kept in one
@@ -589,5 +590,31 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // The symbol is silent and its members are not. A caller reading only
     // declaredAbsent would otherwise assume the symbol itself is the connected one.
     silentItselfButNotItsMembers: ownShown.length === 0 && memberShown.length > 0,
+    // ── THE SECOND PLANE: stored bridge facts + links (two-plane model) ──────
+    //
+    // `facts`/`memberFacts` above are legacy `brain_relationship` rows. Bridge
+    // facts are contract hand-offs (route definition/request, channel invoke/handler,
+    // FFI declaration/definition, spawn, generated artifact, import) stored in
+    // `brain_bridge_fact` and paired into `brain_bridge_link` — a DIFFERENT plane,
+    // never a synthetic call edge. Returned separately so a reader cannot confuse
+    // the two; a link is a contract relationship, not a resolved call.
+    bridge: (() => {
+      const copyFiles = result.copies.map((c: any) => c.file).filter((f: any): f is string => typeof f === "string" && f.length > 0)
+      const bf = storedBridgeFactsForSymbol(raw as any, projectId as string, symbolName, copyFiles, limit)
+      const cluster = bridgeClusterCoverage(raw as any, projectId as string)
+      return {
+        facts: bf.facts,
+        factCount: bf.totalFacts,
+        truncated: bf.truncated,
+        links: bf.links,
+        linkCount: bf.totalLinks,
+        declaredAbsent: bf.declaredAbsent,
+        absenceNote: bf.absenceNote,
+        // The project's stack clusters: a present language with no fact is NAMED
+        // here (missingLanguages / languagesWithoutFacts), never left to look like
+        // "no bridges exist".
+        clusterCoverage: cluster,
+      }
+    })(),
   }, null, 2))
 }

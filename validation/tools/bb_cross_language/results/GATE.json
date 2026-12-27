@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tool": "bb_cross_language",
   "status": "verified",
-  "currentCommit": "unknown",
+  "currentCommit": "2da929710637c808eea2aa3b83d4471f2b08603f",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_cross_language/verify-cross-language.ts",
   "checks": 57,
   "passed": 57,
@@ -78,7 +78,7 @@
       "note": ""
     }
   ],
-  "generatedAt": "2026-12-13T09:56:06.043Z",
+  "generatedAt": "2026-12-27T18:48:17.772Z",
   "fixtures": {
     "projects": [
       "clgatea0000000000000000000000000000000",
