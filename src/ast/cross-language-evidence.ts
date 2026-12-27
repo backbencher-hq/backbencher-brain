@@ -599,21 +599,65 @@ function markImportPathEdges(
   // received no mechanism at all and the P02 gate withdrew it. The index IS the file tree:
   // a dotted import resolves only when the project holds EXACTLY ONE file whose path ends
   // with the dotted spelling (+ .java / .kt / .scala / .groovy). Unique-or-nothing.
+  // JAVA-R2-X-007: the dotted index used to key EVERY suffix of the directory path.
+  // `src/main/java/com/acme/Service.java` therefore also answered `acme.Service`, so a
+  // Kotlin import of the NON-EXISTENT package `acme.Service` resolved to the `com.acme`
+  // file — and the edge was certified as import-path with no import that names it
+  // (probe r2-import-overclaim-probe.ts: wrong-package import → xl:1, bm:import-path).
+  // The JVM PACKAGE of a file is the portion of the directory BELOW its source root
+  // (`src/main/java`, `src/main/kotlin`, `src/test/java`, `src/com`, or a project path
+  // with no recognised root), never a suffix that drops a real package segment.
+  const JVM_SOURCE_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+    ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+    ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+    ["src", "integrationTest", "java"], ["src", "it", "java"],
+    ["java"], ["kotlin"], ["scala"], ["groovy"],
+  ]
+  const jvmPackageOf = (dir: string): string => {
+    const segs = dir.split("/").filter((x) => x.length > 0)
+    // The DEEPEST recognised source root wins (a module prefix like `mod-a/` may precede
+    // it); the segments below it ARE the package. A `src/[main|test]` layout without a
+    // named language directory strips that prefix too.
+    let best = -1
+    let bestLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_SOURCE_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > bestLen) { best = p + root.length; bestLen = p + root.length }
+      }
+    }
+    if (best >= 0) return segs.slice(best).join(".")
+    // A `src/...` layout with no language directory: the segment after `src` starts the
+    // package (the common `src/com/acme` spelling). Still no suffix of the whole path.
+    const srcAt = segs.lastIndexOf("src")
+    if (srcAt >= 0) return segs.slice(srcAt + 1).join(".")
+    return segs.join(".")
+  }
   const jvmPathIndex = new Map<string, string[]>()
+  const jvmPackageIndex = new Map<string, string[]>()
+  const jvmPackagesByFile = new Map<string, string[]>()
   for (const [rel, id] of idByRelPath) {
     const base = rel.slice(rel.lastIndexOf("/") + 1)
     const dot = base.lastIndexOf(".")
     if (dot <= 0) continue
     const stem = base.slice(0, dot)
     const dir = rel.slice(0, rel.lastIndexOf("/") + 1)
-    // Build the dotted form of the last N path segments + the type name, for every
-    // super-root of the directory (a Java file may sit under src/main/java or src/com).
-    const parts = dir.split("/").filter((x) => x.length > 0)
-    for (let k = 0; k < parts.length; k++) {
-      const dotted = parts.slice(k).join(".") + "." + stem
+    const pkg = jvmPackageOf(dir)
+    // JAVA-R2-X-007: one package spelling per file (its source-root-relative package),
+    // never a suffix of the directory path.
+    if (pkg !== "") {
+      const dotted = pkg + "." + stem
       let arr = jvmPathIndex.get(dotted)
       if (!arr) { arr = []; jvmPathIndex.set(dotted, arr) }
       arr.push(id)
+      let pkgArr = jvmPackageIndex.get(pkg)
+      if (!pkgArr) { pkgArr = []; jvmPackageIndex.set(pkg, pkgArr) }
+      pkgArr.push(id)
+      let owner = jvmPackagesByFile.get(id)
+      if (!owner) { owner = []; jvmPackagesByFile.set(id, owner) }
+      if (!owner.includes(pkg)) owner.push(pkg)
     }
   }
 
@@ -629,6 +673,22 @@ function markImportPathEdges(
       // dotted package is resolved by the file tree, not by relative paths.
       const jvmHits = jvmPathIndex.get(spec.trim().replace(/;$/, "").replace(/\*/g, "").replace(/\.$/, ""))
       if (jvmHits && jvmHits.length === 1 && jvmHits[0] !== sourceFileId) out.add(jvmHits[0])
+      // JAVA-R2-X-005: a JVM WILDCARD import (`import com.acme.*;`) names a PACKAGE, not
+      // a type, so the exact dotted lookup above never resolves it and every import of
+      // a package's types was refused. The package selects the files whose path places
+      // them in that package. As with the exact arm the match is unique-or-nothing on
+      // the SAME package spelling when the project has one source root; when several
+      // source roots hold the package the files are all in that package, so their union
+      // is what the import names and the caller still needs the target to be one of
+      // them.
+      const rawSpec = spec.trim().replace(/;$/, "")
+      if (rawSpec.endsWith(".*")) {
+        const packageName = rawSpec.slice(0, -2).replace(/\.$/, "")
+        const wildcardHits = jvmPackageIndex.get(packageName) ?? []
+        // A package that does not exist in the file tree is not evidence; a package
+        // present more than once is still the package (its files are the union).
+        for (const id of wildcardHits) if (id !== sourceFileId) out.add(id)
+      }
       for (const candidate of candidates) {
         const id = idByRelPath.get(candidate)
         if (id) {
@@ -789,10 +849,38 @@ function markImportPathEdges(
   let markedRows = 0
   let markedDirect = 0
   let markedChain = 0
+  // JAVA-R2-X-006: JVM SAME-PACKAGE INTEROP. Java/Kotlin/Scala/Groovy resolve a type
+  // declared in the SAME package without any import row (`package com.acme` in both a
+  // Java class and a Kotlin file is a real handoff; the probe `java-scala` fixture
+  // calls `Inventory.getStock()` from `Warehouse` with nothing imported). The P02 gate
+  // then sees a cross-family call with `bridge_mechanism IS NULL` and withdraws it.
+  // The shared package IS the import-path fact for the JVM family: it is read from the
+  // files' own path packages (the same spelling the resolver keys on), required for
+  // BOTH endpoints, and limited to languages whose compiler semantics allow implicit
+  // same-package access. Not generalized: a same-package coincidence in any other
+  // language is not a module system rule.
+  const JVM_FAMILY = new Set(["java", "kotlin", "scala", "groovy"])
+  const sameJvmPackage = (sourceFileId: string, targetFileId: string): boolean => {
+    const srcLang = langByFileId.get(sourceFileId) ?? ""
+    const tgtLang = langByFileId.get(targetFileId) ?? ""
+    if (!JVM_FAMILY.has(srcLang) || !JVM_FAMILY.has(tgtLang)) return false
+    if (familyOf(srcLang) === familyOf(tgtLang)) return false
+    const srcPkgs = jvmPackagesByFile.get(sourceFileId) ?? []
+    const tgtPkgs = jvmPackagesByFile.get(targetFileId) ?? []
+    if (srcPkgs.length === 0 || tgtPkgs.length === 0) return false
+    return srcPkgs.some((p) => tgtPkgs.includes(p))
+  }
   const applyAll = () => {
     for (const c of candidates) {
       const named = targetsNamedBy(c.sourceFileId, c.sourceRelPath)
       if (named.has(c.targetFileId)) {
+        mark.run(c.relId)
+        markedDirect++
+        continue
+      }
+      // Same-package JVM implicit import is proof of the module boundary too, and it is
+      // checked BEFORE the include chain (which is C/C++-shaped and would only add noise).
+      if (sameJvmPackage(c.sourceFileId, c.targetFileId)) {
         mark.run(c.relId)
         markedDirect++
         continue
@@ -1167,6 +1255,17 @@ function normalizeSegments(p: string): string {
  */
 const LANG_FAMILY_SF = `CASE lower(sf.language) WHEN 'tsx' THEN 'typescript' WHEN 'jsx' THEN 'javascript' WHEN 'mts' THEN 'typescript' WHEN 'cts' THEN 'typescript' WHEN 'mjs' THEN 'javascript' WHEN 'cjs' THEN 'javascript' ELSE lower(sf.language) END`
 const LANG_FAMILY_TF = `CASE lower(tf.language) WHEN 'tsx' THEN 'typescript' WHEN 'jsx' THEN 'javascript' WHEN 'mts' THEN 'typescript' WHEN 'cts' THEN 'typescript' WHEN 'mjs' THEN 'javascript' WHEN 'cjs' THEN 'javascript' ELSE lower(tf.language) END`
+
+/** The JS/TS alias family in JS, matching `LANG_FAMILY_SF`/`TF` above. Used by the
+ *  same-package JVM arm, which must not treat a `.kt` file and a `.java` file as the
+ *  same family (they are distinct families in the evidence pass even though they share
+ *  the JVM package namespace). */
+function familyOf(language: string): string {
+  const l = language.toLowerCase()
+  if (l === "tsx" || l === "mts" || l === "cts") return "typescript"
+  if (l === "jsx" || l === "mjs" || l === "cjs") return "javascript"
+  return l
+}
 
 /**
  * The declared-absence text both `bb_health` and `bb_cross_language` use when the
