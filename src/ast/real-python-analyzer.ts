@@ -5189,6 +5189,53 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return names.size === 1 ? [...names][0] : undefined
     }
 
+  /**
+   * THE ELEMENT TYPE OF A CONTAINER ANNOTATION, as a method — the shared reader behind
+   * `collectReceiverTypeHints`'s loop-element typing and the round-2 return-annotation element
+   * class. Same refusals as the inline version: only a container of exactly one named class-like
+   * type (`list[Widget]`, `tuple[Widget, ...]`); refused for mappings, unparameterised
+   * containers, unions and nested containers.
+   */
+  private annotationElementOwnerFn(typeNode: Node | null): string | undefined {
+    if (!typeNode) return undefined
+    if (typeNode.type === "type") {
+      const inner = typeNode.namedChild(0)
+      return inner ? this.annotationElementOwnerFn(inner) : undefined
+    }
+    const genericArgs = (m: Node): Node[] => {
+      const args: Node[] = []
+      for (let i = 1; i < m.namedChildCount; i++) {
+        const p = m.namedChild(i)
+        if (!p) continue
+        if (p.type === "type_parameter") {
+          for (let j = 0; j < p.namedChildCount; j++) {
+            const c = p.namedChild(j)
+            if (c) args.push(c)
+          }
+        } else args.push(p)
+      }
+      return args
+    }
+    const CONTAINER_HEADS = new Set([
+      "list", "List", "set", "Set", "frozenset", "FrozenSet", "Sequence", "MutableSequence",
+      "Iterable", "Iterator", "Collection", "Deque", "deque", "AbstractSet",
+    ])
+    if (typeNode.type === "generic_type") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      if (!headName) return undefined
+      const args = genericArgs(typeNode)
+      if (headName === "tuple" || headName === "Tuple") {
+        if (args.length === 1) return this.annotationOwnerName(args[0]!)
+        if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+        return undefined
+      }
+      if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
+      return this.annotationOwnerName(args[0]!)
+    }
+    return undefined
+  }
+
   private memberOwnerInfo(
     receiverName: string | undefined,
     enclosingClass: string | undefined,
@@ -6201,8 +6248,56 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (const key of ambiguous) returnOwnerByKey.delete(key)
     }
 
-    /** `make_widget()` / `Widget.create()` / `self.make()` / `cls.make()` -> annotated return owner. */
-    const callReturnOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+    /**
+     * THE ELEMENT TYPE OF AN ANNOTATED CONTAINER RETURN — `def widgets() -> list[Widget]:` says a
+     * `for w in widgets():` binds `w` to Widget, the same static fact `xs: list[Widget]` gives the
+     * loop over a parameter. Keyed like `returnOwnerByKey` (bare function name / `Class.method`),
+     * and only a container whose element is ONE class-like type (`list[Widget]`,
+     * `tuple[Widget, ...]`) qualifies — a dict, an unparameterised list or a union proves nothing.
+     */
+    const returnElementByKey = new Map<string, string>()
+    {
+      const ambiguous = new Set<string>()
+      const defCount = new Map<string, number>()
+      const visit = (n: Node, enclosing: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")
+          const rt = n.childForFieldName("return_type")
+          if (nm?.text) {
+            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
+            defCount.set(key, (defCount.get(key) ?? 0) + 1)
+            const el = this.annotationElementOwnerFn(rt)
+            if (!rt || !el || !classLike(el)) {
+              ambiguous.add(key)
+            } else if (returnElementByKey.has(key) && returnElementByKey.get(key) !== el) {
+              ambiguous.add(key)
+            } else {
+              returnElementByKey.set(key, el)
+            }
+          }
+        }
+        let nextEnclosing = enclosing
+        if (n.type === "class_definition") {
+          const cn = n.childForFieldName("name")
+          nextEnclosing = cn?.text ?? enclosing
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visit(c, nextEnclosing)
+        }
+      }
+      visit(rootNode, undefined)
+      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
+      for (const key of ambiguous) returnElementByKey.delete(key)
+    }
+
+    /**
+     * THE FUNCTION-OR-METHOD KEY of a receiver CALL — the one key both return-annotation maps are
+     * consulted with. `make()` -> `make`; `Widget.create()` -> `Widget.create`; `self.make()` /
+     * `cls.make()` -> `<enclosing class>.make`. Any other shape (module-qualified unread module,
+     * call-of-call, subscript) is undefined and refused rather than guessed.
+     */
+    const returnKeyOfCall = (value: Node | null, enclosing: string | undefined): string | undefined => {
       if (!value) return undefined
       let v: Node = value
       if (v.type === "await") {
@@ -6213,17 +6308,29 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (v.type !== "call") return undefined
       const fn = v.childForFieldName("function") ?? v.namedChild(0)
       if (!fn) return undefined
-      if (fn.type === "identifier") return returnOwnerByKey.get(fn.text)
+      if (fn.type === "identifier") return fn.text
       if (fn.type === "attribute") {
         const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
         const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
         if (!obj || obj.type !== "identifier" || attr?.type !== "identifier") return undefined
         if (obj.text === "self" || obj.text === "cls") {
-          return enclosing ? returnOwnerByKey.get(`${enclosing}.${attr.text}`) : undefined
+          return enclosing ? `${enclosing}.${attr.text}` : undefined
         }
-        return ctx.declaredTypes.has(obj.text) ? returnOwnerByKey.get(`${obj.text}.${attr.text}`) : undefined
+        return ctx.declaredTypes.has(obj.text) ? `${obj.text}.${attr.text}` : undefined
       }
       return undefined
+    }
+
+    /** The element type of a call whose callee has an annotated container return. */
+    const callReturnElementOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      const key = returnKeyOfCall(value, enclosing)
+      return key === undefined ? undefined : returnElementByKey.get(key)
+    }
+
+    /** `make_widget()` / `Widget.create()` / `self.make()` / `cls.make()` -> annotated return owner. */
+    const callReturnOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      const key = returnKeyOfCall(value, enclosing)
+      return key === undefined ? undefined : returnOwnerByKey.get(key)
     }
 
     /** Bindings of one lexical body, with the single-binding guard applied at the end. */
@@ -6358,14 +6465,22 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
       if (body) noteElementsFromBody(body)
-      if (elementOf.size > 0 && body) {
+      // The loop-element pass runs whenever the body exists: a `for w in widgets()` loop needs
+      // the call-return element map even when NO container-annotated name lives in this scope.
+      if ((elementOf.size > 0 || returnElementByKey.size > 0) && body) {
         const addLoopElements = (n: Node): void => {
           if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
           if (n.type === "for_statement") {
             const right = n.childForFieldName("right")
             const left = n.childForFieldName("left")
-            if (right?.type === "identifier" && left) {
-              const el = elementOf.get(right.text)
+            if (left) {
+              // Two static proofs for the iterable's element type: a container-annotated NAME in
+              // this scope (`xs: list[Widget]`), and a CALL whose callee's written return is an
+              // annotated container (`def widgets() -> list[Widget]`) — `for w in widgets()` binds
+              // w to Widget exactly as the parameter form does.
+              let el: string | undefined
+              if (right?.type === "identifier") el = elementOf.get(right.text)
+              else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
               if (el !== undefined) {
                 // ONE target identifier, ONE binding event: `for a, b in xs` has two targets whose
                 // elements the annotation does not distinguish, so it is refused rather than shared.
