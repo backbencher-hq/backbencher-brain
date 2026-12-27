@@ -6560,6 +6560,24 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               citation = `${litBase} prototype member — the receiver \`${shown}\` is a ${litBase} LITERAL, so its \`${target}\` is the builtin prototype's (ECMA-262 §22.1/§23.1), not a project declaration`
             }
           }
+          // A MEMBER CALL ON A BUILTIN CONSTRUCTED BY `new` — `new Map().set(k, v)`,
+          // `new Set().add(x)`, `new Date().getTime()` — the constructor SPELLS the type, so the
+          // member reached is the builtin prototype's. Same proof as a literal receiver; the
+          // constructor is the type statement. (js-lane audit, 2026-12-27)
+          if (reason === null) {
+            const ownerName = typeof md.owner === "string" ? md.owner : ""
+            const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
+            // The builtin constructor name must NOT be a file declaration / binding: `class Map {}`
+            // in this file makes `new Map()` the project's class, never the ECMA-262 builtin.
+            if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast") &&
+                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+              reason = "builtin-owner-member"
+              receiver = ownerName
+              const shown = recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain
+              citation = `${ownerName} prototype member — the receiver \`${shown}\` is constructed as ${ownerName} (ownerEvidence ${ownerEv}), so \`${target}\` is the builtin prototype's, not a project declaration`
+            }
+          }
         }
       } else if (label === "uses") {
         const isBareRead = md.bareRead === true || md.chainRoot === true || md.callReceiver === true || md.isTemplateInterpolation === true
