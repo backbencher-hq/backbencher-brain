@@ -8322,7 +8322,15 @@ class TypeScriptAnalysisRunner {
           // (the function node is an ancestor of the parameter node) — so the scope is right, and
           // the LOOKUP must be in the same scope. The measured regression (param 1,092 -> 865)
           // was therefore NOT here; it is at the lookup, and it is fixed by the scope walk.
-          if (type) recordLocal(scopeOf(n), pattern.text, type, "param")
+          if (type) {
+            // A type parameter annotation resolves to its CONSTRAINT (TS-A3-009): `t: T` under
+            // `<T extends HasId>` states `HasId`; an unconstrained `T` states nothing (so the
+            // row stays unresolved rather than carrying an owner named `T`).
+            const resolved = this.hasEnclosingTypeParameter(n, type)
+              ? this.typeParameterConstraintType(n, type)
+              : type
+            if (resolved) recordLocal(scopeOf(n), pattern.text, resolved, "param")
+          }
           // C3: a parameter annotated `Widget[]` names its ELEMENT type, so `items[0].m()` is typed.
           const ann = this.typeAnnotationNode(n)
           const elementType = ann ? this.elementTypeOfAnnotation(ann) : null
@@ -8536,16 +8544,26 @@ class TypeScriptAnalysisRunner {
       }
       const value = n.childForFieldName("value")
       const enumType = value ? this.enumMemberType(value, enumMembers) : null
-      const type = this.typeAnnotationNode(n)
+      const rawFieldType = this.typeAnnotationNode(n)
         ? this.annotationTypeName(n)
-        : (this.initialiserNewType(n) ?? enumType)
+        : null
+      // TS-A3-009: a field annotated with the class's own type parameter (`w!: T` under
+      // `class C<T extends W>`) resolves to the constraint (W) for the RECEIVER facts; the raw
+      // declared member type must stay in `typeMembers` so C4 generic propagation can substitute
+      // it with the instantiated argument (`Box<Widget>` -> `b.value` is Widget).
+      const resolvedFieldType =
+        rawFieldType && this.hasEnclosingTypeParameter(n, rawFieldType)
+          ? this.typeParameterConstraintType(n, rawFieldType)
+          : rawFieldType
+      const type = rawFieldType ?? (this.initialiserNewType(n) ?? enumType)
+      const receiverType = resolvedFieldType ?? type
       const fieldOwner = this.thisFieldOwner(n)
-      if (type && fieldOwner && !this.hasEnclosingTypeParameter(n, type)) {
+      if (receiverType && fieldOwner && !this.hasEnclosingTypeParameter(n, receiverType)) {
         record(
           classFields,
           conflictedFields,
           `${fieldOwner}:${nameNode.text}`,
-          type,
+          receiverType,
           enumType ? "enum" : "this",
         )
       }
@@ -8633,7 +8651,13 @@ class TypeScriptAnalysisRunner {
         // factory's return annotation and a `new` are the remaining proofs of the value's type.
         // The evidence class records WHICH statement produced the owner, so the order is part of the
         // published contract rather than an accident of evaluation.
-        const annotated = this.annotationTypeName(n)
+        const annotatedRaw = this.annotationTypeName(n)
+        // TS-A3-009: a type-parameter annotation resolves to its CONSTRAINT (`const x: T` under
+        // `<T extends HasId>` states HasId); an unconstrained T states nothing.
+        const annotated =
+          annotatedRaw && this.hasEnclosingTypeParameter(n, annotatedRaw)
+            ? this.typeParameterConstraintType(n, annotatedRaw)
+            : annotatedRaw
         if (this.typeAnnotationNode(n)) {
           if (annotated)
             recordLocal(
@@ -9785,6 +9809,49 @@ class TypeScriptAnalysisRunner {
         return true
     }
     return false
+  }
+
+  /**
+   * THE CONSTRAINT A TYPE PARAMETER NAMES, when it has one (TS-A3-009, round 3).
+   *
+   * A receiver whose annotation is a TYPE PARAMETER (`put(t: T)` under `<T extends HasId>`) was
+   * recorded with the parameter name itself as its receiver type, so the row carried
+   * `metadata.owner: "T"` — an owner no class-like declaration can ever be, which the store's
+   * owner channel declines as `ownerNotInPopulation` while the name binding was already withdrawn
+   * for the owner-carrying row. The constrained parameter DOES state a concrete supertype: `T
+   * extends HasId` means every T is a HasId, so the constraint leaf is the provable owner. An
+   * UNCONSTRAINED type parameter states nothing (returns null -> the row keeps its unresolved
+   * marker and no owner, the honest answer).
+   */
+  private typeParameterConstraintType(
+    node: Node,
+    typeName: string,
+  ): string | null {
+    for (
+      let ancestor: Node | null = node;
+      ancestor;
+      ancestor = ancestor.parent
+    ) {
+      const params = this.childOfType(ancestor, "type_parameters")
+      if (!params) continue
+      for (let i = 0; i < params.namedChildCount; i++) {
+        const param = params.namedChild(i)
+        if (!param || param.type !== "type_parameter") continue
+        const nameNode = param.childForFieldName("name") ?? param.namedChild(0)
+        if (!nameNode || nameNode.text !== typeName) continue
+        const constraint = param.childForFieldName("constraint")
+        if (!constraint) return null
+        // The grammar wraps the constraint as `(constraint (type_identifier))`; the TYPE it
+        // names is the wrapper's first named child. (Probed: `function put<T extends HasId>(t: T)`
+        // -> constraint: (constraint (type_identifier)) — reading typeLeafName on the wrapper
+        // returned null and left the row unresolved.)
+        const typeNode = constraint.namedChild(0) ?? constraint
+        const inner = this.typeLeafName(typeNode)
+        if (inner) return inner
+        return null
+      }
+    }
+    return null
   }
 
   /**
