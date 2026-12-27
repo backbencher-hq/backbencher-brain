@@ -143,3 +143,13 @@ The cross-language work in `main` is now the TWO-PLANE contract
 Java now participates in BOTH planes: relationship-plane (JNI mangled naming, composed Spring/JAX-RS
 routes, JVM dotted imports, HTTP clients) and bridge-fact plane (composed Spring/JAX-RS route facts,
 JNI ABI facts, Java HTTP-client facts, Java Flutter MethodChannel facts).
+
+
+## Final gate sample (1000 files, after the round-2 bridge-contract work)
+
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java java 1000`
+→ edges 142,019 · resolved **37,566** · ambiguous 2,867 · unresolved **59,425** · extOK 42,093.
+Round-1 end on the same sample: resolved 37,444 · unresolved 59,460. The remaining movement is the
+analyzer-side fixes (primitive-array casts, return-evidence owners, shadowing, record patterns,
+pattern binders); the bridge-fact and store-side work is measured separately (store probes, bridge
+gate 18/18, xl gates 9/9).
