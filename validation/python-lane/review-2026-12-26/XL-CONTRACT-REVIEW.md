@@ -88,6 +88,24 @@ Gate: `npx tsx script/xl/verify-bridge-contract.mts` → 15/15 passed on the mer
     children. The contract says "Do NOT add regexes over source text; use the tree-sitter AST."
     Same for `extractDecoratorRoutes` (line 634) which regex-parses the handler text.
 
+## Round-3 fixes (2026-12-27, py-core) — findings 1, 2, 3, 4, 5, 7 closed
+
+| # | fix | commit |
+|---|---|---|
+| 1 | `pairBridgeFacts` refuses every `certainty: "candidate"` fact on BOTH paths (self-pair and defines×requests); two candidates on one key no longer produce a link. | `ec66a7815` |
+| 2 | `bridge-extract.ts` Python subprocess facts: `subprocess.run/Popen/call/check_output/check_call` (and `os.system`) with a script literal, and `[sys.executable, "-m", "pkg.tool"]` module invocation → `subprocess`/`spawns` facts, AST-only. | `30c4be145` |
+| 3 | Python FFI facts: `ctypes.CDLL("native.so")` + `add = lib.add` (and cffi `FFI().dlopen` / direct calls) → one `ffi`/`binds` fact per bound name, `contractKey` = the native symbol name; pairs with C/C# on the ABI key. | `30c4be145` |
+| 4 | Blueprint `url_prefix=` / `APIRouter(prefix=)` composition in the route extractor; the composed path is the new contract key (see finding 12 below — `stringLiterals` was returning a plain Python literal twice, so the prefix guard read `length 2`; fixed at the root). | `30c4be145` + `59a581b73` |
+| 5 | Python relative-import fact is now project-relative (`./util.py`, `../pkg.py`, …) derived from the importer's own directory; absolute dotted imports (`import pkg.util`, `from pkg import y`) are emitted too. Path conversion is a char-level dot→slash rule, no regex over content. | `e1c9fb0bb` |
+| 7 | Project-scoped stale fact sweep in `pairStoredBridgeFacts`: deletes `brain_bridge_fact` rows whose `source_file` no longer exists in `brain_file` (relative_path or path), before the join. Probe: 1 stale fact removed / fresh pair linked / second run removes 0. | `4c598f95f` |
+| — | New Python fixtures under `validation/cross-language-fixtures/bridge-contract/`: `python/binder.py` (ctypes), `python/runner.py` (subprocess + `-m`), `api/blueprint_app.py` (prefix), `schema/service_pb2.py` (generated). Gate stays 15/15; Python fixtures 91/0. | `b94f6a0c9` |
+
+Also `generated-code` emission itself was missing from `bridge-extract.ts` (only file-name conventions read; measured 0 facts for `schema/service_pb2.py`): added `extractGeneratedCodeFacts` for `_pb2.py`, `_pb2_grpc.py`, `.pb.go/.ts/.js/.cs`, `.g.*`, `.Designer.cs` — `generates` file→source fact with `contractKey` = source stem. Probe: `extractBridgeFacts` on `schema/service_pb2.py` now returns 1 `generated-code` fact (`contractKey "service"` → `schema/service.proto`).
+
+**Finding 12 (found in the round-3 probe):** only the FIRST `decorator` of a `decorated_definition` was read, so a route decorator after another decorator (`@auth_required` then `@bp.route("/secret")`) was dropped. Fixed in `PY-R3-06` (`64b0a3a03`): iterate all `decorator` children and emit one fact per route decorator. Probe `.tmp-wrong/py3.py`: `GET /api/secret`, `GET /api/open`, `GET /api/x`.
+
+Open: finding 6 (import-path facts still counted in cluster coverage; same-family facts are filtered by pairing, not extraction — the fact is a genuine file-level import, so it is kept and counted in `import-path`, which is the file→file contract that the old plane also used), finding 8/9/10/11 (store/read-surface/other-owner items).
+
 ## Verification commands
 
 ```
