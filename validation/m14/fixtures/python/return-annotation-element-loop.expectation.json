@@ -1,0 +1,11 @@
+{
+  "fixtureId": "python/return-annotation-element-loop",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Round 2 (2026-12-26): `def get_widgets() -> list[Widget]` annotates the ELEMENT type of what the call returns, so `for w in get_widgets(): w.render()` is a proven Widget receiver exactly as `for w in xs` with `xs: list[Widget]` is. The loop-element pass previously ran only when the scope had a container-annotated NAME (`elementOf.size > 0`), so the call-return form never fired. The evidence class is `annotation-element` and the refusals are unchanged (unparameterised list, container-of-union, nested container -> no owner; a second binding of the loop variable -> no owner).",
+  "expectRelationships": [
+    { "type": "calls", "from": "run", "target": "render", "meta.owner": "Widget", "meta.ownerEvidence": "annotation-element", "note": "`for w in get_widgets()` where the return is list[Widget]" },
+    { "type": "calls", "from": "run", "target": "paint", "meta.owner": "Other", "meta.ownerEvidence": "annotation-element", "note": "the method-call return `self.get()` with -> list[Other]" },
+    { "type": "calls", "from": "run", "target": "get", "meta.reasonCode": "dispatch-on-parameter" }
+  ]
+}

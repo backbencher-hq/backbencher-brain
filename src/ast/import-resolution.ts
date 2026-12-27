@@ -1623,7 +1623,19 @@ export function resolveDottedTargets(
        WHERE r.project_id = ?
          AND r.target_symbol_id IS NULL
          AND r.target_external IS NOT NULL
-         AND (instr(r.target_external, '.') > 0 OR instr(r.target_external, ':') > 0)${scopeClause}`,
+         AND (instr(r.target_external, '.') > 0 OR instr(r.target_external, ':') > 0)
+         -- REVIEW 2026-12-27 (PY-R2-08): A ROW THE BINDING GATES REFUSED MAY NOT BE RE-BOUND
+         -- BY THE IMPORT LANE. applyP02BindingGates unbinds a row carrying the analyzer's
+         -- own external claim (isExternalTarget / isStdlib) and tags it
+         -- refused-external-claim. resolveDottedTargets runs later (from resolveImportLane
+         -- at [8/10]) and selected only target_symbol_id IS NULL, so it re-bound exactly the
+         -- rows the gate had just refused — a fresh index of a two-file python project left
+         -- from typing import TYPE_CHECKING bound to a local file's TYPE_CHECKING symbol
+         -- while carrying the refusal tag. The selector now skips the refused external
+         -- claims; the rows stay unresolved (the honest state).
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isExternalTarget'), 0) <> 1
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isStdlib'), 0) <> 1
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.bindingPolicy'), '') <> 'refused-external-claim'${scopeClause}`,
     ).run(projectId, ...scopeArgs)
     const scanned = Number((db.prepare(`SELECT COUNT(*) AS c FROM _dt_src`).get() as any)?.c ?? 0)
     if (scanned === 0) {

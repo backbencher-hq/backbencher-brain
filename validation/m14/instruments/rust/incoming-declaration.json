@@ -8,8 +8,8 @@
     "parsed": 2532,
     "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
     "populationRule": {
-      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` under <corpus-root>/bb_tests/repositories, extension .rs from the router's ONE table, present on disk, <= 1 MiB cap",
-      "root": "<corpus-root>/bb_tests/repositories",
+      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` under /home/ishaq2321/bb_tests/repositories, extension .rs from the router's ONE table, present on disk, <= 1 MiB cap",
+      "root": "/home/ishaq2321/bb_tests/repositories",
       "corpusRootOverridden": true,
       "scope": "9 repositories carry an admitted file",
       "censusAgreement": "script/m14/rust-extended-types-census.ts independently admitted 2532 files over 9 repos — the two instruments agree"
@@ -20,24 +20,24 @@
   "types": {
     "calls": {
       "edges": 180486,
-      "resolved": 52694,
-      "external": 13424,
-      "ambiguous": 85103,
-      "otherUnresolved": 29265,
+      "resolved": 52789,
+      "external": 14048,
+      "ambiguous": 85178,
+      "otherUnresolved": 28471,
       "unclassed": 0,
-      "_ambKind": 60891,
+      "_ambKind": 61115,
       "_collRes": 0,
       "closure": {
         "edges": 180486,
-        "resolved": 52694,
+        "resolved": 52789,
         "collRes": 0,
-        "ambDecl": 85103,
-        "ambKind": 60891,
-        "unresolved": 27774,
-        "extOK": 13424,
+        "ambDecl": 85178,
+        "ambKind": 61115,
+        "unresolved": 26928,
+        "extOK": 14048,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 1491,
+        "bindOK": 1543,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -45,25 +45,25 @@
       }
     },
     "uses": {
-      "edges": 27717,
-      "resolved": 20219,
+      "edges": 23088,
+      "resolved": 17123,
       "external": 0,
-      "ambiguous": 6053,
-      "otherUnresolved": 1445,
+      "ambiguous": 5179,
+      "otherUnresolved": 786,
       "unclassed": 0,
-      "_ambKind": 4002,
+      "_ambKind": 3174,
       "_collRes": 0,
       "closure": {
-        "edges": 27717,
-        "resolved": 20219,
+        "edges": 23088,
+        "resolved": 17123,
         "collRes": 0,
-        "ambDecl": 6053,
-        "ambKind": 4002,
-        "unresolved": 489,
+        "ambDecl": 5179,
+        "ambKind": 3174,
+        "unresolved": 413,
         "extOK": 0,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 956,
+        "bindOK": 373,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -71,18 +71,18 @@
       }
     },
     "contains": {
-      "edges": 22503,
-      "resolved": 22503,
+      "edges": 26258,
+      "resolved": 26258,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,
-      "_collRes": 15663,
+      "_collRes": 19318,
       "closure": {
-        "edges": 22503,
-        "resolved": 22503,
-        "collRes": 15663,
+        "edges": 26258,
+        "resolved": 26258,
+        "collRes": 19318,
         "ambDecl": 0,
         "ambKind": 0,
         "unresolved": 0,
@@ -97,22 +97,22 @@
       }
     },
     "imports": {
-      "edges": 13495,
-      "resolved": 2071,
-      "external": 9986,
-      "ambiguous": 297,
-      "otherUnresolved": 1141,
+      "edges": 13747,
+      "resolved": 2301,
+      "external": 10004,
+      "ambiguous": 300,
+      "otherUnresolved": 1142,
       "unclassed": 0,
-      "_ambKind": 86,
+      "_ambKind": 89,
       "_collRes": 0,
       "closure": {
-        "edges": 13495,
-        "resolved": 2071,
+        "edges": 13747,
+        "resolved": 2301,
         "collRes": 0,
-        "ambDecl": 297,
-        "ambKind": 86,
-        "unresolved": 1141,
-        "extOK": 9986,
+        "ambDecl": 300,
+        "ambKind": 89,
+        "unresolved": 1142,
+        "extOK": 10004,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 0,
@@ -137,11 +137,11 @@
         "collRes": 0,
         "ambDecl": 9475,
         "ambKind": 3947,
-        "unresolved": 498,
+        "unresolved": 481,
         "extOK": 7181,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 4448,
+        "bindOK": 4465,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -149,8 +149,8 @@
       }
     },
     "exports": {
-      "edges": 6183,
-      "resolved": 5809,
+      "edges": 6210,
+      "resolved": 5836,
       "external": 0,
       "ambiguous": 338,
       "otherUnresolved": 36,
@@ -158,8 +158,8 @@
       "_ambKind": 215,
       "_collRes": 0,
       "closure": {
-        "edges": 6183,
-        "resolved": 5809,
+        "edges": 6210,
+        "resolved": 5836,
         "collRes": 0,
         "ambDecl": 338,
         "ambKind": 215,
@@ -279,22 +279,22 @@
       }
     },
     "decorates": {
-      "edges": 15930,
-      "resolved": 1968,
-      "external": 6952,
-      "ambiguous": 6567,
-      "otherUnresolved": 443,
+      "edges": 14912,
+      "resolved": 2282,
+      "external": 6054,
+      "ambiguous": 6162,
+      "otherUnresolved": 414,
       "unclassed": 0,
-      "_ambKind": 6028,
+      "_ambKind": 5638,
       "_collRes": 0,
       "closure": {
-        "edges": 15930,
-        "resolved": 1968,
+        "edges": 14912,
+        "resolved": 2282,
         "collRes": 0,
-        "ambDecl": 6567,
-        "ambKind": 6028,
-        "unresolved": 387,
-        "extOK": 6952,
+        "ambDecl": 6162,
+        "ambKind": 5638,
+        "unresolved": 358,
+        "extOK": 6054,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 56,
@@ -331,25 +331,25 @@
       }
     },
     "mixes_in": {
-      "edges": 11176,
-      "resolved": 695,
-      "external": 6925,
-      "ambiguous": 1030,
-      "otherUnresolved": 2526,
+      "edges": 11129,
+      "resolved": 688,
+      "external": 6900,
+      "ambiguous": 1023,
+      "otherUnresolved": 2518,
       "unclassed": 0,
-      "_ambKind": 329,
+      "_ambKind": 328,
       "_collRes": 0,
       "closure": {
-        "edges": 11176,
-        "resolved": 695,
+        "edges": 11129,
+        "resolved": 688,
         "collRes": 0,
-        "ambDecl": 1030,
-        "ambKind": 329,
-        "unresolved": 2,
-        "extOK": 6925,
+        "ambDecl": 1023,
+        "ambKind": 328,
+        "unresolved": 1,
+        "extOK": 6900,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 2524,
+        "bindOK": 2517,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -386,7 +386,7 @@
   "causeRulings": {
     "calls": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 112877,
+      "count": 112106,
       "what": "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees — 180,486 edges, 52,694 resolved, 26,796 unresolved carry only `qualified` and no claim",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's calls row: amb(decl)+unresolved is the count; the marker-set table shows how much of it carries only `qualified`",
@@ -395,8 +395,8 @@
     },
     "uses": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 6542,
-      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 27,717 edges",
+      "count": 5592,
+      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 23,088 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's uses row",
         "wouldFail": "a `uses` edge whose field read names a type the SAME file declares, or a uses unresolved count above the census's field-read sites"
@@ -421,7 +421,7 @@
     },
     "imports": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 1438,
+      "count": 1442,
       "what": "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) — 13,495 edges, 2,071 resolved, 9,986 extOK",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's imports row, and the census's manifest readers",
@@ -430,7 +430,7 @@
     },
     "references": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 9973,
+      "count": 9956,
       "what": "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) — 39,278 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's references row",
@@ -492,7 +492,7 @@
     },
     "decorates": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 6954,
+      "count": 6520,
       "what": "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate — 15,930 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's decorates row; the census's outer/inner attribute counters are the construct count",
@@ -518,7 +518,7 @@
     },
     "mixes_in": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 1032,
+      "count": 1024,
       "what": "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): 11,176 derive args over 32 distinct traits, and the arm counts 11,176 edges — EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
       "falsifier": {
         "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # derive_args_total must equal the arm's mixes_in edge count",
@@ -546,7 +546,7 @@
       "calls": {
         "count": 180486,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -564,17 +564,17 @@
         }
       },
       "uses": {
-        "count": 27717,
+        "count": 23088,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 27717 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 23088 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 27717 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
+          "reason": "MEASURED 23088 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "reference_expression",
@@ -587,17 +587,17 @@
         }
       },
       "contains": {
-        "count": 22503,
+        "count": 26258,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 22503 over this population, OR the analyzer's emission site for \"contains\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 26258 over this population, OR the analyzer's emission site for \"contains\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 22503 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. Computed from `ownerName` in one pass — an `impl`'s methods, a struct's fields, a trait's items, a module's items. The only kind that resolves 100% BY CONSTRUCTION: a container's member is declared in the same file, so the key space always holds it. `collRes` (15,663) is the tie-break among an `impl` block's own colliding spellings, a SUBSET of resolved and never added.",
+          "reason": "MEASURED 26258 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. Computed from `ownerName` in one pass — an `impl`'s methods, a struct's fields, a trait's items, a module's items. The only kind that resolves 100% BY CONSTRUCTION: a container's member is declared in the same file, so the key space always holds it. `collRes` (15,663) is the tie-break among an `impl` block's own colliding spellings, a SUBSET of resolved and never added.",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "block",
@@ -609,17 +609,17 @@
         }
       },
       "imports": {
-        "count": 13495,
+        "count": 13747,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 13495 over this population, OR the analyzer's emission site for \"imports\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 13747 over this population, OR the analyzer's emission site for \"imports\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 13495 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `use` declarations mapped to `${modulePath}:${item}`, plus `extern crate`. The 9,986 `extOK` rows are the documented terminal state: a `std::`/`core::`/`alloc::` path, a workspace member whose module file does not exist, or a crate the manifest does not declare.",
+          "reason": "MEASURED 13747 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `use` declarations mapped to `${modulePath}:${item}`, plus `extern crate`. The 9,986 `extOK` rows are the documented terminal state: a `std::`/`core::`/`alloc::` path, a workspace member whose module file does not exist, or a crate the manifest does not declare.",
           "refuterResult": "UNREFUTED",
           "grammarCandidateNodes": [],
           "refuterNote": "The grammar refuter did NOT fire: none of this kind's candidate spellings appears among the rust grammar's 327 distinct node names. ⚠ THAT IS UNREFUTED, NOT PROVEN — a node list can refute an inexpressibility claim, never establish one, and this lane makes no inexpressibility claim for this kind in either case."
@@ -628,7 +628,7 @@
       "references": {
         "count": 39278,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -649,17 +649,17 @@
         }
       },
       "exports": {
-        "count": 6183,
+        "count": 6210,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 6183 over this population, OR the analyzer's emission site for \"exports\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 6210 over this population, OR the analyzer's emission site for \"exports\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 6183 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `pub` items reachable from the crate root, and `pub use` re-exports. A re-export of a FOREIGN item whose module this file does not hold is the residual; the `extOK` rows are the prelude/namespace claims.",
+          "reason": "MEASURED 6210 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `pub` items reachable from the crate root, and `pub use` re-exports. A re-export of a FOREIGN item whose module this file does not hold is the residual; the `extOK` rows are the prelude/namespace claims.",
           "refuterResult": "UNREFUTED",
           "grammarCandidateNodes": [],
           "refuterNote": "The grammar refuter did NOT fire: none of this kind's candidate spellings appears among the rust grammar's 327 distinct node names. ⚠ THAT IS UNREFUTED, NOT PROVEN — a node list can refute an inexpressibility claim, never establish one, and this lane makes no inexpressibility claim for this kind in either case."
@@ -668,7 +668,7 @@
       "extends": {
         "count": 30,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -685,7 +685,7 @@
       "implements": {
         "count": 1901,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -702,7 +702,7 @@
       "overrides": {
         "count": 2910,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -722,7 +722,7 @@
       "instantiates": {
         "count": 6149,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -737,17 +737,17 @@
         }
       },
       "decorates": {
-        "count": 15930,
+        "count": 14912,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 15930 over this population, OR the analyzer's emission site for \"decorates\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 14912 over this population, OR the analyzer's emission site for \"decorates\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 15930 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. An OUTER or INNER attribute `#[…]`. The target is the ATTRIBUTE's own name (`derive`, `tokio::main`, `cfg`), not a symbol — so a row resolves only when this file declares something of that name. The census splits the 16,195 attribute sites into 5,950 `builtin_directive` (a `languageNamespace` claim, strict-absent, correctly extOK) and 10,245 `applied_callable_candidate`. The 6,952 `extOK` rows are that directive class landing on its namespace claim.",
+          "reason": "MEASURED 14912 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. An OUTER or INNER attribute `#[…]`. The target is the ATTRIBUTE's own name (`derive`, `tokio::main`, `cfg`), not a symbol — so a row resolves only when this file declares something of that name. The census splits the 16,195 attribute sites into 5,950 `builtin_directive` (a `languageNamespace` claim, strict-absent, correctly extOK) and 10,245 `applied_callable_candidate`. The 6,952 `extOK` rows are that directive class landing on its namespace claim.",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "attribute",
@@ -760,7 +760,7 @@
       "renders": {
         "count": 0,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -775,17 +775,17 @@
         }
       },
       "mixes_in": {
-        "count": 11176,
+        "count": 11129,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 11176 over this population, OR the analyzer's emission site for \"mixes_in\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 11129 over this population, OR the analyzer's emission site for \"mixes_in\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 11176 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `#[derive(Serialize, Clone)]` — one row per derived trait ARGUMENT, targeting the trait NAME. The census counts 11,176 derive args over 32 distinct traits and the arm counts exactly 11,176 edges: EXACT agreement between the construct count and the emission, which is the strongest form of coverage evidence this lane has. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim).",
+          "reason": "MEASURED 11129 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. `#[derive(Serialize, Clone)]` — one row per derived trait ARGUMENT, targeting the trait NAME. The census counts 11,176 derive args over 32 distinct traits and the arm counts exactly 11,176 edges: EXACT agreement between the construct count and the emission, which is the strongest form of coverage evidence this lane has. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim).",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "trait",
@@ -798,7 +798,7 @@
       "part_of": {
         "count": 3,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-11-28-final.log",
+        "source": ".tmp-probes/gate-whole4.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",

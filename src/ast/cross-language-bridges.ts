@@ -994,17 +994,24 @@ function deriveFfi(
   rawDb: RawDb,
   projectId: string,
   files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
-  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>, targetSymbol?: { id: string; name: string }) => boolean,
   idByPath: Map<string, string>,
   repByFile: Map<string, string>,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
 
+  // Review 2026-12-26 (RUST-B-02): a Rust symbol's `source_text` slice starts at the DECLARATION
+  // line, so the `#[no_mangle]` / `#[export_name]` attribute above it is not in the body and the
+  // canonical FFI export shape never reached this pass. The Rust analyzer now publishes the
+  // attribute fact as `metadata.ffiExport` (stored in brain_symbol.annotations), which is what
+  // the `LIKE '%ffiExport%'` arm selects. A Cargo library with `#[no_mangle]` is the dominant
+  // Rust FFI shape, so without it the mechanism was blind to Rust.
   const rows = rawDb
     .prepare(
       `SELECT s.id, s.file_id, s.name, COALESCE(s.symbol_type, '') AS symbol_type,
-              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body
+              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
+              COALESCE(s.annotations, '') AS ann
          FROM brain_symbol s
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%DllImport%' OR s.source_text LIKE '%LibraryImport%'
@@ -1014,9 +1021,10 @@ function deriveFfi(
                OR s.source_text LIKE '%napi%' OR s.source_text LIKE '%import "C"%'
                OR s.source_text LIKE '%.node%' OR s.source_text LIKE '%export_name%'
                OR s.source_text LIKE '%@_silgen_name%' OR s.source_text LIKE '%@_cdecl%'
-               OR s.source_text LIKE '%System.loadLibrary%' OR s.source_text LIKE '% native %')`,
+               OR s.source_text LIKE '%System.loadLibrary%' OR s.source_text LIKE '% native %'
+               OR s.annotations LIKE '%ffiExport%')`,
     )
-    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string }>
+    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; body: string; ann: string }>
 
   // Every declaration symbol, keyed by name, so a far-side definition is one lookup.
   const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string }> = []
@@ -1024,11 +1032,15 @@ function deriveFfi(
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
     const famLang = family(language)
     const body = String(row.body ?? "")
+    const ann = String(row.ann ?? "")
     for (const decl of FFI_DECLARATIONS) {
       // Family fallback, matching the route arms: a NAPI/`.node` FFI boundary in a `.tsx`
       // (or `.mts`/`.cts`) file is the same JavaScript/TypeScript FFI surface as a `.ts` one.
       if (!decl.hosts.includes(language) && !decl.hosts.includes(famLang)) continue
-      if (!decl.test.test(body)) continue
+      // The Rust analyzer's `ffiExport` marker is the same fact as the attribute regex when the
+      // attribute sits above the source slice — accept either.
+      const marked = language === "rust" && /"ffiExport"\s*:\s*true/.test(ann)
+      if (!decl.test.test(body) && !marked) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
@@ -1041,7 +1053,7 @@ function deriveFfi(
   // when no source_text declaration was found.
 
   // The far side, per name, restricted to a language that can host a real definition.
-  const byName = new Map<string, Array<{ id: string; fileId: string; language: string }>>()
+  const byName = new Map<string, Array<{ id: string; fileId: string; language: string; name: string }>>()
   const namesBySymbolStmt = rawDb.prepare(`SELECT name FROM brain_symbol WHERE id = ?`)
   for (const f of files) {
     if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
@@ -1058,10 +1070,117 @@ function deriveFfi(
       const name = s.name ?? (namesBySymbolStmt.get(s.id) as { name: string } | undefined)?.name
       if (!name) continue
       if (!byName.has(name)) byName.set(name, [])
-      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase() })
+      byName.get(name)!.push({ id: s.id, fileId: s.file_id, language: (f.language ?? "").toLowerCase(), name })
     }
   }
 
+  // ── PYTHON ctypes / cffi (review r2) ────────────────────────────────────────────────
+  //
+  // The Python binder names its native symbols on SEPARATE lines:
+  //     lib = ctypes.CDLL("native.so")
+  //     add_numbers = lib.add_numbers
+  // The marker (`ctypes.CDLL`) is on the MODULE symbol, whose own name is `lib` — it
+  // never equals the C function name `add_numbers`, so the loop above (which pairs
+  // `decl.name` against `byName`) can never fire for Python. Read the source, follow the
+  // library variable to the attribute it binds, and pair the BOUND name with the native
+  // declaration. Every step is a static spelling in the file: the library variable is the
+  // object a CDLL/dlopen call assigned, the bound name is the attribute on that variable,
+  // and the native name must DECLARE EXACTLY ONCE in one native file (the same
+  // soundness rule the rest of the mechanism uses).
+  const pythonDeclared = new Set<string>()
+  // CANDIDATE FILTER (performance): the arm needs the file's TEXT to follow `lib = CDLL(...)`
+  // to `name = lib.name`, but reading every Python file in a large repo (1,858 in ansible) is
+  // O(files) I/O for a mechanism that fires on a handful. A file is a candidate only when the
+  // store already says it mentions a ctypes/cffi marker — its `brain_import` module is
+  // ctypes/cffi or one of its symbols' bounded source_text carries the marker. Text still
+  // decides (a marker in a comment or string is checked by the regex below); the SQL is a
+  // prefilter that can only NARROW, never admit.
+  const pyFfiCandidates = new Set<string>()
+  if (files.some((f) => (f.language ?? "").toLowerCase() === "python")) {
+    try {
+      const impRows = rawDb
+        .prepare(
+          `SELECT DISTINCT i.file_id AS file_id FROM brain_import i
+             JOIN brain_file f ON f.id = i.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (i.import_path LIKE '%ctypes%' OR i.import_path LIKE '%cffi%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of impRows) pyFfiCandidates.add(String(r.file_id))
+      const symRows = rawDb
+        .prepare(
+          `SELECT DISTINCT s.file_id AS file_id FROM brain_symbol s
+             JOIN brain_file f ON f.id = s.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (s.source_text LIKE '%ctypes%' OR s.source_text LIKE '%CDLL%'
+                   OR s.source_text LIKE '%cffi%' OR s.source_text LIKE '%dlopen%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of symRows) pyFfiCandidates.add(String(r.file_id))
+    } catch {
+      /* a store without the tables declines to the empty candidate set */
+    }
+  }
+  const pyFfiFiles = files.filter(
+    (f) => (f.language ?? "").toLowerCase() === "python" && pyFfiCandidates.has(f.id),
+  )
+  if (pyFfiFiles.length > 0) {
+    const pathStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+    const fileSymbolsStmt = rawDb.prepare(
+      `SELECT id, name, COALESCE(symbol_type, '') AS symbol_type FROM brain_symbol WHERE file_id = ?`,
+    )
+    for (const f of pyFfiFiles) {
+      let text = ""
+      try {
+        const pth = (pathStmt.get(f.id) as { path?: string | null } | undefined)?.path ?? ""
+        if (pth) text = readFileSync(pth, "utf8")
+      } catch {
+        text = ""
+      }
+      if (text === "") continue
+      if (!/(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|\bCDLL\s*\(|\bcffi\b|\bffi\s*\.\s*dlopen\b)/.test(text)) continue
+      const libVars = new Set<string>()
+      const libRe =
+        /\b([A-Za-z_]\w*)\s*=\s*(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)\s*\(|cffi\s*\.\s*FFI\s*\(|ffi\s*\.\s*dlopen\s*\()/g
+      let lm: RegExpExecArray | null
+      while ((lm = libRe.exec(text))) libVars.add(lm[1]!)
+      if (libVars.size === 0) continue
+      const libAlt = [...libVars].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")
+      const bound = new Map<string, string>() // native name -> local bound name
+      const bindRe = new RegExp(`\\b([A-Za-z_]\\w*)\\s*=\\s*(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)`, "g")
+      let bm: RegExpExecArray | null
+      while ((bm = bindRe.exec(text))) bound.set(bm[2]!, bm[1]!)
+      const callRe = new RegExp(`(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(`, "g")
+      let cm: RegExpExecArray | null
+      while ((cm = callRe.exec(text))) {
+        if (!bound.has(cm[1]!)) bound.set(cm[1]!, cm[1]!)
+      }
+      if (bound.size === 0) continue
+      let syms: Array<{ id: string; name: string; symbol_type: string }> = []
+      try {
+        syms = fileSymbolsStmt.all(f.id) as Array<{ id: string; name: string; symbol_type: string }>
+      } catch {
+        syms = []
+      }
+      const moduleSym = syms.find((s) => s.symbol_type === "module")?.id ?? syms[0]?.id
+      for (const nativeName of bound.keys()) {
+        const far = byName.get(nativeName) ?? []
+        const farFiles = new Set(far.map((c) => c.fileId))
+        if (farFiles.size !== 1) continue
+        if (pythonDeclared.has(`${f.id}|${nativeName}`)) continue
+        const localSym = syms.find((s) => s.name === nativeName && s.symbol_type !== "module")?.id ?? moduleSym
+        if (!localSym) continue
+        pythonDeclared.add(`${f.id}|${nativeName}`)
+        declarations.push({
+          symbolId: localSym,
+          fileId: f.id,
+          name: nativeName,
+          language: "python",
+          marker: "ctypes/cffi binding",
+        })
+      }
+    }
+  }
   for (const decl of declarations) {
     const farSide = (byName.get(decl.name) ?? []).filter(
       (c) => family(c.language) !== family(decl.language) && c.fileId !== decl.fileId,
@@ -1075,7 +1194,7 @@ function deriveFfi(
       foreignSymbol: decl.name,
       declaration: decl.marker,
       targetSymbolId: target.id,
-    })
+    }, { id: target.id, name: target.name })
   }
   // ── NAPI / `.node` BINARY ARM (TS-R-041) ────────────────────────────────────────────────
   //
