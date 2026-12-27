@@ -5829,6 +5829,26 @@ export function deriveTypeScriptEdges(root: any): { label: string; from: string;
  *  identifier name or an `assignment_expression` with an identifier LEFT — and STOP at the first
  *  terminator. `jsContainerIsNameable` is broader (it walks past a member-expression assignment),
  *  so the pair arm uses this stricter rule to avoid deriving a contains row the analyzer cannot. */
+
+/** The BINDING a class expression is assigned to (`const K = class {}` / `K = class {}`), or "". */
+function jsClassExpressionBinding(cls: any): string {
+  let q: any = cls.parent
+  while (q) {
+    if (q.type === "variable_declarator") {
+      const nm = q.childForFieldName("name")
+      return nm && nm.type === "identifier" ? String(nm.text ?? "") : ""
+    }
+    if (q.type === "assignment_expression") {
+      const l = q.childForFieldName("left")
+      return l && l.type === "identifier" ? String(l.text ?? "") : ""
+    }
+    if (q.type === "pair" || q.type === "object" || q.type === "return_statement" ||
+        q.type === "expression_statement" || q.type === "export_statement") { q = q.parent; continue }
+    return ""
+  }
+  return ""
+}
+
 function jsBindingNameableForPair(objNode: any): boolean {
   let q: any = objNode.parent
   while (q) {
@@ -7160,6 +7180,48 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
     if (t === "method_definition" || t === "field_definition") {
       const nm = t === "field_definition" ? n.childForFieldName("property") : n.childForFieldName("name")
       if (nm && nm.text && jsContainerIsNameable(n)) push("contains", nm.text)
+    }
+    // JA-054 (2026-12-27): a CONSTRUCTOR-ASSIGNED member (`this._element = …` inside a class
+    // constructor) is a member too — the analyzer publishes it as a Property owned by the class
+    // (`metadata.constructorAssigned`), so `contains Owner -> _element` is emitted. The oracle
+    // derived no contains for it, reading 320 unexplained rows on bootstrap. The RULE: an
+    // assignment_expression whose LEFT is `this.<name>` INSIDE a class body, and whose name the
+    // class does not already declare as a field (the analyzer skips a declared field). Owner is
+    // the class's name (a declaration) or its binding (a class expression).
+    if (t === "assignment_expression") {
+      const l = n.childForFieldName("left")
+      const obj = l?.childForFieldName?.("object")
+      const prop = l?.childForFieldName?.("property")
+      if (l && l.type === "member_expression" && obj && obj.type === "this" && prop) {
+        // nearest enclosing class (a class_declaration or a class expression with a binding)
+        // walk up to the enclosing CLASS (the constructor is a method_definition INSIDE the class
+        // body, so a method_definition must be stepped THROUGH; a function_expression/arrow is a
+        // different `this` and ends the walk).
+        let p: any = n.parent
+        while (p && p.type !== "class_declaration" && p.type !== "class") {
+          if (p.type === "function_declaration" || p.type === "function_expression" || p.type === "arrow_function") { p = null; break }
+          p = p.parent
+        }
+        if (p && (p.type === "class_declaration" || p.type === "class")) {
+          const nm = p.childForFieldName("name")?.text ?? (p.type === "class" ? "" : "")
+          const ownerName = nm || (p.type === "class" ? jsClassExpressionBinding(p) : "")
+          const member = String(prop.text ?? "")
+          if (ownerName && member) {
+            // skip when the class declares that field itself (the analyzer leaves it to the field)
+            let declared = false
+            const body = p.childForFieldName("body")
+            if (body) {
+              for (const c of (body.namedChildren ?? [])) {
+                if (c.type === "field_definition") {
+                  const k = c.childForFieldName("property")
+                  if (k && String(k.text ?? "") === member) { declared = true; break }
+                }
+              }
+            }
+            if (!declared) push("contains", member)
+          }
+        }
+      }
     }
     // JA-044 (2026-12-27): an OBJECT-LITERAL FUNCTION PROPERTY is a member too — the analyzer
     // publishes it (kind Method, owner the literal's binding) so `api.fetchUser()` resolves, and
