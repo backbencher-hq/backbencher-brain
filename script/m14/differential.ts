@@ -22550,6 +22550,13 @@ export function deriveTreeEdges(root: any, lang: string): TreeEdge[] {
             // itself requires — had no truth to match and registered as an
             // unexplained FABRICATION. A typescript-grammar type name, so no
             // other lane's member set can gain anything from it.
+            // B4 (JA-054, 2026-12-27): a JS/TS STATIC member never virtually dispatches — a subclass
+            // static SHADOWS the base static, it does not override it. The analyzer refuses these
+            // (its own B4 ruling), and this generic walker must refuse them too or it derives
+            // truth rows the analyzer never emits (measured on bootstrap: `Alert.NAME -> Config.NAME`
+            // and 276 others MISSING — every one a static accessor/method). `static` is an UNNAMED
+            // token child, so it is found among `children`, not `namedChildren`.
+            if (m?.type === "method_definition" && (m.children ?? []).some((k: any) => k.type === "static")) continue
             if (/function_definition|function_declaration|method_declaration|method_definition|method_signature|abstract_method_signature|property_signature|field_declaration/.test(m?.type ?? "")) {
               // cpp class members are field_declaration > function_declarator;
               // other families keep the name as a direct identifier child.
