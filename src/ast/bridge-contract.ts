@@ -194,7 +194,10 @@ export function normalizeBridgeRoutePath(raw: string): string | null {
 export function normalizeBridgeMethod(method: string | undefined | null): string | null {
   if (typeof method !== "string") return null
   const m = method.trim().toUpperCase()
-  if (m === "" || m === "*" || m === "ANY") return null
+  // `ALL` is Express `app.all('/x', h)` / NestJS `@All()` — the route answers EVERY verb, the
+  // same wildcard as `*`/`ANY` in routeKeyMatches (`d.method !== "*"`). Returning the literal
+  // "ALL" made the key `ALL /api/x` never match a `GET /api/x` request.
+  if (m === "" || m === "*" || m === "ANY" || m === "ALL") return null
   return m
 }
 

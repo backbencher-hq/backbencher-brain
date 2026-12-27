@@ -150,6 +150,16 @@ async function main(): Promise<void> {
     nestFacts.some((f: any) => f.mechanism === "import-path" && f.role === "imports" && f.to?.name === "./tool.py"),
     JSON.stringify(nestFacts))
 
+  // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
+  // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
+  const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  const allKey = routeContractKey("all", "/api/x")
+  const getKey = routeContractKey("GET", "/api/x")
+  check("app.all/@All normalizes to the wildcard and matches a GET request",
+    normalizeBridgeMethod("ALL") === null && allKey === "* /api/x" && getKey === "GET /api/x" &&
+      routeKeyMatches(allKey!, getKey!),
+    `ALL=${normalizeBridgeMethod("ALL")} all=${allKey} get=${getKey}`)
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })
