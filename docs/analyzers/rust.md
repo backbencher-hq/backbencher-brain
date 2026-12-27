@@ -248,7 +248,7 @@ baseline regexes were replaced by the pure-String `extractRoutePath` and
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
 measurement, kept as history**: the "fixtures" row is the three-file perf
-fixture, not today's 39-fixture `validation/m14/fixtures/rust/` suite, so it is
+fixture, not today's 44-fixture `validation/m14/fixtures/rust/` suite, so it is
 not a current whole-suite timing and the current arm has not been re-benchmarked
 on this box (unknown).
 
@@ -260,7 +260,12 @@ on this box (unknown).
 Declared budgets: fixtures < 2 s (met: 0.29 s); 400-file corpus < 60 s
 (met: 11.1 s).
 
-Hot-path audit: single-pass DFS stack over AST children (O(nodes)); per-node
+Hot-path audit: the main walk is one DFS stack over AST children (O(nodes)); it is followed by
+a bounded set of whole-tree passes (use bindings, value owners, per-function bindings, local
+receiver types, declared-type references, module surface, trait overrides) — each O(nodes) —
+so the file pass is O(nodes) with a fixed constant, not O(n²). Trait-override lines are
+collected during the impl walk (the old per-override `overrideLine` re-walk was removed,
+review 2026-12-26). Per-node
 lookups use bounded child scans and the scope stack top; the contains
 post-loop is one pass over the symbol list. No O(n²) or per-symbol O(n) scans.
 

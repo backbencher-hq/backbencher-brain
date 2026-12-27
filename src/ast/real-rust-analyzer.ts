@@ -1119,6 +1119,9 @@ interface RustContext {
   useBindings: Map<string, Map<string, string>>
   /** Function-local `use` bindings, keyed by enclosing function startIndex (review 2026-12-26). */
   fnUseBindings: Map<number, Map<string, string>>
+  /** Edge keys already emitted for `decorates`/`mixes_in`, so a repeated attribute on one
+   *  declaration does not publish duplicate rows (review 2026-12-26, RUST-B-11). */
+  emittedAttrEdges: Set<string>
   /**
    * RUST-D45 — the TYPE the source WRITES for a local binding, keyed by the binding's enclosing
    * `function_item` startIndex and then by the binding's name. `null` is a CONFLICT record (the
@@ -1231,6 +1234,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // governing manifest, and every claim built on them is then refused — absence, never a guess.
       useBindings: new Map<string, Map<string, string>>(),
       fnUseBindings: new Map<number, Map<string, string>>(),
+      emittedAttrEdges: new Set<string>(),
       localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
       internalCrateNames: new Set<string>(),
@@ -3144,6 +3148,11 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // and the manifest is what can confirm the crate is a dependency of this checkout.
               allowBarePackageScope: !qualified,
             })
+            const decoratesKey = `${declSource}::decorates::${attrName}`
+            if (ctx.emittedAttrEdges.has(decoratesKey)) {
+              // A repeated attribute on the same declaration is one decoration (RUST-B-11).
+            } else {
+            ctx.emittedAttrEdges.add(decoratesKey)
             ctx.relationships.push({
               source: declSource,
               target: attrName,
@@ -3162,6 +3171,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 ...attrClaim,
               },
             })
+            }
           }
         }
       } else {
@@ -3271,6 +3281,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               const lineNode: Node | null = args[pathEnd].node
               if (traitName.length > 0 && !seenMix.has(traitName)) {
                 seenMix.add(traitName)
+                const mixKey = `${String(declNameMix.text)}::mixes_in::${traitName}`
+                if (ctx.emittedAttrEdges.has(mixKey)) { k2 = pathEnd + 1; continue }
+                ctx.emittedAttrEdges.add(mixKey)
                 ctx.relationships.push({
                   source: String(declNameMix.text),
                   target: traitName,
@@ -4159,9 +4172,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (!c) continue
       if (c.type === "function_modifiers") {
         const mt = String(c.text)
-        if (/\bconst\b/.test(mt)) isConstFn = true
-        if (/\basync\b/.test(mt)) isAsyncFn = true
-        if (/\bunsafe\b/.test(mt)) isUnsafeFn = true
+        if (hasBareWord(mt, "const")) isConstFn = true
+        if (hasBareWord(mt, "async")) isAsyncFn = true
+        if (hasBareWord(mt, "unsafe")) isUnsafeFn = true
       } else if (c.type === "const") isConstFn = true
       else if (c.type === "async") isAsyncFn = true
       else if (c.type === "unsafe") isUnsafeFn = true
@@ -4180,7 +4193,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (st === "line_comment" || st === "block_comment") { attrSib = attrSib.previousSibling; continue }
         if (st !== "attribute_item") break
         const at = String(attrSib.text)
-        if (/^#\[\s*(?:no_mangle|export_name)\b/.test(at) || /#\[\s*unsafe\s*\(\s*(?:no_mangle|export_name)\b/.test(at)) {
+        // Pure-String test (the lane's regex inventory is 0): the attribute is a `no_mangle` /
+        // `export_name` spelling, bare or under the Rust 2024 `unsafe(...)` wrapper.
+        if (
+          at.indexOf("#[") === 0 &&
+          (hasBareWord(at, "no_mangle") || hasBareWord(at, "export_name"))
+        ) {
           ffiExport = true
         }
         attrSib = attrSib.previousSibling
