@@ -291,7 +291,24 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     if (calleeType === "identifier" && clientNames.has(calleeText)) {
       const path = normalizeBridgeRoutePath(first)
       if (path) {
-        const method = "GET"
+        // `fetch(url, { method: 'POST' })` — read the method from the options object's `method`
+        // pair instead of assuming GET; an axios/ky config object is the same shape. Without
+        // this a POST request was paired with a GET route definition (wrong contract).
+        let method = "GET"
+        const argsNode = childNodes(node).find((c) => c.type === "arguments")
+        if (argsNode) {
+          const opt = childNodes(argsNode).find((c) => c.type === "object")
+          if (opt) {
+            for (const pair of childNodes(opt)) {
+              if (pair.type !== "pair") continue
+              const key = childNodes(pair)[0]
+              if (key && String(key.text ?? "") === "method") {
+                const lit = stringLiterals(pair)[0]
+                if (lit) method = lit.toUpperCase()
+              }
+            }
+          }
+        }
         out.push(requestFact(node, filePath, method, path, `fetch(${JSON.stringify(first)})`))
         return
       }
