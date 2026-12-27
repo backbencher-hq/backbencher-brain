@@ -550,6 +550,13 @@ type JavaTypeScope = {
    *  `members` (single slot), so a use in the first block failed `declStart < pos` and
    *  lost its owner. The resolver scans this list and applies the range test to each. */
   memberList?: Array<JavaDeclaredMember & { name: string }>
+  /** JAVA-R2-C-001 (round-2 review, 2026-12-27): names this method/lambda scope BINDS whose
+   *  type the file does not state — an untyped lambda parameter (JLS 15.27.1) and a `var`
+   *  whose initializer has no inferable type (JLS 14.4). They still SHADOW an enclosing
+   *  field of the same name (JLS 6.4.1); without this set the field's type was attached to
+   *  the lambda/local receiver, a WRONG owner (the store withdraws the name binding and
+   *  binds the field's class member). name -> declaration start index. */
+  shadowedNames?: Map<string, number>
   /** The type's own declared name. Absent for an anonymous class body — an anonymous
    *  class is not a project declaration, so it can never be a resolvable owner. */
   name?: string
@@ -5239,6 +5246,11 @@ currentPackage,
               type: lambdaType, evidence: "param",
               declStart: p.startIndex, scopeStart: lambdaScope.start, scopeEnd: lambdaScope.end,
             })
+          } else if (nameNode) {
+            // JAVA-R2-C-001: an UNTYPED lambda parameter declares no type, so no owner can be
+            // attached — but it still shadows an enclosing field of the same name.
+            if (!lambdaScope.shadowedNames) lambdaScope.shadowedNames = new Map()
+            lambdaScope.shadowedNames.set(nameNode.text, p.startIndex)
           }
         }
         index.methodScopes.push(lambdaScope)
@@ -5413,7 +5425,14 @@ currentPackage,
       if (isVarForm) {
         if (!index) continue
         const inferred = this.javaInferVarInitializerType(declarator, index)
-        if (!inferred) continue
+        if (!inferred) {
+          // JAVA-R2-C-001: a `var` whose initializer states no type (a library call, a
+          // lambda, an array) records no owner, but its name still shadows an enclosing
+          // field for the rest of the block (JLS 6.4.1).
+          if (!scope.shadowedNames) scope.shadowedNames = new Map()
+          scope.shadowedNames.set(nameNode.text, declarator.startIndex)
+          continue
+        }
         memberType = inferred
         memberEvidence = "initializer"
       }
@@ -5529,6 +5548,12 @@ currentPackage,
       if (matchedListName) continue
       const hit = methodScope.members.get(name)
       if (hit && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
+      // JAVA-R2-C-001: an untyped `var` / lambda parameter in this scope still SHADOWS an
+      // enclosing field; return a typeless binding so the field's type is NOT attached.
+      const shadowDecl = methodScope.shadowedNames?.get(name)
+      if (shadowDecl !== undefined && shadowDecl < pos) {
+        return { type: "", evidence: "local", declStart: shadowDecl, scopeStart: methodScope.start, scopeEnd: methodScope.end }
+      }
     }
     const coveringTypes: JavaTypeScope[] = []
     for (const scope of index.typeScopes) {
@@ -5981,7 +6006,9 @@ currentPackage,
       const binding = this.javaResolveIdentifierBinding(objectNode.text, pos, index)
       // An ARRAY binding is not an instance of a class: its element type belongs to
       // `xs[i]`, which the element class handles, never to a call on `xs` itself.
-      if (binding && !binding.isArray) return { type: binding.type, evidence: binding.evidence }
+      // JAVA-R2-C-001: a typeless binding (an untyped `var` / lambda parameter that shadows
+      // an enclosing field) carries no type, so no owner can be attached.
+      if (binding && binding.type.length > 0 && !binding.isArray) return { type: binding.type, evidence: binding.evidence }
       // A receiver name that is a TYPE is a static call; its owner is already the
       // written receiver, so there is nothing to add (the 2026-10-18 contract).
       return null
