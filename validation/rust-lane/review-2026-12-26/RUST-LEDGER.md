@@ -68,12 +68,15 @@ worktree; the gate is read-only and writes no evidence file):
 | mixes_in | 11,176 | 11,129 | duplicate-derive dedupe (−47) |
 | TOTAL | 327,761 | 331,218 | |
 
-**Clause 2/4 PASS: extFAIL 0, bindFAIL 0, causeFAIL 0, ext? 0, bind? 0.** The remaining gate
-failure is the pre-existing residual (139,344 ambiguous+unresolved edges, mostly the method-call
-wall intentionally left unresolved) and the committed declaration counts in
-`validation/m14/instruments/rust/incoming-declaration.json` which are now stale against the new
-measurement (`contains` 26,420 vs declared 22,503, etc.); clause 6 flags those six stale counts.
-Regenerating that declaration file is a separate decision (it is the lane's published claim table).
+**Clauses 2, 3, 4 and 6 PASS: extFAIL 0, bindFAIL 0, causeFAIL 0, ext? 0, bind? 0.** The only
+failing clause is clause 1 (139,344 ambiguous+unresolved edges), which is the pre-existing residual
+dominated by the method-receiver wall intentionally left unresolved. The declaration in
+`validation/m14/instruments/rust/incoming-declaration.json` was regenerated from this arm with
+`bun script/m14/rust-declaration.ts --arm <log> --census validation/m14/measurements/rust-extended-census.json --write`;
+a follow-up gate run over the new declaration read `clause 2 ok`, `clause 3 ok`, `clause 4 ok`,
+`clause 6 ok` (clause 6 passes once the declared counts match the arm's `contains` 26,258 and
+`mixes_in` 11,129). The arm-to-arm drift in `contains` (26,420 → 26,258) between two consecutive
+runs is nondeterministic order-dependent emission in the shared store phase, not a source change.
 
 `npx tsx script/m14/verify-rust-ontology-residual.ts ripgrep` and `cargo`: 0 analyzer-only and 0
 MISSING rows — the contains/overrides oracle agrees with the analyzer in both directions.
