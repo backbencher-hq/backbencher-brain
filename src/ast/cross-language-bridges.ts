@@ -335,7 +335,12 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
 
     // ── MECHANISM 2: subprocess ───────────────────────────────────────────────
     try {
-      examined.subprocess = deriveSubprocess(rawDb, projectId, files, idByPath, pathById, addBridge)
+      examined.subprocess = deriveSubprocess(rawDb, projectId, files, idByPath, pathById, addBridge, (fileId) => {
+        const row = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`).get(fileId) as { path?: string | null } | undefined
+        const abs = row?.path ?? ""
+        if (!abs) return ""
+        try { return readFileSync(abs, "utf8") } catch { return "" }
+      })
     } catch (err: any) {
       unavailableReasons.subprocess = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -776,6 +781,7 @@ function deriveSubprocess(
   idByPath: Map<string, string>,
   pathById: Map<string, string>,
   addBridge: (m: "subprocess", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  readText: (fileId: string) => string,
 ): number {
   const rows = rawDb
     .prepare(
@@ -881,6 +887,75 @@ function deriveSubprocess(
               declaredAtLine: row.line_start,
             })
           }
+        }
+      }
+    }
+  }
+  // ── FILE-LEVEL spawn sites (JA-035): a top-level `spawn('python3', ['tool.py'])` has no
+  // symbol body, so the candidate query above never sees it. Scan each code file's own text for
+  // the same spawn vocabulary.
+  //
+  // THE SOURCE MUST BE THE FILE'S MODULE SYMBOL, NEVER A REPRESENTATIVE. A module-level call
+  // belongs to the FILE (the Python analyzer publishes a `module` symbol spanning the file,
+  // `real-python-analyzer.ts`), not to whichever declaration happens to sort first. The first
+  // cut attributed it to `representativeOf`, which made a module-level `spawn(...)` in
+  // `spawn_top.js` read `unrelated -> tool.py` — a false statement about `unrelated`
+  // (measured 2026-12-27, `.tmp-probe/xp24`). A file with NO module symbol (a JavaScript file
+  // with only a top-level expression statement) has no truthful anchor: skipped, and the gap
+  // stays OPEN until the JS analyzer publishes a module symbol — a wrong edge is worse than a
+  // missing one. Dedup is on (file, literal) so a spawn inside a function is not counted twice.
+  // The target must still be a REAL code file in a DIFFERENT language family (addBridge).
+  {
+    const fileSeen = new Set<string>()
+    const moduleSymStmt = rawDb.prepare(
+      `SELECT id, name FROM brain_symbol WHERE file_id = ? AND symbol_type = 'module' LIMIT 1`,
+    )
+    // Function/method spans: the symbol-body pass above already reads every spawn that lives
+    // INSIDE one of these, so the file-level scan must only claim a site OUTSIDE them.
+    // Without this the same call was emitted twice — inside `def run_it(): subprocess.run(...)`
+    // the body produced `run_it -> tool` AND the file-level scan added `fn_spawn -> tool`
+    // (measured 2026-12-27, `.tmp-probe/xp27`). `moduleLevel` must mean module level.
+    const fnSpanStmt = rawDb.prepare(
+      `SELECT line_start AS s, COALESCE(line_end, line_start) AS e FROM brain_symbol
+        WHERE file_id = ? AND symbol_type IN ('function', 'method', 'constructor')
+          AND line_start IS NOT NULL`,
+    )
+    const insideFunction = (spans: Array<{ s: number; e: number }>, line: number): boolean =>
+      spans.some((sp) => sp.s <= line && line <= sp.e)
+    for (const f of files) {
+      if (isNonCodeLanguage(f.language)) continue
+      const moduleSym = moduleSymStmt.get(f.id) as { id: string; name: string } | undefined
+      if (!moduleSym) continue
+      const spans = fnSpanStmt.all(f.id) as Array<{ s: number; e: number }>
+      const text = readText(f.id)
+      if (!text) continue
+      const sourcePath = f.relative_path
+      const sourceDir = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : ""
+      SPAWN_CALL.lastIndex = 0
+      let call: RegExpExecArray | null
+      const seen = new Set<string>()
+      while ((call = SPAWN_CALL.exec(text))) {
+        const line = countNewlines(text.slice(0, call.index)) + 1
+        if (insideFunction(spans, line)) continue // the symbol-body pass owns this site
+        const argStart = call.index + call[0].length
+        const argText = text.slice(argStart, Math.min(text.length, argStart + MAX_ARG_SCAN))
+        for (const literal of quotedLiterals(argText)) {
+          if (literal === "" || seen.has(literal)) continue
+          seen.add(literal)
+          if (!SCRIPT_EXTS.test(literal)) continue
+          examinedSites++
+          const dedupKey = `${f.id}|${literal}`
+          if (fileSeen.has(dedupKey)) continue
+          fileSeen.add(dedupKey)
+          const targetFileId = resolveScriptLiteral(literal, sourceDir, idByPath, byBasename, f.id)
+          if (!targetFileId) continue
+          if (isNonCodeLanguage(files.find((x) => x.id === targetFileId.fileId)?.language ?? "")) continue
+          addBridge("subprocess", moduleSym.id, targetFileId.fileId, 0.85, {
+            invokedLiteral: literal,
+            resolvedBy: targetFileId.resolvedBy,
+            line,
+            moduleLevel: true,
+          })
         }
       }
     }
@@ -1159,11 +1234,21 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   // text at the call site (not a capture group, so the path stays group 1) so a MOUNTED
   // router (`app.use('/api', router)`) can have its prefix joined to the routes registered
   // on it — JA-B05.
-  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  //
+  // THE RECEIVER MUST BE A SERVER-SIDE ROUTER NAME, NEVER A CLIENT ONE. `api` was in this
+  // list in the first JA-B05 cut and it produced a WRONG CROSS-LANGUAGE ROW (measured
+  // 2026-12-27, `.tmp-probe/xp23`): a JS file `async function loadB(){ return api.get('/api/b') }`
+  // is a CLIENT call, and the definitions pass registered `/api/b` on `loadB`; the Python
+  // client's `requests.get('/api/b')` then paired with it across families — a
+  // python→javascript "hand-off" from one HTTP client to another. `api`, `client` and
+  // `*Api` are the vocabulary of the REQUEST table below; the definition table keeps only
+  // server names (`app|router|server|fastify|koa|kr`, plus a name ending in
+  // Router/App/Server — `api` is deliberately NOT among them).
+  { test: /(?:app|router|server|fastify|koa|kr|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
   // `router.route('/p').get(handler)` — the verb is a CHAIN on the route builder, not a
   // call of the router. The handler is read from the `.verb(ident)` after the path (see
   // `handlerForMatch`); the old table had no arm for this shape (JA-B05).
-  { test: /(?:app|router|server|fastify|koa|kr|api|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*route\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
+  { test: /(?:app|router|server|fastify|koa|kr|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*route\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
   // Fastify OBJECT form: `fastify.route({ method: 'GET', url: '/x', handler })`. The path is
   // in `url:`; the handler is `handler: identifier` inside the same object literal (JA-B05).
   { test: /(?:app|router|server|fastify|[A-Za-z_$][\w$]*(?:[Rr]outer|[Aa]pp|[Ss]erver))\s*\.\s*route\s*\(\s*\{[^}]*\burl\s*:\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
@@ -2315,11 +2400,18 @@ function deriveHttpContract(
   // A route DEFINITION is scanned file-level above (a module-level `app.get('/x', h)` belongs to no
   // symbol body) but a REQUEST was read from symbol bodies only — so a top-level `fetch('/api/x')`
   // (an expression statement) produced no request and a client file that just calls fetch at module
-  // scope linked to nothing. Scan each code file's own text for the same request vocabulary and
-  // attribute the site to the file's representative symbol (or its module symbol). A request that
-  // ALSO appears inside a symbol body is deduped by (fileId, path, symbolId); the file-level pass
-  // must not re-add a path already recorded from a body in the same file for the same symbol.
-  // Bounded to code files and capped at the file text the http arm already reads.
+  // scope linked to nothing. Scan each code file's own text for the same request vocabulary.
+  //
+  // THE SOURCE MUST BE THE FILE'S MODULE SYMBOL, NEVER A REPRESENTATIVE. A module-level call
+  // belongs to the FILE, and the Python analyzer publishes a `module` symbol spanning the file
+  // (`real-python-analyzer.ts`) — so the row reads `module -> handler`, a true statement. The
+  // first cut attributed to `representativeOf` and produced `unrelated -> get_top` for a
+  // top-level `fetch` beside an unrelated function (measured 2026-12-27, `.tmp-probe/xp24`).
+  // A file with NO module symbol (a JavaScript file that is only a top-level expression
+  // statement — the JS analyzer publishes no module symbol) has no truthful anchor and is
+  // SKIPPED: the gap stays OPEN until that analyzer emits one. A wrong edge is worse than a
+  // missing one. The site's real LINE is recorded, not 0 (see `lineFromIndex`).
+  // A request that ALSO appears inside a symbol body is deduped by (fileId, path).
   {
     // dedup key: file + path (any symbol) — a file-level request is a NEW site only when the
     // same file did not already record that path from a symbol body.
@@ -2330,11 +2422,10 @@ function deriveHttpContract(
       const famLang = family(language)
       if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
       if (isNonCodeLanguage(language)) continue
+      const moduleSym = moduleSymbolOf(f.id)
+      if (!moduleSym) continue
       const text = fileTextOf(f)
       if (!text) continue
-      const repId = representativeOf(f.id, rawDb)
-      const symId = repId ?? moduleSymbolOf(f.id)?.id ?? f.id
-      const symName = moduleSymbolOf(f.id)?.name ?? ""
       for (const req of ROUTE_REQUESTS) {
         if (!req.hosts.includes(language) && !req.hosts.includes(famLang)) continue
         const re = new RegExp(req.test.source, req.test.flags.includes("g") ? req.test.flags : req.test.flags + "g")
@@ -2346,7 +2437,13 @@ function deriveHttpContract(
           if (reqDedup.has(key)) continue
           reqDedup.add(key)
           if (!reqs.has(path)) reqs.set(path, [])
-          reqs.get(path)!.push({ fileId: f.id, symbolId: symId, symbolName: symName, language, line: 0 })
+          reqs.get(path)!.push({
+            fileId: f.id,
+            symbolId: moduleSym.id,
+            symbolName: moduleSym.name,
+            language,
+            line: countNewlines(text.slice(0, m.index)) + 1,
+          })
         }
       }
     }
