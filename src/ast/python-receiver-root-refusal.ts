@@ -45,7 +45,12 @@
  * THE RULE, AND WHAT IT REFUSES TO DO
  *
  * Input: python rows bound by `bindingBasis = 'r1-qualified-name'` with a target and a DOTTED
- * `metadata.qualified` (255 here). For each:
+ * `metadata.qualified` (255 here). Only receiver-chain relationship kinds are examined
+ * (`calls`/`uses`/`references`/`instantiates`): for an `imports` row `metadata.qualified` is
+ * `module.Item` — a module path, not a receiver chain — and the import planner/import-reachability
+ * is the resolver for it. Reading those rows here withdrew valid module-qualified imports
+ * (`from mypkg.core import Widget` in a `src/`-layout project, measured r2) as
+ * `receiver-type-unknown`. For each:
  *   1. Parse `metadata.qualified` into root + member segments. Require the row's target name to
  *      be the final segment; otherwise leave it (the metadata is not this shape).
  *   2. Resolve the ROOT's type (`resolveName`) in the source file at the row's line:
@@ -1009,6 +1014,7 @@ export function applyPythonReceiverRootRefusal(
         WHERE r.project_id = ?
           AND r.target_symbol_id IS NOT NULL
           AND COALESCE(sf.language, '') = 'python'
+          AND r.relationship_type IN ('calls','uses','references','instantiates')
           AND json_extract(r.metadata, '$.bindingBasis') = 'r1-qualified-name'`,
     )
     .all(projectId) as any[]

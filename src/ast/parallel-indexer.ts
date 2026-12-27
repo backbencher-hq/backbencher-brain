@@ -4904,6 +4904,29 @@ export function applyR1ScopingRefusal(
       // `import pkg` / `from . import x` shape, and it requires a UNIQUE extension so it cannot
       // reach across two same-named packages (`pkg` vs `other`).
       if (tgt.startsWith(key + "/")) { reachable = true; break }
+      // ── PYTHON `src/`-LAYOUT ABSOLUTE IMPORT (review 2026-12-26 r2) ─────────────────────────
+      //
+      // A package installed under `src/` (or any layout root) is imported by its PACKAGE NAME, not
+      // by its path: `from requests.structures import CaseInsensitiveDict` in `tests/` names
+      // `src/requests/structures.py`, and the dotted spelling never equals the path. Measured on
+      // the requests store: 26 should-bind `imports` rows were withdrawn as
+      // `refused-r1-bare-leaf-unscoped` solely because the target lives under `src/`.
+      //
+      // The proof is still uniqueness, not a layout guess: the module path must match the target
+      // file's tail AND no other project file may match that same module path under any root.
+      // Two same-named packages (`pkg` and `other/pkg`) therefore stay ambiguous and refused.
+      if (String(r.slang ?? "") === "python" && key.includes("/")) {
+        const modKeyOfPath = (cand: string): string =>
+          cand.replace(/\.(py|pyi)$/, "").replace(/\/__init__$/, "")
+        const holders = r1ProjectPaths.filter((cand) => {
+          const mk = modKeyOfPath(cand)
+          return mk === key || mk.endsWith(`/${key}`)
+        })
+        if (holders.length === 1 && holders[0] === String(r.trp ?? "")) {
+          reachable = true
+          break
+        }
+      }
     }
     if (reachable) continue
 
