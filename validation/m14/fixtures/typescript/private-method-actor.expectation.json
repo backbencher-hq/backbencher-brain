@@ -1,0 +1,60 @@
+{
+  "fixtureId": "typescript/private-method-actor",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-A2-001/002). Source written from the measured probe shapes first; the rows below were read off the run after the fix. Forbid rows: `calls: Vault -> helper` (the pre-fix class-sourced body edge), `references: Vault -> helper` (the same source on the reference pass), and a `calls: #callOther -> #other` WITH the unresolved flag (the pre-fix unresolved-receiver shape).",
+  "rationale": "A PRIVATE METHOD KEEPS ITS `#` SPELLING AS THE BODY'S ACTOR (TS-A2-001): `resolveRelationshipSymbol` stripped the `#` to find a public method, missed, and attributed the body to the enclosing class while the symbol is `#open`. The JavaScript twin attributes `calls:#open->helper` for the identical source (probe r2-js-private.ts). And a `#private` METHOD IS A DECLARED MEMBER (TS-A2-002): `classMemberNames` admitted only property_identifier/identifier name nodes, so `this.#other()` never got a `this` owner and carried `typescriptUnresolvedReceiver` although the class declares `#other`. Both are probe-measured (`r2-candidates.ts`).",
+  "expectSymbols": [
+    { "name": "Vault", "kind": "class" },
+    { "name": "#open", "kind": "method" },
+    { "name": "#other", "kind": "method" },
+    { "name": "#callOther", "kind": "method" },
+    { "name": "#secret", "kind": "property" },
+    { "name": "helper", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "#open",
+      "target": "helper",
+      "note": "THE PIN: the body of a private method is sourced from the private method, not from its class"
+    },
+    {
+      "type": "calls",
+      "from": "#callOther",
+      "target": "#other",
+      "meta.owner": "Vault",
+      "meta.ownerEvidence": "this",
+      "note": "THE PIN: a `this.#private()` call inside the declaring class gets the `this` owner"
+    },
+    {
+      "type": "uses",
+      "from": "#other",
+      "target": "#secret",
+      "meta.owner": "Vault",
+      "meta.ownerEvidence": "this",
+      "note": "the private FIELD read keeps its owner"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "Vault",
+      "target": "helper",
+      "note": "THE PRE-FIX DEFECT: the private method's body attributed to the CLASS"
+    },
+    {
+      "type": "references",
+      "from": "Vault",
+      "target": "helper",
+      "note": "THE PRE-FIX DEFECT on the reference pass"
+    },
+    {
+      "type": "calls",
+      "from": "#callOther",
+      "target": "#other",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the self-call marked unresolved although the class declares `#other`"
+    }
+  ]
+}

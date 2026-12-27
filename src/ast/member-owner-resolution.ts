@@ -450,7 +450,9 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         }
       }
     }
-    if (byName.size === 0) return out
+    // The early return that used to sit here (`if (byName.size === 0) return out`) is DELAYED:
+    // a project with no class-like symbols can still have function-typed owners (ES5
+    // `Animal.prototype.m = …`) and the lookup map is enriched from the `contains` edges below.
 
     // ---- HERITAGE FALLBACK FROM THE RELATIONSHIP TABLE ---------------------------------------
     //
@@ -538,6 +540,104 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         methods.push({ id, kind: "method" })
         byMember.set(folded, methods)
       }
+    }
+
+    // ---- ES5 / FUNCTION-TYPED OWNERS, FROM THE `contains` EDGE THE ANALYZER PUBLISHES --------
+    //
+    // JA-009 (measured 2026-12-26). `CLASS_LIKE` (line 71) is the php reason-census's kind list —
+    // class|interface|trait|enum — and it excludes JavaScript's ES5 CONSTRUCTOR FUNCTION:
+    // `function Animal(){}` is a `function` symbol, while every `Animal.prototype.m = function(){}`
+    // member is published with `ownerName: "Animal"` and a `contains` edge from the function symbol
+    // (`real-javascript-analyzer.ts:2140,3089`). In the stored index the member's OWN
+    // `owner_symbol_id` is NULL (the column is only filled when the owner's span covers the member
+    // and the owner name matched a storeable declaration; the prototype function's body does not
+    // cover the later `Animal.prototype.m` line), so neither `membersByOwner` nor `byName` ever
+    // heard of `Animal`. Measured end-to-end (`probe.js`): `const a = new Animal(); a.walk()` and
+    // `a.speak()` carry `metadata.owner: "Animal"`, `ownerEvidence: "new"`, `bindReason:
+    // "owner-member"` and were declined as `withdrawn-owner-without-provable-member`; `this.walk()`
+    // inside an `Animal.prototype.speak` body has `source_symbol_id = speak` whose own
+    // `owner_symbol_id` is NULL so the `this.` channel never saw it either.
+    //
+    // THE EVIDENCE IS STRUCTURAL, NOT A KIND: a symbol that is the SOURCE of a `contains` edge to
+    // a member-shaped symbol that has NO owner of its own (the exact shape the analyzer publishes
+    // for a prototype member — `symbol_type='method'`, `owner_symbol_id` NULL, `qualified_name`
+    // `Owner.member`) IS that member's owner. The `contains` edge is the analyzer's own containment
+    // claim (`addContainmentRelationships`), not a name guess: we add the owner to the SAME
+    // `byName` / `membersByOwner` / `classLikeIds` maps the class-like owners use, so every
+    // existing guard — unique-owner ambiguity, member kind filter, ancestor walk — applies
+    // unchanged. Nested functions are already owned in the column (`outer.inner` carries
+    // `owner_symbol_id = outer`), so the "no owner of its own" filter cannot turn a lexical
+    // enclosure into an owner.
+    const derivedOwnerByMember = new Map<string, string>()
+    try {
+      for (const e of rawDb
+        .prepare(
+          `SELECT r.source_symbol_id AS sid, r.target_symbol_id AS tid,
+                  ss.name AS sname, ss.symbol_type AS stype, ss.annotations AS sann,
+                  ts.name AS tname, ts.symbol_type AS ttype, ts.owner_symbol_id AS towner
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+            WHERE r.project_id = ?
+              AND r.relationship_type = 'contains'
+              AND r.source_symbol_id IS NOT NULL AND r.source_symbol_id != ''
+              AND r.target_symbol_id IS NOT NULL AND r.target_symbol_id != ''
+              AND ts.owner_symbol_id IS NULL
+              AND ts.symbol_type IN ('method','property','constructor','getter','setter')
+              AND ss.symbol_type NOT IN (${CLASS_LIKE.map(() => "?").join(", ")})`,
+        )
+        .all(projectId, ...CLASS_LIKE) as any[]) {
+        const sid = String(e.sid ?? "")
+        const tid = String(e.tid ?? "")
+        const sname = String(e.sname ?? "")
+        const tname = String(e.tname ?? "")
+        if (!sid || !tid || !sname || !tname) continue
+        if (derivedOwnerByMember.has(tid)) continue
+        // The same `classLikeIds` gate the class-like owner population goes through: a second
+        // declaration of the owner name must make the lookup AMBIGUOUS, not pick one.
+        derivedOwnerByMember.set(tid, sid)
+        classLikeIds.add(sid)
+        const nameList = byName.get(sname) ?? (byName.set(sname, []), byName.get(sname)!)
+        if (!nameList.includes(sid)) nameList.push(sid)
+        let byMember = membersByOwner.get(sid)
+        if (!byMember) { byMember = new Map(); membersByOwner.set(sid, byMember) }
+        const list = byMember.get(tname) ?? (byMember.set(tname, []), byMember.get(tname)!)
+        if (!list.some((m) => m.id === tid)) list.push({ id: tid, kind: String(e.ttype ?? ""), callable: false })
+      }
+    } catch {
+      // A store without the `contains` edges simply has no function-typed owners to add.
+    }
+    // The identity-anchored `this.` channel (below) does not need any CLASS_LIKE symbol: a class
+    // EXPRESSION's binding (`const K = class { init(){ this.render() } }`) is a `constant` whose
+    // members carry owner_symbol_id = K, and the channel resolves by IDENTITY, not by name. So
+    // the early-out only skips when there are no owned members at all. (JA-003 / JA-A02, 2026-12-26)
+    if (membersByOwner.size === 0) return out
+
+    // ---- MEMBER-OWNING OWNERS BY NAME (object literals, class expressions, ES5 constructors) ----
+    //
+    // `byName` above holds only CLASS_LIKE symbols, so a `metadata.owner` naming a non-class-like
+    // owner that DOES declare the member (e.g. `export const api = { save(){} }` -> `api.save()`
+    // carrying owner "api") was `ownerNotInPopulation`. The store already holds the exact owner on
+    // the member rows (`owner_symbol_id = api`), so add any owner that owns members to the SAME
+    // byName map, with the unique-name guard intact: an owner name carried by more than one
+    // symbol still declines as ambiguous. Evidence from the member join, not a guess.
+    // (JA-030, 2026-12-26)
+    try {
+      const ownerIdsWithMembers = [...membersByOwner.keys()]
+      if (ownerIdsWithMembers.length > 0) {
+        const ph = ownerIdsWithMembers.map(() => "?").join(", ")
+        for (const row of rawDb
+          .prepare(`SELECT id, name FROM brain_symbol WHERE project_id = ? AND id IN (${ph})`)
+          .all(projectId, ...ownerIdsWithMembers) as any[]) {
+          const id = String(row?.id ?? "")
+          const name = String(row?.name ?? "")
+          if (!id || !name || classLikeIds.has(id)) continue
+          const list = byName.get(name) ?? (byName.set(name, []), byName.get(name)!)
+          if (!list.includes(id)) list.push(id)
+        }
+      }
+    } catch {
+      // A store without member owner ids simply has no extra owners to add.
     }
 
     /**
@@ -866,19 +966,29 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       // edges), so both anchors resolve through it exactly as the owner-name channel already does.
       const thisCandidates = rawDb
         .prepare(
-          `SELECT r.id, r.target_external, r.metadata, s.owner_symbol_id AS source_owner_id
+          `SELECT r.id, r.target_external, r.metadata,
+                  s.id AS source_symbol_id, s.owner_symbol_id AS source_owner_id
              FROM brain_relationship r
              JOIN brain_symbol s ON s.id = r.source_symbol_id
             WHERE r.project_id = ?
               AND r.relationship_type = 'calls'
               AND r.target_symbol_id IS NULL
               AND r.target_external IS NOT NULL AND r.target_external != ''
-              AND s.owner_symbol_id IS NOT NULL AND s.owner_symbol_id != ''
+              AND (s.owner_symbol_id IS NOT NULL AND s.owner_symbol_id != ''
+                   OR s.id IN (SELECT target_symbol_id FROM brain_relationship
+                                WHERE project_id = ? AND relationship_type = 'contains'
+                                  AND target_symbol_id IS NOT NULL))
               AND r.metadata IS NOT NULL
               AND (r.metadata LIKE '%"calleeExpression":"this.%'
                    OR r.metadata LIKE '%"calleeExpression":"super.%')`,
         )
-        .all(projectId) as Array<{ id: string; target_external: string; source_owner_id: string; metadata: string }>
+        .all(projectId, projectId) as Array<{
+          id: string
+          target_external: string
+          source_owner_id: string | null
+          source_symbol_id: string
+          metadata: string
+        }>
       let thisResolved = 0
       let thisDeclined = 0
       let superResolved = 0
@@ -909,8 +1019,17 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         if (callee.startsWith("this.")) {
           const segments = callee.slice("this.".length).split(".")
           if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
-          const ownerId = String(row.source_owner_id ?? "")
-          if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
+          // The source's owner: the stored column when the analyzer could fill it (class methods),
+          // else the owner derived from the `contains` edge (ES5 prototype members — JA-009).
+          // `derivedOwnerByMember` maps the MEMBER's id to the symbol that contains it, which for
+          // `Animal.prototype.speak = function(){ this.walk() }` is the `Animal` function symbol.
+          const ownerId = String(row.source_owner_id ?? "") ||
+            derivedOwnerByMember.get(String(row.source_symbol_id ?? "")) || ""
+          // IDENTITY, NOT NAME: the owner here is the source symbol's OWN owner_symbol_id (or the
+          // derived `contains` owner). A class-expression binding (a constant/variable symbol,
+          // outside CLASS_LIKE) is still a real container when it owns members — and there is no
+          // name lookup here, so no rival class can capture the call. (JA-003 / JA-A02, 2026-12-26)
+          if (!ownerId || (!classLikeIds.has(ownerId) && !membersByOwner.has(ownerId))) { thisDeclined++; continue }
           // (1) the owner's OWN member map; (2) absent there, the ancestor chain (inherited).
           const owned = membersByOwner.get(ownerId)
           const decls = [...(owned?.get(String(row.target_external)) ?? [])]
@@ -936,7 +1055,8 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           // heritage edges); then the parent's own members, then its ancestors.
           const segments = callee.slice("super.".length).split(".")
           if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
-          const ownerId = String(row.source_owner_id ?? "")
+          const ownerId = String(row.source_owner_id ?? "") ||
+            derivedOwnerByMember.get(String(row.source_symbol_id ?? "")) || ""
           if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
           let parentId: string | null = null
           for (const pname of superTypesById.get(ownerId) ?? []) {

@@ -42,8 +42,8 @@
 > **Clause 3 PASSES (2026-12-05):** the 309,525-edge residual is partitioned into six disjoint
 > causes that sum to it EXACTLY, each with a run falsifier, DEFECT = 0 under the three-term control.
 > **Clause 6 PASSES:** all 14 kinds answered (13 produced, 1 not-expressible).
-> `decorates` is the lane's one real GAP — java HAS the annotation syntax and the analyzer publishes
-> it as `references{isAnnotation}` instead. Evidence:
+> `decorates` WAS the lane's one real GAP; it is emitted since 2026-12-26 (62,451 edges — see
+> "2026-12-26 — the gap is CLOSED" below). Evidence:
 > `validation/m14/measurements/java-arm-2026-12-05/` (two BYTE-IDENTICAL whole-population runs,
 > `degraded: 0` / `failed: 0` on both). The 2026-12-04 six-chunk figures (1,479,238 edges) are
 > **superseded by that arm**, which is the authority for every number in it.
@@ -89,7 +89,7 @@
 | Field | Supported? | How extracted (AST node/field) |
 | --- | --- | --- |
 | name | ✅ | `class_declaration` / `interface_declaration` / `enum_declaration` / `record_declaration` / `annotation_type_declaration` / `method_declaration` / `constructor_declaration` / `field_declaration` → `variable_declarator` → `identifier` field |
-| kind | ✅ | `mapTypeToSymbolKind`: class/record/annotation → `Class`; interface → `Interface`; enum → `Enum`; `enum_constant` → `EnumMember`; methods → `Method`; constructors → `Constructor`; fields → `Property`, or `Constant` when `static final`. The nine `SymbolKind` values this analyzer constructs, re-measured 2026-10-02: `Class`, `Constant`, `Constructor`, `Enum`, `EnumMember`, `Interface`, `Method`, `Property`, `Type` |
+| kind | ✅ | `mapTypeToSymbolKind`: class/record/annotation → `Class`; interface → `Interface`; enum → `Enum`; `enum_constant` → `EnumMember`; methods → `Method`; constructors → `Constructor`; fields → `Property`, or `Constant` when `static final`. The `SymbolKind` values this analyzer constructs, re-measured 2026-10-02: `Class`, `Constant`, `Constructor`, `Enum`, `EnumMember`, `Interface`, `Method`, `Property`, `Type`, plus `Module` (JPMS module declaration) and `Namespace` (exported package) |
 | qualified/container name | ✅ | FQN built from `package_declaration` (scoped_identifier) + enclosing scopes (`buildFqn`) |
 | ownerName / ownerKind | ✅ | Parent scope name/kind captured during the single-pass walk |
 | range (start/end line + column) | ✅ | `symbolRange` / `declarationLineNode` use the declaration name (not the annotation) for ordinary symbols; AST node range is retained for expression sites. Historic M11 annotation-start text is superseded by M59. |
@@ -108,14 +108,15 @@ Emitted kinds, re-derived 2026-10-02 from every `ASTEngine.RelationshipType.*` r
 `src/ast/real-java-analyzer.ts`: **Calls, Contains, Exports, Implementation, Inheritance,
 Instantiates, Overrides, References, Uses** — nine kinds. (`RelationshipType.Inheritance`
 serialises to `"extends"`, `Implementation` to `"implements"`, and `Imports` to
-`"brain_import"`.)
+`"imports"` — `src/ast/types.ts:126`; the old `"brain_import"` spelling was the name of a table,
+not a relationship type.)
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
 | calls | ✅ | `method_invocation` → `buildJavaCallExpression` (object.name); source = enclosing method | 0.7 (non-builtin only, `isJavaBuiltin` filters JDK/stdlib), 0.8, 1.0 |
 | extends | ✅ | `superclass` field → `extractJavaTypeBaseName` strips `generic_type` type args → clean symbol name (`RelationshipType.Inheritance`) | 1.0 |
 | implements | ✅ | `super_interfaces`/`extends_interfaces` → `interface_type_list` → per-interface, type args stripped (`RelationshipType.Implementation`) | 1.0 |
-| instantiates | ✅ | `object_creation_expression` → `type_identifier`; plus PascalCase `method_invocation` heuristics | 0.95 (typed), 0.6 (heuristic) |
+| instantiates | ✅ | `object_creation_expression` → `type_identifier` (the PascalCase `method_invocation` heuristic was deliberately removed in M14.1: 4.2% of instantiation edges in the grails-core sample were fabrications) | 0.95 (typed) |
 | uses | ✅ | field accesses resolved to the enclosing METHOD (M49 W15 #814: `this`/`super` receivers used to resolve to the enclosing type, the JAD2 exception, which the family-wide ruling removed — a class-level read falls back to the type); Spring DB mappings (entity table, mapped column, `@Value` config keys) | 0.6 field access, 1.0 framework-derived, 1.0/0.6 conditional on `tableNameIsDeclared` / `columnNameIsDeclared` |
 | exports | ✅ | public top-level symbols; Spring MVC endpoints (`Exports` with route, httpMethod) | 1.0 |
 | overrides | ✅ | Walks in-file ancestors and compares parameter signatures after substituting declared class type arguments. For an explicit `@Override` with an external parent, the companion index suggests a declaring type from method names, or the analyzer guesses the first unresolved parent. | `exact-in-file` 1.0, `generic-substitution` 0.9, `companion-index` 0.65, `first-parent-guess` 0.5. Unbounded method type-variable alpha-equivalence and equal normalized generic return types are supported since November 2026; bounded method constraints, full return covariance, and erasure across files remain unproven. |
@@ -903,14 +904,36 @@ put to the gate's real `clause6Check`:
 | `part_of` | notExpressible | **REFUTED** | 15 |
 | `mixes_in` | notExpressible | unrefuted | 0 |
 
-**`decorates` — `produced`, measured zero, ANALYZER GAP.** The grammar carries `annotation`,
-`marker_annotation`, `annotation_argument_list`, `annotation_type_declaration`, and `@Annotation` is
-the canonical decorator syntax in the JVM ecosystem. A Java annotation is a type mention with
-constant arguments (JLS 9.7.1) rather than an applied callable, which is what the 2026-10-23 section
-argues — but that argument is about the ONTOLOGY of one reading, not about whether the grammar can
-express the kind, and the gate asks the grammar question. The kind's contract (`src/ast/types.ts`)
-says only that the edge points at **what the annotation was applied to**; the grammar exposes that
-directly from an annotated declaration. Recorded as a gap, not a language limit.
+**`decorates` — EMITTED as of 2026-12-26 (was `produced`, measured zero, ANALYZER GAP).** The
+grammar carries `annotation`, `marker_annotation`, `annotation_argument_list`,
+`annotation_type_declaration`, and `@Annotation` is the canonical decorator syntax in the JVM
+ecosystem. A Java annotation is a type mention with constant arguments (JLS 9.7.1) rather than an
+applied callable, which is what the 2026-10-23 section argues — but that argument is about the
+ONTOLOGY of one reading, not about whether the grammar can express the kind, and the gate asks the
+grammar question. The kind's contract (`src/ast/types.ts`) says only that the edge points at **what
+the annotation was applied to**; the grammar exposes that directly from an annotated declaration.
+Recorded as a gap, not a language limit.
+
+**2026-12-26 — the gap is CLOSED.** The annotation branch of the walk now emits a `decorates` edge
+beside its `references` edge: source = the DECORATED declaration (class, interface, enum, record,
+annotation type, method, constructor, compact constructor, field, constant, enum constant,
+annotation-type element, module), target = the decorator name as written (no `@` sigil),
+confidence 1.0, line = the annotation's name node, metadata `relationshipType:
+"annotation_application"`, `isDecorator`, `decoratorName`, `decoratedDeclarationKind`. The
+`references` edge (`isAnnotation`/`annotatedKind`) is kept — `references` is the type MENTION,
+`decorates` is the APPLICATION. The direction is the family contract in `src/ast/types.ts` (Kotlin,
+Scala, Swift and C# all emit source = decorated declaration → target = decorator). A TYPE-USE
+annotation (`List<@Nullable String>`) and a parameter annotation have no decorated declaration of
+their own, so they emit the `references` edge only. A decorated parameter or type-use therefore does
+NOT produce a `decorates` edge; this is pinned by
+`validation/m14/fixtures/java/annotation-decorates.expectation.json`. The JDK closed-vocabulary claim
+(`JAVA_LANG_TYPES`) and the imported-name seam (`metadata.importedFrom`) now include `decorates`, so
+an annotation applied from `java.lang` (e.g. `@Override`, `@Deprecated`) is claimed rather than left
+in the GAP.
+
+The clause-6 declaration's `causeRulings.__byKind.decorates` was regenerated from the 2026-12-26 arm
+(62,451 edges; `kind-audit` still reads `prod=13 notExp=1 silent=0` — `renders` and `part_of` stay
+"produced, measured zero" and `decorates` is now the 11th non-zero kind).
 
 **`renders` — `produced`, measured zero, ANALYZER GAP.** The 2026-10-23 section justified this with
 "0 of 143 named types". Against the served vocabulary the refuter finds `template_expression`,
@@ -1408,3 +1431,47 @@ of every mismatch, and reports:
 [Successful CI run 44121807895](https://github.com/backbencher-hq/backbencher-brain/actions/runs/44121807895)
 confirmed the census and its accounting. The M12 gate remains
 `passed:false`; no oracle fact or baseline metric was rewritten.
+
+
+---
+
+## 2026-12-27 — ROUND-2 DEEP REVIEW (unresolved / ambiguous / cross-language)
+
+Numbers below are the WHOLE-POPULATION indexed arm after the round-2 changes (11,152 files, 19
+repos): edges 1,539,757 · resolved **663,228** · ambiguous 166,667 · unresolved **141,585** ·
+residual **308,252** (round-1 end: 1,541,409 / 663,144 / 166,171 / 143,817 / 309,988).
+
+**Relationships.** A cast/instanceof/class-literal over a PRIMITIVE ARRAY (`(long[]) value`,
+`value instanceof byte[]`, `int[].class`) published `references` to the element keyword — a target
+no declaration carries. Refused through `JAVA_PRIMITIVE_KEYWORDS`; 1,648 rows left the unresolved
+set (`int` 543 · `byte` 355 · `char` 210 · `long` 152 · `double` 143 · `float` 137 · `short` 78 ·
+`boolean` 33). `references` unresolved 44,644 → 42,993.
+
+**Receiver typing.** Untyped lambda parameters / uninferable `var` now shadow an enclosing field
+instead of inheriting its owner (one call on a shadowed name got an owner the language does not
+give it). A `return`-evidence owner is attached only when the receiver's DECLARED type (or its
+in-file ancestry) declares the method — `index.methodReturns` is keyed by bare method name across
+the whole file, so `x.make().go()` could take another class's return type. `super.field.m()` and
+`Outer.this.field.m()` get the field's declared type. Record-decomposition pattern components
+(`case Pair(var a, var b)`) are typed from the record declaration.
+
+**Spring / JAX-RS routes.** A RELATIVE method path (`@GetMapping("health")` under
+`@RequestMapping("/api")`) composed without a separator (`/apihealth`); it now composes to
+`/api/health`, agreeing with the cross-language composer.
+
+**Static-receiver overload sets** are arity-decidable: the call's `argumentCount` and the
+declaration's stored `parameters` (varargs marked) narrow an overload set to one candidate, with
+fixed-arity beating varargs (JLS 15.12.2). Exactly one candidate binds; none or several still
+refuse. Gate arms `guard-static-receiver.ts` ARM 11–13 pin it. The gain is store-side (the gate
+models per-file name resolution), so it does not show in the per-file table above.
+
+**Cross-language.** JNI pairs only through the MANGLED export (`Java_com_acme_NativeBridge_compute`),
+never by bare Java name; `java` left `NATIVE_LANGS`. JVM dotted imports are keyed by ONE
+source-root-relative package per file (an import of a non-existent package is no longer certified),
+wildcard package imports and same-package Kotlin/Scala↔Java interop get `import-path`, and the JVM
+HTTP clients (`RestTemplate`/`WebClient`/`OkHttpClient`) enter the candidate query. A Java protobuf
+`X.java` links only with the protoc banner present (filename convention requires it). JAX-RS
+composed routes are limited to the JVM families explicitly.
+
+Round-2 ledgers: `validation/java-lane/review-2026-12-26/JAVA-ROUND2-LEDGER.md`,
+`ROUND2-XLANG.md`.

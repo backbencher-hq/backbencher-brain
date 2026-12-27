@@ -221,6 +221,14 @@ const JAVA_FRAMEWORK_PRIORITY = [
  * and `sealed` are restricted identifiers, not reserved, but they are listed too because a bare target with
  * one of those spellings is a construct, not a name. `_` is a keyword since Java 9.
  */
+/** JAVA PRIMITIVE KEYWORDS (JLS 4.2) — a cast/instanceof/class-literal over a primitive ARRAY
+ *  reduces to its element type, which can be one of these; no declaration can carry such a
+ *  name and no external claim may be written for a keyword. Used by the cast/instanceof/
+ *  class-literal arms (round-2 review 2026-12-26). */
+const JAVA_PRIMITIVE_KEYWORDS: ReadonlySet<string> = new Set([
+  "boolean", "byte", "char", "short", "int", "long", "float", "double", "void",
+])
+
 const JAVA_RESERVED: ReadonlySet<string> = new Set([
   "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const",
   "continue", "default", "do", "double", "else", "enum", "extends", "final", "finally", "float",
@@ -537,6 +545,18 @@ type JavaTypeScope = {
   start: number
   end: number
   members: Map<string, JavaDeclaredMember>
+  /** JAVA-R-A-011 (review 2026-12-26): every declaration of a name in this scope, in
+   *  source order. Two same-named locals in sibling blocks overwrote each other in
+   *  `members` (single slot), so a use in the first block failed `declStart < pos` and
+   *  lost its owner. The resolver scans this list and applies the range test to each. */
+  memberList?: Array<JavaDeclaredMember & { name: string }>
+  /** JAVA-R2-C-001 (round-2 review, 2026-12-27): names this method/lambda scope BINDS whose
+   *  type the file does not state — an untyped lambda parameter (JLS 15.27.1) and a `var`
+   *  whose initializer has no inferable type (JLS 14.4). They still SHADOW an enclosing
+   *  field of the same name (JLS 6.4.1); without this set the field's type was attached to
+   *  the lambda/local receiver, a WRONG owner (the store withdraws the name binding and
+   *  binds the field's class member). name -> declaration start index. */
+  shadowedNames?: Map<string, number>
   /** The type's own declared name. Absent for an anonymous class body — an anonymous
    *  class is not a project declaration, so it can never be a resolvable owner. */
   name?: string
@@ -1477,8 +1497,21 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
               // Assigns to the method-scoped fullRoute declared above — redeclaring
               // here shadowed it and left apiContractPath permanently "".
               fullRoute = ""
-              for (let i = 0; i < basePath.length + methodRoute.length; i++) {
-                const ch = i < basePath.length ? basePath[i] : methodRoute[i - basePath.length]
+              // JAVA-R2-C-001 (round-2 review 2026-12-27): a RELATIVE method path written
+              // without a leading slash (`@GetMapping("health")` under `@RequestMapping("/api")`)
+              // was concatenated verbatim into `/apihealth`. Spring treats a mapping value as a
+              // path RELATIVE to the class prefix, so the separator must be inserted — the
+              // cross-language composer already did this (`deriveSpringRoutesInText`) and the
+              // analyzer's own `api_contract_path` disagreed with it for the same source.
+              const composedParts: string[] = []
+              if (basePath.length > 0) composedParts.push(basePath)
+              if (methodRoute.length > 0) {
+                if (basePath.length > 0 && !methodRoute.startsWith("/")) composedParts.push("/" + methodRoute)
+                else composedParts.push(methodRoute)
+              }
+              const joinedRoute = composedParts.join("")
+              for (let i = 0; i < joinedRoute.length; i++) {
+                const ch = joinedRoute[i]
                 if (ch === "/" && fullRoute.length > 0 && fullRoute[fullRoute.length - 1] === "/") continue
                 fullRoute += ch
               }
@@ -1540,7 +1573,12 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
 
           const methodTypeParameters = this.getJavaGenericParameters(node)
           const unboundedMethodTypeParameters = this.hasOnlyUnboundedJavaTypeParameters(node)
-          const isAnnotatedOverride = annotations.indexOf("@Override") !== -1
+          // JAVA-R-A-008 (review 2026-12-26): a fully-qualified `@java.lang.Override` is the
+          // same explicit override declaration; the exact-string test missed it because
+          // `getJavaAnnotations` stores the written text (`@java.lang.Override`).
+          const isAnnotatedOverride = annotations.some(
+            (a) => a === "@Override" || a === "@java.lang.Override" || a.endsWith(".Override"),
+          )
           // JLS 8.4.8: @Override is a compile-time CHECK, not a requirement —
           // an un-annotated instance method whose signature matches an
           // accessible ancestor method still overrides it. Annotation-heavy
@@ -2144,8 +2182,18 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
           // the question this lane is here to answer.
           this.findChildByType(node, "array_type")
         if (typeNode) {
+          // JAVA-R2-001 (round-2 review 2026-12-26): a cast/instanceof/class-literal over a
+          // PRIMITIVE ARRAY (`(long[]) value`, `value instanceof byte[]`, `int[].class`)
+          // reduces to its ELEMENT type — which may be a primitive KEYWORD. `extractJavaTypeBaseName`
+          // returns the element's text for `array_type`, so the edge named `long`, a spelling
+          // no declaration can carry and the analyzer never claimed external (measured: 1,648
+          // unresolved rows across the corpus, `int` 543 · `byte` 355 · `char` 210 · `long` 152
+          // · `double` 143 · `float` 137 · `short` 78 · `boolean` 33). The scalar cast sites
+          // already refuse primitives through `javaDeclaredTypeBaseName` (which returns null for
+          // integral/floating/boolean/void nodes); the array form needs the same refusal.
+          // `array_creation_expression` handles the same rule by inverting the type test.
           const typeName = typeNode.type === "type_identifier" ? typeNode.text : this.extractJavaTypeBaseName(typeNode)
-          if (typeName && typeName !== "var") {
+          if (typeName && typeName !== "var" && !JAVA_PRIMITIVE_KEYWORDS.has(typeName)) {
             // JD-J12 (M60 java deep review, 2026-09-27) recorded why this edge
             // publishes the ELEMENT type and the BASE of a generic:
             //   (List<String>)      generic_type -> List        (arguments dropped)
@@ -2483,6 +2531,48 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
               },
             })
           }
+          // JAVA DECORATES — the clause-6 kind the lane's own declaration records as a REAL
+          // GAP, not a ruling (`validation/m14/instruments/java/incoming-declaration.json`,
+          // `causeRulings.__byKind.decorates.expressibility`: "MEASURED ZERO AND THIS IS A
+          // DEFECT, NOT A RULING"). The reference edge above stays: `references` is the type
+          // MENTION, `decorates` is the APPLICATION, and the family's decorates contract is
+          // source = the DECORATED declaration, target = the decorator name
+          // (`src/ast/types.ts` Decorates; Kotlin/Scala/Swift/C# emit the same direction).
+          //
+          // ONLY ANNOTATIONS THAT DECORATE A NAMED DECLARATION. A type-use annotation
+          // (`List<@Nullable String>`) or a parameter annotation has no decorated declaration
+          // of its own in Java; the reference edge above attributes it to the carrying
+          // declaration, and a `decorates` edge there would claim the annotation is applied to
+          // that method/type rather than to a TYPE OCCURRENCE. So the edge is emitted only
+          // when the annotation's OWN annotated declaration node is one of the named
+          // declaration kinds (class/interface/enum/record/annotation-type/method/ctor/field/
+          // enum-constant/compact-ctor/annotation-type-element/module).
+          const annotDecl = this.javaAnnotatedDeclarationNode(node)
+          const NAMED_DECLARED = new Set([
+            "class_declaration", "interface_declaration", "enum_declaration", "record_declaration",
+            "annotation_type_declaration", "method_declaration", "constructor_declaration",
+            "compact_constructor_declaration", "field_declaration", "constant_declaration",
+            "enum_constant", "annotation_type_element_declaration", "module_declaration",
+          ])
+          if (annotDecl && NAMED_DECLARED.has(annotDecl.type)) {
+            for (let annotationIdx = 0; annotationIdx < annotationSources.length; annotationIdx++) {
+              const annotationSource = annotationSources[annotationIdx]
+              relationships.push({
+                source: annotationSource.name,
+                target: annotationNameNode.text,
+                type: ASTEngine.RelationshipType.Decorates,
+                confidence: 1.0,
+                line_number: annotationNameNode.startPosition.row + 1,
+                metadata: {
+                  relationshipType: "annotation_application",
+                  isDecorator: true,
+                  decoratorName: annotationNameNode.text,
+                  decoratedDeclarationKind: annotDecl.type,
+                  evidenceClass: "structural",
+                },
+              })
+            }
+          }
         }
       }
 
@@ -2570,10 +2660,29 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
         stack.push({ node, parentContext: newContext, isExit: true })
       }
 
+      // JAVA-R-A-005 (review 2026-12-26): an anonymous `new Foo(args) { ... }` pushes the
+      // anonymous scope at the object_creation node. Its ARGUMENT LIST is evaluated in the
+      // ENCLOSING declaration (JLS 15.9.5), so children other than the class body keep the
+      // PREVIOUS context; only the class body gets the anonymous scope.
+      let anonBodyChild: Node | null = null
+      if (
+        type === "object_creation_expression" &&
+        newContext !== parentContext &&
+        newContext &&
+        newContext.name.startsWith("anonymous_")
+      ) {
+        anonBodyChild = this.findChildByType(node, "class_body")
+      }
       for (let i = node.namedChildCount - 1; i >= 0; i--) {
         const child = node.namedChild(i)
         if (child) {
-          stack.push({ node: child, parentContext: newContext })
+          // identity compare by span: wrapper Nodes are not guaranteed to be ===
+          const isAnonBody =
+            anonBodyChild !== null &&
+            child.startIndex === anonBodyChild.startIndex &&
+            child.endIndex === anonBodyChild.endIndex
+          const childContext = anonBodyChild && !isAnonBody ? parentContext : newContext
+          stack.push({ node: child, parentContext: childContext })
         }
       }
     }
@@ -3190,6 +3299,9 @@ currentPackage,
     }
     for (let taskIdx = 0; taskIdx < tasks.length; taskIdx++) { const task = tasks[taskIdx]
       let targetFqn: string | null = null
+      // JAVA-R-A-007: the JDK declaring type for an implicit superclass override
+      // (java.lang.Record / java.lang.Enum / java.lang.Object).
+      let implicitDeclaringTypeForRow: string | null = null
       // Confidence reflects EVIDENCE TIER, and it is consumed downstream
       // (patterns.ts filters relationships at >= 0.7): pass 1 is an exact
       // in-file signature match, pass 2 uses project-level companion
@@ -3322,8 +3434,22 @@ currentPackage,
       if (!targetFqn) {
         const ownerSymbol = symbolMap.get(task.ownerFqn)
         const memberSymbol = symbolMap.get(task.fqn)
-        if (ownerSymbol?.metadata?.nodeType === "class_declaration" &&
-            ownerSymbol.metadata.javaHasExplicitSuperclass === false &&
+        // JAVA-R-A-007 (review 2026-12-26): a RECORD implicitly extends java.lang.Record
+        // (JLS 8.10) whose abstract equals/hashCode/toString the record's explicit methods
+        // override; an ENUM implicitly extends java.lang.Enum (JLS 8.9), whose toString is
+        // the overridable one (equals/hashCode are final there). The guard used to accept
+        // only `class_declaration`, so neither construct got its implicit override edge.
+        const implicitOwnerKind = ownerSymbol?.metadata?.nodeType
+        const implicitDeclaringType =
+          implicitOwnerKind === "record_declaration" ? "java.lang.Record"
+          : implicitOwnerKind === "enum_declaration" ? "java.lang.Enum"
+          : "java.lang.Object"
+        const implicitEligible =
+          implicitOwnerKind === "class_declaration" ||
+          implicitOwnerKind === "record_declaration" ||
+          (implicitOwnerKind === "enum_declaration" && task.methodName === "toString")
+        if (implicitEligible &&
+            ownerSymbol?.metadata?.javaHasExplicitSuperclass === false &&
             memberSymbol?.visibility === "public" && !memberSymbol.isStatic) {
           const isToString =
             task.methodName === "toString" && task.signature === "()" &&
@@ -3336,7 +3462,8 @@ currentPackage,
               (task.signature === "(Object)" && !singleTypeImports.has("Object") && !symbolMap.has("Object"))) &&
             task.returnType === "boolean"
           if (isToString || isHashCode || isEquals) {
-            targetFqn = `java.lang.Object.${task.methodName}${task.signature}`
+            targetFqn = `${implicitDeclaringType}.${task.methodName}${task.signature}`
+            implicitDeclaringTypeForRow = implicitDeclaringType
             confidence = 1.0
             reasonCode = "implicit-java-lang-object"
           }
@@ -3401,7 +3528,7 @@ currentPackage,
         // localEdgeLabel intentionally discards package segments for graph
         // source/target compatibility; the metadata owner must not.
         const declaringType = reasonCode === "implicit-java-lang-object"
-          ? "java.lang.Object"
+          ? (implicitDeclaringTypeForRow ?? "java.lang.Object")
           : localQualified.lastIndexOf(".") > 0
             ? localQualified.slice(0, localQualified.lastIndexOf("."))
             : ""
@@ -4118,7 +4245,7 @@ currentPackage,
       md.module = path
     }
     // 2) THE CLAIM on the use edges — the target must BE the bound name, in a TYPE position.
-    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements"])
+    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements", "decorates"])
     for (const r of relationships) {
       const label = String(r.type ?? "")
       if (!TYPE_LABELS.has(label)) continue
@@ -4258,7 +4385,7 @@ currentPackage,
     // marker uses (a local declaration wins over an import).
     const declared = new Set<string>()
     for (const s of symbols) if (s && s.name) declared.add(s.name)
-    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements"])
+    const TYPE_LABELS = new Set(["references", "instantiates", "extends", "implements", "decorates"])
     const MEMBER_LABELS = new Set(["calls", "uses"])
     for (const r of relationships) {
       const label = String(r.type ?? "")
@@ -4398,7 +4525,19 @@ currentPackage,
 
       if (node.type === "field_access") {
         const parts = node.text.split(".")
-        if (parts.length >= 2) {
+        // JAVA-R-A-010 (review 2026-12-26): `Outer.this` (JLS 15.8.4) is a QUALIFIED this,
+        // not a member read; the keyword must never be a relationship target.
+        const qualifiedThis = parts.length >= 2 && parts[parts.length - 1] === "this"
+        // JAVA-R-A-009 (review 2026-12-26, narrowed): a chain rooted at a RESERVED PLATFORM
+        // package root (`java.util.List`, `javax.sql...`) has PACKAGE segments as intermediates
+        // — segments no declaration can carry. The pure-field-chain fixture pins all-segments
+        // fidelity for ordinary chains (`config.server.host`), so only platform-rooted chains
+        // drop their intermediate segments; the member leaf is still emitted.
+        const PLATFORM_ROOT = parts.length >= 2 && (parts[0] === "java" || parts[0] === "javax" || parts[0] === "jdk" || parts[0] === "sun" || parts[0] === "com" && parts[1] === "sun")
+        const intermediateOfPlatformChain = PLATFORM_ROOT &&
+          node.parent?.type === "field_access" &&
+          node.parent.childForFieldName("object")?.startIndex === node.startIndex
+        if (parts.length >= 2 && !qualifiedThis && !intermediateOfPlatformChain) {
           const first = parts[0]
           const readOwner = method ?? owner
           // M49 W15 #814 (owner rule: converge on METHOD source). JAD2 sourced
@@ -4553,6 +4692,18 @@ currentPackage,
             const lhs = parent.childForFieldName("left") ?? parent.namedChild(0)
             isWrite = !!lhs && lhs.startIndex === node.startIndex
           }
+          // JAVA-R2-C-002 (round-2 review, 2026-12-27): a RECORD PATTERN's type is the first
+          // child of `record_pattern` (`o instanceof Point(int x)`), and the grammar names it
+          // with an `identifier` node. The bare-read block treated it as a read of an
+          // enclosing member of the same name, fabricating `uses -> Point` (measured in the
+          // arm: `LightGrid.onPaint -> RedrawCell`, owner absent, kind noMember). A pattern
+          // type is a TYPE reference (emitted separately as `references record_pattern`), never
+          // a member read. `instanceof Point p` uses type_identifier, so only the record form
+          // needs this.
+          const recordPatternType =
+            parent?.type === "record_pattern" &&
+            parent.namedChild(0)?.type === "identifier" &&
+            parent.namedChild(0)?.startIndex === node.startIndex
           const isDeclaredMember = !!owner && (membersByOwner.get(owner)?.has(txt) ?? false)
           // METHOD source, not type source. M49 W15 #814 is an OWNER RULING, not a
           // preference: the family (java/javascript/swift, with python/dart/cpp already
@@ -4578,6 +4729,7 @@ currentPackage,
             !annotationName &&
             !declName &&
             !isWrite &&
+            !recordPatternType &&
             !locals.has(txt) &&
             isDeclaredMember &&
             readSource &&
@@ -5120,6 +5272,11 @@ currentPackage,
               type: lambdaType, evidence: "param",
               declStart: p.startIndex, scopeStart: lambdaScope.start, scopeEnd: lambdaScope.end,
             })
+          } else if (nameNode) {
+            // JAVA-R2-C-001: an UNTYPED lambda parameter declares no type, so no owner can be
+            // attached — but it still shadows an enclosing field of the same name.
+            if (!lambdaScope.shadowedNames) lambdaScope.shadowedNames = new Map()
+            lambdaScope.shadowedNames.set(nameNode.text, p.startIndex)
           }
         }
         index.methodScopes.push(lambdaScope)
@@ -5128,6 +5285,85 @@ currentPackage,
       if (t === "local_variable_declaration" && methodScope) {
         const scopeNode = block ?? (n.parent ?? n)
         this.addJavaDeclaredMembers(n, "local", methodScope, scopeNode, index)
+      }
+      // JAVA-R-A-006 (review 2026-12-26): PATTERN VARIABLES bind a name to a type the file
+      // writes — `instanceof Box b` and `case B b ->`. The pre-pass recorded params/locals/
+      // catch/for/resource/lambda/var only, so a call on the variable had no owner. Flow
+      // scoping is approximated by the enclosing block / switch rule (a superset), and the
+      // range test + newest-first scan below keep a nearer local winning.
+      if (methodScope && t === "instanceof_expression") {
+        const rightType = n.childForFieldName("right") || this.findChildByType(n, "type_identifier")
+        const patName = n.childForFieldName("name")
+        const patType = this.javaDeclaredTypeBaseName(rightType)
+        if (patName && patType) {
+          let scopeNode: Node = n
+          let climb: Node | null = n.parent
+          let guard = 0
+          while (climb && guard++ < 32) {
+            if (climb.type === "block" || climb.type === "if_statement" || climb.type === "switch_rule" || climb.type === "switch_block") { scopeNode = climb; break }
+            climb = climb.parent
+          }
+          const binding: JavaDeclaredMember & { name: string } = {
+            type: patType, evidence: "local", declStart: n.startIndex,
+            scopeStart: scopeNode.startIndex, scopeEnd: scopeNode.endIndex, name: patName.text,
+          }
+          const list = methodScope.memberList ?? (methodScope.memberList = [])
+          list.push(binding)
+          if (!methodScope.members.has(patName.text)) methodScope.members.set(patName.text, binding)
+        }
+      }
+      if (methodScope && t === "type_pattern") {
+        const typeNode = this.findChildByType(n, "type_identifier") || this.findChildByType(n, "generic_type") || this.findChildByType(n, "scoped_type_identifier")
+        const patName = this.findChildByType(n, "identifier")
+        const patType = this.javaDeclaredTypeBaseName(typeNode)
+        if (patName && patType && typeNode !== patName) {
+          let scopeNode: Node = n
+          let climb: Node | null = n.parent
+          let guard = 0
+          while (climb && guard++ < 32) {
+            if (climb.type === "switch_rule" || climb.type === "switch_block") { scopeNode = climb; break }
+            climb = climb.parent
+          }
+          const binding: JavaDeclaredMember & { name: string } = {
+            type: patType, evidence: "local", declStart: n.startIndex,
+            scopeStart: scopeNode.startIndex, scopeEnd: scopeNode.endIndex, name: patName.text,
+          }
+          const list = methodScope.memberList ?? (methodScope.memberList = [])
+          list.push(binding)
+          if (!methodScope.members.has(patName.text)) methodScope.members.set(patName.text, binding)
+        }
+      }
+      if (methodScope && t === "record_pattern_component") {
+        // JAVA-R2-C-004 (round-2 review, 2026-12-27): a RECORD-DECOMPOSITION pattern binds a
+        // typed variable per component (`o instanceof Pair(Widget w, int n)` — JLS 14.30.2).
+        // The `type_pattern` arm above covers `case B b` and `instanceof B b` (which the grammar
+        // spells type_pattern), but a record pattern's component is a `record_pattern_component`
+        // with a type child and an identifier child and NO fields — so the component variables
+        // were never recorded in the receiver index and calls on them lost their owner
+        // (probe Pair(Widget w, ...): `w.paint()` had no owner). Scope follows the
+        // enclosing pattern: a switch rule's block or an `instanceof` condition's block.
+        const typeNode =
+          this.findChildByType(n, "type_identifier") ||
+          this.findChildByType(n, "generic_type") ||
+          this.findChildByType(n, "scoped_type_identifier")
+        const patName = this.findChildByType(n, "identifier")
+        const patType = this.javaDeclaredTypeBaseName(typeNode)
+        if (patName && patType && typeNode !== patName) {
+          let scopeNode: Node = n
+          let climb: Node | null = n.parent
+          let guard = 0
+          while (climb && guard++ < 32) {
+            if (climb.type === "block" || climb.type === "if_statement" || climb.type === "switch_rule" || climb.type === "switch_block") { scopeNode = climb; break }
+            climb = climb.parent
+          }
+          const binding: JavaDeclaredMember & { name: string } = {
+            type: patType, evidence: "local", declStart: n.startIndex,
+            scopeStart: scopeNode.startIndex, scopeEnd: scopeNode.endIndex, name: patName.text,
+          }
+          const list = methodScope.memberList ?? (methodScope.memberList = [])
+          list.push(binding)
+          if (!methodScope.members.has(patName.text)) methodScope.members.set(patName.text, binding)
+        }
       }
       if (methodScope && t === "catch_formal_parameter") {
         // JLS 14.20: the caught variable is DECLARED with a type (a union type is
@@ -5247,18 +5483,28 @@ currentPackage,
       if (isVarForm) {
         if (!index) continue
         const inferred = this.javaInferVarInitializerType(declarator, index)
-        if (!inferred) continue
+        if (!inferred) {
+          // JAVA-R2-C-001: a `var` whose initializer states no type (a library call, a
+          // lambda, an array) records no owner, but its name still shadows an enclosing
+          // field for the rest of the block (JLS 6.4.1).
+          if (!scope.shadowedNames) scope.shadowedNames = new Map()
+          scope.shadowedNames.set(nameNode.text, declarator.startIndex)
+          continue
+        }
         memberType = inferred
         memberEvidence = "initializer"
       }
       if (!memberType) continue
-      scope.members.set(nameNode.text, {
+      const binding: JavaDeclaredMember = {
         type: memberType, evidence: memberEvidence,
         declStart: declarator.startIndex,
         scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
         scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
         ...(arrayElement !== null ? { isArray: true } : {}),
-      })
+      }
+      scope.members.set(nameNode.text, binding)
+      if (!scope.memberList) scope.memberList = []
+      scope.memberList.push({ ...binding, name: nameNode.text })
     }
   }
 
@@ -5317,19 +5563,6 @@ currentPackage,
     return base
   }
 
-  /** The innermost scope of `scopes` whose range contains `pos` (innermost = the one
-   *  that starts latest; equal starts keep the first seen, which is deterministic
-   *  over one tree). */
-  private javaInnermostScope(scopes: JavaTypeScope[], pos: number): JavaTypeScope | null {
-    let best: JavaTypeScope | null = null
-    for (const scope of scopes) {
-      if (scope.start <= pos && pos <= scope.end) {
-        if (!best || scope.start >= best.start) best = scope
-      }
-    }
-    return best
-  }
-
   /** The base names a type declaration writes in its heritage clauses (JLS 8.1.4/8.1.5,
    *  9.1.3, 8.10.3): superclass first, then the interface list. Used ONLY by the depth
    *  campaign's `super` receiver class — ancestry is otherwise never inferred. */
@@ -5357,8 +5590,28 @@ currentPackage,
     }
     coveringMethods.sort((a, b) => b.start - a.start)
     for (const methodScope of coveringMethods) {
+      // JAVA-R-A-011 (review 2026-12-26): scan the per-name declaration LIST (sibling-block
+      // locals + pattern variables) newest-first so an innermost shadowing local wins. A
+      // PARAMETER lives in `members` and not in `memberList`, so the fallback below keeps
+      // every param/local pair the single-slot map resolved before.
+      let matchedListName = false
+      if (methodScope.memberList) {
+        for (let i = methodScope.memberList.length - 1; i >= 0; i--) {
+          const hit = methodScope.memberList[i]
+          if (hit.name !== name) continue
+          matchedListName = true
+          if (hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
+        }
+      }
+      if (matchedListName) continue
       const hit = methodScope.members.get(name)
       if (hit && hit.declStart < pos && hit.scopeStart <= pos && pos <= hit.scopeEnd) return hit
+      // JAVA-R2-C-001: an untyped `var` / lambda parameter in this scope still SHADOWS an
+      // enclosing field; return a typeless binding so the field's type is NOT attached.
+      const shadowDecl = methodScope.shadowedNames?.get(name)
+      if (shadowDecl !== undefined && shadowDecl < pos) {
+        return { type: "", evidence: "local", declStart: shadowDecl, scopeStart: methodScope.start, scopeEnd: methodScope.end }
+      }
     }
     const coveringTypes: JavaTypeScope[] = []
     for (const scope of index.typeScopes) {
@@ -5617,6 +5870,14 @@ currentPackage,
     const targetNode = callNode.childForFieldName("name") ?? callNode.childForFieldName("field")
     const targetName = targetNode ? targetNode.text : ""
     if (fieldLocal) {
+      // JAVA-R-A-004 (review 2026-12-26): a DOTTED owner (`Outer.Helper`, `java.util.List`)
+      // is not a simple declaration name, and the owner channel's candidate map is keyed by
+      // simple names (`member-owner-resolution.ts` `byName`). Such an owner can never resolve
+      // — the channel declines and production holds the row NULL, whereas the bare-name path
+      // (no owner) could still bind it. Drop the owner so the row keeps its name resolution.
+      // The pinned fixture contract (receiver-owner-type) requires the WRITTEN SIMPLE NAME
+      // for `List`/`Object` receivers, so bare library owners are deliberately kept.
+      if (fieldLocal.type.indexOf(".") !== -1) return null
       // The `initializer` class is subject to the same guards as the new identity classes:
       // a `var` whose inferred type is a library type must not attach an owner (it would
       // withdraw the name binding and decline).
@@ -5637,6 +5898,24 @@ currentPackage,
     }
     if (!objectNode) {
       // 1) IMPLICIT `this`.
+      // JAVA-R-A-002 (review 2026-12-26): inside an ANONYMOUS class body, an unqualified call
+      // names the anonymous type's own member when that body declares (or inherits) it —
+      // JLS 15.12.1: `this` is the innermost enclosing class, which is the anonymous one.
+      // `javaEnclosingTypeScope` skips unnamed scopes, so the check is made here. The anon
+      // type has no published declaration name, so its owner is the synthetic
+      // `anonymous_<Super>` the walk publishes (the symbol the row's source already uses).
+      let anonScope: JavaTypeScope | null = null
+      for (const scope of index.typeScopes) {
+        if (!(scope.start <= pos && pos <= scope.end)) continue
+        if (scope.name !== undefined) continue
+        if (!anonScope || scope.start >= anonScope.start) anonScope = scope
+      }
+      if (anonScope && (anonScope.methodNames?.has(targetName) === true || anonScope.memberNames?.has(targetName) === true)) {
+        // The member belongs to the anonymous type, which is not a published project
+        // declaration (so no owner can resolve). Claiming the ENCLOSING named type instead
+        // would be a wrong owner — return no owner so the row keeps its name binding.
+        return null
+      }
       if (!enclosing?.name) return null
       if (index.staticImportLeaves.has(targetName) || index.hasStaticOnDemand) return null
       return emit(enclosing.name, "this")
@@ -5648,9 +5927,20 @@ currentPackage,
       return emit(enclosing.name, "this")
     }
     // 3) `super.m()`.
+    // JAVA-R-A-001 (review 2026-12-26): `super` denotes the IMMEDIATELY ENCLOSING class's
+    // superclass. Inside an anonymous class body that is the anonymous type's own superclass
+    // (`new Base() { ... super.go() }` -> Base), NOT the enclosing named class's parent. The
+    // anonymous scope has no name, so `javaEnclosingTypeScope` never selected it; the innermost
+    // type scope that carries parents is read here instead.
     if (ot === "super") {
-      if (!enclosing?.name) return null
-      for (const parent of enclosing.parents ?? []) {
+      let innermost: JavaTypeScope | null = null
+      for (const scope of index.typeScopes) {
+        if (!(scope.start <= pos && pos <= scope.end)) continue
+        if (!innermost || scope.start >= innermost.start) innermost = scope
+      }
+      const superScope = innermost?.parents && innermost.parents.length > 0 ? innermost : enclosing
+      if (!superScope) return null
+      for (const parent of superScope.parents ?? []) {
         const hit = emit(parent, "super")
         if (hit) return hit
       }
@@ -5698,6 +5988,48 @@ currentPackage,
     }
     if (ot === "field_access") {
       const parts = objectNode.text.split(".")
+      // JAVA-R-A-019 (review 2026-12-26): `super.field.m()` and `Outer.this.field.m()` —
+      // a field reached through a QUALIFIED receiver. The field's declared type is written in
+      // an enclosing class (super's parent or the named outer type) and the IM field/read is
+      // known from the pre-pass. Emit the field's type as the owner with `field` evidence.
+      // Only when the field is DECLARED in an in-file ancestor/outer type (the same rule the
+      // inherited-field refusal uses: an inherited field this file cannot see is NO owner).
+      const isSuperField = parts.length === 2 && parts[0] === "super"
+      const isOuterThisField = parts.length === 3 && parts[1] === "this"
+      if (isSuperField || isOuterThisField) {
+        const fieldName = parts[parts.length - 1]!
+        const ownerTypeName = isSuperField ? null : parts[0]!
+        const candidates: JavaTypeScope[] = []
+        for (const scope of index.typeScopes) {
+          if (!(scope.start <= pos && pos <= scope.end)) continue
+          candidates.push(scope)
+        }
+        candidates.sort((a, b) => a.start - b.start)
+        let hitType: string | null = null
+        if (isSuperField) {
+          // walk up the enclosing type's own parents; the first parent declaring the field wins
+          const enclosingScope = this.javaEnclosingTypeScope(index, pos)
+          const walk = (parent: string, depth: number): boolean => {
+            if (depth > 8) return false
+            const ps = index.typeScopesByName.get(parent)
+            const hit = ps?.members.get(fieldName)
+            if (hit) { hitType = hit.type; return true }
+            for (const up of ps?.parents ?? []) if (walk(up, depth + 1)) return true
+            return false
+          }
+          for (const parent of enclosingScope?.parents ?? []) if (walk(parent, 0)) break
+        } else {
+          // the named outer type must be an enclosing type in this file; its field's type wins
+          const outer = candidates.find((sc) => sc.name === ownerTypeName)
+          const hit = outer?.members.get(fieldName)
+          if (hit) hitType = hit.type
+        }
+        if (hitType && hitType.indexOf(".") === -1) {
+          const emitted = emit(hitType, "field")
+          if (emitted) return emitted
+        }
+        return null
+      }
       if (parts.length === 2 && index.typeKindsByName.get(parts[0]) === "enum_declaration") {
         // The call target must be a member of the enum TYPE; the constant's own type is
         // the enum, which is what `emit`'s chain check verifies for the enum.
@@ -5732,7 +6064,9 @@ currentPackage,
       const binding = this.javaResolveIdentifierBinding(objectNode.text, pos, index)
       // An ARRAY binding is not an instance of a class: its element type belongs to
       // `xs[i]`, which the element class handles, never to a call on `xs` itself.
-      if (binding && !binding.isArray) return { type: binding.type, evidence: binding.evidence }
+      // JAVA-R2-C-001: a typeless binding (an untyped `var` / lambda parameter that shadows
+      // an enclosing field) carries no type, so no owner can be attached.
+      if (binding && binding.type.length > 0 && !binding.isArray) return { type: binding.type, evidence: binding.evidence }
       // A receiver name that is a TYPE is a static call; its owner is already the
       // written receiver, so there is nothing to add (the 2026-10-18 contract).
       return null
@@ -5742,8 +6076,15 @@ currentPackage,
       const parts = objectNode.text.split(".")
       if (parts.length === 2 && parts[0] === "this") {
         const name = parts[1]
+        // JAVA-R-A-003 (review 2026-12-26): the innermost enclosing type's field wins (JLS
+        // 6.5.6.1 — a field declared in the inner class shadows the outer one). The loop used
+        // to take the FIRST covering scope in index order, which is the outermost class.
+        const covering: JavaTypeScope[] = []
         for (const scope of index.typeScopes) {
-          if (!(scope.start <= pos && pos <= scope.end)) continue
+          if (scope.start <= pos && pos <= scope.end) covering.push(scope)
+        }
+        covering.sort((a, b) => b.start - a.start)
+        for (const scope of covering) {
           const hit = scope.members.get(name)
           if (hit) return { type: hit.type, evidence: "field" }
         }
@@ -5758,6 +6099,13 @@ currentPackage,
       // A locally declared method's return type is stronger evidence than a
       // conventional builtin spelling (for example a user method toString()).
       if (this.isJavaBuiltin(name) && !index.methodReturns.has(name)) return null
+      // JAVA-R2-C-003 (round-2 review, 2026-12-27): the return type of `m()` is evidence ONLY
+      // when the RECEIVER's declared type is the type that declares `m`. `index.methodReturns`
+      // is keyed by bare method name across the whole FILE, so `e.make().go()` where `e` is an
+      // unrelated type (or a library/parameter with no in-file declaration) inherited the
+      // return type of some OTHER class's `make` and attached `<that class's return>.go`
+      // (probe `Ret4`: owner X on External.make().go()). Gate on the receiver type.
+      if (!this.javaReceiverDeclaresMethod(objectNode, name, index)) return null
       const returns = index.methodReturns.get(name)
       // ONE distinct declared return type or nothing: an overload set with
       // differing return types is not resolvable from the name alone.
@@ -5769,6 +6117,72 @@ currentPackage,
     }
 
     return null
+  }
+
+  /**
+   * JAVA-R2-C-003: does the declared type of `call`'s receiver declare `methodName` (or inherit
+   * it in-file)? A method-invocation CHAIN's return type is only evidence for the class that
+   * actually receives the call. Returns false — refuse the `return` owner — when the receiver's
+   * declared type cannot be established from this file (JLS 6.5.5: a name resolves through the
+   * receiver's own type, never through some other class that happens to share the method name).
+   */
+  private javaReceiverDeclaresMethod(call: Node, methodName: string, index: JavaReceiverTypeIndex): boolean {
+    const objectNode = call.childForFieldName("object")
+    const pos = call.startIndex
+    const declares = (typeName: string | null): boolean => {
+      if (!typeName) return false
+      const scope = index.typeScopesByName.get(typeName)
+      if (scope?.methodNames?.has(methodName) === true) return true
+      const walk = (name: string, depth: number): boolean => {
+        if (depth > 8) return false
+        for (const parent of index.typeScopesByName.get(name)?.parents ?? []) {
+          if (index.typeScopesByName.get(parent)?.methodNames?.has(methodName) === true) return true
+          if (walk(parent, depth + 1)) return true
+        }
+        return false
+      }
+      return walk(typeName, 0)
+    }
+    if (!objectNode) {
+      // implicit this: the enclosing type must declare the method
+      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
+    }
+    if (objectNode.type === "this") {
+      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
+    }
+    if (objectNode.type === "identifier") {
+      const binding = this.javaResolveIdentifierBinding(objectNode.text, pos, index)
+      if (binding && binding.type.length > 0 && !binding.isArray) return declares(binding.type)
+      // a static call `Type.method()` — the receiver name is the type itself
+      if (index.typeScopesByName.has(objectNode.text)) return declares(objectNode.text)
+      return false
+    }
+    if (objectNode.type === "field_access") {
+      const parts = objectNode.text.split(".")
+      if (parts.length === 2 && parts[0] === "this") {
+        const fieldName = parts[1]
+        const covering: JavaTypeScope[] = []
+        for (const scope of index.typeScopes) {
+          if (scope.start <= pos && pos <= scope.end) covering.push(scope)
+        }
+        covering.sort((a, b) => b.start - a.start)
+        for (const scope of covering) {
+          const hit = scope.members.get(fieldName)
+          if (hit) return declares(hit.type)
+        }
+      }
+      return false
+    }
+    if (objectNode.type === "method_invocation") {
+      // `x.mk().go()` — the receiver is `x.mk()`. Its type is the return of a method of `x`'s
+      // declared type, so x's type must be stated and must declare the inner method.
+      const innerName = objectNode.childForFieldName("name")?.text ?? ""
+      if (!innerName) return false
+      return this.javaReceiverDeclaresMethod(objectNode, innerName, index)
+    }
+    // anything else (a cast, an array element, an object creation) is refused: its type is
+    // not evidence the declared receiver states.
+    return false
   }
 
   /**
@@ -6109,7 +6523,7 @@ currentPackage,
               break
             }
           }
-          parameters.push({ name: nameNode.text, type: (spreadType || "unknown") + "[]", isOptional: false })
+          parameters.push({ name: nameNode.text, type: (spreadType || "unknown") + "[]", isOptional: false, variadic: true })
         }
       } else if (param && param.type === "ERROR") {
         // ERROR-node recovery: tree-sitter exposes no structure for malformed
@@ -6406,7 +6820,10 @@ currentPackage,
       // verified against the carried list — it does NOT select a declaration, so it cannot move
       // `arbitraryTwin` or `resolved`; measured whole-repo before/after confirms both.
       // references, extends, implements and instantiates only: the heritage/construction surface.
-      const CLAIMED_KINDS = new Set(["references", "extends", "implements", "instantiates"])
+      // JAVA DECORATES: the annotation APPLICATION is the same platform name the `references`
+      // edge beside it already claims; include the kind so a JDK annotation decorates row
+      // resolves through the same closed-vocabulary claim instead of landing in the GAP.
+      const CLAIMED_KINDS = new Set(["references", "extends", "implements", "instantiates", "decorates"])
       if (JAVA_LANG_TYPES.has(target) && !importedFromJvm.has(target)
           && CLAIMED_KINDS.has(String(r?.type ?? ""))) {
         md.languageNamespace = [target]

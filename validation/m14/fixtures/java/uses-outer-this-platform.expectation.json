@@ -1,0 +1,54 @@
+{
+  "fixtureId": "java/uses-outer-this-platform",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 15.8.4 Outer.this is a qualified this-expression, not a member access; a package-qualified type name is not a read of its package segments). The expectation spells the fixed emission from the probe: only uses platform -> List remains. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-009 and JAVA-R-A-010: `Outer.this.m()` emits no `uses -> this`, and the package-qualified chain `java.util.List.of(\"a\")` emits `uses -> List` but no `uses -> util` and no `uses -> lang`. The old analyzer treated the field_access chain's package segments as read targets and the `this` keyword as a use target; both wrong shapes are forbidden.",
+  "expectSymbols": [
+    { "name": "Outer", "kind": "class" },
+    { "name": "run", "kind": "method", "ownerName": "Outer" },
+    { "name": "platform", "kind": "method", "ownerName": "Outer" },
+    { "name": "z", "kind": "method", "ownerName": "anonymous_Object" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "source": "platform",
+      "target": "List",
+      "meta.isFieldAccess": true,
+      "line_number": 15,
+      "comment": "java.util.List.of resolves to the type leaf List"
+    },
+    {
+      "type": "calls",
+      "source": "z",
+      "target": "m",
+      "confidenceMin": 0.7,
+      "line_number": 9,
+      "comment": "Outer.this.m() is still a call to m"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "target": "this",
+      "comment": "A-010 regression: the this keyword must never be a uses target"
+    },
+    {
+      "type": "uses",
+      "target": "util",
+      "comment": "A-009 regression: the java.util package segment is not a read"
+    },
+    {
+      "type": "uses",
+      "target": "lang",
+      "comment": "A-009 regression: a package segment is not a read"
+    },
+    {
+      "type": "uses",
+      "target": "Outer",
+      "meta.isFieldAccess": true,
+      "comment": "A-010 shape: a qualified this-expression is not a field-access read of its qualifier type either"
+    }
+  ]
+}

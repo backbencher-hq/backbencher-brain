@@ -1,0 +1,95 @@
+{
+  "fixtureId": "javascript/object-literal-pair-members",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS the object-literal FUNCTION-PROPERTY member in the `pair` form (JA-042, 2026-12-27). A shorthand object member (`run() {}`) is a `method_definition` and is published as a Method owned by the literal's binding; a property-form function member (`fetchUser: async () => 1`, `save: function() {}`) was published as NOTHING, so `api.fetchUser()` / `api.save()` carried `owner: api` (JA-030) with no symbol for the owner channel to bind to (measured: lodash corpus has 1,244 function-valued pair members; the 3-call probe resolved only the shorthand `run`). The pair member now publishes the same identity as the shorthand form \u2014 Method, ownerName = the literal's binding, range = the function value \u2014 so both spellings name one member; `metadata.isObjectLiteralPair` distinguishes the form, and the key rule is the shared `publishedKeyName` (a computed key publishes its spelling only when it IS a name, a string key only when name-shaped). NEGATIVES: a non-function value (`value: 42`) and a hyphenated string key (`'x-y'`) publish nothing. AUTHORED AFTER THE RUN (rows printed by direct analyze() over this file).",
+  "expectSymbols": [
+    {
+      "name": "api",
+      "kind": "constant"
+    },
+    {
+      "name": "fetchUser",
+      "kind": "method"
+    },
+    {
+      "name": "save",
+      "kind": "method"
+    },
+    {
+      "name": "run",
+      "kind": "method"
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "value",
+      "note": "a non-function property value names no member"
+    },
+    {
+      "name": "x-y",
+      "note": "a hyphenated string key is not a name-shaped member"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "api",
+      "target": "fetchUser",
+      "line_number": 17,
+      "note": "pair-form function member is contained by the literal's binding, like the shorthand member"
+    },
+    {
+      "type": "contains",
+      "from": "api",
+      "target": "save",
+      "line_number": 18
+    },
+    {
+      "type": "contains",
+      "from": "api",
+      "target": "run",
+      "line_number": 19,
+      "note": "shorthand method (unchanged)"
+    },
+    {
+      "type": "calls",
+      "from": "object-literal-pair-members",
+      "target": "fetchUser",
+      "line_number": 24,
+      "meta.owner": "api",
+      "meta.ownerEvidence": "object-literal",
+      "meta.bindReason": "owner-member"
+    },
+    {
+      "type": "calls",
+      "from": "object-literal-pair-members",
+      "target": "save",
+      "line_number": 25,
+      "meta.owner": "api",
+      "meta.ownerEvidence": "object-literal",
+      "meta.bindReason": "owner-member"
+    },
+    {
+      "type": "calls",
+      "from": "object-literal-pair-members",
+      "target": "run",
+      "line_number": 26,
+      "meta.owner": "api",
+      "meta.ownerEvidence": "object-literal",
+      "meta.bindReason": "owner-member"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "contains",
+      "target": "value",
+      "note": "a non-function property value names no member"
+    },
+    {
+      "type": "contains",
+      "target": "x-y",
+      "note": "a hyphenated string key publishes nothing"
+    }
+  ]
+}

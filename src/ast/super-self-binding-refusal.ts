@@ -78,6 +78,29 @@ const RECEIVER_EVIDENCE: Record<string, { superPredicate: string; evidenceKey: s
     superPredicate: `json_extract(r.metadata, '$.javaCallExpression') LIKE 'super.%'`,
     evidenceKey: "javaCallExpression",
   },
+  // TYPESCRIPT (TS-R-002). `super.m()` is a distinct `super` receiver (not an identifier), so the
+  // analyzer withheld an owner and stamped `typescriptUnresolvedReceiver`, but it DID record the
+  // callee expression — `calleeExpression` = "super.dispose". That spelling is the evidence the
+  // guard needs, exactly like java's. A row bound by the name/owner channel to the calling class's
+  // OWN member cannot be `super.` (super denotes the parent), so it is withdrawn.
+  typescript: {
+    superPredicate: `json_extract(r.metadata, '$.calleeExpression') LIKE 'super.%'`,
+    evidenceKey: "calleeExpression",
+  },
+  tsx: {
+    superPredicate: `json_extract(r.metadata, '$.calleeExpression') LIKE 'super.%'`,
+    evidenceKey: "calleeExpression",
+  },
+  // STRUCTURED: the Python analyzer resolves `super().member` through the observed MRO and records
+  // the receiver evidence as the enum `ownerEvidence: "super"` (real-python-analyzer.ts
+  // collectSuperMemberOwners; metadata.owner is the MRO successor that declares the member). A
+  // Python row with that evidence whose bound target is owned by the CALLING class is the same
+  // impossible binding: `super()` cannot dispatch to the class it is written in. The predicate is
+  // the enum the analyzer already writes, never a text pattern.
+  python: {
+    superPredicate: `json_extract(r.metadata, '$.ownerEvidence') = 'super'`,
+    evidenceKey: "ownerEvidence",
+  },
 }
 
 /**

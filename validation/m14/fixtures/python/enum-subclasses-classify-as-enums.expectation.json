@@ -1,0 +1,22 @@
+{
+  "fixtureId": "python/enum-subclasses-classify-as-enums",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Enum classification was a single name check `baseLeaf === \"Enum\"`, so `class Code(IntEnum)`, `class Perm(Flag)`, `class Mode(StrEnum)` and `class Bits(IntFlag)` published kind `class` with their members as `property` instead of `enum`/`enum_member`. The base set is now Enum/IntEnum/StrEnum/Flag/IntFlag/ReprEnum; these rows pin the four non-`Enum` spellings (the earlier enum fixture pinned only the parenthesized-value rule on a bare `Enum`).",
+  "expectSymbols": [
+    { "name": "Plain", "kind": "enum" },
+    { "name": "Status", "kind": "enum" },
+    { "name": "Mode", "kind": "enum" },
+    { "name": "Perm", "kind": "enum" },
+    { "name": "Bits", "kind": "enum" },
+    { "name": "OK", "kind": "enum_member" },
+    { "name": "FAIL", "kind": "enum_member" },
+    { "name": "FAST", "kind": "enum_member" },
+    { "name": "RW", "kind": "enum_member" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "Status", "target": "OK" },
+    { "type": "contains", "from": "Mode", "target": "FAST" },
+    { "type": "contains", "from": "Perm", "target": "RW" }
+  ]
+}

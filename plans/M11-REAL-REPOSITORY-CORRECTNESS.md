@@ -178,6 +178,61 @@ benchmark history, raw/normalized results, audits, and harness code live in
 version-controlled directories in this repository. External repositories are
 reproducible inputs; all evidence and work products are local project assets.
 
+
+## TypeScript lane — review status (2026-12-27)
+
+Tier 1, first analyzer. The TypeScript analyzer lane has had three review rounds on
+`src/ast/real-typescript-analyzer.ts` and its store/cross-language passes. The ledger is
+`validation/typescript-lane/TS-REVIEW-LEDGER.md` with 46 recorded rows and round-3 evidence
+under `validation/typescript-lane/review-2026-12-26/round-3/`.
+
+Open items that still need work (evidence in the round-3 pages):
+
+- **TS-B3-008 (P2, honesty)** — a call through a project-local barrel that re-exports from an
+  external package (`import { isArray } from './types'`, `types.ts` re-exports from
+  `@vue/shared`) is an unmarked GAP instead of `declared-external-import`. The chain does not
+  follow a local barrel's re-export to the external specifier.
+- **TS-B3-009 (P2, cross-language)** — a TSX `<StepCard/>` whose `StepCard` is a default import
+  from a `.vue` SFC does not resolve: a `<script setup>` SFC emits no default-export row, and
+  `renders` is not in the binding-resolution labels. In progress (task-7).
+- **TS-A3-O1 (P3)** — direct chained `new Ns.W().run()` still carries an unresolved receiver.
+- **TS-A3-O3 (P3)** — declared-type refs inside a callback body are attributed to the callback's
+  local name (documented contract, oracle cannot model it).
+- **TS-A3-O4/O5 (P3)** — class-field initializer bodies attributed to the class, and module-level
+  block locals becoming module constants; both match the JS twin's rule, unchanged.
+- **TS-R-003 (BLOCKED)** — criterion-7 store re-measure needs the 5.8 GB `.tmp-ts-lane` store
+  (`validation/typescript-lane/TYPESCRIPT-CERTIFICATION-RECONCILIATION.md`).
+
+
+
+## TypeScript lane — remaining work added 2026-12-27
+
+Open items from the round-3 measurements (element-plus store, 17,693 TS-source rows,
+resolved 44.6%; referential rows 66,610, resolved 20.2%). Full evidence:
+`validation/typescript-lane/TS-REVIEW-LEDGER.md` and
+`validation/typescript-lane/review-2026-12-26/round-3/`.
+
+- **TS-B3-008 (P2) barrel/alias chain to an external package is left as an unmarked GAP.**
+  `import { isArray } from './types'` where `types.ts` re-exports from `@vue/shared` produces
+  `calls isArray` with no binding policy and no external marker. Owner: binding-resolution.
+- **TS-A3-O1 (P3) chained `new Ns.W().run()`** still carries `typescriptUnresolvedReceiver`
+  though `new Ns.W()` alone is fixed.
+- **TS-A3-O3/O4/O5 (P3)** — declared-type refs inside a callback body attributed to the
+  callback's local name; class-field initializer bodies attributed to the class; module-level
+  block locals become module constants. All three match the JS twin's rule (recorded, not a
+  TS-only defect).
+- **TS-R-003 (BLOCKED)** criterion-7 store re-measure needs the 5.8 GB `.tmp-ts-lane` store.
+- **Unresolved-receiver composition**: 2,861 TS-source calls are `withdrawn-unproven-receiver`
+  (mostly native Array/String/prototype methods and `fs`/`path` module calls, which are external
+  not project code). The remaining gap classes are 1,848 unmarked rows (2.8%) and 3,815
+  `refused-non-code-target-language` (targets bound to markdown doc headings).
+- **Cross-language coverage — all 50 languages**: the TypeScript lane currently emits
+  `import-path` (651 rows on element-plus), `include-chain` (33), and has the route, subprocess,
+  FFI, generated-code and `.node` bridge arms. It has no verified cross-language expectation for
+  each of the ~50 supported language pairs; the matrix should record per pair whether a
+  bridge mechanism exists, fires, and is true. No false claim is allowed to pass (the round-3
+  `api.get` route-definition fix closed one such false claim).
+
 ## Exit Criteria
 
 - Tier 1 has deep evidence for every listed language and every applicable

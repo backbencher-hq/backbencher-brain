@@ -1,0 +1,62 @@
+{
+  "fixtureId": "java/receiver-sibling-locals",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 6.4: sibling block scopes are disjoint, so both locals named `a` are legal with independent declared types). The expectation spells the fixed emission from the probe. The source was written before the probe run.",
+  "rationale": "Pins JAVA-R-A-011: two same-named locals in sibling blocks each keep their own owner. The old single method-scope map was overwritten by the second block, so a call in the first block lost its owner. Both owners are pinned positive, the missing-owner legacy shape at the first call is forbidden, and the calls count is pinned so a dropped row cannot hide.",
+  "expectSymbols": [
+    { "name": "Foo", "kind": "class" },
+    { "name": "Bar", "kind": "class" },
+    { "name": "Use", "kind": "class" },
+    { "name": "m", "kind": "method", "ownerName": "Use" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "meta.owner": "Foo",
+      "meta.ownerEvidence": "local",
+      "confidenceMin": 0.7,
+      "line_number": 14,
+      "comment": "first block: a is Foo"
+    },
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "meta.owner": "Bar",
+      "meta.ownerEvidence": "local",
+      "confidenceMin": 0.7,
+      "line_number": 18,
+      "comment": "second block: a is Bar"
+    }
+  ],
+  "expectRelationshipCount": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "equals": 2,
+      "comment": "both sibling calls must be present: a dropped edge would otherwise pass the positive checks"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "line_number": 14,
+      "meta.owner": null,
+      "comment": "A-011 regression: the first block's call must not lose its owner"
+    },
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "act",
+      "line_number": 18,
+      "meta.owner": "Foo",
+      "comment": "A-011 regression in the other direction: the second block's Bar local must not inherit Foo"
+    }
+  ]
+}

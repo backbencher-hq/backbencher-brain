@@ -1,6 +1,9 @@
 // FALSIFIABLE GATE for HTTP-CONTRACT ROUTE LINKING.
 //
-// Twelve client calls a human would say hit a route in a Flask-and-Express project.
+// Twenty-four client calls a human would say hit a route in a Flask-and-Express project,
+// plus negative cases asserting a CLIENT call is never a route DEFINITION.
+// (grown from 12 by JA-B05/JA-B06: router.route chain, mounted router prefix, Fastify
+// object form, and the got/ofetch/$fetch/superagent/request/window.location clients.)
 // Before the fixes, 0 of 12 reached the HANDLER (the 5 links that existed all landed on
 // the Flask module symbol), because:
 //   · parametrized routes never matched (Flask <int:uid>, Express :id, JS ${id} holes);
@@ -12,7 +15,7 @@
 // links to its HANDLER symbol. It reports the linked count as a number per release.
 //
 // Run: npx tsx validation/cross-language-fixtures/routes/verify.mts
-// Exit: 0 = all 12 cases reach their handler.
+// Exit: 0 = all 22 cases reach their handler.
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
@@ -35,6 +38,27 @@ const CASES: ReadonlyArray<{ label: string; client: string; handler: string }> =
   { label: "fetch('/api/users/1') -> Express :id", client: "loadUser1", handler: "getUser" },
   { label: "fetch('/api/b') -> route inside a function", client: "loadB2", handler: "registerRoutes" },
   { label: "fetch('/api/items') -> module-level Express route", client: "loadItems", handler: "listItems" },
+  { label: "fetch('/api/mw') -> middleware chain takes the LAST handler, not auth", client: "loadMw", handler: "middlewareHandler" },
+  { label: "fetch('/api/chained') -> router.route(name).get(handler) chain", client: "loadChained", handler: "chainedHandler" },
+  { label: "fetch('/api2/mounted') -> app.use('/api2', router) + router.get('/mounted', h)", client: "loadMounted", handler: "mountedHandler" },
+  { label: "fetch('/fastify/obj') -> fastify.route({ method, url, handler })", client: "loadFastifyObj", handler: "fastifyObjHandler" },
+  { label: "got.get('/api/a') -> Node client vocabulary", client: "loadGot", handler: "get_a" },
+  { label: "ofetch('/api/a') -> Node client vocabulary", client: "loadOfetch", handler: "get_a" },
+  { label: "$fetch('/api/a') -> Nuxt client vocabulary", client: "loadDollarFetch", handler: "get_a" },
+  { label: "superagent.get('/api/a') -> Node client vocabulary", client: "loadSuperagent", handler: "get_a" },
+  { label: "request.get('/api/a') -> Node client vocabulary", client: "loadRequest", handler: "get_a" },
+  { label: "window.location = '/api/a' -> navigation request", client: "loadLocation", handler: "get_a" },
+  { label: "api.get('/api/a') js client-instance request", client: "loadAFromJsClient", handler: "get_a" },
+  { label: "requests.get('/api/items') py client -> JS route", client: "go_items", handler: "listItems" },
+]
+
+// NEGATIVE CASES: a client call is a REQUEST, never a route DEFINITION. `api.get(...)` was
+// in the DEFINIITONS receiver list in the first JA-B05 cut and paired the Python client
+// with the JavaScript client (a python→javascript hand-off from one HTTP client to
+// another). Each pair here must produce NO http-contract row.
+const FORBIDDEN: ReadonlyArray<{ from: string; to: string; why: string }> = [
+  { from: "go_items", to: "loadAFromJsClient", why: "python client -> js client (client call must not be a route definition)" },
+  { from: "loadA", to: "loadAFromJsClient", why: "fetch client -> js client (client call must not be a route definition)" },
 ]
 
 const main = async (): Promise<void> => {
@@ -79,9 +103,20 @@ const main = async (): Promise<void> => {
     if (hit) linked++
     console.log(`  ${hit ? "ok:   " : "FAIL: "}${c.label} -> ${c.handler} (rows: ${[...targets].join(",") || "none"})`)
   }
+  let forbidden = 0
+  for (const f of FORBIDDEN) {
+    const targets = byClient.get(f.from) ?? new Set<string>()
+    const hit = targets.has(f.to)
+    if (hit) forbidden++
+    console.log(`  ${hit ? "FAIL: " : "ok:   "}no client-as-definition row ${f.from} -> ${f.to} (${f.why})`)
+  }
   console.log(`\nroutes: ${linked}/${CASES.length} client calls linked to their handler`)
   if (linked !== CASES.length) {
     console.log(`FAILURES: ${CASES.length - linked} of ${CASES.length} cases did not link`)
+    process.exitCode = 1
+  }
+  if (forbidden > 0) {
+    console.log(`FAILURES: ${forbidden} forbidden client-as-definition row(s)`)
     process.exitCode = 1
   }
   rmSync(work, { recursive: true, force: true })

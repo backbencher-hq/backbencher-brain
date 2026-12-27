@@ -24,11 +24,11 @@ function mkdb() {
   db.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT,
-      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT);
+      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT, parameters TEXT);
     CREATE TABLE brain_import(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, import_path TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER,
-      metadata TEXT);
+      is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const f = (id: string, path: string) =>
     db.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, path, LANGS)
@@ -39,10 +39,10 @@ function mkdb() {
   const im = (id: string, file: string, path: string) =>
     db.prepare("INSERT INTO brain_import VALUES (?,?,?,?)").run(id, P, file, path)
   const r = (id: string, src: string, tgt: string | null, callee: string, md: object = {}) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+    db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
       .run(id, P, src, tgt, "calls", 1, 0, JSON.stringify({ javaCallExpression: callee, ...md }))
   const rel = (id: string, a: string, b: string, kind: string) =>
-    db.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+    db.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
       .run(id, P, a, b, kind, 1, 0, "{}")
 
   // ---- com.example.helper: Helper (one `create`), Multi (two `overloads`), Base/Sub for inheritance
@@ -131,15 +131,15 @@ function reactorDb() {
   d.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT,
-      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT);
+      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT, parameters TEXT);
     CREATE TABLE brain_import(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, import_path TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER,
-      metadata TEXT);
+      is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const f = (id: string, p: string) => d.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, p, LANGS)
   const s = (id: string, file: string, n: string, k: string, o: string | null, q: string | null) =>
-    d.prepare("INSERT INTO brain_symbol VALUES (?,?,?,?,?,?,?)").run(id, P, file, n, k, o, q)
+    d.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type,owner_symbol_id,qualified_name) VALUES (?,?,?,?,?,?,?)").run(id, P, file, n, k, o, q)
   f("na", "android/guava/src/com/ex/A2.java")
   f("nr", "guava/src/com/ex/R.java")
   f("na_h", "android/guava/src/com/ex/R.java")
@@ -153,7 +153,7 @@ function reactorDb() {
   s("s_w", "nw", "W", "class", null, "com.ex.W")
   s("s_w_make", "nw", "make", "method", "s_w", "com.ex.W.make")
   d.prepare("INSERT INTO brain_import VALUES (?,?,?,?)").run("ni", P, "na", "com.ex.R")
-  d.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)")
+  d.prepare("INSERT INTO brain_relationship(id,project_id,source_symbol_id,target_symbol_id,relationship_type,line_number,is_cross_file,metadata) VALUES (?,?,?,?,?,?,?,?)")
     .run("n1", P, "s_na_m", "s_w_make", "calls", 1, 0, JSON.stringify({ javaCallExpression: "R.make" }))
   return d
 }

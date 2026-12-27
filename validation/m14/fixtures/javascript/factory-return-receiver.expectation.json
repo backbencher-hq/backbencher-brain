@@ -1,0 +1,146 @@
+{
+  "fixtureId": "javascript/factory-return-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS call-RESULT receiver typing (JA-029, 2026-12-26). `const a = makeThing(); a.go()` used to stay unowned and withdrawn even when `makeThing` is declared in THE SAME FILE and its body is ONE `return new Thing()`. The rule is deliberately narrow (unique evidence or nothing): the factory must be a same-file program-scope declaration (function declaration, const-bound arrow/function, or an object-literal method called as `maker.create()`), reachable from the declarator's OWN binding scope (so a local or imported name sharing the factory's name cannot borrow its type), and its body must have EXACTLY ONE `return` whose argument is a direct `new X()` / `new ns.X()` (a `this.X` constructor is dynamic and refused, `new X().build()` is not a direct new, and an async factory returns a Promise, not the Thing). The positive rows carry metadata.owner = the constructor leaf with metadata.ownerEvidence = 'factory-return'; the negative rows stay `javascriptUnresolvedReceiver: true` with no owner. Positive shapes: function declaration (line 30), const arrow with a concise `new Thing()` body (line 35), object-literal method via `maker.create()` (line 42). Negative shapes (all forbidden to carry an owner): indirect `makeIndirect()` returning `baseThing()` (line 52), two returns (line 60), async factory (line 67), a locally shadowed factory name (line 73, the `local.go()` call), and `new this.Thing()` (line 81). AUTHORED AFTER THE RUN: rows were printed by direct analyze() over this file.",
+  "expectSymbols": [
+    {
+      "name": "Thing",
+      "kind": "class"
+    },
+    {
+      "name": "makeThing",
+      "kind": "function"
+    },
+    {
+      "name": "makeArrow",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 30,
+      "meta.owner": "Thing",
+      "meta.ownerEvidence": "factory-return",
+      "meta.bindReason": "owner-member",
+      "note": "function declaration returning new Thing()"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 35,
+      "meta.owner": "Thing",
+      "meta.ownerEvidence": "factory-return",
+      "meta.bindReason": "owner-member",
+      "note": "const-bound arrow with concise body `() => new Thing()`"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 42,
+      "meta.owner": "Thing",
+      "meta.ownerEvidence": "factory-return",
+      "meta.bindReason": "owner-member",
+      "note": "object-literal method factory `maker.create()`"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 52,
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: indirect factory (returns a call) claims nothing"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 60,
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: two returns state no unique type"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 67,
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: async factory returns a Promise, not the Thing"
+    },
+    {
+      "type": "calls",
+      "from": "shadowing",
+      "target": "go",
+      "line_number": 73,
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: locally shadowed factory name must not borrow the module-scope factory's type"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 81,
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "NEGATIVE: `new this.Thing()` constructor is dynamic, not a stated type"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 52,
+      "meta.owner": "Thing",
+      "note": "indirect factory must stay unowned"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 60,
+      "meta.owner": "Thing",
+      "note": "two returns must stay unowned"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 67,
+      "meta.owner": "Thing",
+      "note": "async factory must stay unowned"
+    },
+    {
+      "type": "calls",
+      "from": "shadowing",
+      "target": "go",
+      "line_number": 73,
+      "meta.owner": "Thing",
+      "note": "shadowed factory name must stay unowned"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "line_number": 81,
+      "meta.owner": "Thing",
+      "note": "dynamic constructor `this.Thing` must stay unowned"
+    },
+    {
+      "type": "calls",
+      "from": "factory-return-receiver",
+      "target": "go",
+      "meta.owner": "Rival",
+      "note": "a rival class is never the owner of any factory-return row"
+    }
+  ]
+}

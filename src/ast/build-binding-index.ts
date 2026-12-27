@@ -425,6 +425,20 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
       if (local.length > 0) {
         const arr = defaultExportNames.get(fid) ?? (defaultExportNames.set(fid, []), defaultExportNames.get(fid)!)
         arr.push(local)
+        // A NAMED DEFAULT DECLARATION (`export default function make(){}` / `export default
+        // class Main {}`) records its declaration's name in `localName` and leaves the export
+        // row's target_symbol_id NULL (the name `default` is denylisted, so no name lookup could
+        // bind it). With no tsid the default-importer route had nothing to bind to, so
+        // `import Def from './d.js'; Def()` stayed unresolved. Recover the ONE same-file symbol
+        // that carries that local name — never a guess (more than one, or none, leaves the
+        // default unresolved, exactly as before). (JS default import, 2026-12-26)
+        if (!r.tsid) {
+          const hits = symbolsByFile.get(fid)?.get(local) ?? []
+          if (hits.length === 1) {
+            const symArr = defaultExportSymbols.get(fid) ?? (defaultExportSymbols.set(fid, []), defaultExportSymbols.get(fid)!)
+            if (!symArr.includes(hits[0]!)) symArr.push(hits[0]!)
+          }
+        }
       }
     }
     // [TRAP 10] A LOCAL EXPORT ALIAS PUBLISHES A NAME THE FILE DOES NOT DECLARE.

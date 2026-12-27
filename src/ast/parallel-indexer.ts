@@ -16,6 +16,10 @@ import { applySwiftStoreDispositions } from "./swift-store-dispositions"
 import { applyFileLevelContainsBinding } from "./file-level-contains-binding"
 import { applyFileLevelFieldAccessRestore } from "./file-level-field-access-restore"
 import { applyTypeScriptLibExternalDeclaration } from "./typescript-lib-external-declaration"
+import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
+import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
+import { applyTypeScriptPathAliasResolution } from "./typescript-path-alias-resolution"
+import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
@@ -32,6 +36,7 @@ import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
+import { applyPythonReceiverRootRefusal, applyPythonQualifiedBaseRefusal, describeRootFailure } from "./python-receiver-root-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
@@ -43,6 +48,7 @@ import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
 import { applyProductionToTestRebind, applyNonCodeTargetRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
+import { applyJsFileLevelSameFileRebind } from "./js-file-level-same-file-rebind"
 import { buildBindingIndex } from "./build-binding-index"
 import { resolveImportBoundTargets } from "./binding-resolution"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
@@ -153,6 +159,8 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // it is a change that would have to delete this writer first. The measurement
 // that settles it lives in validation/m14/results/archive/cross-language-wiring.json.
 import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
+import { bridgeFactRefusal } from "./bridge-contract"
+import { pairStoredBridgeFacts } from "./bridge-pairing"
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
 import { goImportExternality, goPackageDirForSpecifier, moduleInfoForProject } from "./go-module"
@@ -4835,6 +4843,28 @@ export function applyR1ScopingRefusal(
         // A BARE NAME WITH NO IMPORT IS EXACTLY THE DECOY THIS GUARD EXISTS FOR. Keep refusing.
         continue
       }
+      // REVIEW 2026-12-26 (PY-B-003): a PYTHON RELATIVE IMPORT follows PEP 328, not a
+      // filesystem path: ONE leading dot is the current package, each further dot climbs
+      // one package, and dots in the module part are separators. Treating `.util` as a
+      // path segment produced `pkg/sub/.util`, so a legitimate `from . import util`
+      // failed the reach test — the guard's evidence was false for the ordinary Python
+      // relative shape. Resolve it with the N-1 rule (`pythonSpecifierToPath` in
+      // import-resolution.ts states the same rule) before the path branch.
+      if (String(r.slang ?? "") === "python" && spec.startsWith(".") && !spec.startsWith("/")) {
+        let dots = 0
+        while (dots < spec.length && spec[dots] === ".") dots++
+        const rest = spec.slice(dots)
+        const up = dots - 1
+        const segs = srcDir ? srcDir.split("/").filter(Boolean) : []
+        for (let i = 0; i < up; i++) segs.pop()
+        const restParts = rest ? rest.split(".").filter(Boolean) : []
+        const pyBase = [...segs, ...restParts].join("/")
+        if (pyBase) {
+          const pyKey = moduleKey(pyBase)
+          if (pyKey === tgt || tgt.startsWith(pyKey + "/")) { reachable = true; break }
+        }
+        continue
+      }
       if (spec.startsWith(".") || spec.startsWith("/")) {
         // resolve against the importer's own directory
         const parts = (srcDir ? srcDir.split("/") : []).concat(spec.split("/"))
@@ -4876,6 +4906,29 @@ export function applyR1ScopingRefusal(
       // `import pkg` / `from . import x` shape, and it requires a UNIQUE extension so it cannot
       // reach across two same-named packages (`pkg` vs `other`).
       if (tgt.startsWith(key + "/")) { reachable = true; break }
+      // ── PYTHON `src/`-LAYOUT ABSOLUTE IMPORT (review 2026-12-26 r2) ─────────────────────────
+      //
+      // A package installed under `src/` (or any layout root) is imported by its PACKAGE NAME, not
+      // by its path: `from requests.structures import CaseInsensitiveDict` in `tests/` names
+      // `src/requests/structures.py`, and the dotted spelling never equals the path. Measured on
+      // the requests store: 26 should-bind `imports` rows were withdrawn as
+      // `refused-r1-bare-leaf-unscoped` solely because the target lives under `src/`.
+      //
+      // The proof is still uniqueness, not a layout guess: the module path must match the target
+      // file's tail AND no other project file may match that same module path under any root.
+      // Two same-named packages (`pkg` and `other/pkg`) therefore stay ambiguous and refused.
+      if (String(r.slang ?? "") === "python" && key.includes("/")) {
+        const modKeyOfPath = (cand: string): string =>
+          cand.replace(/\.(py|pyi)$/, "").replace(/\/__init__$/, "")
+        const holders = r1ProjectPaths.filter((cand) => {
+          const mk = modKeyOfPath(cand)
+          return mk === key || mk.endsWith(`/${key}`)
+        })
+        if (holders.length === 1 && holders[0] === String(r.trp ?? "")) {
+          reachable = true
+          break
+        }
+      }
     }
     if (reachable) continue
 
@@ -5442,12 +5495,13 @@ export function refuteUnprovableExternalClaims(
       // created or destroyed here — the only thing removed is a claim the store can disprove.
       `SELECT id AS id,
               json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec,
+              json_extract(COALESCE(metadata, '{}'), '$.isStdlib') AS is_stdlib,
               target_external AS te
          FROM brain_relationship
         WHERE project_id = ?
           AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1`,
     )
-    .all(projectId) as Array<{ id: string; spec: string | null; te: string | null }>
+    .all(projectId) as Array<{ id: string; spec: string | null; is_stdlib: number | null; te: string | null }>
   if (claimed.length === 0) return { examined: 0, refuted: 0 }
 
   const paths = (rawDb
@@ -5491,6 +5545,12 @@ export function refuteUnprovableExternalClaims(
   }
   let refuted = 0
   for (const row of claimed) {
+    // TS-B3-002: a row the ANALYZER marked stdlib (`path`/`node:fs`/... from its pinned builtin
+    // table) is not a name coincidence — a Node stdlib import has no relative specifier, so it
+    // falls into the leaf branch below and a same-named project declaration would "refute" it,
+    // then the name arms bind `path:join` to that unrelated `join`. The analyzer's isStdlib is
+    // the stronger evidence and is never refuted here.
+    if (Number(row.is_stdlib ?? 0) === 1) continue
     const spec = String(row.spec ?? "")
     if (spec.length > 0) {
       if (verdict(spec) !== "project-local") continue
@@ -7327,6 +7387,18 @@ const insertFile = rawDb.prepare(`
                      ? s.parameters.length
                      : undefined
                if (typeof sArity === "number" && !nameToSymbol.has(`${q}/${sArity}`)) nameToSymbol.set(`${q}/${sArity}`, s)
+               // JAVA-R-A-018 (review 2026-12-26): a Java method-sourced edge spells its
+               // source `Owner.method(paramType,...)` (the analyzer's `localOwnerPrefix` for
+               // endpoint/config/mapped_column edges). The leaf reduction turns that into
+               // `method(...)` which no symbol name carries, so the row persisted with
+               // source_symbol_id NULL. Register the SAME spelling as an alias, built from
+               // the analyzer's own signature rule (`param.type || "unknown"`, comma-joined).
+               // Inert for any lane that does not emit a signature-qualified source.
+               if ((sKind === "function" || sKind === "method") && Array.isArray(s.parameters)) {
+                 const sig = s.parameters.map((p: any) => String(p?.type ?? "unknown")).join(",")
+                 const sigKey = `${q}(${sig})`
+                 if (!nameToSymbol.has(sigKey)) nameToSymbol.set(sigKey, s)
+               }
              }
              const k = s.type || s.kind || "unknown"
              if (CONTAINER_TYPES_LOOKUP.has(k)) {
@@ -8333,7 +8405,7 @@ const insertFile = rawDb.prepare(`
              // contains-source-hint-612 and contains-source-span-delta-612).
              const relLine =
                typeof rel.line_number === "number" && rel.line_number > 0 ? rel.line_number : null
-             const declaredSource = ["php", "typescript"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
+             const declaredSource = ["php", "typescript", "tsx"].includes(fileLang) && typeof rel.metadata?.sourceStartIndex === "number"
                ? sourceDeclarationsByOffset.get(rel.metadata.sourceStartIndex) : undefined
              const sourceIdFromSpan = declaredSource ? symbolStorageId(declaredSource) :
                // PHP type, function and member facts name their declaring source. A
@@ -8422,7 +8494,13 @@ const insertFile = rawDb.prepare(`
                  if (/^[a-z][a-z0-9_.]*$/.test(name) && name.includes(".")) continue
                  if (sourceSymbol.type === "package" || sourceSymbol.kind === "package") continue
                }
-               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${sourceSymbol.startLine || 0}`
+               // JAVA-R-A-018 (review 2026-12-26): the analyzer's symbols can carry
+               // `range.startLine` without a top-level `startLine`; the id was built from
+               // `startLine || 0`, so a method-sourced edge resolved to a symbol id that
+               // did not exist (`getX:0`) and fell back to the enclosing class. Use the same
+               // accessor the symbol store uses (`startLine ?? range?.startLine ?? 0`).
+               const _srcLine = sourceSymbol.startLine ?? sourceSymbol.range?.startLine ?? 0
+               sourceId = fileLang === "php" ? symbolStorageId(sourceSymbol) : `${fileId}:${sourceSymbol.name}:${_srcLine}`
              } else {
                // Phase 4: No dummy symbols. Use source_external for relationships
                // where the source symbol isn't in the same file (top-level calls,
@@ -8776,7 +8854,7 @@ const insertFile = rawDb.prepare(`
               const sourceIdentity = sourceId ?? `file:${relativePath}`
               // TypeScript calls carry an exact syntax offset. Two calls on one line
               // are separate graph facts even when their source and target names agree.
-              const callSite = (fileLang === "typescript" || fileLang === "java") && relType === "calls" &&
+              const callSite = ((fileLang === "typescript" || fileLang === "tsx") || fileLang === "java") && relType === "calls" &&
                 Number.isSafeInteger(rel.metadata?.callSiteStartIndex) && rel.metadata.callSiteStartIndex >= 0
                   ? rel.metadata.callSiteStartIndex : null
               const siteIdentity = callSite === null ? "" : `:site:${callSite}`
@@ -8862,6 +8940,43 @@ const insertFile = rawDb.prepare(`
              if (fileRelCount === 0 && result.relationships.length > 5) {
                process.stderr.write(`[REL-LOSS] ${relativePath}: engine=${result.relationships.length} rels, stored=0\n`)
              }
+         }
+
+         // ── CROSS-LANGUAGE BRIDGE FACTS (two-plane model) ───────────────────
+         //
+         // The analyzer emitted `bridgeFacts` on its ParseResult (AST-derived by
+         // bridge-extract / the lane's own emitter). They are stored in their own
+         // table, never as synthetic `uses` rows: a route definition, a channel
+         // invoke, an FFI declaration, a spawn, a generated artifact is a CONTRACT
+         // fact, not a resolved call. The pairing pass in `bridge-pairing.ts` joins
+         // them by contract key AFTER every batch is stored, so the join sees the
+         // whole project and cardinality (1:1 / 1:N / M:N) falls out of the data.
+         {
+           const facts: any[] = Array.isArray((result as any).bridgeFacts) ? (result as any).bridgeFacts : []
+           if (facts.length > 0) {
+             const delBridge = rawDb.prepare(`DELETE FROM brain_bridge_fact WHERE project_id = ? AND source_file = ?`)
+             delBridge.run(projectId, relativePath)
+             const insBridge = rawDb.prepare(`
+               INSERT OR IGNORE INTO brain_bridge_fact (
+                 id, project_id, mechanism, role, evidence_kind, certainty, contract_key,
+                 from_kind, from_name, from_file, from_line, from_method,
+                 to_kind, to_name, to_file, to_line, to_method,
+                 witness, line, source_file, source_language, target_language,
+                 derived_at, time_created, time_updated
+               ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             `)
+             for (const f of facts) {
+               if (bridgeFactRefusal(f)) continue
+               const id = `${projectId}:bridge:${relativePath}:${f.mechanism}:${f.role}:${f.from?.name ?? ""}:${f.to?.name ?? ""}:${f.contractKey ?? ""}:${f.line ?? 0}`
+               insBridge.run(
+                 id, projectId, f.mechanism, f.role, f.evidenceKind, f.certainty, f.contractKey ?? null,
+                 f.from?.kind ?? "symbol", f.from?.name ?? "", f.from?.file ?? relativePath, f.from?.line ?? null, f.from?.method ?? null,
+                 f.to?.kind ?? "external", f.to?.name ?? "", f.to?.file ?? null, f.to?.line ?? null, f.to?.method ?? null,
+                 f.witness ?? null, f.line ?? null, relativePath, result.language ?? null, f.targetLanguage ?? null,
+                 now, now, now,
+               )
+             }
+           }
          }
        }
      })
@@ -9410,6 +9525,24 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
   ).get(projectId) as any)?.c || 0
 
   if (unresolved === 0) {
+    // PY-B-015: this early return is every `bb index --post` on a converged store, and the
+    // OWNER CHANNEL lives below it — so a stale or wrong receiver-owned binding was never
+    // re-examined on the repair-only path, while the bounded refresh re-examines it
+    // (`resolveMemberTargetsByOwner({ reconcile: true })`, run below). The owner channel is a
+    // reconcile pass, not a NULL-only name arm: it writes only targets that actually changed and
+    // is idempotent, so running it here is the repair-only counterpart of the bounded call.
+    try {
+      const ownerReconcile = resolveMemberTargetsByOwner(rawDb as any, projectId, { reconcile: true })
+      if ((ownerReconcile.reconciledChanges ?? 0) > 0) {
+        log.info("member owner reconcile changed receiver-owned rows on a converged store", {
+          changed: ownerReconcile.reconciledChanges,
+          scanned: ownerReconcile.scanned,
+          resolved: ownerReconcile.resolved,
+        })
+      }
+    } catch (ownerErr: any) {
+      log.warn("member owner reconcile failed", { error: ownerErr?.message })
+    }
     // `null`, not a zero: a pass that did not run must not report the best
     // possible measurement, and the gate throws on an absent one.
     log.debug("no unresolved relationships to resolve")
@@ -13392,6 +13525,31 @@ export async function runPostProcessing(
       // `instantiates` IS DELIBERATELY NOT REFUSED: a factory type may construct an instance of
       // itself, and there are 1,299 of them fleet-wide. Refusing those would delete real structure.
       // Same discipline the override guard applies when it declines Scala's self-type `extends`.
+      // ── PYTHON: A QUALIFIED BASE MUST NOT BIND TO A LOCAL NAMESAKE (PY-R-007) ──────────────
+      //
+      // `class Sub(external.Comparator)` writes `metadata.qualified = "external.Comparator"`, but
+      // `target_external` is only the LEAF, so the same-file name arm binds it to a local
+      // `Comparator` the base never named. `class Comparator(sqltypes.Indexable.Comparator)`
+      // inside the SAME class binds to itself and would otherwise be withdrawn by the reflexive
+      // guard below as a self-edge, naming the wrong reason (impossibility) instead of the true
+      // one (external base); running BEFORE the reflexive refusal lets this guard withdraw it with
+      // `qualified-root-names-an-external-module`.
+      try {
+        const pyQualRoot = deriveProjectRoot(rawDb as any, projectId)
+        const pyQual = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyQualRoot ? { corpusRoot: pyQualRoot } : {})
+        if (!pyQualRoot) {
+          log.warn("python qualified-base refusal skipped: corpus root could not be derived", {
+            reason: describeRootFailure(rawDb as any, projectId),
+          })
+        } else if (pyQual.withdrawn > 0) {
+          _log.log(
+            `        python qualified-base: withdrew ${pyQual.withdrawn} of ${pyQual.scanned} ` +
+              `(kept ${pyQual.kept}, unresolved ${pyQual.skippedUnresolved})`,
+          )
+        }
+      } catch (pyQualErr: any) {
+        log.warn("python qualified-base refusal failed", { error: pyQualErr?.message })
+      }
       try {
         const refl = applyReflexiveEdgeRefusal(rawDb as any, projectId)
         if (refl.withdrawn > 0) {
@@ -13453,6 +13611,42 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // ── PYTHON: THE RECEIVER-ROOT REFUSAL, WIRED WHERE ITS POPULATION EXISTS ───────────────────
+      //
+      // `applyPythonReceiverRootRefusal` was written, falsified (`python-receiver-root-refusal-falsify.ts`,
+      // 89 wrong rows withdrawn / 0 right rows lost on the flask store) and then NEVER CALLED from the
+      // pipeline: `scripts/m14/python-receiver-root-refusal.ts --apply` was the only caller, so every
+      // fresh `bb index` still carried the wrong `r1-qualified-name` bindings it exists to withdraw.
+      //
+      // MUST RUN AFTER `resolveRelationships` writes the `r1-qualified-name` rows (this block) and
+      // BEFORE any consumer re-binds on the cleared targets. Its root comes from the store's own
+      // `brain_file` paths (same derivation as `deriveRoot` in the module), so a post-processing
+      // caller needs nothing but a handle and a project id; when the root cannot be derived it
+      // returns zero and withdraws NOTHING (fail-closed), like the bash guard beside it.
+      try {
+        const pyRoot = deriveProjectRoot(rawDb as any, projectId)
+        const pyRecv = applyPythonReceiverRootRefusal(rawDb as any, projectId, pyRoot ? { corpusRoot: pyRoot } : {})
+        if (!pyRoot) {
+          // PY-B-013: fail-closed must not be silent. The guard withdraws nothing without a root;
+          // name WHY so a zero cannot be read as "the project had no wrong rows".
+          log.warn("python receiver-root refusal skipped: corpus root could not be derived", {
+            reason: describeRootFailure(rawDb as any, projectId),
+          })
+        } else if (pyRecv.withdrawn > 0) {
+          _log.log(
+            `        python receiver-root: withdrew ${pyRecv.withdrawn} of ${pyRecv.scanned} ` +
+              `(type-mismatch ${pyRecv.withdrawnTypeMismatch}, no-class-owner ${pyRecv.withdrawnNoClassOwner}, ` +
+              `unknown-receiver ${pyRecv.withdrawnUnknownReceiver}, ambiguous-receiver ${pyRecv.withdrawnAmbiguousReceiver}; kept ${pyRecv.kept})`,
+          )
+        } else if (pyRecv.scanned > 0) {
+          _log.log(
+            `        python receiver-root: examined ${pyRecv.scanned}, withdrew 0 ` +
+              `(kept ${pyRecv.kept}, skipped ${pyRecv.skippedNotApplicable})`,
+          )
+        }
+      } catch (pyRecvErr: any) {
+        log.warn("python receiver-root refusal failed", { error: pyRecvErr?.message })
       }
       // ── DART: REPAIR THE ROWS THE r1 PREMISE WITHDREW ──────────────────────────────────────────
       //
@@ -13819,7 +14013,7 @@ export async function runPostProcessing(
       // `this.` is NOT refused: java measured 136 of 160 same-owner `this` bindings as CORRECT, and
       // kotlin records `this` as its own receiver kind precisely so it can be left alone.
       try {
-        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java"])
+        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx", "python"])
         if (sSuper.scanned > 0) {
           _log.log(
             `        super self-binding: withdrew ${sSuper.withdrawn} of ${sSuper.scanned} scanned, ` +
@@ -14557,6 +14751,29 @@ export async function runPostProcessing(
       //
       // Scoped to the JavaScript/TypeScript languages: the index and planner read JS/TS import
       // shapes (namespace / default / require) and must not rewrite another lane's rows.
+      //
+      // ── THIS ORDER IS LOAD-BEARING: owner channel FIRST, binding-resolution SECOND (JA-B03) ──
+      //
+      // The owner channel runs inside `resolveRelationships` above (`claimOwnerCarryingTargets`
+      // at its two sites), BEFORE this block. Its FIRST statement is a set-based withdrawal of
+      // every row carrying `javascriptUnresolvedReceiver`/`typescriptUnresolvedReceiver`/
+      // `phpMemberReference` — and that withdrawal has NO `target_symbol_id` test, so it NULLs
+      // even a row that a previous pass had bound. Measured on a two-file fixture
+      // (`main.js` with `import * as ns from './lib.js'; ns.get(); ns.put()` + `f(obj){obj.get()}`),
+      // with the store reset and the two passes run in reverse:
+      //     binding-resolution FIRST → attached 3 (g, h, i → lib.js)
+      //     owner claim SECOND     → withdrew 3: h and i (namespace members) went back to NULL
+      //     final state: only `g` (bare `get()`) stayed bound
+      // In the shipped order the owner claim withdraws the unproven-receiver rows, and this block
+      // then rebinds the ones the IMPORT proves (`ns.get` → `lib.js:get`, `ns.put` → `lib.js:put`,
+      // basis `import-namespace`), while a member call whose receiver is NOT an import binding is
+      // refused by the planner's `if (receiver) continue` guard (binding-resolution.ts) and stays
+      // `withdrawn-unproven-receiver` — measured: `obj.get()` stays NULL, `ns.get()` resolves.
+      // A `--post` re-run on the same store is idempotent: the owner withdrawal NULLs h/i and this
+      // block re-attaches both (verified by a full `index --post` + read-back).
+      // DO NOT "fix" this by moving this block before the owner claim: that measured to LOSE the
+      // namespace-member bindings. (JA-B02, the member-call misbinding this ordering used to
+      // expose, was fixed in the planner by the receiver guard, not by reordering.)
       try {
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
@@ -14587,6 +14804,26 @@ export async function runPostProcessing(
         }
       } catch (jsErr: any) {
         log.warn("js same-file preference failed", { error: jsErr?.message })
+      }
+      // JS FILE-LEVEL SAME-FILE REBIND. `applyJsSameFilePreference` joins on
+      // `source_symbol_id` (only symbol-scoped rows), so the whole FILE-LEVEL population
+      // (`source_symbol_id IS NULL`) was structurally invisible to it — measured on the React
+      // store as 19,336 of 20,023 wrong bindings (12,704 provably fixable by the same-file
+      // proof). This pass closes exactly that half, with the same proof and guards: the row id
+      // anchors the source file, the file declares the name exactly once, the name is not
+      // import-bound there, the spelling is a bare identifier, and a reachable current target
+      // is left alone. Runs AFTER `applyJsSameFilePreference` so it only sees what that pass
+      // (and the name/r1 passes) left behind; it never re-points a symbol-scoped row.
+      try {
+        const jsFileLevel = applyJsFileLevelSameFileRebind(rawDb as any, projectId)
+        if (jsFileLevel.rebound > 0) {
+          _log.log(
+            `        js file-level same-file rebind: rebound ${jsFileLevel.rebound} of ${jsFileLevel.scanned} scanned ` +
+              `(ambiguous ${jsFileLevel.ambiguous}, import-bound ${jsFileLevel.importBound})`,
+          )
+        }
+      } catch (jsFlErr: any) {
+        log.warn("js file-level same-file rebind failed", { error: jsFlErr?.message })
       }
       // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
@@ -14620,6 +14857,55 @@ export async function runPostProcessing(
        *     shadowed by a LOCAL declaration. File-scope costs 1,018 rows and that cost is the price
        *     of the claim being true.
        */
+      // TYPESCRIPT ALIAS REBIND, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // It existed and was gated only in `script/apply-guards.ts` — a standalone script `bb index`
+      // never invokes — so a normal index stored `import { basename as pathBasename } from './path'`
+      // callers unresolved. The row's own import clause proves the binding; the pass reads it from
+      // the source text (root derived from `brain_file.path - relative_path`, fail-closed).
+      //
+      // RUNS BEFORE the lib declaration arm, deliberately (the order `apply-guards.ts` already
+      // carries): this pass BINDS, while the lib arm only relabels rows no resolver could bind. If
+      // the lib arm ran first it would claim these rows external — a false claim about project code.
+      try {
+        const tsAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (tsAlias.rebound > 0) {
+          _log.log(
+            `        typescript alias rebind: rebound ${tsAlias.rebound} of ${tsAlias.scanned} scanned ` +
+              `(nested picks avoided ${tsAlias.nestedPickAvoided}, kept nested-only ${tsAlias.keptNestedOnly})`,
+          )
+        }
+      } catch (tsAliasErr: any) {
+        log.warn("typescript alias rebind failed", { error: tsAliasErr?.message })
+      }
+      // TYPESCRIPT NAMESPACE-QUALIFIED OWNER (TS-R-028): the analyzer stamps
+      // ownerEvidence:"namespace" on `N.f()` / `N.x`; the shared owner channel's CLASS_LIKE excludes
+      // namespace, so this TS-scoped pass binds it (single member of that namespace, callable for
+      // a call, ambiguity declines). Runs after the alias arm and before the lib arm.
+      try {
+        const tsNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (tsNs.bound > 0) {
+          _log.log(`        typescript namespace owner: bound ${tsNs.bound} of ${tsNs.scanned} scanned`)
+        }
+      } catch (tsNsErr: any) {
+        log.warn("typescript namespace owner failed", { error: tsNsErr?.message })
+      }
+      // TYPESCRIPT TSCONFIG PATH-ALIAS RESOLUTION (TS-B2-002). A `tsconfig.json` `paths` alias
+      // (`@/lib/f` -> `src/lib/f`) is project code, but the analyzer's locality test marks it
+      // external; this pass resolves the project's own path_aliases table to a real file and binds
+      // the export the alias names (clearing the false external claim). RUNS BEFORE the lib arm:
+      // it BINDS, while the lib arm only relabels unresolved rows external.
+      try {
+        const tsPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (tsPathAlias.bound > 0 || tsPathAlias.importRowsCleared > 0) {
+          _log.log(
+            `        typescript path-alias resolution: bound ${tsPathAlias.bound}, cleared ${tsPathAlias.importRowsCleared} ` +
+              `of ${tsPathAlias.scanned} scanned (ambiguous ${tsPathAlias.ambiguous}, not exported ${tsPathAlias.notExported})`,
+          )
+        }
+      } catch (tsPathErr: any) {
+        log.warn("typescript path-alias resolution failed", { error: tsPathErr?.message })
+      }
       try {
         const tsLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
         if (tsLib.declared > 0) {
@@ -14630,6 +14916,25 @@ export async function runPostProcessing(
         }
       } catch (tsLibErr: any) {
         log.warn("typescript lib external declaration failed", { error: tsLibErr?.message })
+      }
+      // TYPESCRIPT FIELD-ACCESS RESTORE, WIRED INTO THE INDEXER (TS-R-001).
+      //
+      // `applyP02BindingGates` statement 1a refused `isFieldAccess` rows; its own fix narrowed
+      // that to cross-file only, but rows already withdrawn keep `bindingPolicy=refused-field-access`
+      // with a NULL target and the fixed statement's outer predicate (`target_symbol_id IS NOT NULL`)
+      // cannot reach them. This pass re-derives the same-file binding when the name has EXACTLY ONE
+      // declaration in the calling file (the only provable field-access case). It runs AFTER the
+      // gates — the gate is what wrote the policy — and it only ever RESTORES, never invents.
+      try {
+        const tsFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (tsFar.restored > 0) {
+          _log.log(
+            `        typescript field-access restore: restored ${tsFar.restored} of ${tsFar.scanned} scanned ` +
+              `(ambiguous ${tsFar.keptAmbiguous}, no declaration ${tsFar.keptNoDeclaration})`,
+          )
+        }
+      } catch (tsFarErr: any) {
+        log.warn("typescript field-access restore failed", { error: tsFarErr?.message })
       }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //
@@ -14896,6 +15201,28 @@ export async function runPostProcessing(
               ? ` [include-chain depth ceiling reached on ${xl.chainDepthExhausted.toLocaleString()} edge(s) — the closure is a FLOOR]`
               : ""),
         )
+      }
+      // TWO-PLANE MODEL: pair the analyzer-emitted BRIDGE FACTS on their contract
+      // keys and record the cluster coverage (which present languages emitted no
+      // fact). Runs after the evidence pass so the legacy mechanism-level rows are
+      // already settled; it writes only brain_bridge_link and never touches
+      // brain_relationship.
+      try {
+        const pair = pairStoredBridgeFacts(rawDb as any, projectId)
+        if (pair.facts > 0) {
+          _log.log(
+            `  ✓ cross-language bridges: ${pair.facts.toLocaleString()} fact(s), ${pair.links.toLocaleString()} link(s)` +
+              ` [${(Object.entries(pair.byMechanism) as Array<[string, number]>)
+                .filter(([, n]) => n > 0)
+                .map(([m, n]) => `${m}=${n}`)
+                .join(" ") || "none"}]` +
+              (pair.languagesWithoutFacts.length > 0
+                ? ` · no-fact languages: ${pair.languagesWithoutFacts.join(",")}`
+                : ""),
+          )
+        }
+      } catch (pairErr: any) {
+        log.warn("bridge fact pairing failed", { error: pairErr?.message })
       }
     } catch (xlErr: any) {
       recordPhase("crossLanguage", Date.now() - _t, "failed")
@@ -16144,6 +16471,14 @@ export async function runBoundedPostProcessing(
       } catch {}
       log.warn("bounded cross-language evidence failed", { error: e?.message })
     }
+    // Re-pair bridge facts project-wide (cheap: reads the facts table). A bounded
+    // index changes one file's facts; the link table is derived data, so re-derive
+    // it rather than leaving stale links pointing at withdrawn facts.
+    try {
+      pairStoredBridgeFacts(rawDb as any, projectId)
+    } catch (pairErr: any) {
+      log.warn("bounded bridge fact pairing failed", { error: pairErr?.message })
+    }
   }
 
 
@@ -16174,8 +16509,74 @@ export async function runBoundedPostProcessing(
       // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
       const containsBound = applyContainsLineHint(rawDb as any, projectId)
       if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
+      // TYPESCRIPT STORE PASSES ON THE BOUNDED PATH (TS-B-008).
+      //
+      // These five run on the full post-processing path but not on a `--changed` refresh, so a
+      // refreshed file left alias-rebound, same-file field-access, i13-scoping, lib-external and
+      // super-self-binding rows unapplied until the next full post. Each pass is idempotent (it
+      // selects rows in the state no earlier arm settled, and a rerun acts on 0), and each is
+      // project-scoped but cheap on a store with no TS: one indexed query. They run in the same
+      // relative order as the full path: i13 -> alias (BINDS, before the lib arm) -> lib externals
+      // -> field-access restore (after the gates that wrote the policy) -> super self-binding.
+      try {
+        const bI13 = applyI13ScopingRefusal(rawDb as any, projectId)
+        if (bI13.withdrawn > 0) _log.log(`  bounded: typescript i13 scoping withdrew ${bI13.withdrawn} of ${bI13.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript i13 failed", { error: e?.message }) }
+      try {
+        const bAlias = applyTypeScriptAliasRebind(rawDb as any, projectId)
+        if (bAlias.rebound > 0) _log.log(`  bounded: typescript alias rebind rebound ${bAlias.rebound} of ${bAlias.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript alias rebind failed", { error: e?.message }) }
+      try {
+        const bNs = resolveTypeScriptNamespaceOwners(rawDb as any, projectId)
+        if (bNs.bound > 0) _log.log(`  bounded: typescript namespace owner bound ${bNs.bound} of ${bNs.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript namespace owner failed", { error: e?.message }) }
+      try {
+        const bPathAlias = applyTypeScriptPathAliasResolution(rawDb as any, projectId)
+        if (bPathAlias.bound > 0 || bPathAlias.importRowsCleared > 0)
+          _log.log(`  bounded: typescript path-alias bound ${bPathAlias.bound}, cleared ${bPathAlias.importRowsCleared}`)
+      } catch (e: any) { log.warn("bounded typescript path-alias resolution failed", { error: e?.message }) }
+      try {
+        const bLib = applyTypeScriptLibExternalDeclaration(rawDb as any, projectId)
+        if (bLib.declared > 0) _log.log(`  bounded: typescript lib externals declared ${bLib.declared} of ${bLib.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript lib externals failed", { error: e?.message }) }
+      try {
+        const bFar = applyTypeScriptFieldAccessRestore(rawDb as any, projectId)
+        if (bFar.restored > 0) _log.log(`  bounded: typescript field-access restore restored ${bFar.restored} of ${bFar.scanned}`)
+      } catch (e: any) { log.warn("bounded typescript field-access restore failed", { error: e?.message }) }
+      try {
+        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
+        if (bSuper.scanned > 0) _log.log(`  bounded: super self-binding withdrew ${bSuper.withdrawn} of ${bSuper.scanned}`)
+      } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
+    }
+
+    // ── JAVA GUARDS ON THE BOUNDED PATH (JAVA-R-B-005, review 2026-12-26) ────────────────
+    //
+    // The full pass runs nine `applyJava*` arms; the `--changed` arm ran NONE, so an
+    // incremental refresh left stale Java bindings and refusals untouched until a full
+    // re-post. The arms are idempotent and project-scoped (they select by
+    // `target_symbol_id IS NOT NULL` and policy), so they are safe to run here; the
+    // java-existence probe keeps a non-Java project from paying for them. Order is the full
+    // pass's own order (`:13785-14098`).
+    try {
+      const hasJava = rawDb
+        .prepare(`SELECT 1 AS x FROM brain_file WHERE project_id = ? AND language = 'java' LIMIT 1`)
+        .get(projectId)
+      if (hasJava) {
+        applyJavaSuperSelfBindingRefusal(rawDb as any, projectId)
+        applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
+        applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
+        applyJavaCrossReactorRefusal(rawDb as any, projectId)
+        applyJavaOverrideDeclaringTypeRebind(rawDb as any, projectId)
+        applyJavaStaticReceiverRebind(rawDb as any, projectId)
+        applyJavaUntypedReceiverRefusal(rawDb as any, projectId)
+        applyJavaStaticCrossFileReceiverRebind(rawDb as any, projectId)
+        applyJavaFieldVsMethodRebind(rawDb as any, projectId)
+        applyJavaExternalDeclaration(rawDb as any, projectId)
+      }
+    } catch (e: any) {
+      log.warn("bounded java guard passes failed", { error: e?.message })
     }
     // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
     // this file records: a resolver wired to one index path is a correct answer nobody reaches.
@@ -16192,6 +16593,79 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       log.warn("bounded analyzer-asserted external declaration failed", { error: e?.message })
     }
+  }
+  // ── PY-B-002: THE RELATIONSHIP GUARDS RUN ON THE BOUNDED PATH TOO ────────────────────────────
+  //
+  // `runPostProcessing` runs r1 scoping, the Python receiver-root and qualified-base refusals, the
+  // member-call name-only downgrade and the bound-row policy normalisation after resolution; the
+  // `--changed` / refresh path ran NONE of them. A refreshed file therefore re-stored
+  // `r1-qualified-name` / `r2-bare-name` / receiver-root rows the full pass withdraws or
+  // downgrades, so the store's honesty depended on which run had written the last row — measured
+  // on a two-file probe: full index stores `d.get` as `name-only`, a `--changed` refresh of the
+  // caller re-stores it as `r2-bare-name`.
+  //
+  // The guards are the same functions, not copies, and they are idempotent: each acts only on rows
+  // whose stored evidence contradicts the rule, so re-running them over untouched files can only
+  // repair a row that was already wrong, never move a correct one. That is the property that makes
+  // a project-wide guard safe here where the bounded path's scoped arms (`resolveNameTargets`
+  // et al.) are not — those bind NULL targets and must stay scoped. This mirrors the full pass's
+  // own order (resolution -> gates -> refusals -> refusals on the written evidence -> name-only ->
+  // bound-row normalisation), with the already-scoped owner channel and P02 gates above.
+  try {
+    const r1Bounded = applyR1ScopingRefusal(rawDb as any, projectId)
+    if (r1Bounded.withdrawn > 0 || r1Bounded.rebound > 0) {
+      _log.log(
+        `  bounded: r1 scoping withdrew ${r1Bounded.withdrawn}, rebound ${r1Bounded.rebound}, of ${r1Bounded.scanned} unscoped bare-leaf bindings`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded r1 scoping refusal failed", { error: e?.message })
+  }
+  try {
+    const pyRootB = deriveProjectRoot(rawDb as any, projectId)
+    const pyRecvB = applyPythonReceiverRootRefusal(rawDb as any, projectId, pyRootB ? { corpusRoot: pyRootB } : {})
+    if (pyRecvB.withdrawn > 0) {
+      _log.log(
+        `  bounded: python receiver-root withdrew ${pyRecvB.withdrawn} of ${pyRecvB.scanned} ` +
+          `(type-mismatch ${pyRecvB.withdrawnTypeMismatch}, no-class-owner ${pyRecvB.withdrawnNoClassOwner}, ` +
+          `unknown-receiver ${pyRecvB.withdrawnUnknownReceiver}; kept ${pyRecvB.kept})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded python receiver-root refusal failed", { error: e?.message })
+  }
+  try {
+    const pyRootQ = deriveProjectRoot(rawDb as any, projectId)
+    const pyQualB = applyPythonQualifiedBaseRefusal(rawDb as any, projectId, pyRootQ ? { corpusRoot: pyRootQ } : {})
+    if (pyQualB.withdrawn > 0) {
+      _log.log(
+        `  bounded: python qualified-base withdrew ${pyQualB.withdrawn} of ${pyQualB.scanned} ` +
+          `(kept ${pyQualB.kept}, unresolved ${pyQualB.skippedUnresolved})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded python qualified-base refusal failed", { error: e?.message })
+  }
+  try {
+    const nameOnlyB = applyMemberCallNameOnlyRefusal(rawDb as any, projectId, ["java", "python"])
+    if (nameOnlyB.downgraded > 0) {
+      _log.log(
+        `  bounded: member-call name-only downgrade ${nameOnlyB.downgraded} of ${nameOnlyB.scanned} ` +
+          `(proven ${nameOnlyB.skippedProven}, no receiver ${nameOnlyB.skippedNoReceiver})`,
+      )
+    }
+  } catch (e: any) {
+    log.warn("bounded member-call name-only refusal failed", { error: e?.message })
+  }
+  try {
+    const polB = clearPolicyOnBoundRows(rawDb as any, projectId)
+    if (polB.cleared > 0) {
+      _log.log(`  bounded: disposition policy on bound rows cleared ${polB.cleared} of ${polB.contradictory}`)
+    }
+    const wdB = clearStaleWithdrawalOnBoundRows(rawDb as any, projectId)
+    if (wdB.cleared > 0) _log.log(`  bounded: stale withdrawal on bound rows cleared ${wdB.cleared}`)
+  } catch (e: any) {
+    log.warn("bounded bound-row policy normalisation failed", { error: e?.message })
   }
 
   // 4. gravity — scoped to touched symbols + changed in-degree targets

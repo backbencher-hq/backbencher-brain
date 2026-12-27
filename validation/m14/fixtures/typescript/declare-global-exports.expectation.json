@@ -1,0 +1,57 @@
+{
+  "fixtureId": "typescript/declare-global-exports",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-R-032). Read off the run after the ambient-boundary fix; the forbid row pins the wave-8 shape (an ambient augmentation must NOT be treated as a closed namespace boundary).",
+  "rationale": "An AMBIENT WRAPPER is not a namespace export boundary. The wave-8 fix (TS-R-024) stopped extractExports at internal_module/module_declaration/namespace_declaration/module AND at ambient_declaration, which turned the global JSX augmentation in vue-core's packages/vue/jsx.d.ts into five new MISSING exports in the round-2 differential (the oracle derives every `export_statement` in the file, ambient or not). The boundary is kept for a real namespace body and lifted only under `declare global` / `declare module`.",
+  "expectSymbols": [
+    {
+      "name": "JSX",
+      "kind": "namespace"
+    },
+    {
+      "name": "Element",
+      "kind": "interface"
+    },
+    {
+      "name": "IntrinsicElements",
+      "kind": "interface"
+    },
+    {
+      "name": "Local",
+      "kind": "interface"
+    },
+    {
+      "name": "inner",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "exports",
+      "from": "(file)",
+      "target": "Element",
+      "note": "THE PIN: a global JSX augmentation member is still a module export"
+    },
+    {
+      "type": "exports",
+      "from": "(file)",
+      "target": "IntrinsicElements",
+      "note": "THE PIN: the second global JSX member"
+    },
+    {
+      "type": "exports",
+      "from": "(file)",
+      "target": "Local",
+      "note": "the control: an ordinary module export is unchanged"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "exports",
+      "from": "(file)",
+      "target": "inner",
+      "note": "THE BOUNDARY: a REAL namespace body stays a closed boundary \u2014 `namespace N { export function inner(){} }` exports `inner` from N, never from the module (TS-A-011 / TS-R-024)"
+    }
+  ]
+}

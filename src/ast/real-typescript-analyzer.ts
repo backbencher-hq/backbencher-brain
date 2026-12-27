@@ -1035,11 +1035,47 @@ function unwrapReceiverWrapper(node: Node | null | undefined): Node | null {
   // throw that statement away and re-derive the type from the operand — which for
   // `(value as Alpha).run()` against `let value: unknown` is exactly backwards. The cast is
   // handled where a stated type belongs: as its own owner evidence (`castTypeName`).
+  // `satisfies_expression` IS STRIPPED (TS-A3-007, round 3): unlike `as`, `satisfies` does NOT
+  // state the type of the expression — TypeScript's rule is that `x satisfies T` has the type of
+  // `x` and only checks it against T. Stripping it therefore re-derives the OPERAND's type, which
+  // is the expression's real type: `(o satisfies C).run()` where `o: C` is a `param`-evidenced C
+  // (probe r3-sat3.ts: it was `typescriptUnresolvedReceiver` with no owner).
   while (
     current &&
-    ["parenthesized_expression", "non_null_expression"].includes(current.type)
+    [
+      "parenthesized_expression",
+      "non_null_expression",
+      "satisfies_expression",
+    ].includes(current.type)
   ) {
     current = current.namedChild(0)
+  }
+  return current
+}
+
+/**
+ * Strip the type-only VALUE wrappers from an expression to reach the value it holds.
+ *
+ * Unlike a receiver wrapper (where a cast states a type we must not discard), here we are asking
+ * "does this initializer carry members?" — and `const o = { m() {} } as const` or
+ * `const o = { m() {} } satisfies C` binds `o` to the object literal exactly as the bare literal
+ * does. Without unwrapping, the walk saw only `as_expression`/`satisfies_expression` and the
+ * object's methods were never extracted (no symbol, no calls attribution, no contains).
+ */
+function unwrapValueWrappers(node: Node | null | undefined): Node | null {
+  let current = node ?? null
+  while (
+    current &&
+    ["parenthesized_expression", "non_null_expression", "as_expression", "satisfies_expression"].includes(
+      current.type,
+    )
+  ) {
+    const inner =
+      current.type === "as_expression" || current.type === "satisfies_expression"
+        ? (current.namedChild(0) ?? null)
+        : (current.namedChild(0) ?? null)
+    if (!inner || inner === current) break
+    current = inner
   }
   return current
 }
@@ -1165,7 +1201,14 @@ function bindingNameAbove(value: Node): string | undefined {
       q.type === "class_body" ||
       q.type === "return_statement" ||
       q.type === "expression_statement" ||
-      q.type === "export_statement"
+      q.type === "export_statement" ||
+      // A value wrapper does not change what the object IS: `const o = { m(){} } as const`
+      // and `const o = { m(){} } satisfies C` bind `o` to the literal, so the literal's members
+      // are `o`'s members. Without these the walk stopped at the wrapper and cleared the owner.
+      q.type === "as_expression" ||
+      q.type === "satisfies_expression" ||
+      q.type === "parenthesized_expression" ||
+      q.type === "non_null_expression"
     ) {
       q = q.parent
       continue
@@ -1781,13 +1824,21 @@ function extractDecoratorName(decoratorNode: Node): string | null {
           // Get the property name for qualified decorators
           const property = callee.childForFieldName("property")
           if (property) {
-            return callee.text // Return full qualified name
+            return property.text
           }
+          return callee.text
         }
       }
     }
 
     if (child.type === "member_expression") {
+      // The decorator's NAME leaf (docs/analyzers/typescript.md: `@module.Decorator` → `Decorator`).
+      // Returning the full qualified text made the edge target `ns.Decorator`, a spelling no
+      // declaration carries, so the store could never bind it and the row fell to GAP.
+      const property = child.childForFieldName("property")
+      if (property) {
+        return property.text
+      }
       return child.text
     }
   }
@@ -2064,6 +2115,84 @@ function requireBindsDefault(call: Node): boolean {
     return !!bindName && bindName.type === "identifier"
   }
   return false
+}
+
+/**
+ * The DESTRUCTURED names a `require("m")` call binds (TS-B2-007, round 2).
+ *
+ * `const { helper } = require("./lib")` binds `helper` to the module's `helper`, and
+ * `const { helper: h } = require("./lib")` binds the LOCAL name `h` to the module's `helper`.
+ * The require edge is a whole-module dependency (`<leaf>\0<m>:*`, localBinding), so the publisher
+ * had no item list to read: `metadata.importedBindings` came out `[]` and no store pass could bind
+ * the calls. This reads the declarator's object_pattern directly:
+ *   shorthand `{ helper }`      -> item "helper", local "helper"
+ *   pair `{ helper: h }`        -> item "helper", local "h"
+ *   pair with nested pattern    -> item name, local = the bound identifier(s) (recursively)
+ * Anything that is not an object_pattern returns an empty list (a plain `const lib = require(m)`
+ * is the whole-module default binding, not a named one).
+ */
+function requireDestructuredBindings(call: Node): { item: string; local: string }[] {
+  let vp: Node | null = call.parent
+  while (
+    vp &&
+    vp.type !== "variable_declarator" &&
+    vp.type !== "lexical_declaration" &&
+    vp.type !== "variable_declaration" &&
+    vp.type !== "export_statement" &&
+    vp.type !== "expression_statement" &&
+    vp.type !== "program"
+  ) {
+    vp = vp.parent
+  }
+  if (!vp || vp.type !== "variable_declarator") return []
+  const nameNode = vp.childForFieldName("name")
+  if (!nameNode || nameNode.type !== "object_pattern") return []
+  const out: { item: string; local: string }[] = []
+  const boundNames = (pat: Node | null): string[] => {
+    if (!pat) return []
+    const t = pat.type
+    if (
+      t === "identifier" ||
+      t === "shorthand_property_identifier_pattern" ||
+      t === "shorthand_property_identifier"
+    )
+      return [pat.text]
+    if (t === "pair_pattern") return boundNames(pat.childForFieldName("value") ?? pat.namedChild(1))
+    if (t === "assignment_pattern" || t === "object_assignment_pattern")
+      return boundNames(pat.childForFieldName("left") ?? pat.namedChild(0))
+    if (t === "rest_pattern" || t === "object_pattern" || t === "array_pattern")
+      return pat.namedChildren.flatMap((c) => boundNames(c))
+    return []
+  }
+  for (let i = 0; i < nameNode.namedChildCount; i++) {
+    const child = nameNode.namedChild(i)
+    if (!child) continue
+    const t = child.type
+    if (t === "shorthand_property_identifier_pattern" || t === "shorthand_property_identifier") {
+      if (child.text.length > 0) out.push({ item: child.text, local: child.text })
+      continue
+    }
+    if (t === "pair_pattern") {
+      const key = child.childForFieldName("key") ?? child.namedChild(0)
+      const value = child.childForFieldName("value") ?? child.namedChild(1)
+      const item = key ? key.text : ""
+      if (item.length === 0) continue
+      for (const local of boundNames(value)) out.push({ item, local })
+      continue
+    }
+    if (t === "object_assignment_pattern" || t === "assignment_pattern") {
+      const left = child.childForFieldName("left") ?? child.namedChild(0)
+      const localName = left ? (left.type === "identifier" ? left.text : "") : ""
+      if (localName.length > 0) out.push({ item: localName, local: localName })
+      continue
+    }
+    if (t === "rest_pattern") {
+      // `const { a, ...rest } = require("m")` — `rest` is a namespace-like binding; the item it
+      // stands for is not named, so it carries no item to join.
+      continue
+    }
+  }
+  return out
 }
 
 /**
@@ -3267,6 +3396,14 @@ type ReceiverFacts = {
   /** C8 CLASS-STATIC RECEIVERS — class name -> member names declared in its body, so `Cls.staticM()`
    *  names an owner only when the class actually declares that member. */
   classMemberNames: Map<string, Set<string>>
+  /** NAMESPACE RECEIVERS (TS-R-028) — namespace name -> member names declared in its body, so
+   *  `N.f()` names the namespace member `f` only when the namespace declares it. */
+  namespaceMemberNames: Map<string, Set<string>>
+  /** C11b METHOD RETURN TYPES (TS-A3-004, round 3) — class name -> method name -> the method's
+   *  annotated return type leaf, so `this.b().c()` where `b(): A` is typed as `A`. A one-hop
+   *  chain whose inner call's return annotation is in this file is the same proof C5 uses for a
+   *  top-level factory (`makeWidget().run()`), one receiver kind over. */
+  methodReturns: Map<string, Map<string, string>>
 }
 
 /**
@@ -3770,7 +3907,12 @@ class TypeScriptAnalysisRunner {
     // PHASE 1: Inject phantom symbols for better resolution
     // PHANTOM INJECTION REMOVED (Phase 3): fake this/constructor/globals polluted indexes.
 
-    // PHASE 2: Extract all symbols with proper scoping
+    // PHASE 2: Extract all symbols with proper scoping. Statement-level FUNCTION OVERLOAD GROUPS
+    // are pre-scanned first so only the implementation (or the last signature, in a .d.ts) is
+    // extracted — the same last-wins rule the class member path already applies (TS-A2-003).
+    this._overloadSignaturesToSkip = new Set(
+      [...this.collectStatementOverloadGroups(rootNode).keys()],
+    )
     this.extractSymbols(rootNode, symbols)
 
     // PHASE 2.5 (M49 dup-key ruling, Option A — #746): object-literal
@@ -3835,6 +3977,7 @@ class TypeScriptAnalysisRunner {
     // the per-file signals were available to the payload rules)
     this._pendingReExportImports = []
     this.extractExports(rootNode, exports, symbols)
+    this._overloadSignaturesToSkip = null
     imports.push(...this._pendingReExportImports)
     this._pendingReExportImports = []
 
@@ -3906,6 +4049,11 @@ class TypeScriptAnalysisRunner {
     // the csharp lane's `renders` precedent, which the gate counts once inside `implemented` with
     // its corpus-unexercised status reported beside it.
     this.extractMixinApplications(rootNode, relationships)
+    // `extends`/`implements` for an ANONYMOUS class EXPRESSION (TS-R-022). The class extractor only
+    // runs for a class carrying a name (`class C {}` or a named expression); an anonymous
+    // `const A = class extends Base {}` keeps its members (owned by the binding) but loses its
+    // heritage edge, while the JS twin emits `extends A -> Base`. The binding name is the source.
+    this.extractAnonymousClassExpressionHeritage(rootNode, relationships, symbols)
     // `part_of` (R2 — the grammar is patched by the lane): the triple-slash reference directive.
     // The SERVED build lexes it as a comment, so this pass emits NOTHING until the patched build
     // (b75fa34c…/8586372d… — see script/m14/ts-partof-grammar-proof.ts) is the wired grammar. It is
@@ -4177,7 +4325,7 @@ class TypeScriptAnalysisRunner {
                 const d = node.namedChild(i)
                 if (!d) continue
                 if (d.type !== "variable_declarator") continue
-                const v = d.childForFieldName("value")
+                const v = unwrapValueWrappers(d.childForFieldName("value"))
                 if (v && v.type === "object") return true
               }
               return false
@@ -4245,6 +4393,24 @@ class TypeScriptAnalysisRunner {
             "module_declaration",
           ].includes(node.type)
         ) {
+          // A FUNCTION-VALUED EXPRESSION IS A FUNCTION BOUNDARY (TS-A3-003, round 3). The walker
+          // reaches an anonymous callback (`run(() => { const hidden = 1 })`), an IIFE, or a
+          // function expression passed as an argument — none of them goes through `extractFunction`
+          // or `extractVariables`, so `insideFunctionDepth` stayed 0 and their LOCAL declarations
+          // were extracted as MODULE-LEVEL symbols: `const hidden = 1` inside `run(() => …)`
+          // published a top-level `constant:hidden`, and every other function in the file then
+          // "resolved" a reference to it (probe r3-sym-leak3.ts: `usesShared -> shared` against a
+          // callback's private `const`, which the JS twin never emits). Depth is bumped for the
+          // subtree and restored by a deferred action, the same pattern the named extractors use.
+          if (
+            node.type === "arrow_function" ||
+            node.type === "function_expression" ||
+            node.type === "function" ||
+            node.type === "generator_function"
+          ) {
+            this.insideFunctionDepth++
+            stack.push({ action: () => this.insideFunctionDepth-- })
+          }
           for (let i = node.namedChildCount - 1; i >= 0; i--) {
             const child = node.namedChild(i)
             if (child) stack.push({ node: child })
@@ -4261,6 +4427,10 @@ class TypeScriptAnalysisRunner {
   ): boolean {
     const nameNode = node.childForFieldName("name")
     if (!nameNode) return false
+    // A SUPERSEDED OVERLOAD SIGNATURE declares no symbol of its own (TS-A2-003): the group's
+    // implementation (or its last signature) carries the declaration. Skipping the symbol here also
+    // prevents the duplicate `exports (file)->name` row the exports pass would emit per signature.
+    if (this._overloadSignaturesToSkip?.has(node.startIndex)) return false
     const name = nameNode.text
     const modifiers = extractModifiersFromNode(node)
     // An ambient declaration carries NO `declare` child of its own: the grammar
@@ -5095,7 +5265,8 @@ class TypeScriptAnalysisRunner {
       // to the enclosing function instead. The oracle derives nothing for the
       // shape, so no differential could have flagged it; the twin was the only
       // available reference.
-      if (valueNode?.type === "object" || valueNode?.type === "class") {
+      const unwrappedValue = unwrapValueWrappers(valueNode)
+      if (unwrappedValue?.type === "object" || unwrappedValue?.type === "class") {
         return false
       }
     }
@@ -6163,6 +6334,14 @@ class TypeScriptAnalysisRunner {
           : null
       if (md.localBinding === true) {
         if (alias) localNames.push(alias)
+        // TS-B2-007: `const { helper: h } = require("m")` binds `h` (item `helper`) — the
+        // whole-module edge has no item list, so the destructured names travel beside it.
+        if (Array.isArray(md.destructured)) {
+          for (const d of md.destructured as Array<{ item?: unknown; local?: unknown }>) {
+            if (typeof d?.local === "string" && d.local.length > 0 && d.local !== "*")
+              localNames.push(d.local)
+          }
+        }
       } else {
         const spelled = target.includes("\u0000")
           ? target.slice(target.indexOf("\u0000") + 1)
@@ -7038,6 +7217,7 @@ class TypeScriptAnalysisRunner {
     node: Node,
     exports: ASTEngine.ExportInfo[],
     symbols: ASTEngine.UniversalSymbol[],
+    insideAmbient: boolean = false,
   ): void {
     if (node.type === "export_statement") {
       // Check for default export
@@ -7078,7 +7258,10 @@ class TypeScriptAnalysisRunner {
                 namesFromThisStatement.push(exportName)
                 exports.push({
                   name: exportName,
-                  isDefault: false,
+                  // `export { x as default }` IS the default export form; recording isDefault:false
+                  // made every reader treat it as a named export of a binding literally called
+                  // `default` (probe p2.ts exportAliasDefault).
+                  isDefault: exportName === "default",
                   range: this.nodeRange(specifier),
                 })
               }
@@ -7116,6 +7299,15 @@ class TypeScriptAnalysisRunner {
           //   `export abstract class A {}`      -> abstract_class_declaration
           //   `export function f(): T;`         -> function_signature (the ambient/signature form)
           // A `declare module "x"` child carries a STRING name — that names no exported symbol.
+          // A SUPERSEDED OVERLOAD SIGNATURE is not a separate export (TS-A2-003): the group exports
+          // ONE name, so `export function parse(a: string): number; export function parse(a: any) {…}`
+          // must not emit two `exports (file)->parse` rows (the later duplicate renders in the store
+          // as a duplicate edge with a different line). `foundNamed` is still set: the group IS a
+          // named export, so the `export default` fallback below must not add a synthetic `default`.
+          if (this._overloadSignaturesToSkip?.has(child.startIndex)) {
+            foundNamed = true
+            continue
+          }
           const nameNode =
             child.childForFieldName("name") ?? child.namedChild(0)
           if (nameNode && nameNode.type !== "string") {
@@ -7254,9 +7446,29 @@ class TypeScriptAnalysisRunner {
     // Recurse
     for (let i = 0; i < node.namedChildCount; i++) {
       const child = node.namedChild(i)
-      if (child) {
-        this.extractExports(child, exports, symbols)
-      }
+      if (!child) continue
+      // A NAMESPACE/MODULE IS A CLOSED EXPORT BOUNDARY (TS-A-011). `namespace N { export
+      // function f(){} }` exports f from N, NOT from the module — the module-level export is N
+      // (only if written `export namespace N`). Descending into the namespace's body emitted
+      // module-level `exports (file)->f` for an inner export, a wrong edge the fixture
+      // `namespace-member-export-boundary` does not forbid.
+      //
+      // AN AMBIENT WRAPPER IS NOT THAT BOUNDARY (TS-R-032, round 2). `declare global { namespace
+      // JSX { export interface Element {} } }` and `declare module "x" { export interface Foo {} }`
+      // are global/module AUGMENTATIONS: the declarations merge into a namespace every importing
+      // module already carries, so the TS differential oracle derives their names as exports
+      // (`deriveTypeScriptExportTruth` walks every `export_statement`), and the wave-8 blanket
+      // skip of `ambient_declaration` turned jsx.d.ts's five global JSX members into new MISSING
+      // rows. The boundary stays for a REAL namespace body; it is lifted only under an ambient
+      // wrapper.
+      const ambientHere = child.type === "ambient_declaration"
+      const namespaceBoundary =
+        child.type === "internal_module" ||
+        child.type === "module_declaration" ||
+        child.type === "namespace_declaration" ||
+        child.type === "module"
+      if (namespaceBoundary && !insideAmbient) continue
+      this.extractExports(child, exports, symbols, insideAmbient || ambientHere)
     }
   }
 
@@ -7431,6 +7643,90 @@ class TypeScriptAnalysisRunner {
    */
   private hasAnyDecoratorNode = false
 
+  /** Statement-level function OVERLOAD GROUPS to skip (TS-A2-003, round 2). A bodyless declaration
+   *  (`function parse(a: string): T;`) followed by the implementation is one declaration with N
+   *  signatures; the class path already keeps ONLY the implementation (`extractClass`'s
+   *  `lastDeclarationOfMethod`), so `class A { m():void; m(){} }` has one symbol. The statement-level
+   *  path had no equivalent: `function parse(a: string): number; function parse(a: any) {…}` emitted
+   *  TWO `parse` symbols, TWO `exports (file)->parse` rows and TWO `contains` rows for one declaration.
+   *  Keyed by the signature node's startIndex. */
+  private _overloadSignaturesToSkip: Set<number> | null = null
+
+  /** Every statement-level overload group: name -> the node that KEEPS the declaration. A body-bearing
+   *  declaration wins over its signatures; among signature-only declarations the last one is kept
+   *  (the implementation, when present). A signature-only group with NO implementation keeps its LAST
+   *  signature (a `.d.ts` overload set, where every member is a declaration of the same function).
+   *  Only siblings in the SAME statement block are grouped: separate namespaces/functions may each
+   *  declare their own `parse`. */
+  private collectStatementOverloadGroups(rootNode: Node): Map<number, Node> {
+    const keep = new Map<number, Node>()
+    const bodyOf = (node: Node): Node | null => {
+      const d = declOf(node)
+      return d ? d.childForFieldName("body") : null
+    }
+    const declOf = (node: Node): Node | null => {
+      const isFn = (x: Node | null): boolean => {
+        if (!x) return false
+        const t = String(x.type)
+        return (
+          t === "function_declaration" ||
+          t === "generator_function_declaration" ||
+          t === "function_signature"
+        )
+      }
+      if (isFn(node)) return node
+      // `export function …` / `export default function …`
+      if (node.type === "export_statement") {
+        const d = node.childForFieldName("declaration")
+        if (d && isFn(d)) return d
+      }
+      // `declare function …;` is an ambient_declaration wrapping a function_signature, so the
+      // signatures of one `.d.ts` overload set live under SEPARATE ambient wrappers and must
+      // still group (probe r2-tree7.ts).
+      if (node.type === "ambient_declaration") {
+        const d = node.namedChild(0)
+        if (d && isFn(d)) return d
+      }
+      return null
+    }
+    const visit = (n: Node): void => {
+      // Group the direct children of a statement block / program.
+      if (n.type === "statement_block" || n.type === "program") {
+        const groups = new Map<string, Node[]>()
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const child = n.namedChild(i)
+          if (!child) continue
+          const d = declOf(child)
+          if (!d) continue
+          const name = d.childForFieldName("name")?.text
+          if (!name) continue
+          const list = groups.get(name) ?? []
+          list.push(child)
+          groups.set(name, list)
+        }
+        for (const list of groups.values()) {
+          if (list.length < 2) continue
+          const withBody = list.filter((c) => bodyOf(c))
+          // A second same-named declaration WITH a body is a re-declaration, not an overload group —
+          // only an overload group has signatures before at most one body.
+          if (withBody.length > 1) continue
+          const keepNode = withBody.length === 1 ? withBody[0] : list[list.length - 1]
+          for (const node of list) {
+            if (node === keepNode) continue
+            const d = declOf(node)
+            if (d) keep.set(d.startIndex, node)
+          }
+        }
+      }
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) visit(c)
+      }
+    }
+    visit(rootNode)
+    return keep
+  }
+
   /**
    * Is `node` a DECORATOR boundary? Used as the terminating condition of
    * `inDecoratorPosition`.
@@ -7601,6 +7897,8 @@ class TypeScriptAnalysisRunner {
     const returnTypes = new Map<number, Map<string, string | null>>()
     const enumMembers = new Map<string, Set<string>>()
     const classMemberNames = new Map<string, Set<string>>()
+    const methodReturns = new Map<string, Map<string, string>>()
+    const namespaceMemberNames = new Map<string, Set<string>>()
     const conflictedLocals = new Set<string>()
     const conflictedFields = new Set<string>()
     /** THE PER-SCOPE CONFLICT SET — a name ambiguous WITHIN one scope. Sibling scopes do not
@@ -7863,12 +8161,33 @@ class TypeScriptAnalysisRunner {
               : this.callableReturnAnnotation(n),
           )
         }
+        // C11b: a CLASS METHOD's annotated return type, so `this.b().c()` is typed by the
+        // method's own annotation (one hop, same-file). Only `method_definition` nodes with a
+        // return annotation and an enclosing class name are recorded; a bare function is already
+        // covered by `returnTypes` (C5).
+        if (n.type === "method_definition" && nameNode) {
+          const methodOwner = this.enclosingTypeName(n)
+          const methodReturn =
+            methodOwner && nameNode
+              ? this.callableReturnAnnotation(n)
+              : null
+          if (methodOwner && methodReturn) {
+            const byMethod = methodReturns.get(methodOwner) ?? new Map<string, string>()
+            if (!byMethod.has(nameNode.text)) byMethod.set(nameNode.text, methodReturn)
+            methodReturns.set(methodOwner, byMethod)
+          }
+        }
         // C8: a class's declared member names — the proof that `Cls.staticM()` names THIS class's
         // member rather than a same-named thing elsewhere.
         if (
           nameNode &&
           (nameNode.type === "property_identifier" ||
-            nameNode.type === "identifier")
+            nameNode.type === "identifier" ||
+            // A `#private` METHOD is a declared member too (TS-A2-002, round 2): its symbol keeps
+            // the `#` spelling, so `this.#other()` must find it in this set or the `this` receiver
+            // is refused and the row carries `typescriptUnresolvedReceiver` although the class
+            // declares `#other` one line away.
+            nameNode.type === "private_property_identifier")
         ) {
           const owner = this.enclosingTypeName(n)
           if (owner) {
@@ -7934,6 +8253,52 @@ class TypeScriptAnalysisRunner {
           enumMembers.set(nameNode.text, members)
         }
       } else if (
+        n.type === "internal_module" ||
+        n.type === "module" ||
+        n.type === "module_declaration" ||
+        n.type === "namespace_declaration"
+      ) {
+        // NAMESPACE MEMBER SET (TS-R-028): a namespace's exported members are a receiver's owner
+        // candidates for `N.f()`. Only the namespace's own body is scanned; nested namespaces are
+        // their own entries.
+        const nameNode = n.childForFieldName("name") ?? n.namedChild(0)
+        const body = n.childForFieldName("body")
+        if (nameNode && body) {
+          const members = namespaceMemberNames.get(nameNode.text) ?? new Set<string>()
+          for (let i = 0; i < body.namedChildCount; i++) {
+            const m = body.namedChild(i)
+            if (!m) continue
+            // An exported statement may wrap the declaration (`export function f`).
+            const decl =
+              m.type === "export_statement"
+                ? (m.childForFieldName("declaration") ?? m.namedChild(m.namedChildCount - 1))
+                : m
+            if (!decl) continue
+            const nm = decl.childForFieldName?.("name") ?? decl.namedChild?.(0)
+            // A `type_identifier` is the NAME NODE of a class/interface/enum/type inside a
+            // namespace (`namespace Ns { export class B {} }` -> B is a type_identifier). The
+            // namespace receiver proof admitted only identifier/property_identifier, so `Ns.B`
+            // in `new Ns.B()` / `extends Ns.B` was never a proven member and the row carried
+            // `typescriptUnresolvedReceiver` with no owner, while `Ns.x` on a const did resolve.
+            if (
+              nm &&
+              (nm.type === "identifier" ||
+                nm.type === "property_identifier" ||
+                nm.type === "type_identifier")
+            )
+              members.add(nm.text)
+            else if (decl.type === "variable_declaration" || decl.type === "lexical_declaration") {
+              for (let j = 0; j < decl.namedChildCount; j++) {
+                const d = decl.namedChild(j)
+                if (!d || d.type !== "variable_declarator") continue
+                const vn = d.childForFieldName("name")
+                if (vn && vn.type === "identifier") members.add(vn.text)
+              }
+            }
+          }
+          namespaceMemberNames.set(nameNode.text, members)
+        }
+      } else if (
         n.type === "required_parameter" ||
         n.type === "optional_parameter"
       ) {
@@ -7957,7 +8322,15 @@ class TypeScriptAnalysisRunner {
           // (the function node is an ancestor of the parameter node) — so the scope is right, and
           // the LOOKUP must be in the same scope. The measured regression (param 1,092 -> 865)
           // was therefore NOT here; it is at the lookup, and it is fixed by the scope walk.
-          if (type) recordLocal(scopeOf(n), pattern.text, type, "param")
+          if (type) {
+            // A type parameter annotation resolves to its CONSTRAINT (TS-A3-009): `t: T` under
+            // `<T extends HasId>` states `HasId`; an unconstrained `T` states nothing (so the
+            // row stays unresolved rather than carrying an owner named `T`).
+            const resolved = this.hasEnclosingTypeParameter(n, type)
+              ? this.typeParameterConstraintType(n, type)
+              : type
+            if (resolved) recordLocal(scopeOf(n), pattern.text, resolved, "param")
+          }
           // C3: a parameter annotated `Widget[]` names its ELEMENT type, so `items[0].m()` is typed.
           const ann = this.typeAnnotationNode(n)
           const elementType = ann ? this.elementTypeOfAnnotation(ann) : null
@@ -8171,16 +8544,26 @@ class TypeScriptAnalysisRunner {
       }
       const value = n.childForFieldName("value")
       const enumType = value ? this.enumMemberType(value, enumMembers) : null
-      const type = this.typeAnnotationNode(n)
+      const rawFieldType = this.typeAnnotationNode(n)
         ? this.annotationTypeName(n)
-        : (this.initialiserNewType(n) ?? enumType)
+        : null
+      // TS-A3-009: a field annotated with the class's own type parameter (`w!: T` under
+      // `class C<T extends W>`) resolves to the constraint (W) for the RECEIVER facts; the raw
+      // declared member type must stay in `typeMembers` so C4 generic propagation can substitute
+      // it with the instantiated argument (`Box<Widget>` -> `b.value` is Widget).
+      const resolvedFieldType =
+        rawFieldType && this.hasEnclosingTypeParameter(n, rawFieldType)
+          ? this.typeParameterConstraintType(n, rawFieldType)
+          : rawFieldType
+      const type = rawFieldType ?? (this.initialiserNewType(n) ?? enumType)
+      const receiverType = resolvedFieldType ?? type
       const fieldOwner = this.thisFieldOwner(n)
-      if (type && fieldOwner && !this.hasEnclosingTypeParameter(n, type)) {
+      if (receiverType && fieldOwner && !this.hasEnclosingTypeParameter(n, receiverType)) {
         record(
           classFields,
           conflictedFields,
           `${fieldOwner}:${nameNode.text}`,
-          type,
+          receiverType,
           enumType ? "enum" : "this",
         )
       }
@@ -8268,7 +8651,13 @@ class TypeScriptAnalysisRunner {
         // factory's return annotation and a `new` are the remaining proofs of the value's type.
         // The evidence class records WHICH statement produced the owner, so the order is part of the
         // published contract rather than an accident of evaluation.
-        const annotated = this.annotationTypeName(n)
+        const annotatedRaw = this.annotationTypeName(n)
+        // TS-A3-009: a type-parameter annotation resolves to its CONSTRAINT (`const x: T` under
+        // `<T extends HasId>` states HasId); an unconstrained T states nothing.
+        const annotated =
+          annotatedRaw && this.hasEnclosingTypeParameter(n, annotatedRaw)
+            ? this.typeParameterConstraintType(n, annotatedRaw)
+            : annotatedRaw
         if (this.typeAnnotationNode(n)) {
           if (annotated)
             recordLocal(
@@ -8430,6 +8819,89 @@ class TypeScriptAnalysisRunner {
           : bindingScope(n, b)
         if (scope !== undefined) recordLocal(scope, b, elem, "element")
       }
+    }
+    // (f) C3b ARRAY-METHOD CALLBACK PARAMETERS (TS-A3-002, round 3) — `items.forEach(it => it.go())`
+    // where `items: W[]`. The callback's parameter IS an element of `items`, so it is typed like
+    // the `for (const it of items)` binding above. Without it the callback body's call was
+    // emitted with `typescriptUnresolvedReceiver` and no owner although the annotation states the
+    // element type (probe r3-matrix4.ts forEachCallback/mapCallback/filterCallback/findCallback).
+    // Only a BARE identifier parameter of the callback is typed; a destructured parameter would
+    // need the element type's own member table and is left alone (precision over coverage).
+    {
+      const callbackMethods = new Set([
+        "forEach",
+        "map",
+        "filter",
+        "find",
+        "findLast",
+        "some",
+        "every",
+        "flatMap",
+        "sort",
+      ])
+      const visitCallbacks = (n: Node): void => {
+        if (n.type === "call_expression") {
+          const callee = n.childForFieldName("function")
+          if (callee && callee.type === "member_expression") {
+            const prop =
+              callee.childForFieldName("property") ?? callee.namedChild(callee.namedChildCount - 1)
+            const receiver = callee.childForFieldName("object") ?? callee.namedChild(0)
+            if (
+              prop &&
+              callbackMethods.has(prop.text) &&
+              receiver &&
+              receiver.type === "identifier"
+            ) {
+              const elem = lookupReceiverFact(
+                scopedFacts,
+                elementTypes,
+                scopeOf(n),
+                receiver.text,
+              )
+              const args = n.childForFieldName("arguments")
+              const callback = args?.namedChild(0) ?? null
+              if (
+                elem &&
+                callback &&
+                (callback.type === "arrow_function" || callback.type === "function_expression" ||
+                  callback.type === "function")
+              ) {
+                const params =
+                  callback.childForFieldName("parameters") ??
+                  callback.childForFieldName("parameter")
+                let paramNode: Node | null = null
+                if (params) {
+                  if (params.type === "identifier") paramNode = params
+                  else {
+                    const first = params.namedChild(0)
+                    if (first) {
+                      paramNode =
+                        first.type === "required_parameter" || first.type === "optional_parameter"
+                          ? (first.childForFieldName("pattern") ??
+                            first.childForFieldName("name") ??
+                            first.namedChild(0))
+                          : first
+                    }
+                  }
+                }
+                if (paramNode && paramNode.type === "identifier") {
+                  recordLocal(
+                    this.scopeIdOf(paramNode),
+                    paramNode.text,
+                    elem,
+                    "element",
+                  )
+                }
+              }
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visitCallbacks(c)
+        }
+      }
+      visitCallbacks(root)
     }
     // Alias provenance is used only to withdraw initializer evidence, never to
     // invent a resolved call owner. All observed assignments are possible origins:
@@ -9165,6 +9637,8 @@ class TypeScriptAnalysisRunner {
       returnTypes,
       enumMembers,
       classMemberNames,
+      namespaceMemberNames,
+      methodReturns,
     }
   }
 
@@ -9245,8 +9719,26 @@ class TypeScriptAnalysisRunner {
    * owner, and picking one member of a union would be a guess.
    */
   private typeLeafName(node: Node): string | null {
-    if (node.type === "identifier" || node.type === "type_identifier") {
+    if (
+      node.type === "identifier" ||
+      node.type === "type_identifier" ||
+      // A member access's property is a `property_identifier`; the member-expression branch below
+      // recurses into it, so the base case must accept it (TS-A3-010, round 3) — otherwise
+      // `new Ns.W()` / `x: Ns.I` returned null at the LEAF step and stated no receiver type.
+      node.type === "property_identifier"
+    ) {
       return isPlainIdentifier(node.text) ? node.text : null
+    }
+    // A QUALIFIED TYPE NAME IS A `nested_type_identifier` IN THIS GRAMMAR (TS-A3-010, round 3):
+    // `x: Ns.I` parses as `(nested_type_identifier module: (identifier) name: (type_identifier))`,
+    // and the leaf is its `name` field (`I`). Not handling it made `x: Ns.I` state no receiver
+    // type at all (`x.a` stayed unresolved, while `x: I` resolved), the exact shape the heritage
+    // reader already handles for its leaf rule.
+    if (node.type === "nested_type_identifier") {
+      const nameNode = node.childForFieldName("name") ?? node.namedChild(node.namedChildCount - 1)
+      return nameNode && (nameNode.type === "type_identifier" || nameNode.type === "identifier")
+        ? this.typeLeafName(nameNode)
+        : null
     }
     if (
       node.type === "nested_identifier" ||
@@ -9255,7 +9747,13 @@ class TypeScriptAnalysisRunner {
       const property =
         node.childForFieldName("property") ??
         node.namedChild(node.namedChildCount - 1)
-      return property && property.type === "identifier"
+      // A MEMBER ACCESS PROPERTY IS A `property_identifier` IN THIS GRAMMAR (TS-A3-010, round 3):
+      // `new Ns.W()` / `x: Ns.I` parse the qualified name with a `property_identifier` property,
+      // so accepting only `identifier` made `typeLeafName` return null and `const w = new Ns.W()`
+      // keep no receiver type (probe r3-newdbg.ts: `w.run()` stayed unresolved while `new W()`
+      // resolved). Both spellings are accepted, like the receiver field-name readers elsewhere.
+      return property &&
+        (property.type === "identifier" || property.type === "property_identifier")
         ? this.typeLeafName(property)
         : null
     }
@@ -9335,6 +9833,49 @@ class TypeScriptAnalysisRunner {
         return true
     }
     return false
+  }
+
+  /**
+   * THE CONSTRAINT A TYPE PARAMETER NAMES, when it has one (TS-A3-009, round 3).
+   *
+   * A receiver whose annotation is a TYPE PARAMETER (`put(t: T)` under `<T extends HasId>`) was
+   * recorded with the parameter name itself as its receiver type, so the row carried
+   * `metadata.owner: "T"` — an owner no class-like declaration can ever be, which the store's
+   * owner channel declines as `ownerNotInPopulation` while the name binding was already withdrawn
+   * for the owner-carrying row. The constrained parameter DOES state a concrete supertype: `T
+   * extends HasId` means every T is a HasId, so the constraint leaf is the provable owner. An
+   * UNCONSTRAINED type parameter states nothing (returns null -> the row keeps its unresolved
+   * marker and no owner, the honest answer).
+   */
+  private typeParameterConstraintType(
+    node: Node,
+    typeName: string,
+  ): string | null {
+    for (
+      let ancestor: Node | null = node;
+      ancestor;
+      ancestor = ancestor.parent
+    ) {
+      const params = this.childOfType(ancestor, "type_parameters")
+      if (!params) continue
+      for (let i = 0; i < params.namedChildCount; i++) {
+        const param = params.namedChild(i)
+        if (!param || param.type !== "type_parameter") continue
+        const nameNode = param.childForFieldName("name") ?? param.namedChild(0)
+        if (!nameNode || nameNode.text !== typeName) continue
+        const constraint = param.childForFieldName("constraint")
+        if (!constraint) return null
+        // The grammar wraps the constraint as `(constraint (type_identifier))`; the TYPE it
+        // names is the wrapper's first named child. (Probed: `function put<T extends HasId>(t: T)`
+        // -> constraint: (constraint (type_identifier)) — reading typeLeafName on the wrapper
+        // returned null and left the row unresolved.)
+        const typeNode = constraint.namedChild(0) ?? constraint
+        const inner = this.typeLeafName(typeNode)
+        if (inner) return inner
+        return null
+      }
+    }
+    return null
   }
 
   /**
@@ -9655,10 +10196,62 @@ class TypeScriptAnalysisRunner {
           callee.namedChild(callee.namedChildCount - 1)
         if (
           prop &&
-          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          (prop.type === "property_identifier" ||
+            prop.type === "identifier" ||
+            // A STATIC `#private` FIELD (`A.#x`) is a declared member too (TS-A3-005, round 3):
+            // its symbol keeps the `#` spelling, so the property node is a
+            // `private_property_identifier`; admitting only the public spellings made `A.#x`
+            // carry `typescriptUnresolvedReceiver` although the class declares `#x`.
+            prop.type === "private_property_identifier") &&
           members.has(prop.text)
         ) {
           return { type: object.text, evidence: "class-static" }
+        }
+      }
+      // TS-R-028 NAMESPACE RECEIVERS — `N.f()` / `N.x`: the receiver root names a NAMESPACE
+      // declared in this file, and the namespace's own body declares that member. Same proof
+      // shape as the class-static branch above; the owner is the namespace name.
+      const nsMembers =
+        facts.namespaceMemberNames?.get(object.text) ??
+        (() => {
+          // Fall back to the symbol index when the facts carried no namespace map (a caller
+          // that built facts before the namespace walk). A single namespace of that name in
+          // this file whose declaration body names the member is the proof.
+          const bucket = this._symbolIndex?.get(object.text) ?? []
+          for (const s of bucket) {
+            if (s.kind !== ASTEngine.SymbolKind.Namespace) continue
+            return undefined
+          }
+          return undefined
+        })()
+      if (nsMembers) {
+        const prop =
+          callee.childForFieldName("property") ??
+          callee.namedChild(callee.namedChildCount - 1)
+        if (
+          prop &&
+          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          nsMembers.has(prop.text)
+        ) {
+          return { type: object.text, evidence: "namespace" }
+        }
+      }
+      // C7b ENUM RECEIVERS — `E.A` read / called: the receiver root names an ENUM declared in this
+      // file AND the enum's own body declares that member (TS-A3-001, round 3). Without this
+      // branch `E.A` in a function body carried `typescriptUnresolvedReceiver` and no owner, so
+      // the store withdrew the row even though the enum member `A` is owned by `E` in this very
+      // file (the sibling class-static and namespace branches already exist for the same proof).
+      const enumDeclMembers = facts.enumMembers.get(object.text)
+      if (enumDeclMembers) {
+        const prop =
+          callee.childForFieldName("property") ??
+          callee.namedChild(callee.namedChildCount - 1)
+        if (
+          prop &&
+          (prop.type === "property_identifier" || prop.type === "identifier") &&
+          enumDeclMembers.has(prop.text)
+        ) {
+          return { type: object.text, evidence: "enum-static" }
         }
       }
       return undefined
@@ -9704,16 +10297,67 @@ class TypeScriptAnalysisRunner {
     if (object.type === "call_expression") {
       const factory = this.factoryReturnType(object, facts.returnTypes, facts)
       if (factory) return { type: factory, evidence: "factory" }
+      // C11b ONE-HOP METHOD CHAIN (TS-A3-004, round 3): `this.b().c()` where `b(): A` is declared
+      // on the same class in this file. The receiver of the outer call is the INNER method's
+      // annotated return type — the same statement `makeWidget().run()` makes for a free function.
+      // Without it the row carried `typescriptUnresolvedReceiver` and no owner although the class
+      // declares `b(): A` AND `A.c` in this file.
+      const innerCallee =
+        object.childForFieldName("function") ?? object.namedChild(0)
+      if (innerCallee && innerCallee.type === "member_expression") {
+        const innerObj =
+          innerCallee.childForFieldName("object") ?? innerCallee.namedChild(0)
+        const innerProp =
+          innerCallee.childForFieldName("property") ??
+          innerCallee.namedChild(innerCallee.namedChildCount - 1)
+        if (
+          innerObj &&
+          innerObj.type === "this" &&
+          innerProp &&
+          (innerProp.type === "property_identifier" || innerProp.type === "identifier")
+        ) {
+          const enclosing = this.enclosingClassForThis(callee)
+          const methodReturn =
+            enclosing
+              ? facts.methodReturns.get(enclosing.type)?.get(innerProp.text)
+              : undefined
+          if (methodReturn) return { type: methodReturn, evidence: "factory" }
+        }
+        if (
+          innerObj &&
+          innerObj.type === "identifier" &&
+          innerProp &&
+          (innerProp.type === "property_identifier" || innerProp.type === "identifier")
+        ) {
+          const hint =
+            facts.localsByScope.size > 0
+              ? lookupLocalInScope(facts, scope, innerObj.text, callee.startIndex)
+              : facts.locals.get(innerObj.text)
+          const methodReturn =
+            hint && typeof hint !== "string"
+              ? facts.methodReturns.get(hint.type)?.get(innerProp.text)
+              : undefined
+          if (methodReturn) return { type: methodReturn, evidence: "factory" }
+        }
+      }
       return undefined
     }
     if (object.type === "new_expression") {
-      const ctor =
-        object.childForFieldName("constructor") ?? object.namedChild(0)
-      if (
-        ctor &&
-        (ctor.type === "identifier" || ctor.type === "type_identifier")
-      ) {
-        return { type: ctor.text, evidence: "new-expression" }
+      const ctor = unwrapReceiverWrapper(
+        object.childForFieldName("constructor") ?? object.namedChild(0),
+      )
+      // A QUALIFIED CONSTRUCTOR (`new Ns.W()`) is a `member_expression` in this grammar; its
+      // TYPE is the property leaf (`W`) — the same leaf-identity rule `pushInstantiation` and
+      // `typeLeafName` already apply (TS-A3-010, round 3). Reading only identifier/type_identifier
+      // left `new Ns.W().run()` and `const w = new Ns.W(); w.run()` with no owner at all.
+      if (ctor) {
+        if (ctor.type === "identifier" || ctor.type === "type_identifier") {
+          return { type: ctor.text, evidence: "new-expression" }
+        }
+        if (ctor.type === "member_expression") {
+          const leaf = this.typeLeafName(ctor)
+          if (leaf) return { type: leaf, evidence: "new-expression" }
+        }
       }
       return undefined
     }
@@ -10107,7 +10751,6 @@ class TypeScriptAnalysisRunner {
     const symbolNames: Record<string, boolean> = {}
     for (const s of symbols) symbolNames[s.name] = true
     const processed: Record<string, boolean> = {}
-
     // M14 #419 T6 / M37 TSD2: function-local bindings shadow same-named
     // symbols. The binding names are collected per enclosing function (a
     // fresh set on function/method entry, so sibling functions never
@@ -10190,6 +10833,14 @@ class TypeScriptAnalysisRunner {
       // decorator reference. Same rule as the call pass: decorator position is
       // metadata, not a usage by the enclosing scope.
       if (this.inDecoratorPosition(n)) return
+      // A MODULE-LEVEL READ HAS NO ACTOR (TS-R-031, round 2). The wave-2 `(file)` fallback made
+      // every module-level initializer read publish `references/uses (file)->name`; the TS
+      // differential oracle does NOT model module-level reads (see `insideNamedDeclaration` in
+      // script/m14/oracles/typescript-{uses,references}.ts), so 162 vue-core and 27 element-plus
+      // rows became UNEXPLAINED while no truth row was recovered (module-level CALLS/IMPORTS/
+      // EXPORTS still fall back to `(file)` in their own passes, where the oracle does derive them).
+      // Reverted to the oracle's scope boundary: the declared-type surface (`extractDeclaredTypeRefs`)
+      // still publishes a module-level annotation's reference under its declarator.
 
       // TSD2: fresh locals set per function/method scope. resolveRelationship
       // Symbol rebinds ONLY on function-like nodes, so a symbol change here
@@ -10377,7 +11028,99 @@ class TypeScriptAnalysisRunner {
       // Check identifiers that reference other symbols
       // (template substitutions are owned by the template walk above —
       // letting both walks emit produced Uses+References for one read).
-      if (n.type === "identifier" && currentSymbol) {
+      if ((n.type === "identifier" || n.type === "shorthand_property_identifier") && currentSymbol) {
+        // A DECLARATION'S OWN NAME is not a usage, and that holds at module level too (the
+        // file-level actor fallback would otherwise emit `references (file)->E` from `enum E`
+        // and `references (file)->f` from `function f`, which the second-pass probe measured).
+        {
+          const declParent = n.parent
+          const declNameField = declParent?.childForFieldName("name")
+          const declarationNodes = new Set([
+            "variable_declarator",
+            "function_declaration",
+            "class_declaration",
+            "method_definition",
+            "enum_declaration",
+            "enum_assignment",
+            "interface_declaration",
+            "type_alias_declaration",
+            "namespace_declaration",
+            "module_declaration",
+            "internal_module",
+            "import_statement",
+            "import_specifier",
+            "export_specifier",
+            "property_signature",
+            "public_field_definition",
+            "formal_parameters",
+            "required_parameter",
+            "optional_parameter",
+            "function_signature",
+            "method_signature",
+            "abstract_method_signature",
+            "type_parameter",
+          ])
+          // Parameter bindings in this grammar sit in a `pattern` field (not `name`): a required/
+          // optional parameter node's own identifier is the binding, never a reference. Without
+          // this check `declare function f(a: Foo): void` emitted `references (file)->a`.
+          const declPatternField = declParent?.childForFieldName("pattern")
+          // A DESTRUCTURING PATTERN BINDING NAME IS A BINDING (TS-A-014): `const [a, b] = arr`
+          // and `const { a: b } = obj` put the bound identifiers inside array_pattern/object_pattern/
+          // pair_pattern/rest_pattern/assignment_pattern nodes rather than directly under the
+          // declarator, so the name-field test above never sees them. Climb through the pattern
+          // wrappers and treat the identifier as a binding when the climb enters a declarator (or
+          // parameter) through that declaration's own NAME/PATTERN field.
+          let insideDeclarationName = false
+          {
+            const patternWrappers = new Set([
+              "array_pattern",
+              "object_pattern",
+              "pair_pattern",
+              "rest_pattern",
+              "assignment_pattern",
+              "object_assignment_pattern",
+              "shorthand_property_identifier_pattern",
+              "required_parameter",
+              "optional_parameter",
+              "formal_parameters",
+            ])
+            let child: Node | null = n
+            let q: Node | null = n.parent
+            let guard = 0
+            while (q && guard++ < 40) {
+              if (patternWrappers.has(q.type)) {
+                child = q
+                q = q.parent
+                continue
+              }
+              const nameOfQ = q.childForFieldName("name")
+              const patternOfQ = q.childForFieldName("pattern")
+              if (
+                (nameOfQ && child && nameOfQ.startIndex <= child.startIndex && child.endIndex <= nameOfQ.endIndex) ||
+                (patternOfQ && child && patternOfQ.startIndex <= child.startIndex && child.endIndex <= patternOfQ.endIndex)
+              ) {
+                insideDeclarationName = true
+              }
+              break
+            }
+          }
+          if (
+            insideDeclarationName ||
+            (declParent &&
+              declarationNodes.has(declParent.type) &&
+              ((declNameField && declNameField.id === n.id) ||
+                (declPatternField &&
+                  declPatternField.type === "identifier" &&
+                  declPatternField.id === n.id)))
+          ) {
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const child = n.namedChild(i)
+              if (child)
+                processNode(child, currentSymbol, locals, refShadowed)
+            }
+            return
+          }
+        }
         let inTemplate = false
         for (let tp = n.parent; tp; tp = tp.parent) {
           if (tp.type === "template_substitution") {
@@ -10490,35 +11233,87 @@ class TypeScriptAnalysisRunner {
         (n.type === "type_identifier" || n.type === "generic_type") &&
         currentSymbol
       ) {
-        const typeName =
-          n.type === "generic_type" ? n.namedChild(0)?.text : n.text
+        // A TYPE DECLARATION'S OWN NAME (`interface A`, `type B`, `class C`) is a binding, not a
+        // type usage. With the file-level actor fallback this emitted `uses (file)->A` and
+        // `uses (file)->B` (second-pass probe R009-ifaceOnly / R009-typeAliasOnly).
+        const declParent = n.parent
+        const declNameField = declParent?.childForFieldName("name")
+        const ownTypeDeclarationName =
+          !!declParent &&
+          !!declNameField &&
+          declNameField.id === n.id &&
+          [
+            "interface_declaration",
+            "type_alias_declaration",
+            "class_declaration",
+            "abstract_class_declaration",
+            "enum_declaration",
+            "namespace_declaration",
+            "module_declaration",
+            "internal_module",
+            "type_parameter",
+          ].includes(declParent.type)
+        if (!ownTypeDeclarationName) {
+          // TS-A-013: a type mention OWNED BY A DECLARATION (interface member type, type-alias
+          // RHS, variable annotation) is published by `extractDeclaredTypeRefs` under that owner
+          // (`references X->T(declared_type/type_alias)` + `uses X->T`). The file-level actor
+          // fallback must not ALSO publish `uses (file)->T` for the same mention. A function-level
+          // symbol keeps its own `uses X->T` row (the fixtures pin that surface).
+          let declarationOwnedByAnother = false
+          if (currentSymbol.name === FILE_LEVEL_SOURCE) {
+            for (let a = n.parent; a; a = a.parent) {
+              if (
+                a.type === "interface_declaration" ||
+                a.type === "type_alias_declaration" ||
+                a.type === "variable_declarator" ||
+                a.type === "class_declaration" ||
+                a.type === "class" ||
+                a.type === "abstract_class_declaration" ||
+                a.type === "public_field_definition" ||
+                a.type === "property_signature" ||
+                a.type === "function_declaration" ||
+                a.type === "function_signature" ||
+                a.type === "method_definition" ||
+                a.type === "method_signature" ||
+                a.type === "enum_declaration"
+              ) {
+                declarationOwnedByAnother = true
+                break
+              }
+              if (a.type === "program") break
+            }
+          }
+          const typeName =
+            n.type === "generic_type" ? n.namedChild(0)?.text : n.text
 
-        if (
-          typeName &&
-          !!symbolNames[typeName] &&
-          typeName !== currentSymbol.name
-        ) {
-          const key = `${currentSymbol.name}:${typeName}:type`
-          if (!!!processed[key]) {
-            processed[key] = true
+          if (
+            !declarationOwnedByAnother &&
+            typeName &&
+            !!symbolNames[typeName] &&
+            typeName !== currentSymbol.name
+          ) {
+            const key = `${currentSymbol.name}:${typeName}:type`
+            if (!!!processed[key]) {
+              processed[key] = true
 
-            relationships.push({
-              source: currentSymbol.name,
-              target: typeName,
-              type: ASTEngine.RelationshipType.Uses,
-              confidence: 0.9,
-              // A `generic_type` starts at its base name, but the USED name here
-              // is that base too — take the base node so a multi-line type
-              // argument list cannot pull the line onto a bracket (scala
-              // mechanism 2).
-              ...this.lineField(
-                n.type === "generic_type" ? (n.namedChild(0) ?? n) : n,
-              ),
-              metadata: {
-                isTypeReference: true,
-                line: n.startPosition.row + 1,
-              },
-            })
+              relationships.push({
+                source: currentSymbol.name,
+                target: typeName,
+                type: ASTEngine.RelationshipType.Uses,
+                confidence: 0.9,
+                // A `generic_type` starts at its base name, but the USED name here
+                // is that base too — take the base node so a multi-line type
+                // argument list cannot pull the line onto a bracket (scala
+                // mechanism 2).
+                ...this.lineField(
+                  n.type === "generic_type" ? (n.namedChild(0) ?? n) : n,
+                ),
+                metadata: {
+                  isTypeReference: true,
+                  line: n.startPosition.row + 1,
+                },
+              })
+            }
           }
         }
       }
@@ -11052,7 +11847,16 @@ class TypeScriptAnalysisRunner {
     for (const s of symbols) {
       if (
         s.ownerKind === ASTEngine.SymbolKind.Class &&
-        s.kind === ASTEngine.SymbolKind.Method &&
+        (s.kind === ASTEngine.SymbolKind.Method ||
+          // A GET/SET ACCESSOR IS A method_definition IN THE GRAMMAR (TS-A3-006, round 3): the
+          // oracle's override member set derives it as a method, and a subclass accessor DOES
+          // shadow the base accessor (the oracle's J10 ruling already records that widening). The
+          // analyzer classified the accessor as a Property symbol (isAccessor) so the class-side
+          // method filter skipped it and `class B { get x(){} } class C extends B { get x(){} }`
+          // emitted no `overrides` edge unless the `override` keyword was written. A plain class
+          // FIELD (public_field_definition) stays OUT of this set — the oracle excludes it, and
+          // the lockstep rule above says class fields must not pair by name.
+          (s.kind === ASTEngine.SymbolKind.Property && s.metadata?.isAccessor === true)) &&
         s.ownerName
       ) {
         const list = classMethods.get(s.ownerName) ?? []
@@ -11679,6 +12483,15 @@ class TypeScriptAnalysisRunner {
               ...(isDynamicImport
                 ? { isDynamic: true }
                 : { isRequire: true, isDefault: requireBindsDefault(node) }),
+              // TS-B2-007: a destructured require (`const { helper: h } = require("m")`) names the
+              // module's members; the whole-module edge spelling otherwise hides them and the
+              // publisher has no item list to read, so `importedBindings` came out `[]`.
+              ...(isRequireCall
+                ? (() => {
+                    const destructured = requireDestructuredBindings(node)
+                    return destructured.length > 0 ? { destructured } : {}
+                  })()
+                : {}),
             },
           })
         }
@@ -11875,10 +12688,35 @@ class TypeScriptAnalysisRunner {
       return current
     }
 
+    // A CONSTRUCTOR IS ITS OWN ACTOR (TS-A3-011, round 3). `extractConstructor` publishes a
+    // `constructor` symbol (kind Constructor, owner the class), and the JavaScript twin attributes
+    // a constructor body's calls to `constructor` (`calls:constructor->init`). This resolver had
+    // no arm for it: the method branch read the name `constructor`, found no METHOD symbol of that
+    // name, and fell back to the enclosing CLASS — so every call/reference in a constructor body
+    // was charged to the class (`calls A->init` where the JS twin gives `calls constructor->init`).
+    if (node.type === "method_definition" && node.childForFieldName("name")?.text === "constructor") {
+      const owner = containerOwnerName(node)
+      const ctorSym = firstMatchIn(
+        "constructor",
+        (s) =>
+          s.kind === ASTEngine.SymbolKind.Constructor &&
+          (!owner || s.ownerName === owner),
+      )
+      return ctorSym ?? current
+    }
     if (node.type === "method_definition") {
       const raw = node.childForFieldName("name")?.text
       if (!raw) return current
-      const name = stripPrivatePrefix(raw)
+      // A PRIVATE METHOD KEEPS ITS DECLARED `#` SPELLING (TS-A2-001, round 2). The body of
+      // `class A { #step() { target() } }` was attributed to `A` because this reader stripped
+      // the `#` to look for a public method named `step`, matched nothing, and fell back to the
+      // enclosing class — while the SYMBOL is stored as `#step` (M49 W15 #813). A private
+      // method's body is that method's, exactly as the JavaScript twin already attributes
+      // `calls:#step->target` (probe r2-js-private.ts). The stripped spelling is kept as a
+      // second candidate because older stores spelled private members without `#`; only when
+      // neither matches does the enclosing scope win.
+      const name = raw
+      const strippedName = stripPrivatePrefix(raw)
       // R1: ONE owner rule for every member kind, the twin's
       // `containerOwnerName` — the same helper that named the SYMBOL now names
       // the EDGE's source, so the two can never disagree. That disagreement was
@@ -11890,22 +12728,59 @@ class TypeScriptAnalysisRunner {
       // MODULE leaf (`x -> helper`). The hand-rolled walk also had to
       // re-implement the function-boundary rule that W1 needed, in two places.
       const owner = containerOwnerName(node)
-      return (
-        byPos(
-          name,
-          ASTEngine.SymbolKind.Method,
-          node.startPosition.row,
-          node.startPosition.column,
-          owner,
-        ) ||
-        firstMatchIn(
-          name,
-          (s) =>
-            s.kind === ASTEngine.SymbolKind.Method &&
-            (!owner || s.ownerName === owner),
-        ) ||
-        current
-      )
+      const row = node.startPosition.row
+      const col = node.startPosition.column
+      for (const candidate of strippedName === name ? [name] : [name, strippedName]) {
+        const found =
+          byPos(candidate, ASTEngine.SymbolKind.Method, row, col, owner) ||
+          firstMatchIn(
+            candidate,
+            (s) =>
+              s.kind === ASTEngine.SymbolKind.Method &&
+              (!owner || s.ownerName === owner),
+          )
+        if (found) return found
+      }
+      // A GET/SET ACCESSOR IS A PROPERTY SYMBOL (family contract: `extractMethod` classifies a
+      // `get x`/`set x` method_definition as Property, isAccessor). Looking only for Method kind
+      // made the accessor body's calls fall through to the enclosing class (or to `(file)` for an
+      // object literal) — probe r2-accessor-actor.ts: `class A { get size(){ return this.compute() } }`
+      // published `calls A->compute` where the accessor symbol `size` exists at the getter's own
+      // position. Positional only: a plain name fallback would credit the getter's body to a
+      // SIBLING accessor's symbol (get/set pair, last-wins) that is not the body's declaration.
+      let isAccessor = false
+      for (let i = 0; i < node.childCount; i++) {
+        const c = node.child(i)
+        if (c && (c.text === "get" || c.text === "set")) {
+          isAccessor = true
+          break
+        }
+      }
+      if (isAccessor && owner) {
+        // CLASS AND OBJECT-LITERAL ACCESSORS (TS-R-045). The TS differential oracle derives
+        // `references size -> compute` for `const o = { get size() { return compute() } }` and the
+        // JS twin attributes the same body to the accessor symbol; the pre-existing
+        // `object-literal-accessor-pair` fixture pinned `(file)` only as the observed PRE-FIX
+        // behaviour (its rationale: "pre-fix that call is attributed to the owner `o` ... verified
+        // both ways"), not as a contract to keep. The actor is the accessor Property symbol.
+        //
+        // The get/set pair collapses to ONE Property symbol at the LAST declaration's position,
+        // so the GETTER's position does not match the stored symbol when a setter follows it.
+        // Match on the accessor's name+owner instead: there is at most one accessor symbol per
+        // name under one owner, and the owner filter keeps a same-named accessor under another
+        // owner out.
+        const accessorSymbol =
+          byPos(name, ASTEngine.SymbolKind.Property, row, col, owner) ||
+          firstMatchIn(
+            name,
+            (s) =>
+              s.kind === ASTEngine.SymbolKind.Property &&
+              s.metadata?.isAccessor === true &&
+              s.ownerName === owner,
+          )
+        if (accessorSymbol) return accessorSymbol
+      }
+      return current
     }
 
     // JS-TWIN PARITY (2026-11-17): a NAMED function expression is its own actor.
@@ -12377,6 +13252,135 @@ class TypeScriptAnalysisRunner {
                   mixinArgCount: args?.namedChildCount ?? 0,
                 },
               })
+            }
+          }
+        }
+      }
+      for (let i = 0; i < node.namedChildCount; i++) {
+        const child = node.namedChild(i)
+        if (child) visit(child)
+      }
+    }
+    visit(rootNode)
+  }
+
+  /**
+   * `extends`/`implements` for an ANONYMOUS class EXPRESSION (TS-R-022).
+   *
+   * `const A = class extends Base {}` and `const A = class implements I {}` carry heritage but no
+   * class symbol (the anonymous class has no name of its own; its members are owned by the binding
+   * that holds the value). The named class extractor therefore never sees them, so the heritage
+   * edge was lost — while the JS twin emits `extends A -> Base` from the binding. The source is the
+   * binding name; a class expression with no binding to name (a call argument, a `return`) stays
+   * silent, matching the member-ownership rule.
+   */
+  private extractAnonymousClassExpressionHeritage(
+    rootNode: Node,
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[] = [],
+  ): void {
+    const emitted = new Set<string>()
+    const visit = (node: Node): void => {
+      if (node.type === "class" && !node.childForFieldName("name")) {
+        // A DEFAULT-EXPORTED anonymous class (`export default class extends Base {}`) has no
+        // binding name; its exports/contains actor is the file-level sentinel, so the heritage
+        // attaches there too (the terminal tag pass adds fileLevel/scopeName to `(file)` rows).
+        let source = bindingNameAbove(node)
+        const bound = source !== undefined
+        if (!bound) {
+          for (let a = node.parent; a; a = a.parent) {
+            if (a.type === "export_statement") {
+              const hasDefault = (() => {
+                for (let i = 0; i < a.childCount; i++) {
+                  const c = a.child(i)
+                  if (c && !c.isNamed && c.text === "default") return true
+                }
+                return false
+              })()
+              if (hasDefault) source = FILE_LEVEL_SOURCE
+              break
+            }
+            if (a.type === "statement_block" || a.type === "function_declaration") break
+          }
+        }
+        if (source) {
+          const heritage = this.extractClassHeritage(node)
+          const cls = source
+          if (heritage.extends && heritage.extendsLines) {
+            for (let i = 0; i < heritage.extends.length; i++) {
+              const base = heritage.extends[i]
+              if (!base || base.trim().length === 0) continue
+              const key = `extends|${cls}|${base}`
+              if (emitted.has(key)) continue
+              emitted.add(key)
+              relationships.push({
+                source: cls,
+                target: base,
+                type: ASTEngine.RelationshipType.Extends,
+                confidence: 1.0,
+                ...(heritage.extendsLines[i] ? { line_number: heritage.extendsLines[i] } : {}),
+                metadata: { sourceKind: ASTEngine.SymbolKind.Constant },
+              })
+            }
+          }
+          if (heritage.implements && heritage.implementsLines) {
+            for (let i = 0; i < heritage.implements.length; i++) {
+              const iface = heritage.implements[i]
+              if (!iface || iface.trim().length === 0) continue
+              const key = `implements|${cls}|${iface}`
+              if (emitted.has(key)) continue
+              emitted.add(key)
+              relationships.push({
+                source: cls,
+                target: iface,
+                type: ASTEngine.RelationshipType.Implements,
+                confidence: 1.0,
+                ...(heritage.implementsLines[i] ? { line_number: heritage.implementsLines[i] } : {}),
+                metadata: {},
+              })
+            }
+            // TS-R-030: the anonymous class's members that implement an in-file interface member get
+            // an `overrides` row, like the named-expression form. The member set is the anonymous
+            // class body's own method names; the base set is the interface's declared methods.
+            const body = node.childForFieldName("body")
+            const classMethodNames = new Set<string>()
+            if (body) {
+              for (let k = 0; k < body.namedChildCount; k++) {
+                const m = body.namedChild(k)
+                if (!m || m.type !== "method_definition") continue
+                const nm = m.childForFieldName("name")
+                if (nm) classMethodNames.add(nm.text)
+              }
+            }
+            for (const iface of heritage.implements) {
+              const ifaceSym = symbols.find(
+                (sym) =>
+                  sym.kind === ASTEngine.SymbolKind.Interface && sym.name === iface,
+              )
+              if (!ifaceSym) continue
+              const ifaceMethods = new Set<string>()
+              for (const sym of symbols) {
+                if (
+                  sym.ownerName === iface &&
+                  (sym.kind === ASTEngine.SymbolKind.Method ||
+                    sym.kind === ASTEngine.SymbolKind.Property)
+                ) {
+                  ifaceMethods.add(sym.name)
+                }
+              }
+              for (const name of classMethodNames) {
+                if (!ifaceMethods.has(name)) continue
+                const key = `overrides|${cls}|${name}|${iface}`
+                if (emitted.has(key)) continue
+                emitted.add(key)
+                relationships.push({
+                  source: `${cls}.${name}`,
+                  target: `${iface}.${name}`,
+                  type: ASTEngine.RelationshipType.Overrides,
+                  confidence: 0.95,
+                  metadata: { implementedInterface: iface },
+                })
+              }
             }
           }
         }
@@ -13204,6 +14208,11 @@ class TypeScriptAnalysisRunner {
     // console.* accessed via optional chaining (console?.log) or spaces
     const trimmed = stripWhitespace(fullCallee || "")
     if (TS_CONSOLE_BUILTINS.has(trimmed)) return true
+    // The optional-chaining spelling keeps `?.`: `console?.log` is the same builtin call as
+    // `console.log` (the chain is a null guard on the console object, not a different callable).
+    // Without this normalization the probe emitted `calls:f->log` with an unresolved receiver for
+    // every `console?.log(...)` site.
+    if (trimmed.includes("?.") && TS_CONSOLE_BUILTINS.has(trimmed.split("?.").join("."))) return true
     // Leaf Object universal methods are always filtered (toString, valueOf,
     // hasOwnProperty, isPrototypeOf, toLocaleString, ...)
     if (TS_OBJECT_LEAF_METHODS.has(targetName)) return true

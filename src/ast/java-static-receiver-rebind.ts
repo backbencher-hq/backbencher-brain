@@ -43,21 +43,41 @@
  *   * JDK receivers (`System.out`) name no project type; they are already external.
  */
 
-/** Which build reactor a path belongs to. Duplicated from the import guard so this file stays
- *  self-contained, but the RULE is the same one: anything under `android/` is the android reactor. */
-function reactorOf(p: string): string {
-  return p.startsWith("android/") ? "android" : "root"
-}
+/** Which build reactor a path belongs to.
+ *  JAVA-R-B-012 (review 2026-12-26): the old rule was the literal `android/` prefix — a Guava-only
+ *  assumption that mis-scoped every other multi-module build. The reactors are now read from the
+ *  project's own build files through the import guard's `javaReactorRoots` (the same structural
+ *  rule guard 3 uses). With fewer than two roots every path is in the single reactor (""). */
+
+
+import { javaReactorRoots, javaReactorOf } from "./java-import-guard"
 
 /** Package of a java file from the path TAIL, because `guava-gwt/src-super/.../base/super/...`
- *  repeats the package around `super/`. */
+ *  repeats the package around `super/`.
+ *
+ *  JAVA-R-B-001 (review 2026-12-26): a path with no `com` segment used to return null, so every
+ *  `org.`/`io.`/`net.` project resolved nothing. The fallback reads the standard source-root
+ *  marker (`.../src/main/java/org/example/Foo.java` → `org.example`). */
+const SOURCE_ROOTS: readonly (readonly string[])[] = [
+  ["src", "main", "java"],
+  ["src", "test", "java"],
+  ["src", "it", "java"],
+  ["src", "java"],
+]
 function packageOf(relativePath: string): string | null {
   const stem = relativePath.endsWith(".java") ? relativePath.slice(0, -5) : relativePath
   const parts = stem.split("/")
   let i = -1
   for (let k = parts.length - 1; k >= 0; k--) if (parts[k] === "com") { i = k; break }
-  if (i < 0 || i >= parts.length - 1) return null
-  return parts.slice(i, parts.length - 1).join(".")
+  if (i >= 0 && i < parts.length - 1) return parts.slice(i, parts.length - 1).join(".")
+  for (const seq of SOURCE_ROOTS) {
+    for (let s = parts.length - seq.length - 1; s >= 0; s--) {
+      let hit = true
+      for (let j = 0; j < seq.length; j++) if (parts[s + j] !== seq[j]) { hit = false; break }
+      if (hit && s + seq.length < parts.length - 1) return parts.slice(s + seq.length, parts.length - 1).join(".")
+    }
+  }
+  return null
 }
 
 const TYPE_KINDS = new Set(["class", "interface", "enum", "record", "annotation"])
@@ -75,6 +95,8 @@ export interface JavaStaticReceiverResult {
   receiverAmbiguous: number
   /** Already bound to a member owned by that very type — nothing to do. */
   alreadyCorrect: number
+  /** Overload set narrowed to one candidate by the call's ARGUMENT COUNT (added round 2). */
+  boundByArity: number
 }
 
 /**
@@ -84,6 +106,29 @@ export interface JavaStaticReceiverResult {
 export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): JavaStaticReceiverResult {
   const out: JavaStaticReceiverResult = {
     bound: 0, refusedOverloads: 0, scanned: 0, receiverNotAType: 0, receiverAmbiguous: 0, alreadyCorrect: 0,
+    boundByArity: 0,
+  }
+
+  // Build-file-derived reactors (JAVA-R-B-012). Fewer than two roots means one reactor, and
+  // every path maps to the same key — the guard is then inert across modules as it always was.
+  const reactorRoots = javaReactorRoots(
+    (rawDb
+      .prepare(
+        `SELECT relative_path AS p FROM brain_file
+          WHERE project_id = ?
+            AND (relative_path LIKE '%pom.xml'
+                 OR relative_path LIKE '%build.gradle'
+                 OR relative_path LIKE '%build.gradle.kts'
+                 OR relative_path LIKE '%settings.gradle'
+                 OR relative_path LIKE '%settings.gradle.kts')`,
+      )
+      .all(projectId) as { p: string }[]).map((r) => String(r.p ?? "")),
+  )
+  // Structural reactors when the project has two or more; the legacy `android/` split otherwise
+  // (a store without build-file rows keeps the measured behaviour the gate and evidence recorded).
+  const reactorOf = (p: string): string => {
+    if (reactorRoots.length >= 2) return javaReactorOf(p, reactorRoots) ?? ""
+    return p.startsWith("android/") ? "android" : "root"
   }
 
   // (reactor, package, simple name) -> type symbol ids
@@ -105,21 +150,37 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     set.add(String(r.id))
   }
 
-  // (owner type id, member name) -> member symbol ids
+  // (owner type id, member name) -> member symbol ids, with the ARITY each declaration takes.
+  // ROUND-2 REVIEW: the analyzer already records `metadata.argumentCount` on every call and the
+  // declaration's `parameters` JSON on every method; an overload set with DIFFERENT arities is
+  // therefore decidable, and refusing it lost real bindings (measured: `Util.ret1(Object,Object)`
+  // / `Util.ret1(ISeq,Object)` — 4,008 ambiguous rows — and `Multi.overloads(int)` vs
+  // `overloads(int,int)`). Exactly one arity-matching candidate now binds; an arity that matches
+  // none or several still refuses.
   const membersByOwner = new Map<string, string[]>()
+  const arityById = new Map<string, { arity: number; variadic: boolean }>()
   for (const r of rawDb
     .prepare(
-      `SELECT s.id AS id, s.name AS nm, o.id AS oid
+      `SELECT s.id AS id, s.name AS nm, o.id AS oid, s.parameters AS params
          FROM brain_symbol s
          JOIN brain_symbol o ON o.id = s.owner_symbol_id
          JOIN brain_file f ON f.id = s.file_id
         WHERE f.project_id = ? AND f.language = 'java'`,
     )
-    .all(projectId) as { id: string; nm: string; oid: string }[]) {
+    .all(projectId) as { id: string; nm: string; oid: string; params: string | null }[]) {
     const key = `${String(r.oid)}\u0000${String(r.nm)}`
     let arr = membersByOwner.get(key)
     if (!arr) { arr = []; membersByOwner.set(key, arr) }
     arr.push(String(r.id))
+    if (typeof r.params === "string" && r.params.length > 0) {
+      try {
+        const ps = JSON.parse(r.params)
+        if (Array.isArray(ps)) {
+          const variadic = ps.some((p: any) => p && (p.variadic === true || (typeof p.type === "string" && p.type.endsWith("..."))))
+          arityById.set(String(r.id), { arity: ps.length, variadic })
+        }
+      } catch { /* a malformed parameter payload is not an arity claim */ }
+    }
   }
 
   const rows = rawDb
@@ -127,6 +188,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
       `SELECT r.id AS id, r.line_number AS ln, r.target_symbol_id AS tid,
               f.relative_path AS srcPath,
               json_extract(r.metadata, '$.javaCallExpression') AS callee,
+              json_extract(r.metadata, '$.argumentCount') AS argCount,
               o.id AS tgtOwnerId,
               json_extract(r.metadata, '$.bindingBasis') AS basis
          FROM brain_relationship r
@@ -143,12 +205,17 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     )
     .all(projectId) as {
     id: string; ln: number; tid: string; srcPath: string; callee: string | null
-    tgtOwnerId: string | null; basis: string | null
+    argCount: number | null; tgtOwnerId: string | null; basis: string | null
   }[]
 
   const bind = rawDb.prepare(
+    // JAVA-R-B-013 (review 2026-12-26): the rebind used to leave `is_cross_file` stale, so a row
+    // that just became cross-file still read 0. It is now derived from the two symbol files.
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
+            is_cross_file = CASE WHEN (SELECT ts.file_id FROM brain_symbol ts WHERE ts.id = ?)
+                                 = (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = (SELECT r2.source_symbol_id FROM brain_relationship r2 WHERE r2.id = ?))
+                            THEN 0 ELSE 1 END,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'bound-java-static-receiver-type',
               '$.bindingBasis', 'static-receiver-type',
@@ -158,7 +225,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
   )
   const refuse = rawDb.prepare(
     `UPDATE brain_relationship
-        SET target_symbol_id = NULL, is_cross_file = 0,
+        SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
             metadata = json_set(COALESCE(metadata, '{}'),
               '$.bindingPolicy', 'refused-java-static-receiver-overloads',
               '$.reasonCode', 'the-source-wrote-a-type-name-as-the-receiver-but-that-type-declares-several-overloads-so-a-class-name-picks-none',
@@ -194,12 +261,35 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     const cands = membersByOwner.get(`${tid}\u0000${member}`) ?? []
     if (cands.length === 0) { out.receiverNotAType++; continue }
     if (cands.length === 1) {
-      const info = bind.run(cands[0], r.tid, r.id, projectId)
+      const info = bind.run(cands[0], cands[0], r.id, r.tid, r.id, projectId)
       if (Number(info?.changes ?? 0) > 0) out.bound++
-    } else {
-      const info = refuse.run(r.tid, r.id, projectId)
-      if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
+      continue
     }
+    // ROUND-2 REVIEW: an overload set is arity-decidable. The call's own `argumentCount` (also
+    // carried by the analyzer) narrows candidates to those that accept that many arguments; a
+    // varargs candidate accepts any count >= its parameter count - 1. Exactly ONE candidate →
+    // bind; zero or several → refuse as before (a class name still picks no overload).
+    const argCount = typeof r.argCount === "number" ? r.argCount : null
+    if (argCount !== null) {
+      // JAVA OVERLOAD PHASES: a FIXED-arity match beats a varargs-eligible one (JLS 15.12.2
+      // phase 1 before phase 3), so `go(int)` wins over `go(int, String...)` for a 1-arg call.
+      const fixed = cands.filter((c) => {
+        const a = arityById.get(c)
+        return !!a && !a.variadic && argCount === a.arity
+      })
+      const variadic = cands.filter((c) => {
+        const a = arityById.get(c)
+        return !!a && a.variadic && argCount >= a.arity - 1
+      })
+      const matching = fixed.length === 1 ? fixed : variadic
+      if (matching.length === 1 && (fixed.length === 1 || fixed.length === 0)) {
+        const info = bind.run(matching[0], matching[0], r.id, r.tid, r.id, projectId)
+        if (Number(info?.changes ?? 0) > 0) { out.bound++; out.boundByArity++ }
+        continue
+      }
+    }
+    const info = refuse.run(r.tid, r.id, projectId)
+    if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
   }
   return out
 }

@@ -184,6 +184,13 @@ const HOST_GLOBALS: Readonly<Record<string, string>> = {
   Error: "ECMA-262 §20.5 Error",
   TypeError: "ECMA-262 §20.5.6 TypeError",
   RangeError: "ECMA-262 §20.5.5 RangeError",
+  // The other native Error constructors: ECMA-262 §20.5.2–§20.5.4, §20.5.7 (global bindings in every realm).
+  EvalError: "ECMA-262 §20.5.2 EvalError",
+  ReferenceError: "ECMA-262 §20.5.3 ReferenceError",
+  SyntaxError: "ECMA-262 §20.5.4 SyntaxError",
+  URIError: "ECMA-262 §20.5.7 URIError",
+  // The Function constructor (ECMA-262 §20.2) — a bare `Function('return 1')` is the language's own constructor.
+  Function: "ECMA-262 §20.2 Function",
   parseInt: "ECMA-262 §19.2.5 parseInt",
   parseFloat: "ECMA-262 §19.2.4 parseFloat",
   isNaN: "ECMA-262 §19.2.3 isNaN",
@@ -195,6 +202,27 @@ const HOST_GLOBALS: Readonly<Record<string, string>> = {
   NaN: "ECMA-262 §6.1.6 NaN",
   Infinity: "ECMA-262 §6.1.6 Infinity",
   undefined: "ECMA-262 §6.1.1 undefined",
+
+  // ── WORKER / WINDOW-OR-WORKERGLOBALSCOPE GLOBALS ────────────────────────────────────────────
+  //
+  // The initial list named the Window OBJECT and its members by dotted path (`window.addEventListener`),
+  // but the SAME members are BARE globals on the global object: a worker script calls `addEventListener(...)`,
+  // `postMessage(...)`, `importScripts(...)` with no receiver, and a window script calls them bare too
+  // (a property of the Window object IS a global binding in a classic script). They were unresolved
+  // with no disposition because the closed list had only the dotted form. Each below is cited from
+  // the spec surface it belongs to.
+  self: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope (and WorkerGlobalScope.self)",
+  addEventListener: "WHATWG DOM §2.5 EventTarget.addEventListener (a global on Window and WorkerGlobalScope via EventTarget)",
+  removeEventListener: "WHATWG DOM §2.5 EventTarget.removeEventListener (a global on Window and WorkerGlobalScope via EventTarget)",
+  dispatchEvent: "WHATWG DOM §2.5 EventTarget.dispatchEvent (a global on Window and WorkerGlobalScope via EventTarget)",
+  postMessage: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope (DedicatedWorkerGlobalScope.postMessage)",
+  importScripts: "WHATWG HTML §7.3 WorkerGlobalScope.importScripts",
+  setImmediate: "WHATWG HTML §7.3 WindowOrWorkerGlobalScope.setImmediate (HTML Standard global)",
+  close: "WHATWG HTML §7.3 WorkerGlobalScope.close (window.close on Window)",
+  showOpenFilePicker: "WHATWG File System §4.2 Window.showOpenFilePicker",
+  showSaveFilePicker: "WHATWG File System §4.2 Window.showSaveFilePicker",
+  showDirectoryPicker: "WHATWG File System §4.2 Window.showDirectoryPicker",
+  reportError: "WHATWG HTML §7.3 reportError (WindowOrWorkerGlobalScope)",
 
   // ── ECMA-262 INDEXED COLLECTIONS, BUFFERS AND ATOMICS (§23, §24, §25) ────────────────────────
   //

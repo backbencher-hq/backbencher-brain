@@ -1,0 +1,75 @@
+{
+  "fixtureId": "typescript/type-param-constraint-receiver",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-009). Read off the run after the fix. Forbid rows: the pre-fix `T` owner on the parameter receiver, and an owner claimed for an unconstrained type parameter.",
+  "rationale": "A receiver typed by a type parameter (`t: T` under `<T extends HasId>`) was recorded with the parameter NAME as its receiver type \u2014 `metadata.owner: \"T\"`, an owner no class-like declaration can be; the store declines it as ownerNotInPopulation after the name binding was withdrawn. The constrained parameter states a concrete supertype: `T extends HasId` means every T is a HasId, so the constraint leaf is the provable owner. An unconstrained type parameter states nothing and stays withdrawn.",
+  "expectSymbols": [
+    {
+      "name": "HasId",
+      "kind": "interface"
+    },
+    {
+      "name": "Store",
+      "kind": "class"
+    },
+    {
+      "name": "putClass",
+      "kind": "method",
+      "ownerName": "Store"
+    },
+    {
+      "name": "viaMethodConstraint",
+      "kind": "function"
+    },
+    {
+      "name": "unconstrained",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "put",
+      "target": "id",
+      "line_number": 20,
+      "meta.owner": "HasId",
+      "meta.ownerEvidence": "param",
+      "note": "THE PIN: the free-function type-parameter receiver resolves to its constraint"
+    },
+    {
+      "type": "uses",
+      "from": "putClass",
+      "target": "id",
+      "line_number": 25,
+      "meta.owner": "HasId",
+      "meta.ownerEvidence": "param",
+      "note": "THE PIN: the class-method type-parameter receiver too"
+    },
+    {
+      "type": "calls",
+      "from": "viaMethodConstraint",
+      "target": "go",
+      "meta.owner": "Worker",
+      "meta.ownerEvidence": "param",
+      "note": "THE PIN: a constrained method call receiver"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "put",
+      "target": "id",
+      "line_number": 20,
+      "meta.owner": "T",
+      "note": "THE PRE-FIX DEFECT: `owner: T` is a type-parameter name, not a declaration"
+    },
+    {
+      "type": "calls",
+      "from": "unconstrained",
+      "target": "go",
+      "meta.owner": "T",
+      "note": "THE PROOF BOUND: an unconstrained type parameter names no owner"
+    }
+  ]
+}

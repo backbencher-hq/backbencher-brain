@@ -48,8 +48,20 @@ import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebin
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, applyP02BindingGates, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 import { applyTypeScriptLibExternalDeclaration } from "../src/ast/typescript-lib-external-declaration"
+import { applyI13ScopingRefusal } from "../src/ast/typescript-i13-scoping-refusal"
 import { applyTypeScriptAliasRebind } from "../src/ast/typescript-alias-rebind"
 import { applyTypeScriptFieldAccessRestore } from "../src/ast/typescript-field-access-restore"
+import { applyTypeScriptPathAliasResolution } from "../src/ast/typescript-path-alias-resolution"
+// JAVA lane (review 2026-12-26, JAVA-R-B-004): the nine applyJava* passes the full phase runs
+// were absent from this "same work, same order" script. A store healed here kept every stale
+// java binding/refusal. Same order as `src/ast/parallel-indexer.ts` (:13785-14098).
+import { applyJavaStaticImportPrecedenceGuard, applyJavaOverrideSelfEdgeRefusal, applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "../src/ast/java-import-guard"
+import { applyJavaStaticReceiverRebind } from "../src/ast/java-static-receiver-rebind"
+import { applyJavaUntypedReceiverRefusal } from "../src/ast/java-untyped-receiver-refusal"
+import { applyJavaStaticCrossFileReceiverRebind } from "../src/ast/java-static-cross-file-receiver"
+import { applyJavaFieldVsMethodRebind } from "../src/ast/java-field-vs-method-rebind"
+import { applyJavaExternalDeclaration } from "../src/ast/java-external-declaration"
+import { applyJavaSuperSelfBindingRefusal } from "../src/ast/java-super-self-binding-refusal"
 
 const dbPath = process.argv[2]
 const apply = process.argv.includes("--apply")
@@ -122,7 +134,7 @@ const langs: string[] = [...new Set((db.prepare("SELECT DISTINCT lower(language)
  * says so instead of silently reporting zero.
  */
 function report(name: string, out: any) {
-  const known = ["withdrawn", "restored", "bound", "declared", "rebound", "disposed", "unbound"] as const
+  const known = ["withdrawn", "restored", "bound", "declared", "rebound", "disposed", "unbound", "external", "byDesign"] as const
   const key = known.find((k) => typeof out?.[k] === "number")
   const n = key ? Number(out[key]) : 0
   const scanned = out?.scanned ?? 0
@@ -154,6 +166,27 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+// TYPESCRIPT i13 SCOPING REFUSAL (TS-B-009). The same closed-module rule the indexer applies: a
+// cross-file reference must be reachable by an import/barrel/namespace/ambient name, else it is
+// withdrawn (`i13-no-reaching-import`). It was wired into `parallel-indexer.ts` only; this guard
+// runner omitted it, so a guard pass left i13 refusals unapplied. Fail-closed (no corpus root ->
+// withdraws nothing), so safe to run unconditionally. Runs before the alias arm, as in the indexer.
+total += report("typescript i13 scoping", applyI13ScopingRefusal(db as any, pid))
+// JAVA (review 2026-12-26, JAVA-R-B-004). Order matches `parallel-indexer.ts`:
+// super-self -> static-import precedence -> override self -> cross-reactor -> override rebind
+// -> static receiver -> untyped receiver -> static cross-file -> field-vs-method -> external
+// declaration. These run BEFORE the P02 binding gates below (the full pass order: gates after
+// every withdrawal).
+total += report("java super self-binding", applyJavaSuperSelfBindingRefusal(db as any, pid))
+total += report("java static-import precedence", applyJavaStaticImportPrecedenceGuard(db as any, pid))
+total += report("java override self-edge", applyJavaOverrideSelfEdgeRefusal(db as any, pid))
+total += report("java cross-reactor", applyJavaCrossReactorRefusal(db as any, pid))
+total += report("java override rebind", applyJavaOverrideDeclaringTypeRebind(db as any, pid))
+total += report("java static-receiver rebind", applyJavaStaticReceiverRebind(db as any, pid))
+total += report("java untyped-receiver refusal", applyJavaUntypedReceiverRefusal(db as any, pid))
+total += report("java static cross-file receiver", applyJavaStaticCrossFileReceiverRebind(db as any, pid))
+total += report("java field-vs-method rebind", applyJavaFieldVsMethodRebind(db as any, pid))
+total += report("java external declaration", applyJavaExternalDeclaration(db as any, pid))
 // THE TYPESCRIPT ALIAS ARM. RUNS BEFORE THE LIB DECLARATION ARM, and the order is load-bearing.
 //
 // This arm BINDS: `import { basename as pathBasename }` makes a call to `pathBasename` the
@@ -163,6 +196,13 @@ total += report("kotlin external declaration", applyKotlinExternalDeclaration(db
 // external — a false claim about project code. It reads source text, and takes the corpus root from
 // the store itself (`deriveProjectRootFromStore`), so it needs no caller-supplied path.
 total += report("typescript alias rebind", applyTypeScriptAliasRebind(db as any, pid))
+// THE TYPESCRIPT PATH-ALIAS ARM (TS-B2-002). A tsconfig `paths` alias (`@/lib/f` -> `src/lib/f`)
+// is project code, but the analyzer's locality test knows only relative/absolute/workspace
+// packages, so it stamped isExternalTarget on the import and on every call bound to the alias.
+// The pass resolves the project's own `path_aliases` table to a real file and binds the export
+// the alias names, clearing the false external claim. Runs BEFORE the lib arm (it BINDS, like the
+// alias arm above). Idempotent: rerun acts 0.
+total += report("typescript path-alias resolution", applyTypeScriptPathAliasResolution(db as any, pid))
 // THE TYPESCRIPT DECLARATION ARM (typescript lane, 2026-12-14). Wired into the indexer at
 // commit 946d46748, and listed here for the reason this script exists: a `--post` on a large store
 // hangs or dies (ledger §37, three for three), so a guard that is only reachable from `--post` is a

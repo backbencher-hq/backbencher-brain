@@ -158,6 +158,20 @@ function calleeNames(fn: any): string[] {
   return one ? [one] : []
 }
 
+/**
+ * REVIEW 2026-12-26 (PY-R-009), paired with the analyzer: a DOTTED callee is not a
+ * constructor of the in-file class that shares its leaf. `obj.Widget()` and
+ * `json.Encoder()` name a member of a receiver, never a class declaration; a
+ * constructor is written BARE (`Widget(...)`). The analyzer's `instantiates` test now
+ * requires the bare shape, so the derivation must apply the same condition or one
+ * correct analyzer edge reads as MISSING/UNEXPLAINED. Grouping is transparent here too.
+ */
+function isBareCallee(fn: any): boolean {
+  let n = fn
+  while (n && n.type === "parenthesized_expression") n = n.namedChild(0)
+  return !!n && n.type === "identifier"
+}
+
 function calleeName(fn: any): string {
   if (!fn) return ""
   if (fn.type === "identifier") return fn.text
@@ -832,7 +846,28 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
   // module is `.` and the analyzer publishes `x` with `metadata.module: "."`, so the oracle
   // derives `x` too. The leading dot is part of the SOURCE, not of the target spelling.
   {
-    const walkImports = (n: any): void => {
+    // THE AUTHOR SCOPE, mirrored from the analyzer (PY-R-015): a module-level import belongs to
+    // the module, a function-local import belongs to the enclosing FUNCTION (nested defs keep the
+    // outermost function's source, the same rule calls use), and a class body clears the function
+    // scope exactly as the analyzer's class_definition walk does.
+    const walkImports = (n: any, fnSource: string | null = null): void => {
+      const importSource = fnSource ?? moduleName ?? ""
+      if (n.type === "function_definition") {
+        const nm = n.childForFieldName("name")?.text ?? ""
+        const next = fnSource ?? (nm || null)
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) walkImports(c, next)
+        }
+        return
+      }
+      if (n.type === "class_definition") {
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) walkImports(c, null)
+        }
+        return
+      }
       if (n.type === "future_import_statement") {
         // `from __future__ import annotations` IS NOT AN `import_from_statement` in this
         // grammar: tree-sitter-python gives it its own node type and hard-codes the module,
@@ -852,11 +887,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const nm = c.childForFieldName("name") || c.namedChild(0)
             if (nm) { itemName = nm.text; itemNode = nm }
           }
-          if (itemName && itemNode) add("imports", moduleName ?? "", `__future__:${itemName}`, itemNode.startPosition.row + 1)
+          if (itemName && itemNode) add("imports", importSource, `__future__:${itemName}`, itemNode.startPosition.row + 1)
         }
         for (let i = 0; i < n.namedChildCount; i++) {
           const c = n.namedChild(i)
-          if (c) walkImports(c)
+          if (c) walkImports(c, fnSource)
         }
         return
       }
@@ -869,7 +904,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const modNode = name.childForFieldName("name") || name.namedChild(0)
             if (modNode) mod = modNode.text
           }
-          add("imports", moduleName ?? "", `${mod}:*`, name.startPosition.row + 1)
+          add("imports", importSource, `${mod}:*`, name.startPosition.row + 1)
         }
       } else if (n.type === "import_from_statement") {
         let mod = ""
@@ -903,11 +938,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               const nm = c.childForFieldName("name") || c.namedChild(0)
               if (nm) { itemName = nm.text; itemNode = nm }
             }
-            if (itemName && itemNode) add("imports", moduleName ?? "", `__future__:${itemName}`, itemNode.startPosition.row + 1)
+            if (itemName && itemNode) add("imports", importSource, `__future__:${itemName}`, itemNode.startPosition.row + 1)
           }
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
-            if (c) walkImports(c)
+            if (c) walkImports(c, fnSource)
           }
           return
         }
@@ -943,17 +978,17 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               // `module:item`: whether an absolute module is local is a project-index question
               // and the analyzer cannot decide it from the file either.
               const target = mod.startsWith(".") && itemName !== "*" ? itemName : `${mod}:${itemName}`
-              add("imports", moduleName ?? "", target, itemNode.startPosition.row + 1)
+              add("imports", importSource, target, itemNode.startPosition.row + 1)
             }
           }
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
-        if (c) walkImports(c)
+        if (c) walkImports(c, fnSource)
       }
     }
-    walkImports(rootNode)
+    walkImports(rootNode, null)
   }
 
   // `exports` — the smallest relation, and the one whose whole content is a
@@ -1053,8 +1088,16 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
   // a duplication risk, which is why the two walks are checked against each other here rather
   // than trusted separately.
   {
-    const walkUses = (n: any, inFn: string | null, parent: any): void => {
+    const walkUses = (n: any, inFn: string | null, parent: any, clsName: string | null = null): void => {
       let nextFn = inFn
+      // REVIEW 2026-12-26 (PY-R-022), paired with the analyzer: a member read at
+      // CLASS-BODY scope is sourced to the class (and at module scope to the module),
+      // not dropped. Track the enclosing class name the same way the analyzer does.
+      let nextCls = clsName
+      if (n.type === "class_definition") {
+        const cname = n.childForFieldName("name")
+        if (cname) nextCls = String(cname.text ?? "")
+      }
       if (n.type === "function_definition") {
         const nameNode = n.childForFieldName("name")
         const name = nameNode ? String(nameNode.text ?? "") : ""
@@ -1074,7 +1117,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         const nameNode = n.childForFieldName("name")
         nextFn = nameNode ? nameNode.text : inFn
       }
-      if (n.type === "attribute" && inFn && parent) {
+      if (n.type === "attribute" && parent) {
         const leaf = parent === n ? null : n.namedChild(n.namedChildCount - 1)
         if (leaf && leaf.type !== "attribute") {
           const gp = parent.parent
@@ -1086,7 +1129,24 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const isCallFn = parent.type === "call" && covers(parent.namedChild(0), n)
           const gpFn = gp?.type === "call" ? gp.namedChild(0) : undefined
           const isReceiverOfCall = !!gpFn && gpFn.type === "attribute" && covers(gpFn, n)
-          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall) {
+          // REVIEW 2026-12-26 (PY-R-010), paired with the analyzer: the store-target
+          // shapes the two gates above miss (`self.a, self.b = ...`, `del self.d`,
+          // `for self.e in xs`, `with x as self.w`, walrus) are writes, not reads.
+          const isNonReadTarget = (() => {
+            let cur: any = n
+            let p: any = n.parent
+            let g = 0
+            while (p && g++ < 24) {
+              const t = p.type
+              if (t === "assignment" || t === "augmented_assignment") return covers(p.namedChild(0), cur) && cur.type !== "attribute"
+              if (t === "delete_statement" || t === "as_pattern_target" || t === "named_expression") return true
+              if (t === "for_statement" || t === "for_in_clause") return covers(p.namedChild(0), cur)
+              if (t === "pattern_list" || t === "list_pattern" || t === "tuple_pattern" || t === "parenthesized_expression") { cur = p; p = p.parent; continue }
+              return false
+            }
+            return false
+          })()
+          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall && !isNonReadTarget) {
             // THE SAME RESERVED-ENDPOINT RULE `contains` USES (R7), on the READ route: the
             // analyzer publishes `SafeUUID.unknown` when the receiver is a type THIS FILE declares
             // and the bare spelling otherwise, so the derivation must qualify on exactly that
@@ -1096,13 +1156,13 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             const target = recvName && classNames.has(recvName)
               ? containsTarget(recvName, leaf.text)
               : leaf.text
-            add("uses", inFn, target, leaf.startPosition.row + 1)
+            add("uses", inFn ?? clsName ?? (moduleName ?? ""), target, leaf.startPosition.row + 1)
           }
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
-        if (c) walkUses(c, nextFn, n)
+        if (c) walkUses(c, nextFn, n, nextCls)
       }
     }
     walkUses(rootNode, null, null)
@@ -1386,6 +1446,52 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     }
     return walk(encl)
   }
+  /** The names a `parameters` node binds (identifier / typed / default / splat forms). */
+  const parameterBoundNames = (params: any): Set<string> => {
+    const out = new Set<string>()
+    const addParam = (p: any): void => {
+      if (!p) return
+      if (p.type === "identifier") { out.add(p.text); return }
+      if (p.type === "default_parameter" || p.type === "typed_default_parameter") {
+        const nm = p.childForFieldName("name")
+        if (nm?.text) out.add(nm.text)
+        return
+      }
+      if (p.type === "typed_parameter") {
+        const first = p.namedChild(0)
+        if (first?.type === "identifier") out.add(first.text)
+        else if (first) for (let i = 0; i < first.namedChildCount; i++) { const c = first.namedChild(i); if (c?.type === "identifier") out.add(c.text) }
+        return
+      }
+      for (let i = 0; i < p.namedChildCount; i++) { const c = p.namedChild(i); if (c?.type === "identifier") out.add(c.text) }
+    }
+    for (let i = 0; i < params.namedChildCount; i++) addParam(params.namedChild(i))
+    return out
+  }
+  /**
+   * Does the INNERMOST enclosing function of this node bind `self`/`cls` as its OWN parameter
+   * while itself nested inside another function? Mirrors the analyzer's
+   * `implicitReceiverShadowsClass`: a def nested in a method is not a method of the class, so its
+   * own `self` parameter is a local, not the class's implicit receiver. A nested def that does
+   * not declare `self` closes over the outer method's parameter and keeps the class receiver.
+   */
+  const nestedDefDeclaresReceiver = (node: any, name: string): boolean => {
+    if (name !== "self" && name !== "cls") return false
+    let functions = 0
+    let innermost: any = null
+    for (let p = node.parent; p; p = p.parent) {
+      if (p.type === "lambda" || p.type === "function_definition") {
+        if (!innermost) innermost = p
+        functions++
+        continue
+      }
+      if (p.type === "class_definition") break
+      if (p.type === "module") return false
+    }
+    if (functions < 2 || !innermost) return false
+    const params = innermost.childForFieldName("parameters")
+    return !!params && parameterBoundNames(params).has(name)
+  }
   const explicitDunderIsACall = (fn: any, leaf: string, ownerClass: string | null, line: number): boolean => {
     if (fn?.type !== "attribute") return false
     const recv = fn.namedChild(0)
@@ -1396,6 +1502,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       return recv.namedChild(0)?.text === "super" ? dunderBaseDeclaring(ownerClass, line, leaf) !== undefined : false
     }
     if (recv?.type === "identifier" && (recv.text === "self" || recv.text === "cls") && ownerClass) {
+      if (nestedDefDeclaresReceiver(fn, recv.text)) return false
       const encl = classes.findLast((x) => x.name === ownerClass && x.line <= line)
       if (encl?.methods.has(leaf)) return true
       return dunderBaseDeclaring(ownerClass, line, leaf) !== undefined
@@ -1403,10 +1510,24 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     return false
   }
 
+  /**
+   * A CALL INSIDE A DECORATOR'S ARGUMENT IS A REAL CALL (paired with the analyzer's PY-R-018).
+   * `@app.route(helper())` evaluates `helper()` at declaration time; the decorator's OWN
+   * application call is metadata (the `decorates` row), not a call, but the expressions it is
+   * handed are ordinary code. `walk` is the enclosing scope (the scope the decorated declaration
+   * sits in); the decorator's own head call is never walked.
+   */
+  const walkDecoratorArgumentCalls = (dec: any, scope: string | null, ownerClass: string | null, walk: (n: any) => void): void => {
+    const head = dec.namedChild(0)
+    if (!head || head.type !== "call") return
+    const args = head.namedChildren.find((c: any) => c && c.type === "argument_list")
+    if (args) walk(args)
+  }
+
   const instanceAttrSeen = new Set<string>()
   const classAttrSeen = new Set<string>()
   const walkBody = (n: any, scope: string | null, ownerClass: string | null, fnOwnerOfBody: string | null = null): void => {
-    if (n.type === "decorator") return
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, scope, ownerClass, (c: any) => walkBody(c, scope, ownerClass, fnOwnerOfBody)); return }
     // A DEFINITION NESTED IN A BODY is delegated to `walkScopes`, not skipped.
     //
     // This line used to `return` on both `function_definition` and `class_definition`,
@@ -1470,7 +1591,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           //     claiming an instantiation of a class outside the file is a fabrication,
           //     which is why `TypeVar(...)` and `Exception(...)` are calls.
           // The convention is a convention, and this is the line that makes it one.
-          if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+          if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
             add("instantiates", scope, leaf, calleeLine)
           else
             add("calls", scope, leaf, calleeLine)
@@ -1600,7 +1721,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const fn = m.childForFieldName("function")
           for (const leaf of calleeNames(fn)) {
             if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
-            if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+            if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
               add("instantiates", cls, leaf, m.startPosition.row + 1)
             else add("calls", cls, leaf, m.startPosition.row + 1)
           }
@@ -1616,17 +1737,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     // one level deeper than the reader is.
     if (n.type === "class_definition") return
     // A DECORATOR IS METADATA, NEVER A CALL — the lane's declared contract, and the reason
-    // `@pytest.fixture` produces no edge while `self.fx()` does.
-    //
-    // This walk skipped decorators for free until it started deriving calls: a decorator is
-    // a sibling of the `def` in the class body, so nothing descended into it. Deriving
-    // class-scope calls changed that by accident and immediately produced 738 `complete`,
-    // 61 `parametrize`, 37 `fixture` and 32 `patch` edges — every decorated test method in
-    // the corpus, reported as relationships the analyzer had missed. The contract is right
-    // and worth stating rather than leaving implicit: a decorator is applied TO a
-    // declaration, it is not a call the code makes, and an edge from a class to
-    // `parametrize` says the class calls pytest, which is not what the source says.
-    if (n.type === "decorator") return
+    // `@pytest.fixture` produces no edge while `self.fx()` does. Its ARGUMENTS are ordinary
+    // expressions and their calls DO run at declaration time (`@app.route(helper())` calls
+    // `helper()`), so the argument subtree is walked for calls with the enclosing scope; only
+    // the decorator's own application call is refused. (PY-R-018, paired with the analyzer.)
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, cls, null, (c: any) => walkClassBody(c, cls, header)); return }
     // `augmented_assignment` joins `assignment` for the THIRD time in this review, and the
     // three are the same bug: `__doc__ += "..."` inside an `if` in a class body writes the
     // class attribute again, the analyzer publishes it per-site as the contract requires, and
@@ -1821,7 +1936,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       const fn = n.childForFieldName("function")
       for (const leaf of calleeNames(fn)) {
         if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
-        if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+        if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf) && isBareCallee(fn))
           add("instantiates", cls, leaf, n.startPosition.row + 1)
         else
           add("calls", cls, leaf, n.startPosition.row + 1)
@@ -1848,7 +1963,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
    * its scope and emitted `C -> top` where the analyzer correctly says `meth -> top`.
    */
   const walkScopes = (n: any, scope: string | null, ownerClass: string | null, fnOwner: string | null = null): void => {
-    if (n.type === "decorator") return
+    if (n.type === "decorator") { walkDecoratorArgumentCalls(n, scope, ownerClass, (c: any) => walkScopes(c, scope, ownerClass, fnOwner)); return }
     if (isShadowedDirectModuleClass(n)) return
     if (n.type === "function_definition") {
       const nameNode = n.childForFieldName("name")
@@ -1906,8 +2021,19 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       // python evaluates a default once, at `def` time, so `install` itself never calls
       // `expand_dpkg_options` — and that is a question about the lane's convention rather than
       // a missing relationship, so it is mirrored rather than silently changed.
+      // THE PARAMETER LIST IS CODE TOO, AND A DEFAULT ARGUMENT RUNS IN THE ENCLOSING SCOPE.
+      // PY-R-019, paired with the analyzer: `def outer(x=make())` calls `make` when the `def`
+      // statement executes, before `outer` exists; a method's default runs while the class body
+      // runs. So the call source is the scope that ENCLOSES the definition (`scope` when the
+      // def is a module-level or class-body declaration; for a nested def, the enclosing
+      // function that `fnOwner` already holds). The annotations stay on the function's own
+      // source, since a return annotation is an expression evaluated in the def's own namespace.
       const params = n.childForFieldName("parameters")
-      if (params) walkBody(params, inner, ownerClass, inner)
+      if (params) {
+        const isNestedDef = fnOwner !== null
+        const defaultScope = isNestedDef ? inner : (scope ?? moduleName ?? "")
+        walkBody(params, defaultScope, ownerClass, inner)
+      }
       // ...AND SO IS THE RETURN ANNOTATION. `-> t.Annotated[..., ParamDesc(["lazy_type"])]` is a
       // call written in the signature, in a subscript inside a type. Same omission as the two
       // above and the same fix: `type` is a child of `function_definition` and not of its body.

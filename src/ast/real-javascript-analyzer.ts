@@ -21,8 +21,9 @@
 // Relationship types covered: calls, uses, imports, exports, extends, instantiates, renders
 // (JSX component usage — canonical vocabulary, 2026-10-18), decorates (the decorator edge,
 // same vocabulary landing; it REPLACED the per-decorator `references` row),
-// overrides, contains, references (now `instanceof` only). `implements` is RULED OUT — JavaScript
-// has no implements clause (six instruments; docs §"What was RULED").
+// overrides, contains, references (now `instanceof` only). `implements` has no CLAUSE in the
+// language (ruled on the grammar), but IS emitted from JSDoc `@implements` and the Flow
+// `implements_clause` — the two ways JS code states conformance (2026-11-13).
 // EXTERNAL CLAIMS are published, never merged into resolution: the closed CITED platform
 // vocabulary (`js-builtin-prototypes.ts`) proves a bare host global, a member whose receiver
 // chain root is one, and a host base/`instanceof` type (`metadata.isExternalTarget` +
@@ -35,7 +36,7 @@
 // is worse than none.
 // The emission table, confidence tiers and every count live in docs/analyzers/javascript.md.
 // Where its scripts and validations live: script/m14/spec/javascript-completeness.json
-// (ontology ledger), validation/m14/fixtures/javascript/** (83 fixtures + expectations,
+// (ontology ledger), validation/m14/fixtures/javascript/** (110 fixtures + expectations,
 // run by script/m14/run-fixtures.ts --lang javascript), validation/m14/verification/
 // JAVASCRIPT-STATE.md, JAVASCRIPT-RESIDUAL.md and JAVASCRIPT-RESOLUTION-CLASSIFICATION.md,
 // and the gates
@@ -778,7 +779,13 @@ function classMemberOwnerAt(n: Node): string | null {
     if (!sawBody) continue
     return p.type === "class_declaration"
       ? (p.childForFieldName("name")?.text ?? null)
-      : (containerOwnerName(p) ?? null)
+      // A class EXPRESSION's owner is its BINDING (`const K = class {...}`), the same identity
+      // `containerOwnerName` gives its members — but `containerOwnerName(p)` started at p.parent
+      // looking for a class, and a class node never sees itself, so it returned undefined and
+      // every class-expression field was filed under `(module)`. Read the binding off the class
+      // node itself (`bindingNameAbove` walks up from the class to its declarator/assignment).
+      // (JA-A03, 2026-12-26)
+      : (containerOwnerName(p) ?? bindingNameAbove(p) ?? null)
   }
   return null
 }
@@ -928,13 +935,20 @@ const FILE_LEVEL_SOURCE = "(file)"
  * in parallel-indexer) plus `metadata.ownerEvidence`.
  *
  * JavaScript has no type syntax, so an owner may only be recorded from a form that genuinely
- * states the type. The evidence vocabulary is the four forms the arbiter's model knows:
+ * states the type. The evidence vocabulary (eight forms; the four original plus four added
+ * 2026-12):
  *
  *   new         `const c = new Widget()`                    — the initialiser
  *   assignment  `this.x = new Widget()`, `x = new W()`, and a class field `x = new W()`
  *   this        `this.m()` — the enclosing class DECLARATION is the receiver type (positional)
  *   jsdoc       `/** @type {Widget} *\/ const c = ...`, a `@param {Widget} c` in scope, or a
  *               constructor parameter assignment `this.c = c` where `c` carries `@param {Widget}`
+ *   class-static `Service.create()` — a program-scope class declaration used as a receiver
+ *   this-alias  `const self = this` (directly in a method/static block, or in an arrow/class-field
+ *               arrow that preserves `this`) — the alias has the enclosing class's instance type
+ *   cast        `/** @type {Widget} *\/ (x)` — a JSDoc cast states the type explicitly
+ *   factory-return `const a = makeThing()` where the SAME-FILE program-scope factory's body is
+ *               ONE `return new Widget()` — the returned type is stated by the syntax (JA-029)
  *
  * A wrong owner is worse than none: the store WITHDRAWS the name binding for an owner-carrying
  * row and then declines when the owner does not identify exactly one class-like symbol, so every
@@ -1061,6 +1075,17 @@ function publishedMemberName(n: Node | null | undefined): string {
   if (!n) return ""
   const nameField = n.childForFieldName?.("name") ?? n.childForFieldName?.("property")
   if (!nameField) return ""
+  return publishedKeyName(nameField)
+}
+
+/**
+ * THE PUBLISHED NAME OF A KEY NODE — shared by `publishedMemberName` (class members, object-literal
+ * shorthand methods) and the object-literal `pair` member (JA-042), so the three spellings cannot
+ * disagree about what a member is called: string keys unquote only when name-shaped, computed keys
+ * publish the spelling inside the brackets only when it IS a name, plain keys pass through.
+ */
+function publishedKeyName(nameField: Node | null | undefined): string {
+  if (!nameField) return ""
   let text = String(nameField.text ?? "")
   // A STRING-LITERAL KEY IS A KEY, NOT A QUOTED SPELLING. `'intention-permission' = schema` in a class
   // body declares a field whose NAME is `intention-permission`; publishing the quotes put `'…'` in the
@@ -1158,6 +1183,13 @@ type BindingScope = {
   decls: Map<string, number>
 }
 
+/** WeakMap keyed by the file's BindingModel (one per analyze()) — see innermostScopeAt. */
+const scopeIndexCache = new WeakMap<BindingModel, {
+  sorted: BindingScope[]
+  prefixMaxEnd: number[]
+  memo: Map<number, BindingScope | null>
+}>()
+
 type BindingModel = {
   scopes: BindingScope[]
   /** every binding name in the file — used by the claim pass's REFUSALS (a file that binds a name never gets an external claim) */
@@ -1187,7 +1219,7 @@ type BindingModel = {
    */
   multiScopeNames: Set<string>
 }
-type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast"
+type ReceiverEvidence = "new" | "assignment" | "this" | "jsdoc" | "class-static" | "this-alias" | "cast" | "factory-return" | "object-literal"
 
 export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   /**
@@ -1316,9 +1348,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     // target is not in the index. Recorded by position rather than matched by
     // name, because two symbols can share a name and only one of them be dead.
     const relSpans: Array<{ idx: number; s: number; e: number }> = []
+    // JSX DETECTION IS FOLDED INTO THIS WALK. `detectsJsx` used to walk the whole tree a second time
+    // after the symbol/relationship passes just to answer "does any jsx_element/jsx_self_closing_element
+    // exist?" — a boolean this walk already visits every node to compute. Measured on
+    // lodash/dist/lodash.js (546 KB): ~77 ms of the analyze() time for a flag. The flag is set here and
+    // read at the metadata block. The former private `detectsJsx` helper was removed with the second
+    // walk — it had no other caller. (JA-043 perf, 2026-12-27)
+    let sawJsxNode = false
 
     while (stack.length > 0) {
       const { node, scopes: frameScopes, inClassBody, functionDepth } = stack.pop()!
+      if (node.type === "jsx_element" || node.type === "jsx_self_closing_element") sawJsxNode = true
       const scopeStack = [...frameScopes]
       let nextInClassBody = inClassBody
       let nextFunctionDepth = functionDepth
@@ -1551,7 +1591,14 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // same shape, so both sides were blind and the lane reported
           // agreement. The oracle moved with this change — otherwise an edge
           // emitted here would register as a fabrication.
-          const ownName = node.childForFieldName("name")?.text ?? bindingNameAbove(node)
+          // X11 (2026-09-28): the class expression's IDENTITY is its BINDING — the same rule
+          // `containerOwnerName` applies to its members — so the heritage edge's source must be
+          // that binding too. Reading the expression's OWN name first (`const Named = class
+          // Inner extends Base`) published `extends Inner -> Base` while the symbol table held
+          // only `Named:constant`: a dangling source naming a symbol that does not exist, the
+          // exact defect X11 fixed for `contains`. An unbound class expression (`runIt(class
+          // Inner extends Base {})`) names nothing, so it stays silent like the anonymous form.
+          const ownName = bindingNameAbove(node)
           const heritage = this.findChildByType(node, "class_heritage")
           // An anonymous class expression with NO BINDING (`runIt(class extends
           // Base {})`) names nothing, so it gets NO edge at all. The first cut of
@@ -1953,8 +2000,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const isRequireBinding = !!valueNode && valueNode.type === "call_expression" &&
             valueNode.childForFieldName("function")?.text === "require"
 
-          // CJS require bindings are imports, never symbols (family contract)
-          if (name && isRequireBinding) {
+          // CJS require bindings are imports, never symbols (family contract). A DESTRUCTURED
+          // require (`const { a, b: c } = require('./m')`) binds the SAME import names — the
+          // flat-identifier guard below only covered the bare form, so its pattern branch
+          // published `a`/`c` symbols that contradict the contract (JA-A13, 2026-12-26).
+          if (isRequireBinding && (name || (nameNode && (nameNode.type === "object_pattern" || nameNode.type === "array_pattern")))) {
             break
           }
 
@@ -2017,12 +2067,68 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           break
         }
 
+        case "pair": {
+          // OBJECT-LITERAL FUNCTION PROPERTY — `{ fetchUser: async () => 1 }` / `{ save: function() {} }`.
+          //
+          // The SHORTHAND member (`{ run() {} }`) is a `method_definition` and is published with
+          // `ownerName = <the literal's binding>`, so `api.run()` resolves through the owner channel.
+          // A `pair` whose VALUE is a function is the same member written in the property form, and it
+          // was published as NOTHING: `api.fetchUser()` / `api.save()` carried `owner: "api"` and then
+          // dead-ended because no symbol named `fetchUser` existed for the owner to bind to. Measured
+          // on the lodash corpus: 1,244 function-valued `pair` members; on .tmp-probe/proj15:
+          // `run -> bound run`, `fetchUser`/`save -> NULL`. The symbol mirrors the shorthand form
+          // (kind Method, the literal's binding as ownerName) so both spellings name the same member.
+          // (JA-042, 2026-12-27)
+          if (node.parent?.type === "object") {
+            const value = node.childForFieldName("value")
+            const isFnValue = !!value && (value.type === "arrow_function" || value.type === "function_expression" || value.type === "generator_function")
+            if (isFnValue) {
+              const key = node.childForFieldName("key")
+              // the KEY through the same name rule the shorthand member uses: unquoted string keys
+              // only when name-shaped, computed keys only when they spell a name.
+              const name = publishedKeyName(key)
+              if (name) {
+                const containerKey = `obj@${node.parent.startIndex}`
+                const dedupKey = `${containerKey}:${name}`
+                const owner = containerOwnerName(node)
+                const params = this.extractParameters(value.childForFieldName("parameters"))
+                const isAsync = this.hasToken(value, "async")
+                const isGenerator = value.type === "generator_function" || this.hasToken(value, "*")
+                const fnSymbol: ASTEngine.UniversalSymbol = {
+                  name,
+                  kind: ASTEngine.SymbolKind.Method,
+                  range: this.nodeToRange(value),
+                  scope: scopeString(scopeStack),
+                  ownerName: owner,
+                  visibility: "public",
+                  parameters: params,
+                  complexity: this.methodComplexity(value),
+                  metadata: { isAsync, isGenerator, isObjectLiteralPair: true },
+                }
+                const pairIdx = seenMethodIdx.get(dedupKey)
+                if (pairIdx === undefined) {
+                  seenMethodIdx.set(dedupKey, symbols.length)
+                  symbols.push(fnSymbol)
+                } else {
+                  const oldRange = symbols[pairIdx].range
+                  if (oldRange && oldRange.startIndex !== undefined && oldRange.endIndex !== undefined) deadSpans.push({ s: oldRange.startIndex, e: oldRange.endIndex })
+                  symbols[pairIdx] = fnSymbol
+                }
+                scopeStack.push({ name, kind: JSScopeKind.Function })
+                nextFunctionDepth = functionDepth + 1
+              }
+            }
+          }
+          break
+        }
+
         case "function_expression":
         case "arrow_function": {
           // Anonymous function expressions/arrows: no symbol; push scope only
-          // when they are NOT already covered by a variable_declarator parent.
+          // when they are NOT already covered by a variable_declarator parent (or by the
+          // function-valued object `pair` above, which already pushed its member scope).
           const parent = node.parent
-          if (parent && parent.type !== "variable_declarator") {
+          if (parent && parent.type !== "variable_declarator" && !(parent.type === "pair" && parent.parent?.type === "object")) {
             const nm = `anonymous_function_${node.startIndex}`
             scopeStack.push({ name: nm, kind: JSScopeKind.Function })
             nextFunctionDepth = functionDepth + 1
@@ -2164,7 +2270,10 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // J4 (review wave): `const { a } = require("m")` binds names
                 // (not default); only a bare-identifier binding is the
                 // default export. The old hardcoded true flagged everything.
-                let requireIsDefault = true
+                // A DYNAMIC `import()` resolves to the module's NAMESPACE object, never its default
+                // export — so the flag is false for it. The old guard only ran for `require`, so
+                // `const m = await import('./x.js')` carried `isDefault: true` (JA-A14, 2026-12-26).
+                let requireIsDefault = !isDynamic
                 if (!isDynamic) {
                   let vp: Node | null = node.parent
                   while (vp && vp.type !== "variable_declarator" && vp.type !== "lexical_declaration" &&
@@ -2275,7 +2384,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // it is a fact the analyzer already has in hand. For a default import
           // the declared name is the literal `default`, which is what lets the
           // resolver find the module's default export by its isDefault flag.
-          const items: Array<{ text: string; node: Node; declared: string; kind: "default" | "named" | "namespace" }> = []
+          const items: Array<{ text: string; node: Node; declared: string; kind: "default" | "named" | "namespace"; itemText: string }> = []
           const clause = this.findChildByType(node, "import_clause")
           // J4 (review wave): isDefault follows the clause shape — a direct
           // identifier child IS the default import. The old items-count
@@ -2287,7 +2396,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               if (!c) continue
               if (c.type === "identifier") {
                 // default import: the local binding is `c`, the module declares `default`
-                items.push({ text: c.text, node: c, declared: "default", kind: "default" })
+                items.push({ text: c.text, node: c, declared: "default", kind: "default", itemText: c.text })
                 hasDefaultImport = true
               } else if (c.type === "named_imports") {
                 for (let j = 0; j < c.namedChildCount; j++) {
@@ -2298,7 +2407,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     const alias = spec.childForFieldName("alias")
                     const item = alias ?? n
                     if (item) {
-                      items.push({ text: item.text, node: item, declared: (n?.text ?? item.text), kind: "named" })
+                      const declaredName = n?.text ?? item.text
+                      // THE AGGREGATE `imports[]` ITEM CARRIES BOTH SPELLINGS, `declared as local`.
+                      // `text` stays the LOCAL binding (the relationship target, importedBindings
+                      // and the binding-claim evidence all read it), while the aggregate item list
+                      // is parsed by the store's projection (pool-worker) with the TypeScript
+                      // convention: `"util as u"` -> imported_name "util", imported_as "u". A bare
+                      // local name there lost the declared name and left the alias NULL (JA-026).
+                      items.push({
+                        text: item.text, node: item, declared: declaredName, kind: "named",
+                        itemText: alias && declaredName !== item.text ? `${declaredName} as ${item.text}` : declaredName,
+                      })
                     }
                     }
                 }
@@ -2310,14 +2429,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // A namespace has no single declared name to point at — the whole
                 // module is the target — so `declared` stays "*" and the resolver
                 // declines it, exactly as before.
-                items.push({ text: "*", node: nsName ?? c, declared: "*", kind: "namespace" })
+                items.push({ text: "*", node: nsName ?? c, declared: "*", kind: "namespace", itemText: "*" })
               }
             }
           }
           if (srcPath) {
             imports.push({
               module: srcPath,
-              items: items.map((i) => i.text),
+              // THE AGGREGATE PAYLOAD uses the `declared as local` spelling (local for an
+              // unaliased or default item, `*` for a namespace) — the store's projection parses
+              // that shape and recovers BOTH brain_import names from it. (JA-026)
+              items: items.map((i) => i.itemText),
               isDefault: hasDefaultImport,
               range: this.nodeToRange(node),
               metadata: { type: "import" },
@@ -2404,6 +2526,30 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     ? (String(item.node?.text ?? "") ? [String(item.node.text)] : [])
                     : (item.text ? [item.text] : []),
                   ...(isNamespaceItem ? { unresolved: true } : {}),
+                },
+              })
+            }
+            // SIDE-EFFECT-ONLY IMPORT (`import "./polyfill.js"` / `import "react"`): the clause
+            // binds nothing, so `items` is empty and the loop above emits NO relationship row —
+            // the module dependency (a real `imports` edge: this file loads that module for its
+            // effects) was in `imports[]` and in nothing else. Emit ONE file-level row at the
+            // same `<module>:*` spelling a namespace import uses (there is no member name), with
+            // the same 0.6 unresolved confidence — it is a module dependency, not a symbol.
+            // (JA-A09, 2026-12-26)
+            if (items.length === 0) {
+              relationships.push({
+                source: moduleName,
+                target: `${srcPath}:*`,
+                type: ASTEngine.RelationshipType.Imports,
+                confidence: 0.6,
+                ...this.lineField(node),
+                metadata: {
+                  module: srcPath,
+                  declaredName: "*",
+                  declaredKind: "sideEffect",
+                  importedBindings: [],
+                  unresolved: true,
+                  sideEffect: true,
                 },
               })
             }
@@ -2799,7 +2945,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const architecturalScore = Math.min(100, Math.max(0, 100 - errors.length * 5))
     const detectedPatterns = Object.keys(patterns)
     const detectedFrameworks = Object.keys(frameworks)
-    if (this.detectsJsx(rootNode)) {
+    if (sawJsxNode) {
       detectedFrameworks.push("React")
       detectedPatterns.push("JSX Components")
     }
@@ -3341,8 +3487,222 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * block-scoped const read before its declaration is a TS2448 error, not a runtime accident.
      */
     const fieldOwnerAt = (node: Node): string | null => classMemberOwnerAt(node)
+    /**
+     * IS THE `this` AT THIS SITE A STATIC ONE? A static method / static block / static field
+     * initializer has `this === Class`; an instance method / instance field arrow has `this ===
+     * instance`. The two live in DIFFERENT slots (`C.svc` vs `C.prototype.svc`), and the ordinary
+     * class semantics keep them apart, so a field type recorded in one slot must not type a
+     * receiver in the other. An arrow inherits the staticness of the method/field that encloses
+     * it (arrows do not rebind `this`). (JA-024 / JA-A17, 2026-12-26)
+     */
+    const isStaticSiteAt = (node: Node): boolean => {
+      for (let p: Node | null = node; p; p = p.parent) {
+        if (p.type === "class_static_block") return true
+        if (p.type === "field_definition") return this.hasToken(p, "static")
+        if (p.type === "method_definition") return this.hasToken(p, "static")
+        if (p.type === "class_declaration" || p.type === "class") return false
+        if (p.type === "function_declaration" || p.type === "function_expression" ||
+            p.type === "generator_function_declaration" || p.type === "generator_function") return false
+      }
+      return false
+    }
     const recordField = (node: Node, field: string, type: string, evidence: ReceiverEvidence): void => {
-      record(fieldTypes, fieldKey(fieldOwnerAt(node), field), type, evidence)
+      record(fieldTypes, fieldKey(fieldOwnerAt(node), field, isStaticSiteAt(node)), type, evidence)
+    }
+    /**
+     * CALL-RESULT RECEIVER TYPING — the SAME-FILE FACTORY that returns `new X()` (JA-029,
+     * 2026-12-26).
+     *
+     * A call result is otherwise untyped: `const a = makeThing(); a.go()` recorded no owner and
+     * the store withdrew it. But when `makeThing` is declared IN THIS FILE and its body is ONE
+     * `return new X()` (or `return new ns.X()`), the returned type is stated by the syntax, not
+     * guessed from a name. The rule is deliberately narrow — the map is built from what THIS FILE
+     * says alone, and every refusal costs recall, never a wrong edge:
+     *
+     *   · a `function_declaration`, a `const`-bound `function_expression`/`arrow_function`/
+     *     `generator_function`, or an OBJECT-LITERAL method (`maker.create()`) — the three
+     *     forms the task names. A class method is NOT included: `new C().build()` is already
+     *     typed at the receiver, and a static/instance method's return is not a standalone factory
+     *     name.
+     *   · the body must have EXACTLY ONE `return` statement, and that return's argument must be
+     *     a direct `new_expression` (constructor leaf only, never a call/member chain). Two
+     *     returns (even two identical ones), a return of a local/call, an implicit `undefined`
+     *     arrow expression body with no `new`, or `return new X().build()` are all REFUSED:
+     *     "unique evidence or nothing".
+     *   · the call must be the WHOLE value of the declarator — `const a = makeThing()` — never
+     *     `makeThing().go()`, `await makeThing()`, a callback, or a member call (`const a =
+     *     factory.makeThing()` is not the direct factory form the map keys on).
+     *   · the factory name must be UNIQUE in the file (a second declaration of the same name in
+     *     another scope would make the map a guess). Only same-file declarations seed the map:
+     *     a name this file does not declare returns undefined and the receiver stays withdrawn.
+     */
+    const factoryReturnType = new Map<string, string>()
+    {
+      const factorySites = new Map<string, Array<{ body: Node | null; singleNew: string | null }>>()
+      const recordFactory = (name: string, body: Node | null): void => {
+        if (!name || !body) return
+        // EXACTLY ONE `return` statement in the body — any second `return` (or a nested
+        // function's return, which is not the factory's own) makes the return type non-unique.
+        const returns: Node[] = []
+        const st: Node[] = [body]
+        while (st.length > 0) {
+          const n = st.pop()!
+          if (n.type === "function_declaration" || n.type === "function_expression" ||
+              n.type === "arrow_function" || n.type === "method_definition" ||
+              n.type === "generator_function_declaration" || n.type === "generator_function") {
+            // a NESTED function's own `return` is not the factory's — do not descend into it
+            // (the body root itself was pushed as `body`, so skip only STRICT descendants).
+            if (n !== body) continue
+          }
+          if (n.type === "return_statement") returns.push(n)
+          for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
+        }
+        let singleNew: string | null = null
+        // A `new` whose constructor is `this.Something` is DYNAMIC (the constructor is a property
+        // of the receiver, not a name the file states), so the constructor-leaf reader would
+        // publish a property name that a class need not declare at all — refused here, the same
+        // way the call-site `new` arm refuses non-named constructors.
+        const staticNewLeaf = (arg: Node | null | undefined): string | null => {
+          if (!arg || arg.type !== "new_expression") return null
+          const ctor = arg.childForFieldName("constructor") ?? arg.namedChild(0)
+          if (ctor?.type === "member_expression") {
+            const rootObj = ctor.childForFieldName("object")
+            if (rootObj?.type === "this" || rootObj?.type === "super") return null
+          }
+          return newCtorLeaf(arg)
+        }
+        if (returns.length === 1) {
+          singleNew = staticNewLeaf(returns[0]!.namedChild(0))
+        } else if (returns.length === 0) {
+          // CONCISE ARROW `const makeArrow = () => new Thing()` — the arrow's BODY FIELD IS the
+          // constructed expression (the block form is a `statement_block`, which never yields a
+          // `new_expression` here); `returns` is empty because there is no `return` keyword.
+          singleNew = staticNewLeaf(body.type === "new_expression" ? body : null)
+        }
+        const prev = factorySites.get(name)
+        if (prev) prev.push({ body, singleNew })
+        else factorySites.set(name, [{ body, singleNew }])
+      }
+      // the body of a function-valued expression: the `statement_block` itself, or the
+      // expression itself for a concise arrow `() => new X()`.
+      const bodyOf = (fn: Node): Node | null => {
+        const body = fn.childForFieldName("body")
+        return body ?? null
+      }
+      // A factory is eligible only when it is declared at PROGRAM scope — a same-name local
+      // declaration inside another function, or a name that an `import`/`require` also binds,
+      // would make the name-keyed map a guess for a call site that resolves to the other binding.
+      // Walk up through the transparent export wrapper, then require `program`.
+      const atProgramScope = (n: Node): boolean => {
+        let p: Node | null = n
+        while (p && p.parent) {
+          const parentType = p.parent.type
+          if (parentType === "program") return true
+          // only transparent wrappers: an export statement, a declarator/declaration, or the
+          // object literal a method/pair belongs to. Any function/block/class boundary means this
+          // factory is NOT at program scope.
+          if (parentType === "export_statement" || parentType === "lexical_declaration" ||
+              parentType === "variable_declaration" || parentType === "variable_declarator" ||
+              parentType === "object" || parentType === "parenthesized_expression") {
+            p = p.parent
+            continue
+          }
+          return false
+        }
+        return false
+      }
+      const scan = (n: Node): void => {
+        if (n.type === "function_declaration" || n.type === "generator_function_declaration") {
+          // `function makeThing() {}` (and `async function` — an async factory returns a Promise,
+          // NOT the Thing, so it is refused: the returned value is not the new expression).
+          const nm = n.childForFieldName("name")?.text
+          if (nm && !this.hasToken(n, "async") && atProgramScope(n)) {
+            recordFactory(nm, n.childForFieldName("body"))
+          }
+        } else if (n.type === "variable_declarator") {
+          const nm = n.childForFieldName("name")
+          const value = n.childForFieldName("value")
+          if (nm && nm.type === "identifier" && value && atProgramScope(n) &&
+              (value.type === "arrow_function" || value.type === "function_expression" ||
+               value.type === "generator_function")) {
+            // an async / generator factory returns a Promise/iterator, not the constructed value
+            if (!this.hasToken(value, "async") && value.type !== "generator_function") {
+              recordFactory(nm.text, bodyOf(value))
+            }
+          }
+        } else if (n.type === "pair") {
+          // OBJECT-LITERAL method or function property: `const maker = { create() { return new
+          // Thing() } }` / `{ create: () => new Thing() }`, when the literal is bound at program
+          // scope (`const maker = {...}`). Keyed by the key name; `maker.create()` is resolved via
+          // the property key, which is what the task asks for.
+          const key = n.childForFieldName("key")
+          const value = n.childForFieldName("value")
+          const obj = n.parent
+          if (key && (key.type === "property_identifier" || key.type === "identifier") &&
+              value && (value.type === "function_expression" || value.type === "arrow_function" ||
+                        value.type === "method_definition") &&
+              obj?.type === "object" && atProgramScope(obj)) {
+            if (!this.hasToken(value, "async")) recordFactory(key.text, bodyOf(value))
+          }
+        } else if (n.type === "method_definition" && n.parent?.type === "object") {
+          // object-literal shorthand method: `{ create() { return new Thing() } }`
+          const nm = publishedMemberName(n)
+          const obj = n.parent
+          if (nm && !this.hasToken(n, "async") && obj?.type === "object" && atProgramScope(obj)) {
+            recordFactory(nm, n.childForFieldName("body"))
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) scan(c) }
+      }
+      scan(root)
+      for (const [name, sites] of factorySites) {
+        // UNIQUE declaration and a unique `new X` across every declaration of that name: a name
+        // declared twice (two functions, or a function and an object method) is ambiguous, so it
+        // is refused rather than picking one.
+        if (sites.length !== 1) continue
+        const single = sites[0]!.singleNew
+        if (single !== null && single.length > 0) factoryReturnType.set(name, single)
+      }
+    }
+    /**
+     * THE RECEIVER TYPE A CALL-RESULT DECLARATOR STATES — `const a = factory()` where the
+     * factory's same-file body is one `return new X()`. `null` for every other shape, so the
+     * declarator falls through to the JSDoc arm (or stays untyped).
+     */
+    const factoryCallLeaf = (value: Node | null | undefined): string | null => {
+      if (!value || value.type !== "call_expression") return null
+      const fn = value.childForFieldName("function")
+      if (!fn) return null
+      if (fn.type === "identifier") {
+        // BARE CALL: only a PROGRAM-scope factory name can be keyed by the bare spelling — a
+        // local/parameter or an imported binding that happens to share the name resolves to a
+        // DIFFERENT declaration, so the module-scope map must not answer for it. The binding
+        // model is the proof: the name must resolve to the program scope (where the factory is
+        // declared) at this call site.
+        if (this.bindingModel && this.resolveBindingScope(this.bindingModel, fn.startIndex, fn.text)?.kind !== "program") {
+          return null
+        }
+        return factoryReturnType.get(fn.text) ?? null
+      }
+      if (fn.type === "member_expression") {
+        // `maker.create()` — the object literal must be the file's own program-scope binding and
+        // the call must be a DIRECT member call on that literal's name (`maker.create`), not a
+        // deeper chain (`a.b.create`) or a computed key. The map is keyed by the method name, so
+        // an `impl.create()` on an unrelated object would otherwise borrow the type; the receiver
+        // object's name must therefore be a program-scope binding declared in this file.
+        const obj = fn.childForFieldName("object")
+        const prop = fn.childForFieldName("property")
+        if (!obj || obj.type !== "identifier" || !prop) return null
+        if (this.bindingModel && this.resolveBindingScope(this.bindingModel, obj.startIndex, obj.text)?.kind !== "program") {
+          return null
+        }
+        // the object name must be a same-file binding of an object literal (the factory's holder)
+        if (!this.bindingModel || !this.bindingModel.scopes.some((sc) => sc.published && sc.names.has(obj.text))) {
+          return null
+        }
+        return factoryReturnType.get(prop.text) ?? null
+      }
+      return null
     }
     const stack: Node[] = [root]
     while (stack.length) {
@@ -3354,9 +3714,35 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const ctor = newCtorLeaf(value)
           if (ctor !== null) recordLocal(nameNode, ctor, "new")
           else {
+            // JA-029: a direct call to a SAME-FILE factory whose body returns `new X()`. The
+            // JSDoc `@type` still wins when it states a type (that is the author's explicit
+            // statement); the factory rule only fills the gap where nothing was stated.
             const docType = jsdocTypeOf(n)
             if (docType !== null) recordLocal(nameNode, docType, "jsdoc")
+            else {
+              const factory = factoryCallLeaf(value)
+              if (factory !== null) recordLocal(nameNode, factory, "factory-return")
+              // JA-030: an identifier bound to an OBJECT LITERAL types as that literal — its
+              // members are published with ownerName = the binding, so `api.save()` can carry
+              // metadata.owner = api and the store's owner channel resolves it (the store's
+              // byName also admits a symbol that owns members). Only the literal's own
+              // binding is named; `x = someCall().obj` states nothing and stays untyped.
+              else if (value && value.type === "object") recordLocal(nameNode, nameNode.text, "object-literal")
+            }
           }
+        }
+      } else if (n.type === "assignment_pattern" || n.type === "object_assignment_pattern") {
+        // DEFAULT-PARAMETER `new` VALUE: `function make(svc = new Service()) { svc.run() }` states
+        // the parameter's type exactly as `const svc = new Service()` does, but the walk above only
+        // recorded variable_declarator / assignment_expression / field_definition. The LEFT of an
+        // assignment_pattern is the bound name; record it in the parameter's scope. A DESTRUCTURED
+        // default (`{ svc = new Service() }`) arrives as `object_assignment_pattern` whose left is a
+        // shorthand_property_identifier_pattern. (JA-031, 2026-12-26)
+        const left = n.childForFieldName("left") ?? n.namedChild(0)
+        const right = n.childForFieldName("right") ?? n.namedChild(1)
+        const ctor = newCtorLeaf(right)
+        if (left && (left.type === "identifier" || left.type === "shorthand_property_identifier_pattern") && ctor !== null) {
+          recordLocal(left, ctor, "new")
         }
       } else if (n.type === "field_definition") {
         // CLASS FIELD INITIALISED WITH `new` — `class C { svc = new Service() }` states the
@@ -3419,31 +3805,50 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * identifier (`extends Lib.Base`) or there is none. Used ONLY to walk an inherited FIELD
      * (`this.svc` written in the parent is `this.svc` on the child), never to resolve a class.
      */
-    const baseNameOf = (cls: string | null): string | null => {
-      if (cls === null) return null
+    // ONE TREE WALK, NOT ONE PER FIELD LOOKUP. `fieldAt` asks `baseNameOf` for every inherited
+    // field read; each call used to walk the whole file tree (measured cost: O(classes × nodes)
+    // per file on a class-heavy source). The class → base map is built lazily once and reused.
+    // (JA-007 perf, 2026-12-26)
+    let classBaseByName: Map<string, string> | null = null
+    const buildClassBaseMap = (): Map<string, string> => {
+      const out = new Map<string, string>()
       const st: Node[] = [root]
       while (st.length > 0) {
         const n = st.pop()!
         if (n.type === "class_declaration" || n.type === "class") {
           const nm = n.type === "class_declaration" ? n.childForFieldName("name")?.text ?? null : containerOwnerName(n) ?? null
-          if (nm === cls) {
+          if (nm && !out.has(nm)) {
             const h = this.findChildByType(n, "class_heritage")
             const b = h ? (this.findChildByType(h, "identifier") ?? this.findChildByType(h, "member_expression")) : null
-            if (!b) return null
-            // a qualified base keeps its LAST segment (`extends Lib.Base` -> `Base`): the same
-            // spelling the `extends` edge publishes, so the walk follows the edge the graph has.
-            return b.type === "identifier" ? b.text : (b.childForFieldName("property")?.text ?? b.text)
+            if (b) {
+              // a qualified base keeps its LAST segment (`extends Lib.Base` -> `Base`): the same
+              // spelling the `extends` edge publishes, so the walk follows the edge the graph has.
+              const baseName = b.type === "identifier" ? b.text : (b.childForFieldName("property")?.text ?? b.text)
+              if (baseName) out.set(nm, baseName)
+            }
           }
         }
         for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
       }
-      return null
+      return out
+    }
+    const baseNameOf = (cls: string | null): string | null => {
+      if (cls === null) return null
+      if (classBaseByName === null) classBaseByName = buildClassBaseMap()
+      return classBaseByName.get(cls) ?? null
     }
     /** `(owner, field)` — the class is IN the key. A field written in class A is not visible in B.
      *  A HOISTED `function`, not a `const`: the three write arms call `recordField` during the walk,
      *  and a block-scoped const is in its TDZ until its declaration is reached. Measured — the const
-     *  form compiled clean and threw `Cannot access 'fieldKey' before initialization` at runtime. */
-    function fieldKey(owner: string | null, field: string): string { return `${owner ?? "(module)"} ${field}` }
+     *  form compiled clean and threw `Cannot access 'fieldKey' before initialization` at runtime.
+     *
+     *  THE STATICNESS IS PART OF THE SLOT KEY (JA-024 / JA-A17, 2026-12-26): `C.svc` (static) and
+     *  `C.prototype.svc` (instance) are DIFFERENT members, so a static field initialised with `new
+     *  Svc()` must not type an instance `this.svc` (and vice versa). An arrow function inherits
+     *  `this` from its enclosing method/field, so the flag is read through arrows (isStaticSiteAt). */
+    function fieldKey(owner: string | null, field: string, isStatic: boolean): string {
+      return `${owner ?? "(module)"}${isStatic ? ":static" : ""} ${field}`
+    }
     /**
      * THE FIELD'S TYPE AS THE RECEIVER'S OWN CLASS SEES IT: the class's own declaration first, then
      * the inherited one up the `extends` chain.
@@ -3456,12 +3861,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
      * over-withdrawal the old file-level key was criticised for, one level down. The chain is
      * cycle-guarded; a class that appears twice contributes its own arm once.
      */
-    const fieldAt = (owner: string | null, field: string): ReceiverType | null | undefined => {
+    const fieldAt = (owner: string | null, field: string, isStatic: boolean): ReceiverType | null | undefined => {
       let cls = owner
       const seen = new Set<string>()
       while (cls !== null && !seen.has(cls)) {
         seen.add(cls)
-        const own = fieldTypes.get(fieldKey(cls, field))
+        const own = fieldTypes.get(fieldKey(cls, field, isStatic))
         if (own !== undefined) return own
         cls = baseNameOf(cls)
       }
@@ -3471,7 +3876,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       localAt: (node: Node, name: string) => typedNames.has(name)
         ? localTypes.get(scopeAt(node, name))?.get(name) ?? undefined
         : undefined,
-      field: (field: string, at: Node) => fieldAt(fieldOwnerAt(at), field),
+      /**
+       * THE JSDOC `@param {Type} name` IN SCOPE AT THIS SITE, when no local declaration of the
+       * name states a type. `/** @param {Service} svc *\/ function use(svc){ svc.run() }` states
+       * the parameter's type, but the identifier receiver arm only consulted `localAt` (locally
+       * declared types) — so `svc.run()` stayed `receiver-type-unknown`/withdrawn while the doc
+       * said `@param` in scope was an evidence class. (JA-A05, 2026-12-26)
+       */
+      jsdocParamAt: (node: Node, name: string) => {
+        const t = jsdocParamTypeAt(node.startPosition.row + 1, name)
+        return t ? { type: t, evidence: "jsdoc" as ReceiverEvidence } : undefined
+      },
+      field: (field: string, at: Node) => fieldAt(fieldOwnerAt(at), field, isStaticSiteAt(at)),
     }
   }
 
@@ -3488,10 +3904,42 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   private enclosingThisClass(n: Node): string | null {
     let p: Node | null = n.parent
     while (p) {
-      // ONLY a class DECLARATION: it is the shape that publishes a class-like symbol for the
-      // owner channel to bind inside. A class expression's class is not a symbol this family
-      // publishes (JD4), so naming it here would hand the store an owner it cannot verify.
+      // A method of an OBJECT LITERAL has `this` = the object, NOT the class that encloses the
+      // literal. The old walk stepped past that method_definition straight to the enclosing
+      // class_declaration, so `const api = { run() { this.value() } }` inside a class gave the
+      // CALL an owner of the class (measured: `calls run -> value owner:"C" ownerEvidence:"this"`),
+      // which made the store bind the object's member to the class's same-named member. Only a
+      // method whose parent is the class BODY inherits the class's `this`; any other
+      // method_definition (object literal) is dynamic `this` and ends the walk with null.
+      // (JA-A01, 2026-12-26)
+      if (p.type === "method_definition") {
+        const owner = p.parent
+        if (!owner) return null
+        if (owner.type === "object") {
+          // `this` inside an OBJECT-LITERAL method is the object itself — its binding, when the
+          // literal has one. The store's owner channel now admits a member-owning owner by name
+          // with the same unique-name guard, so `api.save()`/`this.fetchUser()` resolve and a
+          // duplicate name still declines. (JA-030, 2026-12-26)
+          return bindingNameAbove(owner) ?? null
+        }
+        if (owner.type !== "class_body") return null
+      }
+      // A class DECLARATION names itself. A class EXPRESSION's `this.m()` stays UNOWNED and
+      // WITHDRAWN: its binding is a `constant`/`variable` symbol, NOT in the store's class-like
+      // population (`CLASS_LIKE`), so an emitted `owner: <binding>` cannot be verified by the
+      // owner pass — and WORSE, if a real class of the same name exists elsewhere in the project
+      // the owner channel binds the call INSIDE THAT RIVAL CLASS. Measured end-to-end
+      // (`.tmp-probe/ce-collide.mts`): `a.js` `const K = class { init(){ this.render() } render(){} }`
+      // plus `b.js` `class K { render(){} }` bound `a.js:init`'s `this.render` to
+      // `b.js:K.render` (WRONG EDGE) as soon as `owner: "K"` was emitted. A wrong binding is worse
+      // than none, so the binding-owner emission is REFUSED until the store can verify a
+      // class-expression binding identity. (JA-003 / JA-A02 — reverted to safe withdrawal.)
       if (p.type === "class_declaration") return p.childForFieldName("name")?.text ?? null
+      // STOP at a class expression (named or anonymous): descending past it is the DEFECT that
+      // was live before this guard — `class Outer { run(){} make(){ return class { go(){ this.run() }
+      // } } }` gave the inner class's `this` the OUTER class as owner (probe). null is the honest
+      // answer; the inner class is not the outer one.
+      if (p.type === "class") return null
       if (p.type === "function_declaration" || p.type === "function_expression" ||
           p.type === "generator_function_declaration" || p.type === "generator_function") return null
       p = p.parent
@@ -3717,6 +4165,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     recv = receiverTypes.localAt(stripped, stripped.text) ??
                       this.staticClassReceiver(stripped, stripped.text) ??
                       this.thisAliasOwnerAt(stripped, stripped.text) ??
+                      receiverTypes.jsdocParamAt(stripped, stripped.text) ??
                       undefined
                   } else if (stripped.type === "this") {
                     // `this.m()` — `this` is the enclosing class DECLARATION's instance by
@@ -3748,7 +4197,10 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // the wall's 1,255 unresolved `calls` in a 400-file draw carried NO reason at all
                     // (both dump reason columns `-`), and a row that says nothing about why it failed
                     // cannot be dispositioned by anyone.
-                    const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) ? stripped.text : ""
+                    const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) &&
+                      !this.bindingModel?.allNames.has(String(stripped.text))
+                      ? stripped.text
+                      : ""
                     // ── A DECIDED ROW MUST NOT CARRY THE UNDECIDED MARKER (fixed 2026-12-15) ────────
                     //
                     // THIS BRANCH USED TO RETURN `javascriptUnresolvedReceiver: true` UNCONDITIONALLY,
@@ -4436,6 +4888,23 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         // branch and is being corrected, so both instruments stop sharing the premise).
         foundNamed = true
         exports.push({ name: child.text, isDefault, range: this.nodeToRange(child) })
+      } else if (child.type === "namespace_export") {
+        // `export * as ns from "./m"` binds ONE public name in this module — the namespace alias
+        // `ns` — and redistributes nothing else. The imports[] payload recorded it, but the
+        // module's export SURFACE (the exports[] list / `exports` edges) had no row for it, so
+        // `import { ns } from "./this"` had no surface entry to resolve against. Record the
+        // alias as a named export (never the default binding; the namespace is a NAMED export).
+        // (JA-A10, 2026-12-26)
+        const aliasNode = child.childForFieldName("name") ?? child.namedChild(0)
+        if (aliasNode) {
+          foundNamed = true
+          exports.push({
+            name: String(aliasNode.text ?? ""),
+            isDefault: false,
+            range: this.nodeToRange(aliasNode),
+            metadata: { viaNamespaceExport: true, namespaceExport: true },
+          })
+        }
       } else if (child.type === "export_clause") {
         for (let j = 0; j < child.namedChildCount; j++) {
           const spec = child.namedChild(j)
@@ -4526,6 +4995,19 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (nm && nm.type === "identifier") {
               foundNamed = true
               exports.push({ name: nm.text, isDefault, range: this.nodeToRange(nm) })
+            } else if (nm && (nm.type === "object_pattern" || nm.type === "array_pattern")) {
+              // DESTRUCTURED EXPORT: `export const { a, b: c } = src` / `export const [d, e] = x`
+              // binds NAMED exports (`a`, `c`, `d`, `e`) exactly like the flat form above — the
+              // symbol walk already publishes them (`collectPatternPairs`); only the export
+              // surface dropped them, because the branch accepted identifiers alone. Resolve each
+              // bound name from the declarator's own LHS at the declaration's kind (const → the
+              // declarator is an identifier-shaped binding, so the range is the pair's name node).
+              // (JA-A11, 2026-12-26)
+              for (const pair of this.collectPatternPairs(nm)) {
+                if (!pair.name) continue
+                foundNamed = true
+                exports.push({ name: pair.name, isDefault, range: this.nodeToRange(pair.node) })
+              }
             }
           }
         }
@@ -4679,23 +5161,6 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (r) out.mixins.push(r)
     }
     return out
-  }
-
-  private detectsJsx(rootNode: Node): boolean {
-    // J10 (review wave): the old 500-iteration cap combined with
-    // forward-order pushes (popped in reverse) to miss JSX early in large
-    // files — React detection silently dropped past ~300 lines. The walk is
-    // linear like every other pass here; no cap.
-    const stack: Node[] = [rootNode]
-    while (stack.length > 0) {
-      const node = stack.pop()!
-      if (node.type === "jsx_element" || node.type === "jsx_self_closing_element") return true
-      for (let i = 0; i < node.namedChildCount; i++) {
-        const child = node.namedChild(i)
-        if (child) stack.push(child)
-      }
-    }
-    return false
   }
 
   /**
@@ -5151,6 +5616,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       return receiverTypes.localAt(receiver, receiver.text) ??
                         this.staticClassReceiver(receiver, receiver.text) ??
                         this.thisAliasOwnerAt(receiver, receiver.text) ??
+                        receiverTypes.jsdocParamAt(receiver, receiver.text) ??
                         undefined
                     }
                     if (receiver.type === "this") {
@@ -5194,7 +5660,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       // are claimed externally by `memberChainClaim` (`js-builtin-prototypes.ts`), and
                       // withdrawing them here would delete a correct external claim to fix a gap that
                       // is already decided — measured 204 rows, kept.
-                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)))
+                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text)))
                         ? {}
                         : { javascriptUnresolvedReceiver: true }),
                       // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
@@ -5203,7 +5669,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       // columns, i.e. the read half of the member wall was entirely undescribed.
                       bindReason: recvOwner
                         ? "owner-member"
-                        : (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text))
+                        : (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text))
                             ? "host-global-receiver"
                             : "receiver-type-unknown"),
                     },
@@ -5252,7 +5718,20 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // must NOT surface as bare identifier reads — the jsx-usage
           // fixture forbids uses App->div/span). An identifier whose parent
           // is a JSX element node is a tag name, never a symbol read.
-          const isJsxName = p7?.type.startsWith("jsx_") ?? false
+          //
+          // BUT A READ INSIDE A JSX EXPRESSION IS AN ORDINARY IDENTIFIER READ:
+          // `<div title={label}>{value}` has `jsx_expression` between the tag and the
+          // identifier, so the old `startsWith("jsx_")` test dropped EVERY bare read that
+          // appeared in an attribute or child expression. The exclusion now applies only
+          // when the identifier's DIRECT parent is a tag/attribute NAME position —
+          // `jsx_opening_element` / `jsx_self_closing_element` / `jsx_closing_element`
+          // (component or intrinsic tag name) and `jsx_attribute` (attribute name), which
+          // are the positions the renders walk and the intrinsic rule own. `{label}`'s
+          // parent is `jsx_expression`, which is NOT excluded and now emits its read.
+          // (JA-A08, 2026-12-26)
+          const isJsxName = p7?.type === "jsx_opening_element" || p7?.type === "jsx_self_closing_element" ||
+            p7?.type === "jsx_closing_element" || p7?.type === "jsx_attribute" ||
+            p7?.type === "jsx_member_expression" || p7?.type === "jsx_namespace_name"
           const isLabel = p7?.type === "labeled_statement"
           const isShorthandProp = p7?.type === "shorthand_property_identifier"
           // M49 W1 (#768 binding-site wave): a BINDING site is a DEFINITION,
@@ -5733,6 +6212,36 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (p.type === "class_declaration" || p.type === "class") return null
     }
     if (!fn) return null
+    // AN ARROW DOES NOT REBIND `this` (ECMA-262 §15.4.1.1): a class field `handler = () => {
+    // const self = this; self.run() }` and an arrow inside a method see the SAME `this` as the
+    // enclosing method/static block, so step out through the arrow chain to find that method.
+    // The earlier rule refused arrows wholesale and lost that alias. (JA-A07, 2026-12-26)
+    if (fn.type === "arrow_function") {
+      let owner: Node | null = fn
+      let fieldOwnerClass: string | null = null
+      for (let p: Node | null = fn.parent; p; p = p.parent) {
+        if (p.type === "arrow_function") { owner = p; continue }
+        if (p.type === "method_definition" || p.type === "class_static_block") { owner = p; break }
+        // A CLASS FIELD ARROW (`handler = () => { const self = this; ... }`): the arrow is the
+        // field's initializer, and `this` is the class instance. Bind the class from the field's
+        // enclosing class_declaration (the same shape `enclosingThisClass` reports `this` for).
+        if (p.type === "field_definition" && p.parent?.type === "class_body") {
+          let clsNode: Node | null = p.parent?.parent ?? null
+          while (clsNode && clsNode.type !== "class_declaration" && clsNode.type !== "class") clsNode = clsNode.parent
+          if (clsNode && clsNode.type === "class_declaration") {
+            fieldOwnerClass = clsNode.childForFieldName("name")?.text ?? null
+          }
+          owner = null
+          break
+        }
+        if (p.type === "class_declaration" || p.type === "class") { owner = null; break }
+        if (p.type === "function_declaration" || p.type === "function_expression" ||
+            p.type === "generator_function_declaration" || p.type === "generator_function") { owner = null; break }
+      }
+      if (fieldOwnerClass !== null) return { type: fieldOwnerClass, evidence: "this-alias" }
+      fn = owner && owner.type !== "arrow_function" ? owner : null
+    }
+    if (!fn) return null
     // dynamic-this forms and lexical arrows are refused (see the doc above)
     if (fn.type !== "method_definition" && fn.type !== "class_static_block") return null
     // the class that owns this method/static block — only a class DECLARATION publishes members
@@ -5748,7 +6257,8 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const stack: Node[] = [fn]
     while (stack.length > 0) {
       const n = stack.pop()!
-      if (n !== fn && isFunctionForm(n.type)) continue
+      // Arrows preserve `this`, so descend into them; other function forms rebind `this` and are skipped.
+      if (n !== fn && isFunctionForm(n.type) && n.type !== "arrow_function") continue
       if (n.type === "variable_declarator") {
         const id = n.childForFieldName("name")
         const value = n.childForFieldName("value")
@@ -5775,17 +6285,60 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
    * identity.
    */
   private resolveBindingScope(model: BindingModel, index: number, name: string): BindingScope | null {
-    let best: BindingScope | null = null
-    for (const scope of model.scopes) {
-      if (index < scope.startIndex || index > scope.endIndex) continue
-      if (best === null || (scope.endIndex - scope.startIndex) < (best.endIndex - best.startIndex)) best = scope
-    }
-    let cur: BindingScope | null = best
+    let cur: BindingScope | null = this.innermostScopeAt(model, index)
     while (cur) {
       if (cur.names.has(name)) return cur
       cur = cur.parent
     }
     return null
+  }
+
+  /**
+   * THE INNERMOST SCOPE CONTAINING `index` — a per-BindingModel sorted index, not a linear scan.
+   *
+   * The old form walked ALL `model.scopes` for every lookup and kept the smallest span
+   * containing `index`. On lodash/dist/lodash.js (546 KB minified) that file has 2,031 scopes and
+   * the analysis made 14,199 `resolveBindingScope` calls (collectLocalReceiverTypes,
+   * collectFieldAccessUses, collectCallRelationships, isLocalBindingName): ~29M interval checks
+   * (= the 3.2 s + 2.4 s + 1.3 s measured in the method profile). The innermost containing scope
+   * depends only on `index`, never on `name`, so the lookup is independent of the name walk.
+   *
+   * BUILD: sort scopes by startIndex (ties longest-first), keep a prefix-max of endIndex. A query
+   * binary-searches the last scope with startIndex <= index and walks BACK from there collecting
+   * candidates whose endIndex >= index — the FIRST candidate found walking back is the innermost
+   * (longest prefix-max chain guarantee), but several nested scopes can start before index, so the
+   * walk continues while prefixMaxEnd >= index and keeps the smallest containing span (identical
+   * answer to the linear scan). In the common case (sibling scopes; nested blocks) the walk stops
+   * after a few steps. Results are memoized by index (queries repeat at the same offsets).
+   */
+  private innermostScopeAt(model: BindingModel, index: number): BindingScope | null {
+    let si = scopeIndexCache.get(model)
+    if (!si) {
+      const sorted = model.scopes.slice().sort((a, b) => a.startIndex - b.startIndex || b.endIndex - a.endIndex)
+      const prefixMaxEnd: number[] = []
+      let mx = -Infinity
+      for (const s of sorted) { if (s.endIndex > mx) mx = s.endIndex; prefixMaxEnd.push(mx) }
+      si = { sorted, prefixMaxEnd, memo: new Map() }
+      scopeIndexCache.set(model, si)
+    }
+    if (si.memo.has(index)) return si.memo.get(index)!
+    // last scope whose startIndex <= index
+    let lo = 0, hi = si.sorted.length - 1, at = -1
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      if (si.sorted[mid]!.startIndex <= index) { at = mid; lo = mid + 1 } else hi = mid - 1
+    }
+    let best: BindingScope | null = null
+    for (let k = at; k >= 0; k--) {
+      // every scope at or before k ends before index once the prefix max is below index
+      if (si.prefixMaxEnd[k]! < index) break
+      const sc = si.sorted[k]!
+      if (sc.endIndex < index) continue
+      // startIndex <= index by construction; containing.
+      if (best === null || (sc.endIndex - sc.startIndex) < (best.endIndex - best.startIndex)) best = sc
+    }
+    si.memo.set(index, best)
+    return best
   }
 
   /**
@@ -5899,7 +6452,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
    *   receiver root is a LOCAL                    `x.substring(...)`    -> NO CLAIM (x may be a project object)
    *   name/receiver root the FILE DECLARES        `class Map {}; Map.x()` -> NO CLAIM (the declaration outranks the table)
    *
-   * The vocabulary is `HOST_GLOBALS` (57 cited entries) + `memberChainClaim` in
+   * The vocabulary is `HOST_GLOBALS` (126 cited entries) + `memberChainClaim` in
    * `js-builtin-prototypes.ts` — the same module the differential's oracle imports, so the two
    * sides cannot drift into two copies of one rule. A name NOT in that list gets NO claim: a
    * heuristic ("looks like a DOM name") would be the closed-list lie this fleet keeps catching.

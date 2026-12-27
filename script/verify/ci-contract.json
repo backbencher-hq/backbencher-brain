@@ -6,7 +6,8 @@
     ".github/workflows/verify-deep.yml",
     ".github/workflows/verify-release.yml",
     ".github/workflows/lane-protection.yml",
-    ".github/workflows/os-matrix.yml"
+    ".github/workflows/os-matrix.yml",
+    ".github/workflows/publish.yml"
   ],
   "triggers": [
     {
@@ -27,6 +28,12 @@
       "workflow": ".github/workflows/verify-release.yml",
       "events": [
         "workflow_dispatch"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/publish.yml",
+      "events": [
+        "release"
       ]
     }
   ],
@@ -85,6 +92,24 @@
       ],
       "timeoutMinutes": 240,
       "needsFullHistory": true
+    },
+    {
+      "name": "publish",
+      "workflow": ".github/workflows/publish.yml",
+      "runsOn": [
+        "ubuntu-latest"
+      ],
+      "nodeVersion": [
+        "22"
+      ],
+      "commands": [
+        "npm ci",
+        "npm run typecheck",
+        "npm run build",
+        "npm publish"
+      ],
+      "timeoutMinutes": 30,
+      "needsFullHistory": true
     }
   ],
   "requiredStatusChecks": [
@@ -110,6 +135,10 @@
     {
       "workflow": ".github/workflows/verify-deep.yml",
       "required": true
+    },
+    {
+      "workflow": ".github/workflows/publish.yml",
+      "required": true
     }
   ],
   "permissions": [
@@ -123,6 +152,10 @@
     },
     {
       "workflow": ".github/workflows/verify-release.yml",
+      "required": true
+    },
+    {
+      "workflow": ".github/workflows/publish.yml",
       "required": true
     }
   ]

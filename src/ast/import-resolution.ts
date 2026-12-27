@@ -177,7 +177,7 @@ export interface ImportResolution {
   symbolId: string
   fileId: string
   /** Why it resolved — recorded so a reader can audit the decision, not just trust it. */
-  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file" | "analyzer-claimed-project-file" | "workspace-package"
+  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file" | "analyzer-claimed-project-file" | "workspace-package" | "python-namespace-module"
 }
 
 const PROBE_SUFFIXES = [
@@ -624,6 +624,22 @@ function moduleSpecifierSameFileSql(alias: string, candidateFileExpr: string): s
  * Plan the updates. Pure: no DB, no I/O — every decision is a function of the
  * index, which is what makes it exhaustively testable.
  */
+/**
+ * Candidate project files for a specifier already normalised to a dotted/bare module
+ * spelling, from the import-derived `pathTargets` table (the same table the other arms
+ * read). A direct hit wins; an unresolved specifier returns an empty set, never a guess.
+ */
+function pathTargetsBySpecifier(index: ImportResolutionIndex, spec: string): Set<string> | null {
+  const direct = index.pathTargets.get(spec)
+  if (direct && direct.size > 0) return direct
+  const tail = spec.slice(spec.lastIndexOf("/") + 1)
+  if (tail !== spec) {
+    const dotted = index.pathTargets.get(tail)
+    if (dotted && dotted.size > 0) return dotted
+  }
+  return null
+}
+
 export function planImportResolutions(
   rows: ImportTargetRow[],
   index: ImportResolutionIndex,
@@ -694,6 +710,50 @@ export function planImportResolutions(
     const declaredKind = row.metadata?.declaredKind
     // A namespace/star import has no single target symbol. Declining is the
     // honest answer; resolving it would invent a node.
+    //
+    // PYTHON NAMESPACE IMPORT (PY-B-014) IS THE ONE CASE WHERE A MODULE *IS* THE
+    // NODE. `import pkg.util` has no item to bind to (the analyzer writes
+    // `pkg.util:*`), but the project file it names declares exactly one
+    // `module` symbol, and that file-identity symbol is the honest target of the
+    // edge — the same node the file-dependency branches use for `module`/file
+    // imports. A Python source file's `module` symbol is a real row in the store
+    // (name == file stem, symbol_type == 'module'), so binding the edge asserts
+    // the declared dependency the source actually wrote rather than leaving the
+    // edge unresolved by construction. Scoped to PYTHON source rows so the JS
+    // `./util.js:*` refusal (`namespace-star-no-single-target`) is untouched; the
+    // specifier must resolve to EXACTLY ONE project file with EXACTLY ONE
+    // file-identity symbol, so a name coincidence can never be bound.
+    const isPythonSourceRow =
+      typeof (row as { sourceFileId?: string | null }).sourceFileId === "string" &&
+      String(index.languageByFile.get(String((row as { sourceFileId?: string | null }).sourceFileId)) ?? "") === "python"
+    if ((item === "*" || declaredKind === "namespace") && isPythonSourceRow) {
+      const nsSpecRaw = String((row.metadata as { module?: unknown } | null)?.module ?? "").trim()
+      const nsSpec =
+        nsSpecRaw.length > 0
+          ? nsSpecRaw.startsWith(".")
+            ? pythonSpecifierToPath(nsSpecRaw)
+            : nsSpecRaw.replace(/\./g, "/")
+          : path.replace(/\./g, "/")
+      const nsImporterRel =
+        index.filePath.get(String((row as { sourceFileId?: string | null }).sourceFileId)) ?? null
+      const nsCands = nsSpec
+        ? (() => {
+            const rel = importerRelativeFileIds(index, nsImporterRel, nsSpec)
+            if (rel && rel.size > 0) return rel
+            const dotted = pathTargetsBySpecifier(index, path)
+            return dotted
+          })()
+        : null
+      if (nsCands && nsCands.size === 1) {
+        const nsFileId = [...nsCands][0]!
+        const modules = index.fileDependencySymbols?.get(nsFileId) ?? []
+        if (modules.length === 1) {
+          out.push({ id: row.id, symbolId: modules[0]!, fileId: nsFileId, via: "python-namespace-module" })
+          seen.add(row.id)
+        }
+      }
+      continue
+    }
     if (item === "*" || declaredKind === "namespace") continue
 
     // ── IMPORTER-RELATIVE, FIRST ────────────────────────────────────────
@@ -1563,7 +1623,19 @@ export function resolveDottedTargets(
        WHERE r.project_id = ?
          AND r.target_symbol_id IS NULL
          AND r.target_external IS NOT NULL
-         AND (instr(r.target_external, '.') > 0 OR instr(r.target_external, ':') > 0)${scopeClause}`,
+         AND (instr(r.target_external, '.') > 0 OR instr(r.target_external, ':') > 0)
+         -- REVIEW 2026-12-27 (PY-R2-08): A ROW THE BINDING GATES REFUSED MAY NOT BE RE-BOUND
+         -- BY THE IMPORT LANE. applyP02BindingGates unbinds a row carrying the analyzer's
+         -- own external claim (isExternalTarget / isStdlib) and tags it
+         -- refused-external-claim. resolveDottedTargets runs later (from resolveImportLane
+         -- at [8/10]) and selected only target_symbol_id IS NULL, so it re-bound exactly the
+         -- rows the gate had just refused — a fresh index of a two-file python project left
+         -- from typing import TYPE_CHECKING bound to a local file's TYPE_CHECKING symbol
+         -- while carrying the refusal tag. The selector now skips the refused external
+         -- claims; the rows stay unresolved (the honest state).
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isExternalTarget'), 0) <> 1
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isStdlib'), 0) <> 1
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.bindingPolicy'), '') <> 'refused-external-claim'${scopeClause}`,
     ).run(projectId, ...scopeArgs)
     const scanned = Number((db.prepare(`SELECT COUNT(*) AS c FROM _dt_src`).get() as any)?.c ?? 0)
     if (scanned === 0) {

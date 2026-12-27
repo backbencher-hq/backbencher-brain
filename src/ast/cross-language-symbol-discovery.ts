@@ -1,6 +1,30 @@
 // Cross-Language Symbol Discovery Engine
 // Discovers and correlates symbols across ALL 26 languages
 // NO STONE LEFT UNTURNED - Every API, service, model, config is traced!
+//
+// ── REACHABILITY (measured 2026-12-26, JA-B07) ───────────────────────────────
+//
+// This engine is reachable ONLY from `CrossLanguageIntelligence.analyzePolyglotProject`
+// (in-memory), which takes a `Map<path, ParseResult>` of the files it scans. **Nothing on the
+// `bb index` path calls it**: `grep -rn "analyzePolyglotProject(" src script` finds zero
+// callers outside `cross-language-intelligence.ts`, and the DB entry
+// `analyzePolyglotProjectFromDB` reconstructs symbols/relationships and calls NEITHER this
+// scanner NOR the relationship mapper (`cross-language-intelligence.ts:430-704` has no
+// `discoverCrossLanguageSymbols` reference). So the Express/Fastify/NestJS/Koa/Hapi/Next
+// endpoint regexes BELOW never fire during an index.
+//
+// WHY IT IS NOT WIRED (the decision is refused-by-evidence, not pending): the post-processing
+// phase receives only a projectId and a DB handle — the parse results (`rawContent`, `ast`,
+// `symbols`) are streamed through `storeResults`' batches and dropped, so a post hook would
+// have to re-read every file from disk; and the only persistence path
+// (`CrossLanguageIntelligencePersister.persistToDatabase`) would CLOBBER the evidence pass's
+// `is_cross_language`/`bridge_mechanism` columns — measured on a store copy at
+// `validation/m14/results/archive/cross-language-wiring.json` (persister UPDATEd all 18
+// evidenced pairs, dropped `xlDerived`/`evidenceClass`, rewrote confidence, and errored on
+// 215,526 symbols). The stored-route answer for http contracts is `cross-language-bridges.ts`
+// `deriveHttpContract` (what the indexer runs). Wiring this scanner would need a new pipeline
+// phase AND a writer that does not touch the evidence columns; neither exists, so this stays
+// an analysis-only API.
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
@@ -108,6 +132,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           endpoints.push(...endpointPatterns.discoverJavaScriptEndpoints(result, filePath))
           break
         case "python":
@@ -216,6 +241,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           models.push(...modelPatterns.discoverTypeScriptModels(result, filePath))
           break
         case "python":
@@ -1628,49 +1654,94 @@ export namespace CrossLanguageSymbolDiscovery {
       }
 
       // ============ PYTHON PATTERNS ============
-
-      // Flask patterns: @app.route('/path', methods=['POST']) or @app.get('/path')
-      if (patternStr.includes("@app\\\\.route|@app\\\\.\\(get|post")) {
+      //
+      // REVIEW 2026-12-26 (PY-B-001): these guards compared the regex `.source` against
+      // OVER-ESCAPED literals (`"@app\\\\.route|@app\\\\.\\\\(get|post"`, four
+      // backslashes where the regex carries two), so every Python arm fell through to
+      // `return null` and Flask/FastAPI/Django endpoint discovery returned ZERO endpoints.
+      // The guards now test the real `.source` shapes: a single backslash in the RegExp
+      // literal's source (`@app\.route`, `@router\.(get|post`, `path\(`).
+      const pyMethodFirst = patternStr.includes("@app\\.(get") || patternStr.includes("@router\\.(get") ||
+        patternStr.includes("@bp\\.(get")
+      const pyRouteDecorator = patternStr.includes("@app\\.route") || patternStr.includes("@bp\\.route") ||
+        patternStr.includes("@blueprint\\.route")
+      const pyResource = patternStr.includes("add_resource")
+      const pyDjango = patternStr.includes("path\\s*\\(") || patternStr.includes("url\\s*\\(") ||
+        patternStr.includes("include\\s*\\(") || patternStr.includes("re_path")
+      if (pyRouteDecorator || pyMethodFirst || pyResource || pyDjango) {
+        if (pyDjango && !pyRouteDecorator && !pyMethodFirst) {
+          const path = match[1]
+          if (path && path !== "*") {
+            return { path: `/${path}`.replace(/\/+/g, "/"), method: "GET", framework: "Django" }
+          }
+          return null
+        }
         let method = "GET"
         let path = ""
-        if (patternStr.includes("@app\\\\.route")) {
-          path = match[1]
-          method = (match[2] || "GET").toUpperCase()
-        } else {
+        if (pyMethodFirst) {
           method = (match[1] || "GET").toUpperCase()
           path = match[2] || "/"
+        } else {
+          path = match[1] || ""
+          const methodsBody = match[2]
+          if (typeof methodsBody === "string") {
+            const m2 = methodsBody.match(/[A-Za-z]+/)
+            if (m2) method = m2[0].toUpperCase()
+          }
         }
         if (path && (path.startsWith("/") || path.includes("/"))) {
-          return { path: path.startsWith("/") ? path : `/${path}`, method, framework: "Flask" }
+          const framework = pyResource || pyRouteDecorator ? "Flask" : "FastAPI"
+          return { path: path.startsWith("/") ? path : `/${path}`, method, framework }
         }
-      }
-
-      // Django patterns: path('/api/users/', views.user_list)
-      if (patternStr.includes("path\\\\s*\\\\(|url\\\\s*\\\\(")) {
-        const path = match[1]
-        if (path) {
-          return { path: `/${path}`.replace(/\/+/g, "/"), method: "GET", framework: "Django" }
-        }
-      }
-
-      // FastAPI patterns: @app.get('/path') or @router.post('/path')
-      if (patternStr.includes("@app\\\\.(get|post|put|delete|patch)|@router\\\\.(get|post)")) {
-        const method = (match[1] || "GET").toUpperCase()
-        const path = match[2] || "/"
-        return { path, method, framework: "FastAPI" }
+        return null
       }
 
       // ============ JAVA PATTERNS ============
 
-      // Spring Boot patterns
-      if (patternStr.includes("@RestController|@RequestMapping|@\\(Get|Post|Put|Delete|Patch\\)Mapping")) {
-        const method = match[1] ? match[1].replace("Mapping", "").toUpperCase() : "GET"
-        const path = match[2] || match[3] || "/"
+      // Spring Boot patterns (JAVA-R-B-015, review 2026-12-26): the dispatch used
+      // `.includes()` on the pattern SOURCE with a literal that no real pattern contains
+      // (`@RestController|@RequestMapping|@\(Get|Post|...\)Mapping`), so every Java
+      // endpoint match returned null. The tests below name the actual markers each family
+      // carries in its source.
+      const isSpringSource =
+        patternStr.includes("@RequestMapping") ||
+        patternStr.includes("@RestController") ||
+        patternStr.includes("Mapping\\s*\\(")
+      if (isSpringSource) {
+        // Group layouts differ per Spring pattern:
+        //   composed  @RestController...@RequestMapping(base)...@(Get|Post..)Mapping(path) -> [1]=base [2]=verb [3]=path
+        //   direct    @(Get|Post|..)Mapping(path)                    -> [1]=verb [2]=path
+        //   value=    @(Get|Post|..)Mapping(value=path)              -> [1]=verb [2]=path
+        //   reqMethod @RequestMapping(value=path, method=GET)        -> [1]=path [2]=verb
+        //   class     @Controller...@RequestMapping(path)            -> [1]=path
+        const hasComposed = patternStr.includes("@RestController") && patternStr.includes("@RequestMapping") && patternStr.includes("Mapping\\s*\\(")
+        const hasValueMethod = patternStr.includes("value\\s*=") && patternStr.includes("RequestMethod")
+        const hasRequestMappingWithBase = patternStr.includes("@RequestMapping")
+        let path = "/"
+        let method = "GET"
+        if (hasComposed) {
+          const base = String(match[1] ?? "").replace(/\/$/, "")
+          const verb = String(match[2] ?? "GET")
+          const sub = String(match[3] ?? "").replace(/^\//, "")
+          path = (base + "/" + sub).replace(/\/+/g, "/")
+          method = verb.toUpperCase()
+        } else if (hasValueMethod) {
+          path = String(match[1] ?? "/")
+          method = String(match[2] ?? "GET").toUpperCase()
+        } else if (hasRequestMappingWithBase && !patternStr.includes("@(Get|Post|Put|Delete|Patch)")) {
+          path = String(match[1] ?? match[2] ?? "/")
+        } else {
+          method = String(match[1] ?? "GET").replace("Mapping", "").toUpperCase()
+          path = String(match[2] ?? "/")
+        }
+        if (!path.startsWith("/")) path = "/" + path
         return { path, method, framework: "Spring Boot" }
       }
 
-      // JAX-RS patterns
-      if (patternStr.includes("@Path|@\\(GET|POST|PUT|DELETE|PATCH\\)")) {
+      // JAX-RS patterns: the source carries `@Path` and/or a bare verb annotation list.
+      const isJaxRsSource = patternStr.includes("@Path") ||
+        (patternStr.includes("@(") && (patternStr.includes("GET") || patternStr.includes("POST") || patternStr.includes("PUT")))
+      if (isJaxRsSource) {
         const method = match[2] || match[1] || "GET"
         const path = match[1] || match[2] || "/"
         return { path, method: method.toUpperCase(), framework: "JAX-RS" }
@@ -2092,7 +2163,10 @@ export namespace CrossLanguageSymbolDiscovery {
       for (const symbol of result.symbols) {
         if (symbol.kind === ASTEngine.SymbolKind.Class) {
           if (
-            symbol.decorators?.includes("dataclass") ||
+            // REVIEW 2026-12-26 (PY-R-017 consumer): the analyzer's decorator payload is
+            // now the WRITTEN chain (`dataclasses.dataclass`, `pydantic.dataclasses.dataclass`),
+            // so an exact "dataclass" compare missed the imported spelling. Match the leaf.
+            symbol.decorators?.some((d) => d === "dataclass" || d.endsWith(".dataclass")) ||
             symbol.metadata?.hasSQLAlchemyDecorators ||
             symbol.metadata?.isPydanticModel
           ) {
@@ -2126,15 +2200,28 @@ export namespace CrossLanguageSymbolDiscovery {
     }
 
     private isJavaDataModel(symbol: ASTEngine.UniversalSymbol): boolean {
-      // Java data model patterns
+      // JAVA-R-B-015 (review 2026-12-26): the predicates must read the shapes the Java
+      // analyzer ACTUALLY stores. It writes fully-qualified annotations
+      // (`@jakarta.persistence.Entity`, `@javax.persistence.Table(...)`) and marks a record
+      // with `metadata.nodeType === "record_declaration"` (kind stays Class), never
+      // `metadata.isRecord`/`hasGettersSetters`. The old `/@Entity|@Table|@Embeddable/`
+      // never matched `@jakarta...Entity` and the record arm never fired — a JPA fixture
+      // discovered [].
+      const nodeType = String((symbol.metadata as any)?.nodeType ?? "")
+      const decorators = symbol.decorators ?? []
+      const isEntityAnnotated = decorators.some((d) => {
+        const short = String(d).replace(/^@/, "").split("(")[0]!.trim().split(".").pop() ?? ""
+        return short === "Entity" || short === "Table" || short === "Embeddable" ||
+          /@(?:jakarta|javax)\.persistence\.(?:Entity|Table|Embeddable)/.test(String(d))
+      })
+      const isRecord = nodeType === "record_declaration" || symbol.metadata?.isRecord === true
       return (
         ((symbol.kind === ASTEngine.SymbolKind.Class || symbol.kind === ASTEngine.SymbolKind.Enum) &&
-          // JPA Entities
-          (symbol.decorators?.some((d) => /@Entity|@Table|@Embeddable/.test(d)) ||
+          (isEntityAnnotated ||
             // Data classes with getters/setters
             symbol.metadata?.hasGettersSetters ||
             // Records (Java 14+)
-            symbol.metadata?.isRecord ||
+            isRecord ||
             // DTOs and value objects
             /DTO|Model|Entity|Data|Record|Value/.test(symbol.name))) ||
         (symbol.kind === ASTEngine.SymbolKind.Interface && /Model|Entity|DTO/.test(symbol.name))
@@ -3282,6 +3369,7 @@ export namespace CrossLanguageSymbolDiscovery {
           break
         case "javascript":
         case "typescript":
+        case "tsx":
           // Sequelize, TypeORM, Prisma
           entities.push(...this.discoverJavaScriptORMEntities(result, filePath))
           break

@@ -1,0 +1,32 @@
+{
+  "fixtureId": "python/nested-def-self-is-a-local",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "The owner channel's implicit-receiver rule (`memberOwnerOf`: receiver spelled `self`/`cls` inside a class) was applied to ANY nested def's own `self` parameter, so `class C: def m(self): def inner(self): self.other()` published `calls m -> other` with `owner: C`. `inner` is not a method of `C` (this lane publishes no symbol for it) and its `self` is its own parameter: the enclosing class is not the receiver's type, and the store WITHDRAWS the name binding for owner-carrying rows before declining, so a wrong owner is worse than a missing one. The fix checks whether the innermost enclosing function of the receiver's leaf is nested inside another function and binds the receiver name itself; only then is the implicit class owner withheld. A nested def that does NOT declare `self` closes over the outer method's parameter and keeps the class owner (the positive row).",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "other",
+      "meta.owner": null,
+      "note": "inner's OWN `self` parameter. No owner: C is not the receiver's type here. The pre-fix analyzer emitted owner C (the defect)."
+    },
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "other",
+      "meta.owner": "C",
+      "note": "the closure `closure()` declares no `self`; it reads the enclosing method's parameter, which IS the C instance, so the class owner stays."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "m",
+      "target": "other",
+      "meta.owner": "C",
+      "line_number": 12,
+      "note": "the pre-fix fabric: the nested `inner(self)` call must never carry owner C (line 12 is inner's call)."
+    }
+  ]
+}

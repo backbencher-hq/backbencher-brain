@@ -2,13 +2,13 @@
   "fixtureId": "javascript/import-alias-binding",
   "language": "javascript",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "TWO SPELLINGS, TWO FACTS. `import { alpha as beta }` BINDS `beta` locally \u2014 the alias is the local binding (family convention alias||name), and `imports[]` must carry it or the store records a name the file never writes (brain_import.imported_as). The RELATIONSHIP, by contrast, names the symbol in the SOURCE module, which is `alpha`: publishing `beta` as the edge target lets the store's name pass attach the row to any same-named declaration, including one in a different file (measured: an aliased import bound to an unrelated method of the same name). So expectImports pins `beta` and expectRelationships pins `alpha`; the forbid row makes the split falsifiable.",
+  "rationale": "TWO SPELLINGS, TWO FACTS — AND BOTH MUST REACH THE STORE. `import { alpha as beta }` BINDS `beta` locally and IMPORTS `alpha`: the aggregate `imports[]` item carries BOTH as `alpha as beta` (the TypeScript-lane spelling the AST projection parses: imported_name=alpha, imported_as=beta). Before JA-026 the item was the bare local `beta`, so the projection stored imported_name='beta', imported_as=NULL \u2014 the declared name was lost and the alias never reached brain_import, while the worker-side parser split on ` as ` and stored imported_name='beta', imported_as='beta'. The RELATIONSHIP still names the symbol in the SOURCE module (`alpha`): publishing `beta` as the edge target lets the store's name pass attach the row to any same-named declaration, including one in a different file. So expectImports pins `alpha as beta` and expectRelationships pins `alpha`; the forbid row makes the split falsifiable.",
   "expectSymbols": [],
   "expectImports": [
     {
       "module": "./m",
       "items": [
-        "beta"
+        "alpha as beta"
       ]
     }
   ],
