@@ -248,3 +248,13 @@ Gates: routes **24/24** (was 22/22), JS fixtures **114/0** at close (113/0 when 
 **Corrected attribution for JA-034/JA-035:** the "attributed to the representative symbol"
 wording above is superseded by JA-039 — both file-level scans now require a `module` symbol
 and skip files that have none.
+
+## Round 8 — symbol census + no-disposition classification (task-6, 2026-12-27)
+
+Report: `SYMBOL-AND-RESOLUTION-AUDIT.md`. JS fixtures 114/0, vue 66/0, svelte 58/0, tsc 0.
+
+| ID | Sev | Area | Issue | Evidence | State |
+|---|---|---|---|---|---|
+| JA-043 | P3 perf | analyzer | `detectsJsx` walked the whole tree a second time after the main symbol walk (77 ms on lodash.js, ~7% of analyze()). Folded the flag into the existing walk (`sawJsxNode`), helper removed | paired A/B perf-jsx.mts: 1,756ms -> 1,636ms median | FIXED |
+| JA-044 | P3 | differential oracle | The differential `contains` oracle only derives from `method_definition`/`field_definition`; the JA-042 pair-member `contains` rows (66 on lodash) read unexplained (0.3%). Needs a `pair` arm in `script/m14/differential.ts` | differential scoped lodash: unexplained 0 -> 66 all contains | OPEN (master-owned oracle) |
+| JA-045 | P3 | external claims | File-wide bound-name refusal (`bound.has(target)`) keeps ~96 setTimeout/RegExp/Array/platform rows unclaimed on lodash when only a test-local shadow declares the name. Site-scoped refusal would claim them, but it changes a pinned contract and widens the claim surface — measured opportunity, not changed | siteclaim.mts measurement in report | OPEN (design) |

@@ -1348,9 +1348,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     // target is not in the index. Recorded by position rather than matched by
     // name, because two symbols can share a name and only one of them be dead.
     const relSpans: Array<{ idx: number; s: number; e: number }> = []
+    // JSX DETECTION IS FOLDED INTO THIS WALK. `detectsJsx` used to walk the whole tree a second time
+    // after the symbol/relationship passes just to answer "does any jsx_element/jsx_self_closing_element
+    // exist?" — a boolean this walk already visits every node to compute. Measured on
+    // lodash/dist/lodash.js (546 KB): ~77 ms of the analyze() time for a flag. The flag is set here and
+    // read at the metadata block. The former private `detectsJsx` helper was removed with the second
+    // walk — it had no other caller. (JA-043 perf, 2026-12-27)
+    let sawJsxNode = false
 
     while (stack.length > 0) {
       const { node, scopes: frameScopes, inClassBody, functionDepth } = stack.pop()!
+      if (node.type === "jsx_element" || node.type === "jsx_self_closing_element") sawJsxNode = true
       const scopeStack = [...frameScopes]
       let nextInClassBody = inClassBody
       let nextFunctionDepth = functionDepth
@@ -2937,7 +2945,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const architecturalScore = Math.min(100, Math.max(0, 100 - errors.length * 5))
     const detectedPatterns = Object.keys(patterns)
     const detectedFrameworks = Object.keys(frameworks)
-    if (this.detectsJsx(rootNode)) {
+    if (sawJsxNode) {
       detectedFrameworks.push("React")
       detectedPatterns.push("JSX Components")
     }
@@ -5153,23 +5161,6 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (r) out.mixins.push(r)
     }
     return out
-  }
-
-  private detectsJsx(rootNode: Node): boolean {
-    // J10 (review wave): the old 500-iteration cap combined with
-    // forward-order pushes (popped in reverse) to miss JSX early in large
-    // files — React detection silently dropped past ~300 lines. The walk is
-    // linear like every other pass here; no cap.
-    const stack: Node[] = [rootNode]
-    while (stack.length > 0) {
-      const node = stack.pop()!
-      if (node.type === "jsx_element" || node.type === "jsx_self_closing_element") return true
-      for (let i = 0; i < node.namedChildCount; i++) {
-        const child = node.namedChild(i)
-        if (child) stack.push(child)
-      }
-    }
-    return false
   }
 
   /**
