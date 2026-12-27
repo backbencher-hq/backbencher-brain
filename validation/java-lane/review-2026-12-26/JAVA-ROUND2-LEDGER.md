@@ -108,9 +108,13 @@ pinned `receiver-owner-type` contract (`List`/`Object` owners are required there
 owner channel's correct inherited-member resolution for project owners. Recorded as a deliberate
 honesty trade, not a bug.
 
-**C-006 (fluent chains)** — a chain-step owner needs a type-keyed return map; the file-global
-`methodReturns` map is what C-003 fixed. Left as a planned depth item rather than risking C-003
-again.
+**C-006 (fluent chains)** — probe `Chain.java` shows a PROJECT fluent chain (`b.add("a").add("b")
+.done()` where `Builder.add` returns `Builder`) already gets `owner:"Builder"` on EVERY step through
+the return map; the gap is only on LIBRARY-typed chains (`sb.append("a").append("b")`, probe
+`Chain2.java`), where the inner call gets owner `StringBuilder` and the outer steps get none. An owner
+for a library chain would be a library owner the store channel cannot resolve (the C-005 trade), so
+adding one would not raise a single resolution and could only introduce a wrong-owner risk. Left as a
+planned depth item; project chains are already correct.
 
 **C-007 (non-JVM import mentions in the gate)** — verified by probe: the store pass
 `applyJavaExternalDeclaration` claims `org.jkiss.code.*` paths already; the gate does not model that
