@@ -1,0 +1,43 @@
+{
+  "fixtureId": "typescript/accessor-override-pairing",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-006). Read off the run after the fix. Forbid rows: a `plainField` field pairing (a class field is not an overridable member and the oracle excludes it) and a non-base member pairing.",
+  "rationale": "A get/set accessor is a method_definition in the grammar and a Property symbol in this analyzer's contract. The structural override arm admitted only Method-kind class-side symbols, so `class Sub extends Base { get x(){} }` emitted no `overrides` edge unless the optional `override` keyword was written, although the override oracle derives accessor shadowing. The arm now includes accessor Property symbols; plain class fields stay excluded (oracle + lockstep rule).",
+  "expectSymbols": [
+    { "name": "Base", "kind": "class" },
+    { "name": "Sub", "kind": "class" },
+    { "name": "x", "kind": "property", "ownerName": "Sub" },
+    { "name": "y", "kind": "property", "ownerName": "Sub" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "overrides",
+      "from": "Sub.x",
+      "target": "Base.x",
+      "meta.extendedClass": "Base",
+      "note": "THE PIN: getter override without the optional keyword"
+    },
+    {
+      "type": "overrides",
+      "from": "Sub.y",
+      "target": "Base.y",
+      "meta.extendedClass": "Base",
+      "note": "THE PIN: setter override"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "overrides",
+      "from": "Sub.plainField",
+      "target": "Base.plainField",
+      "note": "A class FIELD is not an overridable member (the oracle excludes fields; lockstep rule)"
+    },
+    {
+      "type": "overrides",
+      "from": "Sub.other",
+      "target": "Base.other",
+      "note": "no base member of that name: no pairing"
+    }
+  ]
+}

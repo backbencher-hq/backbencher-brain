@@ -11729,7 +11729,16 @@ class TypeScriptAnalysisRunner {
     for (const s of symbols) {
       if (
         s.ownerKind === ASTEngine.SymbolKind.Class &&
-        s.kind === ASTEngine.SymbolKind.Method &&
+        (s.kind === ASTEngine.SymbolKind.Method ||
+          // A GET/SET ACCESSOR IS A method_definition IN THE GRAMMAR (TS-A3-006, round 3): the
+          // oracle's override member set derives it as a method, and a subclass accessor DOES
+          // shadow the base accessor (the oracle's J10 ruling already records that widening). The
+          // analyzer classified the accessor as a Property symbol (isAccessor) so the class-side
+          // method filter skipped it and `class B { get x(){} } class C extends B { get x(){} }`
+          // emitted no `overrides` edge unless the `override` keyword was written. A plain class
+          // FIELD (public_field_definition) stays OUT of this set — the oracle excludes it, and
+          // the lockstep rule above says class fields must not pair by name.
+          (s.kind === ASTEngine.SymbolKind.Property && s.metadata?.isAccessor === true)) &&
         s.ownerName
       ) {
         const list = classMethods.get(s.ownerName) ?? []
