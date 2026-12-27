@@ -110,6 +110,11 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
     } else if (lang === "csharp") {
       extractCSharpDllImport(root, input.filePath, facts)
       extractDecoratorRoutes(root, input.filePath, "csharp", facts)
+    } else if (lang === "rust") {
+      extractRustRoutes(root, input.filePath, facts)
+      extractRustRequests(root, input.filePath, facts)
+      extractRustSubprocess(root, input.filePath, facts)
+      extractRustFfi(root, input.filePath, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
   } catch {
@@ -672,6 +677,209 @@ function extractGoRoutes(root: TSNode, filePath: string, out: BridgeFact[]): voi
       line: node.startPosition?.row + 1,
       sourceLanguage: "go",
     })
+  })
+}
+
+/** Rust (axum/actix) route attributes: `#[get("/users")]` / `#[post]` / `#[put]` /
+ *  `#[delete]` / `#[patch]` / `#[head]` / `#[options]` / `#[route("/x", get)]` on the
+ *  NEXT item. The path/method come from the string literal and the attribute's own name
+ *  in the AST; the handler is the following function/async fn identifier. Axum's `{id}`
+ *  placeholders normalize with the shared route helper. */
+function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const VERB_ATTRS: Record<string, string> = { get: "GET", post: "POST", put: "PUT", delete: "DELETE", patch: "PATCH", head: "HEAD", options: "OPTIONS" }
+  const attrs = (node: TSNode): TSNode[] => childNodes(node).filter((c) => c.type === "attribute_item")
+  // Sibling attributes on an item: the item's previousSibling chain.
+  walk(root, (node) => {
+    const t = String(node.type ?? "")
+    if (t !== "function_item" && t !== "mod_item") return
+    const handlerNode = t === "function_item" ? childNodes(node).find((c) => c.type === "identifier") : null
+    const handler = String(handlerNode?.text ?? "")
+    if (t === "function_item" && !handler) return
+    let sib: TSNode | null = node.previousSibling
+    for (let guard = 0; sib && guard < 24; guard++) {
+      const st = String(sib.type ?? "")
+      if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+      if (st !== "attribute_item") break
+      const inner = childNodes(sib).find((c) => c.type === "attribute") ?? sib
+      const innerText = String(inner.text ?? "")
+      const nameEnd = (() => { for (let i = 0; i < innerText.length; i++) { const ch = innerText[i]!; if (ch === "(" || ch === " " || ch === "=") return i } return innerText.length })()
+      const attrName = innerText.slice(0, nameEnd)
+      let method: string | null = null
+      if (attrName in VERB_ATTRS) method = VERB_ATTRS[attrName]!
+      else if (attrName === "route") {
+        // axum `#[route("/x", get)]`: method is the non-string identifier argument
+        const kids = childNodes(inner)
+        for (const k of kids) {
+          const kt = String(k.text ?? "").trim().toLowerCase()
+          if (kt in VERB_ATTRS) { method = VERB_ATTRS[kt]!; break }
+        }
+        if (!method) method = "GET"
+      } else { sib = sib.previousSibling; continue }
+      const lits = stringLiterals(inner)
+      if (lits.length === 0) { sib = sib.previousSibling; continue }
+      const path = normalizeBridgeRoutePath(lits[0]!)
+      if (!path) { sib = sib.previousSibling; continue }
+      out.push({
+        mechanism: "http-contract",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "route", name: path, method, file: filePath, line: sib.startPosition?.row + 1 },
+        to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: routeContractKey(method, path) ?? undefined,
+        witness: `rust #[${attrName}(${JSON.stringify(lits[0])})] on ${handler || t}`,
+        line: sib.startPosition?.row + 1,
+        sourceLanguage: "rust",
+      })
+      sib = sib.previousSibling
+    }
+  })
+}
+
+/** Rust HTTP client requests from the AST: `reqwest::get("…")`, `ureq::get("…")`,
+ *  `Client::new().get("…")`, `hyper::Client::new().request(uri)`, `surf::get`, plus a
+ *  `.get("…")` chained on a client-shaped receiver. The literal must be a URL/path
+ *  literal in a call argument; `reqwest::get` is the common generated-client shape. */
+function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const CLIENT_FNS = new Set(["get", "post", "put", "delete", "patch"])
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const fn = kids[0]
+    if (!fn) return
+    let method: string | null = null
+    let ok = false
+    const fnText = String(fn.text ?? "")
+    if (fn.type === "scoped_identifier") {
+      const leaf = fn.childForFieldName?.("name")?.text ?? fnText.slice(fnText.lastIndexOf("::") + 2)
+      const root = fnText.slice(0, fnText.lastIndexOf("::") || fnText.length)
+      if (CLIENT_FNS.has(String(leaf)) && /(?:reqwest|ureq|surf|hyper|isahc)/i.test(root)) { method = String(leaf).toUpperCase(); ok = true }
+    } else if (fn.type === "field_expression") {
+      const f = fn.childForFieldName?.("field")?.text ?? ""
+      const v = String(fn.childForFieldName?.("value")?.text ?? "")
+      if (CLIENT_FNS.has(String(f)) && /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v)) { method = String(f).toUpperCase(); ok = true }
+    }
+    if (!ok || !method) return
+    const args = kids[kids.length - 1]
+    const lits = args ? stringLiterals(args) : []
+    if (lits.length === 0) return
+    const path = normalizeBridgeRoutePath(lits[0]!)
+    if (!path) return
+    let caller = "(module)"
+    let p: TSNode | null = node.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) { caller = String(nm); break }
+      }
+      p = p.parent
+    }
+    out.push({
+      mechanism: "http-contract",
+      role: "requests",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+      contractKey: routeContractKey(method, path) ?? undefined,
+      witness: `rust ${fnText}(${JSON.stringify(lits[0])})`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "rust",
+    })
+  })
+}
+
+/** Rust subprocess spawns: `Command::new("python3").arg("tools/x.py")` and the
+ *  `std::process::Command::new` spelling. The script path is a string literal in the
+ *  call's argument chain (a path-shaped literal, `.rs`/`.py`/…), and the caller is the
+ *  enclosing function; the pairing pass resolves the path against the project's files. */
+function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const fn = kids[0]
+    if (!fn) return
+    const fnText = String(fn.text ?? "")
+    // `Command::new(program)` — the literal program name; the script literal is in an
+    // `.arg("…")` chained call, which is a call_expression over this one. Collect the
+    // literals in the parent chain's argument list.
+    if (!/(?:^|::)Command::new$/.test(fnText) && !/(?:^|::)Command::new$/.test(fnText.replace(/\s+/g, ""))) return
+    let outer: TSNode | null = node
+    let lits: string[] = []
+    for (let guard = 0; outer && guard < 8; guard++) {
+      if (outer.type === "call_expression") {
+        const ak = childNodes(outer)
+        const args = ak[ak.length - 1]
+        if (args) lits.push(...stringLiterals(args))
+      }
+      if (outer.parent && (String(outer.parent.text ?? "").includes(".arg") || String(outer.parent.text ?? "").includes(".args"))) { outer = outer.parent; continue }
+      break
+    }
+    if (lits.length === 0) return
+    let caller = "(module)"
+    let p: TSNode | null = node.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) { caller = String(nm); break }
+      }
+      p = p.parent
+    }
+    for (const lit of lits) {
+      if (!/\.(sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd)$/i.test(lit)) continue
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "file", name: lit, file: lit },
+        contractKey: lit,
+        witness: `rust Command::new + ${JSON.stringify(lit)}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "rust",
+      })
+    }
+  })
+}
+
+/** Rust FFI exports: an outer `#[no_mangle]` / `#[export_name = "sym"]` / `#[unsafe(no_mangle)]`
+ *  on a function/item. The ABI contract IS the symbol name (or the export_name literal), so
+ *  the fact is a 1↔1 pair against a same-named native function. */
+function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    const t = String(node.type ?? "")
+    if (t !== "function_item" && t !== "static_item") return
+    let name = ""
+    const nmNode = node.childForFieldName?.("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    name = String(nmNode?.text ?? "")
+    if (!name) return
+    let sib: TSNode | null = node.previousSibling
+    for (let guard = 0; sib && guard < 24; guard++) {
+      const st = String(sib.type ?? "")
+      if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+      if (st !== "attribute_item") break
+      const inner = childNodes(sib).find((c) => c.type === "attribute") ?? sib
+      const innerText = String(inner.text ?? "")
+      const isNoMangle = /^\s*(?:no_mangle\b|unsafe\s*\(\s*no_mangle\b)/.test(innerText)
+      const expMatch = /^\s*(?:export_name\s*=\s*"?)([^"\s)]+)/.exec(innerText)
+      const isExportName = /^\s*export_name\b/.test(innerText) && expMatch !== null
+      if (!isNoMangle && !isExportName) { sib = sib.previousSibling; continue }
+      const abiName = isExportName && expMatch ? expMatch[1]! : name
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name: abiName, file: filePath },
+        contractKey: abiName,
+        witness: `rust ${innerText.trim()} on ${name}`,
+        line: sib.startPosition?.row + 1,
+        sourceLanguage: "rust",
+      })
+      sib = sib.previousSibling
+    }
   })
 }
 
