@@ -5470,12 +5470,13 @@ export function refuteUnprovableExternalClaims(
       // created or destroyed here — the only thing removed is a claim the store can disprove.
       `SELECT id AS id,
               json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec,
+              json_extract(COALESCE(metadata, '{}'), '$.isStdlib') AS is_stdlib,
               target_external AS te
          FROM brain_relationship
         WHERE project_id = ?
           AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1`,
     )
-    .all(projectId) as Array<{ id: string; spec: string | null; te: string | null }>
+    .all(projectId) as Array<{ id: string; spec: string | null; is_stdlib: number | null; te: string | null }>
   if (claimed.length === 0) return { examined: 0, refuted: 0 }
 
   const paths = (rawDb
@@ -5519,6 +5520,12 @@ export function refuteUnprovableExternalClaims(
   }
   let refuted = 0
   for (const row of claimed) {
+    // TS-B3-002: a row the ANALYZER marked stdlib (`path`/`node:fs`/... from its pinned builtin
+    // table) is not a name coincidence — a Node stdlib import has no relative specifier, so it
+    // falls into the leaf branch below and a same-named project declaration would "refute" it,
+    // then the name arms bind `path:join` to that unrelated `join`. The analyzer's isStdlib is
+    // the stronger evidence and is never refuted here.
+    if (Number(row.is_stdlib ?? 0) === 1) continue
     const spec = String(row.spec ?? "")
     if (spec.length > 0) {
       if (verdict(spec) !== "project-local") continue
