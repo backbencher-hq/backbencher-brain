@@ -244,6 +244,25 @@ proved equal to the served `wasm/tree-sitter-toml.wasm` over **746 tracked
 baseline regexes were replaced by the pure-String `extractRoutePath` and
 `stripGenerics`.
 
+## Cross-language bridge facts
+
+Rust emits bridge facts on the shared contract (`src/ast/bridge-extract.ts` → `brain_bridge_fact`,
+paired into `brain_bridge_link`):
+
+- **http-contract (defines):** axum/actix route attributes `#[get("/x")]`, `#[post]`, `#[put]`,
+  `#[delete]`, `#[patch]`, `#[head]`, `#[options]`, and `#[route("/x", get)]` on the following
+  item. The handler is the function's own identifier; the path is the attribute's string literal.
+- **http-contract (requests):** `reqwest`/`ureq`/`surf`/`hyper` client calls with a literal URL
+  or path argument (`reqwest::get("…")`, `client.get("…")`).
+- **subprocess:** a `Command::new(…).arg("script.ext")` call whose literal names a script/executable
+  path.
+- **ffi:** an item with an outer `#[no_mangle]` or `#[export_name = "sym"]` (the ABI name is the
+  pair key; FFI links pair with the same-named native definition in another language family).
+
+Rust is in the `web-backend` and `native-bridge` language clusters. Not covered today: generated-code
+conventions (prost/tonic output, `build.rs`, `include!(concat!(env!("OUT_DIR"), …))`) and
+`extern "C" { … }` *declarations* (the block declares libc/C functions, not Rust-defined exports).
+
 ## Complexity envelope
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
