@@ -466,7 +466,17 @@ export function pairBridgeFacts(
       selfPair(f)
       continue
     }
-    const key = `${mechanism}|${f.fact.contractKey ?? ""}`
+    // JAVA-R2-X-020 (round-2, 2026-12-27): `http-contract` and `platform-channel` pair by a
+    // MATCH PREDICATE (`routeKeyMatches` / channel `*` wildcard), not by key equality — a
+    // pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` have
+    // DIFFERENT contract keys. Grouping by `mechanism|contractKey` put them in separate groups
+    // so `routeKeyMatches` below was never reached and no pattern route ever paired
+    // (measured: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts
+    // but no link). Those two mechanisms group by MECHANISM alone; the equality mechanisms
+    // (ffi/abi-link/message-contract) keep the exact-key grouping.
+    const key = mechanism === "http-contract" || mechanism === "platform-channel"
+      ? mechanism
+      : `${mechanism}|${f.fact.contractKey ?? ""}`
     if (!grouped.has(key)) grouped.set(key, { defs: [], reqs: [] })
     const g = grouped.get(key)!
     if (f.fact.role === "defines" || f.fact.role === "binds") {

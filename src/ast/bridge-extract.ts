@@ -98,7 +98,14 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
     } else if (lang === "dart") {
       extractDartChannels(root, input.filePath, facts)
-    } else if (lang === "kotlin" || lang === "java") {
+    } else if (lang === "java") {
+      // JAVA (round-2 xl): one extractor that composes the class-level Spring/JAX-RS
+      // prefix with the method-level route, emits JNI ABI facts, and reads Java HTTP clients.
+      // The generic decorator extractor cannot compose the class prefix (it only sees the
+      // method annotation) and skips `marker_annotation` nodes (`@GET`), and the FFI arm had no
+      // Java side at all.
+      extractJavaFacts(root, input.filePath, facts)
+    } else if (lang === "kotlin") {
       extractKotlinChannels(root, input.filePath, lang, facts)
       extractDecoratorRoutes(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
@@ -654,6 +661,225 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
     })
+  })
+}
+
+// ── JAVA: Spring/JAX-RS composed routes, JNI ABI, HTTP clients ───────────────
+
+/** Java annotations on a declaration's `modifiers` child, as {name, literals}. */
+function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[] }> {
+  const out: Array<{ name: string; literals: string[] }> = []
+  for (const m of childNodes(decl)) {
+    if (m.type !== "modifiers") continue
+    for (const a of childNodes(m)) {
+      if (a.type !== "annotation" && a.type !== "marker_annotation") continue
+      const txt = String(a.text ?? "").replace(/^@/, "")
+      let i = 0
+      while (i < txt.length) {
+        const c = txt.charCodeAt(i)
+        const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 36
+        if (!ok) break
+        i++
+      }
+      out.push({ name: txt.slice(0, i), literals: stringLiterals(a) })
+    }
+  }
+  return out
+}
+
+/** Enclosing declaration name + its FQN for a Java node (walking up). */
+function javaEnclosingTypeFqn(node: TSNode): { name: string; fqn: string } | null {
+  const names: string[] = []
+  let p: TSNode = node?.parent ?? null
+  while (p) {
+    const t = String(p.type ?? "")
+    if (t === "class_declaration" || t === "interface_declaration" || t === "enum_declaration" ||
+        t === "record_declaration" || t === "annotation_type_declaration") {
+      const n = childNodes(p).find((c) => c.type === "identifier")
+      if (n) names.unshift(String(n.text ?? ""))
+    }
+    if (t === "program") {
+      const pkg = childNodes(p).find((c) => c.type === "package_declaration")
+      if (pkg) {
+        const id = childNodes(pkg).find((c) => c.type === "scoped_identifier" || c.type === "identifier")
+        if (id) names.unshift(String(id.text ?? ""))
+      }
+      break
+    }
+    p = p.parent
+  }
+  if (names.length === 0) return null
+  const leaf = names[names.length - 1]!
+  return { name: leaf, fqn: names.join(".") }
+}
+
+/** JNI mangling (JNI spec): `_` -> `_1`, `$` -> `_00024`, `.` -> `_`; overloads add `__sig`. */
+function javaJniMangle(text: string): string {
+  let out = ""
+  for (const ch of text) {
+    if (ch === "_") out += "_1"
+    else if (ch === "$") out += "_00024"
+    else if (ch === ".") out += "_"
+    else out += ch
+  }
+  return out
+}
+
+function javaJniExportName(fqn: string, method: string): string {
+  return "Java_" + javaJniMangle(fqn) + "_" + javaJniMangle(method)
+}
+
+function joinRoute(prefix: string, path: string): string {
+  if (!prefix) return path
+  if (!path) return prefix
+  if (path.startsWith("/")) return prefix.replace(/\/+$/, "") + path
+  return prefix.replace(/\/+$/, "") + "/" + path
+}
+
+/** One Java file's bridge facts: composed routes, JNI, HTTP-client requests. */
+function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const PREFIX_MAPPING: Record<string, string> = {
+    GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
+  }
+  // JAX-RS verb annotations; @Path alone is a subresource locator, not a route.
+  const JAXRS_VERBS: Record<string, string> = {
+    GET: "GET", POST: "POST", PUT: "PUT", DELETE: "DELETE", PATCH: "PATCH", HEAD: "HEAD", OPTIONS: "OPTIONS",
+  }
+  walk(root, (node) => {
+    const t = String(node.type ?? "")
+    if (t === "class_declaration" || t === "interface_declaration" || t === "enum_declaration" || t === "record_declaration" || t === "annotation_type_declaration") {
+      const classAnns = javaAnnotations(node)
+      let springPrefix = ""
+      let jaxrsPrefix = ""
+      for (const a of classAnns) {
+        if (a.name === "RequestMapping" && a.literals.length > 0) springPrefix = a.literals[0]!
+        if (a.name === "Path" && a.literals.length > 0) jaxrsPrefix = a.literals[0]!
+      }
+      // method declarations directly under this type's body (walk again for nested methods)
+      const body = childNodes(node).find((c) => c.type === "class_body" || c.type === "interface_body" || c.type === "enum_body" || c.type === "record_body" || c.type === "annotation_type_body")
+      if (!body) return
+      for (const m of childNodes(body)) {
+        if (m.type !== "method_declaration" && m.type !== "constructor_declaration") continue
+        const nameNode = childNodes(m).find((c) => c.type === "identifier")
+        const handler = nameNode ? String(nameNode.text ?? "") : ""
+        const mAnns = javaAnnotations(m)
+        // Spring: @GetMapping/@PostMapping/... or @RequestMapping(method=...)
+        let method: string | null = null
+        let path: string | null = null
+        let isJaxRs = false
+        for (const a of mAnns) {
+          if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
+            method = PREFIX_MAPPING[a.name]!
+            path = joinRoute(springPrefix, a.literals[0]!)
+            break
+          }
+          if (a.name === "RequestMapping" && a.literals.length > 0) {
+            method = "GET" // generic mapping: no verb literal to read statically
+            path = joinRoute(springPrefix, a.literals[0]!)
+            break
+          }
+        }
+        if (!path) {
+          // JAX-RS: a verb annotation + optional method @Path
+          for (const a of mAnns) {
+            if (a.name in JAXRS_VERBS) { method = JAXRS_VERBS[a.name]!; isJaxRs = true; break }
+          }
+          if (method) {
+            let mp = ""
+            for (const a of mAnns) {
+              if (a.name === "Path" && a.literals.length > 0) { mp = a.literals[0]!; break }
+            }
+            path = joinRoute(jaxrsPrefix, mp)
+          }
+        }
+        if (method && path) {
+          const norm = normalizeBridgeRoutePath(path)
+          if (norm) {
+            out.push({
+              mechanism: "http-contract",
+              role: "defines",
+              evidenceKind: "ast",
+              certainty: "declared",
+              from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+              to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+              contractKey: routeContractKey(method, norm) ?? undefined,
+              witness: `java ${isJaxRs ? "@Path" : "Mapping"} ${JSON.stringify(path)}`,
+              line: (m.startPosition?.row ?? 0) + 1,
+              sourceLanguage: "java",
+            })
+          }
+        }
+      }
+    }
+  })
+  // JNI: a `native` method declaration is a Java-side FFI declaration; its contract key is
+  // the ABI export name the C side must define (`Java_pkg_Class_method`).
+  walk(root, (node) => {
+    if (node.type !== "method_declaration") return
+    const mods = childNodes(node).find((c) => c.type === "modifiers")
+    if (!mods) return
+    const mt = String(mods.text ?? "")
+    let hasNative = false
+    for (const tok of mt.split(/\s+/)) if (tok === "native") hasNative = true
+    if (!hasNative) return
+    const nameNode = childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    if (!mname) return
+    const owner = javaEnclosingTypeFqn(node)
+    if (!owner) return
+    const key = javaJniExportName(owner.fqn, mname)
+    out.push({
+      mechanism: "ffi",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: mname, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+      to: { kind: "external", name: key, file: filePath },
+      contractKey: key,
+      witness: `java native ${owner.fqn}.${mname} -> JNI ${key}`,
+      line: (node.startPosition?.row ?? 0) + 1,
+      sourceLanguage: "java",
+    })
+  })
+  // Java HTTP clients: RestTemplate / WebClient / OkHttpClient / HttpClient calls with a path literal.
+  const HTTP_METHODS: Record<string, string> = {
+    getForObject: "GET", getForEntity: "GET", postForObject: "POST", postForEntity: "POST",
+    put: "PUT", delete: "DELETE", exchange: "GET", get: "GET", post: "POST", target: "GET",
+    uri: "GET", send: "GET",
+  }
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    if (!(mname in HTTP_METHODS)) return
+    const obj = node.childForFieldName("object")
+    const objText = String(obj?.text ?? "")
+    const isClient = objText.includes("RestTemplate") || objText.includes("WebClient") || objText.includes("OkHttpClient") ||
+      objText.includes("HttpClient") || objText.includes("restTemplate") || objText.includes("webClient") ||
+      objText.includes("okHttp") || objText.includes("client")
+    if (!isClient) return
+    const args = node.childForFieldName("arguments") ?? childNodes(node).find((c) => c.type === "argument_list")
+    if (!args) return
+    const lits = stringLiterals(args)
+    for (const lit of lits) {
+      if (!lit.startsWith("/")) continue
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) continue
+      const method = HTTP_METHODS[mname]!
+      out.push({
+        mechanism: "http-contract",
+        role: "requests",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "route", name: path, method, file: filePath },
+        contractKey: routeContractKey(method, path) ?? undefined,
+        witness: `java client ${mname}(${JSON.stringify(lit)})`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+      })
+      break
+    }
   })
 }
 
