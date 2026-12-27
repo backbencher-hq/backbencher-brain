@@ -103,20 +103,28 @@ export function applyTypeScriptPathAliasResolution(
     return null
   }
 
-  // The candidate rows: TS/TSX symbol-level rows that carry the analyzer's imported-binding
-  // evidence, plus the file-level `imports` rows whose module is an alias specifier.
+  // The candidate rows: TS/TSX rows that carry the analyzer's imported-binding evidence.
+  // A call at MODULE level has no source symbol (`source_symbol_id IS NULL`,
+  // `source_external = <relative path>`), and the first version of this query INNER JOINed
+  // `brain_symbol`, so every module-level call through an alias stayed unresolved (TS-B3-005).
+  // The file is recovered from the source symbol, else from `source_external`.
   const symRows = rawDb
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS kind, r.target_external AS leaf,
-              r.metadata AS metadata, ss.file_id AS srcFileId,
+              r.metadata AS metadata,
+              COALESCE(ss.file_id, sfx.id) AS srcFileId,
               json_extract(r.metadata, '$.importedBinding.specifier') AS spec,
               json_extract(r.metadata, '$.importedBinding.binding') AS binding,
               json_extract(r.metadata, '$.calleeExpression') AS callee
          FROM brain_relationship r
-         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-         JOIN brain_file   sf ON sf.id = ss.file_id
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_file   sf ON sf.id = ss.file_id
+         LEFT JOIN brain_file  sfx ON sfx.id = (
+               SELECT f.id FROM brain_file f WHERE f.project_id = r.project_id
+                AND f.relative_path = r.source_external LIMIT 1
+             )
         WHERE r.project_id = ?
-          AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+          AND lower(COALESCE(sf.language, sfx.language, '')) IN ('typescript','tsx','mts','cts')
           AND r.target_symbol_id IS NULL
           AND json_extract(r.metadata, '$.importedBinding.specifier') IS NOT NULL`,
     )
@@ -188,14 +196,16 @@ export function applyTypeScriptPathAliasResolution(
   }
 
   /** Resolve a local binding to an export of the module the alias names.
-   *  Returns the symbol id, or null when the module does not export it / it is ambiguous. */
+   *  Returns the symbol id, or null when the module does not export it / it is ambiguous.
+   *  `import { default as X }` records `declaredKind: "named"` with `declaredName: "default"`, so a
+   *  lookup of the name `default` is a DEFAULT-export query whatever `declaredKind` says (TS-B3-004). */
   const resolveExport = (
     moduleId: string,
     local: string,
     declaredKind: string | null,
   ): { sym: string | null; status: "ok" | "not-exported" | "ambiguous" } => {
     const surface = surfaceOf(moduleId)
-    if (declaredKind === "default") {
+    if (declaredKind === "default" || local === "default") {
       const defaults = surface.filter((e) => e.isDefault === 1 && e.sym)
       if (defaults.length === 0) return { sym: null, status: "not-exported" }
       if (defaults.length > 1) return { sym: null, status: "ambiguous" }
@@ -238,7 +248,7 @@ export function applyTypeScriptPathAliasResolution(
       importKindByBinding.set(ln, r.declaredKind ?? null)
       if (original) importDeclaredByBinding.set(ln, original)
     }
-    if (r.declaredKind === "default" && original) {
+    if ((r.declaredKind === "default" || original === "default") && original) {
       const ex = resolveExport(moduleId, original, "default")
       if (ex.status === "ok" && ex.sym) {
         const res = bindRow.run(ex.sym, TS_PATH_ALIAS_BASIS, `the specifier '${r.spec}' is a project tsconfig path alias resolving to ${moduleRel}, whose default export is the imported binding`, String(r.id), projectId)
