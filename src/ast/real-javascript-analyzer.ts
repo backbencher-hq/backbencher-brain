@@ -2505,12 +2505,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               // (`default` is in the symbol denylist and names no declaration);
               // a NAMESPACE import keeps `<module>:*` (no member is named).
               const localNamedTarget = item.kind === "named" ? (item.declared || jsItemName) : jsItemName
+              // THE ITEM IN A MODULE-QUALIFIED SPELLING IS THE DECLARED NAME, NOT THE LOCAL ALIAS.
+              // `import { minify as minifySwc } from '@swc/core'` names the module's `minify` export,
+              // and the oracle (and every other lane) spells it `@swc/core:minify`; only the
+              // receiver/binding is `minifySwc`. Emitting the local alias there was the ONE place the
+              // analyzer disagreed with the oracle (`vue-core` differential: 1 MISSING + 1 unexplained).
+              // (JA-056, 2026-12-27)
+              const qualifiedItem = isNamespaceItem ? "*" : (item.kind === "named" ? (item.declared || jsItemName) : jsItemName)
               relationships.push({
                 source: moduleName,
                 // FOR A LOCAL MODULE the target is the symbol the edge refers to;
-                // for an external one it stays `<specifier>:<local binding>`,
-                // which is what the importing fixtures pin.
-                target: bareLocalItem ? localNamedTarget : `${srcPath}:${isNamespaceItem ? "*" : jsItemName}`,
+                // for an external one it stays `<specifier>:<item>`, with the DECLARED item.
+                target: bareLocalItem ? localNamedTarget : `${srcPath}:${qualifiedItem}`,
                 type: ASTEngine.RelationshipType.Imports,
                 confidence: isNamespaceItem ? 0.6 : 1.0,
                 ...this.lineField(item.node),
