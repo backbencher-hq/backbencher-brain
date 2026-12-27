@@ -589,8 +589,19 @@ function deriveGeneratedCode(
   // NOTHING for a real protoc-generated Java file — the fix was inert on real output (probe:
   // `User` range 4-6 while the banner is on lines 1-2). Read the file's own leading text for
   // the marker; the edge still needs the named `source:` path to resolve to a project file.
-  const pathByIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  // A handle without the `path` column (a test shim / in-memory fixture that only
+  // carries `relative_path`) makes this prepare throw — and because the whole mechanism
+  // is wrapped in one try/catch by the caller, that killed generated-code derivation
+  // for EVERY convention row (measured: XL-2 `*Grpc.cs`/`.pb.cs` went 3 -> 0 rows after
+  // the Java banner block landed). Degrade to "no banner read" instead.
+  let pathByIdStmt: { get: (id: string) => unknown } | null = null
+  try {
+    pathByIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  } catch {
+    pathByIdStmt = null
+  }
   for (const f of files) {
+    if (!pathByIdStmt) break
     if (markerByFile.has(f.id)) continue
     // Scoped to Java (the lane this review covers; B-010's banner is a Java/protoc file
     // layout). Opening every project file here would be O(files) I/O for other languages.
