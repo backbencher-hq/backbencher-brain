@@ -234,6 +234,27 @@ function rustCrateSourceRoot(filePath: string, projectRoot: string): string {
   // the root file's own directory, so `src/bin/foo.rs` -> `src/bin/*.rs`, not `src/*.rs` — the
   // ancestor `lib.rs` belongs to a DIFFERENT crate and must not become the base.
   if (dirName === "bin" || dirName === "tests" || dirName === "examples" || dirName === "benches") return dir
+  // Review 2026-12-27 (RUST-E-10): a Cargo target crate that owns a SUBDIRECTORY is its own crate
+  // too — `src/bin/foo/main.rs` (or `src/bin/foo.rs` beside a `src/bin/foo/` module dir) has its
+  // crate root at `src/bin/foo`, NOT at the library's `src/lib.rs` the climb below would find.
+  // The first ancestor (from the file's own dir up) whose basename is a Cargo target directory
+  // decides the crate root: `src/bin/foo` for the example above; a file directly in the target
+  // directory is covered by the branch above.
+  {
+    let d = dir
+    const stopDir = path.resolve(projectRoot)
+    for (let guard = 0; guard < 32; guard++) {
+      const parent = path.dirname(d)
+      const parentName = path.basename(parent)
+      if ((parentName === "bin" || parentName === "tests" || parentName === "examples" || parentName === "benches") && d !== parent) {
+        // Only when a manifest (or the target directory) marks this as a crate of its own.
+        return d
+      }
+      const up = path.dirname(d)
+      if (up === d || !path.resolve(up).startsWith(stopDir)) break
+      d = up
+    }
+  }
   const stop = path.resolve(projectRoot)
   let d = dir
   for (;;) {
@@ -1295,12 +1316,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // descendants), never file-wide — the resolvability test consults the scope-keyed
     // `ctx.useBindings` map rather than a flat leaf set.
     const useBound = (node: Node, name: string): boolean => this.useBoundInScope(ctx, node, name)
-    const fnBindings = this.collectFunctionBindings(rootNode, valueOwners, useBound)
+    // Review 2026-12-27 (RUST-E-13, perf): both per-function passes used to walk the whole tree
+    // themselves just to find the `function_item` list. Collect it ONCE here and pass it to both.
+    const functionItems = this.collectFunctionItems(rootNode)
+    const fnBindings = this.collectFunctionBindings(rootNode, valueOwners, useBound, functionItems)
 
     // RUST-D45: per-function RECEIVER TYPES written in source. A local binding's type is not
     // inferred here — it is the annotation the source spells (`fn f(x: &Foo)`, `let y: Bar = ..`),
     // which is the same kind of parse-time fact `self`/`Self` already are.
-    const localReceiverTypes = this.collectLocalReceiverTypes(rootNode)
+    const localReceiverTypes = this.collectLocalReceiverTypes(rootNode, functionItems)
     ctx.localReceiverTypes = localReceiverTypes
 
     // THE BARE TUPLE-CONSTRUCTOR RULE (fixture `bare-tuple-constructor`, post-RUST-D30 contract):
@@ -5281,8 +5305,8 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
    * this file must DECLARE the exact `<Type>::<member>` key. A wrong entry here can therefore only
    * fail to match — it can never re-spell an edge onto a key the file does not publish.
    */
-  private collectLocalReceiverTypes(rootNode: Node): Map<number, Map<string, string | null>> {
-    const out = new Map<number, Map<string, string | null>>()
+  /** One traversal yields every `function_item` in document order (review 2026-12-27, RUST-E-13). */
+  private collectFunctionItems(rootNode: Node): Node[] {
     const fns: Node[] = []
     const stack: Node[] = [rootNode]
     while (stack.length > 0) {
@@ -5293,6 +5317,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c) stack.push(c)
       }
     }
+    return fns
+  }
+
+  private collectLocalReceiverTypes(rootNode: Node, functionItems?: Node[]): Map<number, Map<string, string | null>> {
+    const out = new Map<number, Map<string, string | null>>()
+    const fns: Node[] = functionItems ?? this.collectFunctionItems(rootNode)
     for (const fn of fns) {
       const map = new Map<string, string | null>()
       const annotate = (name: string, typeNode: Node | null): void => {
@@ -5463,18 +5493,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     rootNode: Node,
     valueOwners: Map<string, Set<string>>,
     useBound: (node: Node, name: string) => boolean,
+    functionItems?: Node[],
   ): Map<number, Set<string>> {
     const out = new Map<number, Set<string>>()
-    const stack: Node[] = [rootNode]
-    const fns: Node[] = []
-    while (stack.length > 0) {
-      const n = stack.pop()!
-      if (n.type === "function_item") fns.push(n)
-      for (let i = n.namedChildCount - 1; i >= 0; i--) {
-        const c = n.namedChild(i)
-        if (c) stack.push(c)
-      }
-    }
+    const fns: Node[] = functionItems ?? this.collectFunctionItems(rootNode)
     for (const fn of fns) {
       const bound = new Set<string>()
       const fnMods = this.enclosingMods(fn)
