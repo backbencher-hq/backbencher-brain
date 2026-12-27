@@ -1512,7 +1512,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               for (let j = 0; j < c.namedChildCount; j++) {
                 const f = c.namedChild(j)
                 if (f && f.type === "visibility_modifier") { pendingVisibility = f; continue }
-                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment") continue
+                // Skip the per-field attribute (`#[from]`) exactly as the struct field loop does:
+                // an attribute is not a positional field (review 2026-12-26; the first-pass loop
+                // emitted an extra field named `1` for a one-field attributed variant).
+                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
                 const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
                 if (pendingVisibility) {
                   const vt = pendingVisibility.text.replace(/\s+/g, "")
