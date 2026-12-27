@@ -202,8 +202,32 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
   /** the members declared directly inside a container's body list */
   const membersOf = (list: any, owner: string, kind: "decl" | "field" | "variant"): void => {
     if (!list || !owner) return
+    // A TUPLE struct's field list IS the `ordered_field_declaration_list` (review 2026-12-26,
+    // RUST-A-11): the analyzer publishes one property per position (`0`, `1`, …). Mirror it.
+    if (kind === "field" && list.type === "ordered_field_declaration_list") {
+      let pos = 0
+      for (const f of named(list)) {
+        if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
+        add(owner, String(pos))
+        pos++
+      }
+      return
+    }
     for (const c of named(list)) {
       if (kind === "field") {
+        // Review 2026-12-26 (RUST-A-11): tuple struct fields are members too — the analyzer
+        // publishes one property per position, named `0`, `1`, … (`pair.0` is the field's real
+        // name in Rust). Mirror that rule so the differential does not read those rows as
+        // analyzer-only.
+        if (c.type === "ordered_field_declaration_list") {
+          let pos = 0
+          for (const f of named(c)) {
+            if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
+            add(owner, String(pos))
+            pos++
+          }
+          continue
+        }
         if (c.type !== "field_declaration") continue
         const id = firstOfType(c, "field_identifier") ?? firstOfType(c, "identifier")
         if (id?.text) add(owner, id.text)
@@ -242,7 +266,31 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
    */
   const FUNCTION_LOCAL_ITEMS = MEMBER_ITEM
 
+  /** A variant's payload fields are members of the VARIANT (the analyzer's owner chain is
+   *  enum -> variant -> field, review 2026-12-26 RUST-A-11): named fields by name, positional
+   *  fields by their position (`0`, `1`, …). */
+  const variantMembers = (variant: any): void => {
+    const vname = firstOfType(variant, "identifier")?.text
+    if (!vname) return
+    for (const c of named(variant)) {
+      if (c.type === "field_declaration_list") {
+        for (const f of named(c)) {
+          if (f.type !== "field_declaration") continue
+          const fid = firstOfType(f, "field_identifier") ?? firstOfType(f, "identifier")
+          if (fid?.text) add(vname, fid.text)
+        }
+      } else if (c.type === "ordered_field_declaration_list") {
+        let pos = 0
+        for (const f of named(c)) {
+          if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
+          add(vname, String(pos))
+          pos++
+        }
+      }
+    }
+  }
   const walk = (n: any): void => {
+    if (n.type === "enum_variant") variantMembers(n)
     if (FUNCTION_CONTAINER.has(n.type)) {
       const owner = valueItemName(n)
       const block = firstOfType(n, "block")
@@ -265,9 +313,13 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
       if (owner) {
         const decl = firstOfType(n, "declaration_list")
         const fields = firstOfType(n, "field_declaration_list")
+        const ordered = n.type === "struct_item" || n.type === "union_item"
+          ? firstOfType(n, "ordered_field_declaration_list")
+          : null
         const variants = firstOfType(n, "enum_variant_list")
         if (decl) membersOf(decl, owner, "decl")
         if (fields) membersOf(fields, owner, "field")
+        if (ordered) membersOf(ordered, owner, "field")
         if (variants) membersOf(variants, owner, "variant")
       }
     }

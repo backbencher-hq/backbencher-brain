@@ -47,9 +47,13 @@ export function applyRustFieldVsMethodRebind(
 ): RustFieldVsMethodRebind {
   const out: RustFieldVsMethodRebind = { scanned: 0, rebound: 0, refusedAmbiguous: 0 }
 
+  // Review 2026-12-26 (RUST-B-08): the candidate functions are searched in the CALLER's file
+  // (`ss.file_id`), which is what the header's measurement ("the CALLING file declares `fn len`)
+  // describes. Selecting only `ts.file_id` (the FIELD's declaring file) searched the wrong file, so
+  // a field declared in another file never found a local function of the same name.
   const rows = rawDb
     .prepare(
-      `SELECT r.id AS id, ts.name AS tname, ts.file_id AS tfid
+      `SELECT r.id AS id, ts.name AS tname, ts.file_id AS tfid, ss.file_id AS sfid
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_file  sf ON sf.id = ss.file_id
@@ -60,7 +64,7 @@ export function applyRustFieldVsMethodRebind(
           AND COALESCE(sf.language, '') = 'rust'
           AND COALESCE(ts.symbol_type, '') = 'property'`,
     )
-    .all(projectId) as Array<{ id: string; tname: string; tfid: string }>
+    .all(projectId) as Array<{ id: string; tname: string; tfid: string; sfid: string }>
 
   if (rows.length === 0) return out
 
@@ -83,7 +87,10 @@ export function applyRustFieldVsMethodRebind(
   const now = Date.now()
 
   for (const row of rows) {
-    const cands = candidates.all(row.tfid, row.tname) as Array<{ id: string; sig: string; owner: string }>
+    // The caller's file first (the measured rule); the field's own file is kept as a fallback when
+    // the caller declares nothing under the name, so the pre-fix recoveries in that file survive.
+    let cands = candidates.all(row.sfid, row.tname) as Array<{ id: string; sig: string; owner: string }>
+    if (cands.length === 0) cands = candidates.all(row.tfid, row.tname) as Array<{ id: string; sig: string; owner: string }>
     if (cands.length === 0) continue
     out.scanned++
 

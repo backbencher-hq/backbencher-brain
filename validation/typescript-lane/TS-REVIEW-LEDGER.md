@@ -1,0 +1,136 @@
+# TypeScript analyzer — full review ledger
+
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 42 FIXED, 3 WONTFIX, 0 OPEN, 1 BLOCKED)
+Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
+TypeScript cross-language bridges, fixtures, docs and lane evidence.
+This file is the durable tracking record. Every issue gets an id, a description, the issue
+itself (evidence), a fix state and the commit that resolved it.
+
+Review branch: `typescript-review-2026-12-26`. Review evidence pages:
+`validation/typescript-lane/review-2026-12-26/lane-A-core.md` (core semantics probes) and
+`lane-B-store-xlang.md` (store / cross-language / verify). Probe scripts: `.../scratch/p1..p4.ts`.
+
+## Legend
+
+- State: `OPEN` — not fixed; `FIXED` — fixed and verified; `WONTFIX` — rejected with reason;
+  `BLOCKED` — cannot be fixed in this lane.
+- Severity: `P0` wrong edge / contract break · `P1` real recall or honesty defect ·
+  `P2` coverage gap / missing feature · `P3` hygiene / doc truth.
+
+## Issues
+
+| ID | Sev | Area | Description | Issue (evidence) | State | Fix commit |
+| --- | --- | --- | --- | --- | --- | --- |
+| TS-R-001 | P1 | store wiring | `applyTypeScriptAliasRebind` and `applyTypeScriptFieldAccessRestore` are not wired into `parallel-indexer.ts` post-processing — only `script/apply-guards.ts` calls them | `parallel-indexer.ts:18` imported only `applyTypeScriptLibExternalDeclaration`; grep for both returned 0 hits | FIXED | wired in `runPostProcessing`: alias before TS lib externals, field-access restore after gates (see commit) |
+| TS-R-002 | P1 | store guard | `super-self-binding-refusal.ts` has no TypeScript row; 1,884 `super.*` self-edges bound to same-class declarations remain in the store | `RECEIVER_EVIDENCE` table supported kotlin/java only; probe `super.ts` emits `calls dispose->dispose` with `calleeExpression: "super.dispose"` | FIXED | added `typescript`/`tsx` rows using `calleeExpression LIKE 'super.%'`; called with langs `["kotlin","java","typescript","tsx"]`; synthetic DB test: self-edge withdrawn, parent dispatch kept |
+| TS-R-003 | P1 | correctness | Criterion 7: recorded wrong-rate stale; 32 alias nested picks + 1 index-signature override | `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4 | BLOCKED | alias nested-pick fix landed (commit 2a751e755); re-measure needs the `.tmp-ts-lane` 5.8 GB store which is not in this worktree |
+| TS-R-004 | P2 | calls/filter | `console?.log(...)` optional-chaining spelling not filtered; emitted `calls -> log` with unresolved receiver | probe `p1.ts` consoleOpt pre-fix `calls:f->log[UR]`; `isTypeScriptBuiltinCall` normalized whitespace only | FIXED | `isTypeScriptBuiltinCall` also normalizes `?.` before the builtin-set test; probe now emits nothing |
+| TS-R-005 | P2 | decorates | Qualified decorator targets emitted as full text (`ns.Decorator` / `@ns.Decorator()`) instead of name leaf → unresolvable | probe `p1.ts` decoratorQualified pre-fix `decorates:A->ns.Decorator`; `extractDecoratorName` returned `callee.text`/`child.text` | FIXED | returns the property leaf; probe now `decorates:A->Decorator`, matching docs ("target = name leaf") |
+| TS-R-006 | P1 | symbols | Object-literal method members lost when initializer is wrapped in `as const` / `satisfies C` — no symbol, no `contains`, calls unattributed | probe `p4.ts` asConst/satisfiesObj pre-fix: only `constant:o`, no `method:m`; descent only checked bare `object` | FIXED | added `unwrapValueWrappers` and used in `extractVariables` descent + function-body W1 descent; probe now emits `method:m@o` and `contains o->m` |
+| TS-R-007 | P3 | cross-language | FFI DECLARATION host check did not fall back to the language family, so a NAPI/`.node` boundary in `.tsx`/`.mts`/`.cts` was skipped | `cross-language-bridges.ts` FFI loop `!decl.hosts.includes(language)`; route arms already used `famLang` | FIXED | added `famLang = family(language)` fallback in the FFI declaration loop |
+| TS-R-008 | P3 | docs truth | `docs/analyzers/typescript.md` calls row says `super` call publishes NO edge and builtin filter includes `super`; actual: `super.m()` emits a `calls` leaf row with unresolved receiver (store withdraws self-edges) | `isTypeScriptBuiltinCall` only filters a bare `super`; probe `super.ts` emitted `calls dispose->dispose` | FIXED | docs clarified: bare `super` filtered; `super.m()` publishes leaf without owner; store super-refusal withdraws own-member bindings |
+| TS-R-009 | P3 | uses/references | Module-level value reads (`const x = f`, `const e = E.A`, `const b = props.a`) emit no `uses`/`references` edge — `currentSymbol` is null at module level | probe `p4.ts` moduleUse/moduleEnumUse/moduleObjUse: empty RELS | FIXED | usage pass falls back to the file-level sentinel `(file)` actor (metadata.fileLevel/scopeName set by the terminal tag pass); probe now emits `references (file)->f`, `references (file)->E`, `uses (file)->A`, `references (file)->props`; fixtures 130/0 |
+| TS-R-010 | P3 | types | `interface I<T> { x: T }` emits `references I -> I\0T` for the member's own type-parameter mention (it is NOT produced by `implements I<string>`; that emits nothing) | probe `second-pass-report.ts` R010-exact / R010-no-member; `p3.ts` | WONTFIX | not a defect: the `<caller>\u0000<binding>` target is the documented D7 local-binding spelling (`metadata.localBinding:true`, `bindingKind:type_parameter`); the binding claim verifies it, the store does not name-match it |
+| TS-R-011 | P3 | symbols | `export { x as default }` recorded as `exports -> default` with `ExportInfo.isDefault:false` although it IS the default export form | probe `p2.ts` exportAliasDefault | FIXED | `isDefault: exportName === "default"` on the export_clause specifier; probe now shows `isDefault:true` |
+| TS-R-012 | P3 | symbols | Anonymous `export default class {}` yields a method symbol but no class symbol/name | probe `p2.ts` anonDefaultClass: `SYMS: method:m` only | WONTFIX | consistent with the family contract pinned in `arrow-contracts-and-exports` (an anonymous default export has no nameable symbol); the export payload is recorded |
+| TS-R-013 | P3 | calls | `namespace N { export function f(){} }` then `N.f()` emits a call with `typescriptUnresolvedReceiver` and no owner; store cannot bind through the namespace | probe `p3.ts` namespaceCall: `calls:(file)->f[UR]` | FIXED (via TS-R-028) | analyzer emits owner N + ownerEvidence namespace; TS namespace owner pass binds the member |
+| TS-R-014 | P0 | regression (caught by second-pass probe) | The TS-R-009 file-level fallback made DECLARATION names emit spurious `(file)` edges: `enum E` → `references (file)->E`, `interface A` → `uses (file)->A`, `type B` → `uses (file)->B` | `second-pass-b.ts` R009-ifaceOnly / R009-typeAliasOnly / R009-enumOnly showed the extra rows | FIXED | declaration-name skip extended to enum/interface/type-alias/namespace/module/type-parameter names in both the identifier and type_identifier branches; probe now clean, fixtures 130/0 |
+| TS-R-015 | P0 | regression (caught by probe p17) | A parameter binding's identifier sits in the grammar's `pattern` field (not `name`), so the TS-R-014 declaration skip did not cover it and ambient/overload signatures emitted `references (file)->a` for a parameter named `a` | probe `p17.ts` ambientParam/overloadSigParam before fix | FIXED | declaration skip also checks `pattern`; probe now emits only the real type usage; fixtures 130/0 |
+| TS-R-016 | P1 | store wiring | Bounded/incremental path (`runBoundedPostProcessing`) called none of the TS store passes (alias, field-access restore, i13, lib externals, super); only the full path did, so a `--changed` refresh left them unapplied | lane-B TS-B-008; `grep` on bounded path = 0 hits | FIXED | the five passes added to the bounded path in the same relative order as the full path (i13 -> alias -> lib -> field-access restore -> super); each idempotent |
+| TS-R-017 | P2 | tsx routing | Store identity gates compared `fileLang === "typescript"` / `["php","typescript"].includes(fileLang)` and forgot `tsx` (engine returns language `tsx` for `.tsx`): `.tsx` calls got no `:site:<offset>` identity (same-line calls collide) and declarations didn't match by offset | lane-B TS-B-010; `parallel-indexer.ts:8338,8781` | FIXED | both gates include tsx |
+| TS-R-018 | P2 | cross-language | TSX API endpoints, data models, ORM entities, API-call relationships and data-flow detection skipped because switches only listed `javascript`/`typescript` | lane-B TS-B-011; `cross-language-symbol-discovery.ts:109/217/3283`, `cross-language-relationship-mapper.ts:205`, `data-flow-analyzer.ts:553/767` | FIXED | `case "tsx"` added to all five switches |
+| TS-R-019 | P2 | store guard | `applyI13ScopingRefusal` was wired only into `parallel-indexer.ts`, never into `script/apply-guards.ts`, so the standalone guard runner left i13 refusals unapplied | lane-B TS-B-009; `grep applyI13ScopingRefusal script/apply-guards.ts` = 0 hits | FIXED | added to apply-guards.ts before the alias arm |
+| TS-R-020 | P3 | docs | docs/analyzers/typescript.md carried a stale fleet regex-census sentence ("php 3, ruby 3, powershell 1, swift 1"); checked-in regex-census.json is `totalRegexUsages: 4`, only `real-ruby-analyzer.ts` | lane-B TS-B-013; `validation/m12/results/regex-census.json` | FIXED | doc cites the actual census and notes the old breakdown is stale |
+| TS-R-021 | P3 | performance | `applyI13ScopingRefusal` re-reads every indexed file and walks the corpus for `.d.ts` on every post (no cache/mtime) | lane-B TS-B-012; `typescript-i13-scoping-refusal.ts:200-218` | FIXED (partial) | indexed-file scan now filtered to the TS family (typescript/tsx/mts/cts) instead of every file; the `.d.ts` corpus walk remains (no cache yet) |
+| TS-R-022 | P2 | heritage | Anonymous class expression with a heritage clause loses the `extends`/`implements` edge — `const C = class extends Base {}` emits no `extends` and `const C = class implements I {}` no `implements`; the JS twin emits `extends:A->Base` for the identical shape | probe `second-pass-l.ts` anonClassExprExtends/anonClassExprImplements (compare `js-twin2.ts`); TS heritage comes from class symbols' metadata and an anonymous class has no symbol | FIXED | new `extractAnonymousClassExpressionHeritage` walks anonymous `class` nodes, uses `bindingNameAbove` as source, emits extends/implements (unbound expressions silent); probe now `extends:C->Base` / `implements:C->I`; fixtures 130/0 |
+| TS-R-023 | P3 | references | Object-literal shorthand at module level (`const obj = { h }`) emits no reference edge to `h`, although destructuring/array shorthand does | probe `second-pass-m.ts` objLiteralModule | FIXED | usage pass identifier branch also reads `shorthand_property_identifier`; probe `shorthand-probe.ts` now emits the reference at module and function level; fixtures 130/0 |
+| TS-R-024 | P0 | exports | Namespace inner exports leaked as module-level exports: `namespace N { export function f(){} }` emitted `exports (file)->f`; `export namespace M { export function g(){} }` emitted `(file)->M` and `(file)->g` | reviewer TS-A-011; probe `second-pass-n.ts` nsExportLeak; `extractExports` recursed into every nested export_statement | FIXED | `extractExports` recursion stops at internal_module/module_declaration/namespace_declaration/module/ambient_declaration boundaries; probe now only `exports (file)->M` for `export namespace M`, nothing for an unexported namespace; fixtures 130/0 |
+| TS-R-025 | P1 | uses/references | Declaration-owned type mentions emitted a duplicate `uses (file)->T` beside the owner-scoped `references/uses` rows (`interface A { x: B }`, `type T = B`, `const v: A`) | reviewer TS-A-013; probe `second-pass-f.ts` / `residual-check.ts` | FIXED | file-level type-reference branch skips mentions with a declaration ancestor; probe now only the owner-scoped rows; fixtures 130/0 |
+| TS-R-026 | P1 | uses/references | Destructuring pattern binding names emitted as `(file)` references (`const [a,b]=arr` → `references (file)->a,(file)->b`; `{a:b}` → `(file)->b`) | reviewer TS-A-014; probe `second-pass-j.ts` | FIXED | declaration-name skip climbs pattern wrappers (array/object/pair/rest/assignment pattern) to the declarator's name/pattern field; probe now `references (file)->arr` only; fixtures 130/0 |
+| TS-R-027 | P1 | heritage | `export default class extends Base {}` / `export default class implements I {}` still emit no heritage (wave 6 handled bound anonymous class expressions only); anonymous `class implements I` emits no `overrides` | reviewer TS-A-012; probe `wave6-check.ts` | FIXED (heritage) | anonymous heritage pass falls back to the file-level sentinel for a default-exported class; probe now `extends:(file)->Base`, `implements:(file)->I`; the anonymous-implements `overrides` arm remains OPEN as TS-R-030 |
+| TS-R-028 | P3 | store/analyzer | Namespace-qualified member calls (`N.f()`) need BOTH sides: analyzer has no namespace member set/owner, and `member-owner-resolution.ts` CLASS_LIKE excludes `namespace` | reviewer TS-A-015; `member-owner-resolution.ts:71`; probe `nscheck.ts` | FIXED | analyzer collects `namespaceMemberNames`, emits `owner`+`ownerEvidence:"namespace"` (no unresolved marker); new TS-scoped `resolveTypeScriptNamespaceOwners` pass binds same-file namespace members (callable for calls, ambiguity declines), wired full+bounded; synthetic store test passes; fixtures 130/0 |
+| TS-R-029 | P3 | ledger | TS-R-010 description was inaccurate (the `I -> I\0T` row is the interface member's own type-parameter mention, not `implements I<string>`'s argument) | reviewer TS-A-016 | FIXED (description) | TS-R-010 row reworded; WONTFIX verdict unchanged |
+| TS-R-030 | P3 | overrides | An anonymous `class implements I { m(){} }` emits `implements C->I` (fixed wave 6) but no `overrides C.m->I.m`; the named-expression form emits it | reviewer TS-A-012; probe `second-pass-l.ts` anonClassExprImplements vs namedClassExprImplements | FIXED | anonymous heritage pass emits overrides for class-body methods matching the in-file interface's declared members; probe shows `overrides C.m->I.m`; fixtures 130/0 |
+| TS-R-031 | P0 | differential precision | The wave-2 module-level `(file)` fallback emits uses/references the TS differential oracle deliberately does not model: vue-core unexplained 47->206 (162 new `(file)` rows), element-plus 45->72 (27 new) | round-2 differential (diff-samples.json vs diff-baseline-96cae.json); oracle contract in `script/m14/oracles/typescript-uses.ts` ~184-190 and `typescript-references.ts` ~292-298 (`insideNamedDeclaration`) | FIXED | commit ef8082413 reverts the usage-pass fallback (module-level CALLS/IMPORTS/EXPORTS keep their (file) source); fixture module-level-reads-no-actor; differential re-run back to baseline 53/47 + 16/45 (diff-run-r2.out) |
+| TS-R-032 | P1 | exports | The wave-8 namespace-boundary fix stopped `extractExports` descending into `declare global { namespace JSX { export interface ... } }`, so `packages/vue/jsx.d.ts` global JSX members are no longer exported (5 new MISSING exports in differential) | round-2 differential new-missing list | FIXED | commit e29446fa6 keeps the namespace boundary only outside an ambient wrapper (declare global/module augmentations export again); fixture declare-global-exports; differential missing back to baseline 53 + 16 |
+| TS-R-033 | P2 | store vocabulary | Hand-written lib vocabulary missed 104 standard names (BigInt/WeakRef/Proxy/SharedArrayBuffer/AsyncIterator) because it listed 15 libs and not the es2022 target's closure | TS-B2-001; `typescript-lib-external-declaration.ts` | FIXED | commit c25b2e82c derives the vocabulary by following each root's `<reference lib=...>` closure (roots es2022.full/esnext.full/dom); 1922 -> 1986 names; idempotent |
+| TS-R-034 | P2 | store resolution | tsconfig `paths` alias (`@/lib/f`) treated as external: import refused and calls left declared-external-import | TS-B2-002; `typescript-path-alias-resolution.ts` | FIXED | new TS-only pass resolves the project's path_aliases table, requires the module to export the bound name (or its single default), binds the call/import with basis ts-path-alias-import; wired by lead in 61aff2646 (full + bounded); e2e real-index check: calls helper bound, wide import bound; fixture/baseline 133/0 |
+| TS-R-035 | P2 | analyzer | Private `#method` body attributed to the enclosing class (resolveRelationshipSymbol stripped `#` before lookup) and `this.#private()` carried typescriptUnresolvedReceiver although the class declares it | TS-A2; probe `r2-candidates.ts`; commit d341b9265 | FIXED | declared `#` spelling tried first in lookup; classMemberNames admits private method names; fixture private-method-actor |
+| TS-R-037 | P2 | cross-language | NestJS `@Controller/@Get` composed api_contract_path never a route definition; Next.js app-router route files not definitions; superagent/request/base-URL client calls missed | TS-B2-003/004; `cross-language-bridges.ts` | FIXED | commit af492ba24 adds NestJS decorator-contract arm, Next.js app-router file arm, and clientRequestLiterals (no new regex); route gate 12/12 |
+| TS-R-038 | P2 | store resolution | `import h from './barrel'; h()` where barrel does `export { default } from './lib'` stayed unresolved (barrel declares no default symbol; re-export lookup asked for a DECLARATION named default) | TS-B2-005; `binding-resolution.ts` | FIXED | commit acb59c2e6 answers 'default' from the module's unique default export through the re-export chain (zero/several decline); synthetic shape matrix 4/5 resolved |
+| TS-R-039 | P2 | store resolution | i13 scoping refusal withdrew a tsconfig path-alias cross-file binding: the alias import is reachability, not a blind spot | TS-B2-006; `typescript-i13-scoping-refusal.ts` | FIXED | commit bbd7075c2 treats a resolved path-alias import as a reaching import |
+| TS-R-040 | P2 | analyzer (require) | Destructured CommonJS require (`const { helper } = require('./lib')`, `const { helper: h } = ...`) emits `importedBindings: []` and no `importedBinding` on the call row, so no store pass can bind the calls | TS-B2-007; probe `store2-probe10.ts` / `store2-shapes.ts` (shape 5 MISS) | FIXED | commit 4557aa052: `requireDestructuredBindings` reads the declarator's object_pattern; the require edge records the pairs and the evidence publisher puts the LOCAL names into importedBindings; fixture require-destructured-bindings |
+| TS-R-041 | P3 | xl/ffi | FFI `.node` boundary in a TS file produced no `ffi` bridge: the TS `addon` constant symbol stores no `source_text` body, so the source_text FFI population never sees the require, and the `.c` counterpart declares a different name | TS-B2-008; `scratch/r2-ffi-node.ts`; e2e `round-2/e2e/ffiproj` | FIXED | commit 83c15dbaf adds a `.node` require-path arm: the specifier's stem joins a unique same-stem native source file beside the requiring file (absent/ambiguous declined), plus the early return that skipped FFI when no source_text declaration existed was removed; `.node` fixture + gate check; bridges verify 22/22, TS fixtures 130+/0, real index derives ffi:1 |
+| TS-R-042 | P3 | xl/generated | generated-code convention covers `.pb.ts`/`.g.ts` but `.g.ts` is excluded from indexing by analysis-exclusions NOISE_FILE_PATTERNS, so a `.g.ts` source sibling can never be in `files` | TS-B2-009 | WONTFIX (declared boundary) | exclusion is intentional; `.pb.ts` with a `.proto` sibling is the testable shape, unexercised here |
+| TS-R-043 | P2 | cross-language | base-URL client calls (`tasksApi.get(BASE + '/tasks/run')`) were not extracted — clientRequestLiterals only accepted absolute/template URLs or a fixed receiver list | TS-B2-004b; `cross-language-bridges.ts` clientRequestLiterals | FIXED | commit 787e5e9cb accepts a leading-slash path for api/client/service receivers; string scan, no regex |
+| TS-R-044 | P2 | analyzer | Class GET/SET accessor body calls were attributed to the class (actor lookup only matched Method kind; the accessor symbol is Property kind) | probe r2-accessor-actor.ts; fixture accessor-body-actor | FIXED | commit 950d7ed06 sources class accessor bodies from the accessor symbol (positional, get/set pair aware) |
+| TS-R-045 | P2 | analyzer | Object-literal accessor bodies stayed attributed to `(file)` while the JS twin attributes the same body to the accessor symbol; the pre-authored `object-literal-accessor-pair` fixture pinned `(file)` "verified both ways" | TS-A2-005; fixture `object-literal-accessor-pair`; probes `r2-accessor-actor.ts`, `r2-accessor-oracle.ts`, `r2-objaccessor-js.ts` | FIXED | commit 8d659c2de sources object-literal accessor bodies from the accessor Property symbol; oracle (`references size->compute`) and JS twin (`calls:size->compute`) agree; both fixtures updated with that evidence; fixtures 136/0 |
+| TS-R-046 | P1 | analyzer | Statement-level function overload groups emitted one symbol / one export row / one contains row per signature | probe `r2-overloads.ts`; fixture `function-overload-group-dedupe` | FIXED | commit d8df5af97 groups statement-level overloads into one declaration (keeps the implementation or last signature for .d.ts; ambient wrappers included) |
+| TS-R-047 | P1 | analyzer | `#private` method bodies attributed to enclosing class (stripped `#` lookup missed) and `this.#private()` carried typescriptUnresolvedReceiver although the class declares it | TS-A2-001/002; fixture `private-method-actor` | FIXED | commit d341b9265 (declared `#` spelling tried first; classMemberNames admits private method names) |
+
+## Review areas
+
+1. **core** — `real-typescript-analyzer.ts` semantics (symbols, relationships, scope,
+   type inference, framework detection, builtin filters, unresolved-receiver withdrawal).
+2. **store** — `typescript-alias-rebind.ts`, `typescript-field-access-restore.ts`,
+   `typescript-lib-external-declaration.ts`, `typescript-i13-scoping-refusal.ts`,
+   `super-self-binding-refusal.ts`, wiring in `parallel-indexer.ts` / `script/apply-guards.ts`,
+   post-pass ordering and interaction.
+3. **xl** — TypeScript cross-language bridges (`cross-language-bridges.ts`,
+   `cross-language-evidence.ts`, `binding-resolution.ts`, route/HTTP linking, tsx/jsx routing,
+   framework bridges) and TS↔JS/Python/etc. relationships.
+4. **verify** — fixtures, gates, scripts, docs and evidence truth; lane reproductions.
+
+## Verification commands
+
+```
+bun run script/m14/run-fixtures.ts --lang typescript       # 130 pass / 0 fail (baseline)
+npx tsc --noEmit                                            # clean
+npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,cts 0
+npx tsx script/m14/axis-b-type-coverage.ts
+npx tsx script/verify/run.ts --tier pr
+```
+
+## Verified state (2026-12-26)
+
+- `bun run script/m14/run-fixtures.ts --lang typescript` → 130 pass / 0 fail (before and after fixes).
+- `npx tsc --noEmit` → clean after fixes.
+- Probes `p1-p4.ts` re-run confirm TS-R-004, TS-R-005, TS-R-006 fixed.
+- Synthetic SQLite test confirms the super guard withdraws TS super self-edges, keeps parent dispatch, leaves `this.`.
+
+## Final state after review waves 1–12
+
+- 30 ledger rows: 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
+- Fixes span the analyzer (`real-typescript-analyzer.ts`), store wiring/passes
+  (`parallel-indexer.ts` full + bounded paths, `apply-guards.ts`, `super-self-binding-refusal.ts`,
+  `typescript-namespace-owner-resolution.ts`, `typescript-i13-scoping-refusal.ts`), cross-language
+  (`cross-language-bridges.ts`, `cross-language-symbol-discovery.ts`, `cross-language-relationship-mapper.ts`,
+  `data-flow-analyzer.ts`), and docs (`docs/analyzers/typescript.md`).
+- `bun run script/m14/run-fixtures.ts` → all 50 language suites pass (typescript 130/0).
+- `npx tsc --noEmit` → clean.
+- Review evidence: `review-2026-12-26/lane-A-core.md`, `lane-B-store-xlang.md`, `scratch/*.ts`.
+
+## Round 2 (goal round) — state
+
+- Lead differential: TS-R-031 (module-level `(file)` fallback vs the oracle contract) and TS-R-032
+  (`declare global { namespace JSX }` exports) opened and handed to ts-review-a (task-3).
+  Evidence: `review-2026-12-26/round-2/diff-samples.json`, `diff-baseline-96cae.json`, `diff-run.out`.
+- End-to-end index of a tiny TS project (isolated BB_DATA_DIR, real CLI) verified the wired store
+  passes: alias call bound `import-alias`, `super.dispose` bound to the parent method (not
+  withdrawn), `uses x` with owner C/this, overrides/extends present. Evidence:
+  `review-2026-12-26/round-2/e2e/E2E-VERIFIED.md`.
+- PR verify tier (`npx tsx script/verify/run.ts --tier pr`): all gates pass except a transient
+  `m29/verify-wave-protocol` failure under parallel load; re-run alone → VERIFIED (36/36 passed,
+  7/7 mutants).
+- Regex policy: TS analyzer still 0 regex patterns (`bun run script/m14/ts-no-regex-count.ts`);
+  no new regex added by the review waves or the in-progress round-2 edits.
+- Round-2 teammates: ts-review-a (task-3, analyzer + fixtures), ts-review-b (task-4, store +
+  cross-language), each with disjoint write scopes and their own evidence files round-2/A.md, B.md.
+- Round 2 closed: TS-R-031..045 fixed (differential precision, ambient exports, lib vocabulary,
+  tsconfig path-alias pass + wiring, NestJS/Next.js route linking + base-URL client calls, barrel
+  default import, i13 path-alias reachability, `#private` actor/member, overload group dedupe,
+  destructured require bindings, class and object-literal accessor actor, and the FFI `.node`
+  require-path arm). Goal round 1 closed TS-R-045 (commit 8d659c2de) and TS-R-041 (commit 83c15dbaf).
+  Only TS-R-003 remains, BLOCKED on the 5.8 GB `.tmp-ts-lane` store not present in this worktree.
+- Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
+  `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.

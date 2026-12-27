@@ -1,0 +1,44 @@
+{
+  "fixtureId": "python/function-local-import-source",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A function-local import was published with source = the MODULE name (`imports t6 -> os:*` from inside `def f()`), so a consumer read the file as importing `os` at module scope. Python binds a function-local import to that function's local name (`functionLocals` holds it, and the module-scope claim channels already refuse it), so the edge's author is the enclosing function — the same attribution the lane already applies to calls and references. A module-level import keeps the module stem. The oracle's `walkImports` now carries the same function-scope rule.",
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "source": "local_imports",
+      "target": "os:*",
+      "line_number": 10,
+      "note": "the function-local `import os` belongs to `local_imports`, not to the module"
+    },
+    {
+      "type": "imports",
+      "source": "local_imports",
+      "target": "collections:OrderedDict",
+      "line_number": 11,
+      "note": "the from-import inside the same function is the function's too"
+    },
+    {
+      "type": "imports",
+      "source": "load",
+      "target": "json:*",
+      "line_number": 17,
+      "note": "a method-local import is the method's dependency"
+    },
+    {
+      "type": "imports",
+      "source": "function_local_import_source",
+      "target": "sys:*",
+      "line_number": 6,
+      "note": "the module-level import keeps the module source (the control)"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "imports",
+      "source": "function_local_import_source",
+      "target": "os:*",
+      "note": "the pre-fix defect: a function-local import must not be sourced to the module"
+    }
+  ]
+}

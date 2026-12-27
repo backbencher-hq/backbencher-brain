@@ -1,0 +1,32 @@
+  [cold-pool] vue-core:typescript: 30/30 fresh (rot 1, corpus 484)
+[vue-core] typescript: files=30 tree-truth=2016 file-level-label-target-covered=1908 (94.6%) MISSING=108 | analyzer-edges=1641 unexplained=116 (7.1%) heuristic=0 hash=8c62a1e668bed11f | unexplained-by-label: references=97,uses=19
+  [cold-pool] element-plus:typescript: 30/30 fresh (rot 1, corpus 990)
+[element-plus] typescript: files=30 tree-truth=874 file-level-label-target-covered=851 (97.4%) MISSING=23 | analyzer-edges=799 unexplained=28 (3.5%) heuristic=0 hash=7b877922881cce01 | unexplained-by-label: references=20,uses=8
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+differential baseline: 63 lane(s) carry DECLARED DEBT (measured, not scored against a clean floor): cabal:haskell, duckdb:sql, kubernetes:yaml, powershell:powershell, solidity:solidity, vue-core:typescript, Exposed:kotlin, scala3:scala, …
+  [typescript] 108 MISSING / undefined truth — samples:
+    references patterns -> key   (packages/compiler-core/__tests__/parse.spec.ts)
+    uses ast -> code   (packages/compiler-core/__tests__/parse.spec.ts)
+    uses astWithComments -> rawText   (packages/compiler-core/__tests__/parse.spec.ts)
+    references compileToFunction -> Function   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references compileToFunction -> runtimeDom   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references constructor -> observer   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references constructor -> observerCallback   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> ref   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> onMounted   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> nextTick   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> withDirectives   (packages/runtime-core/__tests__/hydration.spec.ts)
+    references setup -> h   (packages/runtime-core/__tests__/hydration.spec.ts)
+  [element-plus:typescript] 23 MISSING / undefined truth — samples:
+    references setup -> flattedChildren   (packages/components/timeline/src/timeline.ts)
+    uses useDialog -> varPrefix   (packages/components/dialog/src/use-dialog.ts)
+    references TreeOptionProps -> key   (packages/components/tree-v2/src/types.ts)
+    references AnchorContext -> href   (packages/components/anchor/src/constants.ts)
+    uses showMessage -> callback   (packages/components/message-box/src/messageBox.ts)
+    references isValidDatePickType -> datePickTypes   (packages/utils/vue/validator.ts)
+    references rAF -> setTimeout   (packages/utils/raf.ts)
+    references useSelect -> ValidateComponentsMap   (packages/components/select/src/useSelect.ts)
+    references useSelect -> get   (packages/components/select/src/useSelect.ts)
+    uses useSelect -> isDisabled   (packages/components/select/src/useSelect.ts)
+    uses useSelect -> maxWidth   (packages/components/select/src/useSelect.ts)
+probe run (--lang typescript): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 30-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

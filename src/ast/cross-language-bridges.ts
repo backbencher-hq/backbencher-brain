@@ -342,7 +342,7 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
 
     // ── MECHANISM 3: ffi ──────────────────────────────────────────────────────
     try {
-      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge)
+      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge, idByPath, repByFile)
     } catch (err: any) {
       unavailableReasons.ffi = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -594,8 +594,19 @@ function deriveGeneratedCode(
   // NOTHING for a real protoc-generated Java file — the fix was inert on real output (probe:
   // `User` range 4-6 while the banner is on lines 1-2). Read the file's own leading text for
   // the marker; the edge still needs the named `source:` path to resolve to a project file.
-  const pathByIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  // A handle without the `path` column (a test shim / in-memory fixture that only
+  // carries `relative_path`) makes this prepare throw — and because the whole mechanism
+  // is wrapped in one try/catch by the caller, that killed generated-code derivation
+  // for EVERY convention row (measured: XL-2 `*Grpc.cs`/`.pb.cs` went 3 -> 0 rows after
+  // the Java banner block landed). Degrade to "no banner read" instead.
+  let pathByIdStmt: { get: (id: string) => unknown } | null = null
+  try {
+    pathByIdStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+  } catch {
+    pathByIdStmt = null
+  }
   for (const f of files) {
+    if (!pathByIdStmt) break
     if (markerByFile.has(f.id)) continue
     // Scoped to Java (the lane this review covers; B-010's banner is a Java/protoc file
     // layout). Opening every project file here would be O(files) I/O for other languages.
@@ -759,6 +770,8 @@ const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
 
 const SCRIPT_EXTS = /\.(sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
+/** `python -m module` invocation inside a spawn argument list (PY-B-008). */
+const PYTHON_M_FLAG = /["'`]?-m["'`]?\s*,\s*["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+|["'`]?-m["'`]?\s+["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+/
 
 /** Bounded end of the argument list being scanned: a spawn call's arguments do not
  *  usefully span more than this many characters, and an unbounded scan would treat the
@@ -855,6 +868,29 @@ function deriveSubprocess(
           // legitimately want either.
           declaredAtLine: row.line_start,
         })
+      }
+      // REVIEW 2026-12-26 (PY-B-010 / PY-B-008): `python -m pkg.tool` names a MODULE, not a
+      // script literal, so the SCRIPT_EXTS loop above can never see it. Resolve the module
+      // path (dot -> slash) against the project's indexed `.py` files: `pkg.tool` ->
+      // `pkg/tool.py` or `pkg/tool/__init__.py`, uniquely. Only when the call arguments
+      // contain the `-m` flag followed by a dotted module name.
+      if (PYTHON_M_FLAG.test(argText)) {
+        const modMatch = /-m["'`]?\s*[,]?\s*["'`]?([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)["'`]?/.exec(argText)
+        const mod = modMatch?.[1]
+        if (mod && !seen.has(mod)) {
+          seen.add(mod)
+          const rel = mod.replace(/\./g, "/")
+          const cand = [`${rel}.py`, `${rel}/__init__.py`].map((c) => idByPath.get(c)).find((id) => id && id !== row.file_id)
+          if (cand && codeFileIds.has(cand)) {
+            const atLine = row.line_start + countNewlines(body.slice(0, call.index))
+            addBridge("subprocess", row.id, cand, 0.85, {
+              invokedLiteral: mod,
+              resolvedBy: `python module -m ${mod}`,
+              line: atLine,
+              declaredAtLine: row.line_start,
+            })
+          }
+        }
       }
     }
   }
@@ -999,17 +1035,26 @@ function deriveFfi(
   rawDb: RawDb,
   projectId: string,
   files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
-  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>, targetSymbol?: { id: string; name: string }) => boolean,
+  idByPath: Map<string, string>,
+  repByFile: Map<string, string>,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
 
+  // Review 2026-12-26 (RUST-B-02): a Rust symbol's `source_text` slice starts at the DECLARATION
+  // line, so the `#[no_mangle]` / `#[export_name]` attribute above it is not in the body and the
+  // canonical FFI export shape never reached this pass. The Rust analyzer now publishes the
+  // attribute fact as `metadata.ffiExport` (stored in brain_symbol.annotations), which is what
+  // the `LIKE '%ffiExport%'` arm selects. A Cargo library with `#[no_mangle]` is the dominant
+  // Rust FFI shape, so without it the mechanism was blind to Rust.
   const rows = rawDb
     .prepare(
       `SELECT s.id, s.file_id, s.name, COALESCE(s.symbol_type, '') AS symbol_type,
               COALESCE(s.qualified_name, '') AS qualified_name,
               COALESCE(o.name, '') AS owner_name,
-              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body
+              substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
+              COALESCE(s.annotations, '') AS ann
          FROM brain_symbol s
           LEFT JOIN brain_symbol o ON o.id = s.owner_symbol_id
         WHERE s.project_id = ?
@@ -1025,18 +1070,26 @@ function deriveFfi(
                -- modifier (native int compute(int x);) or has a newline before it was missed by
                -- the single % native % probe. Cover the start-of-text and newline shapes too.
                OR s.source_text LIKE 'native %' OR s.source_text LIKE '% native %'
-               OR s.source_text LIKE '%\nnative %' OR s.source_text LIKE '% native')`,
+               OR s.source_text LIKE '%\nnative %' OR s.source_text LIKE '% native'
+               OR s.annotations LIKE '%ffiExport%')`,
     )
-    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; qualified_name: string; owner_name: string; body: string }>
+    .all(projectId) as Array<{ id: string; file_id: string; name: string; symbol_type: string; qualified_name: string; owner_name: string; body: string; ann: string }>
 
   // Every declaration symbol, keyed by name, so a far-side definition is one lookup.
   const declarations: Array<{ symbolId: string; fileId: string; name: string; language: string; marker: string; qualifiedName: string }> = []
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
+    const famLang = family(language)
     const body = String(row.body ?? "")
+    const ann = String(row.ann ?? "")
     for (const decl of FFI_DECLARATIONS) {
-      if (!decl.hosts.includes(language)) continue
-      if (!decl.test.test(body)) continue
+      // Family fallback, matching the route arms: a NAPI/`.node` FFI boundary in a `.tsx`
+      // (or `.mts`/`.cts`) file is the same JavaScript/TypeScript FFI surface as a `.ts` one.
+      if (!decl.hosts.includes(language) && !decl.hosts.includes(famLang)) continue
+      // The Rust analyzer's `ffiExport` marker is the same fact as the attribute regex when the
+      // attribute sits above the source slice — accept either.
+      const marked = language === "rust" && /"ffiExport"\s*:\s*true/.test(ann)
+      if (!decl.test.test(body) && !marked) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
@@ -1046,7 +1099,9 @@ function deriveFfi(
       break
     }
   }
-  if (declarations.length === 0) return 0
+  // NO EARLY RETURN FOR AN EMPTY source_text POPULATION: the NAPI/`.node` arm below joins on the
+  // require path (the TS constant that holds it stores no source_text body), so it must run even
+  // when no source_text declaration was found.
 
   // The far side, per name, restricted to a language that can host a real definition.
   const byName = new Map<string, Array<{ id: string; fileId: string; language: string; name: string }>>()
@@ -1070,6 +1125,114 @@ function deriveFfi(
     }
   }
 
+  // ── PYTHON ctypes / cffi (review r2) ────────────────────────────────────────────────
+  //
+  // The Python binder names its native symbols on SEPARATE lines:
+  //     lib = ctypes.CDLL("native.so")
+  //     add_numbers = lib.add_numbers
+  // The marker (`ctypes.CDLL`) is on the MODULE symbol, whose own name is `lib` — it
+  // never equals the C function name `add_numbers`, so the loop above (which pairs
+  // `decl.name` against `byName`) can never fire for Python. Read the source, follow the
+  // library variable to the attribute it binds, and pair the BOUND name with the native
+  // declaration. Every step is a static spelling in the file: the library variable is the
+  // object a CDLL/dlopen call assigned, the bound name is the attribute on that variable,
+  // and the native name must DECLARE EXACTLY ONCE in one native file (the same
+  // soundness rule the rest of the mechanism uses).
+  const pythonDeclared = new Set<string>()
+  // CANDIDATE FILTER (performance): the arm needs the file's TEXT to follow `lib = CDLL(...)`
+  // to `name = lib.name`, but reading every Python file in a large repo (1,858 in ansible) is
+  // O(files) I/O for a mechanism that fires on a handful. A file is a candidate only when the
+  // store already says it mentions a ctypes/cffi marker — its `brain_import` module is
+  // ctypes/cffi or one of its symbols' bounded source_text carries the marker. Text still
+  // decides (a marker in a comment or string is checked by the regex below); the SQL is a
+  // prefilter that can only NARROW, never admit.
+  const pyFfiCandidates = new Set<string>()
+  if (files.some((f) => (f.language ?? "").toLowerCase() === "python")) {
+    try {
+      const impRows = rawDb
+        .prepare(
+          `SELECT DISTINCT i.file_id AS file_id FROM brain_import i
+             JOIN brain_file f ON f.id = i.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (i.import_path LIKE '%ctypes%' OR i.import_path LIKE '%cffi%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of impRows) pyFfiCandidates.add(String(r.file_id))
+      const symRows = rawDb
+        .prepare(
+          `SELECT DISTINCT s.file_id AS file_id FROM brain_symbol s
+             JOIN brain_file f ON f.id = s.file_id
+            WHERE f.project_id = ? AND lower(COALESCE(f.language,'')) = 'python'
+              AND (s.source_text LIKE '%ctypes%' OR s.source_text LIKE '%CDLL%'
+                   OR s.source_text LIKE '%cffi%' OR s.source_text LIKE '%dlopen%')`,
+        )
+        .all(projectId) as Array<{ file_id: string }>
+      for (const r of symRows) pyFfiCandidates.add(String(r.file_id))
+    } catch {
+      /* a store without the tables declines to the empty candidate set */
+    }
+  }
+  const pyFfiFiles = files.filter(
+    (f) => (f.language ?? "").toLowerCase() === "python" && pyFfiCandidates.has(f.id),
+  )
+  if (pyFfiFiles.length > 0) {
+    const pathStmt = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`)
+    const fileSymbolsStmt = rawDb.prepare(
+      `SELECT id, name, COALESCE(symbol_type, '') AS symbol_type FROM brain_symbol WHERE file_id = ?`,
+    )
+    for (const f of pyFfiFiles) {
+      let text = ""
+      try {
+        const pth = (pathStmt.get(f.id) as { path?: string | null } | undefined)?.path ?? ""
+        if (pth) text = readFileSync(pth, "utf8")
+      } catch {
+        text = ""
+      }
+      if (text === "") continue
+      if (!/(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|\bCDLL\s*\(|\bcffi\b|\bffi\s*\.\s*dlopen\b)/.test(text)) continue
+      const libVars = new Set<string>()
+      const libRe =
+        /\b([A-Za-z_]\w*)\s*=\s*(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)\s*\(|cffi\s*\.\s*FFI\s*\(|ffi\s*\.\s*dlopen\s*\()/g
+      let lm: RegExpExecArray | null
+      while ((lm = libRe.exec(text))) libVars.add(lm[1]!)
+      if (libVars.size === 0) continue
+      const libAlt = [...libVars].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")
+      const bound = new Map<string, string>() // native name -> local bound name
+      const bindRe = new RegExp(`\\b([A-Za-z_]\\w*)\\s*=\\s*(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)`, "g")
+      let bm: RegExpExecArray | null
+      while ((bm = bindRe.exec(text))) bound.set(bm[2]!, bm[1]!)
+      const callRe = new RegExp(`(?:${libAlt})\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(`, "g")
+      let cm: RegExpExecArray | null
+      while ((cm = callRe.exec(text))) {
+        if (!bound.has(cm[1]!)) bound.set(cm[1]!, cm[1]!)
+      }
+      if (bound.size === 0) continue
+      let syms: Array<{ id: string; name: string; symbol_type: string }> = []
+      try {
+        syms = fileSymbolsStmt.all(f.id) as Array<{ id: string; name: string; symbol_type: string }>
+      } catch {
+        syms = []
+      }
+      const moduleSym = syms.find((s) => s.symbol_type === "module")?.id ?? syms[0]?.id
+      for (const nativeName of bound.keys()) {
+        const far = byName.get(nativeName) ?? []
+        const farFiles = new Set(far.map((c) => c.fileId))
+        if (farFiles.size !== 1) continue
+        if (pythonDeclared.has(`${f.id}|${nativeName}`)) continue
+        const localSym = syms.find((s) => s.name === nativeName && s.symbol_type !== "module")?.id ?? moduleSym
+        if (!localSym) continue
+        pythonDeclared.add(`${f.id}|${nativeName}`)
+        declarations.push({
+          symbolId: localSym,
+          fileId: f.id,
+          name: nativeName,
+          language: "python",
+          marker: "ctypes/cffi binding",
+          qualifiedName: "",
+        })
+      }
+    }
+  }
   for (const decl of declarations) {
     // JNI (JAVA-R2-X-001): a Java `native` method's ABI name is the MANGLED C export
     // `Java_pkg_Class_method` (or `…_00024…` for nested types), never the bare Java
@@ -1102,12 +1265,84 @@ function deriveFfi(
       foreignSymbol,
       declaration: decl.marker,
       targetSymbolId: target.id,
-    })
+    }, { id: target.id, name: target.name })
   }
+  // ── NAPI / `.node` BINARY ARM (TS-R-041) ────────────────────────────────────────────────
+  //
+  // `const addon = require('./addon.node')` is stored as a file-level `imports` row whose
+  // metadata.module ends in `.node`; the TS constant symbol stores NO source_text body
+  // (SNIPPET_KINDS excludes constant/variable), so the source_text population above can never
+  // see it. A `.node` binary is not an indexed language, so the sound join is the REQUIRE PATH:
+  // the specifier's stem names the native addon, and a native-language source file
+  // (c/cpp/rust/...) with that stem beside the requiring file is the counterpart. Only a UNIQUE
+  // same-stem native file is accepted — ambiguity is refused rather than guessed.
+  let nodeAddonExamined = 0
+  try {
+    const nodeRows = rawDb
+      .prepare(
+        `SELECT r.source_external AS sourceExternal, r.metadata AS metadata
+           FROM brain_relationship r
+          WHERE r.project_id = ?
+            AND r.relationship_type = 'imports'
+            AND r.metadata IS NOT NULL
+            AND r.metadata LIKE '%.node%'`,
+      )
+      .all(projectId) as Array<{ sourceExternal: string | null; metadata: string }>
+    // Native-lang files by stem, and by stem beside the requiring directory.
+    const nativeByStem = new Map<string, Array<{ id: string; dir: string }>>()
+    for (const f of files) {
+      if (!NATIVE_LANGS.has((f.language ?? "").toLowerCase())) continue
+      const base = f.relative_path.slice(f.relative_path.lastIndexOf("/") + 1)
+      const dot = base.lastIndexOf(".")
+      const stem = (dot > 0 ? base.slice(0, dot) : base).toLowerCase()
+      const dir = f.relative_path.includes("/") ? f.relative_path.slice(0, f.relative_path.lastIndexOf("/")) : ""
+      if (!nativeByStem.has(stem)) nativeByStem.set(stem, [])
+      nativeByStem.get(stem)!.push({ id: f.id, dir })
+    }
+    if (nativeByStem.size > 0) {
+      const seen = new Set<string>()
+      for (const row of nodeRows) {
+        let module = ""
+        try {
+          const md = JSON.parse(String(row.metadata ?? "{}"))
+          if (md && typeof md === "object" && typeof (md as any).module === "string") module = (md as any).module
+        } catch { continue }
+        if (!module.endsWith(".node")) continue
+        const sourcePath = String(row.sourceExternal ?? "")
+        if (!sourcePath) continue
+        const sourceFileId = idByPath.get(sourcePath)
+        if (!sourceFileId) continue
+        const sourceRep = repByFile.get(sourceFileId)
+        if (!sourceRep) continue
+        const base = module.slice(module.lastIndexOf("/") + 1)
+        const stem = (base.endsWith(".node") ? base.slice(0, base.length - ".node".length) : base).toLowerCase()
+        if (!stem) continue
+        nodeAddonExamined++
+        const sourceDir = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : ""
+        const cands = nativeByStem.get(stem) ?? []
+        const sameDir = cands.filter((c) => c.dir === sourceDir)
+        const pool = sameDir.length > 0 ? sameDir : cands
+        if (pool.length !== 1) continue // absent or ambiguous: declined, not guessed
+        const target = pool[0]!
+        const key = `${sourceRep}|${target.id}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        addBridge("ffi", sourceRep, target.id, 0.8, {
+          nodeAddonBinary: module,
+          resolvedBy: sameDir.length > 0 ? "same-directory-stem" : "unique-stem",
+          nativeLanguage: langById.get(target.id) ?? "",
+        })
+      }
+    }
+  } catch {
+    // A store without the imports metadata declines cleanly; the source_text population above
+    // still reports its own examined count.
+  }
+
   // The EXAMINED population: declared foreign boundaries found in the project. A non-zero
   // examined beside a zero output means the declarations exist and every one of them names
   // a far-side symbol that is absent or ambiguous — not "this project declares no FFI".
-  return declarations.length
+  return declarations.length + nodeAddonExamined
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1151,6 +1386,76 @@ const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] 
   { test: /(?:mux|router|r)\s*\.\s*(?:HandleFunc|Handle|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["go"] },
 ]
 
+/**
+ * URL LITERALS IN CLIENT REQUESTS THE FIXED TABLE CANNOT NAME.
+ *
+ * Pure string scan (this lane adds no regex literal): find each `.<verb>(` call on an arbitrary
+ * receiver and take the first quoted/template literal in its arguments. A leading `${BASE}` base
+ * is kept so `normalizeRoutePath` can drop it; a literal that is not a path is refused there.
+ * A `superagent`/`http`/`request`/`axios` receiver is included by name; any other receiver is
+ * accepted only when its argument carries a `://` absolute URL or a template hole, so an unrelated
+ * `.get("name")` (a Map read, a getter) is never turned into a route request.
+ */
+function clientRequestLiterals(body: string): string[] {
+  const out: string[] = []
+  const verbs = [".get(", ".post(", ".put(", ".patch(", ".delete("]
+  for (const verb of verbs) {
+    let at = body.indexOf(verb)
+    while (at >= 0) {
+      const argStart = at + verb.length
+      // The receiver word before the dot (walk back over identifier characters).
+      let rs = at
+      while (rs > 0) {
+        const c = body[rs - 1]!
+        const isId = (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "$"
+        if (!isId) break
+        rs--
+      }
+      const receiver = body.slice(rs, at).toLowerCase()
+      // Take up to 200 chars of the argument list.
+      const arg = body.slice(argStart, Math.min(body.length, argStart + 200))
+      let literal: string | null = null
+      const q = arg[0] === " " || arg[0] === "\t" || arg[0] === "\n" ? arg.trimStart()[0] : arg[0]
+      if (q === '"' || q === "'" || q === "`") {
+        const end = arg.indexOf(q, arg.indexOf(q) + 1)
+        if (end > 0) literal = arg.slice(arg.indexOf(q) + 1, end)
+      } else {
+        // `BASE + '/api/x'` or `` `${BASE}/api/x` ``: the first literal inside the args.
+        // String scan (no regex literal in this lane): the earliest of the three quote chars.
+        let quoteAt = -1
+        for (const cand of ['"', "'", "`"]) {
+          const at2 = arg.indexOf(cand)
+          if (at2 >= 0 && (quoteAt < 0 || at2 < quoteAt)) quoteAt = at2
+        }
+        if (quoteAt >= 0) {
+          const quote = arg[quoteAt]!
+          const end = arg.indexOf(quote, quoteAt + 1)
+          if (end > quoteAt) literal = arg.slice(quoteAt + 1, end)
+        }
+      }
+      if (literal !== null) {
+        const knownReceiver =
+          receiver === "superagent" ||
+          receiver === "request" ||
+          receiver === "http" ||
+          receiver === "axios" ||
+          receiver === "views" ||
+          receiver.endsWith("api") ||
+          receiver.endsWith("client") ||
+          receiver.endsWith("service")
+        const looksLikeUrl = literal.includes("://") || literal.includes("${")
+        // A base-URL client call (`tasksApi.get(BASE + '/tasks/run')`) extracts the literal
+        // `/tasks/run` with a receiver ending in `api`/`client`/`service`; accept a leading-slash
+        // path for those receivers too, not only absolute/template URLs.
+        const clientPath = literal.startsWith("/") && (receiver.endsWith("api") || receiver.endsWith("client") || receiver.endsWith("service"))
+        if (knownReceiver || looksLikeUrl || clientPath) out.push(literal)
+      }
+      at = body.indexOf(verb, at + verb.length)
+    }
+  }
+  return out
+}
+
 /** Requests ISSUED to a path. */
 const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
   { test: /fetch\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
@@ -1172,6 +1477,14 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // instance carries a baseURL; the literal argument is still the route path.
   { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
+  // REVIEW 2026-12-26 (PY-B-005): the Python client shapes around the single literal
+  // call. `requests.get(BASE + "/api/a")` (base + literal, the JS arm already supports
+  // its equivalent), and the session/httpx/aiohttp instance forms
+  // (`session.get("/x")`, `httpx.post("/x")`, `client.patch("/x")`) — the literal
+  // must start with `/` so a dict/session map lookup is not read as a route.
+  { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
   { test: /(?:HttpClient|http)\s*\.\s*(?:GetAsync|PostAsync|GetStringAsync|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["csharp"] },
   { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin", "scala"] },
   // JAVA-R-B-011 (review 2026-12-26): the idiomatic JVM clients — Java 11 HttpClient
@@ -1920,11 +2233,12 @@ function deriveHttpContract(
     .prepare(
       `SELECT s.id, s.file_id, s.owner_symbol_id AS owner_symbol_id, s.name AS name,
               COALESCE(s.symbol_type, '') AS symbol_type,
+              s.api_contract_path AS api_contract_path,
               substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
               COALESCE(s.line_start, 0) AS line_start
          FROM brain_symbol s
         WHERE s.project_id = ?
-          AND (s.source_text LIKE '%[HttpGet%' OR s.source_text LIKE '%[HttpPost%'
+          AND (s.api_contract_path IS NOT NULL OR s.source_text LIKE '%[HttpGet%' OR s.source_text LIKE '%[HttpPost%'
                OR s.source_text LIKE '%[HttpPut%' OR s.source_text LIKE '%[HttpPatch%'
                OR s.source_text LIKE '%[HttpDelete%' OR s.source_text LIKE '%[Route(%'
                OR s.source_text LIKE '%app.get(%' OR s.source_text LIKE '%app.post(%'
@@ -1950,6 +2264,7 @@ function deriveHttpContract(
       owner_symbol_id: string | null
       name: string
       symbol_type: string
+      api_contract_path: string | null
       body: string
       line_start: number
     }>
@@ -2162,6 +2477,31 @@ function deriveHttpContract(
         }
       }
     }
+    // ── NESTJS / DECORATOR-CONTRACT ROUTES (TS-B2-003) ────────────────────────────────────────
+    //
+    // NestJS `@Controller('users')` + `@Get(':id')` is composed by the TS analyzer into
+    // `brain_symbol.api_contract_path` (`/users/:id`), exactly like ASP.NET's attribute route is
+    // composed into a path. The bridge table had no arm for it, so a NestJS route was NEVER a
+    // definition: measured on a two-file fixture (Nest controller + Python `requests.get`), the
+    // symbol carried `api_contract_path = /users/:id`, the Python request normalized to
+    // `/users/7`, and no definition existed to pair with it.
+    //
+    // `api_contract_path` is ALSO stamped on client fetch/axios symbols (`fetch('/api/a')`), so
+    // the path alone cannot distinguish a DEFINITION from a REQUEST. The decorator marker is what
+    // does: a Nest handler's file carries `@Controller(` (the composition root). Requiring it
+    // keeps a client function out of `defs`, where it would shadow the real server definition
+    // (measured: the same-file-family guard then refused the client's own pattern definition).
+    if ((family(language) === "typescript" || family(language) === "javascript") && row.api_contract_path) {
+      const sourceText = fileTextOf({ id: row.file_id })
+      if (sourceText.includes("@Controller(") || sourceText.includes("@Controller (")) {
+        const path = normalizeRoutePath(String(row.api_contract_path), language)
+        if (path) {
+          exit.composed++
+          if (!defs.has(path)) defs.set(path, [])
+          defs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language })
+        }
+      }
+    }
     // Request sites still come from symbol bodies (a fetch call lives inside a function).
     for (const req of ROUTE_REQUESTS) {
       if (!req.hosts.includes(language) && !req.hosts.includes(famLang)) continue
@@ -2169,6 +2509,23 @@ function deriveHttpContract(
       let m: RegExpExecArray | null
       while ((m = re.exec(body))) {
         const path = normalizeRoutePath(m[1] ?? "", language)
+        if (!path) continue
+        if (!reqs.has(path)) reqs.set(path, [])
+        reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language, line: row.line_start })
+      }
+    }
+    // ── REQUEST SPELLINGS THE REGEX TABLE CANNOT EXPRESS, READ WITH STRING HELPERS ──────────
+    //
+    // `superagent.get('/api/x')` and base-URL client calls (`api.get(BASE + '/api/x')`,
+    // ``api.get(`${BASE}/api/x`)``) were not in the table: the fixed receiver words (fetch,
+    // axios, api, client, service) left `request.get`, `http.get` and `sessions.get` unmatched.
+    // Measured on a Python-server + TS-client fixture: a Nest route declared `/users/:id` and the
+    // client's `requests.get` found it, while an axios-like `usersApi.get(BASE + '/api/tasks')`
+    // found nothing. These are read as plain strings (no new regex literal in this lane) and the
+    // extracted literal still goes through `normalizeRoutePath`, so a non-path is refused.
+    if (reqs.size >= 0) {
+      for (const literal of clientRequestLiterals(body)) {
+        const path = normalizeRoutePath(literal, language)
         if (!path) continue
         if (!reqs.has(path)) reqs.set(path, [])
         reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, symbolName: row.name, language, line: row.line_start })
@@ -2219,8 +2576,85 @@ function deriveHttpContract(
     const language = (langById.get(f.id) ?? "").toLowerCase()
     const famLang = family(language)
     if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
+    // ── NEXT.JS APP ROUTER ROUTE FILES (TS-B2-004) ────────────────────────────────────────────
+    //
+    // `app/api/users/route.ts` exporting `GET` IS the route `/api/users`. The bridge table has no
+    // arm for filename-based routing, so a Next.js route never became a definition and a client
+    // calling `/api/users` linked to nothing. The handler is the exported verb symbol, which the
+    // analyzer already places in the file; the route path is the directory path under `app/`, with
+    // `[param]` segments normalized to the shared `{}` placeholder and route groups `(group)`
+    // dropped (they are not URL segments). A file that exports none of the verbs produces nothing.
+    if (family(language) === "typescript" || family(language) === "javascript") {
+      const lastSeg = f.relative_path.slice(f.relative_path.lastIndexOf("/") + 1)
+      const isRouteFile = lastSeg === "route.ts" || lastSeg === "route.tsx" || lastSeg === "route.js" || lastSeg === "route.jsx" || lastSeg === "route.mts" || lastSeg === "route.mjs"
+      const appIdx = f.relative_path.indexOf("app/")
+      if (isRouteFile && (appIdx === 0 || f.relative_path.includes("/app/"))) {
+        const dir = f.relative_path.slice(0, f.relative_path.lastIndexOf("/"))
+        const afterApp = appIdx >= 0 ? dir.slice(appIdx + (appIdx === 0 ? 0 : 1) + 3) : ""
+        const segs = afterApp
+          .split("/")
+          .filter((s) => s.length > 0 && !(s.startsWith("(") && s.endsWith(")")))
+          .map((s) => (s.startsWith("[") && s.endsWith("]") ? "{}" : s))
+        const routePath = segs.length > 0 && segs[0] !== "." ? "/" + segs.join("/") : null
+        if (routePath) {
+          const verbs = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+          const handlerStmt = rawDb.prepare(
+            `SELECT id, name FROM brain_symbol WHERE file_id = ? AND name = ? AND symbol_type IN ('function','method') LIMIT 1`,
+          )
+          for (const verb of verbs) {
+            const handler = handlerStmt.get(f.id, verb) as { id: string; name: string } | undefined
+            if (!handler) continue
+            const key = `${f.id}|${routePath}|${handler.id}`
+            if (defDedup.has(key)) continue
+            defDedup.add(key)
+            exit.composed++
+            if (!defs.has(routePath)) defs.set(routePath, [])
+            defs.get(routePath)!.push({ fileId: f.id, symbolId: handler.id, symbolName: handler.name, language })
+          }
+        }
+      }
+    }
     const text = fileTextOf(f)
     if (!text) continue
+    // REVIEW 2026-12-26 (PY-B-006): Python blueprint / APIRouter PREFIX composition.
+    // `bp = Blueprint("x", __name__, url_prefix="/api")` or `router = APIRouter(prefix="/v1")`
+    // contribute a prefix to every `@bp.route("/users")` / `@router.get("/items")` in the
+    // file, exactly as ASP.NET's class-level `[Route]` composes onto the action's template.
+    // Without this the definition registered `/users` while clients request `/api/users`,
+    // so neither side ever paired. The generic ROUTE_DEFINITIONS pass below would add the
+    // UNPREFIXED route for the same decorator, so Python files are handled entirely here.
+    if (famLang === "python") {
+      const prefixes = new Map<string, string>()
+      const pRe = /(?:^|\n)\s*(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s*=\s*(?:Blueprint|APIRouter)\s*\([^\n]*?(?:url_prefix|prefix)\s*=\s*["'`]([^"'`\n]{0,120})["'`]/g
+      let pm: RegExpExecArray | null
+      while ((pm = pRe.exec(text))) {
+        if (pm[1]) prefixes.set(pm[1], pm[2] ?? "")
+      }
+      const PY_ROUTE_RECEIVERS = new Set(["app", "bp", "router", "blueprint"])
+      const dRe = /@\s*([A-Za-z_]\w*)\.(?:get|post|put|patch|delete|route)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/g
+      let dm: RegExpExecArray | null
+      while ((dm = dRe.exec(text))) {
+        const recv = dm[1] ?? ""
+        // Only a receiver this rule knows — the four names the generic table accepted, or
+        // one that declares a url_prefix/prefix above. An arbitrary `@x.route(...)` is not
+        // provably a web route.
+        if (!prefixes.has(recv) && !PY_ROUTE_RECEIVERS.has(recv)) continue
+        const rawPath = dm[2] ?? ""
+        const prefix = prefixes.get(recv) ?? ""
+        const fullRaw = prefix ? `${prefix.replace(/\/+$/, "")}/${rawPath.replace(/^\/+/, "")}` : rawPath
+        const path = normalizeRoutePath(fullRaw, language)
+        if (!path) continue
+        const handler = handlerForMatch(f.id, text, dm.index, dm[0], language)
+        const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+        const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+        const key = `${f.id}|${path}|${symbolId}`
+        if (defDedup.has(key)) continue
+        defDedup.add(key)
+        if (!defs.has(path)) defs.set(path, [])
+        defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+      }
+      continue
+    }
     // Mounted routers: `app.use('/api', router)` — a route registered on `router` is served
     // under `/api`. Without this the definition's path was the bare `/mounted` and a client
     // `fetch('/api/mounted')` never paired (JA-B05). Same-file only: a mounted variable is a

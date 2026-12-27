@@ -497,7 +497,7 @@ interface PythonContext {
    * row, which is exactly today's behaviour; a WRONG owner is worse, because the store withdraws
    * the name binding and then declines (see the ruling).
    */
-  receiverTypeOwner?: (receiverName: string, line: number) => { owner: string; evidence: "annotation" | "assignment" | "annotation-element" } | undefined
+  receiverTypeOwner?: (receiverName: string, line: number) => { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" } | undefined
   /**
    * DATACLASS FIELD TYPES — the next static evidence class of the owner channel.
    *
@@ -2270,7 +2270,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         baseClasses.push(baseLeaf)
         const baseWritten = this.baseClassWritten(arg)
         if (baseWritten) baseClassesWritten.push(baseWritten)
-        if (baseLeaf === "Enum") isEnum = true
+        // REVIEW 2026-12-26 (PY-R-021 / PASS-A PY-A-015): the ENUM bases python's own
+        // `enum` module declares — `IntEnum`, `StrEnum`, `Flag`, `IntFlag` (and the
+        // legacy `Enum` subclasses aliases `Bytes[]`? no) — are enums too. The lane
+        // recognised only the exact leaf `Enum`, so `class Code(IntEnum)` published a
+        // plain `class` whose members were `property` symbols instead of an `enum` with
+        // `enum_member` children. The set is the module's own base classes, not a
+        // spelling guess: every one of these is `enum`'s documented `Enum` subclass.
+        if (
+          baseLeaf === "Enum" ||
+          baseLeaf === "IntEnum" ||
+          baseLeaf === "StrEnum" ||
+          baseLeaf === "Flag" ||
+          baseLeaf === "IntFlag" ||
+          baseLeaf === "ReprEnum"
+        ) {
+          isEnum = true
+        }
         // Name-collision suppression (#299): `class _X(_X):` (the real
         // IpythonMagic.py PGO shadowing idiom) rebinds the name — the inner
         // class is NOT the outer one, so a same-name extends edge is a
@@ -2677,7 +2693,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (let i = 0; i < parent.namedChildCount; i++) {
         const c = parent.namedChild(i)
         if (!c || c.type !== "decorator") continue
-        const leaf = this.decoratorName(c)
+        const leaf = this.decoratorLeafName(c)
         if (leaf === "overload" || leaf === "property" || leaf === "setter" || leaf === "getter" || leaf === "deleter") return true
         if (stripLeadingAt(c.text).trim().startsWith(`${name}.`)) return true
       }
@@ -2834,6 +2850,16 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   private extractImport(node: Node, ctx: PythonContext) {
+    // THE IMPORT AUTHOR IS THE SCOPE THAT WRITES IT. A module-level import is the module's
+    // dependency (`ctx.moduleName`), but an import written inside `def f()` binds a LOCAL name
+    // (`ctx.functionLocals` holds it, and the module-scope claim channels already refuse it) —
+    // publishing it with the module as source would say the FILE imports a module it only
+    // imports at call time. The family's import edges are file-level for top-level imports;
+    // this lane's `calls`/`references` attribute work to the enclosing function, and a
+    // function-local import is work too. Nested defs keep the outermost function's source, the
+    // same rule the main walk applies to calls (`ctx.currentFunction` is not re-set for a
+    // nested def). Paired with the oracle's `walkImports` (first enclosing def wins).
+    const importSource = ctx.currentFunction || ctx.moduleName
     if (node.type === "import_statement") {
       // `import os, sys` / `import numpy as np` — namespace imports.
       for (let i = 0; i < node.namedChildCount; i++) {
@@ -2858,7 +2884,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           metadata: { pythonSpecific: true, isAliased: name.type === "aliased_import" },
         })
         this.noteFramework(ctx, moduleName)
-        this.pushRel(ctx, ctx.moduleName, `${moduleName}:*`, ASTEngine.RelationshipType.Imports, 1.0, {
+        this.pushRel(ctx, importSource, `${moduleName}:*`, ASTEngine.RelationshipType.Imports, 1.0, {
           pythonSpecific: true,
           // Same claim as the from-import site: a stdlib module is outside the project by the
           // language's own manifest, so the edge carries it instead of reading as a failure.
@@ -3048,7 +3074,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // else keeps its current spelling untouched, which is what makes the external half provably
         // unmoved.
           const pyBareLocalItem = item.name !== "" && item.name !== "*" && (moduleName.startsWith(".") || moduleName.startsWith("/"))
-          this.pushRel(ctx, ctx.moduleName, pyBareLocalItem ? item.name : `${moduleName}:${item.name === "*" ? "*" : item.name}`, ASTEngine.RelationshipType.Imports, 1.0, {
+          this.pushRel(ctx, importSource, pyBareLocalItem ? item.name : `${moduleName}:${item.name === "*" ? "*" : item.name}`, ASTEngine.RelationshipType.Imports, 1.0, {
             pythonSpecific: true,
             // CLAUSE 1'S SECOND ARM FOR THE ONE IMPORT CLASS A FILE CAN PROVE: a standard-library
             // module is not this project's, and saying so is a claim the project verifies rather
@@ -3470,8 +3496,49 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
+  /**
+   * If `node` sits inside a function's PARAMETER LIST (a default value, a default-expression or
+   * an annotation), the enclosing `function_definition`; else undefined.
+   *
+   * A default argument is evaluated when the `def` statement executes — in the scope that
+   * ENCLOSES the definition, not in the function's own body. `def outer(x=make())` calls `make`
+   * before `outer` exists, and a method's default runs while the class body runs. The call
+   * source therefore has to be the enclosing scope (PY-R-019).
+   */
+  private enclosingParameterFunction(node: Node): Node | undefined {
+    let p: Node | null = node.parent
+    while (p) {
+      if (p.type === "parameters") {
+        const f = p.parent
+        if (f && f.type === "function_definition") return f
+        return undefined
+      }
+      if (p.type === "function_definition" || p.type === "class_definition" || p.type === "module") return undefined
+      p = p.parent
+    }
+    return undefined
+  }
+
+  /** Is this function definition nested inside another function/lambda (a local def, not a
+   *  module-level or class-body declaration)? */
+  private functionIsNested(fn: Node): boolean {
+    for (let p: Node | null = fn.parent; p; p = p.parent) {
+      if (p.type === "function_definition" || p.type === "lambda") return true
+      if (p.type === "class_definition" || p.type === "module") return false
+    }
+    return false
+  }
+
   private processCall(node: Node, ctx: PythonContext) {
-    const caller = ctx.currentFunction || ctx.currentClass || ctx.moduleName
+    let caller = ctx.currentFunction || ctx.currentClass || ctx.moduleName
+    // PY-R-019: a call written in a default argument (or any parameter expression) runs when the
+    // `def` executes, in the scope ENCLOSING the definition — module for a top-level def, the
+    // class body for a method. A nested def's default is left on the enclosing function, which
+    // is what `currentFunction` already holds (nested defs are not a scope on this lane).
+    const paramFn = this.enclosingParameterFunction(node)
+    if (paramFn && !this.functionIsNested(paramFn)) {
+      caller = ctx.currentClass || ctx.moduleName
+    }
     // A call with NO enclosing scope belongs to the MODULE, and the module scope is named
     // after the file. The old guard compared that name to the LITERAL string `"module"` to
     // avoid a synthetic placeholder — and `module.py` is one of the most common filenames in
@@ -3503,10 +3570,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     // Decorator calls (@dataclass(...)) are metadata on the decorated
-    // symbol, not runtime call edges.
+    // symbol, not runtime call edges. BUT A CALL INSIDE THE DECORATOR'S ARGUMENT IS A REAL CALL:
+    // `@app.route(helper())` evaluates `helper()` at declaration time, and the decorator's own
+    // call is the one that is metadata — not the expressions it is handed. So the refusal is
+    // narrow: only the decorator's FUNCTION call (the decorator node's first named child, or a
+    // parenthesised/attribute head at that position) is refused; anything nested below it that is
+    // an argument is walked and emitted with the enclosing scope as its source.
     let p = node.parent
     while (p) {
-      if (p.type === "decorator") return
+      if (p.type === "decorator") {
+        const head = p.namedChild(0)
+        if (node.startIndex === head?.startIndex && node.endIndex === head?.endIndex) return
+        // A decorator written WITHOUT a call (`@login`) has no argument position, so a call
+        // inside it can only be the application itself — keep the refusal for that shape too.
+        if (!head || head.type !== "call") return
+        // `@deco(...)`: this node is an argument (or deeper), so it is a real call.
+        break
+      }
       if (p.type === "function_definition" || p.type === "class_definition" || p.type === "module") break
       p = p.parent
     }
@@ -3588,7 +3668,17 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // The second branch needs no new policy: it is the branch every lowercase callee
     // already took, and a bare `Name(...)` is a call syntactically whatever its
     // capitalisation says about intent.
-    if (isUppercase && ctx.declaredTypes.has(targetName)) {
+    //
+    // REVIEW 2026-12-26 (PY-R-009): A DOTTED CALLEE IS NOT A CONSTRUCTOR OF THE IN-FILE
+    // CLASS THAT SHARES ITS LEAF. `obj.Widget()` names a member of `obj` (a method, a
+    // factory) and never names the class `Widget` declared in this file; `json.Encoder()`
+    // is the same shape against an imported module. The test below compared only the
+    // LEAF against `declaredTypes`, so all of those published an `instantiates` claiming
+    // `in-file-class-constructor` with the wrong `qualified` — a fabricated instantiation
+    // of a class the call does not construct. A constructor is written BARE (`Widget(...)`),
+    // so only a callee with NO receiver can carry the claim; everything dotted is a call.
+    const isBareCallee = !fullCallee.includes(".")
+    if (isUppercase && isBareCallee && ctx.declaredTypes.has(targetName)) {
       // O(1): declaredTypes holds exactly the in-file class/enum names.
       this.pushRel(ctx, caller, targetName, ASTEngine.RelationshipType.Instantiates, 0.9, {
         pythonSpecific: true,
@@ -3654,7 +3744,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const receiverName = dotIdx > 0 && fullCallee.indexOf(".", dotIdx + 1) === -1
       ? fullCallee.slice(0, dotIdx)
       : undefined
-    const ownerInfo = this.memberOwnerInfo(receiverName, ctx.currentClass, ctx, this.nodeLine(calleeLeaf) ?? 0)
+    const ownerInfo = this.memberOwnerInfo(receiverName, ctx.currentClass, ctx, this.nodeLine(calleeLeaf) ?? 0, calleeLeaf)
     // DATACLASS FIELD RECEIVER (`self.body.send()`): one more dot than the one-dot owner rule
     // allows, and the field's declared type is the owner of the MEMBER CALL. Only when the
     // one-dot rule abstained — a proven receiver keeps its own evidence.
@@ -3677,7 +3767,12 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // class in the OBSERVED hierarchy declares the member — the `super()` proof names that class
     // itself, and for an implicit `self`/`cls` receiver the enclosing declaration (or one of its
     // in-file ancestors) must carry the method. `self.__class__()` is the refusal that shows the
-    // guard is not decoration: `__class__` is interpreter-provided and declared nowhere.
+    // guard is not decoration: `__class__` is interpreter-provided and declared by nothing in the
+    // ordinary case, so a class that does not declare it gets NO edge. If a class DOES declare
+    // `def __class__`, that is a method the lane publishes as a symbol, so the explicit call is a
+    // real call on a real method and keeps its edge (PY-R-028: the earlier "refused entirely"
+    // wording described the no-declaration case only; the code checks the observed hierarchy,
+    // which is the right rule).
     if (isDunderTarget) {
       const proven = superInfo !== undefined ||
         (ownerInfo !== undefined && ownerInfo.evidence === "self" &&
@@ -3725,6 +3820,49 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * Sources: the enclosing function (method scope), never `global`.
    * Pure AST — parents come from tree-sitter, never source text.
    */
+  /**
+   * REVIEW 2026-12-26 (PY-R-010): IS THIS ATTRIBUTE NODE A STORE TARGET THE EXISTING
+   * GATES MISS?
+   *
+   * The member-read walk's existing gates cover a DIRECT assignment LHS and one
+   * enclosing assignment level, so these real Python store targets all leaked `uses`
+   * member-read edges for a name the code WRITES, not reads:
+   *   - `self.a, self.b = 1, 2`   (target inside a `pattern_list`)
+   *   - `del self.d`              (`delete_statement`)
+   *   - `for self.e in xs:`       (`for_statement` target)
+   *   - `with x as self.w:`       (`as_pattern_target`)
+   *   - `(self.w := 1)`           (`named_expression`)
+   * The rule the lane's own contract already states ("assignment LHS is a WRITE, not a
+   * read") is a grammar-position fact, so this reads the position by climbing the
+   * pattern wrappers the grammar puts around a target. It stays NARROW: nested attribute
+   * targets (`self.a` in `self.a.b = 1`), subscript targets (`self.x[0] = 1`) and
+   * augmented assignments are unchanged, matching the derivation in
+   * `script/m14/oracles/python-truth.ts` (paired edit).
+   */
+  private isNonReadMemberTarget(n: Node): boolean {
+    const covers = (outer: Node | null | undefined, inner: Node): boolean =>
+      !!outer && outer.startIndex <= inner.startIndex && outer.endIndex >= inner.endIndex
+    let cur: Node = n
+    let p: Node | null = n.parent
+    let guard = 0
+    while (p && guard++ < 24) {
+      const t = p.type
+      if (t === "assignment" || t === "augmented_assignment") {
+        // tuple/pattern assignment LHS: `self.a, self.b = ...`
+        return covers(p.namedChild(0), cur) && cur.type !== "attribute"
+      }
+      if (t === "delete_statement" || t === "as_pattern_target" || t === "named_expression") return true
+      if (t === "for_statement" || t === "for_in_clause") return covers(p.namedChild(0), cur)
+      if (t === "pattern_list" || t === "list_pattern" || t === "tuple_pattern" || t === "parenthesized_expression") {
+        cur = p
+        p = p.parent
+        continue
+      }
+      return false
+    }
+    return false
+  }
+
   private extractMemberUses(rootNode: Node, ctx: PythonContext, phantoms: Set<string>): void {
     // PERF. The grandparent is CARRIED, not re-read. These five gates need it, and reading it as
     // `parent.parent` costs one wrapper allocation per attribute node — and this file's own
@@ -3760,7 +3898,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           nextClsKey = `${classNameNode.text}@${n.startPosition.row + 1}`
         }
       }
-      if (t === "attribute" && inFn && parent) {
+      if (t === "attribute" && parent) {
         const leaf = n.namedChild(n.namedChildCount - 1)
         // Recursion guard: the deepest attribute's leaf must be a real leaf
         // (identifier), not another nested attribute node.
@@ -3784,7 +3922,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           const gpIsCall = gp?.type === "call"
           const gpFn = gpIsCall ? gp!.namedChild(0) : undefined
           const isReceiverOfCall = gpIsCall && !!gpFn && gpFn.type === "attribute" && gpFn.startIndex === n.startIndex && gpFn.endIndex === n.endIndex
-          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall) {
+          const isNonReadTarget = this.isNonReadMemberTarget(n)
+          if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall && !isNonReadTarget) {
             // PY-23 (R7), the same defect as the `contains` fix above and the same
             // construct: `SafeUUID.unknown` in CPython's `uuid.py` is a member read whose
             // LEAF is `unknown`, publishing `uses __init__ -> unknown`. Six such edges
@@ -3810,7 +3949,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // strategies rather than binding the member to the wrong class. `ownerEvidence`
             // prices which class of syntax set the key. See `memberOwnerOf` /
             // `collectReceiverTypeHints`.
-            const ownerInfo = this.memberOwnerInfo(recvName, cls, ctx, this.nodeLine(leaf) ?? 0)
+            const ownerInfo = this.memberOwnerInfo(recvName, cls, ctx, this.nodeLine(leaf) ?? 0, leaf)
             // The read's receiver may itself be an ATTRIBUTE (`self.body.send` as a bare read of
             // `send`, or `self.body.label`): resolve it through the same dataclass-field rule so
             // calls and reads never answer "whose member is this" differently (memberOwnerInfo's
@@ -3844,7 +3983,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // `python/qualified-endpoint-spellings` (`pa.Table` through an alias,
             // `table.num_rows` through a parameter, `rows.num_rows` from another function —
             // the leaf collision is why the endpoint needs a route and not just a name).
-            this.pushRel(ctx, inFn, qualified, ASTEngine.RelationshipType.Uses, 0.9, {
+            this.pushRel(ctx, inFn ?? cls ?? ctx.moduleName, qualified, ASTEngine.RelationshipType.Uses, 0.9, {
               pythonSpecific: true, isMemberRead: true,
               qualified: n.text,
               reasonCode: "member-read",
@@ -4259,25 +4398,38 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // has never read, which is the distinction the guess below turns on.
     const declaredClasses = new Set<string>()
     for (const s of ctx.symbols) {
-      if (s.kind === ASTEngine.SymbolKind.Class && s.name) declaredClasses.add(s.name)
+      // REVIEW 2026-12-26 (PY-R-011): an ENUM declared in this file is a class this
+      // analyzer HAS read. The set held only SymbolKind.Class, so `class Sub(MyEnum)`
+      // with an in-file `class MyEnum(Enum)` fell into the "base never read" tier and
+      // published a 0.5 first-parent-guess override for a method the enum does not
+      // declare — a guess about a body the file fully read. Declared means declared.
+      if ((s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Enum) && s.name) {
+        declaredClasses.add(s.name)
+      }
     }
     // PERL-MR15. This read `(ctx as any)._overrideCompanion`, a channel nothing
     // populates: the engine puts the companion on `AnalyzeContext.overrideCompanion`
     // and the pass repopulates it on re-analysis, so the Python rule ran with no
     // companion at all and every cross-file base stayed a guess.
     const overrideCompanion = ctx.overrideCompanion
-    const baseDeclares = (base: string, method: string): boolean => {
-      // Same kind requirement as the MRO walk above, and for the same reason: a class
-      // variable is not a method, so it cannot be overridden.
-      const inFile = byName.get(method)?.some(
-        (bm) => bm.ownerName === base && bm.kind === ASTEngine.SymbolKind.Method,
-      ) ?? false
-      if (inFile) return true
-      const companion = overrideCompanion?.get(base)
-      return !!companion && companion.has(method)
-    }
+    // (The companion tier is read inline where the MRO walk asks `declaring` — see the
+    // `overrideCompanion?.get(b)?.has(s.name)` clause there and the `firstUnread` check below.
+    // A second `baseDeclares` predicate used to sit here and was never called; deleted rather
+    // than left reading as if it still decided anything (PY-R-016).)
+    // REVIEW 2026-12-26 (PY-R-002): ONE override edge per (owner class, method name).
+    // A declaration chain — `@overload` stubs plus their implementation, or a property
+    // getter/setter pair — publishes one symbol per declaration (kept on purpose, they
+    // are real declarations), but the override FACT is about the name: every stub emits
+    // the same `overrides Owner.name -> name` edge against the same base, so a 2-stub
+    // chain produced 3 identical edges (sqlalchemy `sqltypes.Numeric.__init__` lines
+    // 613/622/630; oracle truth = 1; 22 multiplicity disagreements on the lib corpus).
+    // The first declaration in document order emits the edge; the later chain members
+    // still publish their symbols, containment and body edges.
+    const emittedOverride = new Set<string>()
     for (const s of ctx.symbols) {
       if (s.kind === ASTEngine.SymbolKind.Method && s.ownerName) {
+        const overrideKey = `${s.ownerClassKey ?? s.ownerName}\u0000${s.name}`
+        if (emittedOverride.has(overrideKey)) continue
         // The bases of THIS class DECLARATION. `basesByClass` is name-keyed and merges every
         // same-named class in the file, which is how a `class C` extending nothing ended up
         // publishing overrides to the bases of an unrelated `class C(Base)` — CPython's own
@@ -4372,6 +4524,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           // line: 670 `overrides` edges below 1.0 and 81 of them (the verified tier)
           // carried no reason code, so a consumer could not tell a verified MRO edge
           // from the `first-parent-guess` tier except by reading the confidence.
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.${s.name}`, s.name, ASTEngine.RelationshipType.Overrides, 0.95, { reasonCode: "mro-base-declares-method" }, s.range?.startLine)
           continue
         }
@@ -4382,6 +4535,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // the language, not inferred across a module boundary. It is 27 of the 1,190
         // guesses the oracle confirmed, so it is the part worth keeping.
         if (s.name === "__init__" && bases.includes("object")) {
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.__init__`, "__init__", ASTEngine.RelationshipType.Overrides, 0.95, { reasonCode: "object-init-universal" }, s.range?.startLine)
         }
         // No base declares it, so this is a guess. Guess the best candidate — and the
@@ -4463,6 +4617,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         const firstUnread = bases.find((b) => !declaredClasses.has(b))
         const objectGuessIsFalse = firstUnread === "object" && !OBJECT_MEMBERS.has(s.name)
         if (firstUnread !== undefined && !overrideCompanion?.has(firstUnread) && !objectGuessIsFalse) {
+          emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.${s.name}`, s.name, ASTEngine.RelationshipType.Overrides, 0.5, { reasonCode: "first-parent-guess" }, s.range?.startLine)
         }
         // (The duplicate 60-line rationale that used to follow here, and the
@@ -5034,16 +5189,108 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return names.size === 1 ? [...names][0] : undefined
     }
 
+  /**
+   * THE ELEMENT TYPE OF A CONTAINER ANNOTATION, as a method — the shared reader behind
+   * `collectReceiverTypeHints`'s loop-element typing and the round-2 return-annotation element
+   * class. Same refusals as the inline version: only a container of exactly one named class-like
+   * type (`list[Widget]`, `tuple[Widget, ...]`); refused for mappings, unparameterised
+   * containers, unions and nested containers.
+   */
+  private annotationElementOwnerFn(typeNode: Node | null): string | undefined {
+    if (!typeNode) return undefined
+    if (typeNode.type === "type") {
+      const inner = typeNode.namedChild(0)
+      return inner ? this.annotationElementOwnerFn(inner) : undefined
+    }
+    const genericArgs = (m: Node): Node[] => {
+      const args: Node[] = []
+      for (let i = 1; i < m.namedChildCount; i++) {
+        const p = m.namedChild(i)
+        if (!p) continue
+        if (p.type === "type_parameter") {
+          for (let j = 0; j < p.namedChildCount; j++) {
+            const c = p.namedChild(j)
+            if (c) args.push(c)
+          }
+        } else args.push(p)
+      }
+      return args
+    }
+    const CONTAINER_HEADS = new Set([
+      "list", "List", "set", "Set", "frozenset", "FrozenSet", "Sequence", "MutableSequence",
+      "Iterable", "Iterator", "Collection", "Deque", "deque", "AbstractSet",
+    ])
+    if (typeNode.type === "generic_type") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      if (!headName) return undefined
+      const args = genericArgs(typeNode)
+      if (headName === "tuple" || headName === "Tuple") {
+        if (args.length === 1) return this.annotationOwnerName(args[0]!)
+        if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+        return undefined
+      }
+      if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
+      return this.annotationOwnerName(args[0]!)
+    }
+    return undefined
+  }
+
   private memberOwnerInfo(
     receiverName: string | undefined,
     enclosingClass: string | undefined,
     ctx: PythonContext,
     line: number,
-  ): { owner: string; evidence: "self" | "annotation" | "assignment" | "annotation-element" | "field" } | undefined {
+    atNode?: Node,
+  ): { owner: string; evidence: "self" | "annotation" | "assignment" | "annotation-element" | "field" | "return-annotation" } | undefined {
+    // A `self`/`cls` bound by a NESTED function's own parameter list is that function's local,
+    // not the enclosing class's implicit receiver. `class C: def m(self): def inner(self):
+    // self.other()` binds `inner`'s `self` to `inner`'s argument; labelling the call with the
+    // enclosing class would let the store bind `other` to a method of `C` the receiver is not
+    // an instance of. The rule is python's own: the implicit receiver convention belongs to the
+    // function that declares the parameter, and a nested def is not a method of the class.
+    // (A nested def that does NOT declare `self` closes over the enclosing method's parameter,
+    // so the class owner stays — the check is on the innermost function's own bindings.)
+    if (atNode && enclosingClass && this.implicitReceiverShadowsClass(atNode, receiverName)) return undefined
     const implicit = this.memberOwnerOf(receiverName, enclosingClass)
     if (implicit !== undefined) return { owner: implicit, evidence: "self" }
     if (!receiverName || !ctx.receiverTypeOwner) return undefined
     return ctx.receiverTypeOwner(receiverName, line)
+  }
+
+  /**
+   * Does the nearest enclosing FUNCTION ABOVE THIS NODE bind `self`/`cls` as its OWN parameter
+   * while itself nested inside another function (i.e. it is a local def, not a method of the
+   * enclosing class)?
+   *
+   * `atNode` is the receiver's leaf node. Walking UP to the first `class_definition` (or the
+   * module) counts the function definitions in between: a method sits one function below its
+   * class (count 1, no shadow — the implicit receiver convention applies), while a def nested
+   * in that method sits two (count >= 2). Only the innermost function's own parameter binding
+   * decides: a nested def that mentions `self` without declaring it is closing over the outer
+   * method's `self`, which really is the class instance, so the class owner stays.
+   */
+  private implicitReceiverShadowsClass(atNode: Node, receiverName: string | undefined): boolean {
+    if (receiverName !== "self" && receiverName !== "cls") return false
+    let functions = 0
+    let innermost: Node | null = null
+    for (let p: Node | null = atNode.parent; p; p = p.parent) {
+      if (p.type === "lambda" || p.type === "function_definition") {
+        if (!innermost) innermost = p
+        functions++
+        continue
+      }
+      if (p.type === "class_definition") break
+      if (p.type === "module") return false
+    }
+    if (functions < 2 || !innermost) return false
+    const params = innermost.type === "lambda"
+      ? innermost.childForFieldName("parameters")
+      : this.findChildByType(innermost, "parameters")
+    if (!params) return false
+    const bound = new Set<string>()
+    this.addParameterNames(params, bound)
+    return bound.has(receiverName)
   }
 
   /**
@@ -5830,7 +6077,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (ctx.declaredTypes.has(name)) return true
       return index?.complete === true && index.typeKinds?.get(name) === "class"
     }
-    type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" }
+    type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
     type Scope = { startLine: number; endLine: number; hints: Map<string, Hint> }
     const scopes: Scope[] = []
 
@@ -5940,10 +6187,156 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return undefined
     }
 
+    /**
+     * THE RETURN ANNOTATION OF EVERY IN-FILE FUNCTION, BY BARE NAME — `def make_widget() -> Widget:`
+     * is the source writing the type of whatever `make_widget()` returns. This is what makes a
+     * call-result receiver provable: `w = make_widget(); w.render()` has a class-like type the
+     * source states, symmetrically with `w: Widget`. A `@staticmethod`/`@classmethod`/plain method
+     * with a return annotation is read the same way (`Factory.create()` -> Svc).
+     *
+     * REFUSED: a name declared as a function more than once in the file (two same-named defs with
+     * different returns are a maybe), a return annotation naming no single class-like type (two
+     * names / a union of two / a container), and any name the file does not define as a function.
+     * The reader is read-only on the same tree; it never invents a name.
+     */
+    /**
+     * THE RETURN ANNOTATION OF AN IN-FILE FUNCTION OR METHOD, keyed so a method name does not
+     * collide across classes: a module-level function by its bare name (`make`), and a class
+     * method by `Class.method` (`Widget.create`). `x = Widget.create()` / `x = self.make()` is a
+     * receiver whose type the source writes down, symmetrically with `w: Widget`.
+     *
+     * REFUSED: a key with more than one declaration (or a differently-annotated sibling), a
+     * def with NO return annotation (a same-named def could return anything), and a return
+     * naming no single class-like type. A module-qualified call (`helpers.make()`) is out of
+     * scope — the module is unread, so its return is not known here.
+     */
+    const returnOwnerByKey = new Map<string, string>()
+    {
+      const ambiguous = new Set<string>()
+      const defCount = new Map<string, number>()
+      const visit = (n: Node, enclosing: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")
+          const rt = n.childForFieldName("return_type")
+          if (nm?.text) {
+            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
+            defCount.set(key, (defCount.get(key) ?? 0) + 1)
+            const owner = this.annotationOwnerName(rt)
+            if (!rt || !owner || !classLike(owner)) {
+              ambiguous.add(key)
+            } else if (returnOwnerByKey.has(key) && returnOwnerByKey.get(key) !== owner) {
+              ambiguous.add(key)
+            } else {
+              returnOwnerByKey.set(key, owner)
+            }
+          }
+        }
+        let nextEnclosing = enclosing
+        if (n.type === "class_definition") {
+          const cn = n.childForFieldName("name")
+          nextEnclosing = cn?.text ?? enclosing
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visit(c, nextEnclosing)
+        }
+      }
+      visit(rootNode, undefined)
+      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
+      // condition could pick either body, and the annotation is a claim about one of them.
+      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
+      for (const key of ambiguous) returnOwnerByKey.delete(key)
+    }
+
+    /**
+     * THE ELEMENT TYPE OF AN ANNOTATED CONTAINER RETURN — `def widgets() -> list[Widget]:` says a
+     * `for w in widgets():` binds `w` to Widget, the same static fact `xs: list[Widget]` gives the
+     * loop over a parameter. Keyed like `returnOwnerByKey` (bare function name / `Class.method`),
+     * and only a container whose element is ONE class-like type (`list[Widget]`,
+     * `tuple[Widget, ...]`) qualifies — a dict, an unparameterised list or a union proves nothing.
+     */
+    const returnElementByKey = new Map<string, string>()
+    {
+      const ambiguous = new Set<string>()
+      const defCount = new Map<string, number>()
+      const visit = (n: Node, enclosing: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")
+          const rt = n.childForFieldName("return_type")
+          if (nm?.text) {
+            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
+            defCount.set(key, (defCount.get(key) ?? 0) + 1)
+            const el = this.annotationElementOwnerFn(rt)
+            if (!rt || !el || !classLike(el)) {
+              ambiguous.add(key)
+            } else if (returnElementByKey.has(key) && returnElementByKey.get(key) !== el) {
+              ambiguous.add(key)
+            } else {
+              returnElementByKey.set(key, el)
+            }
+          }
+        }
+        let nextEnclosing = enclosing
+        if (n.type === "class_definition") {
+          const cn = n.childForFieldName("name")
+          nextEnclosing = cn?.text ?? enclosing
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) visit(c, nextEnclosing)
+        }
+      }
+      visit(rootNode, undefined)
+      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
+      for (const key of ambiguous) returnElementByKey.delete(key)
+    }
+
+    /**
+     * THE FUNCTION-OR-METHOD KEY of a receiver CALL — the one key both return-annotation maps are
+     * consulted with. `make()` -> `make`; `Widget.create()` -> `Widget.create`; `self.make()` /
+     * `cls.make()` -> `<enclosing class>.make`. Any other shape (module-qualified unread module,
+     * call-of-call, subscript) is undefined and refused rather than guessed.
+     */
+    const returnKeyOfCall = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      if (!value) return undefined
+      let v: Node = value
+      if (v.type === "await") {
+        const inner = v.namedChild(0)
+        if (!inner) return undefined
+        v = inner
+      }
+      if (v.type !== "call") return undefined
+      const fn = v.childForFieldName("function") ?? v.namedChild(0)
+      if (!fn) return undefined
+      if (fn.type === "identifier") return fn.text
+      if (fn.type === "attribute") {
+        const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
+        const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
+        if (!obj || obj.type !== "identifier" || attr?.type !== "identifier") return undefined
+        if (obj.text === "self" || obj.text === "cls") {
+          return enclosing ? `${enclosing}.${attr.text}` : undefined
+        }
+        return ctx.declaredTypes.has(obj.text) ? `${obj.text}.${attr.text}` : undefined
+      }
+      return undefined
+    }
+
+    /** The element type of a call whose callee has an annotated container return. */
+    const callReturnElementOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      const key = returnKeyOfCall(value, enclosing)
+      return key === undefined ? undefined : returnElementByKey.get(key)
+    }
+
+    /** `make_widget()` / `Widget.create()` / `self.make()` / `cls.make()` -> annotated return owner. */
+    const callReturnOwner = (value: Node | null, enclosing: string | undefined): string | undefined => {
+      const key = returnKeyOfCall(value, enclosing)
+      return key === undefined ? undefined : returnOwnerByKey.get(key)
+    }
+
     /** Bindings of one lexical body, with the single-binding guard applied at the end. */
-    const collectBody = (body: Node | null, parameters: Node | null): Map<string, Hint> => {
-      const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" }>()
-      const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment") => {
+    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): Map<string, Hint> => {
+      const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" | "return-annotation" }>()
+      const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment" | "return-annotation") => {
         if (name === "") return
         const e = seen.get(name) ?? { count: 0 }
         e.count++
@@ -5990,14 +6383,24 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (annotated !== undefined && classLike(annotated)) {
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, annotated, "annotation")
           } else {
-            const owner = constructorOwner(n.childForFieldName("right"))
-            for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, "assignment")
+            const ctorOwner = constructorOwner(n.childForFieldName("right"))
+            const owner = ctorOwner ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
+            const evidence: "assignment" | "return-annotation" = ctorOwner !== undefined ? "assignment" : "return-annotation"
+            for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, evidence)
           }
         } else if (n.type === "augmented_assignment") {
           for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text)
         } else if (n.type === "named_expression") {
           const nameNode = n.childForFieldName("name")
-          if (nameNode?.type === "identifier") bump(nameNode.text)
+          const value = n.childForFieldName("value") ?? n.namedChild(n.namedChildCount - 1)
+          // A walrus binds the value it assigns, so the same static read as `x = f()` applies:
+          // `(w := get_widget())` with `-> Widget` makes `w` a Widget receiver.
+          if (nameNode?.type === "identifier") {
+            const ctor = constructorOwner(value)
+            const owner = ctor ?? callReturnOwner(value, enclosingClass)
+            if (owner !== undefined) bump(nameNode.text, owner, ctor !== undefined ? "assignment" : "return-annotation")
+            else bump(nameNode.text)
+          }
         } else if (n.type === "for_statement") {
           for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text)
         } else if (n.type === "for_in_clause") {
@@ -6012,8 +6415,19 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // owner and the receiver stays untyped for a type the source plainly writes.
             const rawValue = n.childForFieldName("value")
             const contextExpr = rawValue?.type === "as_pattern" ? rawValue.namedChild(0) : rawValue
-            const owner = constructorOwner(contextExpr)
-            for (const t of this.patternTargetNodes(target)) bump(t.text, owner, "assignment")
+            // `with Foo() as x` / `with make_ctx() as x`: the constructor OR an annotated-return
+            // call names the context manager. If the manager's own `__enter__` carries a return
+            // annotation (`def __enter__(self) -> Widget`), THAT is what the `as` target binds.
+            const ctor = constructorOwner(contextExpr)
+            const manager = ctor ?? callReturnOwner(contextExpr, enclosingClass)
+            let enterOwner: string | undefined
+            if (manager !== undefined) {
+              const enter = returnOwnerByKey.get(`${manager}.__enter__`)
+              if (enter !== undefined && classLike(enter)) enterOwner = enter
+            }
+            const owner = enterOwner ?? manager
+            const evidence: "assignment" | "return-annotation" = ctor !== undefined && enterOwner === undefined ? "assignment" : "return-annotation"
+            for (const t of this.patternTargetNodes(target)) bump(t.text, owner, evidence)
           }
         } else if (n.type === "except_clause") {
           const target = this.asBindingTarget(n)
@@ -6070,14 +6484,22 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
       if (body) noteElementsFromBody(body)
-      if (elementOf.size > 0 && body) {
+      // The loop-element pass runs whenever the body exists: a `for w in widgets()` loop needs
+      // the call-return element map even when NO container-annotated name lives in this scope.
+      if ((elementOf.size > 0 || returnElementByKey.size > 0) && body) {
         const addLoopElements = (n: Node): void => {
           if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
           if (n.type === "for_statement") {
             const right = n.childForFieldName("right")
             const left = n.childForFieldName("left")
-            if (right?.type === "identifier" && left) {
-              const el = elementOf.get(right.text)
+            if (left) {
+              // Two static proofs for the iterable's element type: a container-annotated NAME in
+              // this scope (`xs: list[Widget]`), and a CALL whose callee's written return is an
+              // annotated container (`def widgets() -> list[Widget]`) — `for w in widgets()` binds
+              // w to Widget exactly as the parameter form does.
+              let el: string | undefined
+              if (right?.type === "identifier") el = elementOf.get(right.text)
+              else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
               if (el !== undefined) {
                 // ONE target identifier, ONE binding event: `for a, b in xs` has two targets whose
                 // elements the annotation does not distinguish, so it is refused rather than shared.
@@ -6107,7 +6529,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     while (stack.length > 0) {
       const n = stack.pop()!
       if (n.type === "function_definition") {
-        const hints = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"))
+        // THE ENCLOSING CLASS of this def, for `self.make()`/`cls.make()` return-annotation lookups.
+        let enclose: string | undefined
+        for (let p: Node | null = n.parent; p; p = p.parent) {
+          if (p.type === "class_definition") { enclose = p.childForFieldName("name")?.text ?? undefined; break }
+          if (p.type === "module") break
+        }
+        const hints = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"), enclose)
         if (hints.size > 0) {
           scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints })
         }
@@ -6117,21 +6545,35 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c) stack.push(c)
       }
     }
-    const moduleHints = collectBody(rootNode, null)
+    const moduleHints = collectBody(rootNode, null, undefined)
 
+    // PERF (round 2): the lookup is asked once per member-position edge, and the first version
+    // FILTERED and SORTED the whole `scopes` array on every call (plus a linear `.some()` over
+    // `ctx.functionScopes` per candidate) — O(edges x scopes) on a large file. The scopes are
+    // static after this pass, so the sorted-once order is computed HERE and the shadow test is
+    // precomputed as a Set lookup per scope. The answer is byte-identical: same containment
+    // test, same innermost-first order, same shadow rule.
+    const scopesBySpan = scopes.slice().sort((a, b) => (a.endLine - a.startLine) - (b.endLine - b.startLine))
+    const shadowBySpan = new Map<string, Set<string>>()
+    for (const fs2 of ctx.functionScopes) {
+      const k = `${fs2.startLine}:${fs2.endLine}`
+      const prev = shadowBySpan.get(k)
+      // exact mirror of the old `.some(...)`: ANY scope on that span that binds the name shadows
+      // it, so two scopes sharing a span must be a UNION if a collision ever happens.
+      if (prev) { for (const n of fs2.bound) prev.add(n) } else shadowBySpan.set(k, new Set(fs2.bound))
+    }
     ctx.receiverTypeOwner = (receiverName: string, line: number): Hint | undefined => {
       if (receiverName === "" || line <= 0) return undefined
       // INNERMOST containing scope outward — LEGB. A parameter's annotation is not visible from a
       // sibling function, and a module-level hint is shadowed by a local binding (the local one
       // simply has no hint when it is not provable, which is the honest absence).
-      const containing = scopes.filter((s) => line >= s.startLine && line <= s.endLine)
-      containing.sort((a, b) => (a.endLine - a.startLine) - (b.endLine - b.startLine))
-      for (const s of containing) {
+      for (const s of scopesBySpan) {
+        if (line < s.startLine || line > s.endLine) continue
         const hit = s.hints.get(receiverName)
         if (hit) return hit
         // A name this scope BINDS but cannot type shadows the outer hint: the receiver here is
         // that binding, whose type is unknown, so no owner — not the outer type.
-        if (ctx.functionScopes.some((fs) => fs.startLine === s.startLine && fs.endLine === s.endLine && fs.bound.has(receiverName))) return undefined
+        if (shadowBySpan.get(`${s.startLine}:${s.endLine}`)?.has(receiverName)) return undefined
       }
       return moduleHints.get(receiverName)
     }
@@ -7046,9 +7488,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           const name = this.decoratorName(c)
           if (name) {
             out.push(name)
-            if (name === "dataclass") ctx.patterns["Dataclasses"] = true
-            if (name === "staticmethod" || name === "classmethod") ctx.patterns["Static/Class Methods"] = true
-            if (name === "property") ctx.patterns["Properties (Getters/Setters)"] = true
+            const leaf = this.decoratorLeafName(c)
+            if (leaf === "dataclass") ctx.patterns["Dataclasses"] = true
+            if (leaf === "staticmethod" || leaf === "classmethod") ctx.patterns["Static/Class Methods"] = true
+            if (leaf === "property") ctx.patterns["Properties (Getters/Setters)"] = true
           }
         }
       }
@@ -7056,20 +7499,25 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     return out
   }
 
+  /**
+   * THE WRITTEN DECORATOR NAME — the SAME spelling the `decorates` edge target carries, so the
+   * symbol payload and the graph row cannot disagree (`@functools.wraps` is `functools.wraps` in
+   * both; `@app.route("/x")` is `app.route`). The payload used to be the LEAF (`functools.wraps`
+   * -> `wraps`), which is the wrong route for any consumer that wants to reach the dependency, and
+   * it disagreed with the edge this lane emits four lines away. Decorator arguments are stripped
+   * by `decoratorReferenceTarget` (a call's name is its function; a subscript's is its value).
+   */
   private decoratorName(decorator: Node): string | undefined {
-    // decorator: "@" + (call | identifier | attribute | subscript)
-    const inner = decorator.namedChild(0)
-    if (!inner) return undefined
-    if (inner.type === "call") {
-      const fn = inner.namedChild(0)
-      return fn ? this.callLeafName(fn) : undefined
-    }
-    if (inner.type === "identifier") return inner.text
-    if (inner.type === "attribute") {
-      const last = inner.namedChild(inner.namedChildCount - 1)
-      return last ? last.text : undefined
-    }
-    return inner.text.split(".")[0].split("(")[0]
+    return this.decoratorReferenceTarget(decorator)?.target
+  }
+
+  /** The LEAF of a decorator's written name (`functools.wraps` -> `wraps`), for the internal
+   *  pattern/declaration-chain classifiers that compare against bare marker words. */
+  private decoratorLeafName(decorator: Node): string | undefined {
+    const target = this.decoratorName(decorator)
+    if (!target) return undefined
+    const cut = target.lastIndexOf(".")
+    return cut >= 0 ? target.slice(cut + 1) : target
   }
 
   /**
@@ -8273,15 +8721,31 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // question is asked of the scopes that CONTAIN the line (ranges nest, so an enclosing
     // function's binding is visible from a nested def). A file-wide set was measured wrong by
     // this lane's own fixture: one `def f(os)` stripped every OTHER function's `os.*` claim.
+    //
+    // PY-R-025 (perf): the per-edge question is answered against a NAME-INDEXED range table
+    // built ONCE — name -> the [start,end] line ranges of the scopes that bind it — instead of
+    // scanning all `ctx.functionScopes` for every claim edge. The old loop was O(edges x scopes)
+    // and measured 125 -> 294 ms as the function count went 1k -> 4k on a fixed 1,000-edge file
+    // (`ef1000/ef2000/ef4000`); the index makes the per-edge cost the number of ranges that bind
+    // THAT name (usually 0 or 1) plus a lookup of a name the claim already carries (`ctx.
+    // moduleImportBindings` / `shadowedAt` callers have it). Semantics are unchanged: same
+    // containment test, same name, same ranges — a pure data-structure swap.
+    const shadowRangesByName = new Map<string, Array<{ start: number; end: number }>>()
+    for (const scope of ctx.functionScopes) {
+      for (const n of scope.bound) {
+        const list = shadowRangesByName.get(n)
+        if (list) list.push({ start: scope.startLine, end: scope.endLine })
+        else shadowRangesByName.set(n, [{ start: scope.startLine, end: scope.endLine }])
+      }
+    }
     const shadowedAt = (line: number, name: string): boolean => {
+      const ranges = shadowRangesByName.get(name)
+      if (!ranges || ranges.length === 0) return false
       if (line > 0) {
-        for (const scope of ctx.functionScopes) {
-          if (line >= scope.startLine && line <= scope.endLine && scope.bound.has(name)) return true
-        }
+        for (const r of ranges) if (line >= r.start && line <= r.end) return true
         return false
       }
-      for (const scope of ctx.functionScopes) if (scope.bound.has(name)) return true
-      return false
+      return true
     }
     for (const r of ctx.relationships) {
       const label = String(r.type ?? "")

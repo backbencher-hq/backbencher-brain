@@ -132,6 +132,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           endpoints.push(...endpointPatterns.discoverJavaScriptEndpoints(result, filePath))
           break
         case "python":
@@ -240,6 +241,7 @@ export namespace CrossLanguageSymbolDiscovery {
       switch (language) {
         case "javascript":
         case "typescript":
+        case "tsx":
           models.push(...modelPatterns.discoverTypeScriptModels(result, filePath))
           break
         case "python":
@@ -1652,36 +1654,46 @@ export namespace CrossLanguageSymbolDiscovery {
       }
 
       // ============ PYTHON PATTERNS ============
-
-      // Flask patterns: @app.route('/path', methods=['POST']) or @app.get('/path')
-      if (patternStr.includes("@app\\\\.route|@app\\\\.\\(get|post")) {
+      //
+      // REVIEW 2026-12-26 (PY-B-001): these guards compared the regex `.source` against
+      // OVER-ESCAPED literals (`"@app\\\\.route|@app\\\\.\\\\(get|post"`, four
+      // backslashes where the regex carries two), so every Python arm fell through to
+      // `return null` and Flask/FastAPI/Django endpoint discovery returned ZERO endpoints.
+      // The guards now test the real `.source` shapes: a single backslash in the RegExp
+      // literal's source (`@app\.route`, `@router\.(get|post`, `path\(`).
+      const pyMethodFirst = patternStr.includes("@app\\.(get") || patternStr.includes("@router\\.(get") ||
+        patternStr.includes("@bp\\.(get")
+      const pyRouteDecorator = patternStr.includes("@app\\.route") || patternStr.includes("@bp\\.route") ||
+        patternStr.includes("@blueprint\\.route")
+      const pyResource = patternStr.includes("add_resource")
+      const pyDjango = patternStr.includes("path\\s*\\(") || patternStr.includes("url\\s*\\(") ||
+        patternStr.includes("include\\s*\\(") || patternStr.includes("re_path")
+      if (pyRouteDecorator || pyMethodFirst || pyResource || pyDjango) {
+        if (pyDjango && !pyRouteDecorator && !pyMethodFirst) {
+          const path = match[1]
+          if (path && path !== "*") {
+            return { path: `/${path}`.replace(/\/+/g, "/"), method: "GET", framework: "Django" }
+          }
+          return null
+        }
         let method = "GET"
         let path = ""
-        if (patternStr.includes("@app\\\\.route")) {
-          path = match[1]
-          method = (match[2] || "GET").toUpperCase()
-        } else {
+        if (pyMethodFirst) {
           method = (match[1] || "GET").toUpperCase()
           path = match[2] || "/"
+        } else {
+          path = match[1] || ""
+          const methodsBody = match[2]
+          if (typeof methodsBody === "string") {
+            const m2 = methodsBody.match(/[A-Za-z]+/)
+            if (m2) method = m2[0].toUpperCase()
+          }
         }
         if (path && (path.startsWith("/") || path.includes("/"))) {
-          return { path: path.startsWith("/") ? path : `/${path}`, method, framework: "Flask" }
+          const framework = pyResource || pyRouteDecorator ? "Flask" : "FastAPI"
+          return { path: path.startsWith("/") ? path : `/${path}`, method, framework }
         }
-      }
-
-      // Django patterns: path('/api/users/', views.user_list)
-      if (patternStr.includes("path\\\\s*\\\\(|url\\\\s*\\\\(")) {
-        const path = match[1]
-        if (path) {
-          return { path: `/${path}`.replace(/\/+/g, "/"), method: "GET", framework: "Django" }
-        }
-      }
-
-      // FastAPI patterns: @app.get('/path') or @router.post('/path')
-      if (patternStr.includes("@app\\\\.(get|post|put|delete|patch)|@router\\\\.(get|post)")) {
-        const method = (match[1] || "GET").toUpperCase()
-        const path = match[2] || "/"
-        return { path, method, framework: "FastAPI" }
+        return null
       }
 
       // ============ JAVA PATTERNS ============
@@ -2151,7 +2163,10 @@ export namespace CrossLanguageSymbolDiscovery {
       for (const symbol of result.symbols) {
         if (symbol.kind === ASTEngine.SymbolKind.Class) {
           if (
-            symbol.decorators?.includes("dataclass") ||
+            // REVIEW 2026-12-26 (PY-R-017 consumer): the analyzer's decorator payload is
+            // now the WRITTEN chain (`dataclasses.dataclass`, `pydantic.dataclasses.dataclass`),
+            // so an exact "dataclass" compare missed the imported spelling. Match the leaf.
+            symbol.decorators?.some((d) => d === "dataclass" || d.endsWith(".dataclass")) ||
             symbol.metadata?.hasSQLAlchemyDecorators ||
             symbol.metadata?.isPydanticModel
           ) {
@@ -3354,6 +3369,7 @@ export namespace CrossLanguageSymbolDiscovery {
           break
         case "javascript":
         case "typescript":
+        case "tsx":
           // Sequelize, TypeORM, Prisma
           entities.push(...this.discoverJavaScriptORMEntities(result, filePath))
           break

@@ -1,0 +1,64 @@
+{
+  "fixtureId": "typescript/module-level-reads-no-actor",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-R-031). The contract rows were read off the run after the revert of the wave-2 `(file)` fallback. The forbid rows name the exact pre-fix shapes the differential measured as UNEXPLAINED.",
+  "rationale": "The wave-2 module-level `(file)` fallback published `references (file)->f` for `const x = f` and `uses (file)->E` for `const e = E.A`, which the TS differential oracle does not derive at all (`insideNamedDeclaration` in script/m14/oracles/typescript-uses.ts and typescript-references.ts) \u2014 162 new UNEXPLAINED rows on vue-core, 27 on element-plus. The oracle's scope boundary is restored: a module-level READ has no actor, while module-level CALLS/IMPORTS/EXPORTS keep their `(file)` source because the oracle derives those. The function-scoped read stays pinned so a blanket suppression would fail.",
+  "expectSymbols": [
+    {
+      "name": "helper",
+      "kind": "function"
+    },
+    {
+      "name": "readAtModule",
+      "kind": "constant"
+    },
+    {
+      "name": "callAtModule",
+      "kind": "constant"
+    },
+    {
+      "name": "reader",
+      "kind": "function"
+    },
+    {
+      "name": "functionRead",
+      "kind": "constant"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "(file)",
+      "target": "helper",
+      "meta.fileLevel": true,
+      "note": "a module-level CALL still falls back to the file-level sentinel (the oracle derives it)"
+    },
+    {
+      "type": "references",
+      "from": "reader",
+      "target": "helper",
+      "note": "a read inside a function still resolves \u2014 the fix is a scope boundary, not a blanket suppression"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "(file)",
+      "target": "helper",
+      "note": "THE PRE-FIX DEFECT: `const readAtModule = helper` must not publish a `(file)` reference"
+    },
+    {
+      "type": "uses",
+      "from": "(file)",
+      "target": "helper",
+      "note": "THE PRE-FIX DEFECT on the uses label"
+    },
+    {
+      "type": "references",
+      "from": "(file)",
+      "target": "reader",
+      "note": "THE PRE-FIX DEFECT: `const functionRead = reader` at module scope"
+    }
+  ]
+}

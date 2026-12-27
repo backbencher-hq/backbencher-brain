@@ -1,0 +1,36 @@
+{
+ "fixtureId": "python/decorator-payload-is-the-written-name",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "`decoratorName` (the `symbol.decorators` payload) returned the LEAF of a decorator's written name (`@functools.wraps` -> `wraps`, `@app.route` -> `route`), while the `decorates` edge this lane emits for the same decorator targets the WRITTEN chain (`functools.wraps`, `app.route`). Docs 99/115 describe both as the decorator's written name, and a consumer reading `symbol.decorators` could not route the dependency. `decoratorName` now returns `decoratorReferenceTarget(...).target` (the edge's own spelling, arguments stripped); the internal pattern/declaration-chain classifiers keep using `decoratorLeafName` so `@dc.dataclass` still sets the Dataclasses pattern. A bare builtin (`@property`) is unchanged. NOTE: the fixture's negative is the bare-leaf absence pinned via the edge equality \u2014 `expectDecorators` uses substring match, so a `forbidDecorators {contains}` row cannot express 'not exactly the leaf' (the leaf is a substring of the written chain); the payload is pinned positively against the written chain.",
+ "expectDecorators": [
+  {
+   "symbol": "view",
+   "contains": "app.route"
+  },
+  {
+   "symbol": "wrapped",
+   "contains": "ft.wraps"
+  },
+  {
+   "symbol": "Model",
+   "contains": "dataclass"
+  },
+  {
+   "symbol": "marker",
+   "contains": "staticmethod"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "decorates",
+   "source": "view",
+   "target": "app.route"
+  },
+  {
+   "type": "decorates",
+   "source": "wrapped",
+   "target": "ft.wraps"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+  "fixtureId": "typescript/require-destructured-bindings",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-2 review fixture (TS-B2-007). Read off the run after the fix; the forbid rows pin the pre-fix empty importedBindings on the destructured require edges.",
+  "rationale": "A destructured CommonJS require (`const { helper, other: h } = require('./lib')`) binds named members of the module, but the whole-module require edge carried no item list so `metadata.importedBindings` was `[]` and no store pass could bind the calls (ts-review-b probe store2-probe10.ts). The require edge now records the object-pattern pairs under `metadata.destructured` and the imported-binding evidence carries the LOCAL names (shorthand `helper`, alias `h`). The plain `const lib = require('./lib')` control keeps an empty list: it binds the module default, not a named member.",
+  "expectSymbols": [
+    {
+      "name": "helper",
+      "kind": "constant"
+    },
+    {
+      "name": "h",
+      "kind": "constant"
+    },
+    {
+      "name": "lib",
+      "kind": "constant"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "from": "(file)",
+      "target": "require-destructured-bindings\u0000./lib:*",
+      "meta.importedBindings": [
+        "helper",
+        "h"
+      ],
+      "note": "THE PIN: the destructured require binds BOTH local names (shorthand and alias) on its edge"
+    },
+    {
+      "type": "calls",
+      "from": "(file)",
+      "target": "helper",
+      "note": "the destructured binding's call is emitted"
+    },
+    {
+      "type": "calls",
+      "from": "(file)",
+      "target": "h",
+      "note": "the aliased binding's call is emitted"
+    }
+  ],
+  "forbidRelationships": []
+}

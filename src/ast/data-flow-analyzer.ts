@@ -550,7 +550,7 @@ export namespace DataFlowAnalyzer {
       // Analyze language-specific differences in data model representation
       const differences: string[] = []
 
-      if (language === "javascript" || language === "typescript") {
+      if (language === "javascript" || language === "typescript" || language === "tsx") {
         differences.push("dynamic_typing", "optional_fields")
       } else if (language === "java" || language === "csharp") {
         differences.push("static_typing", "null_safety")
@@ -764,7 +764,7 @@ export namespace DataFlowAnalyzer {
       // Cross-language transformation patterns
       if (!fromLang || !toLang) return "Unknown Transformation"
       if (fromLang === toLang) return "Same Language Transformation"
-      if ((fromLang === "javascript" || fromLang === "typescript") && toLang === "python") return "JS to Python"
+      if ((fromLang === "javascript" || fromLang === "typescript" || fromLang === "tsx") && toLang === "python") return "JS to Python"
       if (fromLang === "java" && toLang === "javascript") return "Java to JavaScript"
       if (fromLang === "python" && toLang === "go") return "Python to Go"
       if (fromLang === "rust" && toLang === "c") return "Rust to C"

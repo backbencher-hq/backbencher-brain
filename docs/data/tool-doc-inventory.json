@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 236,
+    "internal-record": 237,
     "per-tool-evidence": 73
   },
-  "total": 354,
+  "total": 355,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -1406,6 +1406,11 @@
       "reason": "unshipped repository documentation"
     },
     {
+      "path": "validation/review-2026-12-25/RECALL-NAME-ONLY-GAPS-FIX.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
       "path": "validation/second-lanes/scala/RECOVERY.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
@@ -1938,7 +1943,7 @@
       ],
       "evidenceDir": "validation/tools/bb_impact",
       "evidenceDirExists": true,
-      "filesNaming": 109
+      "filesNaming": 110
     },
     {
       "tool": "bb_cross_language",
