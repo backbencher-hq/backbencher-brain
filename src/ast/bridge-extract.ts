@@ -125,9 +125,11 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       // method annotation) and skips `marker_annotation` nodes (`@GET`), and the FFI arm had no
       // Java side at all.
       extractJavaFacts(root, input.filePath, facts)
+      extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "kotlin") {
       extractKotlinChannels(root, input.filePath, lang, facts)
       extractDecoratorRoutes(root, input.filePath, lang, facts)
+      extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
       extractSwiftChannels(root, input.filePath, facts)
     } else if (lang === "go") {
@@ -1093,6 +1095,84 @@ function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[]
     }
   }
   return out
+}
+
+/** MESSAGE CONTRACT (shared Java + Kotlin): a Kafka/Rabbit/JMS consumer annotation declares the
+ *  topic it handles; a template `send("topic", ...)` requests it. Both sides share the topic as
+ *  the contract key, which is what `pairBridgeFacts` joins on for `message-contract`. */
+function extractMessageContracts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const MESSAGE_DEF_ANN = new Set(["KafkaListener", "RabbitListener", "JmsListener", "StreamListener", "RocketMQMessageListener"])
+  walk(root, (node) => {
+    const t = String(node.type ?? "")
+    if (t !== "method_declaration" && t !== "function_declaration") return
+    const anns = javaAnnotations(node)
+    for (const a of anns) {
+      if (!MESSAGE_DEF_ANN.has(a.name) || a.literals.length === 0) continue
+      const topic = a.literals[0]!
+      if (!topic) continue
+      // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
+      let handler = "(anonymous)"
+      const idNode = childNodes(node).find((c) => c.type === "identifier")
+      if (idNode) handler = String(idNode.text ?? "")
+      else {
+        const txt = String(node.text ?? "")
+        const m = /\bfun\s+([A-Za-z_]\w*)/.exec(txt)
+        if (m) handler = m[1]!
+      }
+      out.push({
+        mechanism: "message-contract",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "external", name: topic, file: filePath },
+        contractKey: topic,
+        witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+  walk(root, (node) => {
+    if (node.type !== "method_invocation" && node.type !== "call_expression") return
+    const nm = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mnameRaw = String(nm?.text ?? "")
+    // Kotlin call_expression: the callee is a navigation_expression whose text ends `.send`
+    // (no direct identifier child), so read the callee text too.
+    const calleeText = String(childNodes(node)[0]?.text ?? "")
+    let mname = mnameRaw
+    if (!mname) {
+      for (const cand of ["send", "convertAndSend", "publish", "produce"]) {
+        if (calleeText.endsWith("." + cand)) { mname = cand; break }
+      }
+    }
+    if (mname !== "send" && mname !== "convertAndSend" && mname !== "publish" && mname !== "produce") return
+    // args: Java `argument_list` (direct child) or Kotlin `value_arguments` (nested in call_suffix)
+    let args = node.childForFieldName("arguments") ?? childNodes(node).find((c) => c.type === "argument_list" || c.type === "value_arguments")
+    if (!args) {
+      // walk this call's own subtree for the Kotlin call_suffix -> value_arguments
+      let found: TSNode | null = null
+      walk(node, (n) => { if (!found && n.type === "value_arguments") found = n })
+      args = found
+    }
+    if (!args) return
+    const lits = stringLiterals(args)
+    if (lits.length === 0) return
+    const topic = lits[0]!
+    if (!topic || topic.startsWith("/")) return
+    out.push({
+      mechanism: "message-contract",
+      role: "requests",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+      to: { kind: "external", name: topic, file: filePath },
+      contractKey: topic,
+      witness: `${lang} ${mname}(${JSON.stringify(topic)})`,
+      line: (node.startPosition?.row ?? 0) + 1,
+      sourceLanguage: lang,
+    })
+  })
 }
 
 /** Enclosing declaration name + its FQN for a Java node (walking up). */

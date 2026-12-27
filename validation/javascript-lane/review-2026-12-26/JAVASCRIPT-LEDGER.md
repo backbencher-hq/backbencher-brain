@@ -310,3 +310,5 @@ svelte differential MISSING=0 unexplained=0; tsc 0; analyzer regex count 0.
   JS analyzer defect.
 
 Full 50-lane fixtures stay green; JS 114/0.
+
+| JA-051 | P2 | imports payload / store projection | `import * as ns from './m'` and `export * as ns from './m'` stored a brain_import row with imported_as NULL and import_type `named` — the namespace binding name never reached the store (B16/B7 gate failures). Fixed: the aggregate imports payload carries `alias`+`isNamespace` for the namespace binding (JS analyzer), and the indexer's import_type prefers the projection's `type` classification over the historical default. Both shapes now store `imported_as=ns, import_type=namespace`; gate B16 passes (44 -> 45 of 47) and B7 now reads `ns:namespace` | probe `.tmp-probe/xp12`, `verify-js-binding-resolution.ts` | FIXED (this commit) |

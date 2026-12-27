@@ -8247,9 +8247,16 @@ const insertFile = rawDb.prepare(`
                impName && impName !== "*" && impName !== moduleName && impName !== boundName
                  ? impName
                  : moduleName
+             // The worker projection carries its classification on `type` (BasicImport), not
+             // `importType`; reading only `importType` silently classified every namespaced JS
+             // import as `named` (JA-051/B16). Prefer the analyzer's own importType, then a
+             // namespace/default flag, then the projection's `type`.
              const importType =
                imp.importType ??
-               (imp.isDefault || imp.isDefaultImport ? "default" : imp.isNamespace || imp.isNamespaceImport ? "namespace" : "named")
+               (imp.isDefault || imp.isDefaultImport ? "default"
+                 : imp.isNamespace || imp.isNamespaceImport ? "namespace"
+                 : imp.type === "namespace" || imp.type === "default" ? String(imp.type)
+                 : "named")
              // M60/#910: `is_external` was HARDCODED 0, so every analyzer that
              // sql (`isExternal`), c/cpp (`metadata.isSystemInclude`: `<stdio.h>`
              // vs `"util.h"`) — had its declaration silently discarded, and
