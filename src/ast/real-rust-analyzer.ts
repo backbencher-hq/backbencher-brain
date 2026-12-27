@@ -3669,6 +3669,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (!key || !declaredMembers.has(key)) continue
       rel.target = key
+      // Review 2026-12-26: the re-spelling is a PROOF that the receiver's type is the declaring
+      // `Type` (self/Self/written binding type) and the member is declared in this file. Record it
+      // so the store's member-call name-only refusal (which runs on Rust rows) does not downgrade
+      // this row to a name-only candidate — its `metadata.qualified` still carries the receiver
+      // EXPRESSION, which would otherwise read as an unproven receiver.
+      const md = (rel.metadata ?? (rel.metadata = {})) as Record<string, unknown>
+      const sep = key.lastIndexOf("::")
+      if (sep > 0 && typeof md.receiverType !== "string") md.receiverType = key.slice(0, sep)
     }
   }
 
