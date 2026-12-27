@@ -93,6 +93,33 @@ function hasBareWord(hay: string, word: string): boolean {
 /** The `^[A-Z]` test as a char-code comparison. Used by the module-file rule, where an
  *  upper-case leaf means ITEM and a lower-case leaf means MODULE — a fact about the spelling,
  *  which is exactly what the char class said and nothing more. */
+/** Strip all whitespace from a short source spelling (`pub ( crate )` -> `pub(crate)`).
+ *  Pure code-point loop — the lane keeps zero regex literals (review 2026-12-27, RUST-E-01). */
+function stripWhitespace(s: string): string {
+  let out = ""
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c === 32 || c === 9 || c === 10 || c === 13) continue
+    out += s[i]
+  }
+  return out
+}
+
+/** The VISIBILITY a `visibility_modifier` spelling means (review 2026-12-26/27, RUST-A-03 + RUST-E-08):
+ *  exactly `pub` is public; `pub(crate)` is crate; `pub(super)` is super; `pub(in …)` is a PATH-
+ *  restricted modifier — not externally importable and not `crate`/`super` (the `in` path names
+ *  where the visibility is confined, which may be `crate::m`); public(crate)-with-`in` must NOT
+ *  read as `crate` just because the text contains "crate".  Anything else is private. */
+function visibilitySpelling(text: string): string {
+  const t = stripWhitespace(text)
+  if (t === "pub") return "public"
+  if (t.startsWith("pub(") && !t.startsWith("pub(in")) {
+    if (t.includes("crate")) return "crate"
+    if (t.includes("super")) return "super"
+  }
+  return "private"
+}
+
 function startsUpperAscii(s: string): boolean {
   if (s.length === 0) return false
   const c = s.charCodeAt(0)
@@ -1128,6 +1155,10 @@ interface RustContext {
    * name is bound twice with different or unknown types inside one body), and a conflict refuses.
    */
   localReceiverTypes: Map<number, Map<string, string | null>>
+  /** Review 2026-12-27 (RUST-E-12): the SAME-FILE field types — `Type -> fieldName -> written leaf type`
+   *  for struct/union field_declarations. Every step is an annotation written in this file, which is
+   *  what lets `self.field.m()` and `x.field.m()` resolve the receiver member. */
+  receiverFieldTypes: Map<string, Map<string, string>>
   /**
    * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
    * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
@@ -1234,6 +1265,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // governing manifest, and every claim built on them is then refused — absence, never a guess.
       useBindings: new Map<string, Map<string, string>>(),
       fnUseBindings: new Map<number, Map<string, string>>(),
+      receiverFieldTypes: new Map<string, Map<string, string>>(),
       emittedAttrEdges: new Set<string>(),
       localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
@@ -1517,12 +1549,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // emitted an extra field named `1` for a one-field attributed variant).
                 if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
                 const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
-                if (pendingVisibility) {
-                  const vt = pendingVisibility.text.replace(/\s+/g, "")
-                  fs.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
-                } else {
-                  fs.visibility = "private"
-                }
+                fs.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
                 pendingVisibility = null
                 ctx.symbols.push(fs)
                 pos++
@@ -1780,6 +1807,66 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 }),
               },
             })
+          }
+          // Review 2026-12-27 (RUST-E-02): a where predicate's RIGHT-HAND SIDE names the trait(s)
+          // the subject is bounded by — and the branch above only read the SUBJECT, so
+          // `fn f<T>(t: T) where T: MyTrait {}` published NO `references -> MyTrait` while the
+          // equivalent `<T: MyTrait>` did through the generic-bound pass. Same rule as
+          // `trait Foo: Bar`'s bound list: every named type in the bound is a dependency of the
+          // declaring item (leaf target, own line, same claims). The bound's own generic arguments
+          // are dependencies too (`A + B<C>` -> A, B, C).
+          const whereBounds = c.namedChild(1)
+          if (whereBounds && whereBounds.type === "trait_bounds") {
+            const boundSource = this.edgeSource(parent)
+            for (let j = 0; j < whereBounds.namedChildCount; j++) {
+              const b = whereBounds.namedChild(j)
+              if (!b) continue
+              // A bound is any type-shaped node: a bare trait, a generic (`B<C>`), a scoped path,
+              // or a function type (`FnMut(u8) -> bool` — one of the prelude's OWN traits, and the
+              // shape where a where-bound was still lost after item bounds were accepted).
+              if (b.type === "lifetime") continue
+              // Bounds on a `Self` subject inside a TRAIT are the supertrait list handled above
+              // (extends), not a type reference.
+              if (traitOwner && left && left.text === "Self") continue
+              const leaves: Node[] = []
+              {
+                const w: Node[] = [b]
+                while (w.length > 0) {
+                  const m = w.pop()!
+                  if (m.type === "lifetime") continue
+                  if (m === b && (m.type === "scoped_type_identifier")) {
+                    const nm = m.childForFieldName("name") ?? m.namedChild(m.namedChildCount - 1)
+                    if (nm) leaves.push(nm)
+                  } else if (m.type === "type_identifier") {
+                    leaves.push(m)
+                  }
+                  for (let k = m.namedChildCount - 1; k >= 0; k--) {
+                    const ch = m.namedChild(k)
+                    if (ch) w.push(ch)
+                  }
+                }
+              }
+              for (const leaf of leaves) {
+                if (!leaf.text || genericParams.has(leaf.text)) continue
+                if (leaf.text === "Self" || leaf.text === "self" || leaf.text === "crate" || leaf.text === "super") continue
+                if (!boundSource) { this.noOwner(ctx, "references"); continue }
+                ctx.relationships.push({
+                  source: boundSource,
+                  target: leaf.text,
+                  type: ASTEngine.RelationshipType.References,
+                  ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
+                  metadata: {
+                    rustSpecific: true,
+                    whereBound: true,
+                    whereTraitBound: true,
+                    ...this.resolutionClaimFor(leaf.text, this.writtenTypePathOf(leaf), ctx, leaf, {
+                      allowImportedName: true,
+                      allowPrelude: true,
+                    }),
+                  },
+                })
+              }
+            }
           }
         }
       } else if (node.type === "lifetime") {
@@ -2313,6 +2400,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // reason the export LIST gate is `!parent` in every handler.
     const importableUnits = new Set<string>()
     for (const s of ctx.symbols) if (s.name && !s.ownerName) importableUnits.add(s.name)
+    // `#[macro_export]` puts a macro at the crate ROOT even when declared inside an inline module
+    // (review 2026-12-27, RUST-E-03): the symbol's owner is the module, so the owner test above
+    // would refuse it. The export flag is the fact.
+    for (const s of ctx.symbols) if (s.name && (s.metadata as Record<string, unknown> | undefined)?.macroExport === true) importableUnits.add(s.name)
     /** Distinct keys so a `use` read twice is one dependency, not two. */
     const importRowByKey = new Map<string, ASTEngine.UniversalRelationship>()
     const seenExports = new Set<string>()
@@ -3472,11 +3563,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (let i = 0; i < node.namedChildCount; i++) {
       const child = node.namedChild(i)
       if (!child || child.type !== "visibility_modifier") continue
-      const t = String(child.text).replace(/\s+/g, "")
-      if (t === "pub") return "public"
-      if (t.includes("crate")) return "crate"
-      if (t.includes("super")) return "super"
-      return "private"
+      return visibilitySpelling(String(child.text))
     }
     return "private"
   }
@@ -3605,6 +3692,41 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     return text
   }
 
+  /**
+   * Review 2026-12-27 (RUST-E-12): the WRITTEN type of a RECEIVER EXPRESSION rooted at a
+   * same-file field chain:
+   *     self.f.m()   ->  impl type T  ->  field f : U  ->  receiver type U   (`T -> f -> U`)
+   *     x.f.m()      ->  local x : T  ->  field f : U  ->  receiver type U
+   *     a.b.c.m()    ->  recursively: type(a) -> b -> type -> c -> type
+   * Every step is an annotation written in THIS file's own source (`field_declaration` type
+   * and a `let`/parameter type); the result is only applied where this file declares the member
+   * key, so a wrong answer can only fail to match, never re-spell an edge. `recv` is the
+   * expression node (the callee's `value`), never the callee.
+   */
+  private receiverExprType(ctx: RustContext, node: Node, recv: Node | null): string | null {
+    if (!recv) return null
+    if (recv.type === "parenthesized_expression") return this.receiverExprType(ctx, node, recv.namedChild(0))
+    if (recv.type === "identifier" || recv.type === "self") {
+      const text = recv.text
+      if (!text) return null
+      if (text === "self" || recv.type === "self") {
+        let cur: Node | null = node
+        while (cur && cur.type !== "impl_item") cur = cur.parent
+        return cur ? this.implSelfTypeName(cur.childForFieldName("type")) : null
+      }
+      return this.localReceiverTypeOf(ctx, node, text)
+    }
+    if (recv.type === "field_expression") {
+      const value = recv.childForFieldName("value")
+      const field = recv.childForFieldName("field")
+      if (!value || !field || field.type !== "field_identifier") return null
+      const ownerType = this.receiverExprType(ctx, node, value)
+      if (!ownerType) return null
+      return ctx.receiverFieldTypes.get(ownerType)?.get(field.text) ?? null
+    }
+    return null
+  }
+
   private selfReceiverImplType(node: Node, functionNode: Node): string | null {
     const base = functionNode.type === "generic_function"
       ? functionNode.childForFieldName("function") ?? functionNode
@@ -3672,14 +3794,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (!key || !declaredMembers.has(key)) continue
       rel.target = key
-      // Review 2026-12-26: the re-spelling is a PROOF that the receiver's type is the declaring
-      // `Type` (self/Self/written binding type) and the member is declared in this file. Record it
-      // so the store's member-call name-only refusal (which runs on Rust rows) does not downgrade
-      // this row to a name-only candidate — its `metadata.qualified` still carries the receiver
-      // EXPRESSION, which would otherwise read as an unproven receiver.
+      // Review 2026-12-26/27: the re-spelling is a PROOF that the member is declared in this file
+      // under the receiver's type, so `receiverType` is real evidence; the store's member-call
+      // name-only refusal keeps such rows. It is set ONLY here, for a row that actually matched a
+      // declared member key — a bare candidate never becomes proof.
       const md = (rel.metadata ?? (rel.metadata = {})) as Record<string, unknown>
+      delete md._receiverTypeCandidate
       const sep = key.lastIndexOf("::")
       if (sep > 0 && typeof md.receiverType !== "string") md.receiverType = key.slice(0, sep)
+    }
+    // Any remaining candidate is a receiver type this file does NOT declare a member for: the
+    // binding is still a name-arm outcome, so the candidate marker is dropped (neither proved nor
+    // left as a second spelling of proof).
+    for (const rel of ctx.relationships) {
+      const md = rel.metadata as Record<string, unknown> | undefined
+      if (md && "_receiverTypeCandidate" in md) delete md._receiverTypeCandidate
     }
   }
 
@@ -3895,6 +4024,27 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             // Rust fields default to private; only `pub` fields are public
             fieldSymbol.visibility = this.visibilityOf(fieldNode)
             ctx.symbols.push(fieldSymbol)
+            // Record the field's WRITTEN type (review 2026-12-27, RUST-E-12) so a `self.field.m()`
+            // or `x.field.m()` call can resolve the receiver member from this file's own annotation.
+            // The grammar's `field_declaration` carries NO `type` field: its named children are
+            // the `field_identifier` name followed by the type node. Read the first named child
+            // that is neither the name, a visibility modifier, nor an attribute.
+            let fieldTypeNode: Node | null = fieldNode.childForFieldName("type")
+            if (!fieldTypeNode) {
+              for (let k = 0; k < fieldNode.namedChildCount; k++) {
+                const ch = fieldNode.namedChild(k)
+                if (!ch) continue
+                if (ch.type === "field_identifier" || ch.type === "visibility_modifier" || ch.type === "attribute_item") continue
+                fieldTypeNode = ch
+                break
+              }
+            }
+            const fieldTypeLeaf = fieldTypeNode ? this.writtenTypeLeafOf(fieldTypeNode) : null
+            if (fieldTypeLeaf) {
+              let m = ctx.receiverFieldTypes.get(name)
+              if (!m) ctx.receiverFieldTypes.set(name, (m = new Map()))
+              m.set(fieldName, fieldTypeLeaf)
+            }
           }
         }
       }
@@ -3922,12 +4072,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         })
         // For a tuple field the `pub` modifier is the preceding SIBLING node, not a child of the
         // type node, so map it directly (same three-spelling rule `visibilityOf` uses).
-        if (pendingVisibility) {
-          const vt = pendingVisibility.text.replace(/\s+/g, "")
-          fieldSymbol.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
-        } else {
-          fieldSymbol.visibility = "private"
-        }
+        fieldSymbol.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
         pendingVisibility = null
         ctx.symbols.push(fieldSymbol)
         position++
@@ -4399,7 +4544,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.isUnrestrictedPublic(node) &&
       !isMethod &&
       !parent &&
-      !this.hasAncestor(node, "foreign_mod_item", null)
+      !this.insideExternBlock(node)
     ) {
       ctx.exports.push({
         name,
@@ -4826,6 +4971,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (leaf.type === "scoped_type_identifier" || leaf.type === "scoped_identifier" || leaf.type === "qualified_type") {
       return leaf.text.includes("::") ? leaf.text : null
     }
+    // Review 2026-12-27 (RUST-E-14): a GENERIC wrapper (`generic_type` -> scoped_type_identifier
+    // `de::MapAccess<'de>` in `impl<'de> de::MapAccess<'de> for A`) carries the path in its inner
+    // `type` child. The old climb started at its parent, so the scoped path inside a generic was
+    // never found and the implements edge published no importedName/packageScope claim.
+    {
+      let g: Node | null = leaf
+      let guard = 0
+      while (g && guard++ < 8) {
+        if (g.type === "generic_type") {
+          const inner: Node | null = g.childForFieldName("type") ?? g.namedChild(0)
+          if (inner && (inner.type === "scoped_type_identifier" || inner.type === "scoped_identifier" || inner.type === "qualified_type")) {
+            return inner.text.includes("::") ? inner.text : null
+          }
+          g = inner
+          continue
+        }
+        break
+      }
+    }
     let top: Node | null = null
     let cur: Node | null = leaf.parent
     for (let guard = 0; cur && guard < 8; guard++) {
@@ -4964,9 +5128,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // The `use` that binds this path's first segment IN THIS SCOPE — `use std::fmt;` binds `fmt`,
       // `use tokio::sync::oneshot;` binds `oneshot`. Null when nothing binds it (a bare crate name
       // still works through the direct-dependency arm below).
-      const boundSpecifier = root.length > 0
-        ? (ctx.useBindings.get(this.scopeKeyOf(node))?.get(root) ?? null)
-        : null
+      // Review 2026-12-27 (RUST-E-05): the `use` that binds the written path's FIRST SEGMENT is
+      // read through the SAME enclosing-scope prefix chain the importedName branch uses. Reading
+      // only the node's own scope missed `mod a { use std::fmt; mod b { fn f(x: fmt::Formatter)
+      // {} } }`, where `fmt` is bound in `a` and the nested module sees it through the hierarchy.
+      let boundSpecifier: string | null = null
+      if (root.length > 0) {
+        let fnN: Node | null = node
+        while (fnN && fnN.type !== "function_item") fnN = fnN.parent
+        const fnS = fnN ? ctx.fnUseBindings.get(fnN.startIndex)?.get(root) : undefined
+        if (fnS !== undefined) boundSpecifier = fnS
+        else {
+          const mods = this.enclosingMods(node)
+          for (let len = mods.length; len >= 0 && boundSpecifier === null; len--) {
+            const key = len === 0 ? "" : mods.slice(0, len).join("::")
+            const found = ctx.useBindings.get(key)?.get(root)
+            if (found !== undefined) boundSpecifier = found
+          }
+        }
+      }
       const specifierRoot = boundSpecifier !== null ? pathRootOf(boundSpecifier) : ""
       const specifierIsSystem = RUST_SYSTEM_NAMESPACES.includes(specifierRoot as (typeof RUST_SYSTEM_NAMESPACES)[number])
       const rootIsSystem = RUST_SYSTEM_NAMESPACES.includes(root as (typeof RUST_SYSTEM_NAMESPACES)[number])
@@ -5159,8 +5339,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (cp) {
             for (let i = 0; i < cp.namedChildCount; i++) {
               const p = cp.namedChild(i)
-              const pat = p?.childForFieldName?.("pattern") ?? p
-              if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+              if (!p) continue
+              // Review 2026-12-27 (RUST-E-12): a closure parameter can write its type too
+              // (`|x: Foo| x.m()` — grammar: closure_parameters -> parameter { pattern, type }).
+              // The written type is the same parse-time fact D45 accepts for fn params; it used
+              // to be discarded as null. A non-identifier pattern still annotates null.
+              const pat = p.childForFieldName("pattern") ?? p
+              const ty = p.childForFieldName("type") ?? null
+              if (pat && pat.type === "identifier") annotate(pat.text, ty)
+              else if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
             }
           }
         }
@@ -5783,7 +5970,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (
       this.isUnrestrictedPublic(node) &&
       !parent &&
-      !this.hasAncestor(node, "foreign_mod_item", null)
+      !this.insideExternBlock(node)
     ) {
       ctx.exports.push({
         name,
@@ -6110,17 +6297,27 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // store's member-call name-only refusal keeps it as a stable binding instead of downgrading it
     // to a candidate. `metadata.qualified` for these rows is the receiver EXPRESSION, which the
     // refusal would otherwise read as an unproven receiver (it only ever looks at metadata keys).
+    // Review 2026-12-27 (RUST-E-12 follow-up): the receiver's WRITTEN type is recorded as a
+    // CANDIDATE here, not as `receiverType`. `metadata.receiverType` is the store's "the receiver
+    // type is proven" evidence (member-call-name-only-refusal.ts) and must only appear when this
+    // file DECLARES the `<Type>::<member>` key the call was re-spelled onto (see
+    // publishQualifiedCallTargets). Setting it from a written type alone marked a name-arm binding
+    // to an unrelated project declaration as proven whenever the type was not declared here.
     if (functionNode.type === "field_expression" || functionNode.type === "scoped_identifier" ||
         (functionNode.type === "generic_function" && functionNode.childForFieldName("function")?.type === "field_expression")) {
       const selfType = this.selfReceiverImplType(node, functionNode)
       if (selfType) {
-        metadata.receiverType = selfType
+        metadata._receiverTypeCandidate = selfType
       } else {
         const recvIdent = this.receiverIdentifierOf(functionNode)
-        if (recvIdent !== null) {
-          const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
-          if (writtenType) metadata.receiverType = writtenType
+        let writtenType = recvIdent !== null ? this.localReceiverTypeOf(ctx, node, recvIdent) : null
+        if (!writtenType) {
+          const recvExpr: Node | null = functionNode.type === "field_expression"
+            ? (functionNode.childForFieldName("value") ?? null)
+            : (functionNode.type === "generic_function" ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null) : null)
+          writtenType = this.receiverExprType(ctx, node, recvExpr)
         }
+        if (writtenType) metadata._receiverTypeCandidate = writtenType
       }
     }
     // THE RESOLUTION CLAIM for a call.
@@ -6188,8 +6385,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the SOURCE WRITES on its binding (`fn f(p: &Parser) { p.parse() }`, `let h: Handle = ..;
     // h.close()`). The target itself is re-spelled in `publishQualifiedCallTargets`, and only for a
     // key this file DECLARES — so the table can only fail to match, never invent a key.
-    const selfImplType = this.selfReceiverImplType(node, functionNode)
-    if (selfImplType) {
+    // Review 2026-12-27 (RUST-E-12): a CHAINED receiver (`self.f.m()` / `x.f.m()`) resolves the
+    // field's written type first — the receiver value is a `field_expression`, not `self` itself —
+    // before the plain self/local shortcuts, which name the OUTER type.
+    const chainValue: Node | null = functionNode.type === "field_expression"
+      ? (functionNode.childForFieldName("value") ?? null)
+      : (functionNode.type === "generic_function"
+        ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null)
+        : null)
+    const chainedType = chainValue && chainValue.type === "field_expression"
+      ? this.receiverExprType(ctx, node, chainValue)
+      : null
+    const selfImplType = chainedType ? null : this.selfReceiverImplType(node, functionNode)
+    if (chainedType) {
+      const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
+      candidates.set(callRel, `${chainedType}::${target}`)
+    } else if (selfImplType) {
       const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
       candidates.set(callRel, `${selfImplType}::${target}`)
     } else {
@@ -6199,6 +6410,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (writtenType) {
           const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
           candidates.set(callRel, `${writtenType}::${target}`)
+        }
+      } else {
+        const recvExpr: Node | null = functionNode.type === "field_expression"
+          ? (functionNode.childForFieldName("value") ?? null)
+          : (functionNode.type === "generic_function" ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null) : null)
+        const fieldType = this.receiverExprType(ctx, node, recvExpr)
+        if (fieldType) {
+          const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
+          candidates.set(callRel, `${fieldType}::${target}`)
         }
       }
     }
@@ -6582,15 +6802,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     const name = nameNode.text
     // Use symbol type directly instead of metadata for macros
-    const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Macro, node, parent)
-    symbol.visibility = this.visibilityOf(node)
-    ctx.symbols.push(symbol)
-
-    // Review 2026-12-26 (RUST-A-01): an outer attribute is a PREVIOUS SIBLING of `macro_definition`
-    // in this grammar, so `node.text.includes("#[macro_export]")` could never be true and
-    // `isPublic` could never see a `visibility_modifier` on a macro. `#[macro_export]` is the
-    // macro's publication: it makes the macro reachable at the crate root, so the export row is
-    // read from the preceding attribute siblings (the same walk `modPathAttribute` uses).
     let macroExported = this.hasOuterAttribute(node, "macro_export")
     if (!macroExported) {
       let sib: Node | null = node.previousSibling
@@ -6602,6 +6813,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         sib = sib.previousSibling
       }
     }
+    const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Macro, node, parent)
+    symbol.visibility = this.visibilityOf(node)
+    // Review 2026-12-27 (RUST-E-03): the macro's export flag is carried on the symbol so the
+    // module-surface pass can publish a `#[macro_export]` macro from INSIDE an inline module —
+    // Rust places it at the crate root, while its owning module is the inline module. Without the
+    // marker the publication gate saw the module owner and refused the row.
+    if (macroExported) (symbol.metadata as Record<string, unknown>).macroExport = true
+    ctx.symbols.push(symbol)
+
+    // Review 2026-12-26 (RUST-A-01): an outer attribute is a PREVIOUS SIBLING of `macro_definition`
+    // in this grammar, so `node.text.includes("#[macro_export]")` could never be true and
+    // `isPublic` could never see a `visibility_modifier` on a macro. `#[macro_export]` is the
+    // macro's publication: it makes the macro reachable at the crate root, so the export row is
+    // read from the preceding attribute siblings (the same walk `modPathAttribute` uses).
     if (macroExported || this.isUnrestrictedPublic(node)) {
       ctx.exports.push({
         name,
@@ -6654,6 +6879,36 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     const text = parts.join("\n").trim()
     return text.length > 0 ? text : null
+  }
+
+  /**
+   * True when `node` is declared INSIDE an `extern "C" { … }` block — the normal `foreign_mod_item`
+   * shape, OR the parse-recovery shape for `unsafe extern "C" { … }` (review 2026-12-27, RUST-E-04):
+   * the pinned grammar has no `unsafe` keyword in that position, so the block arrives as an
+   * `ERROR` node carrying the `extern_modifier` followed by an `expression_statement`/`block`.
+   * Everything inside such a block is a LINKER-provided declaration, never this file's publication,
+   * so an export row for it is false.
+   */
+  private insideExternBlock(node: Node): boolean {
+    if (this.hasAncestor(node, "foreign_mod_item", null)) return true
+    let cur: Node | null = node.parent
+    for (let guard = 0; cur && guard < 8; guard++) {
+      if (cur.type === "block") {
+        // The recovery shape is an `ERROR` node ("unsafe extern "C"") PRECEDING the block's
+        // `expression_statement` sibling. Check the immediate preceding sibling of the block (or
+        // of its expression_statement wrapper) for the extern modifier.
+        for (const candidate of [cur, cur.parent]) {
+          if (!candidate || (candidate.type !== "block" && candidate.type !== "expression_statement")) continue
+          const prev: Node | null = candidate.previousSibling
+          if (prev && (prev.type === "ERROR" || String(prev.type).includes("extern"))) {
+            if (String(prev.text).includes("extern")) return true
+          }
+        }
+      }
+      if (cur.type === "source_file" || cur.type === "declaration_list") break
+      cur = cur.parent
+    }
+    return false
   }
 
   private hasOuterAttribute(node: Node, attrName: string): boolean {
