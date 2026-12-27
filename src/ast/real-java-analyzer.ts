@@ -6067,6 +6067,13 @@ currentPackage,
       // A locally declared method's return type is stronger evidence than a
       // conventional builtin spelling (for example a user method toString()).
       if (this.isJavaBuiltin(name) && !index.methodReturns.has(name)) return null
+      // JAVA-R2-C-003 (round-2 review, 2026-12-27): the return type of `m()` is evidence ONLY
+      // when the RECEIVER's declared type is the type that declares `m`. `index.methodReturns`
+      // is keyed by bare method name across the whole FILE, so `e.make().go()` where `e` is an
+      // unrelated type (or a library/parameter with no in-file declaration) inherited the
+      // return type of some OTHER class's `make` and attached `<that class's return>.go`
+      // (probe `Ret4`: owner X on External.make().go()). Gate on the receiver type.
+      if (!this.javaReceiverDeclaresMethod(objectNode, name, index)) return null
       const returns = index.methodReturns.get(name)
       // ONE distinct declared return type or nothing: an overload set with
       // differing return types is not resolvable from the name alone.
@@ -6078,6 +6085,72 @@ currentPackage,
     }
 
     return null
+  }
+
+  /**
+   * JAVA-R2-C-003: does the declared type of `call`'s receiver declare `methodName` (or inherit
+   * it in-file)? A method-invocation CHAIN's return type is only evidence for the class that
+   * actually receives the call. Returns false — refuse the `return` owner — when the receiver's
+   * declared type cannot be established from this file (JLS 6.5.5: a name resolves through the
+   * receiver's own type, never through some other class that happens to share the method name).
+   */
+  private javaReceiverDeclaresMethod(call: Node, methodName: string, index: JavaReceiverTypeIndex): boolean {
+    const objectNode = call.childForFieldName("object")
+    const pos = call.startIndex
+    const declares = (typeName: string | null): boolean => {
+      if (!typeName) return false
+      const scope = index.typeScopesByName.get(typeName)
+      if (scope?.methodNames?.has(methodName) === true) return true
+      const walk = (name: string, depth: number): boolean => {
+        if (depth > 8) return false
+        for (const parent of index.typeScopesByName.get(name)?.parents ?? []) {
+          if (index.typeScopesByName.get(parent)?.methodNames?.has(methodName) === true) return true
+          if (walk(parent, depth + 1)) return true
+        }
+        return false
+      }
+      return walk(typeName, 0)
+    }
+    if (!objectNode) {
+      // implicit this: the enclosing type must declare the method
+      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
+    }
+    if (objectNode.type === "this") {
+      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
+    }
+    if (objectNode.type === "identifier") {
+      const binding = this.javaResolveIdentifierBinding(objectNode.text, pos, index)
+      if (binding && binding.type.length > 0 && !binding.isArray) return declares(binding.type)
+      // a static call `Type.method()` — the receiver name is the type itself
+      if (index.typeScopesByName.has(objectNode.text)) return declares(objectNode.text)
+      return false
+    }
+    if (objectNode.type === "field_access") {
+      const parts = objectNode.text.split(".")
+      if (parts.length === 2 && parts[0] === "this") {
+        const fieldName = parts[1]
+        const covering: JavaTypeScope[] = []
+        for (const scope of index.typeScopes) {
+          if (scope.start <= pos && pos <= scope.end) covering.push(scope)
+        }
+        covering.sort((a, b) => b.start - a.start)
+        for (const scope of covering) {
+          const hit = scope.members.get(fieldName)
+          if (hit) return declares(hit.type)
+        }
+      }
+      return false
+    }
+    if (objectNode.type === "method_invocation") {
+      // `x.mk().go()` — the receiver is `x.mk()`. Its type is the return of a method of `x`'s
+      // declared type, so x's type must be stated and must declare the inner method.
+      const innerName = objectNode.childForFieldName("name")?.text ?? ""
+      if (!innerName) return false
+      return this.javaReceiverDeclaresMethod(objectNode, innerName, index)
+    }
+    // anything else (a cast, an array element, an object creation) is refused: its type is
+    // not evidence the declared receiver states.
+    return false
   }
 
   /**
