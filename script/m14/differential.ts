@@ -21338,9 +21338,23 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
         const field = p.childForFieldName?.("field")
         if (field && field.startIndex === n.startIndex) skip = true
       }
+      // Review 2026-12-26: mirror the analyzer's RUST-D40/leaf rule in full — a segment of a
+      // qualified path is a read only when it is the path's WHOLE leaf, not an intermediate
+      // namespace segment (`io` in `std::io::stdout` names a module, never a value).
       if (!skip && p && p.type === "scoped_identifier") {
         const last = p.namedChild(p.namedChildCount - 1)
         if (!last || last.startIndex !== n.startIndex) skip = true
+        else {
+          let outer: any = p
+          while (
+            outer?.parent?.type === "scoped_identifier" &&
+            outer.parent.childForFieldName?.("path")?.startIndex === outer.startIndex
+          ) outer = outer.parent
+          if (outer !== p) skip = true
+        }
+      } else if (!skip && p && p.type === "scoped_type_identifier") {
+        // Mirror the analyzer: a TYPE path's segment is a namespace, never a value read.
+        skip = true
       } else if (!skip && hasAncestor(n, "scoped_identifier", ["call_expression", "field_expression"])) {
         skip = true
       }
@@ -21369,9 +21383,34 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
         const left = par.namedChild(0)
         if (left && left.startIndex === n.startIndex && left.endIndex === n.endIndex) isAssignLhs = true
       }
+      // RUST-D40 mirror (review 2026-12-26): the call-callee guard must climb the SAME
+      // wrappers the analyzer does. A turbofish method call (`digits.parse::<u64>()`) builds
+      // field_expression -> generic_function -> call_expression, so the immediate-parent test
+      // `par?.type !== "call_expression"` saw a generic_function and emitted a `uses` row for a
+      // METHOD NAME the analyzer had already stopped publishing (RUST-D40, 606 rows). Mirror the
+      // analyzer's `isCallCalleeOf` climb (generic_function then call_expression) instead.
+      let callCallee = false
+      {
+        let cur: any = n
+        for (let guard = 0; guard < 4; guard++) {
+          const up = cur?.parent
+          if (!up) break
+          if (up.type === "generic_function") {
+            const fn = up.childForFieldName?.("function")
+            if (!fn || fn.startIndex !== cur.startIndex) break
+            cur = up
+            continue
+          }
+          if (up.type === "call_expression") {
+            const fn = up.childForFieldName?.("function")
+            callCallee = !!fn && fn.startIndex === cur.startIndex
+          }
+          break
+        }
+      }
       if (
         !isAssignLhs && field && field.type === "field_identifier" &&
-        String(field.text).trim() && par?.type !== "call_expression"
+        String(field.text).trim() && par?.type !== "call_expression" && !callCallee
       ) emit(field.text, n)
     }
     for (let i = n.namedChildCount - 1; i >= 0; i--) stack.push(n.namedChild(i))

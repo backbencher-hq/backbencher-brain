@@ -5530,6 +5530,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (p && p.type === "scoped_identifier") {
       const last = p.namedChild(p.namedChildCount - 1)
       if (!last || last.startIndex !== node.startIndex) return
+      // Review 2026-12-26: node is the immediate leaf of p, but if p is itself the `path` of an
+      // enclosing scoped_identifier then node is an INTERMEDIATE segment (`io` in
+      // `std::io::stdout`), not the path's leaf. It is a namespace segment, never a value read —
+      // before this, a `use std::io::{self}` binding made `io` resolve and the intermediate segment
+      // published a `uses` row (measured: 4 rows on a 25-file ripgrep sample).
+      let outer: Node = p
+      while (
+        outer.parent && outer.parent.type === "scoped_identifier" &&
+        outer.parent.childForFieldName("path")?.startIndex === outer.startIndex
+      ) outer = outer.parent
+      if (outer !== p) return
+    } else if (p && p.type === "scoped_type_identifier") {
+      // A segment of a TYPE path (`io` in `impl io::Write`, `gitignore` in `gitignore::Glob`) is a
+      // type/module namespace, never a value read (review 2026-12-26, from the differential's
+      // unexplained `uses io` / `uses gitignore` rows).
+      return
     } else if (this.hasAncestor(node, "scoped_identifier", ["call_expression", "field_expression"])) {
       return
     }
