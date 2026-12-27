@@ -5541,6 +5541,27 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         outer.parent.childForFieldName("path")?.startIndex === outer.startIndex
       ) outer = outer.parent
       if (outer !== p) return
+      // The LEAF of a path that IS a call's callee (`E::io(e)`, `String::new()`) or a macro's name
+      // is a callee, and the call/macro branch owns it — publishing `uses` beside `calls` states
+      // the same occurrence twice and claims a namespaced function is a value read. Measured:
+      // `uses stderr_to_command_error -> io` for `CommandError::io(err)`. Only the leaf that
+      // resolves is affected; the path's segments are already refused above.
+      {
+        let top: Node = p
+        let up: Node | null = p.parent
+        while (up && (up.type === "generic_function" || up.type === "parenthesized_expression")) {
+          top = up
+          up = up.parent
+        }
+        if (up && up.type === "call_expression") {
+          const fnField = up.childForFieldName("function")
+          if (fnField && fnField.startIndex === top.startIndex && fnField.endIndex >= top.endIndex) return
+        }
+        if (up && up.type === "call_expression") {
+          const first = up.namedChild(0)
+          if (first && first.startIndex === top.startIndex && first.endIndex >= top.endIndex) return
+        }
+      }
     } else if (p && p.type === "scoped_type_identifier") {
       // A segment of a TYPE path (`io` in `impl io::Write`, `gitignore` in `gitignore::Glob`) is a
       // type/module namespace, never a value read (review 2026-12-26, from the differential's

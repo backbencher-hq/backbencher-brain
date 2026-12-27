@@ -21351,6 +21351,17 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
             outer.parent.childForFieldName?.("path")?.startIndex === outer.startIndex
           ) outer = outer.parent
           if (outer !== p) skip = true
+          else {
+            // The path's leaf is the CALLEE of a call (`E::io(e)`): the calls branch owns it, and
+            // the analyzer publishes no `uses` beside it (review 2026-12-26).
+            let top: any = outer
+            let up: any = outer.parent
+            while (up && (up.type === "generic_function" || up.type === "parenthesized_expression")) { top = up; up = up.parent }
+            if (up && up.type === "call_expression") {
+              const fn = up.childForFieldName?.("function")
+              if (fn && fn.startIndex === top.startIndex && fn.endIndex >= top.endIndex) skip = true
+            }
+          }
         }
       } else if (!skip && p && p.type === "scoped_type_identifier") {
         // Mirror the analyzer: a TYPE path's segment is a namespace, never a value read.
