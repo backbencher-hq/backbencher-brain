@@ -87,6 +87,7 @@ async function main(): Promise<void> {
   check("Dart ↔ Kotlin platform channel links", has("platform-channel", "kotlin", "dart"), JSON.stringify(links))
   check("Dart ↔ Swift platform channel links", has("platform-channel", "swift", "dart"), JSON.stringify(links))
   check("TypeScript ↔ Python HTTP links", has("http-contract", "python", "typescript"), JSON.stringify(links))
+  check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
   check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
 

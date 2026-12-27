@@ -100,13 +100,18 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractDartChannels(root, input.filePath, facts)
     } else if (lang === "kotlin" || lang === "java") {
       extractKotlinChannels(root, input.filePath, lang, facts)
+      extractDecoratorRoutes(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
       extractSwiftChannels(root, input.filePath, facts)
+    } else if (lang === "go") {
+      extractGoRoutes(root, input.filePath, facts)
     } else if (lang === "c" || lang === "cpp") {
       extractCFunctions(root, input.filePath, lang, facts)
     } else if (lang === "csharp") {
       extractCSharpDllImport(root, input.filePath, facts)
+      extractDecoratorRoutes(root, input.filePath, "csharp", facts)
     }
+    extractImportFacts(root, input.filePath, lang, facts)
   } catch {
     // A malformed tree yields no facts, not a failed index.
   }
@@ -593,4 +598,127 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
       })
     }
   })
+}
+
+
+// ── More shared extractors: decorator/attribute routes, Go mux, imports ────
+
+const ROUTE_DECO_METHODS: Record<string, string> = {
+  GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
+  Get: "GET", Post: "POST", Put: "PUT", Patch: "PATCH", Delete: "DELETE",
+  HttpGet: "GET", HttpPost: "POST", HttpPut: "PUT", HttpPatch: "PATCH", HttpDelete: "DELETE",
+  Route: "GET",
+}
+
+/** Java/Kotlin `@GetMapping("/x")` and C# `[HttpGet("/x")]`: the decorator's
+ *  string literal is the path; the next declaration is the handler. */
+function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    const t = String(node.text ?? "")
+    if (!t.startsWith("@") && !t.startsWith("[")) return
+    let method: string | null = null
+    let path: string | null = null
+    if (node.type === "annotation" || node.type === "attribute") {
+      const txt = node.type === "annotation" ? t.replace(/^@/, "") : t.replace(/^\[/, "").replace(/\]$/, "")
+      const name = txt.slice(0, txt.search(/[^A-Za-z]/) < 0 ? txt.length : txt.search(/[^A-Za-z]/))
+      if (!name || !(name in ROUTE_DECO_METHODS)) return
+      method = ROUTE_DECO_METHODS[name]!
+      const lits = stringLiterals(node)
+      if (lits.length === 0) return
+      path = normalizeBridgeRoutePath(lits[0]!)
+    }
+    if (!path || !method) return
+    // handler = the next declaration sibling (function/method)
+    let sibling = node.parent ? childNodes(node.parent).find((c) => c.startPosition?.row > node.startPosition?.row) : undefined
+    if (!sibling) sibling = node.nextSibling
+    const handler = sibling ? String(sibling.text ?? "").match(/(?:fun|def|public|private|protected|static|async|void|\w+)\s+(\w+)\s*\(/)?.[1] ?? "" : ""
+    out.push({
+      mechanism: "http-contract",
+      role: "defines",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: sibling?.startPosition?.row + 1 },
+      contractKey: routeContractKey(method, path) ?? undefined,
+      witness: `${lang} ${t.slice(0, 60)}`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: lang,
+    })
+  })
+}
+
+/** Go `mux.HandleFunc("/x", handler)` / `http.HandleFunc`. */
+function extractGoRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const callee = String(kids[0]?.text ?? "")
+    if (!/(HandleFunc|Handle|\.Get|\.Post|\.Put|\.Delete)$/.test(callee)) return
+    const lits = stringLiterals(kids[kids.length - 1] ?? node)
+    if (lits.length === 0) return
+    const path = normalizeBridgeRoutePath(lits[0]!)
+    if (!path) return
+    const method = callee.endsWith(".Get") ? "GET" : callee.endsWith(".Post") ? "POST" : callee.endsWith(".Put") ? "PUT" : callee.endsWith(".Delete") ? "DELETE" : "GET"
+    const handler = lits.length > 1 ? lits[1]! : ""
+    out.push({
+      mechanism: "http-contract",
+      role: "defines",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: node.startPosition?.row + 1 },
+      contractKey: routeContractKey(method, path) ?? undefined,
+      witness: `go ${callee}(${JSON.stringify(lits[0])})`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "go",
+    })
+  })
+}
+
+/** File-level imports that resolve to a project file (import-path). The target
+ *  is resolved later by the shared pairing/read layer using the file index; here
+ *  we record the specifier and the fact with kind "imports". */
+function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
+  const specs: string[] = []
+  if (lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx") {
+    walk(root, (n) => {
+      if (n.type !== "import_statement") return
+      for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
+    })
+  } else if (lang === "python") {
+    walk(root, (n) => {
+      if (n.type !== "import_from_statement") return
+      const rel = childNodes(n).find((c) => c.type === "relative_import" || c.type === "dotted_name" || c.type === "import_prefix")
+      const txt = String(rel?.text ?? "")
+      if (txt.startsWith(".")) specs.push(txt.replace(/\./g, "/") + ".py")
+    })
+  } else if (lang === "dart") {
+    walk(root, (n) => {
+      if (n.type !== "import_specification") return
+      for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
+    })
+  } else if (lang === "c" || lang === "cpp") {
+    walk(root, (n) => {
+      if (n.type !== "preproc_include") return
+      for (const l of stringLiterals(n)) if (extOk(l) || l.endsWith(".h") || l.endsWith(".hpp")) specs.push(l)
+    })
+  } else if (lang === "go") {
+    walk(root, (n) => {
+      if (n.type !== "import_spec") return
+      for (const l of stringLiterals(n)) if (l.includes("/") || l.includes(".")) specs.push(l)
+    })
+  }
+  for (const spec of specs) {
+    out.push({
+      mechanism: "import-path",
+      role: "imports",
+      evidenceKind: "import-row",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: spec, file: spec },
+      witness: `${lang} import ${JSON.stringify(spec)}`,
+      sourceLanguage: lang,
+    })
+  }
 }
