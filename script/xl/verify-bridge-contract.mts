@@ -98,6 +98,11 @@ async function main(): Promise<void> {
   // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
   // them by contract key (never by a name-collision heuristic).
   check("TypeScript .node addon ↔ C FFI link", has("ffi", "typescript", "c") || has("ffi", "c", "typescript"), JSON.stringify(links))
+  // Generated artifact: a TS file whose comment banner names the .proto schema contributes a
+  // generated-code fact; the payload type is inferred from the target extension (protobuf).
+  check("TypeScript generated artifact ↔ protobuf schema link",
+    has("generated-code", "typescript", "protobuf") || has("generated-code", "protobuf", "typescript"),
+    JSON.stringify(links))
   // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
   // handling `getUser` on the same channel name.
   check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
