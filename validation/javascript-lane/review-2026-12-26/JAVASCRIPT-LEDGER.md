@@ -271,3 +271,27 @@ Report: `SYMBOL-AND-RESOLUTION-AUDIT.md`. JS fixtures 114/0, vue 66/0, svelte 58
 | JA-049 | P2 | cross-language bridge contract (two-plane) | The two-plane JS extractor lagged the derive pass: a middleware chain took the FIRST argument as handler (`app.get('/x', auth, handler)` -> `auth`), and `router.route('/p').get(h)` chains and the Fastify `route({url, handler})` object form produced no definition fact | fixed: handler is the LAST argument; a chained-route arm parses `r.route('/p').verb(h)` from the inner call node (`stepOuterChain`); the Fastify object form reads `url`/`method`/`handler`. Probe `.tmp-probe/xlfacts3.mts`: middleware -> handler, chained -> chainedHandler, fast -> fastHandler; contract gate 17/17, JS fixtures 114/0 | FIXED 9d83abcdd |
 
 | JA-050 | P2 | store / Node subpath imports | Node subpath imports (`package.json` `"imports": { "#client/constants": "./src/constants.js" }`, spec `import { ASYNC } from '#client/constants'`) are not resolved: the `imports` row binds (structural-declared-both-ends) but the `uses`/`calls` rows (`ASYNC` bare read) carry `bindingPolicy: refused-external-claim` because `bindingCandidateFiles` returns null for any non-relative specifier (`#client/...` is not a package file in this index). Measured on svelte: ~150 `refused-external-claim` uses across #client/#shared constants. Needs a package.json `imports` resolver map (root or workspace package) consulted for `#`-prefixed specifiers | probe `.tmp-probe/xp11`: `uses ASYNC -> NULL refused-external-claim`; `imports #client/constants:ASYNC -> bound` | FIXED (the refuse-external-claim SQL treated a `#`-specifier as external; both statements now exclude `#%`; probe xp11 uses ASYNC now bound; JS 114/0) | (this commit) |
+
+## Round 10 — cross-language contract integration (two-plane model) + svelte 800-file audit (2026-12-27)
+
+Main landed the two-plane cross-language bridge contract (`src/ast/bridge-contract.ts`, `bridge-extract.ts`,
+`bridge-pairing.ts`; `brain_bridge_fact`/`brain_bridge_link`), a Java-lane cross-language round (JNI, JVM
+clients, dotted imports) and a Python cross-language contract review. Merged into the JS branch and
+reviewed the JS arms of the new model:
+
+- **JA-048 (FIXED 0267fd191)** the new JS fact extractor registered `api.get('/api/orders')` as a route
+  DEFINITION (client-as-definition, the JA-038 class reintroduced) and had no handler-argument rule.
+  Now requires a server receiver AND a second argument; `api` is a client receiver only.
+- **JA-049 (FIXED 9d83abcdd)** middleware chains took the FIRST handler argument; `router.route('/p').get(h)`
+  chains and the Fastify `route({url,handler})` object form emitted nothing. Now last-argument handler,
+  `stepOuterChain` for the chained form, Fastify object arm.
+- **JA-046 (FIXED d1697afe9)** `new Map().set` / `new Set().add` etc. now claimed `builtin-owner-member`
+  via the builtin prototype table with the constructor-shadow guard (svelte store: 262 rows claimed).
+- **JA-047 (FIXED 91859ba5e)** an aliased export (`export { alpha as beta }`) binds the same-file
+  symbol named by `metadata.localName`.
+- **JA-050 (FIXED e7434d43c)** Node subpath import specifiers (`#client/constants`) were refused as
+  external claims, unbinding every read bound through them (svelte ~150 rows).
+
+Verification at this HEAD (`bffa0d411`): full 50-lane fixture suite ALL PASS (javascript 114/0, vue 66/0,
+svelte 58/0, typescript 147/0); bridge-contract gate 18/18; lodash differential MISSING=0 unexplained=0;
+svelte differential MISSING=0 unexplained=0; tsc 0; analyzer regex count 0.
