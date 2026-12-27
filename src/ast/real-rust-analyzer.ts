@@ -6056,6 +6056,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!source) { this.noOwner(ctx, "calls:call_expression"); return }
 
     const metadata: Record<string, any> = { qualified }
+    // Review 2026-12-26 (RUST-B-04): a receiver-bearing call whose receiver type is PROVEN from the
+    // source (`self.m()` inside an impl, `p.m()` where `p`'s written type is a local nominal type —
+    // the same evidence `publishQualifiedCallTargets` re-spells with) records that type so the
+    // store's member-call name-only refusal keeps it as a stable binding instead of downgrading it
+    // to a candidate. `metadata.qualified` for these rows is the receiver EXPRESSION, which the
+    // refusal would otherwise read as an unproven receiver (it only ever looks at metadata keys).
+    if (functionNode.type === "field_expression" || functionNode.type === "scoped_identifier" ||
+        (functionNode.type === "generic_function" && functionNode.childForFieldName("function")?.type === "field_expression")) {
+      const selfType = this.selfReceiverImplType(node, functionNode)
+      if (selfType) {
+        metadata.receiverType = selfType
+      } else {
+        const recvIdent = this.receiverIdentifierOf(functionNode)
+        if (recvIdent !== null) {
+          const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
+          if (writtenType) metadata.receiverType = writtenType
+        }
+      }
+    }
     // THE RESOLUTION CLAIM for a call.
     //
     // A BARE callee can be a name this file's own `use` binds (`use anyhow::bail; bail!()`,
