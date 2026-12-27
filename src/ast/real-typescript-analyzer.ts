@@ -1035,9 +1035,18 @@ function unwrapReceiverWrapper(node: Node | null | undefined): Node | null {
   // throw that statement away and re-derive the type from the operand — which for
   // `(value as Alpha).run()` against `let value: unknown` is exactly backwards. The cast is
   // handled where a stated type belongs: as its own owner evidence (`castTypeName`).
+  // `satisfies_expression` IS STRIPPED (TS-A3-007, round 3): unlike `as`, `satisfies` does NOT
+  // state the type of the expression — TypeScript's rule is that `x satisfies T` has the type of
+  // `x` and only checks it against T. Stripping it therefore re-derives the OPERAND's type, which
+  // is the expression's real type: `(o satisfies C).run()` where `o: C` is a `param`-evidenced C
+  // (probe r3-sat3.ts: it was `typescriptUnresolvedReceiver` with no owner).
   while (
     current &&
-    ["parenthesized_expression", "non_null_expression"].includes(current.type)
+    [
+      "parenthesized_expression",
+      "non_null_expression",
+      "satisfies_expression",
+    ].includes(current.type)
   ) {
     current = current.namedChild(0)
   }
