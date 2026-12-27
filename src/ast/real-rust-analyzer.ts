@@ -2395,6 +2395,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // reason the export LIST gate is `!parent` in every handler.
     const importableUnits = new Set<string>()
     for (const s of ctx.symbols) if (s.name && !s.ownerName) importableUnits.add(s.name)
+    // `#[macro_export]` puts a macro at the crate ROOT even when declared inside an inline module
+    // (review 2026-12-27, RUST-E-03): the symbol's owner is the module, so the owner test above
+    // would refuse it. The export flag is the fact.
+    for (const s of ctx.symbols) if (s.name && (s.metadata as Record<string, unknown> | undefined)?.macroExport === true) importableUnits.add(s.name)
     /** Distinct keys so a `use` read twice is one dependency, not two. */
     const importRowByKey = new Map<string, ASTEngine.UniversalRelationship>()
     const seenExports = new Set<string>()
@@ -4472,7 +4476,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.isUnrestrictedPublic(node) &&
       !isMethod &&
       !parent &&
-      !this.hasAncestor(node, "foreign_mod_item", null)
+      !this.insideExternBlock(node)
     ) {
       ctx.exports.push({
         name,
@@ -5891,7 +5895,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (
       this.isUnrestrictedPublic(node) &&
       !parent &&
-      !this.hasAncestor(node, "foreign_mod_item", null)
+      !this.insideExternBlock(node)
     ) {
       ctx.exports.push({
         name,
@@ -6690,15 +6694,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     const name = nameNode.text
     // Use symbol type directly instead of metadata for macros
-    const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Macro, node, parent)
-    symbol.visibility = this.visibilityOf(node)
-    ctx.symbols.push(symbol)
-
-    // Review 2026-12-26 (RUST-A-01): an outer attribute is a PREVIOUS SIBLING of `macro_definition`
-    // in this grammar, so `node.text.includes("#[macro_export]")` could never be true and
-    // `isPublic` could never see a `visibility_modifier` on a macro. `#[macro_export]` is the
-    // macro's publication: it makes the macro reachable at the crate root, so the export row is
-    // read from the preceding attribute siblings (the same walk `modPathAttribute` uses).
     let macroExported = this.hasOuterAttribute(node, "macro_export")
     if (!macroExported) {
       let sib: Node | null = node.previousSibling
@@ -6710,6 +6705,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         sib = sib.previousSibling
       }
     }
+    const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Macro, node, parent)
+    symbol.visibility = this.visibilityOf(node)
+    // Review 2026-12-27 (RUST-E-03): the macro's export flag is carried on the symbol so the
+    // module-surface pass can publish a `#[macro_export]` macro from INSIDE an inline module —
+    // Rust places it at the crate root, while its owning module is the inline module. Without the
+    // marker the publication gate saw the module owner and refused the row.
+    if (macroExported) (symbol.metadata as Record<string, unknown>).macroExport = true
+    ctx.symbols.push(symbol)
+
+    // Review 2026-12-26 (RUST-A-01): an outer attribute is a PREVIOUS SIBLING of `macro_definition`
+    // in this grammar, so `node.text.includes("#[macro_export]")` could never be true and
+    // `isPublic` could never see a `visibility_modifier` on a macro. `#[macro_export]` is the
+    // macro's publication: it makes the macro reachable at the crate root, so the export row is
+    // read from the preceding attribute siblings (the same walk `modPathAttribute` uses).
     if (macroExported || this.isUnrestrictedPublic(node)) {
       ctx.exports.push({
         name,
@@ -6762,6 +6771,36 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     const text = parts.join("\n").trim()
     return text.length > 0 ? text : null
+  }
+
+  /**
+   * True when `node` is declared INSIDE an `extern "C" { … }` block — the normal `foreign_mod_item`
+   * shape, OR the parse-recovery shape for `unsafe extern "C" { … }` (review 2026-12-27, RUST-E-04):
+   * the pinned grammar has no `unsafe` keyword in that position, so the block arrives as an
+   * `ERROR` node carrying the `extern_modifier` followed by an `expression_statement`/`block`.
+   * Everything inside such a block is a LINKER-provided declaration, never this file's publication,
+   * so an export row for it is false.
+   */
+  private insideExternBlock(node: Node): boolean {
+    if (this.hasAncestor(node, "foreign_mod_item", null)) return true
+    let cur: Node | null = node.parent
+    for (let guard = 0; cur && guard < 8; guard++) {
+      if (cur.type === "block") {
+        // The recovery shape is an `ERROR` node ("unsafe extern "C"") PRECEDING the block's
+        // `expression_statement` sibling. Check the immediate preceding sibling of the block (or
+        // of its expression_statement wrapper) for the extern modifier.
+        for (const candidate of [cur, cur.parent]) {
+          if (!candidate || (candidate.type !== "block" && candidate.type !== "expression_statement")) continue
+          const prev: Node | null = candidate.previousSibling
+          if (prev && (prev.type === "ERROR" || String(prev.type).includes("extern"))) {
+            if (String(prev.text).includes("extern")) return true
+          }
+        }
+      }
+      if (cur.type === "source_file" || cur.type === "declaration_list") break
+      cur = cur.parent
+    }
+    return false
   }
 
   private hasOuterAttribute(node: Node, attrName: string): boolean {
