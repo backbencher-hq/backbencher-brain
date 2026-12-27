@@ -90,6 +90,9 @@ async function main(): Promise<void> {
   check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
   check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
+  check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
+  check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
+  check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))
