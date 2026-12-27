@@ -129,3 +129,17 @@ treated as bare member reads when a field shared the name (`uses p -> y`, `uses 
 shapes are now recorded in `collectBoundNames`, so no fabricated `uses` row; probe `PatDecl.java`
 clean. Fixture `pattern-binder-not-bare-read` added.
 
+
+
+## Merge state (2026-12-27)
+
+Round-2 work is merged into `main`: merge commit `bffa0d411` (java branch tip `e75d83caf`).
+Verified on the merged tree: `npx tsc --noEmit -p tsconfig.json` exit 0, Java fixtures 124/124 pass,
+bridge-contract gate 18/18, route fixtures 22/22.
+
+The cross-language work in `main` is now the TWO-PLANE contract
+(`docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`): `brain_bridge_fact` / `brain_bridge_link`, written by
+`pairStoredBridgeFacts`, with the legacy relationship-plane derivation still running in parallel.
+Java now participates in BOTH planes: relationship-plane (JNI mangled naming, composed Spring/JAX-RS
+routes, JVM dotted imports, HTTP clients) and bridge-fact plane (composed Spring/JAX-RS route facts,
+JNI ABI facts, Java HTTP-client facts, Java Flutter MethodChannel facts).
