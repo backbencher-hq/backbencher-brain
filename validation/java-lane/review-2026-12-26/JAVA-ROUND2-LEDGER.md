@@ -166,3 +166,18 @@ Round-1 end on the same sample: resolved 37,444 · unresolved 59,460. The remain
 analyzer-side fixes (primitive-array casts, return-evidence owners, shadowing, record patterns,
 pattern binders); the bridge-fact and store-side work is measured separately (store probes, bridge
 gate 18/18, xl gates 9/9).
+
+
+## Round-2 close (2026-12-27, final)
+
+All round-2 work is merged into `main`; the java branch tip is an ancestor of `main`.
+Verified on the java worktree and on merged main: `npx tsc --noEmit -p tsconfig.json` exit 0,
+Java fixtures **124/124 pass**, bridge-contract gate **22/22** (Java rows: Spring route, JNI ABI,
+Flutter Android channel, Kafka message-contract), route fixtures 22/22, xl resolution fixes 46/46,
+Java store e2e PASS, regex policy PASS (0 new).
+
+Only one item remains open, and it is a shared-pass performance signature (not Java-specific):
+JAVA-R2-L-008 — narrowing the bounded-path xlang evidence/bridge reads by `touchedFileIds`
+belongs in the shared `cross-language-evidence.ts` / `cross-language-bridges.ts` signature that
+every lane owns, so it is left for the shared-pass owner; measured cost is 16.2 ms/file on the
+300-file sample, within noise of round 1 (15.8 ms/file).
