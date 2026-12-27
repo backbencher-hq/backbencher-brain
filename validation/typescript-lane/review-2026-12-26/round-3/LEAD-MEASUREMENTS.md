@@ -1,0 +1,44 @@
+# Round 3 — lead measurements on a real TS store
+
+Store: `.ts-store/projects/839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9/brain.db` (element-plus corpus,
+2,583 files, 11 languages, all 11 derived phases ok). Scripts: `.ts-store/measure*.mjs`.
+
+## TS-source (typescript/tsx) relationship buckets
+
+| kind | edges | resolved | unbound | policy | unmarked GAP |
+|---|---:|---:|---:|---:|---:|
+| calls | 7,797 | 961 | 6,836 | 6,600 | 108 |
+| references | 5,187 | 2,669 | 2,518 | 1,687 | 142 |
+| contains | 2,855 | 2,853 | 2 | 2 | 0 |
+| uses | 1,695 | 1,358 | 337 | 327 | 10 |
+| renders | 84 | 16 | 68 | 35 | 33 |
+| extends | 52 | 24 | 28 | 9 | 2 |
+| instantiates | 23 | 16 | 7 | 6 | 1 |
+
+Unbound policy histogram (TS sources): `declared-external-import` 3,887 · `withdrawn-unproven-receiver`
+2,767 · `terminal-local-binding` 1,394 · (none) 1,130 · `declared-external` 232 ·
+`withdrawn-owner-without-provable-member` 216 · `refused-non-code-target-language` 162 ·
+`refused-external-claim` 7 · `refused-cross-language-leaf` 1.
+
+## Concrete observations handed to the reviewers
+
+1. **`renders` gap/refusal on component imports.** `packages/components/tour/__tests__/tour.test.tsx`
+   has `import TourStep from '../src/step.vue'` and `<TourStep/>`; the store has no `TourStep` symbol
+   (the `.vue` SFC symbol is `ElTourStep`, not the imported default name), so the `renders` row is
+   a GAP (13 on TourStep). Same for `CarouselItem` (7), `UploadDragger` (1), `TableCell` (1). The
+   import binds a **default** export under the local name; the store has no default-alias record for
+   `.vue` SFCs, so a render of a default-imported local name never resolves. This is a
+   cross-language (TS/TSX -> vue) resolution gap, not an analyzer emission defect.
+2. **Gap calls are declared-nowhere lib names** (`tint`, `startOf`, `isArray`, `camelize`, `toDate`,
+   `isObject`, `hasOwn`, `minute`, ...). Several come from `@vue/shared`, `dayjs`, `lodash-unified`
+   — packages not in the corpus (external), so a **gap** without a policy is an honesty issue: the
+   analyzer could mark them via the lib vocabulary (stdlib) or leave them as declared external.
+   Wait: `isArray` is imported from `./types` in `packages/utils/arrays.ts` but `./types` in the
+   SFC corpus resolves to an index file that re-exports from `@vue/shared` (external) — so it is
+   external, not a gap.
+3. **`renders` `refused-non-code-target-language`** (162 TS sources) are rows that bound to a
+   markdown doc heading (`docs/.../tour.md` type `Tour`) rather than a component symbol; the gate
+   refused them correctly. The refused row could instead be left a GAP or bound through the import.
+4. Cross-language bridges derived on this store: `import-path` references 413 / calls 228 /
+   instantiates 4 / imports 3 / renders 3, `include-chain` calls 33. No `http-contract`,
+   `subprocess`, `ffi`, or `generated-code` mechanism fired (no matching routes/scripts in this corpus).
