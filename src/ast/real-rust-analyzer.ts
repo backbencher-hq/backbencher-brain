@@ -3706,10 +3706,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private receiverExprType(ctx: RustContext, node: Node, recv: Node | null): string | null {
     if (!recv) return null
     if (recv.type === "parenthesized_expression") return this.receiverExprType(ctx, node, recv.namedChild(0))
-    if (recv.type === "identifier") {
+    if (recv.type === "identifier" || recv.type === "self") {
       const text = recv.text
       if (!text) return null
-      if (text === "self") {
+      if (text === "self" || recv.type === "self") {
         let cur: Node | null = node
         while (cur && cur.type !== "impl_item") cur = cur.parent
         return cur ? this.implSelfTypeName(cur.childForFieldName("type")) : null
@@ -3794,14 +3794,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (!key || !declaredMembers.has(key)) continue
       rel.target = key
-      // Review 2026-12-26: the re-spelling is a PROOF that the receiver's type is the declaring
-      // `Type` (self/Self/written binding type) and the member is declared in this file. Record it
-      // so the store's member-call name-only refusal (which runs on Rust rows) does not downgrade
-      // this row to a name-only candidate — its `metadata.qualified` still carries the receiver
-      // EXPRESSION, which would otherwise read as an unproven receiver.
+      // Review 2026-12-26/27: the re-spelling is a PROOF that the member is declared in this file
+      // under the receiver's type, so `receiverType` is real evidence; the store's member-call
+      // name-only refusal keeps such rows. It is set ONLY here, for a row that actually matched a
+      // declared member key — a bare candidate never becomes proof.
       const md = (rel.metadata ?? (rel.metadata = {})) as Record<string, unknown>
+      delete md._receiverTypeCandidate
       const sep = key.lastIndexOf("::")
       if (sep > 0 && typeof md.receiverType !== "string") md.receiverType = key.slice(0, sep)
+    }
+    // Any remaining candidate is a receiver type this file does NOT declare a member for: the
+    // binding is still a name-arm outcome, so the candidate marker is dropped (neither proved nor
+    // left as a second spelling of proof).
+    for (const rel of ctx.relationships) {
+      const md = rel.metadata as Record<string, unknown> | undefined
+      if (md && "_receiverTypeCandidate" in md) delete md._receiverTypeCandidate
     }
   }
 
@@ -4019,7 +4026,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             ctx.symbols.push(fieldSymbol)
             // Record the field's WRITTEN type (review 2026-12-27, RUST-E-12) so a `self.field.m()`
             // or `x.field.m()` call can resolve the receiver member from this file's own annotation.
-            const fieldTypeNode = fieldNode.childForFieldName("type")
+            // The grammar's `field_declaration` carries NO `type` field: its named children are
+            // the `field_identifier` name followed by the type node. Read the first named child
+            // that is neither the name, a visibility modifier, nor an attribute.
+            let fieldTypeNode: Node | null = fieldNode.childForFieldName("type")
+            if (!fieldTypeNode) {
+              for (let k = 0; k < fieldNode.namedChildCount; k++) {
+                const ch = fieldNode.namedChild(k)
+                if (!ch) continue
+                if (ch.type === "field_identifier" || ch.type === "visibility_modifier" || ch.type === "attribute_item") continue
+                fieldTypeNode = ch
+                break
+              }
+            }
             const fieldTypeLeaf = fieldTypeNode ? this.writtenTypeLeafOf(fieldTypeNode) : null
             if (fieldTypeLeaf) {
               let m = ctx.receiverFieldTypes.get(name)
@@ -6278,11 +6297,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // store's member-call name-only refusal keeps it as a stable binding instead of downgrading it
     // to a candidate. `metadata.qualified` for these rows is the receiver EXPRESSION, which the
     // refusal would otherwise read as an unproven receiver (it only ever looks at metadata keys).
+    // Review 2026-12-27 (RUST-E-12 follow-up): the receiver's WRITTEN type is recorded as a
+    // CANDIDATE here, not as `receiverType`. `metadata.receiverType` is the store's "the receiver
+    // type is proven" evidence (member-call-name-only-refusal.ts) and must only appear when this
+    // file DECLARES the `<Type>::<member>` key the call was re-spelled onto (see
+    // publishQualifiedCallTargets). Setting it from a written type alone marked a name-arm binding
+    // to an unrelated project declaration as proven whenever the type was not declared here.
     if (functionNode.type === "field_expression" || functionNode.type === "scoped_identifier" ||
         (functionNode.type === "generic_function" && functionNode.childForFieldName("function")?.type === "field_expression")) {
       const selfType = this.selfReceiverImplType(node, functionNode)
       if (selfType) {
-        metadata.receiverType = selfType
+        metadata._receiverTypeCandidate = selfType
       } else {
         const recvIdent = this.receiverIdentifierOf(functionNode)
         let writtenType = recvIdent !== null ? this.localReceiverTypeOf(ctx, node, recvIdent) : null
@@ -6292,7 +6317,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             : (functionNode.type === "generic_function" ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null) : null)
           writtenType = this.receiverExprType(ctx, node, recvExpr)
         }
-        if (writtenType) metadata.receiverType = writtenType
+        if (writtenType) metadata._receiverTypeCandidate = writtenType
       }
     }
     // THE RESOLUTION CLAIM for a call.
@@ -6360,8 +6385,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the SOURCE WRITES on its binding (`fn f(p: &Parser) { p.parse() }`, `let h: Handle = ..;
     // h.close()`). The target itself is re-spelled in `publishQualifiedCallTargets`, and only for a
     // key this file DECLARES — so the table can only fail to match, never invent a key.
-    const selfImplType = this.selfReceiverImplType(node, functionNode)
-    if (selfImplType) {
+    // Review 2026-12-27 (RUST-E-12): a CHAINED receiver (`self.f.m()` / `x.f.m()`) resolves the
+    // field's written type first — the receiver value is a `field_expression`, not `self` itself —
+    // before the plain self/local shortcuts, which name the OUTER type.
+    const chainValue: Node | null = functionNode.type === "field_expression"
+      ? (functionNode.childForFieldName("value") ?? null)
+      : (functionNode.type === "generic_function"
+        ? (functionNode.childForFieldName("function")?.childForFieldName("value") ?? null)
+        : null)
+    const chainedType = chainValue && chainValue.type === "field_expression"
+      ? this.receiverExprType(ctx, node, chainValue)
+      : null
+    const selfImplType = chainedType ? null : this.selfReceiverImplType(node, functionNode)
+    if (chainedType) {
+      const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
+      candidates.set(callRel, `${chainedType}::${target}`)
+    } else if (selfImplType) {
       const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
       candidates.set(callRel, `${selfImplType}::${target}`)
     } else {
