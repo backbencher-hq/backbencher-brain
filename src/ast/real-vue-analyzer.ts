@@ -335,6 +335,42 @@ function unquote(text: string): string {
   return text
 }
 
+/**
+ * The 1-based line of a `<script setup>` block, or null when the SFC has none.
+ *
+ * TS-B3-009: a `<script setup>` SFC has an IMPLICIT default export — the component itself —
+ * which no script statement spells. Without a row for it, `buildBindingIndex`'s
+ * `defaultExportNames` map is empty for the file and a TSX/TS default import of the
+ * component (`import StepCard from './Step.vue'`) could not bind. The setup block's own
+ * start line is the row's line (the identity lives in the component Class symbol; this row
+ * states the module-level default binding).
+ */
+function setupScriptLine(rootNode: Node): number | null {
+  const stack: Node[] = [rootNode]
+  while (stack.length > 0) {
+    const n = stack.pop()!
+    if (n.type === "script_element") {
+      let isSetup = false
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (!c || c.type !== "start_tag") continue
+        for (let j = 0; j < c.namedChildCount; j++) {
+          const a = c.namedChild(j)
+          if (!a || a.type !== "attribute") continue
+          const at = a.text.trim()
+          if (at === "setup" || at.startsWith("setup=")) isSetup = true
+        }
+      }
+      if (isSetup) return n.startPosition.row + 1
+    }
+    for (let i = n.namedChildCount - 1; i >= 0; i--) {
+      const c = n.namedChild(i)
+      if (c) stack.push(c)
+    }
+  }
+  return null
+}
+
 // ============================================================================
 // ANALYZER
 // ============================================================================
@@ -1057,7 +1093,7 @@ export class RealVueAnalyzer implements ASTEngine.LanguageAnalyzer {
             type: ASTEngine.RelationshipType.Exports,
             confidence: 1.0,
             line_number: defaultExport.startPosition.row + 1 + lineOffset,
-            metadata: { isDefault: true, sfcDefaultExport: true },
+            metadata: { isDefault: true, sfcDefaultExport: true, localName: moduleName },
           })
         }
       }
@@ -1804,6 +1840,53 @@ export class RealVueAnalyzer implements ASTEngine.LanguageAnalyzer {
     // two separately left each one broken through the other's door; the invariant
     // is simply that the component has ONE identity, so anything still carrying the
     // stem once a real name is in force is stale.
+    // TS-B3-009: `<script setup>` has an IMPLICIT default export. Publish it so the store's
+    // `defaultExportNames` map reaches the component Class and a default import of this SFC
+    // resolves. Only when no explicit default-export row exists (a dual-block SFC may carry
+    // one); the component identity is already settled above, so `localName` names the ONE
+    // component symbol. `sfcDefaultExport` marks this producer like the F19 seam row.
+    if (componentIdentity) {
+      const hasExplicitDefault = relationships.some(
+        (x) =>
+          String(x.type ?? x.relationshipType) === ASTEngine.RelationshipType.Exports &&
+          String(x.target ?? "") === "default" &&
+          x.metadata?.isDefault === true,
+      )
+      const setupLine = setupScriptLine(rootNode)
+      if (!hasExplicitDefault && setupLine !== null) {
+        relationships.push({
+          source: componentIdentity,
+          target: "default",
+          type: ASTEngine.RelationshipType.Exports,
+          confidence: 1.0,
+          line_number: setupLine,
+          metadata: {
+            isDefault: true,
+            sfcDefaultExport: true,
+            sfcScriptSetup: true,
+            localName: componentIdentity,
+            evidenceClass: "structural",
+          },
+        })
+      }
+    }
+    // TS-B3-009: the F19 Options-API seam row was written with `localName: moduleName`
+    // (the file stem) BEFORE `name:`/`defineOptions` settled the component identity, and the
+    // F8 sweep never updated it — so for a renamed component the store's `defaultExportNames`
+    // lookup used the stem and found no symbol. Carry the settled identity on the row.
+    for (const e of relationships) {
+      if (
+        String(e.type ?? e.relationshipType) === ASTEngine.RelationshipType.Exports &&
+        String(e.target ?? "") === "default" &&
+        e.metadata?.isDefault === true
+      ) {
+        // The JS delegate's default-export row (Options API in a plain <script>) carries no
+        // localName and the F19 TS seam row was written before the identity settled; both get
+        // the settled component identity, so build-binding-index's defaultExportNames reaches
+        // the component Class for either dispatch. (TS-B3-009)
+        e.metadata = { ...(e.metadata ?? {}), localName: componentIdentity }
+      }
+    }
     if (componentIdentity !== moduleName) {
       for (const sym of symbols) {
         if (sym.ownerName === moduleName) sym.ownerName = componentIdentity
