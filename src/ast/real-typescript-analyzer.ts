@@ -3390,6 +3390,11 @@ type ReceiverFacts = {
   /** NAMESPACE RECEIVERS (TS-R-028) — namespace name -> member names declared in its body, so
    *  `N.f()` names the namespace member `f` only when the namespace declares it. */
   namespaceMemberNames: Map<string, Set<string>>
+  /** C11b METHOD RETURN TYPES (TS-A3-004, round 3) — class name -> method name -> the method's
+   *  annotated return type leaf, so `this.b().c()` where `b(): A` is typed as `A`. A one-hop
+   *  chain whose inner call's return annotation is in this file is the same proof C5 uses for a
+   *  top-level factory (`makeWidget().run()`), one receiver kind over. */
+  methodReturns: Map<string, Map<string, string>>
 }
 
 /**
@@ -7883,6 +7888,7 @@ class TypeScriptAnalysisRunner {
     const returnTypes = new Map<number, Map<string, string | null>>()
     const enumMembers = new Map<string, Set<string>>()
     const classMemberNames = new Map<string, Set<string>>()
+    const methodReturns = new Map<string, Map<string, string>>()
     const namespaceMemberNames = new Map<string, Set<string>>()
     const conflictedLocals = new Set<string>()
     const conflictedFields = new Set<string>()
@@ -8145,6 +8151,22 @@ class TypeScriptAnalysisRunner {
               ? null
               : this.callableReturnAnnotation(n),
           )
+        }
+        // C11b: a CLASS METHOD's annotated return type, so `this.b().c()` is typed by the
+        // method's own annotation (one hop, same-file). Only `method_definition` nodes with a
+        // return annotation and an enclosing class name are recorded; a bare function is already
+        // covered by `returnTypes` (C5).
+        if (n.type === "method_definition" && nameNode) {
+          const methodOwner = this.enclosingTypeName(n)
+          const methodReturn =
+            methodOwner && nameNode
+              ? this.callableReturnAnnotation(n)
+              : null
+          if (methodOwner && methodReturn) {
+            const byMethod = methodReturns.get(methodOwner) ?? new Map<string, string>()
+            if (!byMethod.has(nameNode.text)) byMethod.set(nameNode.text, methodReturn)
+            methodReturns.set(methodOwner, byMethod)
+          }
         }
         // C8: a class's declared member names — the proof that `Cls.staticM()` names THIS class's
         // member rather than a same-named thing elsewhere.
@@ -9573,6 +9595,7 @@ class TypeScriptAnalysisRunner {
       enumMembers,
       classMemberNames,
       namespaceMemberNames,
+      methodReturns,
     }
   }
 
@@ -10158,6 +10181,49 @@ class TypeScriptAnalysisRunner {
     if (object.type === "call_expression") {
       const factory = this.factoryReturnType(object, facts.returnTypes, facts)
       if (factory) return { type: factory, evidence: "factory" }
+      // C11b ONE-HOP METHOD CHAIN (TS-A3-004, round 3): `this.b().c()` where `b(): A` is declared
+      // on the same class in this file. The receiver of the outer call is the INNER method's
+      // annotated return type — the same statement `makeWidget().run()` makes for a free function.
+      // Without it the row carried `typescriptUnresolvedReceiver` and no owner although the class
+      // declares `b(): A` AND `A.c` in this file.
+      const innerCallee =
+        object.childForFieldName("function") ?? object.namedChild(0)
+      if (innerCallee && innerCallee.type === "member_expression") {
+        const innerObj =
+          innerCallee.childForFieldName("object") ?? innerCallee.namedChild(0)
+        const innerProp =
+          innerCallee.childForFieldName("property") ??
+          innerCallee.namedChild(innerCallee.namedChildCount - 1)
+        if (
+          innerObj &&
+          innerObj.type === "this" &&
+          innerProp &&
+          (innerProp.type === "property_identifier" || innerProp.type === "identifier")
+        ) {
+          const enclosing = this.enclosingClassForThis(callee)
+          const methodReturn =
+            enclosing
+              ? facts.methodReturns.get(enclosing.type)?.get(innerProp.text)
+              : undefined
+          if (methodReturn) return { type: methodReturn, evidence: "factory" }
+        }
+        if (
+          innerObj &&
+          innerObj.type === "identifier" &&
+          innerProp &&
+          (innerProp.type === "property_identifier" || innerProp.type === "identifier")
+        ) {
+          const hint =
+            facts.localsByScope.size > 0
+              ? lookupLocalInScope(facts, scope, innerObj.text, callee.startIndex)
+              : facts.locals.get(innerObj.text)
+          const methodReturn =
+            hint && typeof hint !== "string"
+              ? facts.methodReturns.get(hint.type)?.get(innerProp.text)
+              : undefined
+          if (methodReturn) return { type: methodReturn, evidence: "factory" }
+        }
+      }
       return undefined
     }
     if (object.type === "new_expression") {

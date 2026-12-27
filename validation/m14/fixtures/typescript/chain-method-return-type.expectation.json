@@ -1,0 +1,68 @@
+{
+  "fixtureId": "typescript/chain-method-return-type",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-004). Read off the run after the fix. Forbid rows: the pre-fix unresolved outer call on the `this.b().c()` chain, and an owner claimed where the inner method states no return type.",
+  "rationale": "A one-hop method chain `this.b().c()` has its outer receiver type stated by the INNER method's annotated return type in the same file \u2014 the same proof C5 uses for `makeWidget().run()`. Without it the outer call carried `typescriptUnresolvedReceiver` and no owner although `b(): Chain` and `c` are both declared here. The proof is one hop only (a three-deep chain keeps its unresolved outer call) and requires the annotation to be present.",
+  "expectSymbols": [
+    {
+      "name": "Chain",
+      "kind": "class"
+    },
+    {
+      "name": "Other",
+      "kind": "class"
+    },
+    {
+      "name": "Producer",
+      "kind": "class"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "m",
+      "target": "c",
+      "line_number": 24,
+      "meta.owner": "Chain",
+      "meta.ownerEvidence": "factory",
+      "note": "THE PIN: `this.b().c()` is typed by b's return annotation"
+    },
+    {
+      "type": "calls",
+      "from": "viaParam",
+      "target": "c",
+      "line_number": 29,
+      "meta.owner": "Chain",
+      "meta.ownerEvidence": "factory",
+      "note": "THE PIN: `a.b().c()` on a typed parameter"
+    },
+    {
+      "type": "calls",
+      "from": "viaOther",
+      "target": "c",
+      "line_number": 44,
+      "meta.owner": "Other",
+      "meta.ownerEvidence": "factory",
+      "note": "THE PIN: a chain returning another declared class"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "m",
+      "target": "c",
+      "line_number": 24,
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "THE PRE-FIX DEFECT: the resolvable chain still marked unresolved"
+    },
+    {
+      "type": "calls",
+      "from": "m",
+      "target": "c",
+      "line_number": 58,
+      "meta.owner": "Unannotated",
+      "note": "THE PROOF BOUND: an inner method without a return annotation states no owner"
+    }
+  ]
+}
