@@ -117,3 +117,10 @@ again.
 pass, so they read unresolved there. No analyzer change.
 
 **C-008 / C-010** — genuine ambiguity and correct by-design refusals respectively.
+
+**C-009 (pattern binder bare reads) — FIXED `473218efe`.** `o instanceof String y` (binder named by
+the `instanceof_expression` `name` field) and `case Integer x ->` (a `type_pattern` binder) were
+treated as bare member reads when a field shared the name (`uses p -> y`, `uses q -> x`). Both binder
+shapes are now recorded in `collectBoundNames`, so no fabricated `uses` row; probe `PatDecl.java`
+clean. Fixture `pattern-binder-not-bare-read` added.
+
