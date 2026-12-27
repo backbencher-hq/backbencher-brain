@@ -1190,10 +1190,11 @@ function deriveFfi(
       // Family fallback, matching the route arms: a NAPI/`.node` FFI boundary in a `.tsx`
       // (or `.mts`/`.cts`) file is the same JavaScript/TypeScript FFI surface as a `.ts` one.
       if (!decl.hosts.includes(language) && !decl.hosts.includes(famLang)) continue
-      // The Rust analyzer's `ffiExport` marker is the same fact as the attribute regex when the
-      // attribute sits above the source slice — accept either.
+      // The Rust analyzer's `ffiExport` marker is the AST fact for `#[no_mangle]`/`#[export_name]`
+      // (the attribute sits above the source slice). For Rust, require it — a body regex could be
+      // satisfied by a doc comment that merely mentions the attribute (RUST-X-06).
       const marked = language === "rust" && /"ffiExport"\s*:\s*true/.test(ann)
-      if (!decl.test.test(body) && !marked) continue
+      if (language === "rust" ? !marked : !decl.test.test(body)) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
