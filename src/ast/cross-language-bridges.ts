@@ -1472,6 +1472,23 @@ function mountedRouterPrefixes(text: string): Map<string, string[]> {
   return mounts
 }
 
+/**
+ * FILE-LOCAL ROUTER ALIASES — `const r = Router()` / `const users = express.Router()`
+ * (JA-041, 2026-12-27). The definition receiver table matches names ending in
+ * Router/App/Server and a short fixed list; a router bound to a SHORT name (`r`, `api2`)
+ * is not a receiver by that rule, so its routes were never definitions. This reads the
+ * alias from the file's own text: an identifier assigned a call whose callee is `Router`
+ * or `x.Router`. A name that does NOT end in a router-shaped word is only admitted here
+ * when the file itself states the binding — no guessing from the name.
+ */
+function localRouterAliases(text: string): Set<string> {
+  const out = new Set<string>()
+  const re = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:[A-Za-z_$][\w$]*\.)?Router\s*\(/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) out.add(m[1]!)
+  return out
+}
+
 /** Join an Express mount prefix with a route path, one slash, no duplicate separator. */
 function joinMountPrefix(prefix: string, path: string): string {
   if (!prefix || prefix === "/") return path
@@ -2576,6 +2593,33 @@ function deriveHttpContract(
     // local router object in the common Express shape, and cross-file mounting would need the
     // import graph this detector does not own.
     const mountPrefixes = mountedRouterPrefixes(text)
+    // JA-041: file-local `Router()` aliases (`const r = Router()`) are definition receivers.
+    const localRouters = famLang === "javascript" || famLang === "typescript" ? localRouterAliases(text) : new Set<string>()
+    if (localRouters.size > 0) {
+      for (const alias of localRouters) {
+        const aliasRe = new RegExp(
+          `\\b${alias}\\s*\\.\\s*(?:get|post|put|patch|delete|all)\\s*\\(\\s*["'\\x60]([^"'\\x60\\n]{1,160})["'\\x60]`,
+          "g",
+        )
+        let am: RegExpExecArray | null
+        while ((am = aliasRe.exec(text))) {
+          const servedPath = normalizeRoutePath(am[1] ?? "", language)
+          if (!servedPath) continue
+          const handler = handlerForMatch(f.id, text, am.index, am[0], language)
+          const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+          const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+          const prefixes = mountPrefixes.get(alias) || [""]
+          for (const prefix of prefixes) {
+            const served = joinMountPrefix(prefix, servedPath)
+            const key = `${f.id}|${served}|${symbolId}`
+            if (defDedup.has(key)) continue
+            defDedup.add(key)
+            if (!defs.has(served)) defs.set(served, [])
+            defs.get(served)!.push({ fileId: f.id, symbolId, symbolName, language })
+          }
+        }
+      }
+    }
     // JAVA-R-B-018 (review 2026-12-26): the JVM Spring family was handled by the composed
     // pass above; letting the single-annotation regex run again would duplicate the same
     // route with the class/module target and defeat the handler identity.
