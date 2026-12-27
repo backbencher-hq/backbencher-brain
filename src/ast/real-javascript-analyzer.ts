@@ -2434,12 +2434,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
           }
           if (srcPath) {
+            // The namespace binding's local name (`import * as ns`) — carried as `alias` +
+            // isNamespace so the store's brain_import row records imported_as=ns and
+            // import_type=namespace (JA-051/B7). A bare star import has no binding.
+            const nsItem = items.find((it) => it.kind === "namespace" && it.node && it.node.type === "identifier")
+            const nsBinding = nsItem?.node?.text ?? ""
             imports.push({
               module: srcPath,
               // THE AGGREGATE PAYLOAD uses the `declared as local` spelling (local for an
               // unaliased or default item, `*` for a namespace) — the store's projection parses
               // that shape and recovers BOTH brain_import names from it. (JA-026)
               items: items.map((i) => i.itemText),
+              ...(nsBinding ? { alias: nsBinding, isNamespace: true } : {}),
               isDefault: hasDefaultImport,
               range: this.nodeToRange(node),
               metadata: { type: "import" },
@@ -2621,7 +2627,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               : ""
             imports.push({
               module: modPath,
-              items: starOnly ? ["*"] : clauseNames,
+              // A NAMESPACE EXPORT (`export * as ns from "./m"`) asks the module for the MODULE
+              // and binds a local name `ns` — the aggregate item is `*` and the binding rides
+              // `alias`, the same shape the TypeScript lane emits and the store's projection reads
+              // into brain_import.imported_as / import_type=namespace. (JA-051, 2026-12-27)
+              items: starOnly || namespaceAlias ? ["*"] : clauseNames,
+              ...(namespaceAlias ? { alias: namespaceAlias, isNamespace: true } : {}),
               isDefault: false,
               range: this.nodeToRange(node),
               metadata: { reExport: true },

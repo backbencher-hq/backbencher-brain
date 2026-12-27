@@ -44,6 +44,8 @@ reviewed against it and extended:
 | JAVA-R2-X-020 | P1 | bridge pairing | `pairBridgeFacts` grouped facts by `mechanism|contractKey`, so a pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` landed in different groups — `routeKeyMatches` was never reached and NO pattern route ever paired | e2e probe: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts but 0 http links; direct `routeKeyMatches("GET /api/users/{}","GET /api/users/5")` = true | FIXED `c75e70ed2` | http-contract and platform-channel group by mechanism; equality mechanisms keep the exact key; e2e link `GET /api/users/{}` java→typescript forms |
 | JAVA-R2-X-021 | P2 | bridge facts (Java) | The shared extractor had NO Java participation for JAX-RS (`@Path` + `@GET`), JNI `native` declarations, or Java HTTP clients, and its generic decorator route extractor could not compose the class-level Spring `@RequestMapping` prefix (route published `/users/{}` not `/api/users/{}`) | `bridge-facts-probe.ts`: before — Spring `/users/{}`, JAX-RS `[]`, JNI `[]`, HttpClient `[]`; after — `/api/users/{}`, `/root/users/{}`, `Java_com_acme_N_compute`, `GET /api/users/1` | FIXED `c75e70ed2` | `extractJavaFacts` in `bridge-extract.ts`: class-prefix composition (Spring + JAX-RS), JNI ABI contract key, RestTemplate/WebClient/OkHttp/HttpClient requests |
 | JAVA-R2-X-023 | P2 | bridge facts (Java) | Flutter `MethodChannel` on the Android host (Dart ↔ Java) emitted NO fact: the shared extractor had a Kotlin `setMethodCallHandler` walker that matched `when_entry` (Kotlin) only, and Java's `switch_block_statement_group`/`call.method.equals(..)` forms were not read | `java-channel-probe.ts`: before `[]`; after `platform-channel` `com.example.app/users|getUser` from `onAttachedToEngine` | FIXED `1bac1afc5` | `extractJavaFacts` reads `new MethodChannel(messenger, "name")` assignments/field initialisers + `setMethodCallHandler` with Java switch labels and `call.method.equals("x")`; fixture `UserChannelJava.java` + gate check "Dart ↔ Java platform channel link" (18/18) |
+| JAVA-R2-X-024 | P1 | bridge pairing | `message-contract` was in the `binds` group, so a Kafka `defines` (consumer) and `requests` (producer) pair could never link | probe `msg-pair-probe.ts`: before `pairs: []`; after `{mechanism:"message-contract", contractKey:"orders", java→kotlin}` | FIXED `65a9d6f77` | `isBindPair` is ffi/abi-link only; message-contract joins defines×requests |
+| JAVA-R2-X-025 | P2 | bridge facts | No `message-contract` extractor existed for Java or Kotlin (Kafka/Rabbit/JMS consumer annotation and template `send(topic)` produced no fact) | `msg-extract-probe.ts` / `kt-probe.ts` | FIXED `780094310` | shared `extractMessageContracts` for java+kotlin: `@KafkaListener(topics="x")` → defines, `kafkaTemplate.send("x")` → requests; fixture `messaging/OrderConsumer.java` + `order_consumer.kt`; gate 19/19 |
 | JAVA-R2-X-022 | P2 | bridge contract fixture | The bridge-contract gate had no Java fixture, so a Java route or JNI break would not be caught | `verify-bridge-contract.mts` 15/15 → 17/17 | FIXED `365093f31` | `bridge-contract/api-java/OrderController.java` + `native-jni/{NativeMath.java,orders.c}` + `web/orders.ts`; checks "Java Spring route ↔ TypeScript client" and "Java JNI native ↔ C mangled export" |
 
 Note: the OLD relationship-plane derivation in `cross-language-bridges.ts` still runs in parallel
@@ -123,6 +125,17 @@ pass, so they read unresolved there. No analyzer change.
 
 **C-008 / C-010** — genuine ambiguity and correct by-design refusals respectively.
 
+**NEW — `kindAmbiguous` uses rows (969, cross-lane, shared file).** A `uses` read whose owner
+declares BOTH a field and a method of the same name (`isInterface` field + `isInterface()` method,
+e.g. clojure `Handle.java:152`) declines as `kindAmbiguous`: the owner channel's candidate list has
+members of two kinds and refuses to choose. The analyzer's own `metadata.isBareRead` / `isFieldAccess`
+ALREADY states this is a field read, so a `memberKind` hint could let the channel pick the property
+candidate. Proposed fix (shared file `member-owner-resolution.ts`, not edited by this lane): read an
+optional `metadata.memberKind` (analyzer: `property` for a bare/field read, `callable` for a call)
+and filter candidates to it before the kind-ambiguity refusal. 969 unresolved `uses` rows on the
+round-2 arm; probe `.tmp-java-review` none needed — the dump rows carry `ownerEvidence` and
+`kindAmbiguous` in col 14.
+
 **C-009 (pattern binder bare reads) — FIXED `473218efe`.** `o instanceof String y` (binder named by
 the `instanceof_expression` `name` field) and `case Integer x ->` (a `type_pattern` binder) were
 treated as bare member reads when a field shared the name (`uses p -> y`, `uses q -> x`). Both binder
@@ -153,3 +166,18 @@ Round-1 end on the same sample: resolved 37,444 · unresolved 59,460. The remain
 analyzer-side fixes (primitive-array casts, return-evidence owners, shadowing, record patterns,
 pattern binders); the bridge-fact and store-side work is measured separately (store probes, bridge
 gate 18/18, xl gates 9/9).
+
+
+## Round-2 close (2026-12-27, final)
+
+All round-2 work is merged into `main`; the java branch tip is an ancestor of `main`.
+Verified on the java worktree and on merged main: `npx tsc --noEmit -p tsconfig.json` exit 0,
+Java fixtures **124/124 pass**, bridge-contract gate **22/22** (Java rows: Spring route, JNI ABI,
+Flutter Android channel, Kafka message-contract), route fixtures 22/22, xl resolution fixes 46/46,
+Java store e2e PASS, regex policy PASS (0 new).
+
+Only one item remains open, and it is a shared-pass performance signature (not Java-specific):
+JAVA-R2-L-008 — narrowing the bounded-path xlang evidence/bridge reads by `touchedFileIds`
+belongs in the shared `cross-language-evidence.ts` / `cross-language-bridges.ts` signature that
+every lane owns, so it is left for the shared-pass owner; measured cost is 16.2 ms/file on the
+300-file sample, within noise of round 1 (15.8 ms/file).

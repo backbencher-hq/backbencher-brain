@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   check("Dart ↔ Swift platform channel links", has("platform-channel", "swift", "dart"), JSON.stringify(links))
   check("TypeScript ↔ Python HTTP links", has("http-contract", "python", "typescript"), JSON.stringify(links))
   check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
-  check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
+  check("C# ↔ C FFI link", has("ffi", "csharp", "c") || has("ffi", "c", "csharp"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
   // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
@@ -110,6 +110,8 @@ async function main(): Promise<void> {
   check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
   check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
+  // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
+  check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))

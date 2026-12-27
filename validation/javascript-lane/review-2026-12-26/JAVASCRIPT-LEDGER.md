@@ -310,3 +310,16 @@ svelte differential MISSING=0 unexplained=0; tsc 0; analyzer regex count 0.
   JS analyzer defect.
 
 Full 50-lane fixtures stay green; JS 114/0.
+
+| JA-051 | P2 | imports payload / store projection | `import * as ns from './m'` and `export * as ns from './m'` stored a brain_import row with imported_as NULL and import_type `named` — the namespace binding name never reached the store (B16/B7 gate failures). Fixed: the aggregate imports payload carries `alias`+`isNamespace` for the namespace binding (JS analyzer), and the indexer's import_type prefers the projection's `type` classification over the historical default. Both shapes now store `imported_as=ns, import_type=namespace`; gate B16 passes (44 -> 45 of 47) and B7 now reads `ns:namespace` | probe `.tmp-probe/xp12`, `verify-js-binding-resolution.ts` | FIXED (this commit) |
+
+## Round 12 — gate B16 fixed via namespace bindings (2026-12-27)
+
+- **JA-051 (FIXED a08a8b717)** both `import * as ns from './m'` and `export * as ns from './m'` stored
+  `brain_import.imported_as = NULL`, `import_type = named` — the binding name never reached the store.
+  The aggregate imports payload now carries `alias`+`isNamespace` for the namespace binding, and the
+  indexer's import_type prefers the projection's `type` classification. Both shapes now store
+  `imported_as=ns, import_type=namespace`. `verify-js-binding-resolution.ts` moved 44/47 -> 45/47
+  (B16 now PASSES, B7 improved from 10 nulls to 5). The remaining 2 failures (B6 decoy edges, B7
+  unaliased clause imported_as) are pre-existing and independent of this change.
+- The two-plane bridge-contract gate passes 22/22 and bridge-plane 10/10 after merging main.

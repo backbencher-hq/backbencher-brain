@@ -444,14 +444,14 @@ export function pairBridgeFacts(
     const fb = bridgeLanguageFamily(b)
     return fa !== "" && fb !== "" && fa !== fb
   }
-  // CONTRACT PROMISE (XL-C-001): "If the only evidence is a shared name, the fact must be
-  // `candidate` and must not pair." Enforced HERE, in the ONE join, so a candidate fact can
-  // never materialise a link in either the self-pair or the grouped-pair path — the gate
-  // proves both directions. A candidate is a fact the extractor could not verify; admitting
-  // it to pairing would be exactly the name-coincidence the two-plane model exists to remove.
-  const admissible = (f: { fact: BridgeFact }): boolean => f.fact.certainty !== "candidate"
+  /** The contract's own rule, enforced for every pairing path: a fact whose ONLY
+   *  evidence is a shared name is `candidate` and MUST NOT materialise a link.
+   *  (The doc states it; the first implementation filtered neither the self-pair
+   *  path nor the defines×requests join, so two candidates on one contract key
+   *  produced a link.) */
+  const isCandidate = (f: { fact: BridgeFact }): boolean => f.fact.certainty === "candidate"
   const selfPair = (f: { id: string; fact: BridgeFact; language: string | null }): void => {
-    if (!admissible(f)) return
+    if (isCandidate(f)) return
     // Self-pairing facts (a spawn → script, an import → file, a generated
     // artifact → schema) are only cross-language when the target side is known
     // to be a DIFFERENT language family. Same-family edges are not this layer's
@@ -471,6 +471,7 @@ export function pairBridgeFacts(
   type FactRow = { id: string; fact: BridgeFact; language: string | null }
   const grouped = new Map<string, { defs: FactRow[]; reqs: FactRow[] }>()
   for (const f of facts) {
+    if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
     if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code" || mechanism === "schema-contract") {
       selfPair(f)
@@ -500,12 +501,16 @@ export function pairBridgeFacts(
   }
   for (const [, g] of grouped) {
     if (g.defs.length === 0) continue
-    // A candidate on either side of a pairing admits nothing (XL-C-001).
-    if (!g.defs.every(admissible) || !g.reqs.every(admissible)) continue
+    // A candidate never reaches a group: the loader above skipped it (XL-C-001).
     // For `binds` (ffi/abi-link) BOTH sides are `binds` facts on the same ABI
     // name: pair every cross-language combination of them. For the route and
     // channel mechanisms the join is defines × requests.
-    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link" || g.defs[0]!.fact.mechanism === "message-contract"
+    // JAVA-R2-X-024 (round-2, 2026-12-27): `message-contract` pairs DEFINE × REQUEST
+    // (producer/consumer on the same topic key — see the rule list above), not binds × binds.
+    // Including it in the `binds` group made `reqs` the DEFINE list, so a `defines`+`requests`
+    // message pair could never link (probe `msg-pair-probe.ts`: []). Only the ABI mechanisms
+    // (ffi / abi-link) are symmetric binds pairs.
+    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link"
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
