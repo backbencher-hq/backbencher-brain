@@ -6392,7 +6392,15 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text)
         } else if (n.type === "named_expression") {
           const nameNode = n.childForFieldName("name")
-          if (nameNode?.type === "identifier") bump(nameNode.text)
+          const value = n.childForFieldName("value") ?? n.namedChild(n.namedChildCount - 1)
+          // A walrus binds the value it assigns, so the same static read as `x = f()` applies:
+          // `(w := get_widget())` with `-> Widget` makes `w` a Widget receiver.
+          if (nameNode?.type === "identifier") {
+            const ctor = constructorOwner(value)
+            const owner = ctor ?? callReturnOwner(value, enclosingClass)
+            if (owner !== undefined) bump(nameNode.text, owner, ctor !== undefined ? "assignment" : "return-annotation")
+            else bump(nameNode.text)
+          }
         } else if (n.type === "for_statement") {
           for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text)
         } else if (n.type === "for_in_clause") {
@@ -6407,8 +6415,19 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             // owner and the receiver stays untyped for a type the source plainly writes.
             const rawValue = n.childForFieldName("value")
             const contextExpr = rawValue?.type === "as_pattern" ? rawValue.namedChild(0) : rawValue
-            const owner = constructorOwner(contextExpr)
-            for (const t of this.patternTargetNodes(target)) bump(t.text, owner, "assignment")
+            // `with Foo() as x` / `with make_ctx() as x`: the constructor OR an annotated-return
+            // call names the context manager. If the manager's own `__enter__` carries a return
+            // annotation (`def __enter__(self) -> Widget`), THAT is what the `as` target binds.
+            const ctor = constructorOwner(contextExpr)
+            const manager = ctor ?? callReturnOwner(contextExpr, enclosingClass)
+            let enterOwner: string | undefined
+            if (manager !== undefined) {
+              const enter = returnOwnerByKey.get(`${manager}.__enter__`)
+              if (enter !== undefined && classLike(enter)) enterOwner = enter
+            }
+            const owner = enterOwner ?? manager
+            const evidence: "assignment" | "return-annotation" = ctor !== undefined && enterOwner === undefined ? "assignment" : "return-annotation"
+            for (const t of this.patternTargetNodes(target)) bump(t.text, owner, evidence)
           }
         } else if (n.type === "except_clause") {
           const target = this.asBindingTarget(n)
