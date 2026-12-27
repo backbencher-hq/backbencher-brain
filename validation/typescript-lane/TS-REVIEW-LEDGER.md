@@ -193,3 +193,27 @@ class and handed to ts-review-b; its fix is recorded in round-3/B.md.
 
 **Verification**: TypeScript fixtures 147/0; tsc clean; no-regex gate 0; cross-language route gate
 22/22; bridges verify 22/22; chord of all 50 language fixture suites green.
+
+## Cross-language bridge contract (two-plane) — TypeScript review (2026-12-27)
+
+A new two-plane cross-language model merged into main (facts in `brain_bridge_fact`, pairs in
+`brain_bridge_link`; shared extractor `bridge-extract.ts`, pairing `bridge-pairing.ts`, contract
+`bridge-contract.ts`; gate `script/xl/verify-bridge-contract.mts`). Review page:
+`review-2026-12-26/round-3/XL-CONTRACT-REVIEW.md`.
+
+Fixed (lead):
+- **XL-1 client `api.get('/x')` is a request fact, not a route definition** (commit 239ad6acc):
+  a definition requires a handler argument and `api` is no longer a server-router name.
+- **XL-2 NestJS `@Controller`/`@Get` decorator routes** and **CommonJS `require()` import facts**
+  (commit 1f5ce7a3d / 7a243f520): the TS grammar puts a method decorator as a sibling of the
+  member in `class_body`; composed route `/users/{}` and the require path produce facts.
+- **XL-3 wildcard route method** (`app.all` / `@All`) normalizes to the wildcard `*` so it matches
+  every verb's request (commit f3b159ff4).
+- **XL-4 candidate-certainty facts never pair** (ts-review-b, XL-C-001, commit 1490830db).
+
+Open for the two-plane model (task-8, ts-review-b): TS FFI facts for `napi`/`require('./x.node')`,
+TS generated-code facts for schema siblings, dynamic `import()`, and a consumer of
+`brain_bridge_link`. The old relationship-plane `deriveBridgeEdges` still runs alongside the new
+plane — a retirement decision is pending.
+
+**Verification**: bridge contract gate 25/25; TypeScript fixtures 147/0; `npx tsc --noEmit` clean.
