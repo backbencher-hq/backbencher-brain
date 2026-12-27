@@ -94,6 +94,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsRoutesAndRequests(root, input.filePath, facts)
       extractJsPlatformChannels(root, input.filePath, facts)
       extractJsSubprocess(root, input.filePath, facts)
+      extractTsDecoratorRoutes(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
     } else if (lang === "dart") {
@@ -682,6 +683,88 @@ function extractGoRoutes(root: TSNode, filePath: string, out: BridgeFact[]): voi
   })
 }
 
+/** TypeScript/JavaScript NestJS-style decorator routes: `@Controller('prefix')` on a class and
+ *  `@Get(':id')` / `@Post()` / ... on a method. The route path is the composed
+ *  `prefix + methodPath`; the contract key is `METHOD path`. Parsed from AST nodes only. */
+function extractTsDecoratorRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const decMethods: Record<string, string> = {
+    Get: "GET", Post: "POST", Put: "PUT", Patch: "PATCH", Delete: "DELETE", Options: "OPTIONS", Head: "HEAD", All: "ALL",
+  }
+  const decoratorParts = (node: TSNode): { name: string; literals: string[] } | null => {
+    if (!node || node.type !== "decorator") return null
+    const call = childNodes(node).find((c) => c.type === "call_expression")
+    const target = call ? childNodes(call)[0] : childNodes(node)[0]
+    if (!target) return null
+    let name = ""
+    if (target.type === "identifier") name = String(target.text ?? "")
+    else if (target.type === "member_expression") {
+      const parts = childNodes(target)
+      name = String(parts[parts.length - 1]?.text ?? "")
+    }
+    if (!name) return null
+    const args = call ? childNodes(call).find((c) => c.type === "arguments") : null
+    return { name, literals: args ? stringLiterals(args) : [] }
+  }
+  const decoratorsOf = (classNode: TSNode, cls: TSNode): TSNode[] => {
+    const direct = childNodes(classNode).filter((c) => c.type === "decorator")
+    // In the TS grammar a decorated exported class keeps its decorator on the wrapping
+    // export_statement (`export_statement decorator: (decorator) declaration: (class_declaration)`).
+    const parent = cls.parent
+    const onParent = parent && parent.type === "export_statement" ? childNodes(parent).filter((c) => c.type === "decorator") : []
+    return [...direct, ...onParent]
+  }
+  walk(root, (node) => {
+    if (node.type !== "class_declaration" && node.type !== "class") return
+    const clsDecorators = decoratorsOf(node, node)
+    if (clsDecorators.length === 0) return
+    let prefix = ""
+    for (const d of clsDecorators) {
+      const info = decoratorParts(d)
+      if (info && info.name === "Controller" && info.literals.length > 0) {
+        prefix = info.literals[0]!
+        break
+      }
+    }
+    const body = node.childForFieldName?.("body") ?? childNodes(node).find((c) => c.type === "class_body")
+    if (!body) return
+    // In the TS grammar a method/field DECORATOR is a SIBLING of the member inside
+    // `class_body`, not a child of `method_definition`. Attach a pending decorator to the
+    // member that follows it.
+    let pendingDecs: TSNode[] = []
+    for (const member of childNodes(body)) {
+      if (member.type === "decorator") { pendingDecs.push(member); continue }
+      if (member.type !== "method_definition" && member.type !== "public_field_definition") { pendingDecs = []; continue }
+      const nameNode = member.childForFieldName?.("name") ?? childNodes(member).find((c) => c.type === "property_identifier" || c.type === "identifier")
+      const methodName = String(nameNode?.text ?? "")
+      const memberDecs = [...pendingDecs, ...childNodes(member).filter((c) => c.type === "decorator")]
+      pendingDecs = []
+      if (!methodName) continue
+      for (const d of memberDecs) {
+        const info = decoratorParts(d)
+        if (!info || !(info.name in decMethods)) continue
+        const verb = decMethods[info.name]!
+        const sub = info.literals.length > 0 ? info.literals[0]! : ""
+        const rawPath = (prefix || "") + (sub.startsWith("/") || prefix === "" ? sub : "/" + sub)
+        if (!prefix && !sub) continue
+        const path = normalizeBridgeRoutePath(rawPath.startsWith("/") ? rawPath : "/" + rawPath)
+        if (!path) continue
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method: verb, file: filePath, line: d.startPosition?.row + 1 },
+          to: { kind: "symbol", name: methodName, file: filePath, line: member.startPosition?.row + 1 },
+          contractKey: routeContractKey(verb, path) ?? undefined,
+          witness: `@${info.name}(${JSON.stringify(sub)}) on ${methodName}${prefix ? ` (Controller ${JSON.stringify(prefix)})` : ""}`,
+          line: d.startPosition?.row + 1,
+          sourceLanguage: "typescript",
+        })
+      }
+    }
+  })
+}
+
 /** File-level imports that resolve to a project file (import-path). The target
  *  is resolved later by the shared pairing/read layer using the file index; here
  *  we record the specifier and the fact with kind "imports". */
@@ -692,6 +775,15 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     walk(root, (n) => {
       if (n.type !== "import_statement") return
       for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
+    })
+    // CommonJS `require('./tool.py')` loads a project file; the AST callee is the identifier
+    // `require` (member calls like `foo.require(...)` are a different API and excluded).
+    walk(root, (n) => {
+      if (n.type !== "call_expression") return
+      const fn = n.childForFieldName?.("function") ?? childNodes(n)[0]
+      if (!fn || fn.type !== "identifier" || String(fn.text ?? "") !== "require") return
+      const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+      for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
     })
   } else if (lang === "python") {
     walk(root, (n) => {

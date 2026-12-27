@@ -135,6 +135,17 @@ async function main(): Promise<void> {
   check("a client api.get('/x') is a request, not a route definition", apiClientAsDef.length === 0 && apiClientReq.length === 1, JSON.stringify(apiFacts))
   check("a server app.get('/x', handler) still defines a route", apiFacts.some((f: any) => f.role === "defines" && f.from?.name === "/api/a"), JSON.stringify(apiFacts))
 
+  // TypeScript NestJS decorator routes and CommonJS require facts (lead round-3 add-on).
+  const nestTree: any = await ASTEngine.parseTree("users.controller.ts",
+    `@Controller('users')\nexport class UsersController {\n  @Get(':id')\n  findOne() {}\n}\nconst tool = require('./tool.py')\n`)
+  const nestFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "users.controller.ts", content: "", tree: nestTree.tree.rootNode })
+  check("a NestJS @Controller/@Get decorator pair defines a composed route",
+    nestFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "GET /users/{}" && f.to?.name === "findOne"),
+    JSON.stringify(nestFacts))
+  check("a CommonJS require('./tool.py') yields an import-path fact",
+    nestFacts.some((f: any) => f.mechanism === "import-path" && f.role === "imports" && f.to?.name === "./tool.py"),
+    JSON.stringify(nestFacts))
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })
